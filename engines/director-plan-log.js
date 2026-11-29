@@ -100,9 +100,11 @@
   }
   function roundNow() {
     try {
+      // 与 directorReview 同规：轮号只问 evolution.roundOf 单一真源，不读骨架顶层的
+      //   `s.evolution.round`（幽灵读点族；字段缺席时恒 0 ⇒ 计划流水会把每一轮都记成第 0 轮，
+      //   跨轮去重与「本轮到第几楼」全部失真）。
       const s = (WA.store && WA.store.get && WA.store.get()) || {};
       if (WA.evolution && typeof WA.evolution.roundOf === 'function') return Number(WA.evolution.roundOf(s)) || 0;
-      if (s.evolution && typeof s.evolution.round === 'number') return s.evolution.round;
     } catch (e) { fault('round', e); }
     return 0;
   }

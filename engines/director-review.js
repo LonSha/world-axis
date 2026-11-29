@@ -80,9 +80,12 @@
   }
   function roundOf() {
     try {
+      // 单一真源：轮号只问 evolution.roundOf（它内部已兜 store 骨架与 meta.round）。
+      //   本引擎**不**再读 `s.evolution.round` —— 那是顶层字段的幽灵读点（v2390 扫描面
+      //   逐文件计数的同一族），骨架里字段一旦缺席就恒 0，会把「已跨几轮」永远算成 0
+      //   天 ⇒ 旧稿永不过期，「超龄即弃」这条承诺静默失效。
       const s = (WA.store && WA.store.get && WA.store.get()) || {};
       if (WA.evolution && typeof WA.evolution.roundOf === 'function') return Number(WA.evolution.roundOf(s)) || 0;
-      if (s.evolution && typeof s.evolution.round === 'number') return s.evolution.round;
     } catch (e) { fault('round', e); }
     return 0;
   }

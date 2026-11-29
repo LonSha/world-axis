@@ -1038,7 +1038,10 @@
       dynamic: ['wa-setting-search-count',
         'wa-epoch-holomap', 'wa-cataclysm-holomap', 'wa-finance-holomap', 'wa-theology-hub', 'wa-regiment-hub', 'wa-prison-hub', 'wa-bloodline-hub', 'wa-engineering-hub', 'wa-dungeon-hub', 'wa-eco-hub', 'wa-court-hub', 'wa-trauma-fold', 'wa-blackmarket-fold', 'wa-shadow-network-fold', 'wa-naval-fold'] },
     { page: 'world', ids: [], cond: ['wa-current-auto-on','wa-current-auto-turns'] },
-    { page: 'inject', ids: [], cond: ['wa-collector-enabled','wa-collector-tokens','wa-changes-enabled','wa-budget-source-board','wa-inj-arc','wa-inj-arc-out','wa-inj-arc-absent'] },
+    // v2.616.0（RVW-3）：生成前审稿台的两个设置项。它们只在 directorReview 装载时才有控件
+    //   （引擎缺席时那一节如实降级成一行说明）⇒ 归 cond 档而非 ids 档：写进 ids 会在
+    //   「模块未装载」的装载序用例里被判成恒缺的假红。
+    { page: 'inject', ids: [], cond: ['wa-collector-enabled','wa-collector-tokens','wa-changes-enabled','wa-rvw-enabled','wa-rvw-maxage','wa-budget-source-board','wa-inj-arc','wa-inj-arc-out','wa-inj-arc-absent'] },
     { page: 'tools', ids: [], cond: ['wa-par-round','wa-par-continue','wa-rfa-scan','wa-rfa-out','wa-opj-line','wa-fag-line','wa-ens-line','wa-byte-line','wa-cnt-line','wa-bnd-line','wa-pls-line','wa-psc-line','wa-cal-line','wa-tlx-line','wa-rfa-line'] },
     { page: 'events', ids: [], cond: ['wa-sc-capacity','wa-cm-capacity','wa-inv-capacity','wa-af-capacity','wa-ops-capacity'] },
     { page: 'desk', ids: ['wa-wdesk-ns', 'wa-wdesk-load', 'wa-wdesk-stat',
