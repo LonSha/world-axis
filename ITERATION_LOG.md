@@ -9201,3 +9201,64 @@ module-registry / dead-export / engines-ns / test-surface 四门全绿 · 证据
 **未做（如实登记）**：2/3/4/5/7/8/12/13/16 仍为 planned 或 partial；9 为 evidence-gap。
 这些项缺的是入口设计、owner 写口或真宿主环境，不能用脚本桩冒充完成。
 全量回归按用户要求在计划收口后执行。
+
+### R291 · 2026-11-29 · v2.616.0 · 生成前审稿台 / 本场红线 / 楼层规划流水（三引擎 + 真接线面）
+> 本轮不写死 hash；读数全部来自当场实测（inventory / 三本门禁 / 回归日志行号）。
+**用户要求**：继续推进加快速度；随后「把已经做好了，先提交并推送」。
+**新增三个引擎**：`director-review`（stage→四态→consume，abort 是唯一退出通道）、
+`director-redline`（本场写作边界：禁止｜改为，进注入源 `directorRedline`）、
+`director-plan-log`（每轮一条环形账，写 `store.directorPlanLog`）。三件默认全关（enabled:false）。
+**面板**：`ui/panel.js` 注入页新增「生成前审稿台」节 + `[data-rvw-act]` 四态按钮绑定 +
+`wa-rvw-enabled` / `wa-rvw-maxage` 两项设置（拒收码原样透传，不改写成人话）。
+**三支专锁**：`tests/director-{redline,review,plan-log}-v2616.js`（82 / 107 / 101 项），挂在 run.js 的 runLock 面。
+
+**本轮的真正工作是把「写了但没接上」的三层注册面补齐**（全量回归 75 处红全部指向这里）：
+1) `tests/run.js` LOAD 补三引擎（597→600）：此前 `v2840/a3` 报「装不上 directorRedline→buildBlock」，根因是 WA 上根本没这模块；
+2) `engines/tool-diag-tables.js` MODULE_EXPORTS 补三行：不补则出口面契约看不见它们，而 inject.js / panel.js 已在真读；
+3) `engines/inject-budget-tables.js` PRIORITY / ACCOUNTS 补「本场红线」（rank 2、fold:false / 叙事推进·约束）：settle-v2850 C1 由此转绿。
+
+**账本重测（全部 --update/--write，不手改数字）**：dead 2084→2102（三引擎里暂无产品消费方的口逐条带 src/refs/tref/own 证据）、
+dataOnly 848→853、仅测试 593→603、清册 refs 13577→13583 / 命名空间 598→601 / 成员 6328→6356；
+module-registry 600 文件 / 611 ns / 装载期边 498 / 调用期引用 804；出口面契约 531→533 ns / 3189→3191 成员 / 38202→38256 字符。
+
+**如实记账的缺口（未粉饰）**：`directorPlanLog.note()` **尚无产品调用点** —— 已按 `pending-wire` 类登记进
+`tests/ns-consumer-ledger.json`（含「谁会在什么时候读它」与复算命令），并在 B7 零读 ns 41→42 留下痕迹。
+同样，`directorReview.stage/consume` 也还没进 `core/interceptor.js` 的轮次装配点：面板能按、状态能改，
+但「暂存 / 下一轮放行」这条链在真机上还不会自己触发。这是下一轮的第一件事，不是已完成项。
+
+**两处真 bug（本轮修掉，不是跟位）**：
+· `director-review` / `director-plan-log` 的轮号原先兜底读 `s.evolution.round`（顶层幽灵读点族）——骨架缺字段时恒 0，
+  超龄判定与跨轮去重会静默失真；改为只问 `evolution.roundOf` 单一真源；
+· `pending().age` 在时钟缺席时算出负数（面板会写「已跨 -5 轮」且 stale 判据被负数恒假地放行）——钳到 0。
+`tests/director-review-v2616.js` 的 B16 正是抓到这个：它此前**从未被执行过**（文件在场、run.js 没挂 ⇒ 孤儿），
+本轮挂上后才现形。
+
+**门禁读数（真跑）**：dead-export ✓ · module-registry ✓ · reject-code（见证 1025 / 死表 52 / 基线 948）✓ ·
+module-cycle 670 提供方 / 632 读面 / 4708 边 ✓ · module-cycle-v2107 65 项 ✓ · ns-consumer 72 项 ✓ ·
+settle-v2830 55 项 ✓ · settle-v2841 20 ✓ · settle-v2850 60 ✓ · segment-extract 128 ✓ · ui-gate 60/0。
+
+**收尾第二批（同日）——两条「写了但从没被执行过」的判据现形**：
+这两条都不是新增，是**判据自身**在第一次真跑时报的错；处置一律是「先量现场、再改判据面」，没有一条靠放宽口径变绿。
+
+1) `tests/q9-evidence-ledger-v2226.js` B10g：真跑报「不符 18 条 > 阈值 13」。根因**不是版本漂移**，
+   是段界正则认不出日志的真实标题形态 —— 日志现有 306 个 R 标题，旧正则只认出 275 个；
+   其中 14 个**本来就没有版本**（`### R1`、`### R106/R107/R108` 三次仓库整理、`### R-PLAN-20261024`
+   与 6 个 `### R-WP-*-20261024` 工作日切片、`### R-V22-OPV22-*`），17 个**有版本但形态不同**
+   （`### R225 · v2.274.0（…` 无日期、`## R289 · v2.614.0 · …` 只用中圆点、`### R159 收尾段 · …`）。
+   不开段的代价不是「漏一条」而是**整段正文被并进上一段**：`### R-WP-A1/A2/A3`（v2.231.0 的切片）
+   被并进 2500 行外的 `### R67 · v2.84.0`，4 个 exp 文件的提及全被算到 v2.84.0 头上 ⇒ 假红。
+   改法：任何 `#… R` 标题都开段、版本从**该行**取、取不到就**不归属**（宁可不判，也不挂到别版头上），
+   18 → 8；再把这 8 条按「各自在哪一段、以什么由头被点名」逐条登记成白名单（B10g/B10g2/B10g3 三向钉：
+   清单外的任何不符立刻红、清单里的修好了必须删账、清单写的「标题版/日志版」与现场不一致也红）。
+   顺手修掉原断言的**文案与比较值不同批**（文案写「阈值 ≤12」、比较值写 `<= 13`）。
+2) `tests/u4-export-lifecycle-v2191.js` B2：这台锁自 v2.569.0 起没被执行过，第一次真跑报「实 381 ≠ 账 378」。
+   差的不是「新增未处理」，是时效自己走过去：8 条登记的复查期在 v2.589~v2.598 落地
+   （`attireState` / `mapEditor` / `arcGuideBridge` 的 settings 口 ×2、`pendingRecon.stat`、`refineBridge.SOURCE_IDS`），
+   同时 `lostFound.getSettings/setSettings` 因获得真实消费者被 `--register` 移除（HEAD 账本复算 383 → 本轮 381 差的就是这两条）。
+   处置：8 条逐条复查（`grep -rn --include=*.js '<ns>.<mem>' .` 全仓 0 命中 ⇒ 仍零引用），
+   结论「保留、等面板设置面接线」，按 `reviewAfter` 语义续一个窗到 2.622.0，理由写进各自 `why` 的〔复查 v2.616.0〕段；
+   常量按「少了必须同步下调」跟到 373。**不是一重建就把全表往后挪**（那条由 `consumer-types.js` 的 `keep()` 硬拦、本锁 E 段盯）。
+
+**收尾读数（真跑）**：q9-evidence-ledger **69 / 0**（原 66 / 1）· u4-export-lifecycle **pass 41** ·
+o8-consumer-gate **38 / 0** · `tools/consumer-types.js --register` 幂等（连跑两次 md5 不变，391 条登记）·
+证据索引重建 714 条（verified 28 / wired 631 / consumed 7 / unwired 48）。

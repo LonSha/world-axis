@@ -72,7 +72,11 @@ const CLASSES = ['wired', 'readonly-api', 'stale', 'derived-handle', 'gate-selfw
 //   而那道桥有真产品读面（工具页「事实老化面」段）。**这不等于原来的缺口被治好**：
 //   桥今天报的正是「no-last-turn，本读数不可用」—— 出表的是「零读」，不是「无数据」。
 //   复算：grep -rn 'WA.factAge' engines/fact-age-bridge.js
-const BASE_DEAD_NS = 41;   // v2.603.0（CAL-1）：42 → 41 = calendarPlan 出表（calendar-custom-bridge 现读 getMonths / stat，
+// v2.616.0（PLG-1）：41 → 42 = directorPlanLog 入表。它不是「设计上零读」也不是缺陷掩盖：
+//   engines/director-plan-log.js 已落地（note/stat/view 全在），但 core/interceptor.js 的轮次
+//   装配点**尚未**调 note() ⇒ store.directorPlanLog 恒空。按 pending-wire 类如实入账，
+//   evidence 里写明「谁会在什么时候读它」；接线完成（有真调用点）后必须删这一行。
+const BASE_DEAD_NS = 42;   // v2.603.0（CAL-1）：42 → 41 = calendarPlan 出表（calendar-custom-bridge 现读 getMonths / stat，
 //   读的是「注释承诺的三件事，实现做了几件」；销的是「零读」，不是「历法功能已完成」—— labelBack 依然不存在）。
 //   v2.602.0（PSC-1）：43 → 42 = purifyScope 出表。
 // v2.601.0（PLS-1）：44 → 43 = polish 出表（polish-bridge 现读 CHANNEL / getSettings / stat，成了它第一个产品面读者 —— 读的是「通道名不在名单、实际回落 default」这条用户看不见的走向）。

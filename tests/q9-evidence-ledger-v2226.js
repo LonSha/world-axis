@@ -242,13 +242,32 @@ function runB(a) {
   //   「### Rn · 日期 · vX」）。旧正则只认前者 ⇒ 新条目（含 v2.410.0 两把专锁的提及）全被
   //   并进最后一个 ### 段，B10g 以 14>12 假红。两种标题格式**都**开段，段界仍取「下一个
   //   任一格式标题」——判据语义不变，只是解析面跟上日志的真实格式演进。
+  //   v2.616.0 再跟位一次（这次是**段界本身**的形态债）：日志现在有 306 个 R 标题，上一版
+  //   正则只认出 275 个。漏掉的 31 个分两类 ——
+  //     ① 14 个**本来就没有版本**：`### R1 · 2026-09-20 · 建立迭代日志`、`### R106/R107/R108`
+  //        （三次仓库整理，无功能改动）、`### R-PLAN-20261024` 与 6 个 `### R-WP-*-20261024`
+  //        （双九项的工作日切片）、`### R-V22-OPV22-3/-4-20261111`；
+  //     ② 17 个**有版本但形态不同**：`### R225 · v2.274.0（V6 收口）…`（无日期）、
+  //        `## R289 · v2.614.0 · …`（只用中圆点，没有全角括号）、`### R159 收尾段 · 2026-10-08 ·
+  //        v2.173.0 …`（带中缀说明）。
+  //   不开段的代价不是「少算一条」而是**整段正文被并进上一段**：`### R-WP-A1/A2/A3` 三段
+  //   （v2.231.0 的工作量切片）此前被并进 2500 行外的 `### R67 · v2.84.0`，于是 4 个 exp 文件的
+  //   提及全被算到 v2.84.0 头上 ⇒ B10g 以 18>13 假红（18 条里 10 条是这么来的，不是真漂移）。
+  //   判据语义一字未动（「标题自述版必须落在该文件被提及的某段版本集里」），改的只是
+  //   「段界认不认得出日志的真实标题形态」。无版本段**不归属**：宁可不判，也不把提及挂到
+  //   别的版本头上（这条是本节最要紧的取舍 —— 归属错的代价是假红，不归属的代价是漏判，
+  //   而漏判只可能发生在「整段本来就没有版本号」的规划/整理段里）。
   const logSrc = RD('ITERATION_LOG.md');
-  const segRe = /^(?:### R\d+ · \d{4}-\d{2}-\d{2} · v|## R\d+（v)(\d+\.\d+\.\d+)/gm;
+  const segRe = /^#{1,4} R[^\n]*/gm;
   const segs = [];
   let mm2;
-  while ((mm2 = segRe.exec(logSrc)) !== null) segs.push({ pos: mm2.index, ver: mm2[1] });
+  while ((mm2 = segRe.exec(logSrc)) !== null) {
+    const vm = /v(\d+\.\d+\.\d+)/.exec(mm2[0]);
+    segs.push({ pos: mm2.index, ver: vm ? vm[1] : null });
+  }
   const logMap = {};
   segs.forEach(function (sg, i) {
+    if (!sg.ver) return;                       // 无版本段不参与归属(见上)
     const end = i + 1 < segs.length ? segs[i + 1].pos : logSrc.length;
     const seg = logSrc.slice(sg.pos, end);
     const re = /tests\/([A-Za-z0-9_.\-]+\.js)/g;
@@ -265,16 +284,52 @@ function runB(a) {
     if (!vs) return false;
     return vs.indexOf(r.version) < 0;
   });
-  // 允许少数「交付后又被改过」的老文件(标题写的是原始交付版)⇒ 只钉多数
-  // v2.601.0 跟位：12 → 13。新增的第 13 条是 tests/orphan-engine-adjudication-v2550.js：
-  //   它 v2.550.0 入库，但直到 v2.600.0（R275）才**第一次**在日志里被点名，而点名它的段
-  //   版本是 2.600.0 ⇒ 它从「日志里查无此文件」（判据跳过）变成「提及了但版本不符」。
-  //   这不是判据放宽：口径「标题自述版必须落在某段版本集里」一字未动，变的是现场一条文件的
-  //   状态（未提及 → 提及但不符）。真正的修法只能给它补一个 v2.550.0 的历史段，
-  //   而那段本来就不存在 —— 所以如实登记为第 13 条例外，不伪造历史段。
-  a(crossBad.length <= 13, 'B10g: 标题自述版与 ITERATION_LOG 的 R 条目段交叉一致(不符 '
-    + crossBad.length + ' 条,阈值 ≤12:交付后改过的老文件)',
-    crossBad.slice(0, 3).map(function (r) { return r.file; }).join(','));
+  // 允许少数「交付后又被改过」的老文件(标题写的是原始交付版)⇒ 逐条登记。
+  //   v2.601.0~v2.615.0 用的是「条数 ≤13」；v2.616.0 改成**白名单 + 双向钉**，因为条数阈值
+  //   有个真漏洞：一条修好 + 一条新增可以互抵，账面不动。三条判据分别咬：
+  //     B10g  现场出现清单之外的不符项 ⇒ 红（新增漂移立刻现形）
+  //     B10g2 清单里的文件不再不符 ⇒ 红（修好了必须删账，防僵尸账本）
+  //     B10g3 清单写的「标题版 / 日志版」与现场不一致 ⇒ 红（账本不许写成想当然）
+  //   为什么这些文件只能登记、不能靠「补一个历史段」洗白：日志是**已发生事实的记录**，
+  //   给 v2.550.0 补一段它当时并不存在的交付记录就是伪造历史 —— 仓规「只修指路和证据
+  //   索引，不重写历史文档」。所以如实登记，每条写清「它是在哪一段、以什么由头被点名的」。
+  const B10G_KNOWN = {
+    'tests/orphan-engine-adjudication-v2550.js': { title: '2.550.0', log: '2.600.0',
+      why: 'v2.550.0 入库；直到 v2.600.0 的零读 ns 定性段才第一次带 tests/ 全路径被点名' },
+    'tests/s3-b2-e2-v2182.js': { title: '2.182.0', log: '2.205.0',
+      why: '交付 v2.182.0；日志只在 v2.205.0 的「判据面同步」段点名（B19 版本断言跟位）' },
+    'tests/s3-b4-n11-v2229.js': { title: '2.229.0', log: '2.228.0',
+      why: '标题 v2.229.0（N11 交付）；N11 的四项缝与 v2.228.0 同批写，段版本低一档' },
+    'tests/stitch-ledger-truthfulness-v2552.js': { title: '2.552.0', log: '2.613.0',
+      why: '交付 v2.552.0；唯一全路径点名在 v2.613.0 的四处跟位清单（17/2 → 19/0）' },
+    'tests/style-craft-v2510.js': { title: '2.51.0', log: '2.62.0',
+      why: 'v2.510 的临时脚本 tools/smoke_v2510_p4.js 到 v2.62.0 才转正为 tests/ 下的它' },
+    'tests/v11-field-writers.js': { title: '2.300.0', log: '2.610.0',
+      why: '交付 v2.300.0；只在 v2.610.0 的「扫描面被判据自己锁死」条被点名' },
+    'tests/v11-push-api-registry.js': { title: '2.299.0', log: '2.612.0',
+      why: '交付 v2.299.0；只在 v2.612.0 的「只有 module.exports、无顶层执行」条被点名' },
+    'tests/x4-resolve-v2128.js': { title: '2.128.0', log: '2.142.0',
+      why: '交付 v2.128.0；只在 v2.142.0 的「族三 x4 尾锚失效」条被点名' }
+  };
+  const unreg = crossBad.filter(function (r) { return !B10G_KNOWN[r.file]; });
+  a(unreg.length === 0, 'B10g: 标题自述版落在 ITERATION_LOG 该文件被提及的段版本集里(未登记 '
+    + unreg.length + ' 条,阈 0;历史例外见 B10g2/B10g3)',
+    unreg.slice(0, 3).map(function (r) { return r.file + ':' + r.version; }).join(','));
+  const badFiles = crossBad.map(function (r) { return r.file; });
+  const zombie = Object.keys(B10G_KNOWN).filter(function (f) { return badFiles.indexOf(f) < 0; });
+  a(zombie.length === 0, 'B10g2: 登记过的历史例外仍然在册(不符项已消失 ⇒ 必须删账,僵尸 '
+    + zombie.length + ' 条)', zombie.slice(0, 3).join(','));
+  const b10gDrift = [];
+  crossBad.forEach(function (r) {
+    const k = B10G_KNOWN[r.file];
+    if (!k) return;
+    const vs = (logMap[r.file.replace(/^tests\//, '')] || []).join('+');
+    if (k.title !== r.version || vs !== k.log) {
+      b10gDrift.push(r.file + ' 标题 ' + r.version + '(账 ' + k.title + ') 日志 ' + vs + '(账 ' + k.log + ')');
+    }
+  });
+  a(b10gDrift.length === 0, 'B10g3: 登记项的标题版/日志版两栏与现场逐字一致(漂移 '
+    + b10gDrift.length + ' 条)', b10gDrift.slice(0, 2).join(' | '));
   // 账本不是手写的:counts 与当场 summary 一致
   const led = ledgerNow();
   a(!!led, 'B9: 账本在库里且可解析');

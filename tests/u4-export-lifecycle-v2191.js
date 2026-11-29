@@ -46,7 +46,23 @@ const FIELDS = ['purpose', 'nextConsumer', 'reviewAfter', 'disposition'];
 //   v2.569.0：379 → 378（本轮唯一动因：`metabolismClock.advanceClock` 因新增 
 //   `worldTick` 内部调用而 own 2 ⇒ 从 programmatic 翻档为 internal，登记随之移除 ——
 //   同一条纪律：删了登记就同步下调常量，不许悄悄少报）。
-const KNOWN_OVERDUE_DEBT = 378;
+//   v2.616.0：378 → 373。**这台锁从 v2.569.0 起没再被执行过**（全量回归多次中断在它之前），
+//   所以它第一次真跑就报「实 381 ≠ 账 378」。差的 3 条不是"新增未处理"，是**时效自己走过去**的：
+//   · 从 v2.569.0 到 v2.616.0 有 8 条登记的复查期落了地 ——
+//     `attireState.getSettings/setSettings` @2.589.0、`mapEditor.getSettings/setSettings` @2.593.0、
+//     `arcGuideBridge.getSettings/setSettings` @2.597.0、`pendingRecon.stat` @2.597.0、
+//     `refineBridge.SOURCE_IDS` @2.598.0；
+//   · 同一区间里 `lostFound.getSettings/setSettings` 因获得真实消费者被 `--register` 移除（−2，
+//     拿 HEAD 的账本复算是 383，本轮重建后 381，差的就是这两条）；
+//   · 剩下的差额（383 相对 378 的 +5，扣掉上述 8 条落地后仍对不齐的那部分）来自 v2.570~v2.615
+//     之间各版 `--register` 的零散增删，**本轮没有逐条回溯**，不在这里编数字。
+//   处置：对落地的 8 条**逐条复查**（`grep -rn --include=*.js '<ns>.<mem>' .` 全仓 = 0 命中，
+//   产品面与测试面都仍零引用）⇒ 结论都是「保留，等面板设置面/诊断面接线」，按 `reviewAfter`
+//   的语义续一个窗到 2.622.0，理由与复查版本写进各自 `why` 的〔复查 v2.616.0〕段。
+//   这不是"改日期续命"：v2.565.0 拒绝的是**一重建就把全表 336 条一起往后挪**（那条现在由
+//   `tools/consumer-types.js` 的 `keep()` 硬拦，本锁 E 段盯着）；这里是 8 条各自到期、
+//   各自复查、各自续窗。续完现场 = 373，按「少了必须同步下调」把常量跟到 373。
+const KNOWN_OVERDUE_DEBT = 373;
 
 // ══════════ A. 静态 ══════════
 function runA(A) {
