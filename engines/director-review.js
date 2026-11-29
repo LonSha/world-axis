@@ -132,7 +132,11 @@
     if (!__pending) return { ok: false, reason: 'no-pending', blocks: [], text: '', round: 0 };
     if (!__pending.approved) { __stat.refused += 1; __stat.lastReason = 'not-approved'; return { ok: false, reason: 'not-approved', blocks: [], text: '', round: __pending.round }; }
     const cur = (opt && typeof opt.round === 'number') ? opt.round : roundOf();
-    const age = cur - __pending.round;
+    // 时钟缺席（evolution 未装载 / 无头桩）时 cur=0，age 会变成负数 —— 面板就会写
+    //   「已跨 -5 轮」这种鬼话，且「超龄即弃」的判据会被负数恒假地放行。钳到 0：
+    //   读不到当前轮次时**当作同一轮**（保守、不冒充过期、也不伪造过期），与「算不出来
+    //   就报不出 stale」同一口径。
+    const age = Math.max(0, cur - __pending.round);
     const maxAge = Math.max(0, Number(cfg.maxAgeRounds) || 0);
     if (age > maxAge) {
       const lost = __pending.blocks.length;
@@ -200,7 +204,7 @@
       approved: !!__pending.approved,
       note: __pending.note,
       stagedAt: __pending.stagedAt,
-      age: roundOf() - __pending.round
+      age: Math.max(0, roundOf() - __pending.round)
     };
   }
 
