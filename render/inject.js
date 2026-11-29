@@ -268,7 +268,14 @@
     //   模型会照旧把「撬开了锁」写下去，而账本里明明躺着一个 fumble。
     //   与 narrowConsumers 同一条理由取默认 **true**：`buildBlock()` 在开关关着（引擎默认关）
     //   或最近没有票时返回 ''，空块不入正文，故不给老用户凭空多出一段约束。
-    'mixedIndex', 'outcomeDice'];
+    'mixedIndex', 'outcomeDice',
+    // v2.616.0（RTL-1）：本场动态红线（禁止什么｜改为怎么处理）。与源表/def/VIS_NAMES/SRC_NAME/
+    //   注入分支 **五处同批**登记 —— 只加分支不加源表 = 开关点了零效果；只加源表不加分支 =
+    //   声明了没人消费（v2.38.0 echoes 原样复刻）。本仓 948 条拒收码全是机器判据，
+    //   从没有一处告诉正文模型「那该改写成什么」—— 这就是本源补的那一维。
+    //   默认 **true**：`buildBlock()` 在开关关着（引擎 DEF.enabled=false）时恒返回 ''，
+    //   空块不入正文，故默认开不给老用户凭空多出任何约束。
+    'directorRedline'];
   const __REG = { key: LS_KEY, def: { sceneIntent: true, clock: true, background: true, people: true, currents: true, echoes: false, memory: true, opinion: false, pulse: true, ledger: true, digest: true,
         // 默认 **false**：与 rules.craft「未开启时不额外约束」一致。默认 true 会让所有
         //   老用户凭空多出一段约束——而他们从没开过这个设置面，也看不到是哪来的。
@@ -400,7 +407,11 @@ style: false,
         narrowConsumers: true, mixedIndex: false,
         // v2.611.0（R286 DWR-1）：判定票。同 narrowConsumers 的理由取默认 true ——
         //   `outcomeDice.buildBlock()` 在开关关着时恒返回 ''，默认开不产生任何 token。
-        outcomeDice: true }, module: 'render' };
+        outcomeDice: true,
+        // v2.616.0（RTL-1）：本场动态红线。同 narrowConsumers 的理由取默认 true ——
+        //   `directorRedline.buildBlock()` 在引擎开关关着（DEF.enabled=false）时恒返回 ''，
+        //   默认开不产生任何 token；开了引擎才有那一段「禁止｜改为」的边界。
+        directorRedline: true }, module: 'render' };
   // v2.3.0: 读路径统一走 settingsBus（写路径早已迁移）——可见性配置损坏此前静默回落默认
   /**
    * v2.4.0: 可见性读入口（含子键缺口自愈 + 声明完整性检查）。
@@ -755,7 +766,11 @@ style: false,
     //   否则用户唯一能看见它的地方（注入日志 / 面板开关）裸露英文键名。
     //   取名口径同 diplomacy：答「这一段是什么」—— 「判定票」明示它是一次掷骰的结果，
     //   不是「难度」「检定规则」这类**会被人当成世界参数**的名字。
-    outcomeDice: '判定票'
+    outcomeDice: '判定票',
+    // v2.616.0（RTL-1）：本场动态红线的显示名。缺此项 ⇒ 失败台账（SRC_NAME）会把英文键名
+    //   `directorRedline` 直接写给用户看。取名口径同 genGate：答「这一段是什么」，
+    //   而不是「哪个模块产的」——它进正文的是那份边界清单，不是模块名。
+    directorRedline: '本场红线'
   };
   // ── v2.91.0 O4：开关两面对账 ──────────────────────────────────────────
   /**
@@ -2110,6 +2125,14 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (vis.outcomeDice && WA.outcomeDice) {
         const db = engineCall('outcomeDice', function () { return WA.outcomeDice.buildBlock(); });
         if (db) items.push({ source: '判定票', content: db });
+      }
+      // v2.616.0（RTL-1）：本场动态红线。位置刻意排在「近端事件」**之前**：
+      //   它是**写作边界**而不是现场情报 —— 预算吃紧时先被折叠的应当是可省的事实块，
+      //   而边界一旦被折叠，模型就会按旧习惯写出已经被否掉的处理方式。
+      //   口径与既有各源完全一致：可见性关 / 模块缺席 / 引擎关着 / 无排期 ⇒ 空串，零 token。
+      if (vis.directorRedline && WA.directorRedline) {
+        const rlb = engineCall('directorRedline', function () { return WA.directorRedline.buildBlock(); });
+        if (rlb) items.push({ source: '本场红线', content: rlb });
       }
       // v0.7: 近端事件一次性消费
       // v2.86.0 A5：本块既是读也是**写**（一次性消费要清 nearEvent），故整体守卫。

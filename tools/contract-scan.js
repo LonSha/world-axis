@@ -273,6 +273,23 @@ const EXEMPT = {
   //   一个是「看的角度」，一个是「谁在看」—— 值域数量、语义、判据全不同，**不许互相校验**：
   //   若强行统一，就会出现「衣服的观察角度必须等于叙事视角」这种语义错配。
   VIEWS: '同名不同义的「视角表」：attire-state=穿着观察视角六档（front/back/side/close/moving/seated，判据是 crop() 该交哪些部件、哪些细节被遮挡）、perspective-lock=叙事视角二档（omniscient/player，判据是叙述者有没有越过角色认知）',
+  // v2.615.x（开发者面重构轮）补三条 —— 都是「桥接家族各报各的状态」，同名不同义，逐条说清：
+  //     · ORDER：binding-bridge=**这条绑定作用在哪种对象上**（char / chat / default 三档，
+  //       判据是绑定表的键该挂到人物还是聊天）；rules=**规则域在文档里先写哪一块**
+  //       （blackbox/craft/economy/enemy/event/… 十几个领域，判据是规则手册的书写顺序）。
+  //       一个是「作用对象」，一个是「规则领域」—— 值域不该相同，也不该互相校验。
+  ORDER: '同名不同义的「顺序表」：binding-bridge=绑定作用对象三档（char/chat/default，判据是这条绑定挂在人物还是聊天上）、rules=规则域的书写顺序（blackbox/craft/economy/enemy/event/faction/influence/info/persona/protocol/regional/relation/reputation/trends/wind/world，判据是规则手册里先写哪一块）',
+  //     · VERDICT：五座桥各自报**自己这座桥通不通**（calendar-custom / polish / purify-scope / time-axis
+  //       报 ok / module-missing / drift / no-settings / never-set …，各自取值域由本桥的失败面决定）；
+  //       而 probe 的 VERDICT 是**审问裁决**（clear / guilty / undecided）。
+  //       前者是「这座桥通不通」，后者是「这个人有没有罪」—— 同形不同义，绝不可互相校验。
+  VERDICT: '同名不同义的「裁定」：桥接家族（calendar-custom-bridge / polish-bridge / purify-scope-bridge / time-axis-bridge）报的是本桥状态（ok/module-missing/drift/no-settings/never-set/table-empty 等，各桥取值域由自身失败面决定）、probe=审问裁决（clear/guilty/undecided，判据是这条线索指向谁）',
+  //     · WHY：各桥各报**为什么不通** —— binding 五码（empty/module-missing/no-store/ok/scope-drift）、
+  //       byte-budget 五码（含 no-text/unknown-name）、contrast 四码（no-css/no-dom/no-var）、
+  //       ensemble 十码（bad-strategy/no-channel-ready/router-error/strategy-drift…）。
+  //       语义都是「为什么」，但**取值域由各桥自己的失败面决定**：把两边合成一个词表，
+  //       会让「字节预算没正文可用」与「绑定作用域漂了」长得一样。
+  WHY: '同名不同义的「原因表」：binding-bridge=绑定失败面（empty/module-missing/no-store/ok/scope-drift）、byte-budget-bridge=字节预算失败面（含 no-text/unknown-name）、contrast-bridge=对比度失败面（no-css/no-dom/no-var）、ensemble-bridge=多路选优失败面（bad-strategy/no-channel-ready/router-error/strategy-drift…）、polish-bridge=润色失败面（off-list/drift/no-router）、time-axis-bridge=时间轴失败面（drift/no-store）——各桥取值域由自身失败面决定，互不通约',
 
 };
 

@@ -217,6 +217,10 @@
         //   SRC_NAME 逐字同批登记 —— 只加源表不加显示名 ⇒ 注入页把开关渲染成裸英文键
         //   `outcomeDice`，而那是玩家唯一能开关它的地方。
         outcomeDice: '判定票',
+        // v2.616.0（RTL-1）：本场红线的显示名。与 render/inject.js 的 SOURCES / SRC_NAME /
+        //   注入分支 source 名逐字同批登记 —— 只加源表不加显示名 ⇒ 注入页把开关渲染成
+        //   裸英文键 `directorRedline`，而那是玩家唯一能开关它的地方。
+        directorRedline: '本场红线',
     // v2.529.0（收口 v2560/【D】的 14 条缺口）：V28 新增的 14 个注入源**只进了源表、
     //   没进显示名表** ⇒ 注入页/导演页把这些开关渲染成裸英文键名，而那是用户唯一能
     //   开关它们的地方（同 v2.56.0 / v2.96.0 / v2.117.0 的理由）。名字取自
@@ -519,6 +523,15 @@
   /** v2.109.0（#7）：上一次「基准面」按下时的性能快照。存在的意义就是**下次能比对**——
    *   没有它，`importSnapshot` 只能与现场自比（恒等），那是看起来有值、其实没有意义的读数。 */
   let lastPerfSnap = null;
+  /** v2.616.0（RVW-4）：审稿台上一次按下的回执。存在的作用是**按下之后看得见**——
+   *   四态按钮只改状态、不触发生成，所以按下去屏幕上一个字都不会变（除了下面的计数），
+   *   用户会以为按钮坏了。这里把引擎回执原样带到下一次渲染里，含拒收码（disabled / no-pending /
+   *   bad-action）——**不改写成人话**，改写了「按了但没生效」就会像成功，那种假成功最难查。 */
+  let __rvwTip = '';
+  /** v2.616.0（RVW-4）：四态人话映射。只用于回执排版，**不参与任何判据**——
+   *   引擎侧的合法动作集是 `WA.directorReview.ACTIONS`，这里多一个少一个都不会让
+   *   非法动作变合法（`decide()` 自己按白名单拒收并报 bad-action）。 */
+  const RVW_ACT_NAME = { approve: '放行', rerun: '重排', skip: '跳过', abort: '中止' };
 
   function h(html) { const d = mainDoc.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
   /** v2.539.0（P0 护栏 + 反馈层）：
@@ -2487,15 +2500,102 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     if(WA.worldChanges)out+='<div class="wa-item">'+esc(WA.worldChanges.view().text)+'</div>';
     out += '<div class="wa-sec">逐源共享预算看板</div>';
     out += (function(){
-      const li=WA.store.get().lastInjection,v=li&&li.volume;
-      if(!v)return '<div class="wa-dim">尚无本轮体积账；先发生一次注入。</div>';
-      const budget=li.budget,cap=v.totalCap;
-      const head='<div class="wa-dim">已用 '+esc(String(v.tokens))+' tokens / '+(cap?esc(String(cap))+'（'+Math.round(v.tokens/cap*100)+'%）':'不限额')+'；各源共享同一池，无独立额度。</div>';
-      return '<div id="wa-budget-source-board">'+head+(v.rows||[]).map(row=>{
-        const folded=(budget&&budget.folded||[]).filter(x=>x.source===row.source).length;
-        const dropped=(budget&&budget.dropped||[]).filter(x=>x.source===row.source).length;
-        return '<div class="wa-kv"><span>'+esc(row.source)+'</span><b>'+esc(String(row.tokens))+' tokens · 折叠 '+folded+' · 丢弃 '+dropped+'</b></div>';
-      }).join('')+'</div>';
+       const li=WA.store.get().lastInjection,v=li&&li.volume;
+       if(!v)return '<div class="wa-dim">尚无本轮体积账；先发生一次注入。</div>';
+       const budget=li.budget,cap=v.totalCap;
+       const head='<div class="wa-dim">已用 '+esc(String(v.tokens))+' tokens / '+(cap?esc(String(cap))+'（'+Math.round(v.tokens/cap*100)+'%）':'不限额')+'；各源共享同一池，无独立额度。</div>';
+       return '<div id="wa-budget-source-board">'+head+(v.rows||[]).map(row=>{
+         const folded=(budget&&budget.folded||[]).filter(x=>x.source===row.source).length;
+         const dropped=(budget&&budget.dropped||[]).filter(x=>x.source===row.source).length;
+         return '<div class="wa-kv"><span>'+esc(row.source)+'</span><b>'+esc(String(row.tokens))+' tokens · 折叠 '+folded+' · 丢弃 '+dropped+'</b></div>';
+       }).join('')+'</div>';
+     })();
+    // ── v2.616.0（RTL-3）：注入体检 ────────────────────────────────────────
+    // 为什么单开这一节：上面的「逐源看板」只报**绝对 token**，而「谁在吃预算」看的是
+    //   **占比**。绝对数要心算，占比一眼就看见 —— 这正是 `injectBudget.volumeView()`
+    //   已经在算 `chars/tokens/items` 却没有任何界面读它的原因（dataOnly 之一）。
+    // 零消耗：全部取自已落账的 `lastInjection.volume`，不重跑任何引擎、不发一次请求。
+    out += '<div class="wa-sec">注入体检<span class="wa-dim">（零消耗：只读已落账的本轮体积，不重算）</span></div>';
+    out += (function () {
+      try {
+        const li = (WA.store && WA.store.get) ? WA.store.get().lastInjection : null;
+        const v = li && li.volume;
+        if (!v) return '<div class="wa-item wa-dim">尚无本轮体积账 —— 发生一次注入后此处按占比排序。</div>';
+        const rows = Array.isArray(v.rows) ? v.rows.slice() : [];
+        if (!rows.length) return '<div class="wa-item wa-dim">本轮体积账里没有任何源（注入链未构造出可计量的块）。</div>';
+        const total = rows.reduce(function (n, r) { return n + (Number(r.tokens) || 0); }, 0) || 1;
+        // 按 token 降序：谁在吃预算，第一行就是答案。
+        rows.sort(function (x, y) { return (Number(y.tokens) || 0) - (Number(x.tokens) || 0); });
+        let h = '';
+        h += '<div class="wa-dim">共 ' + esc(String(rows.length)) + ' 源 · 合计 ' + esc(String(total)) + ' tokens'
+          + (v.totalCap ? ' · 占用 ' + Math.round(total / v.totalCap * 100) + '%' : ' · 不限额') + '</div>';
+        h += rows.map(function (r) {
+          const pct = Math.round((Number(r.tokens) || 0) / total * 100);
+          // 条形用 CSS 宽度画，不依赖任何图表库（本仓零前端依赖）。
+          const bar = '<span style="display:inline-block;height:6px;width:' + Math.max(1, pct) + '%;'
+            + 'background:var(--wa-accent,#7aa2f7);border-radius:3px;vertical-align:middle"></span>';
+          const over = r.over ? ' <b class="wa-log-warn">超</b>' : '';
+          return '<div class="wa-kv"><span>' + esc(r.source) + over + '</span>'
+            + '<b>' + esc(String(r.tokens)) + 't · ' + pct + '%</b></div>'
+            + '<div style="margin:-2px 0 6px">' + bar + '</div>';
+        }).join('');
+        // 体积 Top5 单列：与上面的占比排序不同 —— 占比回答「谁吃得多」，Top5 回答
+        //   「最该动的五块是哪五块」。两者在源数多时并不重合（长尾占比小但单项大）。
+        const top = rows.slice(0, 5);
+        h += '<div class="wa-dim" style="margin-top:6px">体积前 ' + top.length + ' 大区块：'
+          + top.map(function (r) { return esc(r.source) + '(' + esc(String(r.chars)) + '字)'; }).join('、') + '</div>';
+        return h;
+      } catch (e) { return '<div class="wa-empty">读取注入体检失败（' + esc(e && e.message) + '）</div>'; }
+    })();
+    // ── v2.616.0（RVW-3）：生成前审稿台 ──────────────────────────────────
+    // 为什么面板上必须有这一节（否则引擎就是死模块）：`directorReview` 的四态是
+    //   **人工决定**，没有面板就没有人能按下那四个按钮 —— 那等于把「暂存 + 显式放行」
+    //   退化成一个永远不放行的黑洞（稿件进得去、出不来），比不做还糟。
+    //   与注入体检同址：两者都在回答「这一轮世界状态对模型说了什么」。
+    // 非阻塞的口径在这里也要说清：按钮只改状态、不触发任何生成，也不 await 宿主。
+    out += '<div class="wa-sec">生成前审稿台<span class="wa-dim">（非阻塞：放行后**下一轮**才生效，绝不卡住生成）</span></div>';
+    out += (function () {
+      try {
+        const DR = WA.directorReview;
+        if (!DR) return '<div class="wa-item wa-dim">审稿台模块未装载（旧加载序 / 加载失败）——此节不伪造在跑。</div>';
+        const cfg = DR.getSettings();
+        const pd = DR.pending();
+        const st = DR.stat();
+        let h = '';
+        h += '<label><input id="wa-rvw-enabled" type="checkbox" ' + (cfg.enabled ? 'checked' : '') + '/>'
+          + '启用审稿台<span class="wa-dim">（关着时拦截器照常每轮自动注入，逐字节与旧版一致）</span></label>';
+        h += '<label>待审稿最多跨几轮仍有效 <input id="wa-rvw-maxage" type="number" min="0" max="9" value="'
+          + esc(String(cfg.maxAgeRounds)) + '"/><span class="wa-dim">（超龄即弃，如实报 stale——不拿旧稿冒充本轮已审）</span></label>';
+        if (!cfg.enabled) {
+          h += '<div class="wa-item wa-dim">审稿台关着：没有待审稿件，生成链路一步都没被拦。</div>';
+        } else if (!pd.ok) {
+          h += '<div class="wa-item wa-dim">暂无待审稿件（拦截器合成后会在此出现）。</div>';
+        } else {
+          h += '<div class="wa-item"><b>待审 ' + esc(String(pd.blocks.length)) + ' 块 · 第 '
+            + esc(String(pd.round)) + ' 轮 · ' + (pd.approved ? '已放行（下一轮取走）' : '**未放行**（本轮不会注入）') + '</b>'
+            + (pd.age ? '<span class="wa-dim"> · 已跨 ' + esc(String(pd.age)) + ' 轮</span>' : '') + '</div>';
+          h += pd.blocks.map(function (b) {
+            return '<div class="wa-kv"><span>' + esc(b.source) + '</span><b>' + esc(String(b.chars)) + ' 字</b></div>';
+          }).join('');
+          h += '<div class="wa-row">'
+            + '<button class="wa-btn" data-rvw-act="approve" title="放行：标记为已批准，**下一轮**拦截器取走并注入。当下这一轮不注入——这是非阻塞的代价，也是它不卡生成的原因">放行</button>'
+            + '<button class="wa-btn" data-rvw-act="rerun" title="重排：丢弃当前稿件，下一轮重新合成。适用于「这份排期不对，别将就」">重排</button>'
+            + '<button class="wa-btn" data-rvw-act="skip" title="跳过：这一轮不注入也不保留稿件。只影响这一轮，不改开关">跳过</button>'
+            + '<button class="wa-btn" data-rvw-act="abort" title="中止：清空待审并**关闭审稿模式**，回到每轮自动注入（这是唯一的退出通道，不是「再来一次」）">中止</button>'
+            + '</div>';
+        }
+        h += '<div class="wa-dim">暂存 ' + esc(String(st.stages)) + ' · 取走 ' + esc(String(st.consumes))
+          + ' · 放行 ' + esc(String(st.approves)) + ' · 重排 ' + esc(String(st.reruns))
+          + ' · 跳过 ' + esc(String(st.skips)) + ' · 中止 ' + esc(String(st.aborts))
+          + ' · 超龄丢弃 ' + esc(String(st.stale)) + ' · 覆盖 ' + esc(String(st.overwritten))
+          + ' · 拒收 ' + esc(String(st.refused))
+          + (Object.keys(st.faults || {}).length ? ' · <b class="wa-log-warn">故障 ' + esc(JSON.stringify(st.faults)) + '</b>' : '')
+          + '</div>';
+        // v2.616.0（RVW-4）：上一次按下的回执（原样，含拒收码）。读一次就清 ——
+        //   留着会让界面上一直挂一条「上次按过什么」，与「当前待审状态」混在一起读不清。
+        if (__rvwTip) { h += '<div class="wa-item"><b>' + esc(__rvwTip) + '</b></div>'; __rvwTip = ''; }
+        return h;
+      } catch (e) { return '<div class="wa-empty">读取审稿台失败（' + esc(e && e.message) + '）</div>'; }
     })();
     out += '<div class="wa-sec">槽位落地<span class="wa-dim">（剧情约束类注入的独立分槽）</span></div>';
     out += (function () {
@@ -4962,6 +5062,43 @@ ${emptyDrill}
     if(collectorOn)collectorOn.onchange=()=>{WA.injectCollector.setSettings({enabled:collectorOn.checked});renderBody();};
     if(collectorCap)collectorCap.onchange=()=>{WA.injectCollector.setSettings({maxTokens:Number(collectorCap.value)});renderBody();};
     if(changesOn)changesOn.onchange=()=>{WA.worldChanges.setSettings({enabled:changesOn.checked});renderBody();};
+    // v2.616.0（RVW-4）：生成前审稿台 —— 四态按钮 + 两个设置项。
+    //   为什么绑在 bindBody 而不是渲染函数里：渲染只产出 HTML 字符串，bindBody 才是「重绘后必须
+    //   重绑」的那一处（与 data-desk-act / data-life-act 同规）。缺了这段，四枚按钮就是**画得出来、
+    //   按不动**的死界面 —— 而这节的全部意义就是「让人按下去」。
+    //   非阻塞纪律（与引擎侧同一条）：所有 handler 只改状态 + 重绘，**不 await 宿主、不触发生成**。
+    panelEl.querySelectorAll('[data-rvw-act]').forEach(function (btn) {
+      btn.onclick = function () {
+        const act = btn.getAttribute('data-rvw-act');
+        const dr = WA.directorReview;
+        const r = (dr && typeof dr.decide === 'function')
+          ? dr.decide(act)
+          : { ok: false, reason: 'decide-missing' };
+        __rvwTip = (r && r.ok)
+          ? ('已' + (RVW_ACT_NAME[act] || act) + '：' + String(r.count || 0) + ' 块'
+            + (act === 'approve' ? '（已放行，**下一轮**取走注入）' : (act === 'abort' ? '（审稿模式已关闭，回到每轮自动注入）' : '')))
+          : ('拒收：' + String((r && r.reason) || 'unknown'));
+        renderBody();
+      };
+    });
+    (function () {
+      const on = $('#wa-rvw-enabled');
+      if (on) on.onchange = function () {
+        const r = WA.directorReview ? WA.directorReview.setSettings({ enabled: !!on.checked }) : { ok: false, reason: 'module-absent' };
+        __rvwTip = r && r.ok ? ('审稿模式已' + (on.checked ? '开启' : '关闭（每轮自动注入，逐字节与旧版一致）')) : ('开关保存失败：' + String((r && r.reason) || 'unknown'));
+        renderBody();
+      };
+      const mg = $('#wa-rvw-maxage');
+      if (mg) mg.onchange = function () {
+        // 夹取 0..9：与引擎 normalize 同一区间，但这里**先夹再存**，不靠救火——
+        //   面板能让用户输进 99 这件事本身就是个洞（存进去后引擎再夹，读数与输入就打架了）。
+        const raw = parseInt(mg.value, 10);
+        const n = isNaN(raw) ? 1 : Math.max(0, Math.min(9, raw));
+        const r = WA.directorReview ? WA.directorReview.setSettings({ maxAgeRounds: n }) : { ok: false, reason: 'module-absent' };
+        __rvwTip = r && r.ok ? ('超龄轮数已设为 ' + n) : ('保存失败：' + String((r && r.reason) || 'unknown'));
+        renderBody();
+      };
+    })();
     // UI-P1（v2.518.0）：「此刻」卡的唯一按钮走宿主既有出口。
     //   页模块 ui/pages/now-page.js 只拼 HTML、零宿主调用；按钮行为属于面板的事，绑在这里。
     //   幂等：已绑过（onclick 已是函数）就跳过，重入不叠处理器。

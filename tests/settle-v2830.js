@@ -495,8 +495,13 @@ a(led.nsCount === 608 && led.loadedCount === 597,
   //   `injectBudgetTables` / `rejectRecoveryTables`：两个算法引擎在求值期先取表，
   //   这是**有意为之的装载期读**（index.js 把两个 tables 文件排在各自引擎之前），
   //   不是次序违规（orderViolation 仍为 0）。判据就此同批同步：六 ns → 八 ns。
-  a(Object.keys(providers).sort().join(',') === 'actionDeskRoutes,backstageProtocols,injectBudgetTables,l3Registry,perfTrace,pushApiRegistry,registerModule,rejectRecoveryTables,settingsBus,toolDiagTables,workflow,worldLabTables,worldTables',
-    'v2830/mr: 全库装载期只依赖十三个 ns（backstageProtocols / injectBudgetTables / l3Registry / perfTrace / pushApiRegistry / registerModule / rejectRecoveryTables / settingsBus / worldLabTables / worldTables / workflow）——'
+  // v2.615.x：装载期依赖面新增事件订阅口 `on`（core/interceptor.js 提供）——
+  //   engines/calendar.js 顶层就订阅 'floor:clock-restored'（`WA.on?.('floor:clock-restored', …)`），
+  //   这是**有意为之的装载期读**（index.js 的 LOAD_ORDER 把 core/interceptor.js 排在
+  //   engines/calendar.js 之前），不是次序违规：orderViolation 与「零硬边」两条更硬的
+  //   判据仍为 0，providerOrderOk 对所有 requires 也仍为真。判据就此同批同步：十三 ns → 十四 ns。
+  a(Object.keys(providers).sort().join(',') === 'actionDeskRoutes,backstageProtocols,injectBudgetTables,l3Registry,on,perfTrace,pushApiRegistry,registerModule,rejectRecoveryTables,settingsBus,toolDiagTables,workflow,worldLabTables,worldTables',
+    'v2830/mr: 全库装载期只依赖十四个 ns（actionDeskRoutes / backstageProtocols / injectBudgetTables / l3Registry / on / perfTrace / pushApiRegistry / registerModule / rejectRecoveryTables / settingsBus / toolDiagTables / worldLabTables / worldTables / workflow）——'
     + 'v2.182.0（第二批 · O3）：engines/perf-baseline.js 在装载期就对 perfTrace.CLASS_DEF 做深拷贝'
     + '（冻结预算副本），故 perfTrace 成了第四条装载期依赖 —— 也是唯一一条数据面硬边（前三条都是接口面）。'
     + '实测：摘掉 store/clock 零消费方失败（引用最多 ≠ 必须先装载）。v2.114.0 起 registerModule 也进了装载期依赖面：'

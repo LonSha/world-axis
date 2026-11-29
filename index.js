@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.615.0';
+  const VERSION = '2.616.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1734,6 +1734,24 @@
     'engines/store-merge.js',
     'engines/stream-gate.js',
     'engines/write-serial.js',
+    // v2.616.0（RTL-1）：本场动态红线（禁止什么｜改为怎么处理）。
+    //   **须晚于** director（读它的排期）与 character-drive（读人物底线），
+    //   否则首轮 compose 时两个面都是 absent，红线恒空但无报错 —— 那是「看起来在跑、什么都不出」。
+    //   默认关（enabled:false）：关闭时 buildBlock 返回空串 ⇒ 注入字节与本版之前逐字节一致。
+    'engines/director-redline.js',
+    // v2.616.0（RVW-1）：生成前审稿台（放行 / 重排 / 跳过 / 中止）。
+    //   与 redline 正交：redline 出**内容**（禁止什么｜改为怎么），本模块只管**时机**（要不要现在放行）。
+    //   **非阻塞**：拦截器调 stage() 暂存、当轮不注入；玩家放行后**下一轮** consume() 取走。
+    //   刻意不做阻塞式确认 —— 阻塞生成链路会让宿主一直等（界面假死），且违背 core/interceptor.js
+    //   「不改生成时序」，阻塞态在无头回归里也无法被判据证明。
+    //   默认关（enabled:false）：关闭时 stage() 返回 disabled 且不写任何状态。
+    'engines/director-review.js',
+    // v2.616.0（PLG-1）：楼层规划记录。**须晚于** director（读它的 picked）与 redline（读边界），
+    //   否则首轮 note 拿到的是两个 absent 面，账上会记一条「什么都没排」的空记录 ——
+    //   那比不记更糟（它看起来像「这轮确实没排任何东西」）。
+    //   默认关（enabled:false）：关闭时 note() 零写入，store 与本版之前逐字节一致。
+    //   记录走 store 的 directorPlanLog 顶层键（按 chatId 自动隔离），**不碰 chat_metadata**。
+    'engines/director-plan-log.js',
   ];
 
   // v0.1.16: 多源容灾——主源（本地扩展目录）失败时依次回退 jsDelivr 三域，每源 12s 闸刀

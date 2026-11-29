@@ -1930,8 +1930,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 #wa-journal .wj-btn:active{transform:scale(.99)}
 #wa-journal .wj-btn:disabled{opacity:.6; cursor:progress}
 #wa-journal .wj-btn-sm{display:inline-flex; width:auto; padding:7px 14px; margin:8px 0 0; font-size:.92em}
-#wa-journal .wj-btn-primary{justify-content:center; background:var(--wj-lamp); color:#1a140c; border-color:transparent; font-weight:600}
-#wa-journal .wj-btn-primary:hover{background:var(--wj-lamp); filter:brightness(1.08)}
+#wa-journal .wj-btn-primary{justify-content:center; background:var(--wj-paper); color:var(--wj-lamp); border-color:var(--wj-line-2); font-weight:600}
+#wa-journal .wj-btn-primary:hover{background:var(--wj-paper-2); filter:none}
 #wa-journal .wj-hint{font-size:.88em; color:var(--wj-text-3); margin:6px 2px 0; line-height:1.65}
 #wa-journal .wj-out{font-size:.92em; color:var(--wj-lamp); margin-top:10px; min-height:1em; line-height:1.6}
 #wa-journal .wj-field{display:flex; align-items:center; justify-content:space-between; padding:8px 0}
@@ -2104,12 +2104,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 #wc-pal .wc-pal-none{padding:22px; text-align:center; color:var(--wc-text-3)}
 /* 窄屏：顶部横向页签，全屏 */
 @media (max-width:720px){
-  #wa-panel.wc{--wc-w:100vw; --wc-h:100vh; border-radius:0 !important; border:0 !important; grid-template-columns:1fr; grid-template-rows:auto auto auto auto 1fr; grid-template-areas:"head" "side" "nav" "search" "body"}
+  /* 把「返回条」从共用的 nav 格里拆出来独立成 back 格：原先 .wa-cat-bar 与 .wa-nav-bar
+     都声明 grid-area:nav，窄屏下两块落在同一格里，返回按钮被分类条整片盖住（表现为
+     「返回/X 挤在一起、加载不全」）。 */
+  #wa-panel.wc{--wc-w:100vw; --wc-h:100vh; border-radius:0 !important; border:0 !important; grid-template-columns:1fr; grid-template-rows:auto auto auto auto auto 1fr; grid-template-areas:"head" "side" "nav" "back" "search" "body"}
+  /* 头部：标题可收缩、右侧控件不抢位。原实现 wa-title 是 flex:none 且 wa-view 用
+     margin-left:auto，窄屏宽度一超就压到标题上（「世界枢轴」与视角下拉叠字、图标被裁）。 */
+  #wa-panel.wc .wa-head{gap:6px; padding:8px 10px !important; overflow:hidden}
+  #wa-panel.wc .wa-title{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; letter-spacing:.1em; font-size:12px}
+  #wa-panel.wc .wa-view{margin-left:0; flex:none}
+  #wa-panel.wc .wa-viewsel{max-width:92px; padding:3px 6px !important; font-size:11px}
+  #wa-panel.wc .wc-tools{flex:none}
+  #wa-panel.wc .wa-close{flex:none; padding:4px 6px}
   #wa-panel.wc .wa-tabs{flex-direction:row; overflow-x:auto; overflow-y:hidden; padding:6px 8px !important; border-right:0 !important; border-bottom:1px solid var(--wc-line) !important}
   #wa-panel.wc .wa-tab{width:auto; padding:6px 10px !important}
   #wa-panel.wc .wa-tab.active::before{left:10px; right:10px; top:auto; bottom:-6px; width:auto; height:2px}
   #wa-panel.wc .wc-gh,#wa-panel.wc .wc-pin,#wa-panel.wc .wc-only-desk,#wa-panel.wc .wc-hbtn kbd,#wa-panel.wc .wc-hbtn span{display:none !important}
-  #wa-panel.wc .wa-nav-bar{position:static; grid-area:nav; justify-content:flex-end; padding:4px 14px 0 !important}
+  #wa-panel.wc .wa-nav-bar{position:static; grid-area:back; justify-content:flex-end; padding:2px 14px 0 !important}
   #wa-panel.wc .wa-view .wa-dim{display:none}
   #wa-panel.wc .wa-body{padding:4px 14px 40px !important}
 }

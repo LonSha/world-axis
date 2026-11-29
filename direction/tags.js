@@ -9,7 +9,13 @@
   // 快捷导演指令：玩家消息中以 [[wa:xxx]] 形式触发
   const TAGS = {
     'wa:advance': { desc: '推进世界半天', apply(ctx) {
-      WA.store.transact(d => { d.clock.label = (d.clock.label || '') + '→+半日'; d.clock.source = 'user'; });
+      // 走日历的单一写口（engines/calendar.js 的 setClock），不自己往 store 里写 clock.source：
+      //   clock.source 的合法值有四个（user / text / travel / engine），散在各模块手写成字面量时
+      //   谁也说不全值域（contract-scan 的 fields 面就是这么判「同一字段被写成不相交字面量」的）。
+      const st = WA.store.get() || {};
+      const label = String((st.clock && st.clock.label) || '') + '→+半日';
+      if (WA.calendar && typeof WA.calendar.setClock === 'function') WA.calendar.setClock(label, { source: 'user' });
+      else WA.store.transact(d => { d.clock.label = label; });
       return '世界时间推进半天';
     }},
     'wa:storm': { desc: '提升世界脉搏到2', apply(ctx) {

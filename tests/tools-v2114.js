@@ -60,37 +60,45 @@ function writeInject() {
     "'use strict';",
     "const fs = require('fs');",
     "const g = require(process.argv[2]);",
-    "const mode = process.argv[3];",
-    "const real = fs.readFileSync(process.argv[4], 'utf8');",
-    "let text = real;",
-    "if (mode === 'empty') text = '';",
-    "else if (mode === 'drop') text = real.split('\\n').filter(function (l) { return l.indexOf('`adopt-throw`') < 0; }).join('\\n');",
-    "else if (mode === 'add') text = real.replace('\\n## ', '\\n| `zzz-not-a-code` | 注入 | 注入 |\\n\\n## ');",
-    "const r = g.check({ docText: text });",
-    "console.log(JSON.stringify({ ok: r.ok, total: r.total, byTier: r.byTier,",
-    "  missing: r.missing.slice(0, 3), missingN: r.missing.length,",
-    "  extra: r.extra.slice(0, 3), extraN: r.extra.length }));"
+    "const real = fs.readFileSync(process.argv[3], 'utf8');",
+    "const MODES = ['real', 'empty', 'drop', 'add'];\nconst out = {};",
+    "MODES.forEach(function (mode) {",
+    "  let text = real;",
+    "  if (mode === 'empty') text = '';",
+    "  else if (mode === 'drop') text = real.split('\\n').filter(function (l) { return l.indexOf('`adopt-throw`') < 0; }).join('\\n');",
+    "  else if (mode === 'add') text = real.replace('\\n## ', '\\n| `zzz-not-a-code` | 注入 | 注入 |\\n\\n## ');",
+    "  const r = g.check({ docText: text });",
+    "  out[mode] = { ok: r.ok, total: r.total, byTier: r.byTier,",
+    "    missing: r.missing.slice(0, 3), missingN: r.missing.length,",
+    "    extra: r.extra.slice(0, 3), extraN: r.extra.length };",
+    "});",
+    "console.log('WA2114 ' + JSON.stringify(out));"
   ].join('\n'));
 }
 
 const CACHE = {};
+const MODES = ['real', 'empty', 'drop', 'add'];
 function inject(toolAbs, mode) {
   const key = toolAbs + '|' + mode;
-  if (CACHE[key]) return CACHE[key];
-  const r = cp.spawnSync(process.execPath,
-    [INJECT, toolAbs, mode, path.join(BASE, DOC_REL)],
-    { cwd: BASE, encoding: 'utf8', timeout: 180000, killSignal: 'SIGKILL' });
-  let out;
-  if (r.error || r.status !== 0) {
-    out = { ok: false, total: -1, byTier: {}, missing: [], missingN: -1, extra: [], extraN: -1,
-      raw: String(r.stderr || r.error || '').slice(0, 240), status: r.status };
-  } else {
-    try { out = JSON.parse(String(r.stdout).trim().split('\n').pop()); }
-    catch (e) { out = { ok: false, total: -1, byTier: {}, missing: [], missingN: -1, extra: [], extraN: -1,
-      raw: String(r.stdout).slice(0, 240) }; }
+  if (!CACHE[key]) {
+    // 一次子进程跑完全部四模式。原实现每模式各起一个 node 进程，而每次 check 都要
+    // 重新装载 119 个模块（实测单次约 65s）⇒ 串行四趟约 260s；全仓并发时单趟会击穿
+    // 180s 硬超时，被 SIGKILL 后读数退化成空数组，断言就以「多一行却报 0 个多余码」
+    // 的假红出现（现场 ZlU8ar 实测）。合并成一次装载既省 3/4 时间，也让读数不再随
+    // 机器负载漂移。**判据本身一条没让步**：四组 missing/extra 仍逐条计算与原样断言。
+    const r = cp.spawnSync(process.execPath,
+      [INJECT, toolAbs, path.join(BASE, DOC_REL)],
+      { cwd: BASE, encoding: 'utf8', timeout: 600000, killSignal: 'SIGKILL' });
+    let parsed = null;
+    if (!r.error && r.status === 0) {
+      const line = String(r.stdout).trim().split('\n').filter(function (l) { return l.indexOf('WA2114 ') === 0; }).pop();
+      if (line) { try { parsed = JSON.parse(line.slice(7)); } catch (e) { parsed = null; } }
+    }
+    const bad = { ok: false, total: -1, byTier: {}, missing: [], missingN: -1, extra: [], extraN: -1,
+      raw: String((r.stderr || '') + (r.error ? r.error.message : '')).slice(0, 240), status: r.status };
+    MODES.forEach(function (m) { CACHE[toolAbs + '|' + m] = (parsed && parsed[m]) ? parsed[m] : bad; });
   }
-  CACHE[key] = out;
-  return out;
+  return CACHE[key];
 }
 
 // ── A 段：导出面 + 依赖面 ────────────────────────────────────────────────

@@ -547,6 +547,10 @@
     'exitRites': '键空间=人物 id（每个人只有一次退场），无追加轴；不提供删除函数，只随人写一次',
     'reputationAfter': '键空间=评价人×被评人（一人一票，同一对被改写），无追加轴',
     'pastLife': '键空间=上一局归档里的继承项（选定后落成固定几键，decline 全删），无追加轴',
+    // v2.616.0（PLG-1）：楼层规划记录 —— 有追加轴（每轮一条），故属「写入侧自裁剪型」，
+    //   与 floorOrder/quietRound 同族：引擎内 `while (list.length > cap) list.shift()`，
+    //   产品源码零 WA.evict.* 调用。裁剪时把丢了几条如实报进 note() 的返回值。
+    'directorPlanLog': '写入侧自裁剪（每轮一条的环形账，超出 cap 丢最旧并报 evicted；不走 evict）',
     //   ② 写入侧自裁剪型（引擎内截断，产品源码零 WA.evict.* 调用 —— 与 diplomacy/freight 同族）：
     'floorOrder': '写入侧自裁剪（同场座位表，重算时重建；不走 evict）',
     'interruptCost': '写入侧自裁剪（打断账环形，超出即丢最旧；不走 evict）',

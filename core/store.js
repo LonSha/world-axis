@@ -79,6 +79,13 @@
       looseEnds: {},                        // EXV29-15 未收的线（每条一句 fate：它后来怎样）
       exitRites: {},                        // EXV29-16 退场名册（场面 + 见证人；不含删除）
       pastLife: {},                         // EXV29-18 前世继承（from={chatId,round}，不继承则删键）
+      // v2.616.0（PLG-1）：楼层规划记录。每轮一条「这一轮排了什么、边界是什么、为什么」。
+      //   **为什么不走 chat_metadata**（上游同型实现走那条路，本仓拒绝）：chat_metadata 会随
+      //   ST 建分支整份复制，而 worldaxis_state_<chatId> 是另一个键 —— 分支后两边立刻不一致
+      //   且无人报；且本仓存档真源是 store，在它之外再放一份按楼层的事实就是双真源。
+      //   登记 ≠ 物化：这里物化成 []，`__BOUNDED_CAPS` 同批登记 kind:'array' 与写侧自裁剪，
+      //   否则 registryParity 报「未在骨架物化」、冷启动直写会炸事务（v2.116.0 付过的价）。
+      directorPlanLog: [],                  // [{floor, round, at, sig, picked[], held[], redline[], blockChars, sources[]}]
       //   v2.524.0：同上 —— 声明 kind:'object' 就必须物化成对象；读侧对非对象一律当空表，
       //   `decline` 仍是删键（零残留的判据看的是键数，不是 null）。
       reputationAfter: {},                  // EXV29-20 身后名（一人一票：subject|by 一条，含来源）
@@ -1827,6 +1834,9 @@
     looseEnds: { cap: 32, kind: 'object', site: 'loose-ends.js capIt()（CAP 上界 32）' },
     exitRites: { cap: 24, kind: 'object', site: 'exit-rite.js capIt()（CAP 上界 24）' },
     pastLife: { cap: 3, kind: 'object', site: 'past-life.js CAP（继承项上界 3）' },
+    // v2.616.0（PLG-1）：楼层规划记录。写侧自裁剪（环形，超出 cap 丢最旧并如实报 evicted），
+    //   cap 与 engine 的 DEF.cap 同源 —— 两处不一致会让「登记的上界」与「真裁剪点」打架。
+    directorPlanLog: { cap: 48, kind: 'array', site: 'director-plan-log.js note()（自裁剪环形，超出丢最旧并报 evicted）' },
     reputationAfter: { cap: 64, kind: 'object', site: 'reputation-after.js capIt()（CAP 上界 64）' },
     posthumous: { cap: 64, kind: 'object', site: 'posthumous.js capObj()（各路分桶：记忆 24/遗愿 24/翻案 16）' },
     livelihood: { cap: 64, kind: 'object', site: 'livelihood.js ENTRY_CAP（流水 32 笔 + 记恨/折算两份小表）' },
