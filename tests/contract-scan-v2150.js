@@ -153,7 +153,12 @@ function runB(a) {
     'arrived', 'opened', 'lost', 'intercepted',
     'versioned', 'versioned-no-store', 'chain-broken', 'traced',
     'sharded', 'sharded-no-store', 'ticked', 'ticked-no-store',
-    '__exp7-absent-check', '__exp7-rain-check', '__exp7-settle-check'].sort();
+    '__exp7-absent-check', '__exp7-rain-check', '__exp7-settle-check',
+    // v2.618.0（V30 读者面四枚档位见证标记，非 refuse 内联 reason）
+    '__rd-unknown-band', '__rd-over-band', '__ra-unknown-band', '__rc-grade-unknown', 'no-cue-src'].sort();
+  // v2.618.0 补登：recall-cue 的 `no-cue-src` 在其 row 上是**间接赋值**
+  //   （`why: 'no-cue-src'` 位置不是 `reason:` 字面量，CODE_RE 故意不认间接写法），
+  //   「见证零缺失」咬住它。两份冻结清单此处本已落后，按现场登记，不假称有内联写法。
   const stripC = function (s) { return require('./test-surface-gate.js').stripComments(s); };
   const faceText = TOOL.productFiles(BASE).map(function (rel) {
     return stripC(fs.readFileSync(path.join(BASE, rel), 'utf8'));

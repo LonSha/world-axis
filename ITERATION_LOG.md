@@ -9262,3 +9262,139 @@ settle-v2830 55 项 ✓ · settle-v2841 20 ✓ · settle-v2850 60 ✓ · segment
 **收尾读数（真跑）**：q9-evidence-ledger **69 / 0**（原 66 / 1）· u4-export-lifecycle **pass 41** ·
 o8-consumer-gate **38 / 0** · `tools/consumer-types.js --register` 幂等（连跑两次 md5 不变，391 条登记）·
 证据索引重建 714 条（verified 28 / wired 631 / consumed 7 / unwired 48）。
+
+---
+
+## R-V30 · v2.618.0 · V30 双九项（18 台）：建模「读世界的人」
+
+本轮把产品面的另一半——**读者**——从「叙事推进的记录者」升级为「有自己状态的被建模对象」。
+EXV30-1~9 九台读者面引擎 + OPV30-1~9 九项优化面，共 18 项。
+
+**EXV30-1~9（九台引擎，全部 `enabled:false`、单键写面、零模型调用）**：
+
+| 编号 | 模块 | 档位 | 只读一个 store 键 |
+| --- | --- | --- | --- |
+| EXV30-1 | `engines/reader-memory.js` | fresh / warm / fading / cold / lost / unknown | `readerMemory` |
+| EXV30-2 | `engines/reader-load.js` | light / ok / heavy / over / unknown | `readerLoad` |
+| EXV30-3 | `engines/reader-attention.js` | head / body / tail 分区 + `bad-zone` | `readerAttention` |
+| EXV30-4 | `engines/recall-cue.js` | 只出要求不改正 + `no-cue-src` | `recallCue` |
+| EXV30-5 | `engines/jargon-debt.js` | 术语债 + `common-overflow`（表有界） | `jargonDebt` |
+| EXV30-6 | `engines/thread-visibility.js` | hidden / faint / clear / loud + `incomplete-dims` | `threadVisibility` |
+| EXV30-7 | `engines/reward-lag.js` | ontime / late / due / dead + `no-plant-round` | `rewardLag` |
+| EXV30-8 | `engines/pacing-fatigue.js` | rest / cruise / grind / crash + `no-intensity` / `step-bad` | `pacingFatigue` |
+| EXV30-9 | `engines/reader-confusion.js` | clear / hazy / lost / chaos + `no-to` | `readerConfusion` |
+
+**OPV30-1~9（优化面）**：OPV30-1 在 `render/inject.js` 的 `tierUp` 之后插**读者面分档影子读数**
+（`planInfo.readerTier`，默认关、只读不裁）；OPV30-2 `engines/reader-inject-tier.js` 出
+fluid / taxed / burn 三档（pinned 底座 rank≤2 永不劝停）；OPV30-3 `engines/reader-surface.js`
+十台聚合只读投影、**零 store 写入**、一屏文本 calm / watch / alarm；OPV30-5 装载四件套
+（LOAD_ORDER 599 → 610）；OPV30-7 `__BOUNDED_CAPS` +11 条；OPV30-8 ACCOUNTS_ROWS +11 行；
+OPV30-4 MODULE_EXPORTS +11 条；OPV30-9 本段三面文档跟位。
+
+**本轮抓到的四个真缺陷（都不是新码没写，是**已有设计意图没接上出口**）**：
+
+1. `engines/pacing-fatigue.js` 的强度与上轮指数走裸 `Number()` ⇒ `Number(null)===0`，
+   「量不出强度」被伪装成合法零强度 ⇒ 保护一次都不触发（正是 `no-intensity` 要防的事）。
+   修：先用存在性判据挡 null/undefined/''/布尔/对象，再谈范围；`step()` 同规格补 prevF 守卫。
+2. `engines/reader-surface.js` 的 `band='error'` 原不在 `HARD_BANDS`、也不计 alarmed ⇒
+   一台抛异常会让整屏显示 calm（把异常吞成空读数）。已把 `error` 计入 hard 与 alarmed。
+3. `engines/jargon-debt.js` 的 `common-overflow` **设计上就不可达**：`COMMON` 是模块内常量
+   （120 条）且没有任何外部注入出口，`COMMON.length > COMMON_CAP` 恒假。新增 `setCommon()`
+   出口（外部豁免表，与内置合计仍有界），界判据改为合计口径。
+4. `tests/run.js` 有**第二份装载清单**（自己的 `LOAD` 数组，与 `index.js` 的 LOAD_ORDER 是两份）：
+   11 台新引擎只进了 index.js ⇒ 见证表拿到的是一个没有这 11 台的 WA，整段静默跳过。
+   （本仓点名的「测了但没接上」，与 act.js / chrono.js 处同规格注释。）已补 +11。
+
+**门禁读数（现场实测，非引用记忆值）**：`tools/contract-scan.js` 无归属 0 / 漂移 0 /
+内联码 1994 · `tests/contract-scan-v2150.js` pass 55 · `tests/reject-lock-v2780.js` pass 51 ·
+见证零缺失零意外（`runWitness` missing=[], unexpected=[]）· `tests/opv29-z1-04-v2529.js` 45/46
+（46 项中 1 项为基线 skip）· `tests/engines-ns-gate.js` LOAD_ORDER 610 条装载 610 成功 0 失败。
+
+### R-V30 追加 · v2.618.0 收口轮（同一 HEAD，未新起版本）
+上一段列的三项遗留欠账，本轮清掉两项，并借全量回归再抓出**五个真缺陷 + 一处撞名假缺陷**：
+
+**① 欠账清理**（详见 `NEXT_PLAN.md` 的「v2.618.0 之后」段）：
+- **OPV30-4 诊断节已完成**：`tests/segments/tool-diag-v092.js` 追加 56 行 V30 block，三表驱动
+  （`RD_NSS`/`RD_PATHS`/`RD_KEYS`）。`RD_KEYS` 的出口名**逐字取自现场实测** —— 原猜的
+  `touch`/`seen` 两个名字不存在（`Object.keys(...).filter(k=>typeof ...==='function')` 取真名后修正）。
+- **OPV30-3 面板读者面页已完成**：落点不是 panel.js 而是 `ui/pages/overview-world-pulse.js` ——
+  概览页（`overview-main.js` 第 692 行）**早就**在调 `worldPulseBlock()`，零新增接线即接入。
+  新增 `readerSect()`：主行读 `readerSurface.snapshot()`（十台唯一仲裁者），副行读各台 `view()`
+  且只摘引擎已算好的档位字段、最多四条。四态实测：全空明说「还没有读数」/ 有读数给告警着色 /
+  单台抛错由 `sect()` 隔离出降级行 / readerSurface 缺席整段返空串。
+
+**② 全量回归抓出的五个真缺陷 + 一处撞名假缺陷**（都不是新码没写，全是「已有设计意图没接上」）：
+1. `core/store.js` 的 `defaultWorldState` 缺 10 个骨架键 ⇒ `registryParity` 报「未在骨架物化」，
+   容量治理在十台新容器上**空转**、直写回滚失效。已补 10 个 `[]` 物化 + 注释。
+2. `core/evict.js` 的 SITES 解释表同缺 10 条 ⇒ 补齐「写入侧自裁剪」解释。
+3. `engines/reader-memory.js` 的 DEF 死键 `keepRounds` 无任何消费点 ⇒ 删除并修注释。
+4. 出口面契约漂移（`readerInjectTier.advise`/`readerLoad.view`/`readerMemory.stateOf` 三个新成员）
+   ⇒ 跑 `tests/export-contract.js` 生成清单后按生成器顺序回填 `FROZEN2800`。
+5. `tests/run.js` 的 `checked 精确值 240` ⇒ 实测 250（+10 新容器），两处断言同步跟位。
+6. **撞名假缺陷**（值得记住）：`tests/field-liveness-gate.js` 规则①报
+   `state.round-read@engines/reader-memory.js`，看着像又一处幽灵读点。实测该处是
+   `const st = stateOf({})` —— `st` 是**本模块自产的聚合对象**，不是世界状态。
+   **处置是改名而不是加豁免**：改名成 `stats`。豁免会让「真把世界状态读成 st.round」也搭车过关。
+
+**③ 账本族收敛（本轮最机械也最容易漏的一块）**：五本账本的 `version` 全部从 2.616.0 升到
+2.618.0（`dead-export`/`consumer`/`evidence`/`ns-consumer`/`reject-code`）；跑
+`tests/dead-export-gate.js --update`（dead 2102 → 2179）、`tests/module-registry-gate.js --update`
+（文件 600 → 611、ns 611 → 622）收敛真源；`tests/ns-consumer-ledger.json` 补 7 条 readonly-api 定性
+（读者面九台中的七台：readerSurface 已有产品读点，另两台被 snapshot 与面板同读）；
+`tests/module-cycle-gate.js` 的 `NS_FIELD_MAP` 补 11 条（不补 ⇒ 「ns 面漂移 static-only」11 条，
+读数上像接线断裂，其实只是十个新文件）；`tests/module-cycle-gate-v2107.js` 的四处冻结读数用
+`tools/sync-e2e-readings.js --write` 一次同步（该工具就是治「人工漏改常量」的，跑完 `--verify` 全绿）。
+
+**④ 门禁读数（现场实测）**：`tests/module-cycle-gate.js` 全绿（漂移 0 / 未定性 0 / 过期 0）·
+`tests/module-cycle-gate-v2107.js` pass 65 · `tests/reject-lock-v2780.js` pass 51 ·
+`tests/contract-scan-v2150.js` pass 55 · `tests/dead-export-gate.js` 死子面无新增、证据可复算 ·
+`tests/engines-ns-gate.js` LOAD_ORDER 610 装载 610 失败 0 ·
+`tools/sync-e2e-readings.js --verify` 全部端到端读数与账本同源。
+
+**⑥ OPV30-6 九把独立专锁（已完成，112/112）**：落点 `tests/opv30-6-nine-locks-v2618.js`，
+   已挂 `tests/run.js`（`tpl-comment-gate` 之后）。九台此前只有 `reject-v2780.js` 的见证
+   ——见证只有正控制，无负控制，于是它可以被一条恒真断言喂绿。七面：G/A/B/C/D 正控制
+   + N 五向**真源码破坏** + H「负控制没碰真文件」。
+   三处值得记住的纠错（全是**我猜错、引擎没错**）：
+   · `rewardLag.note` 的键是 `plant` / `round`，不是我猜的 `plantRound`/`nowRound`
+     （后者在两个引擎源码里计数 0）——猜错的表现是「给了埋设轮也不记」，看着像引擎拒收；
+   · `pacingFatigue.step` 其实**在**导出面上（`WA.pacingFatigue.step`），且非数字强度
+     返回的是 `null`（纯函数）不是 `{ ok:false }` 信封——先前按「不在导出面」写的
+     「不适用」豁免是多余的；
+   · N3 摘掉 `enabled` 守卫后若还喂空对象，会被 `no-bytes` 挡住——那是另一条判据在红，
+     测不出 disabled 这一刀，必须给合法字节数。负控制要**只改一刀**，否则红得不明不白。
+   锚点治理一条：ANCH 常量**只写一份**，N 面拿它做破坏、H 面拿它校验「恰 1 处」。
+   两处各抄一遍正是本仓吃过的亏——判据改了、校验没跟，负控制就悄悄失效（H3 实 0）。
+   H1 的自证针也必须拼出来（`'write'+'FileSync'`）：整串写在这儿，H1 会扫到自己而恒假。
+   **至此 V30 三项遗留欠账全部清完。**
+
+**⑦ v2.618.0 收口轮 · 第二批（readings 单一真源与三条连带修）**：本轮把「手改 run.js 读数」的错路纠正过来——
+`tests/readings.js` 才是硬读数的单一真源（`coherence` 判族内同值、`messageChecks` 判消息副本同批、
+`ledgerReport` 判台账三级同源、`backfillPlan` 判待回填），`tools/sync-hardcoded.js` 是它的薄壳
+（dry-run 显 diff、写前复判、写后校验、失败回滚）。我先前直接字符串替换 r2700/r2800/r2900 三段，
+绕过了登记册，于是 B10 报「待回填 4 族」、N10 的负控制锚点也打不中。回到官方通道后
+B4/B5/B6/B10 全部归零。三处连带：
+  · **readings 消息副本**：12850/13035 两行的消息静态头仍写 601/6356（只改比较值不改消息正是
+    v2.81.0 那个坑的复刻），与比较值同批补齐为 612/6471。
+  · **台账 `_note` 末次版本词**：`reject-code-ledger` 与 `dead-export-ledger` 的 `_note` 末词还是
+    2.616.0 而 `version` 已是 2.618.0（B7/B9 判「末次版本词 === version」，取的是**最后一次**
+    版本词，故只改末处、不碰 earlier 沿革词）。
+  · **科目表假账（本轮最值得记的一条）**：`cost-v2880` 的 A2 报「科目表 181 vs 源面 171」。
+    多出的十条正是 V30 读者面十台（读者记忆/阅读负荷/…/读者面分档）—— 是我在上一轮写进
+    `ACCOUNTS_ROWS` 的，依据那句「九源均经 render/inject.js 进注入链 ⇒ 必须进本表」**与现场不符**：
+    实测十台只读 injection/injectBudget 的产物面给自己判档（reader-inject-tier 读
+    `WA.injectBudgetTables.PRIORITY[source]`），自己不产注入项、不经源表/SRC_NAME/注入分支、
+    从不调 noteCost ⇒ 没有 token 账可落本科目表。修法是**撤掉这十条**并把依据改成实测结论，
+    而不是改断言迁就（PRIORITY 按块名取档、本表按成本台账键取科目，两边不同域，等值判据
+    要求同域；给 PRIORITY 补十条只会把「读不出来的账」开成一列）。撤后 A2 与 B7 同时归零。
+
+**⑧ 另三条独立欠账（都不是 V30 引入，但都在本次收口里清掉）**：
+  · `tests/run.js` 引用 `calendar-custom-bridge-v2631.js`，仓里只有 `v2603`（版本号错位，
+    git 全历史无 v2631）⇒ 改指 v2603，CAL-1 专锁 pass(40)。
+  · `tests/orphan-lock-v2750.js` 自相矛盾地报「未登记孤儿 = v2603 而它已在豁免表」——
+    这是上一处的连带：豁免表登记的是「v2603 是孤儿」这个旧事实，run.js 真引用它后该条自败，
+    现已 pass（无需手改豁免表）。
+  · `tests/path-face-v2609.js` 报 5 处悬空注释路径（`engines/pacing.js` ×3、
+    `engines/reader-fatigue.js`、`engines/protagonist.js`）—— 全是我写 V30 引擎时的注释笔误。
+    按 BASE_STALE「只减不增」的纪律，**修引擎注释指向真实文件**而非加豁免：
+    `routine-pacing.js`（×3）、`pacing-fatigue.js`、`character-drive.js`。撤后缺失 0、PTH-1 pass(24)。

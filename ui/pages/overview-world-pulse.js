@@ -1,5 +1,5 @@
 /**
- * WorldAxis ui/pages/overview-world-pulse.js (v2.415.0) — 概览页「世界脉搏」聚合块（OPV24-1）
+ * WorldAxis ui/pages/overview-world-pulse.js (v2.618.0) — 概览页「世界脉搏」聚合块（OPV24-1）
  *
  * ── 它治什么 ────────────────────────────────────────────────────
  *   全开策略（v2.412.0）之后，116 个机制全部运转，但玩家在概览页只能看到
@@ -252,11 +252,86 @@
   }
 
   /**
+   * ── 读者面段（V30 OPV30-3）：十台读者引擎的一份同读 ──
+   *   既有六段讲「世界做了什么」，本段讲「读者被磨成什么样」——记忆还剩多少、
+ *   这一轮读起来累不累、哪条线已经看不见了、欠的回报到期没有。
+ *   口径与既有各段逐字同规格：
+ *     · 主行只读 `readerSurface.snapshot()`（引擎侧十台的唯一仲裁者）；
+ *     · 副行读各台自己的 `view()`，**只摘引擎已经算好的档位字段**，不在此二次判定；
+ *     · 一台都没读数（全 unknown）⇒ 出 DIM0 明说「读者面还没有读数」，不造数；
+ *     · 单台抛错由 sect() 隔离，不拖垮世界脉搏整块。
+   */
+  var RD_SURFACE_NS = 'readerSurface';
+  var RD_PARALLEL = [
+    { ns: 'readerMemory', cn: '记忆', field: 'count', cap: 'cap' },
+    { ns: 'readerLoad', cn: '负荷', field: 'band' },
+    { ns: 'readerAttention', cn: '注意力', field: 'band' },
+    { ns: 'recallCue', cn: '线索', field: 'shapeOk' },
+    { ns: 'jargonDebt', cn: '术语债', field: 'knownTotal' },
+    { ns: 'threadVisibility', cn: '可见度', field: 'byGrade' },
+    { ns: 'rewardLag', cn: '回报延迟', field: 'byBand' },
+    { ns: 'pacingFatigue', cn: '节奏疲劳', field: 'band' },
+    { ns: 'readerConfusion', cn: '换位混乱', field: 'band' },
+    { ns: 'readerInjectTier', cn: '注入档', field: 'live' }
+  ];
+  function readerSect() {
+    if (!WA.readerSurface || typeof WA.readerSurface.snapshot !== 'function') return '';
+    return sect(function () {
+      const sn = WA.readerSurface.snapshot();
+      if (!sn || sn.ok !== true) return '';
+      const rows = sn.rows || [];
+      // 一台都没有真实读数（全 unknown）⇒ 读者面确实还没被喂过：明说，不造数。
+      const live = rows.filter(function (r) { return r && r.band && r.band !== 'unknown'; });
+      let out = '<div>读者面：' + (sn.alarmed ? '<b style="color:#b94;">' + esc(sn.alarmed) + ' 台在告警</b>' : '<b>平静</b>')
+        + '（' + esc(live.length) + '/' + esc(sn.total) + ' 台有读数）</div>';
+      // 副行：逐台只报「引擎自己算出的那个字段」，一次一句，最多四条（不刷屏）。
+      const parts = [];
+      RD_PARALLEL.forEach(function (spec) {
+        if (parts.length >= 4) return;
+        const mod = WA[spec.ns];
+        if (!mod || typeof mod.view !== 'function') return;
+        try {
+          const v = mod.view();
+          if (!v) return;
+          const val = v[spec.field];
+          // 0 不是读数：`术语债 0`／`记忆 0 条` 是「还没有数据」，不是「数据是零」。
+          //   引擎侧对这件事有专门判据（术语债的 knownTotal 从 0 起步、loadBand 的
+          //   unknown 档都不计时），面板不再把缺席渲染成一次真实测量。
+          if (val == null || val === '' || val === 'unknown' || val === false) return;
+          if (val === 0 || (typeof val === 'number' && isNaN(val))) return;
+          if (spec.cap) {
+            const cap = v[spec.cap];
+            if (!Number(val)) return;                       // 0 条就是还没有，不占副行
+            parts.push(spec.cn + ' ' + val + (cap != null ? '/' + cap : '') + ' 条');
+          } else if (spec.field === 'byGrade' || spec.field === 'byBand') {
+            const hot = Object.keys(val).filter(function (k) { return val[k] > 0; })
+              .map(function (k) { return k + ' ' + val[k]; });
+            if (!hot.length) return;
+            parts.push(spec.cn + ' ' + hot.slice(0, 3).join('·'));
+          } else if (spec.field === 'shapeOk') {
+            if (val !== false) return;
+            parts.push(spec.cn + '读数形状不符（已置空）');
+          } else {
+            parts.push(spec.cn + ' ' + val);
+          }
+        } catch (e) { /* 单台副行缺席不打紧，主行已成立 */ }
+      });
+      //  副行只列**非空**读数：某台有读数但各项全零（如可见度五档全 0）时，
+      // 它在主行计入「n/10 台有读数」，副行不硬凑一句。两种如实分开报，
+      // 不拿「副行为空」伪装成「没人有读数」，也不拿零值凑一句话。
+      if (parts.length) out += sub(parts.join('｜'));
+      if (!parts.length && !live.length) {
+        out += DIM0 + '读者面还没有读数（十台都在待命，等第一轮阅读发生）</div>';
+      }
+      return out;
+    });
+  }
+  /**
    * 聚合块：按「世界在动什么」的顺序拼六段。
    * 全部段都为空时返回空串——本块整体缺席，不给面板留空白框。
    */
   function worldPulseBlock() {
-    const body = foreshadowSect() + threadsSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect();
+    const body = foreshadowSect() + threadsSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect();
     if (!body) return '';
     // wa-pulse-res：机会应答的结果回显行。常在场（登记 ids 层的理由：它是「块渲染了但
     //   id 写错」这类断裂的观测点，与 wa-first-out 的先例同规格——面板回显，不是控件）。
@@ -269,10 +344,10 @@
   const API = {
     worldPulseBlock: worldPulseBlock,
     bind: bind,
-    ver: '2.415.0'
+    ver: '2.618.0'
   };
   WA.panelWorldPulse = API;
   if (typeof WA.registerModule === 'function') {
-    WA.registerModule('ui/pages/overview-world-pulse.js', { kind: 'ui', ver: '2.415.0' });
+    WA.registerModule('ui/pages/overview-world-pulse.js', { kind: 'ui', ver: '2.618.0' });
   }
 })();

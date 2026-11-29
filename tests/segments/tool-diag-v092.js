@@ -3574,4 +3574,64 @@ module.exports = async function toolDiagV092(ctx) {
   logBefore154.forEach(l => WA.eventLog.push(l));
   WA.log('info', 'v154 现场还原');
   } // end v0.1.54 block
+{
+  // ══════════ v2.618.0（V30 建模读世界的人 · Reader Surface）══════════
+  // 十台读者面容器进**诊断清单**：磁盘上多了文件不等于诊断面看得见它。
+  //   每台答三句 —— ① 装载后在不在（WA.<ns> 是对象）② 出口面登记了哪几个成员
+  //   ③ 默认关着时读数是哪一档（enabled=false ⇒ 空读数，**不当 ok**）。
+  //   第三句是本节的要点：诊断要能说出「这台现在为什么沉默」，而不是只说「它在」。
+  const RD_NSS = ['readerMemory', 'readerLoad', 'readerAttention', 'recallCue', 'jargonDebt',
+    'threadVisibility', 'rewardLag', 'pacingFatigue', 'readerConfusion', 'readerInjectTier'];
+  const RD_PATHS = {
+    readerMemory: 'engines/reader-memory.js', readerLoad: 'engines/reader-load.js',
+    readerAttention: 'engines/reader-attention.js', recallCue: 'engines/recall-cue.js',
+    jargonDebt: 'engines/jargon-debt.js', threadVisibility: 'engines/thread-visibility.js',
+    rewardLag: 'engines/reward-lag.js', pacingFatigue: 'engines/pacing-fatigue.js',
+    readerConfusion: 'engines/reader-confusion.js', readerInjectTier: 'engines/reader-inject-tier.js'
+  };
+  // 出口名**逐字取自现场**（Object.keys 过滤 function），不猜：猜一个不存在的名字，
+  //   诊断节就会变成一条恒红的假判据（V30 本轮实测踩过：touch / seen 两个名字不存在）。
+  const RD_KEYS = {
+    readerMemory: ['note', 'stateOf', 'gradeOf', 'view'], readerLoad: ['record', 'bandOf', 'view'],
+    readerAttention: ['score', 'zoneWeightOf', 'loadBand', 'view'], recallCue: ['require', 'buildBlock', 'view'],
+    jargonDebt: ['note', 'debtOf', 'candidates', 'setCommon', 'view'],
+    threadVisibility: ['observe', 'indexOf', 'gradeOf', 'view'],
+    rewardLag: ['note', 'lagOf', 'view'], pacingFatigue: ['record', 'bandOf', 'step', 'view'],
+    readerConfusion: ['switchTo', 'absentGrade', 'bandOf', 'view'],
+    readerInjectTier: ['advise', 'record', 'bandOf', 'view']
+  };
+  // ① + ② 装载与出口面（缺一行 ⇒ 出口面契约当场点名，见 tests/export-contract.js）
+  RD_NSS.forEach(function (ns) {
+    assert(typeof WA[ns] === 'object' && WA[ns] !== null, ns + ' 已装载（' + RD_PATHS[ns] + '）');
+    assert(WA.toolDiag.MODULE_EXPORTS[RD_PATHS[ns]] === ns,
+      '诊断清单已登记 ' + RD_PATHS[ns] + ' ⇒ ' + ns);
+    RD_KEYS[ns].forEach(function (m) {
+      assert(typeof WA[ns][m] === 'function', ns + '.' + m + ' 是函数出口');
+    });
+  });
+  // ③ 默认关闭时的沉默是**如实**的：读数说 disabled/unknown，不是 ok
+  RD_NSS.forEach(function (ns) {
+    const st = WA[ns].stat();
+    assert(st && typeof st === 'object', ns + '.stat() 有读数面');
+    assert(WA[ns].getSettings().enabled === false, ns + ' 默认 enabled:false（V30 共同纪律①）');
+  });
+  assert(WA.readerMemory.view().count === 0 && WA.readerMemory.view().shapeOk === true,
+    'readerMemory 默认空账且形状 ok（实 count=' + WA.readerMemory.view().count + '）');
+  assert(WA.readerLoad.record({ round: 1, bytes: 100 }).reason === 'disabled',
+    'readerLoad 默认 record 报 disabled（不当 ok：漏报负荷会让保护静默失效）');
+  assert(WA.recallCue.require([{ key: 'k', grade: 'cold' }], { now: 1 }).ok === false,
+    'recallCue 默认不擅自唤起（默认关 ⇒ 不引用任何东西，不当照旧文念）');
+  // OPV30-3 聚合一屏：十台在册 + 零 store 写入 + 默认 calm
+  assert(WA.readerSurface.TENANTS.length === 10, 'reader-surface 十台在册（实 ' + WA.readerSurface.TENANTS.length + '）');
+  assert(WA.readerSurface.stat().storeKey === null, 'reader-surface 零 store 键（只读投影，不写一格）');
+  const rs0 = WA.readerSurface.snapshot();
+  assert(rs0.surface === 'calm', 'reader-surface 默认 calm（实 ' + rs0.surface + '）——十台全关时不假报告警');
+  assert(rs0.missing.length === 0, 'reader-surface 十台无缺席（实缺 ' + JSON.stringify(rs0.missing) + '）');
+  // OPV30-1 影子读数挂在 render/inject.js 的 planInfo 上（本节只验它在无注入路径上不炸）
+  assert(typeof WA.readerInjectTier.advise === 'function', 'reader-inject-tier.advise 出口在（OPV30-1 的注入侧影子读数靠它）');
+  assert(WA.readerInjectTier.advise([]).reason === 'disabled',
+    'reader-inject-tier 默认 advise 报 disabled（不当 all-fluid：默认关时不给任何建议）');
+  assert(WA.toolDiag.MODULE_EXPORTS['engines/reader-surface.js'] === 'readerSurface',
+    '诊断清单已登记 engines/reader-surface.js ⇒ readerSurface');
+} // end v2.618.0 V30 reader-surface block
 };

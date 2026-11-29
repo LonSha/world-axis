@@ -2200,6 +2200,25 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
           }
         }
       } catch (e) { WA.log('warn', '注入分档落地失败，回退全量注入', e); }
+      // v2.618.0（V30 读者面 · OPV30-1/2）：读者面分档**影子读数**。
+      //   与上两行的世界侧分档同规格，但入参换成「读者读得动吗」：
+      //   readerInjectTier.advise 读 readerLoad（总量负荷）× pacingFatigue（节奏疲劳），
+      //   出一条与 focus/backdrop/off **正交**的 fluid/taxed/burn。
+      //   为什么是影子：世界侧相关性（focus）与读者侧承载力是两件可以背离的事，
+      //   一个 focus 源可以在读者连读八轮高强度后完全读不动 —— 但「该不该因此裁它」
+      //   是产品决策，不是本门禁能代决的，故默认只读不裁（advise 内部也默认关）。
+      try {
+        if (WA.readerInjectTier && typeof WA.readerInjectTier.advise === 'function') {
+          const __readerTier = WA.readerInjectTier.advise(finalItems);
+          if (planInfo) planInfo.readerTier = __readerTier;
+          if (__readerTier.ok && __readerTier.band !== 'unknown') {
+            WA.log('info', '读者面分档影子：' + __readerTier.band + '｜劝停 '
+              + __readerTier.rows.filter(function (x) { return x.act === 'drop'; }).length
+              + ' / 降半 ' + __readerTier.rows.filter(function (x) { return x.act === 'keep-head'; }).length
+              + ' 源（只读，未裁）');
+          }
+        }
+      } catch (eRT) { WA.log('warn', '读者面分档影子读取失败（不影响注入）', eRT); }
       // v2.542.3：分档读数挂在裁决结果上（与 planInfo.delta 同形，纯附加字段），供诊断节与测试读。
       if (planInfo && tierShadow) planInfo.tier = tierShadow;
       // v2.524.0 OPV27-9：信息增量账——只读注面，逐源「唯一片段 / 总片段 / 与谁重复」。

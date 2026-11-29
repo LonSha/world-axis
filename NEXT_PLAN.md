@@ -407,3 +407,38 @@ UI mini-DOM 点击门禁不等于真实 SillyTavern 验收；本机浏览器驱�
 
 > **v2.292.0 对上述结论的第二次验证**：本版新增 `worldAutobiography` 命名空间，按上一条结论先跑 `node tests/export-contract.js` 再回填 —— `FROZEN2800` 只漂了本版自己那一块（25969 → 26059 字符 / 294 命名空间 / 2318 成员），没有连带历史欠账。同一次比对还顺手抓到一件专锁咬不住的事：`MODULE_EXPORTS` 漏登记 `engines/world-autobiography.js` 时，整个 `worldAutobiography` 命名空间在契约面**缺席**，而专锁当时是绿的 —— 「漏登记」只有契约面与死导出面看得见，故本版把这条写进专锁 A24 点名钉住。
 > **另一件同形态欠账（本轮当场清掉）**：`engines/reject-recovery.js` 的 `REJECT_FACE` 冻结快照落后 10 条（3 条本版新码 + 7 条历史欠账），`reject-recovery` 专锁 B3/B4/C4 首跑即红。同一形态本仓已栽过五次（v2.203.0 / v2.209.0 / v2.221.0 / v2.222.0 / v2.231.0）—— 说明「新码只进码面口径、没进快照」是个会反复复发的坑：**凡新增 `reason: '<码>'`，同一版就要问一次「它在不在 `REJECT_FACE` / `SUCCESS_FACE` / `NEUTRAL_FACE` 三个快照里」**。另记一条边界：`disabled` 不许塞进拒收面（它早已在判不出面，两面相交会被 A9 当场抓住）。
+
+---
+
+## v2.618.0 之后（V30 收口的下一步）
+
+V30 双九项（18 台）已全部落盘，装配四件套与门禁读数均已跟到位（见 `ITERATION_LOG.md` 的
+R-V30 段）。剩下三项按「如实欠账」列出，下一轮按此顺序清：
+
+（v2.618.0 收口轮进展：三项中两项已清，第 1、3 项完成并见 `ITERATION_LOG.md` R-V30 段末的
+「本轮追加」。**只剩第 2 项**。）
+2. ~~**OPV30-4 · tool-diag 九诊断节**~~ **已完成**：`tests/segments/tool-diag-v092.js` 追加 56 行
+   V30 block（`RD_NSS`/`RD_PATHS`/`RD_KEYS` 三表驱动），出口名逐字取自现场实测 —— 原猜的
+   `touch`/`seen` 两个名字不存在，改 note/stateOf/… 等真名。断言装载在、清单登记、默认
+   `enabled:false`、reader-surface 十台在册且零 store 键且默认 calm。
+3. ~~**OPV30-3 · `ui/panel.js` 读者面页**~~ **已完成**：落点不是 panel.js 而是
+   `ui/pages/overview-world-pulse.js` 的「世界脉搏」块 —— 概览页第 692 行早已调
+   `worldPulseBlock()`，零新增接线即接入。新增 `readerSect()`：主行读
+   `readerSurface.snapshot()`（十台的唯一仲裁者），副行读各台 `view()` 且**只摘引擎已算好的
+   档位字段**，最多四条。四态实测：全空明说「还没有读数」/ 有读数给告警着色 / 单台抛错由
+   `sect()` 隔离出降级行 / readerSurface 缺席整段返空串（缺席好于假值）。
+   顺带修一个真缺陷：`0` 曾被当成读数渲染（「术语债 0」），已按「0 是还没有数据，不是数据是零」剔除。
+4. **OPV30-6 · 九把独立专锁**（**已完成**，112/112 全绿，已挂 `tests/run.js`）。
+   落点 `tests/opv30-6-nine-locks-v2618.js`：九台此前只有 `reject-v2780.js` 的见证
+   （真从产品 API 跑出码），没有各自的负控制。见证 ≠ 专锁：见证证明「码可达」，
+   专锁证明「改坏它会被抓」——一个永远返回 `ok:false` 的引擎照样每条码都「可达」，
+   于是见证可以被一条恒真断言喂绿。七面：G 装载/默认 `enabled:false`/`view().shapeOk`/
+   九键两两不同 · A 九台「缺证据不猜」（no-round / no-key / dup / no-bytes / bad-zone /
+   no-cue-src / incomplete-dims / no-plant-round / no-intensity / no-to）· B 脏形状
+   `shapeOk:false` 且 `shapeNote` 非空 · C 默认关即 `disabled` 且 store 零行 · D `cap:3`
+   自裁剪 · N 五向**真源码破坏**（改内存副本，不碰真文件）· H 本锁零写盘 +
+   锚点恰 1 处。实测 N1..N5 全红 ⇒ A 面那五刀不是空断言。
+
+
+**纪律不变**：默认关闭（关闭时注入字节与本批之前逐字节一致）、单键写面、零模型调用、
+读不到就进 skipped 并点名、容器一律入 `__BOUNDED_CAPS`、失败如实标 error 不当空读数。

@@ -551,6 +551,19 @@
     //   与 floorOrder/quietRound 同族：引擎内 `while (list.length > cap) list.shift()`，
     //   产品源码零 WA.evict.* 调用。裁剪时把丢了几条如实报进 note() 的返回值。
     'directorPlanLog': '写入侧自裁剪（每轮一条的环形账，超出 cap 丢最旧并报 evicted；不走 evict）',
+    // v2.618.0（V30 建模读世界的人）：十台读者面容器与 directorPlanLog 同族 ——
+    //   每个都是引擎内 `while (list.length > cap) list.shift()`，产品源码零 WA.evict.* 调用，
+    //   裁剪时把丢了几条如实报进各自的返回值。默认 enabled:false ⇒ 关着时零写入。
+    'readerMemory': '写入侧自裁剪（一条事实一行的冷热账，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'readerLoad': '写入侧自裁剪（每轮一条负荷读数，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'readerAttention': '写入侧自裁剪（每轮一条分区读数，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'recallCue': '写入侧自裁剪（每轮一条唤起要求，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'jargonDebt': '写入侧自裁剪（已交付词一行的债账，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'threadVisibility': '写入侧自裁剪（一条线一行的可见度，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'rewardLag': '写入侧自裁剪（一个承诺一行的延迟账，同键更新，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'pacingFatigue': '写入侧自裁剪（每轮一条疲劳指数，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'readerConfusion': '写入侧自裁剪（切换行与 seen 行混存，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'readerInjectTier': '写入侧自裁剪（每轮一条分档建议，超出 cap 丢最旧并报 evicted；不走 evict）',
     //   ② 写入侧自裁剪型（引擎内截断，产品源码零 WA.evict.* 调用 —— 与 diplomacy/freight 同族）：
     'floorOrder': '写入侧自裁剪（同场座位表，重算时重建；不走 evict）',
     'interruptCost': '写入侧自裁剪（打断账环形，超出即丢最旧；不走 evict）',

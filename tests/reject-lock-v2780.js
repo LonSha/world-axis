@@ -218,6 +218,14 @@ function runAll(a) {
     'activity-closed', 'activities-full', 'signups-full', 'quota-full', 'already-signed',
     'no-signup', 'results-full', 'awards-full', 'short-prize', 'bad-day',
     '__exp7-absent-check', '__exp7-rain-check', '__exp7-settle-check',
+
+    // v2.618.0（V30 读者面）：四个**档位词/正向判据**见证标记（reader-load 的 unknown/over、
+    //   reader-attention 的 load 档缺席、recall-cue 的 grade 取不到）——它们不是 refuse() 内联
+    //   reason 字面量，而是 readerView/band 的**读数词**，故走 __ 前缀标记面（与 __exp7 同规格
+    //   先例）：只在 reject-v2780.js 的 want() 里逐字声明，由九台读者面专锁咬住读数。
+    '__rd-unknown-band', '__rd-over-band', '__ra-unknown-band', '__rc-grade-unknown',
+    // v2.618.0：recall-cue 的 no-cue-src 在 row 上是 `why:` 间接赋值（非 `reason:` 内联    //   字面量），与 v2150 的同一份冻结同集补齐；由该引擎专锁 + 见证零缺失咬住。
+    'no-cue-src',
     // v2.253.0（漏摊寄售 engines/stall.js）：只有这 8 个是 refuse() 独有写法（其余码另有内联
     //   `reason:` 分支，落在面内由扫描面自己抓住）。面外这 8 个由该引擎专锁咬住。
     'not-there', 'bad-sign', 'no-such-listing', 'offline', 'self-buy', 'too-far',

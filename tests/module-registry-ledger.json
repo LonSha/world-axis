@@ -1,14 +1,14 @@
 {
- "version": "2.616.0",
- "loadOrderCount": 599,
+ "version": "2.618.0",
+ "loadOrderCount": 610,
  "lazyCount": 27,
- "loadedCount": 600,
+ "loadedCount": 611,
  "uiCount": 26,
- "nsCount": 611,
+ "nsCount": 622,
  "totals": {
-  "loadEdges": 498,
+  "loadEdges": 519,
   "hardEdges": 0,
-  "callRefs": 804,
+  "callRefs": 826,
   "ghostRefs": 0
  },
  "loadErrors": {},
@@ -204,6 +204,7 @@
     "engines/interlude.js",
     "engines/interrogation-tell.js",
     "engines/investigation.js",
+    "engines/jargon-debt.js",
     "engines/json-repair.js",
     "engines/judicial-inquest.js",
     "engines/kaleidoscope.js",
@@ -262,6 +263,7 @@
     "engines/output-guard.js",
     "engines/outsider-integration.js",
     "engines/overhear-split.js",
+    "engines/pacing-fatigue.js",
     "engines/parallel-world.js",
     "engines/pawn-redemption.js",
     "engines/pending-center.js",
@@ -299,9 +301,16 @@
     "engines/purify-scope-bridge.js",
     "engines/purify-scope.js",
     "engines/push-api-registry.js",
+    "engines/reader-attention.js",
+    "engines/reader-confusion.js",
+    "engines/reader-inject-tier.js",
+    "engines/reader-load.js",
+    "engines/reader-memory.js",
+    "engines/reader-surface.js",
     "engines/reading-bookmark.js",
     "engines/reasoning-strip.js",
     "engines/reasoning.js",
+    "engines/recall-cue.js",
     "engines/redact-layer.js",
     "engines/refine-bridge.js",
     "engines/refine.js",
@@ -319,6 +328,7 @@
     "engines/research-closure.js",
     "engines/research.js",
     "engines/retrieval.js",
+    "engines/reward-lag.js",
     "engines/rewriter.js",
     "engines/rhythm-loop.js",
     "engines/risk-pooling.js",
@@ -385,6 +395,7 @@
     "engines/tenancy-rent.js",
     "engines/terrain-hazard.js",
     "engines/thread-sprout.js",
+    "engines/thread-visibility.js",
     "engines/time-axis-bridge.js",
     "engines/time-ledger.js",
     "engines/token-budget.js",
@@ -583,6 +594,7 @@
     "engines/inject-tier.js",
     "engines/institutional-schism.js",
     "engines/interlude.js",
+    "engines/jargon-debt.js",
     "engines/kaleidoscope.js",
     "engines/labor-schedule.js",
     "engines/letter-post.js",
@@ -603,15 +615,23 @@
     "engines/offstage-life.js",
     "engines/offstage-queue.js",
     "engines/opinion.js",
+    "engines/pacing-fatigue.js",
     "engines/parallel-world.js",
     "engines/personal-inventory.js",
     "engines/pmem.js",
     "engines/postal-relay.js",
     "engines/proactive.js",
     "engines/psyche-dissociation.js",
+    "engines/reader-attention.js",
+    "engines/reader-confusion.js",
+    "engines/reader-inject-tier.js",
+    "engines/reader-load.js",
+    "engines/reader-memory.js",
+    "engines/recall-cue.js",
     "engines/regional.js",
     "engines/reject-phrase.js",
     "engines/research-closure.js",
+    "engines/reward-lag.js",
     "engines/routine-pacing.js",
     "engines/rumor-cognition.js",
     "engines/sanctuary-scramble.js",
@@ -628,6 +648,7 @@
     "engines/summarizer.js",
     "engines/supply-choke.js",
     "engines/thread-sprout.js",
+    "engines/thread-visibility.js",
     "engines/time-ledger.js",
     "engines/trace-post.js",
     "engines/vitals.js",
@@ -814,6 +835,7 @@
     "engines/interlude.js",
     "engines/interrogation-tell.js",
     "engines/investigation.js",
+    "engines/jargon-debt.js",
     "engines/json-repair.js",
     "engines/judicial-inquest.js",
     "engines/knowledge-practice.js",
@@ -868,6 +890,7 @@
     "engines/output-guard.js",
     "engines/outsider-integration.js",
     "engines/overhear-split.js",
+    "engines/pacing-fatigue.js",
     "engines/pawn-redemption.js",
     "engines/pending-center.js",
     "engines/pending-recon.js",
@@ -902,9 +925,16 @@
     "engines/purify-scope-bridge.js",
     "engines/purify-scope.js",
     "engines/push-api-registry.js",
+    "engines/reader-attention.js",
+    "engines/reader-confusion.js",
+    "engines/reader-inject-tier.js",
+    "engines/reader-load.js",
+    "engines/reader-memory.js",
+    "engines/reader-surface.js",
     "engines/reading-bookmark.js",
     "engines/reasoning-strip.js",
     "engines/reasoning.js",
+    "engines/recall-cue.js",
     "engines/redact-layer.js",
     "engines/refine-bridge.js",
     "engines/refine.js",
@@ -921,6 +951,7 @@
     "engines/research-closure.js",
     "engines/research.js",
     "engines/retrieval.js",
+    "engines/reward-lag.js",
     "engines/rewriter.js",
     "engines/rhythm-loop.js",
     "engines/risk-pooling.js",
@@ -986,6 +1017,7 @@
     "engines/tenancy-rent.js",
     "engines/terrain-hazard.js",
     "engines/thread-sprout.js",
+    "engines/thread-visibility.js",
     "engines/time-axis-bridge.js",
     "engines/time-ledger.js",
     "engines/token-budget.js",
@@ -11040,6 +11072,255 @@
    "stateKeys": [
     "worldaxis_director_plan_log_settings_v1"
    ],
+   "consumedBy": []
+  },
+  "engines/reader-memory.js": {
+   "ns": [
+    "readerMemory"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_reader_memory_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/reader-load.js": {
+   "ns": [
+    "readerLoad"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_reader_load_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/reader-attention.js": {
+   "ns": [
+    "readerAttention"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_reader_attention_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/recall-cue.js": {
+   "ns": [
+    "recallCue"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_recall_cue_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/jargon-debt.js": {
+   "ns": [
+    "jargonDebt"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_jargon_debt_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/thread-visibility.js": {
+   "ns": [
+    "threadVisibility"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_thread_visibility_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/reward-lag.js": {
+   "ns": [
+    "rewardLag"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_reward_lag_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/pacing-fatigue.js": {
+   "ns": [
+    "pacingFatigue"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_pacing_fatigue_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/reader-confusion.js": {
+   "ns": [
+    "readerConfusion"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_reader_confusion_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/reader-inject-tier.js": {
+   "ns": [
+    "readerInjectTier"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_reader_inject_tier_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/reader-surface.js": {
+   "ns": [
+    "readerSurface"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
    "consumedBy": []
   },
   "engines/branch-continuity.js": {

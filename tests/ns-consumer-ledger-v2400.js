@@ -76,7 +76,16 @@ const CLASSES = ['wired', 'readonly-api', 'stale', 'derived-handle', 'gate-selfw
 //   engines/director-plan-log.js 已落地（note/stat/view 全在），但 core/interceptor.js 的轮次
 //   装配点**尚未**调 note() ⇒ store.directorPlanLog 恒空。按 pending-wire 类如实入账，
 //   evidence 里写明「谁会在什么时候读它」；接线完成（有真调用点）后必须删这一行。
-const BASE_DEAD_NS = 42;   // v2.603.0（CAL-1）：42 → 41 = calendarPlan 出表（calendar-custom-bridge 现读 getMonths / stat，
+// v2.618.0（V30 RD-1）：42 → 49 = 读者面九引擎中的七台入表（readerMemory / readerLoad /
+//   readerSurface 三台不出表：readerSurface 已由 OPV30-3 面板读者面段真接产品读点，
+//   另两台被 readerSurface.snapshot() 与 ui 段同时读取）。入表的七台全部按 readonly-api 定性 ——
+//   产品源面只读 readerSurface.snapshot() 的聚合裁决，单台 view()/stat() 是 tests 与诊断面的
+//   复算读口。这不是「设计上没人读」而是「仲裁者只有一个」：若将来面板要逐台展开，
+//   应按 _classes.pending-wire 改判并写明谁在什么时候读，不许静默留在 readonly-api。
+//   复算：node tests/module-cycle-gate.js 的「零读 ns 49/49」与本账本 entries 长度同源。
+const BASE_DEAD_NS = 49;   // v2.618.0（V30 RD-1）：42 → 49 = 读者面七台入表（readonly-api）。
+//   复算：node tests/module-cycle-gate.js 的「零读 ns 49/49」与本账本 entries 长度同源。
+// v2.603.0（CAL-1）：42 → 41 = calendarPlan 出表（calendar-custom-bridge 现读 getMonths / stat，
 //   读的是「注释承诺的三件事，实现做了几件」；销的是「零读」，不是「历法功能已完成」—— labelBack 依然不存在）。
 //   v2.602.0（PSC-1）：43 → 42 = purifyScope 出表。
 // v2.601.0（PLS-1）：44 → 43 = polish 出表（polish-bridge 现读 CHANNEL / getSettings / stat，成了它第一个产品面读者 —— 读的是「通道名不在名单、实际回落 default」这条用户看不见的走向）。

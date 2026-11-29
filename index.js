@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.616.0';
+  const VERSION = '2.618.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1595,6 +1595,28 @@
     //   默认关（enabled:false）：关闭时 note() 零写入，store 与本版之前逐字节一致。
     //   记录走 store 的 directorPlanLog 顶层键（按 chatId 自动隔离），**不碰 chat_metadata**。
     'engines/director-plan-log.js',
+    // ══ v2.618.0（V30 建模读世界的人 · Reader Surface，EXV30-1~9）：九引擎 ══
+    //   审计依据 plans/V30_MASTER_PLAN.md R0：九项真缺口成立（`forget`/`decay`/
+    //   `recallCue`/`priming`/`comprehension`/`readerLag`/`skimScan`/`attentionBudget`/
+    //   `readDebt`/`pacingFatigue`/`readerConfusion` 在 engines|core|ui|tests 全 0 命中；
+    //   render/inject.js 45 个 SOURCES 无一以读者侧状态为入参）。
+    //   九台全部 enabled:false 默认、关闭时零写入（store 与本版之前逐字节一致）、
+    //   零模型调用、零落盘；装载期零上游读 ⇒ 相互无次序要求，位置与
+    //   world-reader/director 同层（全部既有引擎之后、ui/panel.js 之前）。
+    //   每台只写一个 store 键，键名与 cap 双双登记进 core/store.js __BOUNDED_CAPS。
+    'engines/reader-memory.js',       // EXV30-1 读者记忆账：单条事实的冷热（五档）
+    'engines/reader-load.js',         // EXV30-2 阅读台账：总量负荷（四档，字节口径）
+    'engines/reader-attention.js',    // EXV30-3 读者注意力：head/body/tail 分区加权
+    'engines/recall-cue.js',          // EXV30-4 唤起线索：只出要求不改正文
+    'engines/jargon-debt.js',         // EXV30-5 术语债：未交付词登记与反查
+    'engines/thread-visibility.js',   // EXV30-6 线的可见度：hidden/faint/clear/loud
+    'engines/reward-lag.js',          // EXV30-7 回报延迟：ontime/late/due/dead
+    'engines/pacing-fatigue.js',      // EXV30-8 节奏疲劳：rest/cruise/grind/crash
+    'engines/reader-confusion.js',    // EXV30-9 读者困惑：视角冷热 + 切频分档
+    // V30 优化线 OPV30-1~3 的三台真功能引擎：均**默认关闭**、只读、零模型、零落盘。
+    // 位置紧随九台（它们都在调用期读九台的 view()，装载期零上游读 ⇒ 无次序硬要求）。
+    'engines/reader-inject-tier.js',    // OPV30-2 读者面分档：fluid/taxed/burn（与 inject-tier 的世界侧三档正交）
+    'engines/reader-surface.js',        // OPV30-3 读者面一屏：十台聚合只读投影，零 store 写入
     // v2.407.0（外部 11 份资料主线 A/B/C/E/F/G）：两个只读判据引擎。
     //   两者都是调用期读 WA 命名空间，装载期零上游读、零 store 写、零落盘、零模型；
     //   位置在全部既有引擎之后、ui/panel.js 之前，与 world-reader/director 同层。

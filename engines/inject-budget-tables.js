@@ -649,6 +649,15 @@
   //     （`SRC_NAME[ns]` 翻译后的引擎显示名 '本幕（场景意图）'），**不是**注入项的块名
   //     '本幕' —— 两者不同域：PRIORITY 按 items.source（块名）取档，本表按成本台账键取科目。
   //     第一版照 PRIORITY 抄了 '本幕'，于是这条账恒落 unclassified（cost-v2880 B7 当场点名）。
+    // v2.618.0（V30 读者面 EXV30-1~9）：**本表不收读者面十台**。现场实测定性：
+    //   十台全部只读 injection / injectBudget 的产物面给自己判档（reader-inject-tier 读
+    //   WA.injectBudgetTables.PRIORITY[source]），自己**不产注入项**、不经 render/inject.js 的
+    //   源表/SRC_NAME/注入分支，也从不调 noteCost；因此它们没有 token 账可落本科目表。
+    //   早一版在此处登记了十条科目行（读者记忆/阅读负荷/…/读者面分档），依据的一句话是
+    //   「九源均经 render/inject.js 进注入链 ⇒ 必须进本表」——那句话本身与现场不符。
+    //   于是 cost-v2880 的 A2（科目表条目数 === 源面数）现形 181 vs 171：PRIORITY 按
+    //   items.source（块名）取档，本表按成本台账键取科目，两边不同域，等值判据要求同域。
+    //   修法即如实：撤掉这十条，并把依据改成上面这句实测结论，不给读不出的账硬开一列。
     ['本幕（场景意图）', '叙事推进', '推进']
   ];
 

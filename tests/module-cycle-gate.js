@@ -311,7 +311,24 @@ const NS_FIELD_MAP = {
   //   守卫登记表 / index.js 的加载序列；漏任何一处，读数都会把「新模块」读成「断裂」。
   elapsedEvidence: 'engines/elapsed-evidence.js',
   sourceReconcile: 'engines/source-reconcile.js',
-  planRoster: 'engines/plan-roster.js'
+  planRoster: 'engines/plan-roster.js',
+  // v2.618.0（V30 RD-2）：读者面十台。与 v2.409.0 同一条教训的第二次发生 ——
+  //   不登记 ⇒ 本门禁判「ns 面漂移（static-only）」11 条，读数上像接线断裂，
+  //   其实只是十个新文件。三处口径必须同批：本表 / tools/contract-scan.js 的归属扫描 /
+  //   index.js 与 tests/run.js 两份装载清单（后者 v2.618.0 已经漏过一次：见证面因此
+  //   静默跳过十一台，见 reject-v2780 的 V30 段）。readerSurface 是十台的仲裁者，其余九台
+  //   的单台读口按 readonly-api 定性（见 tests/ns-consumer-ledger-v2400.js 的 BASE_DEAD_NS 段）。
+  readerMemory: 'engines/reader-memory.js',
+  readerLoad: 'engines/reader-load.js',
+  readerAttention: 'engines/reader-attention.js',
+  recallCue: 'engines/recall-cue.js',
+  jargonDebt: 'engines/jargon-debt.js',
+  threadVisibility: 'engines/thread-visibility.js',
+  rewardLag: 'engines/reward-lag.js',
+  pacingFatigue: 'engines/pacing-fatigue.js',
+  readerConfusion: 'engines/reader-confusion.js',
+  readerInjectTier: 'engines/reader-inject-tier.js',
+  readerSurface: 'engines/reader-surface.js'
 };
 
 /**

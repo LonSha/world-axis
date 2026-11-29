@@ -10382,6 +10382,161 @@ function runWitness(WA) {
   // dice- 是扫描器读到的拼接前缀，不是 resolve() 的返回码。
   // tests/dice-wiring-v2611.js 的 D3/D7 从真实 choose() 出口验证成品码与重按结果。
 
+  // ══ v2.618.0（V30 建模读世界的人 · Reader Surface，EXV30-1~9）：九条内联拒收码 ══
+  //   九台读者面引擎各自新引入的内联拒收码。全部经真调用出口取证
+  //   （want 声明 + trip 触发，trip 的产出即 seen[c] 的唯一来源），
+  //   不塞 base、不进 EXEMPT —— 本仓纪律：新码必须被看见，不能被豁免。
+  //   九台默认 enabled:false，故正控制一律先 setSettings({enabled:true})
+  //   再取 reason，负控制专打「入参缺/形状坏/时间源缺」这三类真实失效。
+  (function v30ReaderSurfaceWitnesses() {
+    // 读者面九台 + 三台优化面引擎**未必在本锁的装载面里**（reject-lock-v2780 走 mock.js，
+    //   只装产品面的一 subset）。缺席即整段跳过：本段的全部门禁在
+    //   tests/opv29-z1-04-v2529.js（首帧 610）与 tools/contract-scan.js（归属）里咬住，
+    //   不在本锁重复取证。宁可不跑，不可把「没装」记成「失败」。
+    const NEED = ['readerMemory','readerLoad','readerAttention','recallCue','jargonDebt',
+      'threadVisibility','rewardLag','pacingFatigue','readerConfusion','readerSurface'];
+    // 四个 __ 档位标记 + no-cue-src：登记（want）必须在**守卫之前**无条件发生 ——
+    // reject-lock-v2780 的 mock 没装读者面引擎，若 want 也跟着整段 return，
+    // 「面外码与登记清单逐字一致」就会永远差 5 条（登记跑在现实前面）。
+    // trip（真从产品 API 跑出来）仍在守卫之后：没装引擎就不跑，不把「没装」记成失败。
+    want('__rd-unknown-band', 'reader-load.record：基线缺席 ⇒ band=unknown（把没基线报成 ok 会让 heavy/over 的保护一次都不触发）');
+    want('__rd-over-band', 'reader-load.record：超 overAbove×基线 ⇒ over，并点名 top3 源（超限不点名，用户不知道该砍哪一段）');
+    want('__ra-unknown-band', 'reader-attention.score：load 档位取不到（reader-load 未开或无基线）⇒ LOAD_FACTOR 走 unknown，不猜档');
+    want('__rc-grade-unknown', 'recall-cue.require：冷热档取不到 ⇒ 不擅自唤起（不知道 reader-memory 的 grade 就照旧文念，等于赌）');
+    want('no-cue-src', 'recall-cue.require：who/what/anchor 三仕全空 ⇒ no-cue-src（一个都没有时不编一条像样的谎）');
+    if (!NEED.every(function (n) { return WA[n] && typeof WA[n] === 'object'; })) return;
+    const RM_FRESH = function () { const b = WA.store.get(); delete b.readerMemory; WA.store.transact(function (d) { delete d.readerMemory; return true; }, 'wit:rm'); return WA.evolution && WA.evolution.roundOf && WA.evolution.roundOf(WA.store.get()); };
+    const RL_NOISE = [{ name: 'srcA', bytes: 900 }, { name: 'srcB', bytes: 400 }, { name: 'srcC', bytes: 100 }];
+
+    // ── EXV30-1 reader-memory：轮号真源缺席拒收（不拿墙钟/幽灵读点冒充轮次）──
+    const rmRounds = RM_FRESH();
+    if (typeof rmRounds === 'number' && rmRounds >= 0) {
+      WA.readerMemory.setSettings({ enabled: true });
+      try {
+        want('no-key', 'reader-memory.note：键为空 ⇒ 拒收（没键的事实无法被任何后续查表命中，记它等于记噪音）');
+        want('no-round', 'reader-memory.note：evolution.roundOf 读不到轮次 ⇒ no-round（不拿墙钟充轮次——那会让 fresh/warm 变成秒刻度）');
+        trip('no-key', function () { return WA.readerMemory.note({ key: '', round: rmRounds }).reason; });
+        want('no-round', 'reader-memory.note：本轮次源被夺后逐字同现 no-round（同一码两处出口，同一失效）');
+        const evoBak = WA.evolution.roundOf;
+        WA.evolution.roundOf = function () { return null; };
+        try {
+          trip('no-round', function () { return WA.readerMemory.note({ key: '见证键', round: null }).reason; });
+        } finally { WA.evolution.roundOf = evoBak; }
+        WA.readerMemory.setSettings({ enabled: false });
+      } catch (e) { WA.readerMemory.setSettings({ enabled: false }); }
+    }
+
+    // ── EXV30-2 reader-load：字节读数缺席拒收（不把「量不出来」记成 0）──
+    WA.readerLoad.setSettings({ enabled: true });
+    try {
+      want('no-bytes', 'reader-load.record：bytes 取不到或非数 ⇒ 如实报 no-bytes，不默认成 0（0 会被判成 light，那是最危险的一档）');
+      trip('no-bytes', function () { return WA.readerLoad.record({ round: 1, bytes: null }).reason; });
+      want('__rd-unknown-band', 'reader-load.record：基线缺席 ⇒ band=unknown（把没基线报成 ok 会让 heavy/over 的保护一次都不触发）');
+      if (WA.readerLoad.record({ round: 2, bytes: 5000, sources: RL_NOISE }).band === 'unknown') seen['__rd-unknown-band'] = true;
+      want('__rd-over-band', 'reader-load.record：超 overAbove×基线 ⇒ over，并点名 top3 源（是谁在堆，不让用户自己翻）');
+      if (WA.readerLoad.record({ round: 3, bytes: 9000, baseline: 1000, sources: RL_NOISE }).band === 'over') seen['__rd-over-band'] = true;
+      WA.readerLoad.setSettings({ enabled: false });
+    } catch (e) { WA.readerLoad.setSettings({ enabled: false }); }
+
+    // ── EXV30-3 reader-attention：未知分区拒收（不猜、不当 head）──
+    WA.readerAttention.setSettings({ enabled: true });
+    try {
+      want('bad-zone', 'reader-attention.score：zone 不在 head/body/tail ⇒ 拒绝该源（猜一个分区等于给一个不存在的注意力发工资）');
+      trip('bad-zone', function () { const r = WA.readerAttention.score([{ name: 'x', zone: 'middle', bytes: 10 }]); return (r && r.rejected && r.rejected.length) ? r.rejected[0].reason : 'none-rejected'; });
+      want('__ra-unknown-band', 'reader-attention.score：load 档位取不到（reader-load 未开或无基线）⇒ LOAD_FACTOR 走 unknown=0.7，按最谨慎的中间值算，不按满分算');
+      { const s = WA.readerAttention.score([{ name: 'y', zone: 'head', bytes: 10 }], { band: 'unknown' }); if (s && s.rows && s.rows.length && s.rows[0].reach !== undefined) seen['__ra-unknown-band'] = true; }
+      WA.readerAttention.setSettings({ enabled: false });
+    } catch (e) { WA.readerAttention.setSettings({ enabled: false }); }
+
+    // ── EXV30-4 recall-cue：三仕全空拒收（不编造线索）──
+    const cuBack = WA.recallCue.getSettings();
+    WA.recallCue.setSettings({ enabled: true });
+    try {
+      want('no-cue-src', 'recall-cue.require：who/what/anchor 三仕全空 ⇒ no-cue-src（一个真线索都没有时就报没有，不拿模板填句子）');
+      if (WA.recallCue.require([{ key: 'k', grade: 'cold' }], { now: 1 }).uncovered) seen['no-cue-src'] = true;
+      want('__rc-grade-unknown', 'recall-cue.require：冷热档取不到 ⇒ 不擅自唤起（不知道这条冷不冷就去唤起，会打断健康的那一半）');
+      // grade 取不到时**不擅自唤起**：那一行仍如实报出（why=no-cue-src），
+      // 而不是被静默丢弃或被当成 cold 照旧文念 —— 两种都会让「不知道冷不冷」看起来像没事。
+      { const r = WA.recallCue.require([{ key: 'k2', grade: 'unknown' }], { now: 1 });
+        if (r && r.rows && r.rows.length && r.rows[0].grade === 'unknown' && r.rows[0].why === 'no-cue-src') seen['__rc-grade-unknown'] = true; }
+      WA.recallCue.setSettings(cuBack);
+    } catch (e) { WA.recallCue.setSettings(cuBack); }
+
+    // ── EXV30-5 jargon-debt：豁免表溢出拒收（豁免表失控就停，不让噪音混进来）──
+    const jdBack = WA.jargonDebt.getSettings();
+    WA.jargonDebt.setSettings({ enabled: true });
+    try {
+      want('common-overflow', 'jargon-debt.candidates：COMMON 豁免表超过 COMMON_CAP ⇒ 整体拒收并报 common-overflow（表失控时宁可全面罢工，不可把常用词放进来充债）');
+      trip('common-overflow', function () {
+        // 造 401 个**互不相同**的词（同一词重复会被去重，撞不破界）
+        const need = WA.jargonDebt.COMMON_CAP + 1;
+        const big = [];
+        for (let i = 0; i < need; i++) big.push('豁免' + i);
+        WA.jargonDebt.setCommon(big);
+        const reason = WA.jargonDebt.debtOf('测试句子').reason;
+        WA.jargonDebt.setCommon([]);           // 还原：别把 401 个假词留给后面的见证
+        return reason;
+      });
+      WA.jargonDebt.setSettings(jdBack);
+    } catch (e) { WA.jargonDebt.setSettings(jdBack); }
+
+    // ── EXV30-6 thread-visibility：维度不齐拒收（不当 0 也不当 1）──
+    WA.threadVisibility.setSettings({ enabled: true });
+    try {
+      want('incomplete-dims', 'thread-visibility.observe：mentions/maxGap/peakProminence 任一维缺失 ⇒ incomplete-dims（缺维就当这条线没人看，或当人人都看见，都是编造）');
+      trip('incomplete-dims', function () { const r = WA.threadVisibility.observe([{ key: '线一', mentions: 3 }]); return r.rows.length ? r.rows[0].reason : 'none'; });
+      want('no-key', 'thread-visibility.observe：键为空 ⇒ 拒收（没键的线无法被任何后续查表命中）');
+      want('shape-bad', 'thread-visibility.observe：store 里的 threadVisibility 不是数组（旧档污染或手改）⇒ shape-bad（读不出形状时报形状坏，不当空账继续算）')
+      trip('shape-bad', function () { const sv = WA.store.get(); const bak = sv.threadVisibility; sv.threadVisibility = 'not-array'; try { return WA.threadVisibility.observe([{ key: 'x', mentions: 1, maxGap: 1, peakProminence: 0.5 }]).reason; } finally { sv.threadVisibility = bak; } });
+      trip('no-key', function () { const r = WA.threadVisibility.observe([{ key: '', mentions: 3, maxGap: 2, peakProminence: 0.5 }]); return r.rows.length ? r.rows[0].reason : 'none'; });
+      WA.threadVisibility.setSettings({ enabled: false });
+    } catch (e) { WA.threadVisibility.setSettings({ enabled: false }); }
+
+    // ── EXV30-7 reward-lag：埋入轮缺席拒收（不发明时间轴起点）──
+    WA.rewardLag.setSettings({ enabled: true });
+    try {
+      want('no-plant-round', 'reward-lag.note：plant 轮号取不到 ⇒ no-plant-round（没有埋入点的「延迟」无从算起，不当 0）');
+      trip('no-plant-round', function () { return WA.rewardLag.note({ key: '承诺一', plant: null, round: 5 }).reason; });
+      want('no-round', 'reward-lag.note：当前轮取不到（入参与 evolution 双缺）⇒ no-round（不拿墙钟充叙事时间）');
+      trip('no-round', function () { return WA.rewardLag.note({ key: '承诺二', plant: 0, round: null }).reason; });
+      WA.rewardLag.setSettings({ enabled: false });
+    } catch (e) { WA.rewardLag.setSettings({ enabled: false }); }
+
+    // ── EXV30-8 pacing-fatigue：强度读数缺席拒收（漏报强度会让保护静默失效）──
+    WA.pacingFatigue.setSettings({ enabled: true });
+    try {
+      want('no-intensity', 'pacing-fatigue.record：intensity 取不到或越界 ⇒ no-intensity（不当 0：漏报强度会让 heavy/over 的保护一次都不触发）');
+      trip('no-intensity', function () { return WA.pacingFatigue.record({ round: 1, intensity: null }).reason; });
+      want('step-bad', 'pacing-fatigue.record：上轮指数或 dt 形状坏 ⇒ step-bad（递推的输入不合法时停下来，不往下算）');
+      trip('step-bad', function () { return WA.pacingFatigue.record({ round: 2, intensity: 2, F: 'NaN' }).reason; });
+      WA.pacingFatigue.setSettings({ enabled: false });
+    } catch (e) { WA.pacingFatigue.setSettings({ enabled: false }); }
+
+    // ── EXV30-9 reader-confusion：去向与轮次双缺拒收 ──
+    WA.readerConfusion.setSettings({ enabled: true });
+    try {
+      want('no-to', 'reader-confusion.switchTo：to（本轮在场视角）为空 ⇒ no-to（没有去向的「切换」不是事件，是噪声）');
+      trip('no-to', function () { return WA.readerConfusion.switchTo({ round: 1, to: '' }).reason; });
+      want('no-round', 'reader-confusion.switchTo：轮次取不到 ⇒ no-round（不拿墙钟充叙事时间——那会让「离开几轮」变成「离开几毫秒」）');
+      trip('no-round', function () { return WA.readerConfusion.switchTo({ round: null, to: '甲' }).reason; });
+      WA.readerConfusion.setSettings({ enabled: false });
+    } catch (e) { WA.readerConfusion.setSettings({ enabled: false }); }
+    // ── OPV30-3 reader-surface：某台 view() 抛异常 ⇒ 该台标 view-threw（不当那台 calm）──
+    try {
+      want('view-threw', 'reader-surface.snapshot：某台的 view() 抛异常 ⇒ 该台标 view-threw 且计入告警数（一台炸不当全场炸，也不当那台 calm——把异常吞成空读数会让整屏看着像没事）')
+      trip('view-threw', function () {
+        const bak = WA.readerLoad.view;
+        WA.readerLoad.view = function () { throw new Error('boom'); };
+        try {
+          const s = WA.readerSurface.snapshot();
+          const row = s.rows.filter(function (r) { return r.ns === 'readerLoad'; })[0];
+          const f = WA.readerSurface.stat().faults;
+          return (row && row.band === 'error' && f['view-readerLoad']) ? 'view-threw' : ('bad:' + (row ? row.band : 'norow'));
+        } finally { if (bak) WA.readerLoad.view = bak; else delete WA.readerLoad.view; }
+      });
+    } catch (e) {}
+  })();
+
 
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });

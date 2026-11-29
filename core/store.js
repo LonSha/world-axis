@@ -86,6 +86,20 @@
       //   登记 ≠ 物化：这里物化成 []，`__BOUNDED_CAPS` 同批登记 kind:'array' 与写侧自裁剪，
       //   否则 registryParity 报「未在骨架物化」、冷启动直写会炸事务（v2.116.0 付过的价）。
       directorPlanLog: [],                  // [{floor, round, at, sig, picked[], held[], redline[], blockChars, sources[]}]
+      //   v2.618.0（V30 建模读世界的人）：十台读者面容器**登记 ≠ 物化** —— 同 directorPlanLog
+      //   处纪律，在 defaultWorldState 物化成 []，否则 registryParity 报「未在骨架物化」、
+      //   容量治理对它们空转、冷启动直写会被回滚（v2.116.0 / v2.524.0 先后付过的价）。
+      //   十台默认 enabled:false，关着时 buildBlock/note/record 全返回空且零写入。
+      readerMemory: [],                     // [{key, grade, firstRound, lastRound, hits}]
+      readerLoad: [],                       // [{round, bytes, total, band, top[], delta}]
+      readerAttention: [],                  // [{round, zone, rows[{name, bytes, reach}], band}]
+      recallCue: [],                        // [{round, rows[{key, grade, need, cue, why}], uncovered}]
+      jargonDebt: [],                       // [{w, at}]  已向读者交付过的词
+      threadVisibility: [],                 // [{key, mentions, maxGap, peakProminence, band, reason?}]
+      rewardLag: [],                        // [{key, plant, paid, rounds, band, reason?}]
+      pacingFatigue: [],                    // [{round, intensity, F, band, at}]
+      readerConfusion: [],                  // [{kind:'switch', round, from, to} | {kind:'seen', round, pov}]
+      readerInjectTier: [],                 // [{round, band, rows[{source, act, rank, pinned}], advice}]
       //   v2.524.0：同上 —— 声明 kind:'object' 就必须物化成对象；读侧对非对象一律当空表，
       //   `decline` 仍是删键（零残留的判据看的是键数，不是 null）。
       reputationAfter: {},                  // EXV29-20 身后名（一人一票：subject|by 一条，含来源）
@@ -1837,6 +1851,20 @@
     // v2.616.0（PLG-1）：楼层规划记录。写侧自裁剪（环形，超出 cap 丢最旧并如实报 evicted），
     //   cap 与 engine 的 DEF.cap 同源 —— 两处不一致会让「登记的上界」与「真裁剪点」打架。
     directorPlanLog: { cap: 48, kind: 'array', site: 'director-plan-log.js note()（自裁剪环形，超出丢最旧并报 evicted）' },
+    // v2.618.0（V30 读者面 EXV30-1~9）：九台读者面引擎各自的单一 store 键。
+    //   九台全部 enabled:false 默认、关闭时零写入；开启后均为自裁剪环形
+    //   （超出 cap 丢最旧并如实报 evicted），cap 与引擎 DEF.cap 逐字对齐。
+    //   键名与引擎的 STORE_KEY 逐字对齐，写侧一律经 store.transact。
+    readerMemory: { cap: 96, kind: 'array', site: 'reader-memory.js note()/touch()（自裁剪环形，超出丢最旧并报 evicted）' },
+    readerLoad: { cap: 40, kind: 'array', site: 'reader-load.js record()（自裁剪环形，超出丢最旧并报 evicted）' },
+    readerAttention: { cap: 24, kind: 'array', site: 'reader-attention.js score()/record()（自裁剪环形，超出丢最旧并报 evicted）' },
+    recallCue: { cap: 16, kind: 'array', site: 'recall-cue.js require_()（自裁剪环形，超出丢最旧并报 evicted）' },
+    jargonDebt: { cap: 200, kind: 'array', site: 'jargon-debt.js note()/debtOf()（自裁剪环形，超出丢最旧并报 evicted）' },
+    threadVisibility: { cap: 32, kind: 'array', site: 'thread-visibility.js observe()（自裁剪环形，超出丢最旧并报 evicted）' },
+    rewardLag: { cap: 24, kind: 'array', site: 'reward-lag.js note()（同键更新，超出丢最旧并报 evicted）' },
+    pacingFatigue: { cap: 40, kind: 'array', site: 'pacing-fatigue.js record()（自裁剪环形，超出丢最旧并报 evicted）' },
+    readerConfusion: { cap: 40, kind: 'array', site: 'reader-confusion.js switchTo()（切换行 + seen 行混存，超出丢最旧并报 evicted）' },
+    readerInjectTier: { cap: 40, kind: 'array', site: 'reader-inject-tier.js record()（自裁剪环形，超出丢最旧并报 evicted）' },
     reputationAfter: { cap: 64, kind: 'object', site: 'reputation-after.js capIt()（CAP 上界 64）' },
     posthumous: { cap: 64, kind: 'object', site: 'posthumous.js capObj()（各路分桶：记忆 24/遗愿 24/翻案 16）' },
     livelihood: { cap: 64, kind: 'object', site: 'livelihood.js ENTRY_CAP（流水 32 笔 + 记恨/折算两份小表）' },

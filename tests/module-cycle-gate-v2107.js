@@ -332,7 +332,7 @@ function runAll(A) {
 //   B5 667/608/630 → 670/611/632（静态提供方 +3、账本 +3 由 module-registry --update 落定、
 //     读面 +2 —— directorPlanLog 暂无产品读点，已按纪律在 ns-consumer-ledger 登记 pending-wire）；
 //   B7 41 → 42（多出的那一条就是 directorPlanLog：如实报零读，不塞进 EXEMPT 冒充有消费方）。
-A(a.files === 627 && a.aliasFiles === 627 && a.refFiles === 623,
+A(a.files === 638 && a.aliasFiles === 638 && a.refFiles === 634,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -608,7 +608,7 @@ A(a.files === 627 && a.aliasFiles === 627 && a.refFiles === 623,
 //   PS：polish-bridge 进的是**惰性档**（LAZY_ORDER，与 binding/contrast/byte 同口径），不是首帧，
 //   故 LOAD_ORDER 不动 —— 我第一版把它放进首帧，是照着「供者相邻」写的，现场口径不是那样。
 //   B6 漂移（664 - 605 = 59）与 B10 登记面（41/48，本桥不注册 settings）两处不动 —— 不动也是结论。
-A(a.edgesLoad === 498 && a.edgesCall === 4210 && a.edgesAll === 4708 && a.identityOk,
+A(a.edgesLoad === 519 && a.edgesCall === 4250 && a.edgesAll === 4769 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -712,7 +712,7 @@ A(a.edgesLoad === 498 && a.edgesCall === 4210 && a.edgesAll === 4708 && a.identi
   // v2.616.0：三件导演引擎从惰性档回首帧（ui/panel.js 真读 WA.directorReview，
   //   director-redline / director-plan-log 同批进首帧，紧跟 engines/director.js 之后）
   //   ⇒ LOAD_ORDER 596 → 599、LAZY_ORDER 30 → 27，惰性档非空约束未被破坏。
-  A(a.edgesLoad >= 20 && a.orderLen === 599,
+  A(a.edgesLoad >= 20 && a.orderLen === 610,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -814,7 +814,7 @@ A(a.edgesLoad === 498 && a.edgesCall === 4210 && a.edgesAll === 4708 && a.identi
 // v2.585.0（R261）：appearanceLexicon 命名空间入库（静态提供方 +1）且无产品读点（读面不动）
 //   ⇒ 静态提供方 648 → 649、账本 591 → 592、读面仍 598。差额 649−592=57 与回填前**同量**
 //   （三面同步记账，B6 漂移口径不动）。
-A(a.nsProvided === 670 && a.nsLedger === 611 && a.nsRead === 632,
+A(a.nsProvided === 681 && a.nsLedger === 622 && a.nsRead === 636,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽
@@ -870,7 +870,7 @@ A(a.nsProvided === 670 && a.nsLedger === 611 && a.nsRead === 632,
 // v2.585.0（R261）：零读 ns 54 → 55 —— appearanceLexicon 入库后产品面零读。这不是漏接线，
 //   而是本版要钉住的事实：词表 data-only、引擎不消费（appearance.js 源码不出现 appearanceLexicon，
 //   由 tests/appearance-items-v2585.js 的 C5 静态锁住）。
-A(a.deadNs.length === 42, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不红：消费者可能是 tests/宿主）');
+A(a.deadNs.length === 49, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不红：消费者可能是 tests/宿主）');
   A(a.crossFileWrite.length === 0 && a.staleRegistration.length === 0
     && a.unreflected.length === 0 && a.ownerMismatch.length === 0,
     'B8 四条硬判据全绿（跨文件写 ' + a.crossFileWrite.length + ' / 过期登记 '

@@ -861,6 +861,21 @@
     'engines/director-redline.js': 'directorRedline',
     'engines/director-review.js': 'directorReview',
     'engines/director-plan-log.js': 'directorPlanLog',
+    // v2.618.0（V30 读者面 EXV30-1~9）：九台读者面引擎。缺任何一行 ⇒ 出口面契约
+    //   （export-contract / tool-diag 的磁盘覆盖锁）当场点名「诊断清单未覆盖」；
+    //   而九台的 view() 是真产品读点（面板读者页、诊断节都调它），漏登等于
+    //   「产品在用的成员不在承诺面上」——改名/删除会静默失锁。
+    'engines/reader-memory.js': 'readerMemory',
+    'engines/reader-load.js': 'readerLoad',
+    'engines/reader-attention.js': 'readerAttention',
+    'engines/recall-cue.js': 'recallCue',
+    'engines/jargon-debt.js': 'jargonDebt',
+    'engines/thread-visibility.js': 'threadVisibility',
+    'engines/reward-lag.js': 'rewardLag',
+    'engines/pacing-fatigue.js': 'pacingFatigue',
+    'engines/reader-confusion.js': 'readerConfusion',
+    'engines/reader-inject-tier.js': 'readerInjectTier',
+    'engines/reader-surface.js': 'readerSurface',
     // v2.542.2：叙事脊柱 L1「本幕」。必载（在 index.js 的 LOAD_ORDER 里）——
     //   缺席的表现是「注入里没有本幕这一项」，不是降级行，故按必载登记。
     'engines/character-drive.js': 'characterDrive', 'engines/arc-phase.js': 'arcPhase', 'engines/scene-intent.js': 'sceneIntent', 'engines/inject-tier.js': 'injectTier',
