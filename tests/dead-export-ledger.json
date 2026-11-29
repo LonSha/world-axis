@@ -4458,6 +4458,150 @@
       "tref": 0,
       "own": 3
     },
+    "directorPlanLog.atFloor": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-plan-log.js",
+      "refs": 0,
+      "tref": 4,
+      "own": 3
+    },
+    "directorPlanLog.clear": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-plan-log.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "directorPlanLog.getSettings": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-plan-log.js",
+      "refs": 0,
+      "tref": 3,
+      "own": 1
+    },
+    "directorPlanLog.note": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-plan-log.js",
+      "refs": 0,
+      "tref": 12,
+      "own": 3
+    },
+    "directorPlanLog.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/director-plan-log.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "directorPlanLog.stat": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-plan-log.js",
+      "refs": 0,
+      "tref": 3,
+      "own": 2
+    },
+    "directorPlanLog.traceLine": {
+      "reason": "self-only",
+      "detail": "engines/director-plan-log.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/director-plan-log.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "directorPlanLog.view": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-plan-log.js",
+      "refs": 0,
+      "tref": 5,
+      "own": 3
+    },
+    "directorRedline.compose": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-redline.js",
+      "refs": 0,
+      "tref": 9,
+      "own": 4
+    },
+    "directorRedline.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/director-redline.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "directorRedline.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/director-redline.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "directorRedline.stat": {
+      "reason": "self-only",
+      "detail": "engines/director-redline.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/director-redline.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 2
+    },
+    "directorRedline.templates": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/director-redline.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "directorRedline.view": {
+      "reason": "self-only",
+      "detail": "engines/director-redline.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/director-redline.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "directorReview.consume": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-review.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "directorReview.decide": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-review.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "directorReview.stage": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/director-review.js",
+      "refs": 0,
+      "tref": 2,
+      "own": 3
+    },
+    "directorReview.view": {
+      "reason": "self-only",
+      "detail": "engines/director-review.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/director-review.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "disasterEvacuation.clearDisaster": {
       "reason": "self-only",
       "detail": "engines/disaster-evacuation.js 内部自用、外部零引用（过度导出）",
@@ -16726,6 +16870,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 848
+    "dataOnly": 853
   }
 }

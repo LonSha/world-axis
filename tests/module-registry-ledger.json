@@ -1,14 +1,14 @@
 {
- "version": "2.615.0",
+ "version": "2.616.0",
  "loadOrderCount": 596,
- "lazyCount": 27,
- "loadedCount": 597,
+ "lazyCount": 30,
+ "loadedCount": 600,
  "uiCount": 26,
- "nsCount": 608,
+ "nsCount": 611,
  "totals": {
-  "loadEdges": 492,
+  "loadEdges": 498,
   "hardEdges": 0,
-  "callRefs": 798,
+  "callRefs": 804,
   "ghostRefs": 0
  },
  "loadErrors": {},
@@ -129,6 +129,9 @@
     "engines/dice-den.js",
     "engines/diplomacy.js",
     "engines/direct-event.js",
+    "engines/director-plan-log.js",
+    "engines/director-redline.js",
+    "engines/director-review.js",
     "engines/director.js",
     "engines/divination-craft.js",
     "engines/dormant-ladder.js",
@@ -554,6 +557,9 @@
     "engines/courier-dispatch.js",
     "engines/dilemma-bargain.js",
     "engines/direct-event.js",
+    "engines/director-plan-log.js",
+    "engines/director-redline.js",
+    "engines/director-review.js",
     "engines/director.js",
     "engines/dormant-ladder.js",
     "engines/dynastic-lineage.js",
@@ -739,6 +745,9 @@
     "engines/dep-check.js",
     "engines/dice-den.js",
     "engines/diplomacy.js",
+    "engines/director-plan-log.js",
+    "engines/director-redline.js",
+    "engines/director-review.js",
     "engines/director.js",
     "engines/divination-craft.js",
     "engines/dormant-ladder.js",
@@ -11941,6 +11950,75 @@
    ],
    "ghostRefs": [],
    "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/director-redline.js": {
+   "ns": [
+    "directorRedline"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_director_redline_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/director-review.js": {
+   "ns": [
+    "directorReview"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_director_review_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/director-plan-log.js": {
+   "ns": [
+    "directorPlanLog"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_director_plan_log_settings_v1"
+   ],
    "consumedBy": []
   }
  }

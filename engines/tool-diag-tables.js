@@ -854,6 +854,13 @@
     'engines/summarizer-adapter.js': 'summarizerAdapter',
     'engines/reading-bookmark.js': 'readingBookmark',
     'engines/director.js': 'director',
+    // v2.616.0（RTL-1 / RVW-1 / PLG-1）：本批三个新引擎。三行缺了，「出口面契约」就看不见它们
+    //   （export-contract 只认这张表里的模块）—— 而 render/inject.js 已经真读
+    //   WA.directorRedline.buildBlock、ui/panel.js 真调 WA.directorReview.decide：
+    //   注册面漏登等于「产品在用的成员不在承诺面上」，改名/删除会静默降级。
+    'engines/director-redline.js': 'directorRedline',
+    'engines/director-review.js': 'directorReview',
+    'engines/director-plan-log.js': 'directorPlanLog',
     // v2.542.2：叙事脊柱 L1「本幕」。必载（在 index.js 的 LOAD_ORDER 里）——
     //   缺席的表现是「注入里没有本幕这一项」，不是降级行，故按必载登记。
     'engines/character-drive.js': 'characterDrive', 'engines/arc-phase.js': 'arcPhase', 'engines/scene-intent.js': 'sceneIntent', 'engines/inject-tier.js': 'injectTier',
