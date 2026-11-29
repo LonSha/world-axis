@@ -99,6 +99,22 @@ function witnessDeclared(root) {
   //   这是 action-desk 缺席路由表的**唯一形态**，不做泛化的「任意数组第二列」。
   const rowRe = /\[\s*'[A-Za-z_][A-Za-z0-9_-]*'\s*,\s*'([A-Za-z_][A-Za-z0-9_-]*-unavailable)'\s*,/g;
   while ((m = rowRe.exec(src)) !== null) out.push(m[1]);
+  // v2.616.0（同族第十二次，**静态面窄于运行时**——这次连清单都不是，是声明的别名形态）：
+  //   `tests/reject-v2780.js` 的 v2.150.0 夹具段把 want+trip 合成一个**局部别名**：
+  //     const check = (code, desc, fn) => { want(code, desc); trip(code, fn); };
+  //   再用它声明 7 条（bad-people / invalid-zone / geography-locked / directions-locked /
+  //   invalid-elapsed-time / not-on-agenda / same-visit）。运行时 `expect` 里 7 条**都在**，
+  //   而静态面只认 `want(` 字面量 ⇒ 同一个见证表两份口径：contract-scan 报这 7 条「无归属」，
+  //   reject-code-gate 反过来把它们判成「台账冗余」—— 两个门禁互相指着对方的方向红。
+  //   为什么不能把这 7 条塞回 base：baseStale 会当场判「台账比现实胖」（它们确实已被见证），
+  //   三集恒等式也跟着差 7。那不是修账，是给台账注水。
+  //   正确修法与上两次（v2.381.0 首字符类、v2.401.0 的 ABSENT 表）同规格：**让静态面认得
+  //   声明的形态**，判据强度不降 —— 反向仍由 reject-lock 的 w.unexpected / w.missing 咬住，
+  //   声明里写错码名照样红。形态收得很窄：只认**语句开头**的 `check('code',`（前面不许是 `.`
+  //   或标识符字符）—— `Pm.check('witness-…','read')` 那类是**产品 API 调用**，不是见证声明，
+  //   放进来等于给「借产品调用冒充见证」开了后门。
+  const ckRe = /(^|[^.\w])check\(\s*'([A-Za-z_][A-Za-z0-9_-]*)'/g;
+  while ((m = ckRe.exec(src)) !== null) out.push(m[2]);
   return out.filter(function (v, i, a) { return a.indexOf(v) === i; });
 }
 

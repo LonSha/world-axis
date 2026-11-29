@@ -391,8 +391,11 @@
     'folded_too_small': { out: true, why: '注入折叠的丢弃理由，不是调用被拒' },
     'high-vigilance': { out: true, why: '决策理由（action=hide）' },
     'length-or-empty': { kind: 'adjust-input', why: '输入条目超长或为空，被登记进 rejected' },
-    'manual': { out: true, why: '后台任务排队理由（ok:true, queued:true）' },
     'narrative-only': { out: true, why: '组织数值只有叙事档，是命中结果不是拒收' },
+    // v2.616.0：同批摘 `manual`（后台任务排队理由已在现场消失：`why:'manual'` 不再是扫描面的
+    //   `reason:` 形态，快照留着它就是 stale-snapshot；NEUTRAL_FACE 同批同改，两侧键集仍逐字相同），
+    //   加 `no-cast`（director-redline 的跳过结论，见 NEUTRAL_FACE 同段说明）。
+    'no-cast': { out: true, why: '导演红线没有可投递的裸台词：跳过结论，非拒收' },
     'no-act-row': { kind: 'request-setup', why: '找不到对应 act 行：先把该行动登记上' },
     'no-stale-subkeys': { out: true, why: 'changed:false —— 无事可做，非拒收' },
     // v2.195.0（U2 批次⑤）：`no-step` 从判不出面**迁到拒收面** —— 批次③ 给
@@ -1172,6 +1175,18 @@
     'need-3-points', 'no-document', 'no-region', 'no-road-nearby', 'no-roads',
     'no-such-entity', 'noop', 'not-a-path', 'not-assignable', 'redo-empty',
     'schema-too-new', 'too-few-points', 'too-many-points', 'undo-empty', 'unresolved-endpoint',
+    // ── v2.616.0 跟位：v2.229~v2.616 之间新增的 12 条**拒收面**码一次入面。
+    //   它们早已在实际码面（reject-code-gate 见证 / 基线）里，只是没进本快照 ⇒
+    //   reject-recovery 专锁 B3/B4/C4 自那几版起一直红（本仓第十次同一个形态：新码进了码面、忘了这一个面）。
+    //   面值按 tools/reject-recovery.js 的现场复算逐条对齐，不按名字猜：
+    //     · 四条是一对一的老码回归：bad-people / directions-locked / geography-locked / invalid-zone /
+    //       invalid-elapsed-time / not-on-agenda / same-visit 里的拒收侧（见 tests/reject-v2780.js 的 check() 段）；
+    //     · decide-missing / empty-draft 是本轮 director-review 面板四态箭头的引擎缺席/空稿兜底码；
+    //     · empty-needle / no-record / superseded / tx-refused 分别来自检索空针、账本无记录、
+    //       计划被新指纹取代、事务被拒。
+    'bad-people', 'decide-missing', 'directions-locked', 'empty-draft', 'empty-needle',
+    'geography-locked', 'invalid-elapsed-time', 'invalid-zone', 'no-record', 'not-on-agenda',
+    'superseded', 'tx-refused',
   ];
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。
@@ -1261,6 +1276,10 @@
     //       在那边是成功面，这边 allowed:true 更是）。
     //     · first-establish：首次建档落账（这套衣着第一次被登记）。
     'allowed', 'first-establish',
+    // ── v2.616.0 跟位：四条**成功面**回执入面（现场复算：它们只出现在 `ok:true` 对象里）。
+    //   dup（同一条被去重后照常成立）/ made（产出真落地）/ same-visit（同次到访不重复相遇，
+    //   但「不重复」本身是成功结论）/ sent（信件已在途）。给它们配恢复动作就是造数据。
+    'dup', 'made', 'same-visit', 'sent',
   ];
   /** 判不出面冻结快照（v2.192.0 现场实测 53 条），与 NEUTRAL_REVIEW 的键集**必须逐字相同**。 */
   const NEUTRAL_FACE = ['after-reply', 'already-done', 'already-json', 'already-running',
@@ -1271,7 +1290,7 @@
     'bridge-threw', 'budget', 'climate-throw', 'commitment', 'commitment-fulfilled',
     'condition-unmet', 'corrupt-overflow', 'crisis', 'diag-idle', 'distorted', 'duty-off',
     'empty-string', 'faithful', 'fidelity-off', 'folded_too_small', 'high-vigilance',
-    'length-or-empty', 'manual', 'narrative-only', 'no-act-row',
+    'length-or-empty', 'narrative-only', 'no-act-row',
     'no-act-id', 'no-hit', 'no-stale-subkeys', 'no_sources', 'not-enabled', 'not-in-office', 'not-on-chain', 'step-threw',
     'nothing-recorded', 'off-duty', 'on-duty', 'orphan-recovery', 'over_budget', 'pending_dropped',
     'pinned_over_budget', 'plan-unavailable', 'prerequisite-open', 'ready', 'recorded',
@@ -1280,6 +1299,9 @@
     'unregistered-setting',
     // v2.230.0（拓展 N12）：同上口径补齐判不出面（源码里那个对象不带 ok）。
     'empty-label', 'near-dup',
+    // ── v2.616.0：director-redline 的 `skipped[]` 项（`{ face, reason:'no-cast' }`，对象不带 ok）
+    //   ——「本场没有可投递的裸台词」是跳过结论，不是调用被拒。
+    'no-cast',
     // ── v2.231.0（拓展 EXP-1～EXP-7）：engines/act.js 的工作确认器读数（对象不带 ok）。
     'contract-cancelled',
     // ── 全量回归体检批次：判不出面补齐 11 条。它们全是**决策理由 / 筛选结论**（对象不带 ok，

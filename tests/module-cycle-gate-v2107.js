@@ -709,7 +709,10 @@ A(a.edgesLoad === 498 && a.edgesCall === 4210 && a.edgesAll === 4708 && a.identi
   // v2.583.0（R254）：index.js LOAD_ORDER 与 tests/run.js LOAD 双登记各 +1（attire-state 紧跟
   //   appearance、早于 render/inject.js）⇒ 585 → 586。order-violation 仍 0（它读的 settingsBus 在前）。
   // v2.585.0：appearance-lexicon 紧跟 appearance 装载 ⇒ LOAD_ORDER 586 → 587（order-violation 仍 0）。
-  A(a.edgesLoad >= 20 && a.orderLen === 596,
+  // v2.616.0：三件导演引擎从惰性档回首帧（ui/panel.js 真读 WA.directorReview，
+  //   director-redline / director-plan-log 同批进首帧，紧跟 engines/director.js 之后）
+  //   ⇒ LOAD_ORDER 596 → 599、LAZY_ORDER 30 → 27，惰性档非空约束未被破坏。
+  A(a.edgesLoad >= 20 && a.orderLen === 599,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');

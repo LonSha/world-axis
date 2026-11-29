@@ -145,7 +145,12 @@ function runB(a) {
     //   `reason: v`），门禁 CODE_RE 故意不认间接写法。**如实说：这 13 条目前唯一的咬住者
     //   是 reject-v2780.js 的「见证零缺失」（missing=0 = 每条都真从产品 API 跑出来了），
     //   letter-post / hearsay-ledger 尚无独立专锁 —— 这是欠账，不是已还账。**
-    'arrived', 'opened', 'sent', 'lost', 'intercepted',
+    // v2.616.0：摘掉 'sent' —— 它现在**是面内码**（`engines/letter-post.js:75` 的
+    //   `reason: 'sent'` 内联字面量），留在面外清单里即「把面内码登记成面外」。这不是本处
+    //   单方面改口径：`tests/reject-lock-v2780.js` 的同一份冻结（OUT_FACE_OK）早已摘过它
+    //   （那边的原话：「sent is now an inline send receipt; only delivery verdicts remain
+    //   outside this scan」）。两份「必须逐字同集」的清单，这次是**本处落后**。
+    'arrived', 'opened', 'lost', 'intercepted',
     'versioned', 'versioned-no-store', 'chain-broken', 'traced',
     'sharded', 'sharded-no-store', 'ticked', 'ticked-no-store',
     '__exp7-absent-check', '__exp7-rain-check', '__exp7-settle-check'].sort();

@@ -185,8 +185,12 @@ function runA(a) {
   // 出口面契约（冻结串由 export-contract 产物回填，本锁只核它在场且逐字含本 ns）
   //   v2.219.0（拓展 N5）：本模块的契约成员集随 route / meet 两口一并扩为八个
   //   （产品真引用：面板 travel 页 + 本锁；冻结串与 tests/export_contract.txt 逐字同源）。
-  a(rd(RUN_REL).indexOf('|travelDesk:commit diagnose ledger meet plan route stat verify|') >= 0,
-    'e8v2210/A28: FROZEN2800 逐字含本模块的契约成员集（产品真引用的八个）');
+  //   v2.616.0 跟位：成员集多了 getSettings —— 契约串由**导出面**生成（不看引用），
+  //     getSettings 是 travel-desk 的 settingsBus 设置口（当前只被本锁与面板设置面路径调用，
+  //     产品面尚无独立消费方），它出现在串里是导出面的真实现场，不是本模块新长出的第二条台账。
+  //     仍按「逐字钉住」判：写错一个成员名（多/少/改名）当场红。
+  a(rd(RUN_REL).indexOf('|travelDesk:commit diagnose getSettings ledger meet plan route stat verify|') >= 0,
+    'e8v2210/A28: FROZEN2800 逐字含本模块的契约成员集（九个，含设置口 getSettings）');
   // 台账登记（--update 产物）
   a(rd(LEDGER_REL).indexOf('"engines/travel-desk.js"') >= 0, 'e8v2210/A29: module-registry 账本已登记本模块');
   // 法条底：本锁自己是**扩展名与页名一致**的（页 id 'travel' ↔ 文件名 e8）
@@ -374,8 +378,11 @@ function runC(a) {
   a(j(Object.keys(af)) === j(Object.keys(b)),
     'e8v2210/C5b: 顶层**没有多出任何键** —— 本模块没有长出第二份台账容器');
   const wChanged = Object.keys(af.world).filter(function (k) { return JSON.stringify(af.world[k]) !== JSON.stringify(b.world[k]); });
-  a(j(wChanged) === j(['journeys']),
-    'e8v2210/C6: 而 world 下**只有 journeys 变了**（实 ' + j(wChanged) + '）—— 行程的真源仍只在来源那一个容器里');
+  //   v2.616.0 跟位：变化面多了 visitSequence —— engines/world.js:883 在写行程行时
+  //     同步推进单调访问序号（row.visitNo 的来源计数器）。它不是第二份行程账（无 from/to/path，
+  //     只是一条递增数），所以用**逐字两元素集**钉住：多出第三个容器照样红。
+  a(j(wChanged) === j(['journeys', 'visitSequence']),
+    'e8v2210/C6: world 下只动 journeys + 它的单调访问序号 visitSequence（实 ' + j(wChanged) + '）—— 行程的真源仍只在来源那一个容器里');
   a(j(af.world.roads) === j(b.world.roads) && j(af.world.places) === j(b.world.places) && j(af.world.blocks) === j(b.world.blocks),
     'e8v2210/C7: 路 / 地点 / 封锁三表逐字未动（本模块不改路网）');
   a(JSON.stringify(af.travelDesk || null) === JSON.stringify(b.travelDesk || null),

@@ -140,7 +140,7 @@ const tick = function () { return new Promise(function (r) { setImmediate(r); })
   const parse = function (mm) { return mm ? (mm[1].match(/'([^']+\.js)'/g) || []).map(function (q) { return q.slice(1, -1); }) : null; };
   const eager = parse(mOrd), lazy = parse(mLazy);
   // v2.542.23 跟位：582 → 583（story-export 从惰性档回首帧：工具页「导出正文」两个按钮真调它）。
-  a(!!eager && eager.length === 596, 'B1 首帧清单 LOAD_ORDER 解析出 596 条（v2.594.0 跟位：595 → 596 = engines/projection-bridge.js 入首帧，排在 observation-projection 之后）（v2.592.0 跟位：594 → 595 = engines/refine-bridge.js 入首帧）（v2.591.0 跟位：592 → 594 = engines/arc-guide-bridge.js 与 v2.590.0 的 engines/pending-recon.js 各入一条首帧，两步合一补记）（v2.589.0 跟位：588 → 592 = engines/settings-desk.js + ui/pages/faces-page.js 两表各 +2）（v2.585.0 跟位：586 → 587 = appearance-lexicon（data-only 词表）入首帧）（v2.583.0 跟位：585 → 586 = attire-state 归位首帧）（v2.542.24：583 → 584 = api-vault 归位）（v2.542.21 跟位：575 → 581 → 582 = 叙事脊柱 L1–L4 四台引擎 + ui/* 首帧条目 + json-repair 归位；v2.542.23 → 583 = story-export 归位）', eager && eager.length);
+  a(!!eager && eager.length === 599, 'B1 首帧清单 LOAD_ORDER 解析出 599 条（v2.616.0：三件导演引擎 redline/review/plan-log 入首帧——panel 的审稿台真读 directorReview，惰性档首帧不装会静默少功能）（v2.594.0 跟位：595 → 596 = engines/projection-bridge.js 入首帧，排在 observation-projection 之后）（v2.592.0 跟位：594 → 595 = engines/refine-bridge.js 入首帧）（v2.591.0 跟位：592 → 594 = engines/arc-guide-bridge.js 与 v2.590.0 的 engines/pending-recon.js 各入一条首帧，两步合一补记）（v2.589.0 跟位：588 → 592 = engines/settings-desk.js + ui/pages/faces-page.js 两表各 +2）（v2.585.0 跟位：586 → 587 = appearance-lexicon（data-only 词表）入首帧）（v2.583.0 跟位：585 → 586 = attire-state 归位首帧）（v2.542.24：583 → 584 = api-vault 归位）（v2.542.21 跟位：575 → 581 → 582 = 叙事脊柱 L1–L4 四台引擎 + ui/* 首帧条目 + json-repair 归位；v2.542.23 → 583 = story-export 归位）', eager && eager.length);
   // A0b / A0e：惰性档非空 ——防「删空档换下降」
   a(!!lazy && lazy.length >= 10, 'B2 惰性档**非空**且成规模（≥10 条；删空换下降会在这里红）', lazy && lazy.length);
   // v2.542.23 跟位：21 → 20（story-export 同病：产品面真读，不能再懒）。
@@ -181,8 +181,11 @@ const tick = function () { return new Promise(function (r) { setImmediate(r); })
   //   因为它只被工具页面板读（惰性档）。
   // v2.596.0（FAG-1）：契约面 588 → 589、惰性 18 → 19（engines/fact-age-bridge.js）—— 首帧不动，  //   因为它的被委托方 fact-age 本身在惰性档。
   // v2.594.0（OPJ-1）：首帧 595 → 596、契约面 587 → 588（engines/projection-bridge.js）。
-  a(led.loadedCount === 597 && led.loadOrderCount === 596 && led.lazyCount === 27 && led.uiCount === 26,
-    'B10 契约面 597 = 首帧 596 − ui 26 + 惰性 27（v2.604.0（TLX-1）：time-axis-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.603.0（CAL-1）：calendar-custom-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.602.0（PSC-1）：purify-scope-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.601.0（PLS-1）：polish-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.600.0：binding-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.599.0：contrast-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.598.0：byte-budget-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.597.0：ensemble-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.596.0：fact-age-bridge 入惰性档 ⇒ 契约面 +1）（v2.594.0：projection-bridge 入首帧与契约面各 +1）（契约面 = 首帧非 ui ∪ 惰性；实测 '
+  // v2.616.0 跟位：契约面 597 → 600、首帧 596 → 599（三件导演引擎进**首帧档**：panel 的审稿台真读
+  //   directorReview，而惰性档首帧不装 ⇒ 那块会静默少功能，见 index.js LOAD_ORDER 同段注释）。
+  //   惰性档仍是 27（它们没进过惰性档，只是本轮先错放进去了，已在 index.js 里搬回首帧）。
+  a(led.loadedCount === 600 && led.loadOrderCount === 599 && led.lazyCount === 27 && led.uiCount === 26,
+    'B10 契约面 600 = 首帧 599 − ui 26 + 惰性 27（v2.616.0：三件导演引擎入首帧档）（v2.604.0（TLX-1）：time-axis-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.603.0（CAL-1）：calendar-custom-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.602.0（PSC-1）：purify-scope-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.601.0（PLS-1）：polish-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.600.0：binding-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.599.0：contrast-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.598.0：byte-budget-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.597.0：ensemble-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.596.0：fact-age-bridge 入惰性档 ⇒ 契约面 +1）（v2.594.0：projection-bridge 入首帧与契约面各 +1）（契约面 = 首帧非 ui ∪ 惰性；实测 '
       + [led.loadedCount, led.loadOrderCount, led.lazyCount, led.uiCount].join(' / ') + '）',
     [led.loadedCount, led.loadOrderCount, led.lazyCount, led.uiCount]);
   // 首帧装载边 vs 全量装载边（验收原话的读数）

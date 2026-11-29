@@ -1571,6 +1571,30 @@
     // v2.407.0（三缝①/③）：书签与导演都是面板/推演的调用期读口，须在 ui/panel.js 前注册。
     'engines/reading-bookmark.js',     // 分支感知增量阅读书签 / 漏楼补读
     'engines/director.js',             // 世界读数归一 / 确定性导演排期建议（含事件桶/冷却/顺延）
+    // ── v2.616.0（RTL-1 / RVW-1 / PLG-1）：三件导演引擎进**首帧档**（原在惰性档）。
+    //   搬家的理由是现场矛盾，不是偏好：ui/panel.js 的「生成前审稿台」真读 WA.directorReview，
+    //   而惰性档首帧不装 ⇒ 首帧那块会**静默少功能**（opv29-z1-04 的 D1 拦的就是这个形态，
+    //   与 v2.542.21 的 json-repair、v2.542.30 的 storyExport 同一条口径：惰性档只能放面板不读的模块）。
+    //   顺带：redline 被 render/inject.js 每轮真读、plan-log 被轮次装配点真写，两者都在热路径上，
+    //   留惰性档等于「首轮恒 absent」（不报错、只是不出话）—— 那正是本版最该避免的形态。
+    // v2.616.0（RTL-1）：本场动态红线（禁止什么｜改为怎么处理）。
+    //   **须晚于** director（读它的排期）与 character-drive（读人物底线），
+    //   否则首轮 compose 时两个面都是 absent，红线恒空但无报错 —— 那是「看起来在跑、什么都不出」。
+    //   默认关（enabled:false）：关闭时 buildBlock 返回空串 ⇒ 注入字节与本版之前逐字节一致。
+    'engines/director-redline.js',
+    // v2.616.0（RVW-1）：生成前审稿台（放行 / 重排 / 跳过 / 中止）。
+    //   与 redline 正交：redline 出**内容**（禁止什么｜改为怎么），本模块只管**时机**（要不要现在放行）。
+    //   **非阻塞**：拦截器调 stage() 暂存、当轮不注入；玩家放行后**下一轮** consume() 取走。
+    //   刻意不做阻塞式确认 —— 阻塞生成链路会让宿主一直等（界面假死），且违背 core/interceptor.js
+    //   「不改生成时序」，阻塞态在无头回归里也无法被判据证明。
+    //   默认关（enabled:false）：关闭时 stage() 返回 disabled 且不写任何状态。
+    'engines/director-review.js',
+    // v2.616.0（PLG-1）：楼层规划记录。**须晚于** director（读它的 picked）与 redline（读边界），
+    //   否则首轮 note 拿到的是两个 absent 面，账上会记一条「什么都没排」的空记录 ——
+    //   那比不记更糟（它看起来像「这轮确实没排任何东西」）。
+    //   默认关（enabled:false）：关闭时 note() 零写入，store 与本版之前逐字节一致。
+    //   记录走 store 的 directorPlanLog 顶层键（按 chatId 自动隔离），**不碰 chat_metadata**。
+    'engines/director-plan-log.js',
     // v2.407.0（外部 11 份资料主线 A/B/C/E/F/G）：两个只读判据引擎。
     //   两者都是调用期读 WA 命名空间，装载期零上游读、零 store 写、零落盘、零模型；
     //   位置在全部既有引擎之后、ui/panel.js 之前，与 world-reader/director 同层。
@@ -1734,24 +1758,6 @@
     'engines/store-merge.js',
     'engines/stream-gate.js',
     'engines/write-serial.js',
-    // v2.616.0（RTL-1）：本场动态红线（禁止什么｜改为怎么处理）。
-    //   **须晚于** director（读它的排期）与 character-drive（读人物底线），
-    //   否则首轮 compose 时两个面都是 absent，红线恒空但无报错 —— 那是「看起来在跑、什么都不出」。
-    //   默认关（enabled:false）：关闭时 buildBlock 返回空串 ⇒ 注入字节与本版之前逐字节一致。
-    'engines/director-redline.js',
-    // v2.616.0（RVW-1）：生成前审稿台（放行 / 重排 / 跳过 / 中止）。
-    //   与 redline 正交：redline 出**内容**（禁止什么｜改为怎么），本模块只管**时机**（要不要现在放行）。
-    //   **非阻塞**：拦截器调 stage() 暂存、当轮不注入；玩家放行后**下一轮** consume() 取走。
-    //   刻意不做阻塞式确认 —— 阻塞生成链路会让宿主一直等（界面假死），且违背 core/interceptor.js
-    //   「不改生成时序」，阻塞态在无头回归里也无法被判据证明。
-    //   默认关（enabled:false）：关闭时 stage() 返回 disabled 且不写任何状态。
-    'engines/director-review.js',
-    // v2.616.0（PLG-1）：楼层规划记录。**须晚于** director（读它的 picked）与 redline（读边界），
-    //   否则首轮 note 拿到的是两个 absent 面，账上会记一条「什么都没排」的空记录 ——
-    //   那比不记更糟（它看起来像「这轮确实没排任何东西」）。
-    //   默认关（enabled:false）：关闭时 note() 零写入，store 与本版之前逐字节一致。
-    //   记录走 store 的 directorPlanLog 顶层键（按 chatId 自动隔离），**不碰 chat_metadata**。
-    'engines/director-plan-log.js',
   ];
 
   // v0.1.16: 多源容灾——主源（本地扩展目录）失败时依次回退 jsDelivr 三域，每源 12s 闸刀
