@@ -17680,7 +17680,11 @@ assert(r2900.dead.length === 2102 && r2900.uiDead.length === 6 && r2900.dataOnly
     //   两句话必须同时为真 —— 只改一处就会在下一轮变成「白名单里躺着一个读不出来的读数」。
     //   同源三处：tests/module-cycle-gate-v2107.js 的 B7、tests/ns-consumer-ledger-v2400.js 的
     //   BASE_DEAD_NS、本行。
-    assert(a.deadNs.length === 41 && !a.deadNs.some(function (x) { return x.ns === 'clock'; }),
+    // v2.616.0 跟位：41 → 42 —— directorPlanLog 是本轮新增的「写了但还没有产品读点」的 ns
+    //   （`note()` 尚未被 core/interceptor.js 调用），按纪律登记进 ns-consumer-ledger 的
+    //   pending-wire 类，不塞豁免。**三处同批**是这条的老规矩：v2.569.0 就写过「两处必须一起动」，
+    //   本轮漏了本行这一处，正是全量回归里 v2107 与 v2131/O16 同时报红的原因（账本 42 / 本行 41）。
+    assert(a.deadNs.length === 42 && !a.deadNs.some(function (x) { return x.ns === 'clock'; }),
       'v2107: 零读 ns 恰 ' + a.deadNs.length + ' 个且不含任何核心 ns（读数只报不红）');
 
     // v2.131.0（O16 收口）：**端到端读数与账本现场同源**（把 R115/R116 的人工漏改面接进自动化）。
