@@ -557,7 +557,7 @@
     'readerMemory': '写入侧自裁剪（一条事实一行的冷热账，超出 cap 丢最旧并报 evicted；不走 evict）',
     'readerLoad': '写入侧自裁剪（每轮一条负荷读数，超出 cap 丢最旧并报 evicted；不走 evict）',
     'readerAttention': '写入侧自裁剪（每轮一条分区读数，超出 cap 丢最旧并报 evicted；不走 evict）',
-    'recallCue': '写入侧自裁剪（每轮一条唤起要求，超出 cap 丢最旧并报 evicted；不走 evict）',
+    'recallCue': '写入侧整份替换最新唤起摘要（at/count/keys，keys 至多 8 项；不走 evict）',
     'jargonDebt': '写入侧自裁剪（已交付词一行的债账，超出 cap 丢最旧并报 evicted；不走 evict）',
     'threadVisibility': '写入侧自裁剪（一条线一行的可见度，超出 cap 丢最旧并报 evicted；不走 evict）',
     'rewardLag': '写入侧自裁剪（一个承诺一行的延迟账，同键更新，超出 cap 丢最旧并报 evicted；不走 evict）',

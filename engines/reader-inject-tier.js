@@ -47,6 +47,7 @@
   const LS_KEY = 'worldaxis_reader_inject_tier_settings_v1';
   const STORE_KEY = 'readerInjectTier';
   const DEF = {
+    apply: false,
     enabled: false,
     cap: 40,             // 环形账上界（与 __BOUNDED_CAPS 逐字对齐）
     dropBelowRank: 3,    // 只对 rank ≥ 此值的源停一轮（pinned 底座永不劝停）
@@ -93,9 +94,10 @@
     const load = o.load, fat = o.fatigue;
     if (!load || !fat || load.shapeOk === false || fat.shapeOk === false) return 'unknown';
     const lb = load.band, fb = fat.band;
+    if ((load.settings && load.settings.enabled === false) || (fat.settings && fat.settings.enabled === false) ||
+        !['light', 'ok', 'heavy', 'over'].includes(lb) || !['rest', 'cruise', 'grind', 'crash'].includes(fb)) return 'unknown';
     if (lb === 'over' || fb === 'crash') return 'burn';
     if (lb === 'heavy' || fb === 'grind') return 'taxed';
-    if (lb === 'unknown' || fb === 'unknown') return 'unknown';
     return 'fluid';
   }
   /**
@@ -115,18 +117,20 @@
     const dropRank = Math.max(0, Number(cfg.dropBelowRank) || DEF.dropBelowRank);
     const keep = Math.max(0.05, Math.min(1, Number(cfg.keepNamedRatio) || DEF.keepNamedRatio));
     const rows = list.map(function (it) {
-      const source = String((it && it.source) || '').slice(0, 16);
-      let rank = null;
-      try { const T = WA.injectBudgetTables; const p = T && T.PRIORITY && T.PRIORITY[source]; rank = (p && typeof p.rank === 'number') ? p.rank : null; } catch (e) { fault('priority', e); }
-      const pinned = (rank !== null && rank <= 2);
-      const act = (band === 'burn' && !pinned && (rank === null || rank >= dropRank)) ? 'drop' :
-        (band === 'taxed' ? 'keep-head' : 'keep');
+      const name = String((it && it.source) || '');
+      const table = WA.injectBudgetTables && WA.injectBudgetTables.PRIORITY;
+      const p = table && Object.prototype.hasOwnProperty.call(table, name) ? table[name] : null;
+      const rank = p && Number.isFinite(p.rank) ? p.rank : null;
+      const pinned = rank !== null && rank <= 2;
+      const optional = p && p.fold === true && rank !== null && rank >= Math.max(6, dropRank) && !it.position && !it.pinned;
+      const act = !optional ? 'keep' : band === 'burn' ? 'drop' : band === 'taxed' ? 'keep-head' : 'keep';
+      const source = name.slice(0, 16);
       return { source: source, band: band, act: act, rank: rank, pinned: pinned, keepRatio: act === 'keep-head' ? keep : 1 };
     });
     __stat.advised += rows.length;
     __stat.lastBand = band;
     __stat.lastAt = clockNow('reader-inject-tier.advise');
-    return { ok: true, band: band, rows: rows, dropBelowRank: dropRank,
+    return { ok: true, apply: cfg.apply === true, band: band, rows: rows, dropBelowRank: dropRank,
       note: band === 'unknown' ? '读者面读数取不到 ⇒ 不降不裁（缺读数 ≠ 该罚）' : '' };
   }
   /**

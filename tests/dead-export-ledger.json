@@ -10178,14 +10178,6 @@
       "tref": 0,
       "own": 1
     },
-    "pacingFatigue.record": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "engines/pacing-fatigue.js",
-      "refs": 0,
-      "tref": 2,
-      "own": 3
-    },
     "pacingFatigue.setSettings": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
@@ -10211,11 +10203,11 @@
       "own": 4
     },
     "pacingFatigue.view": {
-      "reason": "self-only",
+      "reason": "test-only",
       "detail": "engines/pacing-fatigue.js 内部自用、外部零引用（过度导出）",
       "src": "engines/pacing-fatigue.js",
       "refs": 0,
-      "tref": 0,
+      "tref": 3,
       "own": 3
     },
     "panelFacesPage.refresh": {
@@ -12120,22 +12112,6 @@
       "src": "engines/reader-load.js",
       "refs": 0,
       "tref": 0,
-      "own": 3
-    },
-    "readerLoad.getSettings": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
-      "src": "engines/reader-load.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 1
-    },
-    "readerLoad.record": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "engines/reader-load.js",
-      "refs": 0,
-      "tref": 4,
       "own": 3
     },
     "readerLoad.setSettings": {
@@ -16064,7 +16040,7 @@
       "src": "engines/tool-diag.js",
       "refs": 0,
       "tref": 4,
-      "own": 167
+      "own": 168
     },
     "toolDiag.secAgenda": {
       "reason": "self-only",

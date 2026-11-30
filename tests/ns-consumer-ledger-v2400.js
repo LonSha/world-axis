@@ -83,8 +83,7 @@ const CLASSES = ['wired', 'readonly-api', 'stale', 'derived-handle', 'gate-selfw
 //   复算读口。这不是「设计上没人读」而是「仲裁者只有一个」：若将来面板要逐台展开，
 //   应按 _classes.pending-wire 改判并写明谁在什么时候读，不许静默留在 readonly-api。
 //   复算：node tests/module-cycle-gate.js 的「零读 ns 49/49」与本账本 entries 长度同源。
-const BASE_DEAD_NS = 49;   // v2.618.0（V30 RD-1）：42 → 49 = 读者面七台入表（readonly-api）。
-//   复算：node tests/module-cycle-gate.js 的「零读 ns 49/49」与本账本 entries 长度同源。
+const BASE_DEAD_NS = 48;   // V30: action-desk-routes now calls pacingFatigue.record.
 // v2.603.0（CAL-1）：42 → 41 = calendarPlan 出表（calendar-custom-bridge 现读 getMonths / stat，
 //   读的是「注释承诺的三件事，实现做了几件」；销的是「零读」，不是「历法功能已完成」—— labelBack 依然不存在）。
 //   v2.602.0（PSC-1）：43 → 42 = purifyScope 出表。

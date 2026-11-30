@@ -85,7 +85,9 @@ function runOne(file, opts) {
  */
 function runParallel(assert, files, opts) {
   const o = opts || {};
-  const jobs = Math.max(1, Number(o.jobs) || DEFAULT_JOBS);
+  // Optional device limit: all files still run and report through the same assertions.
+  const cap = /^[1-8]$/.test(process.env.WA_SHARD_JOBS || '') ? Number(process.env.WA_SHARD_JOBS) : Infinity;
+  const jobs = Math.min(cap, Math.max(1, Number(o.jobs) || DEFAULT_JOBS));
   const results = [];
   return new Promise(function (resolve) {
     let idx = 0, live = 0;

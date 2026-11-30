@@ -120,7 +120,7 @@
     if (!cfg.enabled) return { ok: false, reason: 'disabled', band: 'unknown', round: -1 };
     const o = e || {};
     const bytes = Number(o.bytes);
-    if (typeof bytes !== 'number' || !isFinite(bytes) || bytes < 0) {
+    if (typeof o.bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) {
       __stat.refused += 1; __stat.lastBand = 'unknown';
       return { ok: false, reason: 'no-bytes', band: 'unknown', round: -1 };
     }

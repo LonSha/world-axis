@@ -25,6 +25,8 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'readerSurface.snapshot': function () { return WA.readerSurface.snapshot(); },
+    'pacingFatigue.record': function (o) { return WA.pacingFatigue.record(o); },
     // ── V23 史诗扩充写口 ───────────────────────────────────────────────
     'market.transferCargo': function (o) {
       if (WA.commodityCirculation && typeof WA.commodityCirculation.transferCargo === 'function') {

@@ -9351,7 +9351,7 @@ OPV30-4 MODULE_EXPORTS +11 条；OPV30-9 本段三面文档跟位。
 `tests/engines-ns-gate.js` LOAD_ORDER 610 装载 610 失败 0 ·
 `tools/sync-e2e-readings.js --verify` 全部端到端读数与账本同源。
 
-**⑥ OPV30-6 九把独立专锁（已完成，112/112）**：落点 `tests/opv30-6-nine-locks-v2618.js`，
+**⑥ OPV30-6 九把独立专锁（初版 112 项，送达复验后 126/126）**：新增 14 项覆盖模拟宿主送达、UTF-8 基线、同名外部源保护、显式强度路由与旧存储兼容。真宿主装载 610/610，诊断与面板数据源一致；这不代表真实聊天生成已验证。落点 `tests/opv30-6-nine-locks-v2618.js`，
    已挂 `tests/run.js`（`tpl-comment-gate` 之后）。九台此前只有 `reject-v2780.js` 的见证
    ——见证只有正控制，无负控制，于是它可以被一条恒真断言喂绿。七面：G/A/B/C/D 正控制
    + N 五向**真源码破坏** + H「负控制没碰真文件」。

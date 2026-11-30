@@ -358,6 +358,8 @@
    *  两种合法登记：给一个档（`kind`），或明说它不在这份契约里（`out:true` + why）。
    *  **未登记的判不出面码一律算缺口**（边界 ③）。 */
   const NEUTRAL_REVIEW = {
+    'reader-tier': { out: true, why: '本轮送达时按读者分档缩短或省略了该内部源，是去向说明，不是调用失败' },
+    'bad-zone': { kind: 'adjust-input', why: '注意力批次内的单项缺少源名或分区无效；修正该项，不必重放整个批次' },
     // v2.524.0（V27 收口）：与上方 NEUTRAL_FACE 同批补的两条，都走 out:true ——
     //   它们是**决策/治理理由**（注入记账说「这条已落地」；宿主没有 console 时说「归档口不可用」），
     //   不是玩家做错了什么；硬塞进六档任何一档都会教玩家去修没坏的东西。
@@ -571,6 +573,8 @@
    *   恢复档均不写 OVERRIDES:`unknown-*` 的分词本就被规则表收在 adjust-input 档。
    */
   const REJECT_FACE = [
+    'common-overflow', 'incomplete-dims', 'no-intensity', 'no-key', 'no-plant-round',
+    'no-to', 'shape-bad', 'step-bad', 'view-threw',
     // ── v2.231.0（拓展 EXP-1～EXP-7）：本批七个新引擎（training / gear / production /
     //   survey / contest / ruling / activity）新增的 49 条拒收码 —— 它们此前**只进码面口径、
     //   没进本快照**，reject-recovery 专锁 B3/B4/C4 自本批起一直红着（同一形态本仓已栽过
@@ -1282,7 +1286,7 @@
     'dup', 'made', 'same-visit', 'sent',
   ];
   /** 判不出面冻结快照（v2.192.0 现场实测 53 条），与 NEUTRAL_REVIEW 的键集**必须逐字相同**。 */
-  const NEUTRAL_FACE = ['after-reply', 'already-done', 'already-json', 'already-running',
+  const NEUTRAL_FACE = ['reader-tier', 'bad-zone', 'after-reply', 'already-done', 'already-json', 'already-running',
     // v2.524.0（V27 收口）：两条现场落在判不出面的新码 —— 它们所在的对象**不带 ok**
     //   （`hits.push({outcome:'kept', reason:'landed'})` / boot-report 的归档口在没有 console 时
     //   返回 `{reason:'no-console'}`），故既不是拒收也不是成功。按现场归属收在这里，不按名字猜。

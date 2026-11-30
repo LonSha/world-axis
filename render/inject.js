@@ -2207,15 +2207,33 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       //   为什么是影子：世界侧相关性（focus）与读者侧承载力是两件可以背离的事，
       //   一个 focus 源可以在读者连读八轮高强度后完全读不动 —— 但「该不该因此裁它」
       //   是产品决策，不是本门禁能代决的，故默认只读不裁（advise 内部也默认关）。
+      let readerActions = new Map();
       try {
         if (WA.readerInjectTier && typeof WA.readerInjectTier.advise === 'function') {
           const __readerTier = WA.readerInjectTier.advise(finalItems);
+          if (__readerTier.ok && __readerTier.apply && (__readerTier.band === 'taxed' || __readerTier.band === 'burn')) {
+            const changes = new Map();
+            const next = [];
+            finalItems.forEach(function (it, i) {
+              const row = __readerTier.rows[i];
+              const idx = planInfo && Number.isInteger(it.orig) ? it.orig : items.indexOf(it);
+              // Never shorten caller constraints, slot fallbacks or an already folded budget item.
+              if (!row || idx < 0 || ctxInj.includes(items[idx]) || it.position || it.folded || row.act === 'keep') { next.push(it); return; }
+              if (row.act === 'drop') { changes.set(idx, 'dropped'); return; }
+              const text = String(it.content || '');
+              const boundary = text.lastIndexOf('\n', Math.floor(text.length * row.keepRatio));
+              if (boundary <= 0 || /[<>]/.test(text)) { next.push(it); return; }
+              changes.set(idx, 'folded');
+              next.push(Object.assign({}, it, { content: text.slice(0, boundary) }));
+            });
+            if (changes.size) { finalItems = next; readerActions = changes; }
+          }
           if (planInfo) planInfo.readerTier = __readerTier;
           if (__readerTier.ok && __readerTier.band !== 'unknown') {
-            WA.log('info', '读者面分档影子：' + __readerTier.band + '｜劝停 '
-              + __readerTier.rows.filter(function (x) { return x.act === 'drop'; }).length
-              + ' / 降半 ' + __readerTier.rows.filter(function (x) { return x.act === 'keep-head'; }).length
-              + ' 源（只读，未裁）');
+            const actions = Array.from(readerActions.values());
+            WA.log('info', '读者面分档：' + __readerTier.band + (__readerTier.apply
+              ? '｜实际省略 ' + actions.filter(x => x === 'dropped').length + ' / 缩短 ' + actions.filter(x => x === 'folded').length
+              : '｜仅观察，未裁'));
           }
         }
       } catch (eRT) { WA.log('warn', '读者面分档影子读取失败（不影响注入）', eRT); }
@@ -2309,6 +2327,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       }
       items.forEach(function (it, idx) {
         const src = (it && it.source) || '未命名';
+        if (readerActions.has(idx)) { trace.push({ i: idx, source: src, to: readerActions.get(idx), reason: 'reader-tier' }); return; }
         if (!it || !it.content) { trace.push({ i: idx, source: src, to: 'empty' }); return; }
         if (__dropById[idx]) { trace.push({ i: idx, source: src, to: 'dropped', reason: __dropById[idx].reason || null, tokens: __dropById[idx].tokens || 0 }); return; }
         if (__foldById[idx]) { trace.push({ i: idx, source: src, to: 'folded', reason: __foldById[idx].reason || null, foldedFrom: __foldById[idx].from, foldedTo: __foldById[idx].to }); return; }
@@ -2383,6 +2402,19 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         c.setExtensionPrompt('WorldAxis', combined, 1, 0, false);
         // 送达成功之后才记这一行事实；失败由外层 catch 落日志（两处各记一遍 = 两个真源）
         __hostedSnap = { ok: true, key: 'WorldAxis', chars: combined.length, slotCount: slotCount };
+        // Only delivered text counts. A prior distinct round supplies the baseline, never this swipe.
+        try {
+          if (Number.isInteger(roundNow) && roundNow >= 0 && WA.readerLoad && WA.readerLoad.getSettings().enabled) {
+            const encoder = new TextEncoder();
+            const size = text => encoder.encode(text).byteLength;
+            const history = WA.readerLoad.view().history;
+            const previous = history.slice().reverse().find(r => r.round >= 0 && r.round < roundNow && r.bytes > 0);
+            const landed = (lastSlots || []).filter(s => routedKeys.includes(s.slot));
+            const sources = mainItems.map(i => ({ name: i.source, bytes: size(i.content) }));
+            landed.forEach(s => sources.push({ name: s.slot, bytes: size(s.text) }));
+            WA.readerLoad.record({ round: roundNow, bytes: size(combined) + landed.reduce((n, s) => n + size(s.text), 0), baseline: previous ? previous.bytes : null, sources: sources });
+          }
+        } catch (e) { WA.log('warn', '读者负荷采样失败', e); }
         if (WA.injectInspector && WA.injectInspector.markRegistered) WA.injectInspector.markRegistered(combined.length);
         try {
           // v2.50.0（第三十五面）：宿主世界书激活账的**真消费点**。

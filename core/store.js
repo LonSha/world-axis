@@ -93,7 +93,7 @@
       readerMemory: [],                     // [{key, grade, firstRound, lastRound, hits}]
       readerLoad: [],                       // [{round, bytes, total, band, top[], delta}]
       readerAttention: [],                  // [{round, zone, rows[{name, bytes, reach}], band}]
-      recallCue: [],                        // [{round, rows[{key, grade, need, cue, why}], uncovered}]
+      recallCue: {},                        // Latest cue summary: { at, count, keys }
       jargonDebt: [],                       // [{w, at}]  已向读者交付过的词
       threadVisibility: [],                 // [{key, mentions, maxGap, peakProminence, band, reason?}]
       rewardLag: [],                        // [{key, plant, paid, rounds, band, reason?}]
@@ -1858,7 +1858,7 @@
     readerMemory: { cap: 96, kind: 'array', site: 'reader-memory.js note()/touch()（自裁剪环形，超出丢最旧并报 evicted）' },
     readerLoad: { cap: 40, kind: 'array', site: 'reader-load.js record()（自裁剪环形，超出丢最旧并报 evicted）' },
     readerAttention: { cap: 24, kind: 'array', site: 'reader-attention.js score()/record()（自裁剪环形，超出丢最旧并报 evicted）' },
-    recallCue: { cap: 16, kind: 'array', site: 'recall-cue.js require_()（自裁剪环形，超出丢最旧并报 evicted）' },
+    recallCue: { cap: 3, kind: 'object', site: 'recall-cue.js require_()（最新摘要仅 at/count/keys 三字段，keys 至多 8 项）' },
     jargonDebt: { cap: 200, kind: 'array', site: 'jargon-debt.js note()/debtOf()（自裁剪环形，超出丢最旧并报 evicted）' },
     threadVisibility: { cap: 32, kind: 'array', site: 'thread-visibility.js observe()（自裁剪环形，超出丢最旧并报 evicted）' },
     rewardLag: { cap: 24, kind: 'array', site: 'reward-lag.js note()（同键更新，超出丢最旧并报 evicted）' },

@@ -117,6 +117,7 @@
       if (HARD_BANDS.indexOf(band) >= 0) hard = true;
       rows.push({ ns: t.ns, cn: t.cn, band: band, watch: watch,
         in: !!(WA[t.ns] && typeof WA[t.ns].view === 'function'),
+        skipped: rec.ok === false ? rec.reason : (rec.shapeOk === false ? 'invalid-store' : (rec.settings && rec.settings.enabled === false ? 'disabled' : null)),
         items: itemsOf(t.ns, rec) });
     });
     const surface = hard || alarmed >= 3 ? 'alarm' : (alarmed >= 1 ? 'watch' : 'calm');

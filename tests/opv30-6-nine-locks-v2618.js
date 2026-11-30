@@ -347,6 +347,65 @@ console.log('\n── H 面：全部负控制跑完后真源码逐字未变 ─�
   });
 }
 
+/* Product boundary: actual prompt delivered to the mock ST host, not advise() alone. */
+{
+  const w = require('./ui-gate-sync.js').fresh().WA;
+  w.store.init();
+  const tier = w.readerInjectTier;
+  Object.keys(w.render.getVisibility()).forEach(k => w.render.setVisibility(k, k === 'digest'));
+  w.render.buildWorldSnapshot = () => 'CORE';
+  let block = 'HEAD\nLONG_TAIL';
+  w.digest.buildBlock = () => block;
+  let load = 'heavy', fatigue = 'cruise';
+  const readLoad = w.readerLoad.view;
+  w.readerLoad.view = () => ({ band: load });
+  w.pacingFatigue.view = () => ({ band: fatigue });
+  function deliver() {
+    global.__lastExtensionPrompt = null;
+    w.render.applyInjections({ injections: [{ source: '世界推演', content: 'EXTERNAL' }] });
+    return { text: global.__lastExtensionPrompt.text, rows: w.store.get().lastInjection.trace };
+  }
+  delete w.readerInjectTier;
+  const base = deliver().text;
+  w.readerInjectTier = tier;
+  a(base.includes(block) && deliver().text === base, 'I1 default matches absent module byte for byte');
+  tier.setSettings({ enabled: true });
+  a(deliver().text === base, 'I2 observe-only matches absent module');
+  tier.setSettings({ apply: true });
+  const taxed = deliver();
+  a(taxed.text === base.replace(block, 'HEAD') && taxed.rows.some(r => r.reason === 'reader-tier' && r.to === 'folded'), 'I3 taxed: one internal source shortened, caller constraint intact');
+  load = 'over';
+  const burn = deliver();
+  a(!burn.text.includes('HEAD') && burn.text.includes('CORE') && burn.text.includes('EXTERNAL') && burn.rows.filter(r => r.reason === 'reader-tier' && r.to === 'dropped').length === 1, 'I4 burn: only internal source omitted');
+  fatigue = 'unknown';
+  a(deliver().text === base, 'I5 missing fatigue wins over previously high load');
+  w.pacingFatigue.view = () => ({ settings: { enabled: false }, band: 'crash' });
+  a(deliver().text === base, 'I6 disabled stale readings never drive a cut');
+  a(w.recallCue.view().shapeOk === true, 'I7 fresh store is a valid cue summary');
+  w.store.transact(d => { d.recallCue = []; });
+  a(w.recallCue.view().shapeOk && Array.isArray(w.store.get().recallCue), 'I8 legacy empty array is readable without writing');
+  w.store.transact(d => { d.recallCue = ['malformed']; });
+  const diag = w.toolDiag.collect().readerSurface;
+  a(diag.rows.length === 10 && diag.rows.find(r => r.ns === 'recallCue').skipped === 'invalid-store', 'I9 exported diagnostic identifies genuinely malformed cue data');
+  w.readerLoad.view = readLoad;
+  w.readerLoad.setSettings({ enabled: true });
+  let round = 17;
+  w.evolution.roundOf = () => round;
+  block = '昼雨🌧';
+  const bytes = Buffer.byteLength(deliver().text);
+  a(readLoad().lastBytes === bytes && readLoad().baseline === null, 'I10 actual UTF-8 bytes and no invented first baseline');
+  round++;
+  deliver();
+  a(readLoad().baseline === bytes && readLoad().count === 2, 'I11 next distinct round uses observed baseline');
+  deliver();
+  a(readLoad().count === 2, 'I12 same-round identical delivery not counted twice');
+  w.actionDesk.setSettings({ enabled: true });
+  const routed = w.actionDesk.plan('readerSurface.snapshot');
+  a(routed.ok && routed.rows.some(r => r.ns === 'recallCue' && r.skipped === 'invalid-store'), 'I13 action desk returns actual diagnostic rows');
+  w.pacingFatigue.setSettings({ enabled: true });
+  const marked = w.actionDesk.plan('pacingFatigue.record', { round: round, intensity: 1 });
+  a(marked.ok && w.pacingFatigue.stat().refused === 0, 'I14 explicit scene intensity reaches its owner');
+}
 console.log('\n合计：' + pass + ' / ' + (pass + fail));
 if (fail) { console.log('失败项：'); failed.forEach(function (n) { console.log('  · ' + n); }); }
 process.exit(fail === 0 ? 0 : 1);

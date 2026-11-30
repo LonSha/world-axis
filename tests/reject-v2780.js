@@ -10405,6 +10405,25 @@ function runWitness(WA) {
     want('__rc-grade-unknown', 'recall-cue.require：冷热档取不到 ⇒ 不擅自唤起（不知道 reader-memory 的 grade 就照旧文念，等于赌）');
     want('no-cue-src', 'recall-cue.require：who/what/anchor 三仕全空 ⇒ no-cue-src（一个都没有时不编一条像样的谎）');
     if (!NEED.every(function (n) { return WA[n] && typeof WA[n] === 'object'; })) return;
+    want('reader-tier', '送达记录：显式应用读者分档后，本轮内部源被缩短或省略，不是拒收。');
+    trip('reader-tier', function () {
+      const tier = WA.readerInjectTier, settings = tier.getSettings();
+      const load = WA.readerLoad.view, pace = WA.pacingFatigue.view;
+      const digest = WA.digest.buildBlock, vis = WA.render.getVisibility().digest;
+      try {
+        WA.render.setVisibility('digest', true);
+        WA.digest.buildBlock = () => 'HEAD\nTAIL';
+        WA.readerLoad.view = () => ({ band: 'over' });
+        WA.pacingFatigue.view = () => ({ band: 'cruise' });
+        tier.setSettings({ enabled: true, apply: true });
+        WA.render.applyInjections({});
+        return WA.store.get().lastInjection.trace.filter(r => r.to === 'dropped').map(r => r.reason);
+      } finally {
+        tier.setSettings(settings);
+        WA.readerLoad.view = load; WA.pacingFatigue.view = pace;
+        WA.digest.buildBlock = digest; WA.render.setVisibility('digest', vis);
+      }
+    });
     const RM_FRESH = function () { const b = WA.store.get(); delete b.readerMemory; WA.store.transact(function (d) { delete d.readerMemory; return true; }, 'wit:rm'); return WA.evolution && WA.evolution.roundOf && WA.evolution.roundOf(WA.store.get()); };
     const RL_NOISE = [{ name: 'srcA', bytes: 900 }, { name: 'srcB', bytes: 400 }, { name: 'srcC', bytes: 100 }];
 

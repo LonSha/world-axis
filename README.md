@@ -1,5 +1,8 @@
 # 世界枢轴 WorldAxis
 
+读者面位于概览页的「世界脉搏」。记忆与负荷是根据已交付内容计算的指标，不观测人的阅读行为；逐源引用率反映模型回复是否使用注入片段。开发者可在 `toolDiag.collect().readerSurface` 查看各模块读数及跳过原因。读者分档默认关闭；`WorldAxis.readerInjectTier.setSettings({enabled:true, apply:false})` 只观察；将 `apply` 显式设为 `true` 才按已有负荷读数调整本轮非核心注入。
+
+
 > 给 SillyTavern（酒馆）用的**世界引擎**扩展。
 > 它让镜头之外的世界自行运转 —— 你不看的地方，人物在生活、势力在博弈、事件在发酵 ——
 > 并把结果自然地推回正文与剧情里。

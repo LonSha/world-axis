@@ -275,12 +275,6 @@
       "evidence": "V30 读者面九引擎之一：术语债的读口。产品源面不直读它——十台的唯一玩家面仲裁者是 readerSurface.snapshot()（OPV30-3 已由 ui/pages/overview-world-pulse.js 接上面板），单台读口留给 tests 与诊断面复算。panel 侧确实引用了 readerSurface，不是本 ns。",
       "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）；产品读点见 grep -n 'readerSurface' ui/pages/overview-world-pulse.js"
     },
-    "pacingFatigue": {
-      "cls": "readonly-api",
-      "provider": "engines/pacing-fatigue.js",
-      "evidence": "V30 读者面九引擎之一（节奏疲劳）：与 jargonDebt 同一条口径——产品源面只读 readerSurface.snapshot() 的聚合裁决（OPV30-3 面板读者面段），本 ns 的 view()/stat() 是 tests 与诊断面的复算读口，不单独接产品读点。接线完成后本条仍成立（readonly-api 不因有人读而失效）。",
-      "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）"
-    },
     "readerAttention": {
       "cls": "readonly-api",
       "provider": "engines/reader-attention.js",

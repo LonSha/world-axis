@@ -4987,6 +4987,7 @@ actions: WA.life.ACTIONS || [], commitments: WA.life.COMMITMENTS || []
       faultLedger: secFaultLedger(),
       // v2.150.0(RP4)：注入价值面。与 inject 节相邻但不合并——那一节答「这一轮注入了什么、
       //   花掉多少预算」，这一节答「注入进去的东西有没有被正文用上」，两问的失效模式不同。
+      readerSurface: safe(function () { return WA.readerSurface ? WA.readerSurface.snapshot() : { skipped: 'module-missing' }; }, { error: 'reader-surface unavailable' }),
       injectValue: secInjectValue(),
       // v2.151.0（RX2+RX3）：离线推进面 + 远方世界脉搏。两节分列不合并：
       //   一个答「你不在的这段时间世界推进了什么、哪些没许动」，

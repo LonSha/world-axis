@@ -73,6 +73,7 @@
       const s = (WA.store && WA.store.get && WA.store.get()) || {};
       const v = s[STORE_KEY];
       if (v === undefined || v === null) return __shadow;
+      if (Array.isArray(v) && v.length === 0) return {}; // Legacy factory default, no data to migrate.
       if (typeof v === 'object' && !Array.isArray(v)) return v;
       return { bad: true };
     } catch (e) { fault('read', e); return __shadow; }
