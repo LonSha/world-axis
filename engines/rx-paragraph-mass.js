@@ -25,6 +25,7 @@
   const api = WA.rxKit.makeEngine({
     name: 'rx-paragraph-mass',
     ns: 'rxParagraphMass',
+    version: VERSION,   // v2.620.0：让本文件声明的版本真在 api.VERSION / view().version 里可见
     def: {
       enabled: false,
       meanCap: 160,

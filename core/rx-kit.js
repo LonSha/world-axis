@@ -36,7 +36,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = (root.WorldAxis = root.WorldAxis || {});
-  const VERSION = '2.619.0';
+  const VERSION = '2.620.0';   // v2.620.0：与 23 台同批跟位（它们是缺省回退方）
   const BANDS = ['ok', 'watch', 'alarm'];
   const RING_MAX = 8;
 
@@ -55,6 +55,11 @@
    *   ns     —— 'rxSentenceLength'（WA 上的命名空间）
    *   def    —— 缺省设置（**必须**含 enabled:false）
    *   bounds —— 可选，settingsBus 的范围表
+   *   version —— 可选；本台自己的版本。缺省回退到 rx-kit 的 VERSION。
+   *            【v2.620.0 修的真缺陷】此前这里没有这个参数，`api.VERSION` 恒等于
+   *            rx-kit 自己的 VERSION ⇒ V32 五台（文件里写的 2.620.0）对外**声称**
+   *            自己是 2.619.0。是「声明与实现分家」最轻的一种：读数看着有，值不对。
+   *            版本一致性门禁只扫 index.js / manifest / tests·tools 的白名单，扫不到这里。
    *   analyze(text, shape, cfg) —— 唯一判断体，返回
    *            { band:'ok'|'watch'|'alarm', reading:..., why?:... }
    *            或 { ok:false, reason:'<码>' }
@@ -63,6 +68,8 @@
     const s = spec || {};
     const name = String(s.name || 'rx-unknown');
     const ns = String(s.ns || 'rxUnknown');
+    // 本台自己的版本（缺省回退 kit 版本）：让「文件里声明的版本」真在读数里可见。
+    const VER = String(s.version || VERSION);
     const def = Object.assign({ enabled: false }, s.def || {});
     const LS_KEY = 'worldaxis_' + name.replace(/-/g, '_') + '_settings_v1';
     const REG = { key: LS_KEY, def: def, module: ns };
@@ -145,7 +152,7 @@
       const cfg = settings();
       return {
         ns: ns,
-        version: VERSION,
+        version: VER,
         enabled: !!cfg.enabled,
         settings: cfg,
         band: last ? last.band : (cfg.enabled ? 'unknown' : 'disabled'),
@@ -172,7 +179,7 @@
     //   WA.rxKit.BANDS（唯一词表，专锁也是读那一处）。台台再挂一份 = 18 个副本、
     //   18 个会各自漂移的口，且全仓零引用 ⇒ 删除而不是登记。
     const api = {
-      VERSION: VERSION,
+      VERSION: VER,
       analyze: analyze,
       view: view,
       getSettings: function () { return settings(); },

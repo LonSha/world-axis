@@ -879,6 +879,8 @@
     // v2.619.0（V31 正文度量线）：两个底座 + 18 台 rx-* + 1 台总台。
     'core/rx-scan.js': 'rxScan',
     'core/rx-kit.js': 'rxKit',
+    // v2.620.0（V32 趋势底座）：读 ring 算趋势，与 18 台同层（只读、零写盘）。
+    'core/rx-trend.js': 'rxTrend',
     'engines/rx-sentence-length.js': 'rxSentenceLength',
     'engines/rx-paragraph-mass.js': 'rxParagraphMass',
     'engines/rx-dialogue-ratio.js': 'rxDialogueRatio',
@@ -897,6 +899,26 @@
     'engines/rx-place-anchor.js': 'rxPlaceAnchor',
     'engines/rx-question-load.js': 'rxQuestionLoad',
     'engines/rx-tag-dump.js': 'rxTagDump',
+    // v2.620.0（V32 中文文本病五台）
+    'engines/rx-de-run.js': 'rxDeRun',
+    'engines/rx-dialogue-tag.js': 'rxDialogueTag',
+    'engines/rx-image-repeat.js': 'rxImageRepeat',
+    'engines/rx-translationese.js': 'rxTranslationese',
+    'engines/rx-info-density.js': 'rxInfoDensity',
+    // v2.620.0（V32 叙事曲线 12 台）
+    'engines/rx-tension-curve.js': 'rxTensionCurve',
+    'engines/rx-hook-load.js': 'rxHookLoad',
+    'engines/rx-chapter-beat.js': 'rxChapterBeat',
+    'engines/rx-beat-density.js': 'rxBeatDensity',
+    'engines/rx-scene-cut.js': 'rxSceneCut',
+    'engines/rx-transition-quality.js': 'rxTransitionQuality',
+    'engines/rx-emotion-arc.js': 'rxEmotionArc',
+    'engines/rx-setup-payoff.js': 'rxSetupPayoff',
+    'engines/rx-foreshadow-debt.js': 'rxForeshadowDebt',
+    'engines/rx-promise-ledger.js': 'rxPromiseLedger',
+    'engines/rx-prose-voice.js': 'rxProseVoice',
+    'engines/rx-paragraph-flow.js': 'rxParagraphFlow',
+    'engines/rx-stakes-ledger.js': 'rxStakesLedger',
     'engines/rx-craft-brief.js': 'rxCraftBrief',
     // v2.542.2：叙事脊柱 L1「本幕」。必载（在 index.js 的 LOAD_ORDER 里）——
     //   缺席的表现是「注入里没有本幕这一项」，不是降级行，故按必载登记。

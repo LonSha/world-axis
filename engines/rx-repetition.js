@@ -30,6 +30,7 @@
   const api = WA.rxKit.makeEngine({
     name: 'rx-repetition',
     ns: 'rxRepetition',
+    version: VERSION,   // v2.620.0：让本文件声明的版本真在 api.VERSION / view().version 里可见
     def: {
       enabled: false,
       gram: 6,           // 片段长度：6 字在中文里已是一句的骨架

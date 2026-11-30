@@ -4996,6 +4996,28 @@ actions: WA.life.ACTIONS || [], commitments: WA.life.COMMITMENTS || []
       rxCraftBriefSet: typeof WA.rxCraftBrief === 'object' && typeof WA.rxCraftBrief.setSettings === 'function'
         ? function (p) { return WA.rxCraftBrief.setSettings(p); } : null,
       rxScanStat: safe(function () { return WA.rxScan ? WA.rxScan.stat() : { skipped: 'module-missing' }; }, { error: 'rxScan.stat' }),
+      // v2.620.0（V32）：趋势底座 + 中文文本病五台。与 V31 十八台同规格——
+      //   诊断面只读 view()/stat()，不触发分析、不写盘、不改任何一台的 last。
+      rxTrend: safe(function () { return WA.rxTrend ? WA.rxTrend.view() : { skipped: 'module-missing' }; }, { error: 'rxTrend.view' }),
+      rxTrendStat: safe(function () { return WA.rxTrend ? WA.rxTrend.stat() : { skipped: 'module-missing' }; }, { error: 'rxTrend.stat' }),
+      rxDeRun: safe(function () { return WA.rxDeRun ? WA.rxDeRun.view() : { skipped: 'module-missing' }; }, { error: 'rxDeRun.view' }),
+      rxDialogueTag: safe(function () { return WA.rxDialogueTag ? WA.rxDialogueTag.view() : { skipped: 'module-missing' }; }, { error: 'rxDialogueTag.view' }),
+      rxImageRepeat: safe(function () { return WA.rxImageRepeat ? WA.rxImageRepeat.view() : { skipped: 'module-missing' }; }, { error: 'rxImageRepeat.view' }),
+      rxTranslationese: safe(function () { return WA.rxTranslationese ? WA.rxTranslationese.view() : { skipped: 'module-missing' }; }, { error: 'rxTranslationese.view' }),
+      rxInfoDensity: safe(function () { return WA.rxInfoDensity ? WA.rxInfoDensity.view() : { skipped: 'module-missing' }; }, { error: 'rxInfoDensity.view' }),
+rxTensionCurve: safe(function () { return WA.rxTensionCurve ? WA.rxTensionCurve.view() : { skipped: 'module-missing' }; }, { error: 'rxTensionCurve.view' }),
+rxHookLoad: safe(function () { return WA.rxHookLoad ? WA.rxHookLoad.view() : { skipped: 'module-missing' }; }, { error: 'rxHookLoad.view' }),
+rxChapterBeat: safe(function () { return WA.rxChapterBeat ? WA.rxChapterBeat.view() : { skipped: 'module-missing' }; }, { error: 'rxChapterBeat.view' }),
+rxBeatDensity: safe(function () { return WA.rxBeatDensity ? WA.rxBeatDensity.view() : { skipped: 'module-missing' }; }, { error: 'rxBeatDensity.view' }),
+rxSceneCut: safe(function () { return WA.rxSceneCut ? WA.rxSceneCut.view() : { skipped: 'module-missing' }; }, { error: 'rxSceneCut.view' }),
+rxTransitionQuality: safe(function () { return WA.rxTransitionQuality ? WA.rxTransitionQuality.view() : { skipped: 'module-missing' }; }, { error: 'rxTransitionQuality.view' }),
+rxEmotionArc: safe(function () { return WA.rxEmotionArc ? WA.rxEmotionArc.view() : { skipped: 'module-missing' }; }, { error: 'rxEmotionArc.view' }),
+rxSetupPayoff: safe(function () { return WA.rxSetupPayoff ? WA.rxSetupPayoff.view() : { skipped: 'module-missing' }; }, { error: 'rxSetupPayoff.view' }),
+rxForeshadowDebt: safe(function () { return WA.rxForeshadowDebt ? WA.rxForeshadowDebt.view() : { skipped: 'module-missing' }; }, { error: 'rxForeshadowDebt.view' }),
+rxPromiseLedger: safe(function () { return WA.rxPromiseLedger ? WA.rxPromiseLedger.view() : { skipped: 'module-missing' }; }, { error: 'rxPromiseLedger.view' }),
+rxProseVoice: safe(function () { return WA.rxProseVoice ? WA.rxProseVoice.view() : { skipped: 'module-missing' }; }, { error: 'rxProseVoice.view' }),
+rxParagraphFlow: safe(function () { return WA.rxParagraphFlow ? WA.rxParagraphFlow.view() : { skipped: 'module-missing' }; }, { error: 'rxParagraphFlow.view' }),
+rxStakesLedger: safe(function () { return WA.rxStakesLedger ? WA.rxStakesLedger.view() : { skipped: 'module-missing' }; }, { error: 'rxStakesLedger.view' }),
       injectValue: secInjectValue(),
       // v2.151.0（RX2+RX3）：离线推进面 + 远方世界脉搏。两节分列不合并：
       //   一个答「你不在的这段时间世界推进了什么、哪些没许动」，

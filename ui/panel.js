@@ -83,6 +83,12 @@
   arcGuideBridge: '引导弧',
     // v2.619.0（V31）：写作提示的开关名（与 inject 的 SRC_NAME 同批登记）
     rxCraftBrief: '上一轮的写法',
+    // v2.620.0（V32）：趋势底座 + 18 台分台**不进本表** ——
+    //   本表是 render/inject.js 的 SOURCES 显示名（注入源）；18 台分台不是注入源，
+    //   进了会当场被 tests/inject-sources-v2560 的 [D] 判为悬空（实测 18 条）。
+    //   它们的显示名在 rxCraftBrief.UNITS[].label（设置面）与
+    //   ui/pages/overview-world-pulse.js 的 TREND_LABELS（走势行），两处都有锁盯同源。
+
     // v2.119.0（拓展计划 ①②）：人物多步计划 / 关系修复。与 SOURCES 同批登记 ——
     //   只加源表不加显示名 ⇒ 注入页/导演页裸露英文键名 `plan`/`mend`，
     //   而那是用户唯一能开关这两个注入源的地方（同 v2.56.0 / v2.96.0 / v2.117.0 的理由）。

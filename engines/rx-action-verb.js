@@ -24,6 +24,7 @@
   const api = WA.rxKit.makeEngine({
     name: 'rx-action-verb',
     ns: 'rxActionVerb',
+    version: VERSION,   // v2.620.0：让本文件声明的版本真在 api.VERSION / view().version 里可见
     def: {
       enabled: false,
       minChars: 150,

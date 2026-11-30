@@ -34,6 +34,7 @@
   const api = WA.rxKit.makeEngine({
     name: 'rx-sentence-length',
     ns: 'rxSentenceLength',
+    version: VERSION,   // v2.620.0：让本文件声明的版本真在 api.VERSION / view().version 里可见
     def: {
       enabled: false,
       longChars: 45,     // 单句超过这个字数算「长句」

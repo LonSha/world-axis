@@ -1197,6 +1197,8 @@ const LOAD = [
   //   与 index.js LOAD_ORDER 同序、同名。整条线零写盘（派生读数，重算必得同一结果）：
   //   「不写 store」由专锁钉住（每台 view().storeWrites 恒为 0），这里只管装得上。
   'core/rx-scan.js', 'core/rx-kit.js',
+  // v2.620.0（V32）：趋势底座紧跟 rx-kit（它调用期读 WA.rxKit.BANDS）。
+  'core/rx-trend.js',
   'engines/rx-sentence-length.js', 'engines/rx-paragraph-mass.js',
   'engines/rx-dialogue-ratio.js', 'engines/rx-quote-balance.js',
   'engines/rx-repetition.js', 'engines/rx-clause-chain.js',
@@ -1206,6 +1208,21 @@ const LOAD = [
   'engines/rx-action-verb.js', 'engines/rx-pov-mix.js',
   'engines/rx-time-anchor.js', 'engines/rx-place-anchor.js',
   'engines/rx-question-load.js', 'engines/rx-tag-dump.js',
+  // v2.620.0（V32 中文文本病五台）：接在 18 台之后、总台之前（总台 UNITS 是显式表）。
+  'engines/rx-de-run.js', 'engines/rx-dialogue-tag.js', 'engines/rx-image-repeat.js',
+  'engines/rx-translationese.js', 'engines/rx-info-density.js',
+  'engines/rx-tension-curve.js',
+  'engines/rx-hook-load.js',
+  'engines/rx-chapter-beat.js',
+  'engines/rx-beat-density.js',
+  'engines/rx-scene-cut.js',
+  'engines/rx-transition-quality.js',
+  'engines/rx-emotion-arc.js',
+  'engines/rx-setup-payoff.js',
+  'engines/rx-foreshadow-debt.js',
+  'engines/rx-promise-ledger.js',
+  'engines/rx-prose-voice.js',
+  'engines/rx-paragraph-flow.js', 'engines/rx-stakes-ledger.js',
   'engines/rx-craft-brief.js',
   'compat/host.js', 'compat/mvu.js', 'compat/th-helper.js'
 ];
@@ -22515,6 +22532,14 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     //   锁法：每台正控制（该触发的样本 ⇒ 读数真动）+ 负控制（不该触发的样本 ⇒ 不动），
     //   两条同时成立才算量到了东西；另钉拒绝码是闭集、默认关时 buildBlock() 为空串。
     await runScript('./rx-craft-v2619.js');
+    // v2.620.0（V32）：趋势底座 + 中文文本病五台专锁 —— 43 项。
+    //   病一：V31 的 18 台**都在维护 ring 却零消费方** —— 只能答「这一轮写得怎么样」，
+    //     答不了「在变好还是变坏」。病二：V31 十八台量的多是「太长/太多/太重复」的
+    //     通用病，中文自己那几类（的连环 / 对白标签单调 / 意象复现 / 翻译腔 / 信息过密）没人量。
+    //   锁法：趋势五档语义（含 F5「首尾相同但中间抖过**不是**稳态」这条反向自证）
+    //     + 五台正/负控制 + C 组逐条钉住本批实测抓出的三处真缺陷 + K 组盯住面板显示名副本同源。
+    await runScript('./rx-trend-v2620.js');
+    await runScript('./rx-curve-v2620.js');
     // v2.524.0（V29 优化线 Z5 首项）：OPV29-25 新引擎脚手架 —— 48 项。
     //   病：加一台引擎要改七处（四路接线 + 三处登记），漏一处的表现不是报错，
     //   而是「引擎在位、却谁也不认它」；且七处彼此没有交叉校验。

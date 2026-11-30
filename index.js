@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.619.0';
+  const VERSION = '2.620.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -370,6 +370,12 @@
     //     它自己也不写档：V31 整条线刻意不落盘（理由见 LOAD_ORDER 里 V31 段注释）。
     'core/rx-scan.js',
     'core/rx-kit.js',
+    // ── V32 趋势底座（v2.620.0）──────────────────────────────────────────
+    //   rx-trend：读 18 台的 view().ring（最近 8 条 band/reading/round），算
+    //     趋势 / 连续档 / 斜率 / 一张「哪几台在恶化」的表。★不读正文、不写盘、
+    //     不替 ring 落盘（ring 重启清零是 rx-kit 刻意的选择，见其头注释）。
+    //     位置：必须在 rx-kit 之后（调用期读 WA.rxKit.BANDS，缺席时退回字面量）。
+    'core/rx-trend.js',
     'core/undo.js',           // v2.30.0: 参数编辑撤销栈（P0-2；须在 store 之后、UI 之前装载）
     'core/workflow.js',
     'core/settle-guard.js',
@@ -1653,6 +1659,33 @@
     'engines/rx-place-anchor.js',       // V31-16 地点锚（这一段发生在哪里）
     'engines/rx-question-load.js',      // V31-17 问句负荷（全靠反问推进）
     'engines/rx-tag-dump.js',           // V31-18 标签泄漏（硬错误：括号块里写读数）
+    // ── V32 中文文本病五台（v2.620.0）──────────────────────────────────────
+    //   接在 18 台之后、总台之前（总台的 UNITS 是显式表，必须能看见它们）。
+    //   五台都只读正文、零写盘、默认 enabled:false；与 V31 同一条派生读数纪律。
+    //   rx-de-run：      「的」连环（每 10 实字密度 + 最坏单句数，先剥对白）
+    'engines/rx-de-run.js',
+    //   rx-dialogue-tag：句尾对话标签单调（只认句尾 8 字内的 15 个标签词）
+    'engines/rx-dialogue-tag.js',
+    //   rx-image-repeat：具体意象跨句复现（按句计数，排比不算词穷）
+    'engines/rx-image-repeat.js',
+    //   rx-translationese：四类翻译腔句式（一个X的动作 / 对X进行Y / 被X所Y / 显得十分X）
+    'engines/rx-translationese.js',
+    //   rx-info-density：一句里堆几件事（量词 + 顿号近似计数；只出 watch）
+    'engines/rx-info-density.js',
+    // v2.620.0（V32 第 06–18 台）：读正文/ring 的跨回合度量，只读零写盘。
+    'engines/rx-tension-curve.js',
+    'engines/rx-hook-load.js',
+    'engines/rx-chapter-beat.js',
+    'engines/rx-beat-density.js',
+    'engines/rx-scene-cut.js',
+    'engines/rx-transition-quality.js',
+    'engines/rx-emotion-arc.js',
+    'engines/rx-setup-payoff.js',
+    'engines/rx-foreshadow-debt.js',
+    'engines/rx-promise-ledger.js',
+    'engines/rx-prose-voice.js',
+    'engines/rx-paragraph-flow.js',
+    'engines/rx-stakes-ledger.js',
     'engines/rx-craft-brief.js',        // V31 总台：只汇总，不重写正文；默认关时零注入
 
     // v2.407.0（外部 11 份资料主线 A/B/C/E/F/G）：两个只读判据引擎。

@@ -352,7 +352,76 @@
       return r.label + '：' + (r.why || r.band);
     });
     if (parts.length) out += sub(parts.join('｜'));
+    if (parts.length) out += sub(parts.join('｜'));
+    // v2.620.0（V32）：走势副行。V31 只答「这一轮写得怎么样」，答不了
+    //   「在变好还是变坏」。这里只多一行，且**只在有趋势时出现**——
+    //   样本不足（<3 条）时 trendBoard() 返回空串，面板不多一行字。
+    const trendLine = trendBoard();
+    if (trendLine) out += sub(trendLine);
     return out;
+  }
+  /**
+   * V32（v2.620.0）走势行：读 rx-trend.board()，只报「在恶化」与「缠着非 ok 档」的台。
+   *
+   * 三条如实边界：
+   *   ① 模块缺席 ⇒ 返回空串（整行缺席，不给面板留空框）；
+   *   ② 只读 view().ring，**不触发任何一次分析**——面板不得改变读数；
+   *   ③ 台名用面板自己的显示名（与 UNITS.label 同源），不裸露 ns。
+   */
+  /**
+   * V32：趋势行用的台名表（**纯静态字面量，不跑任何分析**）。
+   *
+   * ── 为什么不直接读 rxCraftBrief ──
+   *   · `WA.rxCraftBrief.view()` 内部会跑 `inspect()` ⇒ **23 台各分析一次**
+   *     ⇒ 每台往自己的 `ring` 里 push 一条。面板是只读面，调它等于把
+   *     「读面板」变成「写趋势数据」，V32 整条线的趋势读数会因此污染。
+   *   · `UNITS` 导出只是 ns 字符串数组，不带中文名。
+   *   故这里放一份**显示名字面量**，并由 tests/rx-trend-v2620.js 钉住它与
+   *   `rxCraftBrief` 的 `UNITS[].label` **逐字同源**（漂移即红），
+   *   与仓库里 VIS_NAMES 的做法同规格（显示名可副本，但必须有锁盯住同源）。
+   */
+  const TREND_LABELS = {
+    rxSentenceLength: '句长', rxParagraphMass: '段落', rxDialogueRatio: '对白',
+    rxQuoteBalance: '引号', rxRepetition: '复读', rxClauseChain: '逗号链',
+    rxPronounLoad: '指代', rxConnectiveDensity: '连接词', rxNumeralLoad: '数值',
+    rxAdverbLoad: '副词', rxClicheDensity: '套话', rxSensorySpread: '感官',
+    rxActionVerb: '动作', rxPovMix: '人称', rxTimeAnchor: '时间锚',
+    rxPlaceAnchor: '地点锚', rxQuestionLoad: '问句', rxTagDump: '标签泄漏',
+    rxDeRun: '的连环', rxDialogueTag: '对白标签', rxImageRepeat: '意象复现',
+    rxTranslationese: '翻译腔', rxInfoDensity: '信息过密',
+    rxTensionCurve: '张力',
+    rxHookLoad: '钩子',
+    rxChapterBeat: '节拍',
+    rxBeatDensity: '节拍密度',
+    rxSceneCut: '硬切',
+    rxTransitionQuality: '过渡',
+    rxEmotionArc: '情绪弧',
+    rxSetupPayoff: '铺垫',
+    rxForeshadowDebt: '伏笔',
+    rxPromiseLedger: '承诺',
+    rxProseVoice: '文风',
+    rxParagraphFlow: '段衔接',
+    rxStakesLedger: '利害'
+  };
+  function trendBoard() {
+    if (!WA.rxTrend || typeof WA.rxTrend.board !== 'function') return '';
+    if (!WA.rxCraftBrief || !Array.isArray(WA.rxCraftBrief.UNITS)) return '';
+    let units = [];
+    try {
+      units = WA.rxCraftBrief.UNITS.map(function (ns) {
+        const e = WA[ns];
+        if (!e || typeof e.view !== 'function') return null;
+        const v = e.view();
+        return { ns: ns, label: TREND_LABELS[ns] || ns, ring: v ? v.ring : null };
+      }).filter(Boolean);
+    } catch (e) { return ''; }
+    let b = null;
+    try { b = WA.rxTrend.board(units); } catch (e) { return ''; }
+    if (!b || b.ok !== true || !b.rows.length) return '';
+    const shown = b.rows.slice(0, 3).map(function (r) {
+      return (r.label || r.ns) + ' ' + (r.trend === 'worsening' ? '在变坏' : '缠在' + r.band) + '（' + r.streak + ' 轮）';
+    });
+    return '走势：' + shown.join('｜') + (b.rows.length > 3 ? ' 等 ' + b.rows.length + ' 台' : '');
   }
   /**
    * 聚合块：按「世界在动什么」的顺序拼六段。

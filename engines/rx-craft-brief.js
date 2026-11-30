@@ -218,6 +218,187 @@
       setSettings: function (p) { return WA.rxTagDump.setSettings(p); },
       reset: function () { return WA.rxTagDump.reset(); }
     },
+    // v2.620.0（V32）：中文特有的「的」连环：短句里多个「的」把一句压成定语套定语
+    {
+      ns: 'rxDeRun', label: '的连环',
+      analyze: function (t, o) { return WA.rxDeRun.analyze(t, o); },
+      view: function () { return WA.rxDeRun.view(); },
+      stat: function () { return WA.rxDeRun.stat(); },
+      getSettings: function () { return WA.rxDeRun.getSettings(); },
+      setSettings: function (p) { return WA.rxDeRun.setSettings(p); },
+      reset: function () { return WA.rxDeRun.reset(); }
+    },
+    // v2.620.0（V32）：句尾对话标签单调（三句都用「说道」）：标签是提示不是复读
+    {
+      ns: 'rxDialogueTag', label: '对白标签',
+      analyze: function (t, o) { return WA.rxDialogueTag.analyze(t, o); },
+      view: function () { return WA.rxDialogueTag.view(); },
+      stat: function () { return WA.rxDialogueTag.stat(); },
+      getSettings: function () { return WA.rxDialogueTag.getSettings(); },
+      setSettings: function (p) { return WA.rxDialogueTag.setSettings(p); },
+      reset: function () { return WA.rxDialogueTag.reset(); }
+    },
+    // v2.620.0（V32）：具体意象跨句反复（月光/影子）：短正文里复现更刺眼
+    {
+      ns: 'rxImageRepeat', label: '意象复现',
+      analyze: function (t, o) { return WA.rxImageRepeat.analyze(t, o); },
+      view: function () { return WA.rxImageRepeat.view(); },
+      stat: function () { return WA.rxImageRepeat.stat(); },
+      getSettings: function () { return WA.rxImageRepeat.getSettings(); },
+      setSettings: function (p) { return WA.rxImageRepeat.setSettings(p); },
+      reset: function () { return WA.rxImageRepeat.reset(); }
+    },
+    // v2.620.0（V32）：四类翻译腔句式：一个X的动作 / 对X进行Y / 被X所Y / 显得十分X
+    {
+      ns: 'rxTranslationese', label: '翻译腔',
+      analyze: function (t, o) { return WA.rxTranslationese.analyze(t, o); },
+      view: function () { return WA.rxTranslationese.view(); },
+      stat: function () { return WA.rxTranslationese.stat(); },
+      getSettings: function () { return WA.rxTranslationese.getSettings(); },
+      setSettings: function (p) { return WA.rxTranslationese.setSettings(p); },
+      reset: function () { return WA.rxTranslationese.reset(); }
+    },
+    // v2.620.0（V32）：一句里塞太多新信息（多个量词 + 顿号枚举）：读者记不住
+    {
+      ns: 'rxInfoDensity', label: '信息过密',
+      analyze: function (t, o) { return WA.rxInfoDensity.analyze(t, o); },
+      view: function () { return WA.rxInfoDensity.view(); },
+      stat: function () { return WA.rxInfoDensity.stat(); },
+      getSettings: function () { return WA.rxInfoDensity.getSettings(); },
+      setSettings: function (p) { return WA.rxInfoDensity.setSettings(p); },
+      reset: function () { return WA.rxInfoDensity.reset(); }
+    },
+    // v2.620.0（V32 叙事曲线 12 台（第 06–17 台））
+
+    {
+      ns: 'rxTensionCurve', label: '张力',
+      analyze: function (t, o) { return WA.rxTensionCurve.analyze(t, o); },
+      view: function () { return WA.rxTensionCurve.view(); },
+      stat: function () { return WA.rxTensionCurve.stat(); },
+      getSettings: function () { return WA.rxTensionCurve.getSettings(); },
+      setSettings: function (p) { return WA.rxTensionCurve.setSettings(p); },
+      reset: function () { return WA.rxTensionCurve.reset(); }
+    }
+    ,
+    {
+      ns: 'rxHookLoad', label: '钩子',
+      analyze: function (t, o) { return WA.rxHookLoad.analyze(t, o); },
+      view: function () { return WA.rxHookLoad.view(); },
+      stat: function () { return WA.rxHookLoad.stat(); },
+      getSettings: function () { return WA.rxHookLoad.getSettings(); },
+      setSettings: function (p) { return WA.rxHookLoad.setSettings(p); },
+      reset: function () { return WA.rxHookLoad.reset(); }
+    }
+    ,
+    {
+      ns: 'rxChapterBeat', label: '节拍',
+      analyze: function (t, o) { return WA.rxChapterBeat.analyze(t, o); },
+      view: function () { return WA.rxChapterBeat.view(); },
+      stat: function () { return WA.rxChapterBeat.stat(); },
+      getSettings: function () { return WA.rxChapterBeat.getSettings(); },
+      setSettings: function (p) { return WA.rxChapterBeat.setSettings(p); },
+      reset: function () { return WA.rxChapterBeat.reset(); }
+    }
+    ,
+    {
+      ns: 'rxBeatDensity', label: '节拍密度',
+      analyze: function (t, o) { return WA.rxBeatDensity.analyze(t, o); },
+      view: function () { return WA.rxBeatDensity.view(); },
+      stat: function () { return WA.rxBeatDensity.stat(); },
+      getSettings: function () { return WA.rxBeatDensity.getSettings(); },
+      setSettings: function (p) { return WA.rxBeatDensity.setSettings(p); },
+      reset: function () { return WA.rxBeatDensity.reset(); }
+    }
+    ,
+    {
+      ns: 'rxSceneCut', label: '硬切',
+      analyze: function (t, o) { return WA.rxSceneCut.analyze(t, o); },
+      view: function () { return WA.rxSceneCut.view(); },
+      stat: function () { return WA.rxSceneCut.stat(); },
+      getSettings: function () { return WA.rxSceneCut.getSettings(); },
+      setSettings: function (p) { return WA.rxSceneCut.setSettings(p); },
+      reset: function () { return WA.rxSceneCut.reset(); }
+    }
+    ,
+    {
+      ns: 'rxTransitionQuality', label: '过渡',
+      analyze: function (t, o) { return WA.rxTransitionQuality.analyze(t, o); },
+      view: function () { return WA.rxTransitionQuality.view(); },
+      stat: function () { return WA.rxTransitionQuality.stat(); },
+      getSettings: function () { return WA.rxTransitionQuality.getSettings(); },
+      setSettings: function (p) { return WA.rxTransitionQuality.setSettings(p); },
+      reset: function () { return WA.rxTransitionQuality.reset(); }
+    }
+    ,
+    {
+      ns: 'rxEmotionArc', label: '情绪弧',
+      analyze: function (t, o) { return WA.rxEmotionArc.analyze(t, o); },
+      view: function () { return WA.rxEmotionArc.view(); },
+      stat: function () { return WA.rxEmotionArc.stat(); },
+      getSettings: function () { return WA.rxEmotionArc.getSettings(); },
+      setSettings: function (p) { return WA.rxEmotionArc.setSettings(p); },
+      reset: function () { return WA.rxEmotionArc.reset(); }
+    }
+    ,
+    {
+      ns: 'rxSetupPayoff', label: '铺垫',
+      analyze: function (t, o) { return WA.rxSetupPayoff.analyze(t, o); },
+      view: function () { return WA.rxSetupPayoff.view(); },
+      stat: function () { return WA.rxSetupPayoff.stat(); },
+      getSettings: function () { return WA.rxSetupPayoff.getSettings(); },
+      setSettings: function (p) { return WA.rxSetupPayoff.setSettings(p); },
+      reset: function () { return WA.rxSetupPayoff.reset(); }
+    }
+    ,
+    {
+      ns: 'rxForeshadowDebt', label: '伏笔',
+      analyze: function (t, o) { return WA.rxForeshadowDebt.analyze(t, o); },
+      view: function () { return WA.rxForeshadowDebt.view(); },
+      stat: function () { return WA.rxForeshadowDebt.stat(); },
+      getSettings: function () { return WA.rxForeshadowDebt.getSettings(); },
+      setSettings: function (p) { return WA.rxForeshadowDebt.setSettings(p); },
+      reset: function () { return WA.rxForeshadowDebt.reset(); }
+    }
+    ,
+    {
+      ns: 'rxPromiseLedger', label: '承诺',
+      analyze: function (t, o) { return WA.rxPromiseLedger.analyze(t, o); },
+      view: function () { return WA.rxPromiseLedger.view(); },
+      stat: function () { return WA.rxPromiseLedger.stat(); },
+      getSettings: function () { return WA.rxPromiseLedger.getSettings(); },
+      setSettings: function (p) { return WA.rxPromiseLedger.setSettings(p); },
+      reset: function () { return WA.rxPromiseLedger.reset(); }
+    }
+    ,
+    {
+      ns: 'rxProseVoice', label: '文风',
+      analyze: function (t, o) { return WA.rxProseVoice.analyze(t, o); },
+      view: function () { return WA.rxProseVoice.view(); },
+      stat: function () { return WA.rxProseVoice.stat(); },
+      getSettings: function () { return WA.rxProseVoice.getSettings(); },
+      setSettings: function (p) { return WA.rxProseVoice.setSettings(p); },
+      reset: function () { return WA.rxProseVoice.reset(); }
+    }
+    ,
+    {
+      ns: 'rxParagraphFlow', label: '段衔接',
+      analyze: function (t, o) { return WA.rxParagraphFlow.analyze(t, o); },
+      view: function () { return WA.rxParagraphFlow.view(); },
+      stat: function () { return WA.rxParagraphFlow.stat(); },
+      getSettings: function () { return WA.rxParagraphFlow.getSettings(); },
+      setSettings: function (p) { return WA.rxParagraphFlow.setSettings(p); },
+      reset: function () { return WA.rxParagraphFlow.reset(); }
+    },
+    // v2.620.0（V32-18）：利害账本
+    {
+      ns: 'rxStakesLedger', label: '利害',
+      analyze: function (t, o) { return WA.rxStakesLedger.analyze(t, o); },
+      view: function () { return WA.rxStakesLedger.view(); },
+      stat: function () { return WA.rxStakesLedger.stat(); },
+      getSettings: function () { return WA.rxStakesLedger.getSettings(); },
+      setSettings: function (p) { return WA.rxStakesLedger.setSettings(p); },
+      reset: function () { return WA.rxStakesLedger.reset(); }
+    }
   ];
 
   // dropTurn 曾在这里声明并进了 bounds，但全文件零实现 ⇒ 它是一个**声明了却从不生效的
@@ -354,6 +535,44 @@
         return '上一轮每段只有 ' + (d.perParagraph || 0) + ' 个空间词 —— 让人站在一个具体的地方';
       case 'rxQuestionLoad':
         return '上一轮 ' + Math.round((d.ratio || 0) * 100) + '% 的句子是问句 —— 别用问句代替揭示';
+      // v2.620.0（V32）：五台中文文本病的可执行说法（与 UNITS 同批登记）
+      case 'rxDeRun':
+        return '上一轮最重一句有 ' + (d.worst || 0) + ' 个「的」（每 10 字 ' + (d.perTen || 0) + ' 个）—— 把定语拆成两句话';
+      case 'rxDialogueTag':
+        return '上一轮连续 ' + (d.worstRun || 0) + ' 次用同一个对白标签' + (d.worstTag ? '（「' + d.worstTag + '」）' : '') + ' —— 换成动作或语气';
+      case 'rxImageRepeat':
+        return '上一轮「' + (d.top || '-') + '」跨 ' + (d.topSentences || 0) + ' 句反复 —— 换一个具体的物';
+      case 'rxTranslationese':
+        return '上一轮翻译腔句式 ' + (d.hits || 0) + ' 处（每千字 ' + (d.perKChars || 0) + '）—— 按中文说：谁做了什么';
+      case 'rxInfoDensity':
+        return '上一轮每句 ' + (d.perSentence || 0) + ' 件新事（最密一句 ' + (d.worst || 0) + ' 件）—— 分两段交代，留一点喘息';
+      // v2.620.0（V32 叙事曲线 12 台（第 06–17 台））
+      case 'rxTensionCurve':
+        return '上一轮张力分 ' + (d.score || 0) + '，停 ' + (d.stall || 1) + ' 回合没起伏 —— 把局势逼紧一点';
+      case 'rxHookLoad':
+        return '上一轮收尾钩型「' + (d.type || 'none') + '」，同型连 ' + (d.sameRun || 1) + ' 回合 —— 换个停法';
+      case 'rxChapterBeat':
+        return '上一轮最长一拍 ' + (d.maxBeat || 0) + ' 句 —— 中途换景或换时';
+      case 'rxBeatDensity':
+        return '上一轮每千字 ' + (d.perKChars || 0) + ' 拍 —— 节拍再密（或疏）一点';
+      case 'rxSceneCut':
+        return '上一轮 ' + (d.hardCut || 0) + ' 段直接跳场景 —— 加一句过渡';
+      case 'rxTransitionQuality':
+        return '上一轮 ' + (d.cuts || 0) + ' 个切点只有 ' + (d.covered || 0) + ' 个带过渡 —— 补一句「片刻后」';
+      case 'rxEmotionArc':
+        return '上一轮情绪反转 ' + (d.flips || 0) + ' 次 —— 收一收';
+      case 'rxSetupPayoff':
+        return '上一轮 ' + (d.onlyOnce || 0) + ' 个专名只提了一次 —— 要么回收，要么删';
+      case 'rxForeshadowDebt':
+        return '上一轮开了 ' + (d.opens || 0) + ' 处伏笔只回收 ' + (d.pays || 0) + ' 处 —— 这一轮还一条';
+      case 'rxPromiseLedger':
+        return '上一轮承诺 ' + (d.promises || 0) + ' 处、兑现 ' + (d.kept || 0) + ' 处 —— 让人物做到';
+      case 'rxProseVoice':
+        return '上一轮句均长 ' + (d.meanChars || 0) + '，较上回合波动 ' + (d.jump || 0) + ' —— 保持同一支笔';
+      case 'rxParagraphFlow':
+        return '上一轮 ' + (d.noFlow || 0) + ' 个段首没有承接 —— 用「他/然后/于是」接上';
+      case 'rxStakesLedger':
+        return '上一轮利害表达 ' + (d.hits || 0) + ' 处（每千字 ' + (d.perKChars || 0) + '）—— 说清这一次会失去什么';
       case 'rxTagDump':
         return '上一轮有 ' + (d.readings || 0) + ' 处系统读数漏进正文（' + ((d.sample || []).join('、') || '-') + '）—— 把它们移出正文';
       default:
