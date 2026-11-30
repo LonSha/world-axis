@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.618.0';
+  const VERSION = '2.619.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -361,6 +361,15 @@
     'core/sandbox.js', 'core/plugin.js',
     'core/evict.js',          // v2.13.0: 挤出侧单一出口（必须先于各引擎装载）
     'core/api-router.js',
+    // ── V31 正文度量的共用底座（v2.619.0）────────────────────────────────
+    //   rx-scan：纯文本几何（分段 / 断句 / 对白区间 / 词表命中 / 复读区间），
+    //     **零状态、零写盘、零 WA 上游读**，可被任何模块在调用期随手调；同一段正文
+    //     重算必得同一读数，故它不持缓存，也不登记容量。
+    //   rx-kit：18 台台台一样的七件事（设置键名、拒绝码闭集、只调一次 shape、
+    //     ok/watch/alarm 三档归一、内存 last + ring(8)、view()/stat()、analyze(text,opts)）。
+    //     它自己也不写档：V31 整条线刻意不落盘（理由见 LOAD_ORDER 里 V31 段注释）。
+    'core/rx-scan.js',
+    'core/rx-kit.js',
     'core/undo.js',           // v2.30.0: 参数编辑撤销栈（P0-2；须在 store 之后、UI 之前装载）
     'core/workflow.js',
     'core/settle-guard.js',
@@ -1617,6 +1626,35 @@
     // 位置紧随九台（它们都在调用期读九台的 view()，装载期零上游读 ⇒ 无次序硬要求）。
     'engines/reader-inject-tier.js',    // OPV30-2 读者面分档：fluid/taxed/burn（与 inject-tier 的世界侧三档正交）
     'engines/reader-surface.js',        // OPV30-3 读者面一屏：十台聚合只读投影，零 store 写入
+    // ── V31 正文度量线（v2.619.0）：18 台 rx-* 读「上一轮写出来的正文」，外加一台总台 ──
+    //   与 V30 的根本差别：V30 量的是**注入侧**（送出去多少、隔了几轮、分几档），写 store、
+    //   要容量登记与驱逐点；V31 量的是**正文侧**（句子多长、段落多厚、对白几成、复读率、
+    //   引号闭没闭、标签漏没漏），同一段正文重算必得同一读数 ⇒ **派生读数，刻意不落盘**：
+    //   只在内存留 last + ring(8)，进程重启即清零。理由写在这里也写在 core/rx-kit.js 头注释里：
+    //   落盘会凭空多出 18 个容器、18 条容量登记、18 个驱逐点，换不来一条新信息，
+    //   还会把「读者看不见的东西」写进世界存档 —— 与本批「不改变世界」的立意相反。
+    //   产物也不是给读者的正文，而是给写作者下一轮的提示（rx-craft-brief.buildBlock()）；
+    //   它默认 enabled:false，关闭时 buildBlock 返回空串 ⇒ 注入字节与 v2.618.0 逐字一致。
+    'engines/rx-sentence-length.js',    // V31-1  句长（长句占比 / 均长上限）
+    'engines/rx-paragraph-mass.js',     // V31-2  段落厚度（字/段，平铺到底 = 累）
+    'engines/rx-dialogue-ratio.js',     // V31-3  对白占比（全叙述 / 全对白两向都报）
+    'engines/rx-quote-balance.js',      // V31-4  引号配对（硬错误：开了没关）
+    'engines/rx-repetition.js',         // V31-5  复读（覆盖率口径，不是「最高重复次数」）
+    'engines/rx-clause-chain.js',       // V31-6  逗号链（一口气不断句）
+    'engines/rx-pronoun-load.js',       // V31-7  指代负荷（他/她/这/那 挤在一起）
+    'engines/rx-connective-density.js', // V31-8  连接词密度（于是/因为/所以 解释腔）
+    'engines/rx-numeral-load.js',       // V31-9  数值密度（数字压过画面）
+    'engines/rx-adverb-load.js',        // V31-10 副词密度（地/很/非常/渐渐）
+    'engines/rx-cliche-density.js',     // V31-11 套话密度（不禁/不由得/心中一凛）
+    'engines/rx-sensory-spread.js',     // V31-12 感官覆盖（五组词表哪几组缺席）
+    'engines/rx-action-verb.js',        // V31-13 动作动词（每人都在想、没人动手）
+    'engines/rx-pov-mix.js',            // V31-14 人称混用（先剥对白再数）
+    'engines/rx-time-anchor.js',        // V31-15 时间锚（这一段发生在什么时候）
+    'engines/rx-place-anchor.js',       // V31-16 地点锚（这一段发生在哪里）
+    'engines/rx-question-load.js',      // V31-17 问句负荷（全靠反问推进）
+    'engines/rx-tag-dump.js',           // V31-18 标签泄漏（硬错误：括号块里写读数）
+    'engines/rx-craft-brief.js',        // V31 总台：只汇总，不重写正文；默认关时零注入
+
     // v2.407.0（外部 11 份资料主线 A/B/C/E/F/G）：两个只读判据引擎。
     //   两者都是调用期读 WA 命名空间，装载期零上游读、零 store 写、零落盘、零模型；
     //   位置在全部既有引擎之后、ui/panel.js 之前，与 world-reader/director 同层。

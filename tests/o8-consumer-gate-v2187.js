@@ -168,10 +168,32 @@ function runN() {
   console.log('\nN. 负控制（内存副本模块上的真破坏 + 两向自证）');
   // 破坏副本写到**同目录**（ROOT 由 __dirname 推出，换目录会让它扫到别的仓库）
   const tmpOf = function (n) { return path.join(ROOT, 'tools', '_neg_o8_' + n + '_' + process.pid + '.js'); };
+  // ① 开跑前自愈：清掉**已退出进程**留下的副本（活进程的一律不碰）。
+  //   现场来历：V31 收口时本机几趟回归被系统回收，留下 _neg_o8_n5_13254.js，
+  //   于是之后每一趟 N7 都红 —— 红的是别的进程的债，不是这一趟漏删。
+  //   判活用 process.kill(pid, 0)：抛 EPERM 说明进程在（只是没权限），也算活。
+  let prunedStale = 0;
+  try {
+    fs.readdirSync(path.join(ROOT, 'tools')).forEach(function (n) {
+      const m = /^_neg_o8_.*_(\d+)\.js$/.exec(n);
+      if (!m) return;
+      const pid = Number(m[1]);
+      if (pid === process.pid) return;
+      let alive = false;
+      try { process.kill(pid, 0); alive = true; }
+      catch (e) { alive = (e && e.code === 'EPERM'); }
+      if (alive) return;
+      try { fs.unlinkSync(path.join(ROOT, 'tools', n)); prunedStale += 1; } catch (e) { /* 下次再说 */ }
+    });
+  } catch (e) { /* 目录读不到：不影响后面的判据 */ }
+  // ② 本趟创建的文件名集合（N7 只认它，不再数目录）
+  const madeHere = [];
   const withCopy = function (n, patched, fn) {
     const p = tmpOf(n);
     fs.writeFileSync(p, patched);
-    try { fn(p); } finally { try { fs.unlinkSync(p); } catch (e) { /* 已删 */ } }
+    madeHere.push(path.basename(p));
+    try { fn(p); }
+    finally { try { fs.unlinkSync(p); } catch (e) { /* 已删 */ } }
   };
   const orig = CT.loadRegistry();
 
@@ -259,10 +281,12 @@ function runN() {
   a(fs.readFileSync(TOOL_P, 'utf8') === toolSrc
     && JSON.stringify(CT.loadRegistry()) === JSON.stringify(orig),
     'N6 负控制全程未改真源码与真登记表（tool + ledger 逐字未变）');
-  const leftovers = fs.readdirSync(path.join(ROOT, 'tools')).filter(function (n) {
-    return n.indexOf('_neg_o8_') === 0;
+  // N7：只认**本趟创建**的那几个文件（别人的残留已在开跑前自愈，不记在本次账上）。
+  const leftovers = madeHere.filter(function (n) {
+    try { fs.accessSync(path.join(ROOT, 'tools', n)); return true; } catch (e) { return false; }
   });
-  a(leftovers.length === 0, 'N7 破坏副本已全部清理（残留 ' + leftovers.length + ' 个）');
+  a(leftovers.length === 0, 'N7 本趟创建的破坏副本已全部清理（本趟 ' + madeHere.length + ' 个，残留 '
+    + leftovers.length + ' 个；开跑前另有 ' + prunedStale + ' 个已退出进程的旧副本被自愈清掉）');
 }
 
 const ARGV = process.argv.slice(2);

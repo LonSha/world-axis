@@ -470,18 +470,15 @@ const LOAD = [
   //   「什么都没发生」而仍报绿。
   'core/commit.js',
   // v2.296.0（V10 OPV10-7）：全仓统一待办中心。
-  'core/unified-pending.js',
-  'core/interceptor.js',
+  'core/unified-pending.js', 'core/interceptor.js',
   // v2.118.0（计划二 B7）：显式执行上下文。必须进 LOAD —— B7 专锁的破坏副本与正负探针都在
   //   同一 vm 上下文里跑，且 act.js / world.js 在调用期经 WA.exec 取值；装载面没给它模块，
   //   两条路径会各自静默降级成「一律按真世界执行」（专锁的隔离判据因而不成立却不报错）。
   'core/exec.js',
   'engines/backstage-protocols.js', 'engines/backstage.js', 'engines/evolution.js', 'engines/enemies.js', 'engines/regional.js', 'engines/parallel-world.js', 'engines/horizon.js', 'engines/digest.js', 'engines/inline-tags.js', 'engines/periodicals.js', 'engines/limits.js', 'engines/calendar.js', 'engines/memory.js',
-  'engines/fact-age.js',
-  'engines/fact-age-bridge.js',
+  'engines/fact-age.js', 'engines/fact-age-bridge.js',
   'engines/json-repair.js', 'engines/replica-family.js', 'engines/ctx-boundary.js', 'engines/write-rehearsal.js', 'engines/arc-guide.js', 'engines/arc-guide-bridge.js', 'engines/save-audit.js',
-  'engines/lazy-load.js',
-  'engines/save-migrate.js',
+  'engines/lazy-load.js', 'engines/save-migrate.js',
   'engines/worldbook.js', 'engines/ledger.js', 'engines/timeline.js', 'engines/entities.js', 'engines/preset.js', 'engines/chatcache.js', 'engines/pmem.js', 'engines/rules.js', 'engines/theme.js', 'engines/summarizer.js',
   'engines/chapters.js', 'engines/opinion.js', 'engines/bridge.js', 'engines/lonsha-reader.js', 'engines/direct-event.js', 'engines/editor-faction.js', 'engines/editor-events.js', 'engines/inspector-state.js', 'engines/tool-snapshot.js', 'engines/tool-analyzer.js', 'engines/tool-import.js', 'engines/inject-inspector.js', 'engines/inject-budget-tables.js', 'engines/inject-budget.js', 'engines/tool-diag-tables.js', 'engines/tool-diag.js', 'engines/contract-audit.js', 'engines/memory-sampler.js', 'engines/sampler-check.js', 'engines/inject-channel.js', 'engines/inject-slot-audit.js', 'engines/proactive.js', 'engines/wb-inject.js', 'engines/entry-router.js', 'engines/kaleidoscope.js',
   // v2.50.0（第三十五面）: 宿主两侧 + 时间轴三账。
@@ -500,8 +497,7 @@ const LOAD = [
   // v2.231.0（拓展 EXP-3）：生产工单与设施。必须进 LOAD —— 专锁的破坏副本与正负探针
   //   都在同一 vm 上下文里跑；装载面没给它模块，WA.production 缺席，判据会静默降级成
   //   「模块不在」而不是「行为不对」。
-  'engines/production.js',
-  'engines/gear.js',
+  'engines/production.js', 'engines/gear.js',
   // v2.231.0（拓展 EXP-4）：探索与地理发现。必须进 LOAD —— 专锁的破坏副本与正负探针
   //   都在同一 vm 上下文里跑；装载面没给它模块，WA.survey 缺席，判据会静默降级成
   //   「模块不在」而不是「行为不对」。
@@ -509,19 +505,16 @@ const LOAD = [
   // v2.231.0（拓展 EXP-5）：对抗场景。必须进 LOAD —— 专锁的破坏副本与正负探针
   //   都在同一 vm 上下文里跑；装载面没给它模块，WA.contest 缺席，判据会静默降级成
   //   「模块不在」而不是「行为不对」。
-  'engines/contest.js',
-  'engines/ruling.js',
+  'engines/contest.js', 'engines/ruling.js',
   // v2.231.0（拓展 EXP-7）：公共活动。必须进 LOAD —— 专锁的破坏副本与正负探针
   //   都在同一 vm 上下文里跑；装载面没给它模块，WA.activity 缺席，判据会静默降级成
   //   「模块不在」而不是「行为不对」。
-  'engines/activity.js',
-  'engines/research.js',
+  'engines/activity.js', 'engines/research.js',
   'engines/family.js',
   // v2.231.0（优化 OP-1）：场景行动桌。必须进 LOAD —— 专锁的破坏副本与正负探针
   //   都在同一 vm 上下文里跑；装载面没给它模块，WA.actionDesk 缺席，
   //   判据会静默降级成「模块不在」而不是「行为不对」。位置与 index.js LOAD_ORDER 同序。
-  'engines/action-desk-routes.js',
-  'engines/action-desk.js',
+  'engines/action-desk-routes.js', 'engines/action-desk.js',
   // v2.231.0（优化 OP-2）：能力—工具—行动结果联动。同序进 LOAD。
   'engines/action-methods.js',
   // v2.231.0（优化 OP-3）：劳动与日程结算。同序进 LOAD。
@@ -580,8 +573,7 @@ const LOAD = [
     'engines/living-world.js',
     // v2.587.0（R263 / MAP-3）：地图编辑模型（无 DOM 的编辑面：几何/图层/撤销/冲突检查/导入导出）。
     //   与 index.js 的 LOAD_ORDER 同序（紧贴 geo-tracker 之前）。
-    'engines/map-editor.js',
-    'engines/map-generator.js',
+    'engines/map-editor.js', 'engines/map-generator.js',
     // v2.589.0（R264 / CFG-1）：设置面总账台。**零装载期依赖**：清单在调用期读
     //   `WA.__settingsRegs`（登记在各引擎执行期 concat），写回走调用期的 settingsBus。
     //   故位置无关，排这里只为与 index.js 的 LOAD_ORDER 同序。
@@ -589,151 +581,83 @@ const LOAD = [
   // v2.590.0（R265 / PBS-1）：两套待办聚合器的对读面。与 index.js 的 LOAD_ORDER 同序。
   'engines/pending-recon.js',
     // v2.245.0 (MAP-1): 具象物理坐标、角色落位追踪与生活圈透镜
-    'engines/geo-tracker.js',
-  'engines/ruin-mechanism.js',
-  'engines/judicial-inquest.js',
-  'engines/bureaucracy-ascension.js',
-  'engines/anomaly-mutation.js',
-  'engines/siege-attrition.js',
-  'engines/ecosystem-predation.js',
-  'engines/interrogation-tell.js',
-  'engines/tactical-combat.js',
-  'engines/perception-manipulation.js',
-  'engines/moral-dilemma.js',
-  'engines/epoch-tide.js',
-  'engines/dramatic-tension.js',
-  'engines/character-drive.js',
-  'engines/arc-phase.js',
-  'engines/scene-intent.js',
-  'engines/inject-tier.js',
-  'engines/ideology-memetics.js',
-  'engines/conspiracy-weaver.js',
-  'engines/psyche-trauma.js',
-  'engines/butterfly-cascade.js',
-  'engines/cover-ballistics.js',
-  'engines/gear-wear.js',
-  'engines/veracity-arbitration.js',
-  'engines/crowd-panic.js',
-  'engines/contraband-pipeline.js',
-  'engines/pyro-telecom.js',
-  'engines/toxic-metabolism.js',
-  'engines/microclimate-phase.js',
-  'engines/cascade-bus.js',
-  'engines/lens-culling.js',
-  'engines/social-encounter.js',
-  'engines/universal-routine.js',
-  'engines/spatial-conflict.js',
-  'engines/disaster-evacuation.js',
-  'engines/environmental-hazard.js',
-  'engines/metabolism-clock.js',
-  'engines/personal-inventory.js',
-  'engines/spatial-trace.js',
-  'engines/environmental-occlusion.js',
-  'engines/transit-scheduler.js',
-  'engines/spatial-topology.js',
-  'engines/local-grid.js',
-  'engines/spatial-bridge.js',
-    'engines/health-preflight.js',
-    'engines/narrative-deduction.js',
+    'engines/geo-tracker.js', 'engines/ruin-mechanism.js',
+  'engines/judicial-inquest.js', 'engines/bureaucracy-ascension.js',
+  'engines/anomaly-mutation.js', 'engines/siege-attrition.js',
+  'engines/ecosystem-predation.js', 'engines/interrogation-tell.js',
+  'engines/tactical-combat.js', 'engines/perception-manipulation.js',
+  'engines/moral-dilemma.js', 'engines/epoch-tide.js',
+  'engines/dramatic-tension.js', 'engines/character-drive.js',
+  'engines/arc-phase.js', 'engines/scene-intent.js',
+  'engines/inject-tier.js', 'engines/ideology-memetics.js',
+  'engines/conspiracy-weaver.js', 'engines/psyche-trauma.js',
+  'engines/butterfly-cascade.js', 'engines/cover-ballistics.js',
+  'engines/gear-wear.js', 'engines/veracity-arbitration.js',
+  'engines/crowd-panic.js', 'engines/contraband-pipeline.js',
+  'engines/pyro-telecom.js', 'engines/toxic-metabolism.js',
+  'engines/microclimate-phase.js', 'engines/cascade-bus.js',
+  'engines/lens-culling.js', 'engines/social-encounter.js',
+  'engines/universal-routine.js', 'engines/spatial-conflict.js',
+  'engines/disaster-evacuation.js', 'engines/environmental-hazard.js',
+  'engines/metabolism-clock.js', 'engines/personal-inventory.js',
+  'engines/spatial-trace.js', 'engines/environmental-occlusion.js',
+  'engines/transit-scheduler.js', 'engines/spatial-topology.js',
+  'engines/local-grid.js', 'engines/spatial-bridge.js',
+    'engines/health-preflight.js', 'engines/narrative-deduction.js',
     'engines/anti-omniscience.js',
     // v2.249.0 (PA-1) / v2.250.0：此前的 LOAD 漏了 persona-anchor，本版连四个新引擎一起补齐
     //   —— LOAD 漏装的后果不是少跑几节，而是出口面契约把 `WA.personaAnchor.*` 判成悬空引用、
     //   「声明表登记的命名空间全部可解析」当场报缺 5 个（读起来像引擎写坏了，实际是没装载）。
-    'engines/persona-anchor.js',
-    'engines/gen-timing.js',
-    'engines/one-shot-mod.js',
-    'engines/mood-glide.js',
+    'engines/persona-anchor.js', 'engines/gen-timing.js',
+    'engines/one-shot-mod.js', 'engines/mood-glide.js',
     'engines/output-guard.js',
     // v2.251.0 / v2.252.0（拓展批次）：10 个新引擎必须进 LOAD —— 装载面没给模块，
     //   reject-v2780 的 31 条新见证会全部落进 missing（读起来像引擎写坏了，实际是没装载）。
     //   位置与 index.js LOAD_ORDER 严格同序：success-grade 须早于 engines/fate.js。
-    'engines/scene-budget.js',
-    'engines/followup-gate.js',
-    'engines/compact-timing.js',
-    'engines/observation-projection.js',
-  'engines/projection-bridge.js',
-    'engines/dream-settle.js',
-    'engines/ephemeral-scrub.js',
-    'engines/identity-match.js',
-    'engines/defer-token.js',
-    'engines/success-grade.js',
-    'engines/outcome-dice.js',
-    'engines/identity-ledger.js',
-    'engines/address-form.js',
-    'engines/aging.js',
-    'engines/habit-tell.js',
-    'engines/etiquette.js',
-    'engines/floor-order.js',
-    'engines/interrupt-cost.js',
-    'engines/overhear-split.js',
-    'engines/quiet-round.js',
-    'engines/finale.js',
-    'engines/arc-settle.js',
-    'engines/loose-ends.js',
-    'engines/exit-rite.js',
-    'engines/past-life.js',
-    'engines/reputation-after.js',
-    'engines/posthumous.js',
-    'engines/price-voice.js',
-    'engines/livelihood.js',
-    'engines/world-bounds.js',
-    'engines/narrative-dice.js',
-    'engines/spatial-acoustics.js',
-    'engines/contraband.js',
-    'engines/terrain-hazard.js',
-    'engines/foreshadow-tree.js',
-    'engines/subtext-tension.js',
-    'engines/autobiography-epiphany.js',
-    'engines/faction-chronicle.js',
-    'engines/legacy-oath.js',
-    'engines/city-folklore.js',
-    'engines/periodical-ideology.js',
-    'engines/counterfactual-sandbox.js',
-    'engines/civilization-relic.js',
-    'engines/idiosyncrasy.js',
-    'engines/whisper-backchannel.js',
-    'engines/collateral-rupture.js',
-    'engines/action-cost-feedback.js',
-    'engines/foreshadow-germination.js',
-    'engines/courier-dispatch.js',
-    'engines/supply-choke.js',
-    'engines/rumor-cognition.js',
-    'engines/cognitive-poisoning.js',
-    'engines/dilemma-bargain.js',
-    'engines/faction-schism.js',
-    'engines/institutional-schism.js',
-    'engines/environment-interference.js',
-    'engines/branch-transplant.js',
-    'engines/sanctuary-scramble.js',
-    'engines/counterfactual-echo.js',
-    'engines/offstage-life.js',
-    'engines/stage-presence.js',
-    'engines/covert-espionage.js',
-    'engines/epidemic-contagion.js',
-    'engines/surgical-triage.js',
-    'engines/maritime-navigation.js',
-    'engines/blackmarket-usury.js',
-    'engines/stealth-infiltration.js',
-    'engines/alchemy-toxicology.js',
-    'engines/covenant-sanction.js',
-    'engines/eccentric-threads.js',
-    'engines/human-realism.js',
-  'engines/court-intrigue.js',
-  'engines/ecosystem-cascade.js',
-  'engines/dungeon-hazard-mesh.js',
-  'engines/engineering-blueprint.js',
-  'engines/bloodline-heritage.js',
-  'engines/incarceration-jailbreak.js',
-  'engines/regiment-tactics.js',
-  'engines/theology-cult.js',
-  'engines/financial-contagion.js',
-  'engines/cataclysm-hazard.js',
-  'engines/epochal-transition.js',
+    'engines/scene-budget.js', 'engines/followup-gate.js',
+    'engines/compact-timing.js', 'engines/observation-projection.js',
+  'engines/projection-bridge.js', 'engines/dream-settle.js',
+    'engines/ephemeral-scrub.js', 'engines/identity-match.js',
+    'engines/defer-token.js', 'engines/success-grade.js',
+    'engines/outcome-dice.js', 'engines/identity-ledger.js',
+    'engines/address-form.js', 'engines/aging.js',
+    'engines/habit-tell.js', 'engines/etiquette.js',
+    'engines/floor-order.js', 'engines/interrupt-cost.js',
+    'engines/overhear-split.js', 'engines/quiet-round.js',
+    'engines/finale.js', 'engines/arc-settle.js',
+    'engines/loose-ends.js', 'engines/exit-rite.js',
+    'engines/past-life.js', 'engines/reputation-after.js',
+    'engines/posthumous.js', 'engines/price-voice.js',
+    'engines/livelihood.js', 'engines/world-bounds.js',
+    'engines/narrative-dice.js', 'engines/spatial-acoustics.js',
+    'engines/contraband.js', 'engines/terrain-hazard.js',
+    'engines/foreshadow-tree.js', 'engines/subtext-tension.js',
+    'engines/autobiography-epiphany.js', 'engines/faction-chronicle.js',
+    'engines/legacy-oath.js', 'engines/city-folklore.js',
+    'engines/periodical-ideology.js', 'engines/counterfactual-sandbox.js',
+    'engines/civilization-relic.js', 'engines/idiosyncrasy.js',
+    'engines/whisper-backchannel.js', 'engines/collateral-rupture.js',
+    'engines/action-cost-feedback.js', 'engines/foreshadow-germination.js',
+    'engines/courier-dispatch.js', 'engines/supply-choke.js',
+    'engines/rumor-cognition.js', 'engines/cognitive-poisoning.js',
+    'engines/dilemma-bargain.js', 'engines/faction-schism.js',
+    'engines/institutional-schism.js', 'engines/environment-interference.js',
+    'engines/branch-transplant.js', 'engines/sanctuary-scramble.js',
+    'engines/counterfactual-echo.js', 'engines/offstage-life.js',
+    'engines/stage-presence.js', 'engines/covert-espionage.js',
+    'engines/epidemic-contagion.js', 'engines/surgical-triage.js',
+    'engines/maritime-navigation.js', 'engines/blackmarket-usury.js',
+    'engines/stealth-infiltration.js', 'engines/alchemy-toxicology.js',
+    'engines/covenant-sanction.js', 'engines/eccentric-threads.js',
+    'engines/human-realism.js', 'engines/court-intrigue.js',
+  'engines/ecosystem-cascade.js', 'engines/dungeon-hazard-mesh.js',
+  'engines/engineering-blueprint.js', 'engines/bloodline-heritage.js',
+  'engines/incarceration-jailbreak.js', 'engines/regiment-tactics.js',
+  'engines/theology-cult.js', 'engines/financial-contagion.js',
+  'engines/cataclysm-hazard.js', 'engines/epochal-transition.js',
     // v2.325.0: 剧情生活动线与身份世界观节律
-    'engines/routine-pacing.js',
-    'engines/weighted-draw.js',
-    'engines/credit-ledger.js',
-    'engines/interest-face.js',
+    'engines/routine-pacing.js', 'engines/weighted-draw.js',
+    'engines/credit-ledger.js', 'engines/interest-face.js',
     'engines/stall.js',
   'actors/registry.js', 'actors/monologue.js', 'actors/observe.js', 'actors/profile.js',
   'direction/oracle.js', 'direction/tags.js', 'direction/choices.js',
@@ -741,8 +665,7 @@ const LOAD = [
   //   （须早于 render/inject.js —— 后者在注入落地时消费 style.buildBlock()）。
   'engines/style.js',
   // v2.52.0：人物生活。位置与 index.js LOAD_ORDER 同序。
-  'engines/life.js',
-  'engines/intel.js',
+  'engines/life.js', 'engines/intel.js',
   // v2.54.0：资源与组织。位置与 index.js LOAD_ORDER 同序。
   'engines/org.js',
   // v2.55.0：长线伏笔。位置与 index.js LOAD_ORDER 同序。
@@ -768,8 +691,7 @@ const LOAD = [
   // v2.66.0：情绪通道 / 关系六型 / 假面。位置与 index.js LOAD_ORDER 同序（都早于 render/inject.js 消费点）。
   'engines/affect.js', 'engines/bonds.js', 'engines/masks.js',
   // v2.67.0：时间锁 / 双层性格 / 好感审计 / 场外事件。位置与 index.js LOAD_ORDER 同序（都早于 render/inject.js 消费点）。
-  'engines/affection-nexus.js',
-  'engines/intimate-arbiter.js',
+  'engines/affection-nexus.js', 'engines/intimate-arbiter.js',
   'engines/temporal-lock.js', 'engines/temperament.js', 'engines/fondness.js', 'engines/parallel-events.js',
   // v2.68.0：资料片周期 / 生存三轴 / 通缉 / 驯兽。位置与 index.js LOAD_ORDER 同序（都早于 render/inject.js 消费点）。
   'engines/era-cycle.js', 'engines/survival.js', 'engines/warrant.js', 'engines/beast-bond.js',
@@ -823,8 +745,7 @@ const LOAD = [
   // v2.118.0（计划二 B8）：跨插件业务闭环。位置与 index.js LOAD_ORDER 同序
   //   （须晚于 act / world / phone-bridge）。装载面没给它模块，
   //   B8 专锁的锚点核对与负向探针就整段静默跳过。
-  'engines/liaison.js',
-    'engines/coop.js',
+  'engines/liaison.js', 'engines/coop.js',
   // v2.119.0（拓展计划 ①②）：人物多步计划 / 关系修复。位置与 index.js LOAD_ORDER 同序
   //   （须晚于 life / org / fondness，须早于 render/inject.js）。**这两个文件必须进 LOAD**：
   //   拓展锁（tests/plan-v2119.js / tests/mend-v2119.js）的破坏副本与正负探针都在同一 vm
@@ -858,16 +779,14 @@ const LOAD = [
   // v2.592.0（RFA-1）：档案精编落地面。与 index.js LOAD_ORDER 同序（紧跟 refine.js）。
   //   必须进 LOAD：专锁的破坏副本与现场读数都在同一 vm 上下文里跑，装载面没给它模块，
   //   A 面的静态契约与空转反向自证就会整段静默跳过。
-  'engines/refine-bridge.js',
-  'engines/polish.js',
+  'engines/refine-bridge.js', 'engines/polish.js',
   // v2.601.0（PLS-1）：润色通道归位表。与 index.js LOAD_ORDER 同序。
   //   本文件必须进 LOAD：专锁 B 组要读**真装载面**的现场 verdict（apiRouter 与 settingsBus
   //   都在场，才量得出「rewrite 落 default」这件事）；装载面没给它模块，B 组整段静默跳过。
   'engines/polish-bridge.js',
   // v2.602.0（PSC-1）：净化保护配对表。与 index.js LOAD_ORDER 同序（同属惰性档，但 LOAD 面
   //   是全量的，惰性档也要在）。专锁 B 组要读**真装载面**的现场 verdict（今天应是 never-run）。
-  'engines/purify-scope-bridge.js',
-  'engines/calendar-custom-bridge.js',
+  'engines/purify-scope-bridge.js', 'engines/calendar-custom-bridge.js',
   'engines/time-axis-bridge.js',
   // v2.138.0（E5）：多模型并发推演与结果仲裁。位置与 index.js LOAD_ORDER 同序。
   //   本文件必须进 LOAD：专锁（tests/ensemble-v2138.js）的破坏副本与正负探针都在同一 vm
@@ -897,8 +816,7 @@ const LOAD = [
   // v2.148.0（RP1+RP2）：性能历史台账 + 磁带卷仓库。与 index.js LOAD_ORDER 同序。
   //   本文件必须进 LOAD：专锁（tests/perf-tape-v2148.js）的破坏副本与正负探针都在同一
   //   vm 上下文里跑，装载面没给它模块，锚点核对与负向探针就整段静默跳过。
-  'engines/perf-ledger.js',
-  'engines/tape-store.js',
+  'engines/perf-ledger.js', 'engines/tape-store.js',
   // v2.149.0（X1）：世界沉积层。与 index.js LOAD_ORDER 同序（紧接 perf-ledger/tape-store 之后）。
   'engines/sediment.js',
   // v2.150.0（RP4）：注入价值评估。与 index.js LOAD_ORDER 同序（晚于 perf-ledger、早于 render/inject）。
@@ -909,13 +827,11 @@ const LOAD = [
   //   （紧跟 v2.150.0 段之后、render/inject.js 之前）。本文件必须进 LOAD：专锁
   //   （tests/offline-tick-v2151.js / tests/farfield-v2151.js）的破坏副本与正负探针
   //   都在同一 vm 上下文里跑，装载面没给它模块，锚点核对与负向探针就整段静默跳过。
-  'engines/offline-tick.js',
-  'engines/farfield.js',
+  'engines/offline-tick.js', 'engines/farfield.js',
   // v2.228.0(拓展 N10):历史留存与检索。与 index.js LOAD_ORDER 同序(紧跟紧前段之后、render/inject.js 之前)。
   //   本文件必须进 LOAD:专锁(tests/s3-b4-n10-v2228.js)的破坏副本与正负探针
   //   都在同一 vm 上下文里跑,装载面没给它模块,锚点核对与负向探针就整段静默跳过。
-  'engines/retrieval.js',
-  'engines/inject-collector.js',
+  'engines/retrieval.js', 'engines/inject-collector.js',
   // v2.518.0：正文后故事回应窗口；与 index.js LOAD_ORDER 同序，须早于 render/inject.js。
   'engines/story-window.js',
   'render/inject.js', 'render/theater.js', 'render/purifier.js',
@@ -937,8 +853,7 @@ const LOAD = [
   //   （两者都在调用期读 causal / foreshadow / threads / rehearsal，故在其后）。
   //   本文件必须进 LOAD：专锁（tests/plot-gauge-v2153.js / tests/branch-tree-v2153.js）的
   //   破坏副本与正负探针都在同一 vm 上下文里跑，装载面没给它模块，锚点核对与负向探针就整段静默跳过。
-  'engines/plot-gauge.js',
-  'engines/branch-tree.js',
+  'engines/plot-gauge.js', 'engines/branch-tree.js',
   // v2.224.0(拓展 N8):分支语义比较与选择性移植(engines/branch-diff.js),与 index.js LOAD_ORDER 同序。
   //   必须进 LOAD 的三条理由(与上一条同款):专锁按本表装载;本模块的 fault 面
   //   见证从本表提取;冻结串由本表生成 —— 缺了它,专锁会静默失去被测对象。
@@ -953,8 +868,7 @@ const LOAD = [
   //   （world-bridge 在调用期读 store / rumor / chronicle；eco-audit 读 causal / chrono / people / rumor）。
   //   本文件必须进 LOAD：专锁（tests/world-bridge-v2154.js / tests/eco-audit-v2154.js）的
   //   破坏副本与正负探针都在同一 vm 上下文里跑，装载面没给它模块，锚点核对与负向探针就整段静默跳过。
-  'engines/world-bridge.js',
-  'engines/eco-audit.js',
+  'engines/world-bridge.js', 'engines/eco-audit.js',
   // v2.155.0（RX8）：世界生成种子库。与 index.js LOAD_ORDER 同序（在 eco-audit 之后、ui 之前）。
   //   它进 LOAD 的理由与上一条同款：专锁 tests/world-seed-v2155.js 的破坏副本与正负探针
   //   都在同一 vm 上下文里跑，装载面没给它模块，锚点核对与负向探针就整段静默跳过。
@@ -1016,8 +930,7 @@ const LOAD = [
    //   必须进 LOAD：专锁（tests/s3-tx3-v2167.js）要在同一 vm 上下文里装载它；
    //   且 reject-code-gate 的见证面从本文件提取 LOAD —— 缺席会让本模块的拒收码见证
    //   被静默跳过（门禁只报「未分类」，看不出是装载面的问题）。
-  'engines/freight.js',
-  'engines/story-choice.js',
+  'engines/freight.js', 'engines/story-choice.js',
   // v2.325.0：待选按钮（与 index.js LOAD_ORDER 同序）。进 LOAD 是为了让
   //   专锁 tests/choice-board-v2325.js 在同一 vm 上下文里装载它，且 reject-code-gate
   //   的见证面能看见它的拒收码。
@@ -1025,12 +938,9 @@ const LOAD = [
   // v2.326.0：三个缝合引擎（与 index.js LOAD_ORDER 同序）。进 LOAD 是为了让专锁
   //   tests/luke-stitch-v2326.js 在同一 vm 上下文里装载它们，且 reject-code-gate
   //   的见证面能看见它们的拒收码。
-  'engines/narrative-lens.js',
-  'engines/reply-guard.js',
-  'engines/channel-probe.js',
-  'engines/commission.js',
-  'engines/investigation.js',
-  'engines/aftermath.js',
+  'engines/narrative-lens.js', 'engines/reply-guard.js',
+  'engines/channel-probe.js', 'engines/commission.js',
+  'engines/investigation.js', 'engines/aftermath.js',
   'engines/operations.js',
    // v2.156.0（SP1）：时间来源与游玩生命周期（与 index.js LOAD_ORDER 同序）。
   //   必须进 LOAD：专锁（tests/playtime-v2156.js）要在同一 vm 上下文里装载它；
@@ -1063,8 +973,7 @@ const LOAD = [
   // v2.183.0（第一批 E1）：统一待办事项中心（与 index.js LOAD_ORDER 同序）。
   //   必须进 LOAD：专锁（s3-b1-e1-v2183）与面板门禁（ui-gate-sync 的 fresh 按本表装载）
   //   都要在同一 vm 上下文里装载它；装载面没给它模块，专锁的破坏副本与正负探针会整段静默跳过。
-  'engines/pending-center.js',
-  'engines/campaign.js',
+  'engines/pending-center.js', 'engines/campaign.js',
   // v2.187.0（E6）：统一世界地图与关系视图（与 index.js LOAD_ORDER 同序）。
   //   必须进 LOAD：专锁（s3-b3-e6-v2187）与面板门禁（ui-gate-sync 的 fresh 按本表装载）
   //   都要在同一 vm 上下文里装载它；装载面没给它模块，专锁的破坏副本与正负探针会整段静默跳过。
@@ -1082,38 +991,24 @@ const LOAD = [
   //   必须进 LOAD：专锁（s3-b3-e9-v2188）与面板门禁（ui-gate-sync 的 fresh 按本表装载）
   //   都要在同一 vm 上下文里装载它；它的三条路径执行面（rehearsal.run）真跑依赖 exec 的
   //   沙箱上下文，而那个上下文只有在真装载的同一条链上才建得起来。
-  'engines/world-lab-tables.js',
-  'engines/world-lab.js',
+  'engines/world-lab-tables.js', 'engines/world-lab.js',
   // v2.230.0（拓展 N12）：十枚新引擎，与 index.js LOAD_ORDER 同序。
   //   必须进 LOAD：专锁要在同一 vm 上下文里装载它们；ui-gate-sync 的 fresh 也按本表。
-  'engines/elsewhere.js',
-  'engines/vitals.js',
-  'engines/fate.js',
-  'engines/coordinate.js',
-  'engines/compare.js',
-  'engines/beat.js',
-  'engines/backstage-tone.js',
-  'engines/dream.js',
-  'engines/modelink.js',
-  'engines/portal.js',
+  'engines/elsewhere.js', 'engines/vitals.js',
+  'engines/fate.js', 'engines/coordinate.js',
+  'engines/compare.js', 'engines/beat.js',
+  'engines/backstage-tone.js', 'engines/dream.js',
+  'engines/modelink.js', 'engines/portal.js',
   // v2.230.0（拓展 N12 续批）：16 枚新引擎，与 index.js LOAD_ORDER 同序。
   //   必须进 LOAD：专锁要在同一 vm 上下文里装载它们；ui-gate-sync 的 fresh 也按本表。
-  'engines/floor-snapshot.js',
-  'engines/memory-tiers.js',
-  'engines/deep-clean.js',
-  'engines/lingqi.js',
-  'engines/scope-tag.js',
-  'engines/reasoning-strip.js',
-  'engines/length-policy.js',
-  'engines/auto-hide.js',
-  'engines/prefilter-gate.js',
-  'engines/community-note.js',
-  'engines/world-clock.js',
-  'engines/outline-inject.js',
-  'engines/redact-layer.js',
-  'engines/relation-graph.js',
-  'engines/solo-voice.js',
-  'engines/observe-slice.js',
+  'engines/floor-snapshot.js', 'engines/memory-tiers.js',
+  'engines/deep-clean.js', 'engines/lingqi.js',
+  'engines/scope-tag.js', 'engines/reasoning-strip.js',
+  'engines/length-policy.js', 'engines/auto-hide.js',
+  'engines/prefilter-gate.js', 'engines/community-note.js',
+  'engines/world-clock.js', 'engines/outline-inject.js',
+  'engines/redact-layer.js', 'engines/relation-graph.js',
+  'engines/solo-voice.js', 'engines/observe-slice.js',
   // v2.257.0（V6 OPV6-1 / OPV6-2）：能力档位 + 启用面可见。
   //   必须进 LOAD —— 专锁的破坏副本与正负探针都在同一个 vm 里跑；
   //   位置与 index.js LOAD_ORDER 严格同序（末尾、ui/panel.js 之前，tier 在 audit 之前）。
@@ -1122,12 +1017,10 @@ const LOAD = [
   'engines/world-diary.js',
   // v2.266.0, 2.267.0（V6 EXV6-2）：人物动线。必须进 LOAD，且与 index.js LOAD_ORDER 严格同序
   //   （diary 之后、tier 之前）—— 反过来会让专锁的破坏副本读到不同的装载邻接。
-  'engines/day-route.js',
-  'engines/relation-temp.js',
+  'engines/day-route.js', 'engines/relation-temp.js',
   // v2.268.0（V6 EXV6-4）：暗流日历。必须进 LOAD，且与 index.js LOAD_ORDER 严格同序
   //   （relation-temp 之后、tier 之前）—— 反过来会让专锁的破坏副本读到不同的装载邻接。
-  'engines/undercurrent-calendar.js',
-    'engines/storyline-advance.js',
+  'engines/undercurrent-calendar.js', 'engines/storyline-advance.js',
     'engines/world-changes.js',
   // v2.269.0（V6 EXV6-5）：单轮成本卡，与 index.js LOAD_ORDER 严格同序
   //   （undercurrent-calendar 之后、capability-tier 之前）—— 反过来会让专锁的破坏副本
@@ -1166,8 +1059,7 @@ const LOAD = [
   //   （intent-board 之后、capability-tier 之前）。装载期只登记自己的设置键，
   //   零上游读 / 零 store 写 / 零落盘；它要读的 chrono / worldDiary / worldBriefing
   //   都是**调用期**读口，装载期不需要任何依赖在场。
-  'engines/world-autobiography.js',
-    'engines/player-archive.js',
+  'engines/world-autobiography.js', 'engines/player-archive.js',
   // v2.293.0（V7 EXV7-9）：一键播种，与 index.js LOAD_ORDER 严格同序
   //   （world-autobiography 之后、capability-tier 之前）。装载期只登记自己的设置键，
   //   零上游读 / 零 store 写 / 零落盘；它要读的九个写口都是**调用期**读口。
@@ -1175,13 +1067,10 @@ const LOAD = [
   // v2.294.0（V8 OPV8-4/EXV8-2）：轮次驱动器 + 写口台（与 index.js LOAD_ORDER 同序：
   //   populate 之后、capability-tier 之前）。装载期均只登记自己的设置键。
   // v2.299.0（V11 OPV11-3）：L3 分级登记表 —— 必须在 round-drivers 之前装载
-  'engines/field-writers.js',
-  'engines/l3-registry.js',
+  'engines/field-writers.js', 'engines/l3-registry.js',
   // v2.299.0（V11 OPV11-4）：推进 API 裁决表 —— 同上
-  'engines/push-api-registry.js',
-  'engines/round-drivers.js',
-  'engines/write-desk.js',
-  'engines/capability-tier.js',
+  'engines/push-api-registry.js', 'engines/round-drivers.js',
+  'engines/write-desk.js', 'engines/capability-tier.js',
   'engines/capability-audit.js',
   // ── v2.400.0（V22 拓展线 EXV22-1～8）：八项制度性引擎 ──
   //   与 index.js LOAD_ORDER 同序（那里是 capability-audit 之后、ui/panel.js 之前；
@@ -1240,10 +1129,8 @@ const LOAD = [
   'engines/memory-relay.js',         // V23-2 记忆互通 / 只传摘要不合并原文
   'engines/summarizer-adapter.js',   // v2.407.0：依赖 memory-relay，与产品同序
   'engines/chat-recycle.js',         // V23-3 聊天回收站 / 上限 10 / 锁定保护
-  'engines/world-reader.js',
-  'engines/reading-bookmark.js',
-  'engines/director.js',
-  'engines/branch-continuity.js',
+  'engines/world-reader.js', 'engines/reading-bookmark.js',
+  'engines/director.js', 'engines/branch-continuity.js',
   'engines/fact-continuity.js',
   // ── v2.409.0（跨参照物缝合批）：三个参照物对齐引擎 ──
   //   真缺陷记录：这三个文件本批落地、专锁全绿、tool-diag 也登记了，**却从未接进本 LOAD**
@@ -1278,35 +1165,24 @@ const LOAD = [
   //   全部是**纯函数**：不读别人的账、不写盘、不挂 fetch/渲染钩子，也没有别的引擎消费它们，
   //   所以装载位置没有依赖约束 —— 统一放段末，避免打断上面按批次「一行多条」的分组。
   //   进 LOAD 是**硬要求**：专锁要用真 API 把这些函数跑出来，没装就整段静默跳过。
-  'engines/api-vault.js',
-  'engines/card-file.js',
-  'engines/chat-guard.js',
-  'engines/contrast.js',
+  'engines/api-vault.js', 'engines/card-file.js',
+  'engines/chat-guard.js', 'engines/contrast.js',
   // v2.599.0（CNT-1）：配色可读性体检。装载面必须在场 —— 专锁的 stub 计算样式跑在同一 vm 上下文。
-  'engines/contrast-bridge.js',
-  'engines/floor-census.js',
-  'engines/floor-favorites.js',
-  'engines/floor-hide.js',
-  'engines/floor-scrub.js',
-  'engines/green-keys.js',
-  'engines/import-kind.js',
-  'engines/macro-guard.js',
-  'engines/mixed-index.js',
-  'engines/msg-align.js',
-  'engines/setup-plan.js',
-  'engines/slot-format.js',
+  'engines/contrast-bridge.js', 'engines/floor-census.js',
+  'engines/floor-favorites.js', 'engines/floor-hide.js',
+  'engines/floor-scrub.js', 'engines/green-keys.js',
+  'engines/import-kind.js', 'engines/macro-guard.js',
+  'engines/mixed-index.js', 'engines/msg-align.js',
+  'engines/setup-plan.js', 'engines/slot-format.js',
   // v2.598.0（SLT-1）：字节预算体检。装载面必须在场 —— 专锁 B 组自造仓里的十个数都跑在同一 vm 上下文里。
-  'engines/byte-budget-bridge.js',
-  'engines/store-merge.js',
-  'engines/story-export.js',
-  'engines/stream-gate.js',
+  'engines/byte-budget-bridge.js', 'engines/store-merge.js',
+  'engines/story-export.js', 'engines/stream-gate.js',
   'engines/write-serial.js',
   // v2.616.0（RTL-1 / RVW-1 / PLG-1）：本批三个新引擎进无头装载面。与 index.js 同序、同名：
   //   redline 须晚于 director / character-drive（读排期与人物底线），review 与 redline 正交，
   //   plan-log 须晚于 director / redline（读 picked 与边界）。三个默认都关（enabled:false），
   //   关着时 buildBlock / stage / note 全返回空且零写入 ⇒ 装载本身不改任何既有读数。
-  'engines/director-redline.js',
-  'engines/director-review.js',
+  'engines/director-redline.js', 'engines/director-review.js',
   'engines/director-plan-log.js',
   // v2.618.0（V30 建模读世界的人 · Reader Surface，EXV30-1~9 + OPV30-2/3）：十一台新引擎进
   //   无头装载面。与 index.js LOAD_ORDER 同序、同名（本文件是第二份装载清单，缺一处
@@ -1317,6 +1193,20 @@ const LOAD = [
   'engines/recall-cue.js', 'engines/jargon-debt.js', 'engines/thread-visibility.js',
   'engines/reward-lag.js', 'engines/pacing-fatigue.js', 'engines/reader-confusion.js',
   'engines/reader-inject-tier.js', 'engines/reader-surface.js',
+  // ── v2.619.0（V31 正文度量线）：2 个底座 + 18 台 rx-* + 1 台总台，进无头装载面 ──
+  //   与 index.js LOAD_ORDER 同序、同名。整条线零写盘（派生读数，重算必得同一结果）：
+  //   「不写 store」由专锁钉住（每台 view().storeWrites 恒为 0），这里只管装得上。
+  'core/rx-scan.js', 'core/rx-kit.js',
+  'engines/rx-sentence-length.js', 'engines/rx-paragraph-mass.js',
+  'engines/rx-dialogue-ratio.js', 'engines/rx-quote-balance.js',
+  'engines/rx-repetition.js', 'engines/rx-clause-chain.js',
+  'engines/rx-pronoun-load.js', 'engines/rx-connective-density.js',
+  'engines/rx-numeral-load.js', 'engines/rx-adverb-load.js',
+  'engines/rx-cliche-density.js', 'engines/rx-sensory-spread.js',
+  'engines/rx-action-verb.js', 'engines/rx-pov-mix.js',
+  'engines/rx-time-anchor.js', 'engines/rx-place-anchor.js',
+  'engines/rx-question-load.js', 'engines/rx-tag-dump.js',
+  'engines/rx-craft-brief.js',
   'compat/host.js', 'compat/mvu.js', 'compat/th-helper.js'
 ];
 for (const rel of LOAD) {
@@ -22619,6 +22509,12 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     //   H 负控制没碰真文件 + 锚点恰 1 处。
     //   实测负控制：FAIL 5/112（N1..N5 全红，说明 A 面那五刀不是空断言）。
     await runScript('./opv30-6-nine-locks-v2618.js');
+    // v2.619.0（V31）：正文度量线专锁 —— 21 台装载面的三条设计承诺。
+    //   病：18 台 rx-* 是**纯派生读数**，最典型的假绿形态是「全都 ok、读数恒 0」；
+    //   而它们又不落盘（storeWrites 恒 0），没有一条既有锁会碰到它们。
+    //   锁法：每台正控制（该触发的样本 ⇒ 读数真动）+ 负控制（不该触发的样本 ⇒ 不动），
+    //   两条同时成立才算量到了东西；另钉拒绝码是闭集、默认关时 buildBlock() 为空串。
+    await runScript('./rx-craft-v2619.js');
     // v2.524.0（V29 优化线 Z5 首项）：OPV29-25 新引擎脚手架 —— 48 项。
     //   病：加一台引擎要改七处（四路接线 + 三处登记），漏一处的表现不是报错，
     //   而是「引擎在位、却谁也不认它」；且七处彼此没有交叉校验。
@@ -23752,7 +23648,7 @@ await runScript('./story-window-evidence-v2518.js');
   //   v2.616.0 跟位：2.615.0 → 2.616.0。**本处就是「升版时只改这里」的那一处**，
     //   本轮升版漏了它 ⇒ 全量回归两条同时红：本段的严格相等断言，以及 U9 事实报告的
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
-    const __wantPin293 = '2.618.0';
+    const __wantPin293 = '2.619.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');

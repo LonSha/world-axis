@@ -1,14 +1,14 @@
 {
- "version": "2.618.0",
- "loadOrderCount": 610,
+ "version": "2.619.0",
+ "loadOrderCount": 631,
  "lazyCount": 27,
- "loadedCount": 611,
+ "loadedCount": 632,
  "uiCount": 26,
- "nsCount": 622,
+ "nsCount": 643,
  "totals": {
-  "loadEdges": 519,
+  "loadEdges": 558,
   "hardEdges": 0,
-  "callRefs": 826,
+  "callRefs": 884,
   "ghostRefs": 0
  },
  "loadErrors": {},
@@ -32,6 +32,7 @@
     "core/commit.js",
     "core/exec.js",
     "core/plugin.js",
+    "core/rx-scan.js",
     "core/sandbox.js",
     "core/unified-pending.js",
     "direction/oracle.js",
@@ -339,6 +340,25 @@
     "engines/ruin-mechanism.js",
     "engines/rule-pack.js",
     "engines/ruling.js",
+    "engines/rx-action-verb.js",
+    "engines/rx-adverb-load.js",
+    "engines/rx-clause-chain.js",
+    "engines/rx-cliche-density.js",
+    "engines/rx-connective-density.js",
+    "engines/rx-craft-brief.js",
+    "engines/rx-dialogue-ratio.js",
+    "engines/rx-numeral-load.js",
+    "engines/rx-paragraph-mass.js",
+    "engines/rx-place-anchor.js",
+    "engines/rx-pov-mix.js",
+    "engines/rx-pronoun-load.js",
+    "engines/rx-question-load.js",
+    "engines/rx-quote-balance.js",
+    "engines/rx-repetition.js",
+    "engines/rx-sensory-spread.js",
+    "engines/rx-sentence-length.js",
+    "engines/rx-tag-dump.js",
+    "engines/rx-time-anchor.js",
     "engines/salt-franchise.js",
     "engines/sartorial-regalia.js",
     "engines/save-audit.js",
@@ -634,6 +654,25 @@
     "engines/reward-lag.js",
     "engines/routine-pacing.js",
     "engines/rumor-cognition.js",
+    "engines/rx-action-verb.js",
+    "engines/rx-adverb-load.js",
+    "engines/rx-clause-chain.js",
+    "engines/rx-cliche-density.js",
+    "engines/rx-connective-density.js",
+    "engines/rx-craft-brief.js",
+    "engines/rx-dialogue-ratio.js",
+    "engines/rx-numeral-load.js",
+    "engines/rx-paragraph-mass.js",
+    "engines/rx-place-anchor.js",
+    "engines/rx-pov-mix.js",
+    "engines/rx-pronoun-load.js",
+    "engines/rx-question-load.js",
+    "engines/rx-quote-balance.js",
+    "engines/rx-repetition.js",
+    "engines/rx-sensory-spread.js",
+    "engines/rx-sentence-length.js",
+    "engines/rx-tag-dump.js",
+    "engines/rx-time-anchor.js",
     "engines/sanctuary-scramble.js",
     "engines/sartorial-regalia.js",
     "engines/save-curve.js",
@@ -678,6 +717,7 @@
     "core/commit.js",
     "core/exec.js",
     "core/plugin.js",
+    "core/rx-scan.js",
     "core/sandbox.js",
     "core/unified-pending.js",
     "engines/act-step.js",
@@ -962,6 +1002,25 @@
     "engines/ruin-mechanism.js",
     "engines/rule-pack.js",
     "engines/ruling.js",
+    "engines/rx-action-verb.js",
+    "engines/rx-adverb-load.js",
+    "engines/rx-clause-chain.js",
+    "engines/rx-cliche-density.js",
+    "engines/rx-connective-density.js",
+    "engines/rx-craft-brief.js",
+    "engines/rx-dialogue-ratio.js",
+    "engines/rx-numeral-load.js",
+    "engines/rx-paragraph-mass.js",
+    "engines/rx-place-anchor.js",
+    "engines/rx-pov-mix.js",
+    "engines/rx-pronoun-load.js",
+    "engines/rx-question-load.js",
+    "engines/rx-quote-balance.js",
+    "engines/rx-repetition.js",
+    "engines/rx-sensory-spread.js",
+    "engines/rx-sentence-length.js",
+    "engines/rx-tag-dump.js",
+    "engines/rx-time-anchor.js",
     "engines/salt-franchise.js",
     "engines/sartorial-regalia.js",
     "engines/save-audit.js",
@@ -1159,6 +1218,56 @@
     "worldaxis_api_channels_v1"
    ],
    "consumedBy": []
+  },
+  "core/rx-scan.js": {
+   "ns": [
+    "rxScan"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "core/rx-kit.js": {
+   "ns": [
+    "rxKit"
+   ],
+   "requires": [],
+   "requiresFiles": [],
+   "providerOrderOk": true,
+   "callRefs": [],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": [
+    "engines/rx-action-verb.js",
+    "engines/rx-adverb-load.js",
+    "engines/rx-clause-chain.js",
+    "engines/rx-cliche-density.js",
+    "engines/rx-connective-density.js",
+    "engines/rx-dialogue-ratio.js",
+    "engines/rx-numeral-load.js",
+    "engines/rx-paragraph-mass.js",
+    "engines/rx-place-anchor.js",
+    "engines/rx-pov-mix.js",
+    "engines/rx-pronoun-load.js",
+    "engines/rx-question-load.js",
+    "engines/rx-quote-balance.js",
+    "engines/rx-repetition.js",
+    "engines/rx-sensory-spread.js",
+    "engines/rx-sentence-length.js",
+    "engines/rx-tag-dump.js",
+    "engines/rx-time-anchor.js"
+   ]
   },
   "core/undo.js": {
    "ns": [
@@ -11321,6 +11430,461 @@
    ],
    "ghostRefs": [],
    "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/rx-sentence-length.js": {
+   "ns": [
+    "rxSentenceLength"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_sentence_length_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-paragraph-mass.js": {
+   "ns": [
+    "rxParagraphMass"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_paragraph_mass_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-dialogue-ratio.js": {
+   "ns": [
+    "rxDialogueRatio"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_dialogue_ratio_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-quote-balance.js": {
+   "ns": [
+    "rxQuoteBalance"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_quote_balance_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-repetition.js": {
+   "ns": [
+    "rxRepetition"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_repetition_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-clause-chain.js": {
+   "ns": [
+    "rxClauseChain"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_clause_chain_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-pronoun-load.js": {
+   "ns": [
+    "rxPronounLoad"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_pronoun_load_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-connective-density.js": {
+   "ns": [
+    "rxConnectiveDensity"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_connective_density_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-numeral-load.js": {
+   "ns": [
+    "rxNumeralLoad"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_numeral_load_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-adverb-load.js": {
+   "ns": [
+    "rxAdverbLoad"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_adverb_load_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-cliche-density.js": {
+   "ns": [
+    "rxClicheDensity"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_cliche_density_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-sensory-spread.js": {
+   "ns": [
+    "rxSensorySpread"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_sensory_spread_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-action-verb.js": {
+   "ns": [
+    "rxActionVerb"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_action_verb_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-pov-mix.js": {
+   "ns": [
+    "rxPovMix"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_pov_mix_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-time-anchor.js": {
+   "ns": [
+    "rxTimeAnchor"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_time_anchor_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-place-anchor.js": {
+   "ns": [
+    "rxPlaceAnchor"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_place_anchor_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-question-load.js": {
+   "ns": [
+    "rxQuestionLoad"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_question_load_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-tag-dump.js": {
+   "ns": [
+    "rxTagDump"
+   ],
+   "requires": [
+    "registerModule",
+    "rxKit"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/rx-kit.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_tag_dump_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rx-craft-brief.js": {
+   "ns": [
+    "rxCraftBrief"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rx_craft_brief_settings_v1"
+   ],
    "consumedBy": []
   },
   "engines/branch-continuity.js": {

@@ -327,11 +327,39 @@
     });
   }
   /**
+   * V31（v2.619.0）正文度量段：读 rxCraftBrief.inspect() 的 18 台读数。
+   *
+   * 三条如实边界：
+   *   ① 模块缺席 / 没有正文样本 ⇒ 整段缺席（返回空串），不给面板留空白框；
+   *   ② 总台 enabled=false 时**也照常显示读数** —— 这是「给你看这一轮写得怎么样」，
+   *      不是注入产物；开关管的是「要不要把提示送进下一轮」，不是「要不要量」；
+   *   ③ 只报引擎自己算出的档位与一句话原因，面板不重算、不翻译成评分。
+   */
+  function craftSect() {
+    if (!WA.rxCraftBrief || typeof WA.rxCraftBrief.inspect !== 'function') return '';
+    let ins = null;
+    try { ins = WA.rxCraftBrief.inspect(); } catch (e) { ins = null; }
+    if (!ins || ins.ok !== true) return '';          // 无样本 / 读不到 ⇒ 整段缺席
+    const rows = ins.rows || [];
+    if (!rows.length) return '';
+    const alarm = rows.filter(function (r) { return r.band === 'alarm'; });
+    const watch = rows.filter(function (r) { return r.band === 'watch'; });
+    let out = '<div>这一轮怎么写出来的：'
+      + (alarm.length ? '<b style="color:#b94;">' + esc(alarm.length) + ' 项要改</b>' : '<b>没有硬伤</b>')
+      + '（' + esc(alarm.length + watch.length) + '/' + esc(rows.length) + ' 项有读数建议）</div>';
+    // 副行：只列最该改的三条，带引擎自己给的理由（不重写正文，只指出写法）。
+    const parts = (alarm.length ? alarm : watch).slice(0, 3).map(function (r) {
+      return r.label + '：' + (r.why || r.band);
+    });
+    if (parts.length) out += sub(parts.join('｜'));
+    return out;
+  }
+  /**
    * 聚合块：按「世界在动什么」的顺序拼六段。
    * 全部段都为空时返回空串——本块整体缺席，不给面板留空白框。
    */
   function worldPulseBlock() {
-    const body = foreshadowSect() + threadsSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect();
+    const body = foreshadowSect() + threadsSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect() + craftSect();
     if (!body) return '';
     // wa-pulse-res：机会应答的结果回显行。常在场（登记 ids 层的理由：它是「块渲染了但
     //   id 写错」这类断裂的观测点，与 wa-first-out 的先例同规格——面板回显，不是控件）。

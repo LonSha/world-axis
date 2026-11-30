@@ -216,7 +216,8 @@
   WA.jargonDebt = {
     VERSION: VERSION,
     STORE_KEY: STORE_KEY,
-    COMMON_SIZE: COMMON.length + __commonExtra.length,
+    // COMMON_SIZE 的读数口是 view().commonSize（报同一读数）。
+    //   这里再算一遍只是**冗余副本**：全仓零引用 ⇒ 按 O8 口径删除，不登记。
     setCommon: setCommon,
     COMMON_CAP: COMMON_CAP,
     note: note,

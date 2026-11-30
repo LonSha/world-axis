@@ -15,7 +15,7 @@
     "④ 本账本的键集与门禁 deadNs 读数双向一致：门禁多一个 → 未定性；账本多一个 → 过期登记。",
     "⑤ pending-wire 是**有时限**的定性：只用于「缝合件已入库、接线是下一步」的中间态。若某条 pending-wire 超过一个版本周期仍无人读，必须改判 stale（进 dead-export-ledger）或补消费点，不许靠改 evidence 文字续命。"
   ],
-  "version": "2.618.0",
+  "version": "2.619.0",
   "entries": {
     "LEAK_THRESHOLD": {
       "cls": "gate-selfwitness",
@@ -305,5 +305,6 @@
       "evidence": "V30 读者面九引擎之一（线的可见度）：与 jargonDebt 同一条口径——产品源面只读 readerSurface.snapshot() 的聚合裁决（OPV30-3 面板读者面段），本 ns 的 view()/stat() 是 tests 与诊断面的复算读口，不单独接产品读点。接线完成后本条仍成立（readonly-api 不因有人读而失效）。",
       "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）"
     }
-  }
+  },
+  "_noteSuffix": " v2.619.0：版本面跟真源 index.js:VERSION 同升；V31 的 21 台（rx-scan/rx-kit/18 台/rx-craft-brief）都属于产品面与测试面**真读**的接口，故不入本表（本表只登记「产品面不读、为诊断复算而暴露」的成员）。"
 }

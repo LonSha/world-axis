@@ -275,7 +275,12 @@
     //   从没有一处告诉正文模型「那该改写成什么」—— 这就是本源补的那一维。
     //   默认 **true**：`buildBlock()` 在开关关着（引擎 DEF.enabled=false）时恒返回 ''，
     //   空块不入正文，故默认开不给老用户凭空多出任何约束。
-    'directorRedline'];
+    // v2.619.0（V31 正文度量线）：写作提示。与源表/def/SRC_NAME/注入分支**五处同批**登记
+    //   （只加分支不加源表 = 开关点了零效果；只加源表不加分支 = 声明了没人消费）。
+    //   默认 **false**：这是**常驻**文本（每轮都在），与 style / appearanceLexicon 同一条理由 ——
+    //   没开过这个设置面的人不该凭空多出一段约束，也看不到它是哪来的。
+    'directorRedline', 'rxCraftBrief'
+  ];
   const __REG = { key: LS_KEY, def: { sceneIntent: true, clock: true, background: true, people: true, currents: true, echoes: false, memory: true, opinion: false, pulse: true, ledger: true, digest: true,
         // 默认 **false**：与 rules.craft「未开启时不额外约束」一致。默认 true 会让所有
         //   老用户凭空多出一段约束——而他们从没开过这个设置面，也看不到是哪来的。
@@ -291,6 +296,8 @@ style: false,
         // v2.591.0（R266 / NAR-1）：引导弧。取 true —— 它自己的总开关默认关（__REG.def.enabled=false），
         //   两开关同时开才会有内容；只开这里等于零 token。
         arcGuideBridge: true,
+        // v2.619.0（V31）：写作提示默认 **false**（理由见 SOURCES 里 rxCraftBrief 的注释）。
+        rxCraftBrief: false,
         socialEncounter: true,
         worldBrief: true, offstageQueue: true, actStep: true, tracePost: true, misbelief: true, threadSprout: true, dormantLadder: true, consequenceSchedule: true, appointment: true, timeLedger: true, hearsayLedger: true, farAccount: true, interlude: true, letterPost: true,
         // v2.96.0：传播与辟谣。取默认 true（同四条理由——其模块总开关默认为关）。
@@ -580,6 +587,8 @@ style: false,
     appearanceLexicon: '外貌词库',
     // v2.591.0（R266 / NAR-1）：与 SOURCES 同批登记（不加显示名 ⇒ 失败台账报英文键名，用户看不懂）。
     arcGuideBridge: '引导弧',
+    // v2.619.0（V31）：与 SOURCES 同批登记（不加显示名 ⇒ 失败台账与开关列表报英文键名）。
+    rxCraftBrief: '上一轮的写法' ,
     gauge: '阻尼量规', rivalry: '竞争焦点', enigma: '信息暗礁', tempo: '节奏齿轮',
     quota: '伏笔配给', spotlight: '焦点分配', karma: '业力账', hazard: '风险账',
     marginal: '边际折旧', tolerance: '手段耐受', events: '事件调度', checkpoints: '快照与分支',
@@ -1619,6 +1628,10 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       //   （工艺约束本身就是系统口径的写作要求）。
       //   三态如实：style 模块缺席（旧加载顺序/加载失败）⇒ 不注入，不假装注入了空段。
       if (vis.style) { const stb = this.buildStyleBlock(); if (stb) items.push({ source: '叙事工艺', content: stb }); }
+      // v2.619.0（V31）：上一轮的写法提示（句长/段落/对白/复读/引号/标签泄漏…）。
+      //   三态如实：可见性关 / 模块缺席 / 引擎总开关关（buildBlock 返回 ''）⇒ 一项都不 push，
+      //   注入字节与 v2.618.0 逐字节一致。它读的是**最后一条 AI 正文**，不改写它。
+      if (vis.rxCraftBrief && WA.rxCraftBrief) { const cb = engineCall('rxCraftBrief', function () { return WA.rxCraftBrief.buildBlock(); }); if (cb) items.push({ source: '上一轮的写法', content: cb }); }
       // v2.52.0：人物生活。模块或开关关闭时 buildBlock 返回空串，不注入。
       // v2.56.0: 补 `vis.life` —— 本分支只有模块总开关、没读可见性（见 SOURCES 上方注释），
       //   于是面板上这个源关掉后仍照常注入，是 v2.38.0「开关点了零效果」的原样复刻。

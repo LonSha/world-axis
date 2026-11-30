@@ -277,7 +277,8 @@
   WA.readerMemory = {
     VERSION: VERSION,
     STORE_KEY: STORE_KEY,
-    GRADES: GRADE_ORDER.slice(),
+    // GRADE_ORDER 的读数口是 view().byGrade（逐档报同一数据，且带计数）。
+    //   这里再挂一份 slice() 只是**冗余副本**：全仓零引用，且两份会各自漂移 ⇒ 按 O8 口径删除，不登记。
     note: note,
     stateOf: stateOf,
     gradeOf: gradeOf,
