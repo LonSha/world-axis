@@ -60,7 +60,13 @@ const argTimeout = (function () {
   return Number.isFinite(n) && n >= 60000 ? n : 0;
 })();
 if (argTimeout) console.log('总时长上限：' + argTimeout + 'ms（命令行指定，总时长默认值见 tests/gate-timeout.js）');
-runner.launch(root, { onFinish: function (r) { final = r; }, timeoutMs: argTimeout || undefined }).then(function (code) {
+const resumeIndex = process.argv.indexOf('--resume');
+const resume = resumeIndex < 0 ? undefined : process.argv[resumeIndex + 1];
+if (resumeIndex >= 0 && (!resume || resume.startsWith('--'))) {
+  console.error('Usage: node tools/isolated-run.js --resume <task-directory>');
+  process.exit(2);
+}
+runner.launch(root, { resume, onFinish: function (r) { final = r; }, timeoutMs: argTimeout || undefined }).then(function (code) {
   const ev = {
     status: final ? final.status : 'no-result',
     summary: final ? final.summary : null,

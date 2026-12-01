@@ -320,7 +320,27 @@ async function launch(root, options) {
   try {
     save(); console.log('Isolated regression:', task);
     prepared = prepare(root, task, fd);
-    result.status = 'running'; result.sourceDigest = digest(JSON.stringify(prepared.before)); save();
+    result.sourceDigest = digest(JSON.stringify(prepared.before));
+    result.sourceRoot = root;
+    result.fullRun = !process.env.WA_ONLY_SECTION && !process.argv.slice(2).some(v => v === '--only-v-section' || v.startsWith('--only-v-section='));
+    if (opts.resume) {
+      const priorTask = fs.realpathSync(opts.resume);
+      if (path.dirname(priorTask) !== fs.realpathSync(os.tmpdir()) || !path.basename(priorTask).startsWith('worldaxis-regression-')) {
+        throw Error('Expected an isolated regression task directory');
+      }
+      const prior = json(path.join(priorTask, 'result.json'));
+      if (!result.fullRun || !prior.fullRun || prior.sourceRoot !== root || prior.sourceDigest !== result.sourceDigest) {
+        throw Error('Resume refused: source digest, repository or full-run mode differs');
+      }
+      if (prior.status !== 'interrupted') throw Error('Resume requires an interrupted task');
+      const progress = require('./section-progress');
+      const rows = progress.readReplay(priorTask);
+      if (!rows) throw Error('No replayable checkpoint; start a new full regression');
+      progress.saveReplay(task, rows);
+      prepared.env.WA_ISOLATED_REPLAY = '1';
+      result.resumedFrom = priorTask;
+    }
+    result.status = 'running'; save();
     process.on('SIGTERM', onTerm); process.on('SIGINT', onInt);
     // v2.582.0 收口：把「外壳死了但 running 还在盘上」这条路径接上（见 finishDetached 注释）。
     process.on('SIGHUP', () => finishDetached('SIGHUP'));
@@ -510,6 +530,9 @@ async function launch(root, options) {
     try { signalGroup(child, 'SIGKILL'); } catch (e) { result.signalError = e.code; }
     fs.closeSync(fd);
     const text = fs.readFileSync(logFile, 'utf8');
+    const completed = require('./section-progress').completed(task);
+    result.completedSections = completed.length;
+    result.lastCompletedSection = completed.length ? completed[completed.length - 1].name : null;
     // v2.131.0（O15 ①）：**被超时掐掉时补写中断摘要**。现场实测的坑：子进程被 SIGKILL
     //   （stop('timeout') → 2s 后 SIGKILL），kill 不可捕获，故 run.js 里的 SIGTERM 处理器
     //   根本没机会跑；而 run.log 是**同一个 fd** 直写，故 fsync 后内容仍完整。

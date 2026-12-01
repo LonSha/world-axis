@@ -288,6 +288,7 @@ function __orphanCheck(where) {
 }
 let __secT = 0, __secName = '起';
 let __slowSec119 = 0;
+const __sectionProgress = __layerOn ? null : require('./section-progress').recorder(path.dirname(BASE));
 function section(t) {
   __orphanCheck('节边界');
   const __verdict = __layerVerdict(t);
@@ -308,6 +309,7 @@ function section(t) {
   __ctxRing.section = String(t);            // v2.110.0（#24）：失败行要能说清「是哪个 section」
   __ctxRing.recent.length = 0;              // 跨块的「最近通过」是噪声：本节之前的成功与此无关
   const row = __ctxGuard.close(t);          // 关掉上一节：回收其新增的硬痕迹
+  if (__sectionProgress) __sectionProgress.start(String(t), pass, fail, failures);
   if (row && row.reclaimed && (row.reclaimed.waNs.length || row.reclaimed.waMembers.length)) {
     console.log('  ⌫ UI 装载面回收：' + [
       row.reclaimed.waNs.length ? '命名空间 ' + JSON.stringify(row.reclaimed.waNs) : '',
@@ -17166,6 +17168,7 @@ const LEGAL_GHOST_2390 = "core/rx-kit.js:3,engines/anti-omniscience.js:1,engines
    //   最后一节跑完后没有任何人再调用它，于是那一节的痕迹会活到汇总之后
    //   （实测 r8：收尾审计报出 9 个 UI 面命名空间仍残留，正是最后一节装载 UI 留下的）。
    __ctxGuard.close('（收尾）最后一节之后');
+   if (__sectionProgress) __sectionProgress.complete(pass, fail, failures);
    // ── v2.84.0 A1：测试上下文隔离必须**真回收过东西**，不能只是接线在场 ──
    //   与孤儿锁同纪律：一段"每个 section 都调一次"的代码，如果差值恒空（从没回收过任何东西），
    //   它在整套回归里的行为与不存在完全相同。故此处两向自证：
@@ -17420,7 +17423,27 @@ const LEGAL_GHOST_2390 = "core/rx-kit.js:3,engines/anti-omniscience.js:1,engines
       }).join(' / ') + ' === index.js VERSION ' + led.version + '）');
     assert(rd.versionOfIndex() === JSON.parse(fs.readFileSync(path.join(BASE, 'manifest.json'), 'utf8')).version,
       'v2106: index.js VERSION === manifest.version（' + rd.versionOfIndex() + '）');
-    await runLock('./readings-v2106.js');
+    if (__layerOn) await runLock('./readings-v2106.js');
+    else {
+      const progress = require('./section-progress');
+      const task = path.dirname(BASE);
+      const prior = process.env.WA_ISOLATED_REPLAY === '1' ? progress.readReplay(task) : null;
+      if (prior) {
+        console.log('  OP7: replaying completed read-only inventory checks');
+        prior.forEach(([ok, msg, extra]) => assert(ok, msg, extra));
+      } else {
+        const rows = [];
+        try {
+          require('./readings-v2106.js').runAll((ok, msg, extra) => {
+            rows.push([!!ok, String(msg), extra == null ? null : String(extra)]);
+            assert(ok, msg, extra);
+          });
+          progress.saveReplay(task, rows);
+        } catch (e) {
+          assert(false, '[readings-v2106] ' + e.message);
+        }
+      }
+    }
   }
 
   // ── v2.107.0（计划一 #17）：拒收码分类完备性 —— 「三份名单各自看起来正常」不构成证据 ──
