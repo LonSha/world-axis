@@ -2012,32 +2012,38 @@
         //   典型的声明漂移：归一按键名逐字段作用，键名写错时它**永远不会被命中**，
         //   于是「已声明」变成一句空话（静默失效，与死键同型）。此处把它变成可见的 error。
         try {
-          const bd = r.bounds || {}, en = r.enums || {}, sn = r.sentinels || {};
-          const defKeys = (r.def && typeof r.def === 'object' && !Array.isArray(r.def)) ? Object.keys(r.def) : [];
-          [['bounds', bd], ['enums', en], ['sentinels', sn]].forEach(function (pair) {
-            Object.keys(pair[1]).forEach(function (f) {
-              if (defKeys.indexOf(f) < 0) {
-                issues.push({ code: 'domain-unknown-field', level: 'error',
-                  detail: key + ' 的 ' + pair[0] + '.' + f + ' 在 def 中不存在（归一永不命中该声明 = 声明空转）' });
+          // Most registrations have no value-domain rules. Avoid allocating and
+          // scanning empty rule tables in the high-frequency maintain path.
+          const bd = r.bounds, en = r.enums, sn = r.sentinels;
+          if (bd || en || sn) {
+            const def = r.def;
+            const shaped = def && typeof def === 'object' && !Array.isArray(def);
+            function checkDomain(kind, table) {
+              if (!table) return;
+              for (const f of Object.keys(table)) {
+                if (!shaped || !Object.prototype.propertyIsEnumerable.call(def, f)) {
+                  issues.push({ code: 'domain-unknown-field', level: 'error',
+                    detail: key + ' 的 ' + kind + '.' + f + ' 在 def 中不存在（归一永不命中该声明 = 声明空转）' });
+                }
               }
-            });
-            // 区间/哨兵本身的自洽：min<=max、哨兵不得落在区间内部（两者重叠时语义有歧义）
-            if (pair[0] === 'bounds') Object.keys(pair[1]).forEach(function (f) {
-              const a = pair[1][f];
+            }
+            checkDomain('bounds', bd);
+            if (bd) for (const f of Object.keys(bd)) {
+              const a = bd[f];
               if (!Array.isArray(a) || a.length !== 2 || !(a[0] <= a[1])) {
                 issues.push({ code: 'bad-bounds', level: 'error', detail: key + '.' + f + ' 区间声明非法（应为 [min,max] 且 min<=max）' });
               }
-            });
-          });
-          Object.keys(sn).forEach(function (f) {
-            const a = sn[f], b = bd[f];
-            if (Array.isArray(a) && Array.isArray(b)) {
-              a.forEach(function (v) {
+            }
+            checkDomain('enums', en);
+            checkDomain('sentinels', sn);
+            if (sn && bd) for (const f of Object.keys(sn)) {
+              const a = sn[f], b = bd[f];
+              if (Array.isArray(a) && Array.isArray(b)) a.forEach(function (v) {
                 if (v >= b[0] && v <= b[1]) issues.push({ code: 'sentinel-in-bounds', level: 'error',
                   detail: key + '.' + f + ' 哨兵 ' + v + ' 落在区间 [' + b[0] + ',' + b[1] + '] 内（语义歧义）' });
               });
             }
-          });
+          }
         } catch (eD) { /* 域声明校验失败不影响其余自检项 */ }
         if (r.orphan && typeof o.readerProbe === 'function') {
           try {

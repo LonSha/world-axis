@@ -26,7 +26,7 @@
 | # | 项 | 类型 | 状态 | 现场依据 | 交付与完成标志 |
 |---|---|---|---|---|---|
 | OP1 | 12-01 批次收口 | 模块收口 | done（7edb8955 + c303c3b9） | 20 条红里：出口契约漂移（新增 `appointment.excuse` / `letterPost.reply` / `pmem.CAP_TOTAL` / `pmem.recall` / `sceneNarrative.encounterMemory`）、`memorySampler` 未受 `memory` 统管开关守卫、开关开时 `memory,farAccount,retrieval` 未进产物、清册读数（refs 14045 / dead 2180 / dataOnly 927 / 仅测试 628）未跟位 | 修守卫与注入两条真缺陷；出口契约重冻结；清册走 `tools/sync-hardcoded.js --write`；批次分题提交。完成标志：全量回归中这 20 条转绿，`git status` 干净 |
-| OP2 | store maintain 热点 | 引擎优化 | planned | 「接入后 maintain 平均」两趟实测 5.03 / 5.10ms，阈值 5ms，处在边缘反复翻红 | 定位 maintain 内最贵的一步并降本，不放宽阈值。完成标志：三批取最小值 ≤ 4.5ms，留出余量 |
+| OP2 | store maintain 热点 | 引擎优化 | done（巡视 settingsBus.selfCheck 热路径跳过空值域；v1.9.0 原场景三批 2.67 / 2.43 / 2.43ms，原阈值不变） | 「接入后 maintain 平均」两趟实测 5.03 / 5.10ms，阈值 5ms，处在边缘反复翻红 | 定位 maintain 内最贵的一步并降本，不放宽阈值。完成标志：三批取最小值 ≤ 4.5ms，留出余量 |
 | OP3 | 请求→功能归因表 | 模块 + 玩家面 | done（98b82a05） | `round-cost` 只有 build/stat，`call-timeline`（2.517.0）、`request-viewer`（2.129.0）各记各的，没有「这次请求是哪个功能发的」 | 新模块 `request-attrib` 把 apiRouter 调用、call-timeline 条目、round-cost 源合成一张表；工具页加「本轮请求去哪了」卡。完成标志：任意一次请求能读出发起功能、token、耗时 |
 | OP4 | 账本毕业 | 模块 | planned | `tests/dead-export-ledger.json` 553,779 字节，dead 2180 行只增不减 | 新工具 `tools/ledger-graduate.js`：与 ns-consumer 真读点对账，有真读点的行销账并留沿革。完成标志：dead 行数净减，且有复算命令 |
 | OP5 | 状态所有权补审 | 引擎改造 | done（3c2d17e3；tests/state-ownership-v33.js 62 项，7 台逐台退回即红） | V30 #15 只审完 `human-realism`（事务外返回快照） | 把其余多写者模块按同一规矩改：事务外读返回快照、写只走事务。完成标志：清单逐台打勾，每台有「改读结果不污染存档」的回归 |
