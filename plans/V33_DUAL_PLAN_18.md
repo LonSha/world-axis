@@ -40,7 +40,7 @@
 | # | 项 | 类型 | 状态 | 现场依据 | 交付与闭环 |
 |---|---|---|---|---|---|
 | EX1 | 人物日程闭环 | 引擎 + 玩家面 | done（c587d039） | V30 #4：`day-route` / `routine-pacing` 有候选与日程，`appointment` 有约定；确认→位移→结算→后果没接成一条链 | 新引擎 `schedule-loop`：确认回执写行程，抵达或失约时结算并写后果（痕迹、人情、信件）。玩家面：手札「此刻 → 今日行程」。完成标志：一条约定从确认走到后果，每步都能在存档和手札读回 |
-| EX2 | 信任修复轴 | 引擎 | partial | `settleGrudge` 只写 `compensationAccepted` / `truceAgreed` / `heartForgiven` 三个布尔值，没有信任恢复的写入与读回 | 新引擎 `trust-repair`：按双方后续守约、补偿兑现的事件逐步恢复信任，可回落。人物页显示「信任：在修复中 / 已恢复 / 又破了」及依据事件。完成标志：停火不等于信任，守约三次后信任才上升，并可复现 |
+| EX2 | 信任修复轴 | 引擎 | done（eddda22d） | `settleGrudge` 只写 `compensationAccepted` / `truceAgreed` / `heartForgiven` 三个布尔值，没有信任恢复的写入与读回 | 新引擎 `trust-repair`：按双方后续守约、补偿兑现的事件逐步恢复信任，可回落。人物页显示「信任：在修复中 / 已恢复 / 又破了」及依据事件。完成标志：停火不等于信任，守约三次后信任才上升，并可复现 |
 | EX3 | 地图三账合一 | 玩家面 | planned | `world.where()` 被 now-page / people-page / journal 读，`map-page.js` 不读；地图上看不到人在哪、下一站去哪 | 地图页按地点列出在场的人（`where`）、在途的人和下一站（`day-route`）、到站时间（日历），每条带来源。完成标志：同一人在地图、人物页、此刻页三处位置一致 |
 | EX4 | 世界体检页 | 玩家面 | planned | V30 #8：读数散在 tool-diag / 连接页 / round-cost / health-preflight | 新页「世界体检」：存档体积、注入源产出、空产出台数、最近错误码，每项给一句玩家能执行的建议。完成标志：读数与各源模块现场值一致，不另算一份 |
 | EX5 | 角色知情页 | 玩家面 | planned | 12-01 批次已有 `sceneNarrative.perceivedHorizon`，按 `witness` / `inbox` / `fact` / `author` 区分来源，但只进正文，玩家看不到 | 人物页加「他知道什么」：列出该角色实得的消息及来源（目击、收信、事实），在途或遗失的信标出来。完成标志：同一事件，切换角色后可见内容不同，且与注入正文一致 |

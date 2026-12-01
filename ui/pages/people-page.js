@@ -186,6 +186,13 @@
       });
     });
   }
+  // V33 EX3：所在地 —— 与地图页「人在哪」、此刻页「今日行程」同一读口同一措辞（whereabouts.of）。
+  function whereLine(name) {
+    const w = safe(function () { return WA.whereabouts.of(name); }, null);
+    if (!w || !w.ok) return '';
+    return '<p class="wa-people-where" data-wa-where="' + esc(name) + '">' + esc(w.text)
+      + (w.eta ? '，约 ' + esc(w.eta) + ' 到' : '') + (w.next ? ' · ' + esc(w.next) : '') + '</p>';
+  }
   // V33 EX2：信任修复 —— 停火或收下赔偿之后，信任要靠守约挣回来。读 trustRepair.view()（快照），
   //   每条账给状态（在修复中 / 已恢复 / 又破了）和最近两条依据。关闭或无账时不渲染。
   function trustBlock(name) {
@@ -222,6 +229,7 @@
       + '<div class="wa-people-card-head"><h3>' + esc(name) + '</h3>'
       + (tags.length ? '<span class="wa-people-tag-count">' + tags.length + ' 个印象</span>' : '') + '</div>'
       + (line ? '<p class="wa-people-relation">' + esc(line) + '</p>' : '<p class="wa-people-relation is-quiet">还没有足够的相处记录。</p>')
+      + whereLine(name)
       + trustBlock(name)
       + tagHtml
       + actHtml + contact

@@ -682,7 +682,7 @@ const LOAD = [
   //   （world 须晚于 life.js —— 到场者名单的唯一证据是人物自己的 life.schedule；
   //    三者都须早于 render/inject.js 的消费点）。
   'engines/world-tables.js', 'engines/world.js', 'engines/weather.js', 'engines/difficulty.js', 'engines/shadow.js', 'engines/threads.js',
- 'engines/offstage-queue.js', 'engines/act-step.js', 'engines/trace-post.js', 'engines/misbelief.js', 'engines/thread-sprout.js', 'engines/dormant-ladder.js', 'engines/consequence-schedule.js', 'engines/appointment.js', 'engines/time-ledger.js', 'engines/hearsay-ledger.js', 'engines/far-account.js', 'engines/interlude.js', 'engines/letter-post.js', 'engines/schedule-loop.js', 'engines/trust-repair.js', 'engines/world-brief.js', 'engines/narrative-preset.js', 'engines/world-loop-log.js', 'engines/cost-guard.js', 'engines/continuity-guard.js', 'engines/controllability.js', 'engines/story-rhythm.js',
+ 'engines/offstage-queue.js', 'engines/act-step.js', 'engines/trace-post.js', 'engines/misbelief.js', 'engines/thread-sprout.js', 'engines/dormant-ladder.js', 'engines/consequence-schedule.js', 'engines/appointment.js', 'engines/time-ledger.js', 'engines/hearsay-ledger.js', 'engines/far-account.js', 'engines/interlude.js', 'engines/letter-post.js', 'engines/schedule-loop.js', 'engines/trust-repair.js', 'engines/whereabouts.js', 'engines/world-brief.js', 'engines/narrative-preset.js', 'engines/world-loop-log.js', 'engines/cost-guard.js', 'engines/continuity-guard.js', 'engines/controllability.js', 'engines/story-rhythm.js',
   // v2.97.0（X3）：传播与辟谣。位置与 index.js LOAD_ORDER 同序
   //   （须晚于 memory.js/intel.js：事实真源与置信度反查都指向那两处；须早于 render/inject.js 消费点）。
   'engines/rumor.js',
@@ -23040,6 +23040,9 @@ await runScript('./schedule-loop-v33.js');
 // V33 EX2：信任修复轴（engines/trust-repair.js）。停火 ≠ 信任：守约三次才恢复，失约或新恩怨 ⇒ 又破了。
 //   单独跑：node tests/trust-repair-v33.js
 await runScript('./trust-repair-v33.js');
+// V33 EX3：地图三账合一（engines/whereabouts.js）。地图 / 人物页 / 今日行程三处位置同源。
+//   单独跑：node tests/whereabouts-v33.js
+await runScript('./whereabouts-v33.js');
 // V33 OP1 收口：12-01 批次新增的三个测试一直没挂载（orphan-lock-v2750 [B] 报 unregistered-orphan）。
 //   三者都是「直跑即判、失败非零退出」的脚本体，按 spawn 档挂载。
 //   单独跑：node tests/return-mail.js / node tests/horizon-receipt-versions.js / node tests/livelihood-scene.js

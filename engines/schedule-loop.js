@@ -171,7 +171,9 @@
     return { ok: true, reason: stat.lastReason, notes: notes.length, round: r };
   }
 
+  // V33 EX3：措辞以 whereabouts.text 为准（地图 / 人物页 / 今日行程同一份）；它缺席时用下面的同文兜底。
   function placeText(pos) {
+    if (WA.whereabouts && typeof WA.whereabouts.text === 'function') return WA.whereabouts.text(pos);
     if (!pos || !pos.ok) return '位置读不到';
     if (pos.inTransit) return '在路上（' + pos.from + ' → ' + pos.to + '，还剩 ' + pos.left + ' 分钟）';
     if (pos.place) return '在' + pos.place;

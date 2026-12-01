@@ -96,6 +96,27 @@
         + (i.text ? '：' + esc(i.text) : '') + '</li>').join('') + '</ul>' : '<p>暂无当地公开记录。</p>') + '</details>').join('') + '</div>';
   }
 
+  // V33 EX3：人在哪 —— 按地点列出在此处的人、正在来此处的人（到站时间、下一站），位置不明的单列。
+  //   只读 whereabouts.board()（world.where + dayRoute + calendar 合成的唯一读口），每条标来源。
+  function peopleBoard() {
+    const b = WA.whereabouts && typeof WA.whereabouts.board === 'function' ? (function () { try { return WA.whereabouts.board(); } catch (e) { return null; } })() : null;
+    if (!b || !b.ok) return '<p class="wa-dim" data-wa-whereabouts="absent">人物位置读不到（engines/whereabouts.js 未装载）。</p>';
+    if (!b.total) return '<p class="wa-dim" data-wa-whereabouts="empty">还没有登记过位置的人。</p>';
+    const src = function (r) { return '<span class="wa-dim">（' + r.sources.map(esc).join(' + ') + '）</span>'; };
+    const who = function (r, coming) {
+      return '<li data-wa-person="' + esc(r.name) + '"><b>' + esc(r.name) + '</b> '
+        + (coming ? '从' + esc(r.from) + '来，还剩 ' + esc(r.left) + ' 分钟' + (r.eta ? '，约 ' + esc(r.eta) + ' 到' : '') : esc(r.text))
+        + (r.next ? ' · ' + esc(r.next) : '') + ' ' + src(r) + '</li>';
+    };
+    return '<div data-wa-whereabouts="board">' + b.places.map(function (g) {
+      return '<details open><summary>' + esc(g.place) + '（在此 ' + g.here.length + ' · 在来的路上 ' + g.coming.length + '）</summary><ul>'
+        + g.here.map(function (r) { return who(r, false); }).join('')
+        + g.coming.map(function (r) { return who(r, true); }).join('') + '</ul></details>';
+    }).join('')
+      + (b.unknown.length ? '<details><summary>位置不明（' + b.unknown.length + '）</summary><ul>' + b.unknown.map(function (r) { return who(r, false); }).join('') + '</ul></details>' : '')
+      + '</div>';
+  }
+
   function render() {
     const viewEditor = WA.mapEditor;
     const viewGenerator = WA.mapGenerator;
@@ -176,7 +197,8 @@
         + ' 次 · 词表 ' + n(dg.suffixes) + ' 项') : '')
       + '</div>';
 
-    return '<section><h3>地方图志</h3>' + localGazette() + '</section>' + head + bar + setBar + out + stat
+    return '<section><h3>人在哪</h3>' + peopleBoard() + '</section>'
+      + '<section><h3>地方图志</h3>' + localGazette() + '</section>' + head + bar + setBar + out + stat
       + '<div id="wa-map-canvas" class="wa-map-canvas" style="height:420px;overflow:auto;border:1px solid rgba(255,255,255,0.08);border-radius:6px;margin-top:8px">' + canvas + '</div>'
       + '<div class="wa-dim">读法：面（水/区/街区）在下、路（线）在中、点（POI）在上；每个面/点都带 data-name，可在控制台按名字查。</div>'
       + '<textarea id="wa-map-json" class="wa-input" title="生成结果原文（只读）—— 逐条 addPoly/addRect/addRoad/addPoi，点「导出」后可复制" style="display:none;width:100%;height:120px;margin-top:6px" readonly></textarea>';
@@ -302,7 +324,7 @@
   }
 
   WA.panelMapPage = {
-    localGazette,
+    localGazette, peopleBoard,
     render: render,
     bind: bind,
     /** 只读快照（给锁与诊断用；不含 DOM）。 */
