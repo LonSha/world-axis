@@ -277,7 +277,9 @@
   WA.readerMemory = {
     VERSION: VERSION,
     STORE_KEY: STORE_KEY,
-    GRADES: GRADE_ORDER.slice(),
+    // GRADES 曾作为独立常量导出，但 view().byGrade 已经逐档报出同一份分级，
+    //   而按 O8 口径它是「产品面与测试面都零引用」的**冗余副本**（不是待接的接口）。
+    //   冗余导出按纪律删除，不登记 —— 登记是留给「有真实用途、暂时没消费者」的口。
     note: note,
     stateOf: stateOf,
     gradeOf: gradeOf,

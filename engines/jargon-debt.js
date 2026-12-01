@@ -216,7 +216,8 @@
   WA.jargonDebt = {
     VERSION: VERSION,
     STORE_KEY: STORE_KEY,
-    COMMON_SIZE: COMMON.length + __commonExtra.length,
+    // COMMON_SIZE 曾作为独立常量导出，但 view().commonSize 报的是同一个读数，
+    //   且产品面与测试面都零引用 ⇒ 按 O8 口径属**冗余副本**，删除而不是登记。
     setCommon: setCommon,
     COMMON_CAP: COMMON_CAP,
     note: note,
