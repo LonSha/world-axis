@@ -955,6 +955,7 @@
     'engines/history-provenance.js': 'historyProv',
     // v2.517.0（V26）：六引擎可选导出（无头环境缺 settingsBus 时走 shadow 回退，仍可加载）
     'engines/model-receipt.js': 'modelReceipt',
+    'engines/model-fingerprint.js': 'modelFingerprint',   // V33 EX7
     'engines/token-budget.js': 'tokenBudget',
     'engines/model-pin.js': 'modelPin',
     'engines/call-timeline.js': 'callTimeline',

@@ -3284,7 +3284,16 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
             <button class="wa-btn wa-mini wa-ch-fetch">拉取清单</button>
             <button class="wa-btn wa-mini wa-ch-save">保存</button>
             <button class="wa-btn wa-mini wa-ch-probe" title="发一次 8 项拄写探针（1 个短请求），只判「像不像高阶模型」；不进世界、不进正文">身份探针</button>
+            <button class="wa-btn wa-mini wa-ch-fp" title="发一次三问数值指纹探针（1 个短请求，本会话限次），与参考指纹及服务端回执对证；不进世界、不进正文">数值指纹</button>
+            <button class="wa-btn wa-mini wa-ch-fp-pin" title="把这条通道最近一次指纹设为参考（确认是你要的模型时再点）">设为参考</button>
           </div>
+          <div class="wa-dim wa-ch-fp-hint">${(() => {
+            // V33 EX7：数值指纹读数 —— 只读 modelFingerprint.view（措辞由引擎 textOf 出，面板不另写）。
+            const F = WA.modelFingerprint;
+            const v = (F && typeof F.view === 'function') ? F.view(c.name) : null;
+            if (!v || !v.enabled) return '';
+            return (v.text ? esc('数值指纹：' + v.text) + ' · ' : '') + esc('本会话还可探 ' + v.left + '/' + v.maxRuns + ' 次');
+          })()}</div>
           <div class="wa-dim wa-ch-probe-hint">${(() => {
             const cp = WA.channelProbe;
             const last = (cp && cp.diagnose && cp.diagnose().last) || null;
@@ -13923,6 +13932,29 @@ on('#wa-desk-show', showDesk);
           renderBody();
         } catch (e) { if (hintEl) hintEl.textContent = '探针失败：' + ((e && e.message) || '?'); }
         probeBtn.disabled = false;
+      };
+      // V33 EX7：数值指纹 —— 人工触发、限次、不并发；结论三态（match / mismatch / unknown）由引擎判，
+      //   面板只转述 textOf。设为参考只认本会话该通道最近一次拿到的指纹。
+      const fpBtn = box.querySelector('.wa-ch-fp');
+      if (fpBtn) fpBtn.onclick = async () => {
+        const hintEl = box.querySelector('.wa-ch-fp-hint');
+        const F = WA.modelFingerprint;
+        if (!F || typeof F.runOnce !== 'function') { hintEl && (hintEl.textContent = '数值指纹引擎未加载'); return; }
+        fpBtn.disabled = true;
+        if (hintEl) hintEl.textContent = '数值指纹探测中（1 个短请求）…';
+        try {
+          const r = await F.runOnce({ channel: box.dataset.chan });
+          if (hintEl) hintEl.textContent = '数值指纹：' + (r.text || r.reason || '?');
+        } catch (e) { if (hintEl) hintEl.textContent = '数值指纹失败：' + ((e && e.message) || '?'); }
+        fpBtn.disabled = false;
+      };
+      const fpPin = box.querySelector('.wa-ch-fp-pin');
+      if (fpPin) fpPin.onclick = () => {
+        const hintEl = box.querySelector('.wa-ch-fp-hint');
+        const F = WA.modelFingerprint;
+        if (!F || typeof F.pin !== 'function') return;
+        const r = F.pin(box.dataset.chan);
+        if (hintEl) hintEl.textContent = r.ok ? '已设为参考（共 ' + r.refs + ' 条参考）。之后的探测按它比对。' : '没设成：' + (r.hint || r.reason);
       };
       // v2.517.0：候选下拉 change → 只回填输入框（保存仍走既有 .wa-ch-save 路径，setChannel 白名单不被污染）。
       const cands = box.querySelector('.wa-ch-cands');

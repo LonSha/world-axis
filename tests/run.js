@@ -1157,6 +1157,7 @@ const LOAD = [
   'engines/save-throttle.js',        // OPV25-5 存盘节流尾随补存
   'engines/history-provenance.js',   // OPV25-6 历史读数来源身份
   'engines/model-receipt.js',        // OPV26-1 模型响应回执账
+  'engines/model-fingerprint.js',    // V33 EX7 数值指纹探针
   'engines/token-budget.js',         // OPV26-3 用量延迟分位视图
   'engines/model-pin.js',            // OPV26-3b 模型钉版守卫
   'engines/call-timeline.js',        // OPV26-4 单轮调用时间线
@@ -23055,6 +23056,9 @@ await runScript('./world-checkup-v33.js');
 // V33 EX5 + EX6：人物页「他知道什么」与此刻页镜头切换（同一视角读口 perspective.reach / antiOmniscience.perceivedLines）。
 //   单独跑：node tests/lens-knows-v33.js
 await runScript('./lens-knows-v33.js');
+// V33 EX7：模型数值指纹探针（engines/model-fingerprint.js + 连接页按钮）。人工触发、限次、三态、与回执对证。
+//   单独跑：node tests/model-fingerprint-v33.js
+await runScript('./model-fingerprint-v33.js');
 // V33 OP1 收口：12-01 批次新增的三个测试一直没挂载（orphan-lock-v2750 [B] 报 unregistered-orphan）。
 //   三者都是「直跑即判、失败非零退出」的脚本体，按 spawn 档挂载。
 //   单独跑：node tests/return-mail.js / node tests/horizon-receipt-versions.js / node tests/livelihood-scene.js

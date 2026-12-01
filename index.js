@@ -1729,6 +1729,7 @@
     // v2.517.0（V26 模型可观测性批）：六引擎全部只读调用台账 + settingsBus，
     //   装载期零上游读、不写 store、不落盘 ⇒ 不入 evict SITES。排位沿用 V25 段之后、ui/panel.js 之前。
     'engines/model-receipt.js',        // OPV26-1 模型响应回执账 / req≠resp 漂移计数 + TPS
+    'engines/model-fingerprint.js',    // V33 EX7 数值指纹探针（人工触发、限次，与回执对证）
     'engines/token-budget.js',         // OPV26-3 用量延迟分位视图 / p50/p95 + 债务点名
     'engines/model-pin.js',            // OPV26-3b 模型钉版守卫 / 未钉不判 / 回执缺席不判
     'engines/call-timeline.js',        // OPV26-4 单轮调用时间线 / 关键渠道占比

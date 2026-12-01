@@ -29,6 +29,10 @@
       if (WA.requestAttrib && typeof WA.requestAttrib.view === 'function') return WA.requestAttrib.view(o || {});
       return { ok: false, refusal: 'request-attrib-unavailable' };
     },
+    'modelFingerprint.view': function (o) {   // V33 EX7：只读路由（发请求只在连接页按钮上）
+      if (WA.modelFingerprint && typeof WA.modelFingerprint.view === 'function') return WA.modelFingerprint.view((o && o.channel) || '');
+      return { ok: false, refusal: 'modelFingerprint-unavailable' };
+    },
     'worldCheckup.build': function () {   // V33 EX4：只读路由，无副作用
       if (WA.worldCheckup && typeof WA.worldCheckup.build === 'function') return WA.worldCheckup.build();
       return { ok: false, refusal: 'world-checkup-unavailable' };
