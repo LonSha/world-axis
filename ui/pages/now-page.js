@@ -406,6 +406,8 @@
       WA.evolution.tick();
       // V33 EX1：守候只推轮次、不跑 after 链 ⇒ 人物之间的约原地不动。这里补推一次日程。
       if (WA.evolution.roundOf() === before + 1 && WA.scheduleLoop) safe(function () { WA.scheduleLoop.tick(); }, null);
+      // V33 EX2：信任修复读本轮刚结的约，同理补推一次（顺序与 after 链 31 → 32 一致）。
+      if (WA.evolution.roundOf() === before + 1 && WA.trustRepair) safe(function () { WA.trustRepair.tick(); }, null);
       return WA.evolution.roundOf() === before + 1 ? '你又等了一轮。现在是第 ' + (before + 1) + ' 轮。' : '轮次尚未确认。';
     }
     if (action === 'seal') return takeSeal(row);

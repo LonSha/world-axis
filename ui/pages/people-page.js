@@ -186,6 +186,21 @@
       });
     });
   }
+  // V33 EX2：信任修复 —— 停火或收下赔偿之后，信任要靠守约挣回来。读 trustRepair.view()（快照），
+  //   每条账给状态（在修复中 / 已恢复 / 又破了）和最近两条依据。关闭或无账时不渲染。
+  function trustBlock(name) {
+    if (!WA.trustRepair || typeof WA.trustRepair.view !== 'function') return '';
+    if (!safe(function () { return WA.trustRepair.getSettings().enabled; }, false)) return '';
+    const rows = safe(function () { return WA.trustRepair.view(name).rows || []; }, []);
+    if (!rows.length) return '';
+    return '<div class="wa-people-trust">' + rows.slice(0, 3).map(function (r) {
+      const other = r.who === name ? r.target : r.who;
+      const tail = (r.evidence || []).slice(-2).map(function (e) { return '<li>' + esc(e.text) + '</li>'; }).join('');
+      return '<p class="wa-people-trust-row is-' + esc(r.status) + '"><b>与' + esc(other) + '的信任：' + esc(r.statusText) + '</b>'
+        + (r.status === 'repairing' ? '（守约 ' + Number(r.kept || 0) + '/' + Number(r.required || 0) + '）' : '') + '</p>'
+        + (tail ? '<ul class="wa-people-trust-why">' + tail + '</ul>' : '');
+    }).join('') + '</div>';
+  }
   function personCard(person, key, index, recKey) {
     const p = person || {};
     const name = p.name || key || ('人物 ' + (index + 1));
@@ -207,6 +222,7 @@
       + '<div class="wa-people-card-head"><h3>' + esc(name) + '</h3>'
       + (tags.length ? '<span class="wa-people-tag-count">' + tags.length + ' 个印象</span>' : '') + '</div>'
       + (line ? '<p class="wa-people-relation">' + esc(line) + '</p>' : '<p class="wa-people-relation is-quiet">还没有足够的相处记录。</p>')
+      + trustBlock(name)
       + tagHtml
       + actHtml + contact
       + '</article>';

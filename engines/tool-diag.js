@@ -363,6 +363,16 @@
         skipped: st.skipped, lastReason: st.lastReason };
     });
   }
+  // V33 EX2：信任修复面 —— trust-repair 立了几条账、守约几次、恢复/又破几次。纯读 stat()/getSettings()。
+  function secTrustRepair() {
+    return safe(function () {
+      if (!WA.trustRepair || typeof WA.trustRepair.stat !== 'function') return { error: 'engines/trust-repair.js 未加载（信任修复读数缺席）' };
+      const st = WA.trustRepair.stat();
+      const cfg = WA.trustRepair.getSettings();
+      return { enabled: !!(cfg && cfg.enabled === true), required: st.required,
+        ticks: st.ticks, opened: st.opened, kept: st.kept, restored: st.restored, broken: st.broken, lastReason: st.lastReason };
+    });
+  }
   function secDormantLadder() {
     return safe(function () {
       if (!WA.dormantLadder || typeof WA.dormantLadder.view !== 'function') return { error: 'dormantLadder 模块不可用' };
@@ -4934,7 +4944,7 @@ actions: WA.life.ACTIONS || [], commitments: WA.life.COMMITMENTS || []
   // ── 汇总 ──
   function collect() {
     const diag = {
-      meta: secMeta(), env: secEnv(), modules: secModules(), visibility: secVisibility(), style: secStyle(), life: secLife(), factionGraph: secFactionGraph(), noesis: secNoesis(), lifeline: secLifeline(), perfLedger: secPerfLedger(), tapeStore: secTapeStore(), intel: secIntel(), perspective: secPerspective(), sediment: secSediment(), org: secOrg(), longline: secLongline(), foreshadow: secForeshadow(), dormantLadder: secDormantLadder(), act: secAction(), appointment: secAppointment(), scheduleLoop: secScheduleLoop(), causal: secCausal(), opportunity: secOpportunity(), recipe: secRecipe(),
+      meta: secMeta(), env: secEnv(), modules: secModules(), visibility: secVisibility(), style: secStyle(), life: secLife(), factionGraph: secFactionGraph(), noesis: secNoesis(), lifeline: secLifeline(), perfLedger: secPerfLedger(), tapeStore: secTapeStore(), intel: secIntel(), perspective: secPerspective(), sediment: secSediment(), org: secOrg(), longline: secLongline(), foreshadow: secForeshadow(), dormantLadder: secDormantLadder(), act: secAction(), appointment: secAppointment(), scheduleLoop: secScheduleLoop(), trustRepair: secTrustRepair(), causal: secCausal(), opportunity: secOpportunity(), recipe: secRecipe(),
       // v2.231.0（OPT-8）：世界词汇面（货币 / 配方 / 判定维度 / 题材目录 + 逐配方前置自洽）。
       //   与 recipe 节分列：那一节答「这一局按哪张配方跑」，本节答「这一局用哪些词」。
       playerArchive: safe(function () { const v = WA.playerArchive.view(); return { settings: WA.playerArchive.getSettings(), count: v.works.length, rounds: v.works.map(function (x) { return x.round; }), note: v.note }; }, {}),

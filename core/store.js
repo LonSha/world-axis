@@ -39,6 +39,7 @@
   function defaultWorldState() {
     return {
       schemaVersion: SCHEMA_VERSION,
+      trustRepair: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
       scheduleLoop: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
       commodityCirculation: {"stockpiles":{},"debts":{},"blacklists":{},"_stats":{"transfers":0,"debtsIssued":0,"debtsSettled":0,"defaultsCount":0,"lastReason":""}},
       somaticTrauma: {"wounds":{},"bloodLevels":{},"_stats":{"woundsInflicted":0,"triagesPerformed":0,"amputations":0,"shockEpisodes":0}},
@@ -1826,6 +1827,7 @@
     return { state: target, filled: filled, conflicts: conflicts };
   }
   const __BOUNDED_CAPS = {
+    'trustRepair.items': { cap: 200, kind: 'object', site: 'trust-repair.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'scheduleLoop.items': { cap: 200, kind: 'object', site: 'schedule-loop.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     // v2.524.0（OPV28）：治理面的五个数组键，全部有界；引擎内挤出与这里逐条对齐。
     productionQueue: { cap: 60, kind: 'array', site: 'narrative-preset.js cap()/drain()' },

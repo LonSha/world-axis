@@ -854,6 +854,8 @@
     'engines/letter-post.js',
     // V33 EX1：人物日程闭环。调用期读 appointment / world / travelDesk / fondness，须晚于 letter-post。
     'engines/schedule-loop.js',
+    // V33 EX2：信任修复轴。调用期读 humanRealism / appointment，after 链排在 scheduleLoop 之后。
+    'engines/trust-repair.js',
     // v2.524.0（X6）：世界简报 —— 拼图板 / 世界一句话 / 安静的权利 / 世界年表。
     //   硬依赖：须晚于 engines/hearsay-ledger.js（拼图板读它落的 shard）；
     //   须早于 render/inject.js（注入读 worldBrief.buildBlock()）。

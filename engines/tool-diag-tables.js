@@ -21,6 +21,7 @@
   const WA = G.WorldAxis = G.WorldAxis || {};
 
   const MODULE_EXPORTS = {
+    'engines/trust-repair.js': 'trustRepair',   // 2.524.0: OPV29-25 脚手架生成
     'engines/schedule-loop.js': 'scheduleLoop',   // 2.524.0: OPV29-25 脚手架生成
     // v2.529.0（OPV29-04）：惰性档引擎自己。它有产品读点（index.js 的 WA.lazyLoad.bind/add），
     //   所以在出口契约串里也确实有它 ⇒ 该进表。其余 22 个惰性项零读、不进表
