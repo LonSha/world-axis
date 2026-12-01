@@ -41,6 +41,30 @@
   var _stat = { scenes: 0, traces: 0, refused: 0, lastReason: '', faults: {} };
   function noteFault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
 
+  // null 表示确定不应入镜；空串表示档案没有地点，只能用于未指定地点的概览。
+  function scenePosition(person, p) {
+    var pos = WA.world && typeof WA.world.where === 'function' ? WA.world.where(person) : null;
+    if (pos && pos.ok) {
+      if (pos.inTransit || pos.reason === 'halted') return null;
+      if (pos.arrived) return clean(pos.place, 60);
+    }
+    var status = clean(p.status || p.action, 30);
+    if (status === 'traveling' || status === 'on_the_road' || status === 'transit') return null;
+    return clean(p.location || p.place, 60);
+  }
+
+  function presentAt(people, place) {
+    var names = [], keys = Object.keys(people || {});
+    for (var i = 0; i < keys.length && names.length < 8; i++) {
+      var p = people[keys[i]];
+      if (!p) continue;
+      var name = clean(p.name || keys[i].replace(/^p_/, ''), 60);
+      var loc = scenePosition(name, p);
+      if (loc !== null && (!place || loc === place)) names.push(clean(name, 40));
+    }
+    return names;
+  }
+
   /**
    * 当前场景摘要：按实际状态聚合相关人物、地点、待处理变化和可采取行动。
    * 不复制上一场快照，每帧实时读取。
@@ -59,34 +83,7 @@
     // 当前地点：优先入参，次从 region 取
     var place = clean(o.place || (s.region && s.region.currentPlace) || '', 60);
 
-    // 在场人物：根据物理地点与旅行状态真实过滤
-    var present = [];
-    if (s.people) {
-      var keys = Object.keys(s.people);
-      var matched = [];
-      for (var pi = 0; pi < keys.length; pi++) {
-        var k = keys[pi];
-        var p = s.people[k];
-        if (!p) continue;
-        var pname = clean(p.name || k.replace(/^p_/, ''), 40);
-        var pst = clean(p.status || p.action || '', 30);
-        var ploc = clean(p.location || p.place || '', 60);
-
-        // 旅行在途中人员绝不在当前地点现场
-        if (pst === 'traveling' || pst === 'on_the_road' || pst === 'transit') continue;
-
-        // 若指定了具体地点且人物有明确地点，核对是否匹配
-        if (place && ploc && ploc !== place) continue;
-
-        matched.push(pname);
-      }
-      if (matched.length > 0 || place) {
-        present = matched.slice(0, 8);
-      } else {
-        // 无地点约束时的向后兼容兜底
-        present = keys.slice(0, 6).map(function (k) { return clean(k.replace(/^p_/, ''), 40); });
-      }
-    }
+    var present = presentAt(s.people, place);
 
     // 待处理变化：从 causal chains 取 pending/delayed
     var viewer = clean(o.who || o.viewer, 40);
@@ -291,6 +288,20 @@
     };
   }
 
+  function latestReceipt(inbox, eventId) {
+    var latest = null, latestAt = -Infinity;
+    for (var m of inbox) {
+      if (!m || m.delivered === false || (m.ref || m.topic || m.id) !== eventId) continue;
+      var accepted = ['delivered', 'received', 'read'];
+      if ((m.stage && !accepted.includes(m.stage)) || (m.status && !accepted.includes(m.status))) continue;
+      // 旧回执只记 at；同刻或都缺时间时，后登记的记录优先。
+      var at = num(m.receivedAt ?? m.at ?? -Infinity) ?? -Infinity;
+      if (at >= latestAt) { latest = m; latestAt = at; }
+    }
+    return latest && { ref: clean(eventId, 40), basis: 'inbox', title: clean(latest.title || '收到传讯', 60),
+      summary: clean(latest.text || latest.summary, 80), at: Number.isFinite(latestAt) ? latestAt : 0 };
+  }
+
   /**
    * 场外变化经实际感知/传讯进入当前视角。
    * 严格保护局部知情：只呈现主角已目击或通过信使/回执已获知的场外变化，不泄露远方秘密。
@@ -299,7 +310,7 @@
     var person = clean(who, 40);
     var o = opts || {};
     var s = state();
-    var isAllKnowing = (o.allKnowing === true) || person === 'author' || person === 'narrator' || !person;
+    var isAllKnowing = o.allKnowing === true;
 
     // 从 noesis state 取该人物已感知的事实
     var items = [];
@@ -307,7 +318,10 @@
     var people = noe.people || {};
     var pdata = people[person] || {};
     var facts = pdata.facts || {};
-    var fkeys = Object.keys(facts).slice(0, 8);
+    var fkeys = person ? Object.keys(facts).filter(function (key) {
+      var f = facts[key];
+      return f && typeof f === 'object' && f.known !== false;
+    }).slice(0, 8) : [];
     items = fkeys.map(function (fk) {
       var f = facts[fk] || {};
       return {
@@ -322,28 +336,43 @@
     var chron = Array.isArray(s.chronicle) ? s.chronicle : [];
     var pRecord = s.people ? (s.people['p_' + person] || s.people[person]) : null;
 
-    var horizon = chron.filter(function (c) {
-      if (!c || !c.horizon || clean(c.visibility, 20) === 'hidden') return false;
-      if (isAllKnowing) return true;
-
-      // 角色模式：必须有真实的知情/传讯凭据（通知、目击、涉事引用或收件箱）
-      var isRecipient = Array.isArray(c.recipients) && (c.recipients.indexOf(person) >= 0 || c.recipients.indexOf('p_' + person) >= 0);
-      var isWitness = Array.isArray(c.witnesses) && (c.witnesses.indexOf(person) >= 0 || c.witnesses.indexOf('p_' + person) >= 0);
-      var isRef = Array.isArray(c.refs) && (c.refs.indexOf(person) >= 0 || c.refs.indexOf('p_' + person) >= 0);
-      var inInbox = pRecord && Array.isArray(pRecord.inbox) && pRecord.inbox.some(function (m) {
-        return m && (m.id === c.id || m.ref === c.id || m.topic === c.id);
-      });
-      var inFacts = !!(facts && (facts[c.id] || facts[c.title]));
-
-      return isRecipient || isWitness || isRef || inInbox || inFacts;
-    }).slice(0, 4).map(function (c) {
-      return {
-        ref: clean(c.id, 40),
-        title: clean(c.title, 60),
-        summary: clean(c.summary || '', 80),
-        at: num(c.at) || 0
-      };
-    });
+    var inbox = pRecord && Array.isArray(pRecord.inbox) ? pRecord.inbox : [];
+    var horizon = [];
+    for (var i = 0; i < chron.length && horizon.length < 4; i++) {
+      var c = chron[i];
+      if (!c || !c.horizon || clean(c.visibility, 20) === 'hidden') continue;
+      var witnessed = person && Array.isArray(c.witnesses) &&
+        (c.witnesses.indexOf(person) >= 0 || c.witnesses.indexOf('p_' + person) >= 0);
+      if (isAllKnowing) {
+        horizon.push({ ref: clean(c.id, 40), basis: 'author',
+          title: clean(c.title, 60), summary: clean(c.summary || c.desc, 80), at: num(c.at) || 0 });
+        continue;
+      }
+      // 收件人名单和 refs 不证明到达；同名标题和缺失的 id 都不能关联两份记录。
+      if (!person) continue;
+      var hasId = typeof c.id === 'string' && !!c.id.trim();
+      var receipt = hasId && latestReceipt(inbox, c.id);
+      var view = hasId && WA.epistemicView && WA.epistemicView.buildView(person, c.id, { registeredOnly: true });
+      if (view && view.summary) {
+        var firsthand = witnessed && view.source === 'witnessed';
+        var held = { ref: clean(c.id, 40), basis: firsthand ? 'witness' : 'belief',
+          title: firsthand ? '本人目击' : '本人所持版本', summary: clean(view.summary, 100),
+          source: clean(view.source, 30), certainty: clean(view.certainty, 20), at: num(view.at) || 0 };
+        if (receipt) held.receipt = receipt;
+        horizon.push(held);
+        continue;
+      }
+      // 单有目击名单只证明目击过，不证明看见了纪事里的每个细节。
+      var witnessOnly = witnessed && { ref: clean(c.id, 40), basis: 'witness', title: '目击细节未记录', summary: '', at: num(c.at) || 0 };
+      if (!hasId) { if (witnessOnly) horizon.push(witnessOnly); continue; }
+      var fact = Object.prototype.hasOwnProperty.call(facts, c.id) && facts[c.id];
+      if (receipt) {
+        horizon.push(receipt);
+      } else if (fact && typeof fact === 'object' && fact.known !== false && (fact.summary || fact.text)) {
+        horizon.push({ ref: clean(c.id, 40), basis: 'fact', title: clean(fact.title || '已知线索', 60),
+          summary: clean(fact.summary || fact.text, 80), at: num(fact.receivedAt) || num(fact.at) || 0 });
+      } else if (witnessOnly) horizon.push(witnessOnly);
+    }
     return {
       ok: true,
       who: person,
@@ -496,26 +525,9 @@
     var o = opts || {};
     var s = state();
     var viewer = clean(o.who || o.viewer, 40);
-    var place = clean(o.place || (s.region && s.region.currentPlace) || (s.people && viewer && s.people['p_' + viewer] && s.people['p_' + viewer].location) || '', 60);
-
-    // 1. 在场人物（物理在场，排除在途）
-    var present = [];
-    if (s.people) {
-      var keys = Object.keys(s.people);
-      var matched = [];
-      for (var pi = 0; pi < keys.length; pi++) {
-        var k = keys[pi];
-        var p = s.people[k];
-        if (!p) continue;
-        var pname = clean(p.name || k.replace(/^p_/, ''), 40);
-        var pst = clean(p.status || p.action || '', 30);
-        var ploc = clean(p.location || p.place || '', 60);
-        if (pst === 'traveling' || pst === 'on_the_road' || pst === 'transit') continue;
-        if (place && ploc && ploc !== place) continue;
-        matched.push(pname);
-      }
-      present = matched.slice(0, 8);
-    }
+    var viewerRecord = s.people && viewer && s.people['p_' + viewer];
+    var place = clean(o.place || (s.region && s.region.currentPlace) || (viewerRecord && scenePosition(viewerRecord.name || viewer, viewerRecord)) || '', 60);
+    var present = presentAt(s.people, place);
 
     // 2. 可见变化
     var visibleChanges = [];
@@ -652,7 +664,138 @@
     };
   }
 
+  // 同类只选一项。相同优先级取最后登记的一项，不依赖读取次数轮换。
+  function pickSceneRow(rows, rank) {
+    let best = null, score = 0;
+    for (const row of (Array.isArray(rows) ? rows : [])) {
+      const n = row && rank(row);
+      if (n > 0 && n >= score) { best = row; score = n; }
+    }
+    return best;
+  }
+
+  function dailySceneLines(s, viewer, present, local) {
+    const lines = [], mutual = (a, b) => a !== b && present.has(a) && present.has(b) && (a === viewer || b === viewer);
+    const care = pickSceneRow(s.careChain?.commitments, c => local(c.placeId) && mutual(c.caregiver, c.ward) &&
+      (c.status === 'delayed' || c.status === 'breached' ? 2 : c.status === 'active' ? 1 : 0));
+    if (care) {
+      const delayed = care.status === 'delayed' || care.status === 'breached';
+      // 转介至机构不等于原经手人又在值班；只认最后一笔同一承诺的具名交接。
+      const history = Array.isArray(care.referralHistory) ? care.referralHistory : [];
+      const ref = history.length && Array.isArray(s.careChain.referrals) && s.careChain.referrals.find(r => r && r.id === history[history.length - 1] && r.commitmentId === care.id);
+      if (!history.length || (ref && ref.toCaregiver === care.caregiver)) {
+        const delay = delayed && Number.isSafeInteger(care.delaysCount) && care.delaysCount > 0 ? '，照护已延误' + care.delaysCount + '次' : '';
+        lines.push(clean(care.caregiver, 40) + (ref ? '接手了' : '约定照看') + clean(care.ward, 40) + (ref ? '的照护' : '') + delay + (care.status === 'breached' ? '，约定已失约' : '') + '。');
+      }
+    }
+    const job = pickSceneRow(s.production?.jobs, j => local(j.place) && j.recipe &&
+      (j.by === viewer || j.supervisedBy === viewer || (Array.isArray(j.crew) && j.crew.some(c => c && c.who === viewer))) &&
+      (j.status === 'paused' ? 3 : j.status === 'running' ? 2 : j.status === 'done' ? 1 : 0));
+    if (job) {
+      const progress = Number.isSafeInteger(job.done) && Number.isSafeInteger(job.days) && job.days > 0 && job.done >= 0 && job.done <= job.days ? '，' + job.days + '天工期已做' + job.done + '天' : '';
+      const phase = job.status === 'paused' ? (job.pausedReason === 'short-input' ? '因缺料停工' : '暂时停工') : job.status === 'done' ? '工序已完' : '仍在做';
+      lines.push('经手的「' + clean(job.recipe, 44) + '」' + phase + progress + '。');
+    }
+    const guarantee = pickSceneRow(s.customLax?.guarantees, g => g.guarantor === viewer && g.debtor && g.creditor && (present.has(g.debtor) || present.has(g.creditor)) && Number.isFinite(g.maxLiability) && g.maxLiability > 0 && (g.status === 'claimed' ? 2 : g.status === 'active' ? 1 : 0));
+    if (guarantee) {
+      const g = guarantee, claim = g.status === 'claimed' && Number.isFinite(g.claimedAmount) && g.claimedAmount >= 0 && g.claimedAmount <= g.maxLiability ? '；已被索赔' + g.claimedAmount : '';
+      lines.push('曾为' + clean(g.debtor, 40) + '向' + clean(g.creditor, 40) + '作保，上限' + g.maxLiability + claim + '。');
+    }
+    const favor = pickSceneRow(s.customLax?.favors, f => mutual(f.fromWho, f.toWho) && f.task && ['active','fulfilled','breached'].includes(f.status) ? 1 : 0);
+    if (favor) {
+      // 期待是施助人的态度，不是受助人的承诺。双方都可记得当时实际做的事。
+      const expectation = favor.fromWho === viewer && favor.status === 'active' ? (favor.expectation === false ? '，当时不图回报' : favor.expectation === true ? '，当时盼着以后有人搭把手' : '') : '';
+      lines.push(clean(favor.fromWho, 40) + '曾帮' + clean(favor.toWho, 40) + '做过「' + clean(favor.task, 48) + '」' + expectation + '。');
+    }
+    return lines;
+  }
+
+  function livelihoodLines(s, viewer, present, local, vis) {
+    const rows = r => Array.isArray(r) ? r : [];
+    const text = v => typeof v === 'string' && v.trim() ? clean(v, 36) : '';
+    const localLines = [], personal = [];
+    // 重逢时只取个人合同；同名组织、代收人不等于签约人。
+    const c = vis.commission !== false && pickSceneRow(s.commission?.contracts, c =>
+      c.principalKind === 'person' && c.agentKind === 'person' && c.principal !== c.agent &&
+      (viewer === c.principal || viewer === c.agent) && present.has(c.principal) && present.has(c.agent) && text(c.title) &&
+      ['active', 'completed'].includes(c.status) && Number.isSafeInteger(c.currentStage) && c.currentStage >= 0 && c.currentStage < rows(c.stages).length ? 1 : 0);
+    if (c) {
+      const stage = c.stages[c.currentStage], prev = c.stages[c.currentStage - 1];
+      const verified = r => r && r.status === 'done' && text(r.receiptId) && text(r.label);
+      const prefix = '「' + text(c.title) + '」：';
+      if (c.status === 'active' && stage?.status === 'active' && text(stage.label)) localLines.push(prefix + (verified(prev) ? '「' + text(prev.label) + '」已有回执，' : '') + '眼下要办「' + text(stage.label) + '」。');
+      if (c.status === 'completed' && verified(stage)) localLines.push(prefix + '末段「' + text(stage.label) + '」已有回执。');
+    }
+    let trade = null, seller = '';
+    if (vis.stall !== false) for (const stall of rows(s.stalls?.rows)) {
+      if (!stall || !local(stall.place) || !text(stall.owner)) continue;
+      for (const r of rows(stall.ledger)) if (r && (r.buyer === viewer || stall.owner === viewer && !stall.away) && text(r.buyer) && text(r.resource) && Number.isFinite(r.qty) && r.qty > 0 && Number.isFinite(r.at) && (!trade || r.at >= trade.at)) { trade = r; seller = stall.owner; }
+    }
+    if (trade) {
+      const buyer = trade.buyer === viewer, amount = buyer ? trade.total : trade.sellerNet;
+      const money = Number.isFinite(amount) && amount >= 0 && text(trade.currency) ? (buyer ? '，实付' : '，税后入账') + amount + text(trade.currency) : '';
+      localLines.push((buyer ? '曾从' + text(seller) + '的摊上买了' : '摊账记着' + text(trade.buyer) + '买走了') + text(trade.resource) + '×' + trade.qty + money + '。');
+    }
+    const v = vis.survey !== false && pickSceneRow(s.survey?.views, v => v.who === viewer && local(v.place) && ['heard','confirmed'].includes(v.know) ? 1 : 0);
+    if (v) localLines.push(v.know === 'heard' ? '此地有过耳闻，勘察簿还没有本人的确认。' : '勘察簿上，此地已有本人确认的记录。');
+    const p = vis.research !== false && pickSceneRow(s.research?.projects, p => p.by === viewer && text(p.hypothesis) && ['hypothesis','experimenting','failed','confirmed'].includes(p.status) ? 1 : 0);
+    if (p) {
+      const clue = rows(p.clues).find(k => k && !k.from && k.kind === 'prerequisite-missing' && rows(k.missing).some(text));
+      const phase = Number.isSafeInteger(p.phase) && Number.isSafeInteger(p.phases) && p.phase > 0 && p.phase < p.phases ? '，已做完' + p.phases + '步中的' + p.phase + '步' : '';
+      const inherited = rows(p.clues).some(k => k && text(k.from));
+      const result = p.status === 'confirmed' && text(p.id) && rows(s.research.discoveries).some(d => d && d.projectId === p.id && d.by === viewer && d.result === p.result) && text(p.result);
+      let fact = p.status === 'failed' ? '试验未成' + (clue ? '，当时缺「' + text(clue.missing.find(text)) + '」' : '') : p.status === 'confirmed' ? '试验已验证' + (result ? '，所得是「' + result + '」' : '') : (inherited ? '带着上次留下的线索再试' : p.status === 'experimenting' ? '正在试验' : '还只是假设') + phase;
+      personal.push('「' + text(p.hypothesis) + '」' + fact + '。');
+    }
+    const t = pickSceneRow(s.training?.rows, t => t.who === viewer && text(t.ability) && ['points','stage'].includes(t.mode) && Number.isSafeInteger(t.sessions) && t.sessions > 0 ? 1 : 0);
+    if (t) {
+      const ab = rows(s.training.abilities).find(a => a && a.name === t.ability && a.mode === t.mode);
+      const name = t.mode === 'stage' && Number.isSafeInteger(t.stage) && text(rows(ab?.stageNames)[t.stage]);
+      personal.push('「' + text(t.ability) + '」实练过' + t.sessions + '次' + (name ? '，练到「' + name + '」' : '') + '。');
+    }
+    return { localLines, personal };
+  }
+
+  function encounterMemory(viewer, visibility) {
+    const s = state(), place = s.region && s.region.currentPlace;
+    if (!viewer || !place || visibility?.memory === false) return '';
+    const present = new Set(Object.values(s.people || {}).filter(p => p && p.name && scenePosition(p.name, p) === place).map(p => p.name));
+    if (!present.has(viewer)) return '';
+    const lines = [], prior = new Map(), labels = { fulfilled: '履约', defaulted: '失约', remedied: '失约后已补偿' };
+    let pair = null;
+    // 承诺按登记顺序追加，只对照同一对在场当事人的两份约定。
+    for (const p of (Array.isArray(s.customLax?.promises) ? s.customLax.promises : [])) {
+      if (!p || !p.subject || p.promiser === p.beneficiary) continue;
+      const other = p.promiser === viewer ? p.beneficiary : p.beneficiary === viewer ? p.promiser : '';
+      if (!present.has(other)) continue;
+      if (Object.prototype.hasOwnProperty.call(labels, p.status)) prior.set(other, p);
+      else if (p.status === 'active' && prior.has(other)) pair = [prior.get(other), p];
+    }
+    if (pair) {
+      const [a, b] = pair;
+      lines.push(clean(a.promiser, 40) + '曾答应' + clean(a.beneficiary, 40) + '「' + clean(a.subject, 44) + '」（' + labels[a.status] + '）；这次是' + clean(b.promiser, 40) + '答应' + clean(b.beneficiary, 40) + '「' + clean(b.subject, 44) + '」。');
+    }
+    const sites = Array.isArray(s.region.places) ? s.region.places.filter(x => x && x.name === place) : [];
+    const siteId = sites.length === 1 ? sites[0].id : null;
+    let recent = null, facility = '';
+    for (const f of (Array.isArray(s.serviceNetwork?.facilities) ? s.serviceNetwork.facilities : [])) {
+      if (!f || !f.name || !f.placeId || (f.placeId !== place && f.placeId !== siteId) || !Array.isArray(f.repairLog)) continue;
+      for (const r of f.repairLog) if (r && r.worker === viewer && (!recent || Number(r.at || 0) >= Number(recent.at || 0))) { recent = r; facility = f.name; }
+    }
+    if (recent) {
+      const costs = Object.entries(recent.materials || {}).filter(([k, n]) => k && Number.isFinite(n) && n > 0).slice(0, 2);
+      lines.push(clean(viewer, 40) + '亲手修过' + clean(facility, 48) + (costs.length ? '，用过' + costs.map(([k, n]) => clean(k, 18) + '×' + n).join('、') : '') + '。');
+    }
+    const local = p => !!p && (p === place || p === siteId);
+    const daily = dailySceneLines(s, viewer, present, local);
+    const life = livelihoodLines(s, viewer, present, local, visibility || {});
+    // 照护、工序与重逢、旧物共享四句预算。稀少的旧事保留位置。
+    const selected = daily.slice(0, 2).concat(life.localLines.slice(0, 1), lines, daily.slice(2), life.localLines.slice(1), life.personal).slice(0, 4);
+    return selected.length ? '【眼前的旧事】' + selected.join(' ') : '';
+  }
+
   WA.sceneNarrative = {
+    encounterMemory: encounterMemory,
     currentScene: currentScene,
     situation: situation,
     traceCausalEchoes: traceCausalEchoes,

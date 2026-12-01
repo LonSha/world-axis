@@ -135,7 +135,7 @@ async function runAll(a, ov) {
     const I = rd('render/inject.js', ov);
     a(I.indexOf("'survey'") > 0 && I.indexOf('survey: true') > 0,
       'A5: 注入源已进 SOURCES 与默认可见表（只加源表不加分支 = 声明了没人消费）');
-    a(I.indexOf('WA.survey.buildBlock()') > 0,
+    a(I.indexOf('WA.survey.buildBlock(privateViewer)') > 0,
       'A5b: 注入分支真消费 buildBlock（只加分支不加源表 = 开关点了零效果）');
     a(I.indexOf("survey: 'worldaxis_survey_settings_v1'") > 0,
       'A5c: 模块开关表已登记（不登记 ⇒ moduleEnabled 返回 null，勾了总开关却说「模块没加载」）');
@@ -254,8 +254,8 @@ async function runAll(a, ov) {
     W.survey.setSettings({ viewer: '甲' });
     const blk = W.survey.buildBlock();
     a(blk.indexOf('[探索与地理发现]') >= 0, 'B8c: 甲有勘察记录 ⇒ 产出注入块');
-    a(blk.indexOf('断崖') >= 0 && blk.indexOf('亲自到过') >= 0,
-      'B8d: 甲的块里断崖在「亲自到过」那一档（同一个人两种身份分得开）');
+    a(blk.includes('断崖（本人已确认）') && blk.includes('已探明：断崖'),
+      'B8d: 本人确认与已抵达的勘察单各有各的依据');
     a(blk.indexOf('渡口') < 0,
       'B8e: **甲不知道渡口 ⇒ 块里没有「渡口」**（未发现区域不从注入提前泄露）');
     a(blk.indexOf('还有 1 处地点你尚不知晓') >= 0,
@@ -264,7 +264,7 @@ async function runAll(a, ov) {
     W.survey.report({ from: '甲', to: '丙', place: '断崖' });
     W.survey.setSettings({ viewer: '丙' });
     const blk2 = W.survey.buildBlock();
-    a(blk2.indexOf('只是听说过') >= 0 && blk2.indexOf('不得写成你去过') >= 0,
+    a(blk2.includes('只是听说过') && blk2.includes('不得写成你去过') && !blk2.includes('没去过'),
       'B8g: 丙只有 heard ⇒ 块里单列「只是听说过」并点名「不得写成你去过」');
   })();
   // B9 在途不得写成已抵达

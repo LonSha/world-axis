@@ -1,0 +1,38 @@
+'use strict';
+const assert = require('node:assert/strict');
+require('./mock');
+const W = require('./ui-gate-sync').fresh().WA;
+W.store.init();
+const P = W.letterPost;
+const advance = n => W.store.transact(d => { d.evolution.round = n; return true; });
+const row = id => W.store.get().chronicle.find(x => x.id === id);
+for (const verdict of ['arrived', 'lost', 'intercepted']) {
+  const text = '返程字据' + verdict;
+  const a = P.send({ from: '船工', to: '你', content: '请复信', delay: 1 });
+  assert.ok(P.deliver({ id: a.id, atRound: a.arriveRound }).ok);
+  assert.equal(P.reply({ id: a.id, text }).reason, 'not-received');
+  advance(a.arriveRound);
+  const b = P.reply({ id: a.id, text, delay: 1 });
+  assert.ok(b.ok && b.id === a.id && row(a.id).replyId === b.replyId && !row(a.id).replyText);
+  const x = row(b.replyId);
+  assert.deepEqual([x.from, x.to, x.replyTo], ['你', '船工', a.id]);
+  assert.equal(P.reply({ id: a.id, text }).reason, 'already-replied');
+  assert.ok(P.buildBlock('你').includes(text) && !P.buildBlock('船工').includes(text));
+  assert.equal(P.deliver({ id: b.replyId }).reason, 'too-early');
+  advance(b.arriveRound);
+  assert.ok(P.deliver({ id: b.replyId, verdict, by: '驿丞' }).ok);
+  assert.equal(P.buildBlock('船工').includes(text), verdict === 'arrived');
+  assert.equal(P.buildBlock('驿丞').includes(text), verdict === 'intercepted');
+  assert.ok(!P.buildBlock('过客').includes(text));
+}
+const a = P.send({ from: '账房', to: '你', content: '短笺' });
+advance(a.arriveRound);
+assert.ok(P.deliver({ id: a.id }).ok);
+P.setSettings({ maxOpen: 1 });
+const full = P.send({ from: '客', to: '商', content: '占用' });
+assert.equal(P.reply({ id: a.id, text: '候补' }).reason, 'too-many-open');
+assert.ok(!row(a.id).replyId && !row(a.id).repliedAt);
+advance(full.arriveRound);
+assert.ok(P.deliver({ id: full.id, verdict: 'lost' }).ok);
+assert.ok(P.reply({ id: a.id, text: '候补' }).ok);
+console.log('PASS return mail: arrived, lost, intercepted, capacity retry');

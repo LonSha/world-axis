@@ -41,6 +41,15 @@ function eq(a, b, name) { return ok(a === b, name, { got: a, want: b }); }
 function src(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
 function face(rel) { return codeFace(src(rel)); }
 
+function loadInject(raw) {
+  const window = {};
+  require('vm').runInNewContext(raw, { window }, { filename: 'render/inject.js' });
+  return window.WorldAxis;
+}
+function hasDiceSource(wa) { return wa.render.SOURCES.includes('outcomeDice'); }
+const injectSource = src('render/inject.js');
+const inject = loadInject(injectSource);
+
 // ── 夹具：一个人 + 一个 active 目标。刻意不走 life 的写入口（理由同 act-b1 的 seed）──
 const TAG = 'dice-wiring';
 function seed(WA) {
@@ -97,12 +106,10 @@ function rows(WA) {
   ok(T.indexOf('outcomeDice: secOutcomeDice(),') >= 0, 'A12 该节真接进 collect（不是只定义在文件里）');
   ok(T.indexOf('writeTickets') >= 0 && T.indexOf('writeRefused') >= 0, 'A13 读面两栏不合并');
 
-  const I = src('render/inject.js');
-  const a = I.indexOf('const SOURCES = [');
-  const b = I.indexOf('];', a);
-  const seg = I.slice(a, b);
-  ok(seg.indexOf("'outcomeDice'") >= 0, 'A14 判定票在注入源表里（否则掷了也不进正文）');
-  ok(I.indexOf('outcomeDice: true }') >= 0, 'A15 注入源默认值同批登记');
+  const I = injectSource;
+  ok(hasDiceSource(inject), 'A14 判定票在注入源表里（否则掷了也不进正文）');
+  const reg = inject.__settingsRegs.find(r => r.key === 'worldaxis_inject_visibility_v1');
+  eq(reg && reg.def.outcomeDice, true, 'A15 注入源默认值同批登记');
   ok(I.indexOf("outcomeDice: '\u5224\u5b9a\u7968'") >= 0, 'A16 SRC_NAME 有中文显示名');
   ok(I.indexOf('if (vis.outcomeDice && WA.outcomeDice)') >= 0, 'A17 注入分支真读可见性开关（不是只判模块在不在）');
   ok(src('ui/panel.js').indexOf("outcomeDice: '\u5224\u5b9a\u7968'") >= 0, 'A18 面板 VIS_NAMES 不裸露英文键');
@@ -270,12 +277,12 @@ function rows(WA) {
     nc.push({ name: 'N1 去掉 diceAdjusted 门（会拿 wait/rest 开刀）', hit: f.indexOf('jr.diceAdjusted === true && (jr.verdict === ') < 0 });
   } else nc.push({ name: 'N1 锚点不唯一', hit: false });
   // N2 把注入源拿掉 ⇒ A14 必须断
-  const n2 = broke('render/inject.js', "'mixedIndex', 'outcomeDice'];", "'mixedIndex'];");
-  if (n2.ok) {
-    const a = n2.patched.indexOf('const SOURCES = [');
-    const b = n2.patched.indexOf('];', a);
-    nc.push({ name: 'N2 源表少了判定票（掷了不进正文）', hit: n2.patched.slice(a, b).indexOf("'outcomeDice'") < 0 });
-  } else nc.push({ name: 'N2 锚点不唯一', hit: false });
+  const original = inject.render.SOURCES;
+  const others = original.filter(k => k !== 'outcomeDice');
+  const n2 = injectSource.replace(/^(\s*const\s+SOURCES\s*=\s*)\[[\s\S]*?\](?=\s*;)/m,
+    (_, decl) => decl + JSON.stringify(others));
+  nc.push({ name: 'N2 源表只移除一项判定票后 A14 必须失败',
+    hit: original.length === others.length + 1 && n2 !== injectSource && !hasDiceSource(loadInject(n2)) });
   // N3 把写口的两栏合并成一栏 ⇒ A13 必须断
   const n3 = broke('engines/tool-diag.js', 'writeTickets: as.diceTickets || 0, writeRefused: as.diceRefused || 0,',
     'writeTickets: (as.diceTickets || 0) + (as.diceRefused || 0),');

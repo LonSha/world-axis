@@ -400,6 +400,9 @@
         hidden.push({ kind: 'chronicle', title: txt(c.title, 40), why: 'visibility=hidden' });
         return;
       }
+      if (o.excludeHorizon && c.horizon) return;
+      // 归档标题与摘要是作者文本，不继承私信、插曲或传闻的收听凭据。
+      if (o.excludePrivate && ['letter', 'interlude', 'hearsay', 'shard'].includes(c.kind)) return;
       rows.push({ at: (typeof c.at === 'number' && isFinite(c.at)) ? c.at : 0,
         kind: 'fact', label: txt(c.kind, 20) || 'event',
         title: txt(c.title, 80), text: txt(c.summary, 120), refs: Array.isArray(c.refs) ? c.refs.slice(0, 4) : [] });
@@ -429,10 +432,10 @@
    *   超出的如实记 `capped`；③ 出错整块吞掉（与既有各 buildBlock 同纪律：一个读数异常
    *   不该让整条注入链失败）。
    */
-  function buildBlock() {
+  function buildBlock(opts) {
     const cfg = settings(); if (!cfg.enabled || !WA.store) return '';
     try {
-      const r = chronicle({ limit: 12 });
+      const r = chronicle({ limit: 12, excludeHorizon: !!(opts && opts.excludeHorizon), excludePrivate: !!(opts && opts.excludePrivate) });
       if (!r.ok || !r.rows.length) return '';
       const lines = r.rows.map(function (x) {
         // 行文本只带**已声明的内容**：题名 + 摘要切片。时间戳是内部读数（不进正文——

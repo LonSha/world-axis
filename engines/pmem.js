@@ -188,9 +188,9 @@
     return (e.known_by || []).some(k => set.has(k));
   }
 
-  function buildBlock() {
+  function buildBlock(entries) {
     const st = WA.store.get();
-    const pmem = (st.memory && st.memory.pmem) || [];
+    const pmem = Array.isArray(entries) ? entries : ((st.memory && st.memory.pmem) || []);
     if (!pmem.length) return '';
     const lines = pmem.slice(-8).map(e => {
       const who = (e.holders || []).join('/');

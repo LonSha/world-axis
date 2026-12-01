@@ -379,7 +379,7 @@
     'sceneNarrative.currentScene': function (o) { return (WA.sceneNarrative && typeof WA.sceneNarrative.currentScene === 'function') ? WA.sceneNarrative.currentScene(o) : { ok: false, reason: 'sceneNarrative-unavailable' }; },
     'sceneNarrative.situation': function (o) { return (WA.sceneNarrative && typeof WA.sceneNarrative.situation === 'function') ? WA.sceneNarrative.situation(o) : { ok: false, reason: 'sceneNarrative-unavailable' }; },
     'sceneNarrative.traceCausalEchoes': function (o) { return (WA.sceneNarrative && typeof WA.sceneNarrative.traceCausalEchoes === 'function') ? WA.sceneNarrative.traceCausalEchoes(o.place, o.viewer, o.opts || o) : { ok: false, reason: 'sceneNarrative-unavailable' }; },
-    'sceneNarrative.perceivedHorizon': function (o) { return (WA.sceneNarrative && typeof WA.sceneNarrative.perceivedHorizon === 'function') ? WA.sceneNarrative.perceivedHorizon(o) : { ok: false, reason: 'sceneNarrative-unavailable' }; },
+    'sceneNarrative.perceivedHorizon': function (o) { return (WA.sceneNarrative && typeof WA.sceneNarrative.perceivedHorizon === 'function') ? WA.sceneNarrative.perceivedHorizon(o.who || o.viewer, o) : { ok: false, reason: 'sceneNarrative-unavailable' }; },
     'subtextTension.assess': function (o) { return (WA.subtextTension && typeof WA.subtextTension.assessTension === 'function') ? WA.subtextTension.assessTension(o) : { ok: false, reason: 'subtextTension-unavailable' }; },
     'subtextTension.encode': function (o) { return (WA.subtextTension && typeof WA.subtextTension.encodeSubtext === 'function') ? WA.subtextTension.encodeSubtext(o) : { ok: false, reason: 'subtextTension-unavailable' }; },
     'subtextTension.decode': function (o) { return (WA.subtextTension && typeof WA.subtextTension.decodeSubtext === 'function') ? WA.subtextTension.decodeSubtext(o) : { ok: false, reason: 'subtextTension-unavailable' }; },
@@ -1093,7 +1093,6 @@
     'sceneNarrative.currentScene': function (o) { return WA.sceneNarrative.currentScene(o); },
     'sceneNarrative.resolvedSummary': function (o) { return WA.sceneNarrative.resolvedSummary(o); },
     'sceneNarrative.traceFrom': function (o) { return WA.sceneNarrative.traceFrom(o.seed); },
-    'sceneNarrative.perceivedHorizon': function (o) { return WA.sceneNarrative.perceivedHorizon(o.who); },
     'sceneNarrative.traceCausalEchoes': function (o) { return WA.sceneNarrative.traceCausalEchoes(o.placeId || o.place, o.viewer || o.who, o); },
     // v2.231.0（拓展 IN-6）：公共设施与服务网络
     'serviceNetwork.declareFacility': function (o) { return WA.serviceNetwork.declareFacility(o.spec); },

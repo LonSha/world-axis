@@ -451,13 +451,12 @@
     return { ok: true, projects: (bag ? bag.projects.length : 0), discoveries: (bag ? (bag.discoveries || []).length : 0) };
   }
 
-  function buildBlock() {
+  function buildBlock(viewer) {
     const cfg = settings();
     if (!cfg.enabled || !WA.store) return '';
     const bag = bagOf(state());
     if (!bag) return '';
-    const projs = (bag.projects || []).slice(-Math.max(1, cfg.maxProjects));
-    if (!projs.length) return '';
+    const projs = (bag.projects || []).filter(p => p && (viewer === undefined || (!!viewer && p.by === viewer))).slice(-Math.max(1, cfg.maxProjects));
     const lines = projs.map(function (p) {
       // General narration has no authenticated viewer. Private project names, inputs and
       // results stay in the author view()/list(); a disclaimer is not access control.
@@ -474,6 +473,15 @@
         + '；实验结果：' + (p.status === 'confirmed' ? ('已确认 ' + p.result) : (p.status === 'failed' ? '失败' : '未定'))
         + '；传播范围：' + (p.scope || 'secret') + '（研究者认知，不赋予其他人物知情权）';
     });
+    // 传播的是成果，不是研究过程。仅列两份登记都认可的公开或具名转让。
+    if (viewer && lines.length < cfg.maxProjects) {
+      const eligible = (bag.discoveries || []).filter(d => d && d.projectId && d.by && d.by !== viewer && d.result &&
+        (d.scope === 'public' || (d.scope === 'transferred' && d.transferredTo === viewer)) &&
+        (bag.projects || []).some(p => p && p.status === 'confirmed' && p.id === d.projectId && p.by === d.by &&
+          p.result === d.result && p.scope === d.scope && (p.scope === 'public' || p.transferredTo === viewer)));
+      eligible.slice(-(cfg.maxProjects - lines.length)).forEach(d => lines.push((d.scope === 'public' ? '已公开的成果' : '已转让给你的成果') + '：「' + clean(d.result, 60) + '」。'));
+    }
+    if (!lines.length) return '';
     return '[研究]\n' + lines.join('\n') + '\n成果需经实验确认方可使用；传播范围控制使用权。\n';
   }
 

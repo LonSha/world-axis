@@ -187,5 +187,22 @@ function ok(name, fn) {
     }
   });
 
+  const secret = '同楼铜印编号青七';
+  W.store.transact(d => { W.pmem.applyPersonalMemory(d, [{ name: '大师傅', memory: secret }]); return true; });
+  W.render.setVisibility('memory', true);
+  const priorSet = host.setExtensionPrompt, priorRun = W.workflow.run;
+  const slots = new Map(); let before = 0;
+  try {
+    host.setExtensionPrompt = (key, text) => slots.set(key, text);
+    W.workflow.run = function (phase, ...args) { if (phase === 'before') before++; return priorRun.call(this, phase, ...args); };
+    host.chat = [{ mes: '在原地等候。', is_user: true }];
+    for (const [who, visible, type] of [['大师傅', true, 'normal'], ['边境守林人', false, 'regenerate'], ['边境守林人', false, 'regenerate'], ['大师傅', true, 'swipe']]) {
+      assert.ok(W.perspective.assign('工坊', 'limited', [who], { replace: true }).ok);
+      await global.worldAxisGenerateInterceptor(host.chat, 4096, null, type);
+      assert.strictEqual(Array.from(slots.values()).some(s => s.includes(secret)), visible, who);
+    }
+    ok('H 同楼换镜头重建提示，before 链只执行一次', () => assert.strictEqual(before, 1));
+  } finally { host.setExtensionPrompt = priorSet; W.workflow.run = priorRun; }
+
   console.log('interceptor-wire-v2547: pass (' + pass + ')');
 })().catch(function (e) { console.error(e && e.stack || e); process.exitCode = 1; });

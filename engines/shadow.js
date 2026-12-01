@@ -451,9 +451,18 @@
     return '（本面名额：' + parts.join('；')
       + '。未列出不等于没有——还在登记表上；名额只截断不筛选，不改任何既有事实）';
   }
-  function buildBlock() {
+  function buildBlock(viewer) {
     headRound();
     const cfg = settings(); if (!cfg.enabled || !WA.store) return '';
+    if (viewer !== undefined) {
+      if (!viewer) return '';
+      const lines = visibleTo(viewer).map(function (x) { return '与' + x.other + '共同隐瞒：' + x.kind; });
+      const notes = expRows().filter(function (x) {
+        return x && Array.isArray(x.holders) && x.holders.includes(viewer) && liveView(x, viewer) && liveView(x, viewer).note;
+      }).slice(-Math.max(2, cfg.maxExp));
+      notes.forEach(function (x) { lines.push('本人对这段经历的看法：' + clean(liveView(x, viewer).note, 120)); });
+      return lines.length ? '[本人关系经历]\n' + lines.join('\n') : '';
+    }
     const live = pickHead(rows().filter(function (x) { return x && x.status === 'active'; }), headQuota(cfg, 'maxRows', 48, DEF.maxRows), '共同隐瞒');
     const exps = (Array.isArray(node().experiences) ? node().experiences : []).slice(-Math.max(2, cfg.maxExp));
     if (!live.length && !exps.length) return '';

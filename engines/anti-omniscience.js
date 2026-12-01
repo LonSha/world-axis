@@ -269,18 +269,38 @@
   /**
    * 提示词屏障段落：向模型强制声明防全知纪律
    */
-  function buildBlock(actor) {
+  function buildBlock(actor, pov) {
     const cfg = settings();
     if (!cfg.enabled) return '';
     const aName = (actor && actor.name) || '当前角色';
     const aPlace = (actor && actor.place) || '当前所在地点';
-    return [
+    const lines = [
       `[防全知铁律·认知视界约束]`,
       `1. 角色「${aName}」肉身位于「${aPlace}」，绝对不具备千里眼与顺风耳。`,
       `2. 凡不在该场景、未当面目击、未收到信件/电话通知的事实，该角色必须处于「完全不知情」状态。`,
       `3. 严禁基于上帝视角、玩家内心独白或场外剧情即兴推理出超自然结论；未亲身搜查之密道/暗格绝不可无端发现。`,
       `4. 面对未知事物，角色必须流露困惑、猜测、迟疑或警惕，绝不给出先知式断言。`
-    ].join('\n') + '\n';
+    ];
+    if (pov && pov.ok && (pov.lens === 'first' || pov.lens === 'limited') &&
+        Array.isArray(pov.persons) && pov.persons.length === 1 && pov.persons[0] &&
+        WA.sceneNarrative && typeof WA.sceneNarrative.perceivedHorizon === 'function') {
+      lines.push('· 当前视角：' + pov.persons[0] + '。旧楼层里的旁白、玩家独白与他人独处的经历，不是此人的回忆；没有获知经过，不借猜测说出秘密细节。');
+      const horizon = WA.sceneNarrative.perceivedHorizon(pov.persons[0]);
+      const labels = { witness: '亲见', inbox: '收到传讯（只知来信如此说）', fact: '已知线索', belief: '本人判断' };
+      for (const e of horizon.horizonEvents) {
+        if (!Object.prototype.hasOwnProperty.call(labels, e.basis)) continue;
+        let label = labels[e.basis];
+        if (e.basis === 'belief' || (e.basis === 'witness' && e.certainty)) {
+          if (e.source === 'rumor' || e.source === 'hearsay') label = '听到的传闻';
+          else if (e.source === 'document' || e.source === 'direct_proof') label = '读到的凭据';
+          label += e.certainty === 'certain' ? '（本人确信）' : e.certainty === 'distrusted' ? '（本人存疑）' : '（待核）';
+        }
+        const text = e.summary || e.title;
+        if (text) lines.push('· 本视角' + label + '：' + text);
+        if (e.receipt) lines.push('· 本视角' + labels.inbox + '：' + (e.receipt.summary || e.receipt.title));
+      }
+    }
+    return lines.join('\n') + '\n';
   }
 
   function stat() {

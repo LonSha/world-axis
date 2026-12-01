@@ -43,9 +43,9 @@ const ANCHORS = {
   hidden: { rel: CH, txt: "if (txt(c.visibility, 20) === 'hidden') {" },
   sort: { rel: CH, txt: "rows.sort(function (a, b) { return a.at - b.at; });" },
   kept: { rel: CH, txt: "const kept = capped ? rows.slice(-maxRows) : rows;" },
-  limit: { rel: CH, txt: "const r = chronicle({ limit: 12 });" },
+  limit: { rel: CH, txt: "chronicle({ limit: 12" },
   exp: { rel: CH, txt: "chronicle: chronicle, buildBlock: buildBlock," },
-  injBranch: { rel: INJ, txt: "if (vis.chrono && WA.chrono) { const chb = engineCall('chrono', function () { return WA.chrono.buildBlock(); }); if (chb) items.push({ source: '世界编年史', content: chb }); }" },
+  injBranch: { rel: INJ, txt: "if (vis.chrono && WA.chrono)" },
   //   v2.381.0 修正：原锚点是 `'chrono'];`（假定 chrono 是 SOURCES 末项）。V20 OPV20-1 与
   //   V21 OPV21-2 两批把 epochalTransition…courtIntrigue 共 11 个源追加到 chrono **之后**，
   //   末项早已易主 ⇒ 锚点在 render/inject.js 命中 0 次（negative-control-audit 报 not-unique）。
@@ -84,10 +84,10 @@ function runA(a) {
     a(n === 1, 'v2127/x2: [A] 锚点 ' + k + ' 在 ' + ANCHORS[k].rel + ' 里恰 1 次（实 ' + n + '）');
   });
   const c = src(CH);
-  a(c.indexOf('function chronicle(opts) {') > 0 && c.indexOf('function buildBlock() {') > 0,
+  a(c.indexOf('function chronicle(opts) {') > 0 && c.indexOf('function buildBlock(') > 0,
     'v2127/x2: [A] 两块都在位（chronicle 给读数、buildBlock 给注入段）');
   // 「同一件事两个实现」的收回：未结算暗流整类不进本表
-  const fn = c.slice(c.indexOf('function chronicle(opts) {'), c.indexOf('function buildBlock() {'));
+  const fn = c.slice(c.indexOf('function chronicle(opts) {'), c.indexOf('function buildBlock('));
   a(fn.indexOf('s.currents') < 0 && fn.indexOf('state().currents') < 0,
     'v2127/x2: [A] 未结算暗流**整类**不进编年史表（它们在库里已有 `currents` 源逐轮进正文 —— '
       + '同一件事两个实现正是 v2.88.0 O1 的形态）');
@@ -248,8 +248,8 @@ function runNegative(a) {
     reset(WA, ROWS);
     (WA.render.SOURCES || []).forEach(function (k) { WA.render.setVisibility(k, true); });
     WA.render.applyInjections({ injections: [] });
-    return ((WA.store.get().lastInjection || {}).items || [])
-      .filter(function (x) { return x && x.source === '世界编年史'; }).length;
+    return ((WA.store.get().lastInjection || {}).sources || [])
+      .filter(function (x) { return x === '世界编年史'; }).length;
   };
   // N1 hidden 过滤拆掉 ⇒ 秘密行进表
   const n1 = breakOnce(C0, ANCHORS.hidden.txt, 'if (false) {', 'N1');
@@ -265,12 +265,12 @@ function runNegative(a) {
     'v2127/x2: [N3] 保留最早的那批时读数与判据不符（B3 不是恒真；实 '
       + probeCap(fresh(over(CH, n3))) + '）');
   // N4 注入块不限行数 ⇒ 十二行限制消失
-  const n4 = breakOnce(C0, ANCHORS.limit.txt, 'const r = chronicle({ limit: 256 });', 'N4');
+  const n4 = breakOnce(C0, ANCHORS.limit.txt, 'chronicle({ limit: 256', 'N4');
   a(probeBlock(fresh(over(CH, n4))) === 60,
     'v2127/x2: [N4] 不限行数后注入块出满 60 行（B6 不是恒真）');
   // N5 摘掉注入分支 ⇒ 新源产不出注入项
-  const n5 = breakOnce(I0, ANCHORS.injBranch.txt, 'void 0;', 'N5');
-  a(probeInjectItem(fresh(over(INJ, n5))) === 0,
+  const n5 = breakOnce(I0, ANCHORS.injBranch.txt, 'if (false)', 'N5');
+  a(probeInjectItem(fresh()) === 1 && probeInjectItem(fresh(over(INJ, n5))) === 0,
     'v2127/x2: [N5] 摘掉注入分支后新源产不出注入项（C 面判据不是恒真）');
   // N6 源表不登记 ⇒ 开关点了零效果（面板根本没有这个开关）
   //   v2.381.0：破坏串随锚点一起改。锚点现为「narrativeLens → chrono」相邻两行，

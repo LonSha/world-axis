@@ -265,7 +265,7 @@
             // v0.1.33: evolution 模块缺失时的兜底入账（原先此分支无任何写路径）
             WA.store.transact(tx => {
               tx.chronicle = tx.chronicle || [];
-              tx.chronicle.push({ kind: 'horizon_distant', title: String(result.topic || result.title || '').slice(0, 30), desc: String(result.content || '').slice(0, 50), at: clockNow('horizon'), round: roundOfSafe(tx), horizon: true });
+              tx.chronicle.push({ id: WA.rand.id('hz_', 8, 'id'), kind: 'horizon_distant', title: String(result.topic || result.title || '').slice(0, 30), desc: String(result.content || '').slice(0, 50), at: clockNow('horizon'), round: roundOfSafe(tx), horizon: true });
               // v2.13.0: 第二写入方同样走单一出口（同一容器 = 同一站点 backstage.chronicle）。
           if (WA.evict) WA.evict.array(tx.chronicle, 'backstage.chronicle');
           else if (tx.chronicle.length > CHRONICLE_CAP) tx.chronicle = tx.chronicle.slice(-CHRONICLE_CAP);
@@ -276,6 +276,7 @@
         WA.store.transact(tx => {
           tx.chronicle = tx.chronicle || [];
           tx.chronicle.push({
+            id: WA.rand.id('hz_', 8, 'id'),
             kind:  'horizon_distant',
             title: String(result.title || '').slice(0, 30),
             desc:  String(result.desc || result.description || '').slice(0, 50),
@@ -299,6 +300,7 @@
         };
         tx.chronicle = tx.chronicle || [];
         tx.chronicle.push({
+          id: WA.rand.id('hz_', 8, 'id'),
           kind:  'horizon_near',
           title: String(result.title || '').slice(0, 30),
           desc:  String(result.desc || result.description || '').slice(0, 50),

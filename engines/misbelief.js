@@ -151,13 +151,19 @@
     return { ok: true, id: id, beliefs: rows(a), live: live.length,
       wrong: live.filter(function (x) { return x.truth === 'known-false'; }).length };
   }
-  function buildBlock() {
+  function buildBlock(viewer) {
     const cfg = settings();
     if (!cfg.enabled) return '';
     let d = {};
     try { d = WA.store && WA.store.get ? (WA.store.get() || {}) : {}; } catch (e) { d = {}; }
     const m = d.actors && typeof d.actors === 'object' ? d.actors : {};
     const lines = [];
+    if (viewer !== undefined) {
+      const mine = viewer ? rows(findActor(d, viewer)).filter(function (x) { return x && !x.corrected; }).slice(-3) : [];
+      return mine.length ? '[本人判断，并非已证实]\n' + mine.map(function (x) {
+        return '- ' + (x.confidence < 60 ? '怀疑：' : '以为：') + x.belief;
+      }).join('\n') : '';
+    }
     Object.keys(m).forEach(function (k) {
       const a = m[k];
       rows(a).forEach(function (x) {

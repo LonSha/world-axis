@@ -78,6 +78,30 @@ function runAll() {
   a(rowsB.indexOf('甲×塾师') === 0, '书院场景：甲那条关系排第一（不是同一份换顺序）');
   a(JSON.stringify(rowsA) !== JSON.stringify(rowsB), '两种场景的素材序列确实不同');
 
+  // 档案仍写着渡口：只有真实行程改变，观察名单是否随之改变。
+  W.world.setSettings({ enabled: true });
+  for (const name of ['渡口', '书院']) W.world.addPlace({ name, kind: 'public', open: 0, close: 9999999999999 });
+  W.world.addRoad('渡口', '书院', 30, 0);
+  const sceneHas = (place) => W.sceneNarrative.currentScene({ place }).present.includes('阿澄');
+  const deskHas = (place) => W.situation({ place }).present.includes('阿澄');
+  const depart = () => W.world.depart('阿澄', '渡口', '书院', 1000000);
+  a(depart().ok, '阿澄从渡口出发');
+  a(!sceneHas('渡口') && !deskHas('渡口') && !sceneHas('书院') && !deskHas('书院'), '在途者不在起点或终点');
+  a(W.world.stop('阿澄', '折返待定').ok, '行程已中止');
+  a(!sceneHas('渡口') && !deskHas('书院'), '中止不等于回到起点或抵达终点');
+  a(depart().ok && W.world.arrive('阿澄', 999999999).ok, '重新出发并由世界确认到达');
+  a(sceneHas('书院') && deskHas('书院') && !sceneHas('渡口') && !deskHas('渡口'), '真实抵达覆盖档案旧地点');
+  pump();
+  a(ic.sceneStat().people.includes('阿澄'), '书院正文选材收到抵达者');
+  W.store.transact(d => {
+    d.region.currentPlace = '';
+    d.people = { p_旅人: { name: '旅人', status: 'traveling' } };
+  });
+  a(!W.sceneNarrative.currentScene().present.length && !W.situation({}).present.length, '无地点概览不把在途者补回空名单');
+  W.store.transact(d => { d.people.p_访客 = { name: '访客' }; });
+  a(!W.sceneNarrative.currentScene({ place: '渡口' }).present.includes('访客') &&
+    !W.situation({ place: '书院' }).present.includes('访客'), '未知地点不是在指定现场的证据');
+
   // ④ 拔掉真源 ⇒ 退回 ctx，且仍工作
   const keepSN = W.sceneNarrative;
   try {

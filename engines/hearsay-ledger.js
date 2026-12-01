@@ -217,11 +217,15 @@
       events: Object.keys(hv.reduce(function (m, x) { m[x.eventRef] = 1; return m; }, {})).length,
       shards: sh.filter(function (x) { return !x.droppedAt; }).length, stat: stat, block: buildBlock() };
   }
-  function buildBlock() {
+  function buildBlock(viewer) {
     const cfg = settings();
     if (!cfg.enabled) return '';
     const lines = [];
     const hv = pick('hearsay').filter(function (x) { return !x.overturned && !x.supersededAt; });
+    if (viewer !== undefined) {
+      const mine = hv.filter(function (x) { return viewer && x.listener === viewer; }).slice(-3);
+      return mine.length ? '[本人听说，未经核实]\n' + mine.map(function (x) { return '- ' + clean(x.content, 140); }).join('\n') : '';
+    }
     const byEvent = {};
     hv.forEach(function (x) { (byEvent[x.eventRef] = byEvent[x.eventRef] || []).push(x); });
     Object.keys(byEvent).forEach(function (k) {

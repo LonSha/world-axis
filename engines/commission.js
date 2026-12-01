@@ -424,10 +424,11 @@
       count: cur.length, cap: cfg.maxContracts };
   }
 
-  function buildBlock() {
+  function buildBlock(viewer) {
     var cfg = getSettings();
     if (!cfg.enabled) return '';
-    var cur = list().filter(function (x) { return x && x.status === 'active'; });
+    var cur = list().filter(function (x) { return x && x.status === 'active' && (viewer === undefined ||
+      (!!viewer && ((x.principalKind === 'person' && x.principal === viewer) || (x.agentKind === 'person' && x.agent === viewer)))); });
     if (!cur.length) return '';
     var lines = ['[委托履约]'];
     cur.slice(0, Math.max(1, Math.floor(cfg.maxContracts))).forEach(function (x) {

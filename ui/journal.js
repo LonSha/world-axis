@@ -93,7 +93,9 @@
   function state() { try { return (WA.store && WA.store.get && WA.store.get()) || {}; } catch (e) { return {}; } }
   function devMode() { try { return !!(WA.ui && WA.ui.devMode && WA.ui.devMode()); } catch (e) { return false; } }
 
-  const playerMail = c => c && c.kind === 'letter' && (c.from === '你' || (c.to === '你' && c.verdict === 'arrived'));
+  const arrivedNow = c => c.verdict === 'arrived' && (c.verdictRound == null || (Number.isFinite(c.verdictRound) && c.verdictRound <= (WA.evolution?.roundOf?.() ?? 0)));
+  const playerMail = c => c && c.kind === 'letter' && (c.from === '你' || (c.to === '你' && arrivedNow(c)));
+  const canReply = c => c.to === '你' && arrivedNow(c) && Number.isFinite(c.verdictRound) && !c.replyId && !c.repliedAt && !c.replyText && WA.letterPost?.getSettings?.()?.enabled;
   function visible(s) {
     const rows = arr(s.chronicle);
     return {
@@ -177,6 +179,13 @@
     if (fit?.reason === 'closed') return travel + (arrival < win.open ? ' · 抵达时尚未开放' : ' · 抵达时已经关闭');
     return travel + (fit?.reason === 'scheduled-elsewhere' ? ' · 抵达时另有日程' : ' · 暂不能确认');
   }
+  // 玩家自己的待赴约：已捎过话就只报状态，否则给一个只寄信、不结算约定的入口。
+  function excuseControl(s, x, chat) {
+    if (!x.id || !WA.letterPost?.getSettings?.()?.enabled || typeof WA.appointment?.excuse !== 'function') return '';
+    const sent = arr(s.chronicle).find(c => c && c.kind === 'letter' && c.about === x.id && c.from === '你');
+    if (sent) return '<div class="wj-row"><div class="wj-row-main"><span>已托人捎话：' + esc(sent.content) + '（' + (sent.verdict ? '已有送达结果' : '在途') + '）</span></div></div>';
+    return '<details><summary>托人捎话说来不了</summary><label>口信 <textarea maxlength="140" rows="2"></textarea></label><button type="button" class="wj-btn wj-btn-sm" data-wj="excuse-appointment" data-chat="' + esc(chat) + '" data-appointment="' + esc(x.id) + '">寄出口信</button></details>';
+  }
   function playerAgenda(s, pos) {
     const chat = chatKey();
     if (!chat || chat === 'wa_default') return '';
@@ -185,7 +194,7 @@
     const contracts = arr(s.commission?.contracts).filter(c => c?.status === 'active' && ((c.agent === '你' && c.agentKind === 'person') || (c.principal === '你' && c.principalKind === 'person')));
     const losses = arr(s.lostFound?.rows).filter(r => r?.who === '你');
     const lossList = losses.length ? sec('我的失物', losses.map(r => row(r.what, (r.where ? r.where + ' · ' : '') + (r.status === 'claimed' ? '已领回' : r.status === 'found' && r.disposition === 'surrender' ? '已上交，可认领' : '暂无招领消息'))).join('')) : '';
-    return lossList + (appointments.length ? sec('我的约定',appointments.map(x => row((x.who === '你' ? x.withWhom : x.who) + ' · ' + x.place, '第 ' + x.from + ' 至 ' + x.to + ' 轮 · ' + appointmentTravel(s,pos,x.place))).join('')) : '')
+    return lossList + (appointments.length ? sec('我的约定',appointments.map(x => row((x.who === '你' ? x.withWhom : x.who) + ' · ' + x.place, '第 ' + x.from + ' 至 ' + x.to + ' 轮 · ' + appointmentTravel(s,pos,x.place)) + excuseControl(s, x, chat)).join('')) : '')
       + (contracts.length ? sec('我的委托',contracts.map(c => row(c.title, (c.agent === '你' && c.agentKind === 'person' ? '委托方：' + c.principal : '受托方：' + c.agent) + ' · ' + (arr(c.stages)[c.currentStage]?.label || '进行中'))).join('')) : '');
   }
   function pageNow(s) {
@@ -249,8 +258,9 @@
       const hand = chat && chat !== 'wa_default' && c.from === '你' && !c.verdict && round >= c.arriveRound && WA.letterPost?.getSettings?.()?.enabled && WA.appointment?.together?.('你', c.to)
         ? '<button type="button" class="wj-btn wj-btn-sm" data-wj="give-letter" data-chat="' + esc(chat) + '" data-letter="' + esc(c.id) + '">当面交给' + esc(c.to) + '</button>' : '';
       const draft = chat && chat !== 'wa_default' && c.id ? '<button type="button" class="wj-btn wj-btn-sm" data-wj="draft-letter" data-chat="' + esc(chat) + '" data-letter="' + esc(c.id) + '">' + icon('quill', 14) + ' 起草下一句</button>' : '';
+      const reply = chat && chat !== 'wa_default' && c.id && canReply(c) ? '<details><summary>写回信</summary><label>回信正文 <textarea maxlength="140" rows="2"></textarea></label><button type="button" class="wj-btn wj-btn-sm" data-wj="reply-letter" data-chat="' + esc(chat) + '" data-letter="' + esc(c.id) + '">寄出回信</button></details>' : '';
       return '<div class="wj-row"><div class="wj-row-main"><b>' + esc(c.from) + ' → ' + esc(c.to) + ' · ' + status + (isNew('mail', i) ? NEW : '') + '</b><span>' + esc(c.content) + '</span>'
-        + (c.verdict === 'arrived' && c.replyText ? '<span>回信：' + esc(c.replyText) + '</span>' : '') + hand + draft + '</div></div>';
+        + (c.verdict === 'arrived' && c.replyText ? '<span>回信：' + esc(c.replyText) + '</span>' : '') + hand + draft + reply + '</div></div>';
     }).join('');
     const ev = obj(s.evolution);
     const factions = arr(ev.factions).slice(0, 8);
@@ -466,6 +476,30 @@
     if (t.dataset.tab) { go(t.dataset.tab); return; }
     if (t.dataset.pref) { const [k, v] = t.dataset.pref.split(':'); pref[k] = v; save(); render(); return; }
     const a = t.dataset.wj;
+    if (a === 'excuse-appointment') {
+      const chat = chatKey();
+      if (!chat || chat === 'wa_default' || chat !== t.dataset.chat) return;
+      const id = t.dataset.appointment;
+      const row = Object.values(obj(state().actors)).flatMap(x => arr(x?.appointments)).find(x => x && x.id === id && x.result === '未到' && (x.who === '你' || x.withWhom === '你'));
+      if (!row) { render(); toast('这项约定已经改变。'); return; }
+      const field = t.closest('details')?.querySelector('textarea'), text = field?.value.trim();
+      if (!text) { field?.focus(); return; }
+      const ack = WA.appointment.excuse({ id: row.id, from: '你', text });
+      const found = arr(state().chronicle).some(c => c && c.kind === 'letter' && c.id === ack?.letterId && c.about === row.id);
+      if (!ack?.ok || !found) { toast(ack?.reason === 'too-many-open' ? '在途信件已满，口信尚未寄出。' : '口信尚未寄出。'); return; }
+      render(); toast('口信在路上，约定仍未结算。'); return;
+    }
+    if (a === 'reply-letter') {
+      const chat = chatKey();
+      if (!chat || chat === 'wa_default' || chat !== t.dataset.chat) return;
+      const row = arr(state().chronicle).find(c => playerMail(c) && c.id === t.dataset.letter);
+      if (!row || !canReply(row)) { render(); toast('这封信现在不能回复。'); return; }
+      const field = t.closest('details')?.querySelector('textarea'), text = field?.value.trim();
+      if (!text) { field?.focus(); return; }
+      const ack = WA.letterPost.reply({ id: row.id, text });
+      if (!ack?.ok) { toast(ack?.reason === 'too-many-open' ? '在途信件已满，回信尚未寄出。' : '回信尚未寄出。'); return; }
+      render(); toast('回信已寄出，尚未送达。'); return;
+    }
     if (a === 'draft-letter') {
       const chat = WA.store?.chatId?.();
       const row = chat && chat !== 'wa_default' && chat === t.dataset.chat && arr(state().chronicle).find(c => playerMail(c) && c.id === t.dataset.letter);

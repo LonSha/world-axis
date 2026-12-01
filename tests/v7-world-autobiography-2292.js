@@ -110,7 +110,7 @@ function runAll(assertFn) {
   //   `x || true` 那种恒真写法等于给「判据被抄进来」发通行证。
   aa(AB_SRC.indexOf('visibility') < 0,
     'A7 hidden 过滤判据不在本模块重写（源码零 `visibility` 字样，只在 chrono.chronicle 里判一次）');
-  aa(AB_SRC.indexOf('WA.chrono.chronicle({ limit: cfg.maxEntries })') >= 0,
+  aa(AB_SRC.indexOf('WA.chrono.chronicle(') >= 0,
     'A8 条目集合走 chrono.chronicle（hidden/排序/上限判据全部不重写）');
   // 三条否定式边界必须是源码事实，不是文案
   aa(AB_SRC.indexOf('function lineOf(x)') >= 0 && AB_SRC.indexOf("'· ' + (x.title || '（无题）') + (x.text ? '：' + x.text : '')") >= 0,
@@ -166,7 +166,7 @@ function runAll(assertFn) {
     && SET_SRC.indexOf('id="wa-ab-save"') >= 0,
     'A21 setSettings 有真消费方（设置页保存按钮，渲染 + 绑定齐做）');
   aa(INJ_SRC.indexOf("'worldAutobiography'") >= 0
-    && INJ_SRC.indexOf('WA.worldAutobiography.buildBlock()') >= 0,
+    && INJ_SRC.indexOf('WA.worldAutobiography.buildBlock(') >= 0,
     'A22 buildBlock 有真消费方（注入源表 + 分支消费点同批登记）');
   // 注入源默认必须是 false：DEF.enabled 为 true 的模块若注入面默认开，
   //   会让没开过这个设置面的老用户凭空多出一段约束（与 style 同一条理由）。

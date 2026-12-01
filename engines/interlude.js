@@ -85,6 +85,7 @@
     if (it.closedAt) { stat.refused++; stat.lastReason = 'already-closed'; return { ok: false, reason: 'already-closed' }; }
     if (it.lines.length >= cfg.maxLines) { stat.refused++; stat.lastReason = 'lines-full'; return { ok: false, reason: 'lines-full' }; }
     const facts = Array.isArray(s.facts) ? s.facts.map(function (x) { return clean(x, 40); }).filter(Boolean) : [];
+    const heardBy = (it.who || []).filter(function (who) { return Array.isArray(s.heardBy) && s.heardBy.includes(who); });
     const bad = facts.filter(function (f) { return it.knows.indexOf(f) < 0; });
     if (bad.length) {
       stat.refused++; stat.lastReason = 'leak';
@@ -96,7 +97,7 @@
       if (WA.store && WA.store.transact) {
         WA.store.transact(function (d) {
           (Array.isArray(d.chronicle) ? d.chronicle : []).forEach(function (x) {
-            if (x && x.kind === 'interlude' && x.id === id) { x.lines.push({ text: text, facts: facts, at: now() }); ok = true; }
+            if (x && x.kind === 'interlude' && x.id === id) { x.lines.push({ text: text, facts: facts, heardBy: heardBy, at: now() }); ok = true; }
           });
           return true;
         }, 'interlude:line');
@@ -135,9 +136,18 @@
   }
 
   /** 可读摘要（注入块）：只给最近一场收了的插曲的「你不知道」一条。 */
-  function buildBlock() {
+  function buildBlock(viewer) {
     const cfg = settings();
     if (!cfg.enabled) return '';
+    if (viewer !== undefined) {
+      if (!viewer) return '';
+      const heard = [];
+      all().forEach(function (x) {
+        if (!x.closedAt || !Array.isArray(x.who) || !x.who.includes(viewer) || !Array.isArray(x.lines)) return;
+        x.lines.forEach(function (l) { if (l && Array.isArray(l.heardBy) && l.heardBy.includes(viewer)) heard.push(clean(l.text, 140)); });
+      });
+      return heard.length ? '[本人当时听到]\n' + heard.slice(-3).join('\n') : '';
+    }
     const done = all().filter(function (x) { return x.closedAt && x.lines.length; }).slice(-2);
     if (!done.length) return '';
     return '[镜头之外]\n' + done.map(function (x) {

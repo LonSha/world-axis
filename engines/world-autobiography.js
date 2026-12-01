@@ -119,7 +119,7 @@
       return { ok: false, reason: 'chrono-absent' };
     }
     let r = null;
-    try { r = WA.chrono.chronicle({ limit: cfg.maxEntries }); } catch (e) { return { ok: false, reason: 'chrono-threw' }; }
+    try { r = WA.chrono.chronicle({ limit: cfg.maxEntries, excludeHorizon: cfg.excludeHorizon, excludePrivate: cfg.excludePrivate }); } catch (e) { return { ok: false, reason: 'chrono-threw' }; }
     if (!r || r.ok !== true) return { ok: false, reason: 'chronicle-refused' };
     const idx = roundIndexOf();
     const rows = (Array.isArray(r.rows) ? r.rows : []).map(function (x) {
@@ -210,6 +210,8 @@
     const o = (opts && typeof opts === 'object') ? opts : {};
     if (!cfg.enabled) { fault('disabled'); return { ok: false, reason: 'disabled', chapters: 0 }; }
     const eff = Object.assign({}, cfg, {
+      excludeHorizon: o.excludeHorizon === true,
+      excludePrivate: o.excludePrivate === true,
       chapterRounds: clamp(o.chapterRounds, 1, 30, cfg.chapterRounds),
       maxChapters: clamp(o.maxChapters, 1, 24, cfg.maxChapters),
       maxLines: clamp(o.maxLines, 1, 12, cfg.maxLines),
@@ -362,10 +364,10 @@
     };
   }
   /** 注入侧块：只给最近一章的摘要行（不把整部自传塞进正文）。 */
-  function buildBlock() {
+  function buildBlock(opts) {
     const cfg = settings();
     if (!cfg.enabled) return '';
-    const r = autobiography({ maxChapters: 3, maxLines: 2 });
+    const r = autobiography({ maxChapters: 3, maxLines: 2, excludeHorizon: !!(opts && opts.excludeHorizon), excludePrivate: !!(opts && opts.excludePrivate) });
     if (r.ok !== true || !r.rows.length) return '';
     const lines = r.rows.map(function (c) {
       return '第 ' + c.index + ' 章（' + c.count + ' 条）' + (c.lines.length ? '：' + c.lines.join('；') : '');

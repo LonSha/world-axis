@@ -108,7 +108,7 @@
                 else if (atRound > x.from + cfg.lateGrace) { x.result = '迟到'; }
                 else { x.result = '到场'; }
                 x.atRound = atRound; x.at = now();
-                out = { ok: true, reason: x.result, id: id, result: x.result };
+                out = { ok: true, reason: x.result, id: id, result: x.result, place: x.place };
               }
             });
           });
@@ -121,16 +121,96 @@
     out.persisted = tx.persisted;
     out.deferred = !!tx.deferred;
     if (out.result === '到场') { stat.kept++; return out; }
-    if (out.result === '迟到') { stat.late++; markTrace(id, '迟到'); return out; }
-    if (out.result === '失约') { stat.missed++; markTrace(id, '失约'); return out; }
+    if (out.result === '迟到') { stat.late++; markTrace(out.place, '迟到'); return out; }
+    if (out.result === '失约') { stat.missed++; markTrace(out.place, '失约'); return out; }
     return out;
   }
-  function markTrace(id, what) {
+  // The trace sits where people waited. It names neither the parties nor the internal id, and never the reason.
+  function markTrace(place, what) {
     try {
       if (WA.tracePost && typeof WA.tracePost.post === 'function') {
-        WA.tracePost.post({ what: '有人' + what + '了约定（' + id + '）', kind: '缺席', life: 8, source: 'appointment' });
+        WA.tracePost.post({ what: what === '失约' ? '有人等过了约期，也没等到约好的人' : '有人赶到时，已过了约好的时辰',
+          kind: '缺席', place: clean(place, 40), life: 8, source: 'appointment' });
       }
     } catch (e) { /* 留痕失败不伪造 */ }
+  }
+  function state() { try { return WA.store && WA.store.get ? (WA.store.get() || {}) : {}; } catch (e) { return {}; } }
+  function rowOf(d, id) {
+    const m = d.actors && typeof d.actors === 'object' ? d.actors : {};
+    const ks = Object.keys(m);
+    for (let i = 0; i < ks.length; i++) {
+      const x = list(m[ks[i]]).find(function (v) { return v && v.id === id; });
+      if (x) return x;
+    }
+    return null;
+  }
+  // Only a party's own letter tied to this appointment counts as sending word.
+  function wordOf(d, row) {
+    return (Array.isArray(d.chronicle) ? d.chronicle : []).find(function (x) {
+      return x && x.kind === 'letter' && x.about === row.id && (x.from === row.who || x.from === row.withWhom);
+    }) || null;
+  }
+  /**
+   * 捎话：一方托人带信说来不了。只寄信，**不结算约定**；信何时到、到没到都由 letterPost 的裁决决定。
+   * 约期过了但还没结算时仍可寄，届时就是一封迟到的解释。
+   */
+  function excuse(spec) {
+    const cfg = settings();
+    if (!cfg.enabled) { stat.refused++; stat.lastReason = 'disabled'; return { ok: false, reason: 'disabled' }; }
+    const s = spec && typeof spec === 'object' ? spec : {};
+    const id = clean(s.id, 40), from = clean(s.from || s.who, 40), text = clean(s.text || s.content, 140);
+    if (!id) return { ok: false, reason: 'missing-id' };
+    if (!text) { stat.refused++; stat.lastReason = 'missing-text'; return { ok: false, reason: 'missing-text' }; }
+    const row = rowOf(state(), id);
+    if (!row) return { ok: false, reason: 'entry-missing' };
+    if (row.result !== '未到') { stat.refused++; stat.lastReason = 'already-settled'; return { ok: false, reason: 'already-settled' }; }
+    if (!from || (from !== row.who && from !== row.withWhom)) { stat.refused++; stat.lastReason = 'not-a-party'; return { ok: false, reason: 'not-a-party' }; }
+    if (!WA.letterPost || typeof WA.letterPost.send !== 'function') return { ok: false, reason: 'write-failed' };
+    const ack = WA.letterPost.send({ from: from, to: from === row.who ? row.withWhom : row.who, content: text, about: id,
+      delay: Number.isFinite(s.delay) ? s.delay : undefined });
+    if (!ack || ack.ok !== true) return { ok: false, reason: (ack && ack.reason) || 'write-failed' };
+    return { ok: true, reason: 'sent', id: id, letterId: ack.id, arriveRound: ack.arriveRound,
+      repeated: !!ack.repeated, deferred: !!ack.deferred, persisted: ack.persisted };
+  }
+  const ABSENCE_MEMORY = 8;   // 落空的约在结算后几轮内仍进当事人视野
+  /**
+   * 某人对自己经手的落空约定知道什么。判据只有信的裁决与裁决轮次：
+   *   约期内送到 ⇒ 事先知道；约期后送到 ⇒ 先空等、事后才知道；在途/遗失/被截 ⇒ 不知缘由；
+   *   截信人 ⇒ 知道缘由，也知道收件人不知道。旁人一律空。
+   */
+  function absence(spec) {
+    const s = spec && typeof spec === 'object' ? spec : {};
+    const viewer = clean(s.who || s.viewer, 40);
+    if (!settings().enabled || !viewer) return [];
+    const d = state(), r = round(), out = [];
+    const m = d.actors && typeof d.actors === 'object' ? d.actors : {};
+    Object.keys(m).forEach(function (k) {
+      list(m[k]).forEach(function (row) {
+        if (!row || (row.result !== '失约' && row.result !== '迟到') || !Number.isFinite(row.atRound)) return;
+        if (row.atRound > r || r - row.atRound > ABSENCE_MEMORY || row.reunion) return;
+        const party = viewer === row.who || viewer === row.withWhom;
+        const lt = wordOf(d, row);
+        const judged = !!(lt && Number.isFinite(lt.verdictRound) && lt.verdictRound <= r);
+        const said = lt ? '「' + clean(lt.content, 140) + '」' : '';
+        let line = '';
+        if (!party) {
+          if (judged && lt.verdict === 'intercepted' && lt.interceptedBy === viewer) {
+            line = '本人截下' + lt.from + '给' + lt.to + '的口信，说' + row.place + '之约来不了：' + said + '（' + lt.to + '没收到）';
+          }
+        } else {
+          const head = '与' + (viewer === row.who ? row.withWhom : row.who) + '在' + row.place + '的约' + row.result;
+          if (!lt) line = head + '：双方之间没有捎过话';
+          else if (lt.from === viewer) line = head + '：本人托人捎过话' + said;
+          else if (judged && lt.verdict === 'arrived') {
+            line = lt.verdictRound <= row.to ? head + '：约期内就收到对方口信' + said
+              : head + '：本人先空等了一场，第 ' + lt.verdictRound + ' 轮才收到对方口信' + said;
+          } else line = head + '：没收到对方任何口信，不知缘由';
+        }
+        if (line) out.push({ round: row.atRound, id: row.id, text: line });
+      });
+    });
+    out.sort(function (a, b) { return b.round - a.round || String(a.id).localeCompare(String(b.id)); });
+    return out.map(function (x) { return x.text; });
   }
   // An explicit later conversation belongs to the settled appointment. Keep one receipt across reloads.
   function together(a, b) {
@@ -234,17 +314,24 @@
     });
     recent.sort(function (a, b) { return b.round - a.round || String(a.id).localeCompare(String(b.id)); });
     const memory = recent.length ? '[最近的会面]\n' + recent[0].text : '';
-    if (!picked.length) return memory;
-    const lines = picked.map(function (c) {
-      const x = c.row;
-      return '- ' + c.who + '与' + x.withWhom + '约在' + x.place
-        + '（第 ' + x.from + '–' + x.to + ' 轮）' + (x.expect ? '：' + x.expect : '');
-    });
-    return '[还没结的约]\n' + lines.join('\n') + (memory ? '\n' + memory : '');
+    // 落空的约只给说话人本人（当事人或截信人），无说话人时不出。
+    const missed = speaker ? absence({ who: speaker }).slice(0, 2) : [];
+    const parts = [];
+    if (picked.length) {
+      parts.push('[还没结的约]\n' + picked.map(function (c) {
+        const x = c.row;
+        return '- ' + c.who + '与' + x.withWhom + '约在' + x.place
+          + '（第 ' + x.from + '–' + x.to + ' 轮）' + (x.expect ? '：' + x.expect : '');
+      }).join('\n'));
+    }
+    if (memory) parts.push(memory);
+    if (missed.length) parts.push('[落空的约（只限本人知道）]\n' + missed.map(function (t) { return '- ' + t; }).join('\n'));
+    return parts.join('\n');
   }
   WA.appointment = {
     getSettings: settings, setSettings: function (p) { return WA.settingsBus ? WA.settingsBus.saveOrThrow(__REG, WA.settingsBus.normalize(__REG, Object.assign({}, settings(), p || {}))) : { ok: false, reason: 'no-settings-bus' }; },
     RESULTS: RESULT.slice(), make: make, settle: settle, together: together, revisit: revisit, view: view, buildBlock: buildBlock,
+    excuse: excuse,
     // v2.562.0：`stat` 的浅拷贝必须单独再拷 `block`（对象）—— 否则外部改返回值会污染下一次读数。
     stat: function () { return Object.assign({}, stat,
       { block: stat.block ? Object.assign({}, stat.block) : null }); }

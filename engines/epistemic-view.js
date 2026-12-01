@@ -75,12 +75,19 @@
   /**
    * 生成角色局部事实视图
    */
-  function buildView(whoName, topicId) {
+  function buildView(whoName, topicId, opts) {
     const pId = personId(whoName);
     const tId = clean(topicId, 60);
-    const eStore = ensureEpistemicStore();
+    const registeredOnly = !!(opts && opts.registeredOnly);
+    const eStore = registeredOnly ? (state().epistemicStore || {}) : ensureEpistemicStore();
     const key = pId + ':' + tId;
     const belief = eStore.beliefs && eStore.beliefs[key];
+    // 正文只取本人明确登记的版本；不初始化存档、不推算隐式概要、不传作者真假标注。
+    if (registeredOnly) {
+      if (!belief || belief.personId !== pId || belief.topicId !== topicId || !belief.summary ||
+          belief.source === 'uninformed' || belief.certainty === 'unaware') return null;
+      return { summary: belief.summary, source: belief.source, certainty: belief.certainty, at: belief.updatedAt };
+    }
 
     // 若无明确登记，通过 noesis 查询
     if (!belief) {

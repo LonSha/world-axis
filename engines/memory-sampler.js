@@ -144,7 +144,8 @@
     const o = opts || {};
     const cfg = loadSamplerSettings();
     const st = o.state || safe(function () { return WA.store.get(); }, null) || {};
-    const pmem = (st.memory && st.memory.pmem) || [];
+    // 正文传入已授权的候选集；相关性不足只能在这个集合内回退。
+    const pmem = Array.isArray(o.entries) ? o.entries : ((st.memory && st.memory.pmem) || []);
     if (!pmem.length) return [];
     const limit = clamp(parseInt(o.limit) || cfg.memSamplerLimit, MIN_LIMIT, MAX_LIMIT);
     const diceSides = clamp(parseInt(o.diceSides) || cfg.memSamplerDice, MIN_SIDES, MAX_SIDES);

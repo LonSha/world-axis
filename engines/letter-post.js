@@ -52,26 +52,51 @@
     if (!from) { stat.refused++; stat.lastReason = 'missing-from'; return { ok: false, reason: 'missing-from' }; }
     if (!to) { stat.refused++; stat.lastReason = 'missing-to'; return { ok: false, reason: 'missing-to' }; }
     if (!content) { stat.refused++; stat.lastReason = 'missing-content'; return { ok: false, reason: 'missing-content' }; }
-    const delay = Number.isFinite(s.delay) ? Math.max(1, Math.min(60, Number(s.delay))) : cfg.defaultDelay;
-    const open = all().filter(function (x) { return !x.verdict; });
-    if (open.length >= cfg.maxOpen) { stat.refused++; stat.lastReason = 'too-many-open'; return { ok: false, reason: 'too-many-open', open: open.length }; }
+    return dispatch(cfg, from, to, content, s.delay, '', clean(s.about, 40));
+  }
+
+  // `about` ties a letter to another record (an appointment). One sender sends at most one letter per record.
+  function dispatch(cfg, from, to, content, requestedDelay, parentId, about) {
+    const delay = Number.isFinite(requestedDelay) ? Math.max(1, Math.min(60, requestedDelay)) : cfg.defaultDelay;
     const r = round();
     const row = { id: 'lt_' + r + '_' + (stat.sent + 1), kind: 'letter', from: from, to: to,
       content: content, sentRound: r, arriveRound: r + delay, at: now(), verdict: '', repliedAt: 0 };
-    let tx;
+    let tx, refused, repeated = false;
     try {
       if (WA.store && WA.store.transact) {
         tx = WA.store.transact(function (d) {
           d.chronicle = Array.isArray(d.chronicle) ? d.chronicle : [];
+          const parent = parentId && d.chronicle.find(x => x && x.kind === 'letter' && x.id === parentId);
+          if (parentId) {
+            if (!parent) refused = { ok: false, reason: 'letter-missing' };
+            else if (parent.verdict !== 'arrived' || !Number.isFinite(parent.verdictRound) || parent.verdictRound > r) refused = { ok: false, reason: 'not-received', verdict: parent.verdict || 'in-transit' };
+            else if (parent.replyId || parent.repliedAt || parent.replyText) refused = { ok: false, reason: 'already-replied' };
+            else { row.from = parent.to; row.to = parent.from; row.replyTo = parentId; }
+            if (refused) return false;
+          }
+          if (about) {
+            const sent = d.chronicle.find(x => x && x.kind === 'letter' && x.about === about && x.from === from);
+            if (sent) { row.id = sent.id; row.arriveRound = sent.arriveRound; repeated = true; return true; }
+            row.about = about;
+          }
+          const open = d.chronicle.filter(x => x && x.kind === 'letter' && !x.verdict).length;
+          if (open >= cfg.maxOpen) { refused = { ok: false, reason: 'too-many-open', open }; return false; }
           let n = stat.sent + 1;
           while (d.chronicle.some(function (x) { return x && x.id === row.id; })) row.id = 'lt_' + r + '_' + (++n);
           d.chronicle.push(row);
+          if (parent) { parent.repliedAt = row.at; parent.replyId = row.id; }
           return true;
-        }, 'letter:send');
+        }, parentId ? 'letter:reply' : 'letter:send');
       }
     } catch (e) { tx = null; }
+    if (refused) { stat.refused++; stat.lastReason = refused.reason; return Object.assign({ ok: false }, refused); }
     if (!tx || !tx.ok) return { ok: false, reason: 'write-failed' };
+    if (repeated) return { ok: true, reason: 'sent', id: row.id, arriveRound: row.arriveRound, repeated: true, deferred: !!tx.deferred, persisted: tx.persisted };
     stat.sent++;
+    if (parentId) {
+      stat.replied++;
+      return { ok: true, reason: 'replied', id: parentId, replyId: row.id, arriveRound: row.arriveRound, deferred: !!tx.deferred, persisted: tx.persisted };
+    }
     return { ok: true, reason: 'sent', id: row.id, arriveRound: row.arriveRound, deferred: !!tx.deferred, persisted: tx.persisted,
       note: '信在路上：' + delay + ' 轮后才可能到手' };
   }
@@ -96,7 +121,8 @@
       stat.refused++; stat.lastReason = 'too-early';
       return { ok: false, reason: 'too-early', arriveRound: it.arriveRound, atRound: r };
     }
-    const v = VERDICTS.indexOf(String(s.verdict || '')) >= 0 ? String(s.verdict) : 'arrived';
+    const v = s.verdict === undefined ? 'arrived' : s.verdict;
+    if (!VERDICTS.includes(v)) { stat.refused++; stat.lastReason = 'bad-verdict'; return { ok: false, reason: 'bad-verdict' }; }
     let ok = false;
     try {
       if (WA.store && WA.store.transact) {
@@ -128,34 +154,26 @@
     const text = clean(s.text || s.content, 140);
     if (!id) return { ok: false, reason: 'missing-id' };
     if (!text) { stat.refused++; stat.lastReason = 'missing-text'; return { ok: false, reason: 'missing-text' }; }
-    const it = find(id);
-    if (!it) return { ok: false, reason: 'letter-missing' };
-    if (it.verdict !== 'arrived') {
-      stat.refused++; stat.lastReason = 'not-received';
-      return { ok: false, reason: 'not-received', verdict: it.verdict || 'in-transit' };
-    }
-    if (it.repliedAt) { stat.refused++; stat.lastReason = 'already-replied'; return { ok: false, reason: 'already-replied' }; }
-    let ok = false;
-    try {
-      if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
-          (Array.isArray(d.chronicle) ? d.chronicle : []).forEach(function (x) {
-            if (x && x.kind === 'letter' && x.id === id) { x.repliedAt = now(); x.replyText = text; ok = true; }
-          });
-          return true;
-        }, 'letter:reply');
-      }
-    } catch (e) { ok = false; }
-    if (!ok) return { ok: false, reason: 'write-failed' };
-    stat.replied++;
-    return { ok: true, reason: 'replied', id: id };
+    return dispatch(cfg, '', '', text, s.delay, id);
   }
 
-  function buildBlock() {
+  function buildBlock(viewer) {
     const cfg = settings();
     if (!cfg.enabled) return '';
     const r = round();
     const lines = [];
+    if (viewer !== undefined) {
+      if (!viewer) return '';
+      all().forEach(function (x) {
+        if (x.from === viewer) lines.push('- 本人寄出：' + clean(x.content, 140));
+        // 路由、预计到达和收件人字段都不是送达凭据。
+        if (Number.isFinite(x.verdictRound) && x.verdictRound <= r) {
+          if (x.verdict === 'arrived' && x.to === viewer) lines.push('- 本人收到的信写道：' + clean(x.content, 140));
+          if (x.verdict === 'intercepted' && x.interceptedBy === viewer) lines.push('- 本人截得的信写道：' + clean(x.content, 140));
+        }
+      });
+      return lines.length ? '[本人经手的信]\n' + lines.slice(-4).join('\n') : '';
+    }
     all().filter(function (x) { return !x.verdict; }).slice(-3).forEach(function (x) {
       const left = Math.max(0, (x.arriveRound || r) - r);
       lines.push('- 一封给' + clean(x.to, 16) + '的信在路上（还要 ' + left + ' 轮才可能到）');

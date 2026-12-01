@@ -13,6 +13,13 @@
 
   let installed = false;
   let lastRoundSig = '';
+  let lastPromptLens = null;
+  function promptLensKey() {
+    try {
+      const p = WA.perspective?.current?.();
+      return p?.ok ? JSON.stringify([p.scene, p.lens, p.persons]) : '';
+    } catch (e) { return ''; }
+  }
   // v2.567.0：日志去抖用的「上一轮漂移态」。原先它是 WA.interceptor.__lastDriftFlag，
   //   等于在运行时往导出面上加字段（member-surface-gate 判「产品侧越界 2 种 / 3 处」）。
   //   状态归模块自己，导出面一字不加 —— 与该文件「导出面即契约」的既有口径一致。
@@ -97,8 +104,18 @@
     } catch (eAl) { WA.log('warn', '对齐读数失败（不影响生成）', eAl); }
     observeMessages();
     const sig = roundSig();
-    if (sig === lastRoundSig) { WA.log('info', '拦截器去重：本轮before链已执行'); return; }
+    if (sig === lastRoundSig) {
+      const lens = promptLensKey();
+      if (lastPromptLens !== null && lastPromptLens !== lens) {
+        // 同楼换镜头只重建提示，不再推进世界，也不重放旧视角的工作流注入。
+        WA.render.uninject('pov-retry');
+        WA.render.applyInjections({ chat, type, injections: [] });
+        lastPromptLens = lens;
+      }
+      WA.log('info', '拦截器去重：本轮before链已执行'); return;
+    }
     lastRoundSig = sig;
+    lastPromptLens = null;
     // v0.1.31: 写合并——整轮（撤销回写+contextSize记账+before链+注入落地）只推进内存，轮末统一落盘一次
     const runRound = async () => {
     try { if (WA.render && WA.render.uninject) WA.render.uninject('interceptor'); } catch (e) { WA.log('warn', 'pre-uninject failed', e); }
@@ -130,7 +147,12 @@
       return;
     }
     // 注入统一落地（render/inject 节点也可是链条之一；这里兜底处理injections数组）
-    try { WA.render && WA.render.applyInjections && WA.render.applyInjections(ctx); } catch (e) { WA.log('error', '注入落地失败', e); }
+    try {
+      if (WA.render?.applyInjections) {
+        WA.render.applyInjections(ctx);
+        lastPromptLens = promptLensKey();
+      }
+    } catch (e) { WA.log('error', '注入落地失败', e); }
     }; // end runRound
     if (WA.store && WA.store.batch) await WA.store.batch(runRound); else await runRound();
   };

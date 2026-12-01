@@ -264,6 +264,9 @@
         hit.history = (Array.isArray(hit.history) ? hit.history : [])
           .concat([{ lens: ln, persons: who.slice(), at: now }]).slice(-8);
         hit.updatedAt = now;
+        // current() 以登记顺序而非时钟判断当前幕，冻结时钟下同样成立。
+        const list = draft.perspective.rows;
+        list.push(list.splice(list.indexOf(hit), 1)[0]);
         out = null;
       }
       WA.evict.array(draft.perspective.rows, 'perspective.rows');

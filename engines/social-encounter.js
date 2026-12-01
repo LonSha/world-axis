@@ -156,14 +156,26 @@
   }
 
   function buildBlock(options) {
-    const now = WA.store?.get?.()?.evolution?.round || 0;
+    const state = WA.store?.get?.(), now = state?.evolution?.round || 0;
+    const viewer = options?.viewer, people = state?.people || {};
+    let actor = 'player';
+    if (viewer !== undefined && viewer !== 'player') {
+      if (!viewer) return '';
+      if (Object.prototype.hasOwnProperty.call(people, viewer)) actor = viewer;
+      else {
+        const ids = Object.keys(people).filter(id => people[id]?.name === viewer);
+        if (ids.length !== 1) return '';
+        actor = ids[0];
+      }
+    }
     const row = getRecentEncounters(MAX_HISTORY).find(r =>
       (r.actorA === 'player' || r.actorB === 'player') &&
+      (r.actorA === actor || r.actorB === actor) &&
       (r.interactionType === 'gaze_lock' || r.interactionType === 'brush_past') &&
       Number.isInteger(r.round) && r.round <= now && now - r.round <= 1);
     if (!row) return '';
-    const who = row.actorA === 'player' ? row.actorB : row.actorA;
-    const name = WA.store.get().people?.[who]?.name || (row.actorA === 'player' ? row.nameB : row.nameA) || who;
+    const who = row.actorA === actor ? row.actorB : row.actorA;
+    const name = who === 'player' ? '玩家' : people[who]?.name || (row.actorA === actor ? row.nameB : row.nameA) || who;
     const label = s => _cleanStr(s).replace(/[\r\n\t<>]/g, ' ');
     return (options?.heading === false ? '' : '【亲历偶遇】') + '你曾在' + label(row.placeId) + '与' + label(name) + (row.interactionType === 'brush_past' ? '擦肩而过。' : '目光相遇。');
   }

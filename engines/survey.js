@@ -659,10 +659,10 @@
    *     · `heard` 与 `confirmed` **分列**（听说不是亲历，注入里也必须分得开）；
    *     · 在途勘察单照实报（「谁在路上、走到第几天、还差几天」）。
    */
-  function buildBlock() {
+  function buildBlock(povViewer) {
     const cfg = settings();
     if (!cfg.enabled || !WA.store) return '';
-    const viewer = clean(cfg.viewer, 60);
+    const viewer = clean(povViewer === undefined ? cfg.viewer : povViewer, 60);
     if (!viewer) return '';   // 无观察者 ⇒ 零 token（绝不产出全知版地图）
     const known = viewsOf().filter(function (v) {
       return v && clean(v.who, 60) === viewer && (RANK[clean(v.know, 12)] || 0) > 0;
@@ -676,8 +676,8 @@
     if (!confirmed.length && !heard.length && !mine.length) return '';
     const lines = [];
     lines.push('· 你（' + viewer + '）已知的地点：'
-      + (confirmed.length ? confirmed.join('、') + '（亲自到过）' : '无')
-      + (heard.length ? '；' + heard.join('、') + '（只是听说过，**没去过**）' : ''));
+      + (confirmed.length ? confirmed.join('、') + '（本人已确认）' : '无')
+      + (heard.length ? '；' + heard.join('、') + '（只是听说过，勘察簿尚无本人确认）' : ''));
     if (heard.length) {
       lines.push('· 听说不等于去过：上列「只是听说过」的地点，不得写成你去过、见过或熟悉那里。');
     }
