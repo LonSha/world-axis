@@ -484,6 +484,7 @@
       + '<p role="status" id="wa-ferry-status"></p></details>';
   }
   function bindFerry(root, onPromise) {
+    bindLens(root);
     const btn = root.querySelector('#wa-ferry-promise'), status = root.querySelector('#wa-ferry-status');
     function refresh(note) {
       const box = root.querySelector('[data-ferry-scene]');
@@ -550,6 +551,81 @@
     return '<section class="wa-schedule"><h3>今日行程</h3><ul>' + items + '</ul></section>';
   }
 
+  // V33 EX6：镜头 —— 显示当前镜头与它放行了什么（perspective.reach，与注入链同一判据），
+  //   三档切换只走 perspective.assign（唯一写口）。切换只改镜头登记，不推进轮次、不跑 after 链；
+  //   同一楼重试时 interceptor 按新镜头重建提示。
+  const LENS_NAMES = { first: '第一人称', limited: '单人限知', omniscient: '全知', ensemble: '群像', camera: '客观镜头' };
+  function lensPeople() {
+    const s = store() || {};
+    return Object.keys(s.people || {}).map(function (k) { const p = s.people[k] || {}; return p.name || ''; })
+      .filter(Boolean).slice(0, 24);
+  }
+  function lensScene(r) {
+    if (r && r.scene) return r.scene;
+    const s = store() || {};
+    const reg = s.region || {};
+    const hit = (reg.places || []).filter(function (p) { return p && (p.active || p.current); })[0];
+    return (hit && (hit.name || hit.id)) || reg.currentPlace || '此刻';
+  }
+  function lensCard() {
+    if (!WA.perspective || typeof WA.perspective.reach !== 'function') return '';
+    if (!safe(function () { return WA.perspective.getSettings().enabled; }, false)) return '';
+    const r = safe(function () { return WA.perspective.reach(); }, null);
+    if (!r) return '';
+    const people = lensPeople();
+    const pick = (r.persons && r.persons[0]) || people[0] || '';
+    let head, grant;
+    if (!r.ok) {
+      head = '还没登记镜头';
+      grant = '正文只带通用的防全知约束，不放场外纪事，也不放任何人的私信。';
+    } else if (r.omniscient) {
+      head = '当前镜头：全知（场景 ' + r.scene + '）';
+      grant = '场外纪事原文、远方消息、所有人的私信与记忆都进正文。';
+    } else if (r.viewer) {
+      const n = (safe(function () { return WA.antiOmniscience.perceivedLines(r.viewer); }, []) || []).length;
+      head = '当前镜头：' + (LENS_NAMES[r.lens] || r.lens) + ' · ' + r.viewer + '（场景 ' + r.scene + '）';
+      grant = '只放' + r.viewer + '本人亲见、收到、持有的消息和经手的信（现有 ' + n + ' 条场外消息）；别人的私信与远方原文不进正文。';
+    } else {
+      head = '当前镜头：' + (LENS_NAMES[r.lens] || r.lens) + '（场景 ' + r.scene + '）';
+      grant = '这一档不放任何人的私人消息与远方原文，只留通用约束。';
+    }
+    const opts = people.map(function (n) { return '<option value="' + esc(n) + '"' + (n === pick ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+    const btn = function (lens) {
+      const on = r.ok && r.lens === lens && (lens === 'omniscient' || r.viewer === pick);
+      return '<button type="button" class="wa-btn wa-mini' + (on ? ' is-on' : '') + '" data-wa-lens="' + lens + '"' + (people.length ? '' : ' disabled') + '>' + esc(LENS_NAMES[lens]) + '</button>';
+    };
+    return '<section class="wa-lens" data-wa-lens-card="' + esc(r.ok ? r.lens : 'none') + '"><h3>镜头</h3>'
+      + '<p class="wa-lens-head">' + esc(head) + '</p><p class="wa-lens-grant">' + esc(grant) + '</p>'
+      + (people.length
+        ? '<div class="wa-lens-ctl"><select data-wa-lens-who data-scene="' + esc(lensScene(r)) + '">' + opts + '</select>'
+          + btn('first') + btn('limited') + btn('omniscient') + '</div>'
+        : '<p class="is-quiet">还没有登记人物，暂时没法选视角人物。</p>')
+      + '<p class="wa-lens-status" role="status">切换只改镜头，不推进世界；下一次生成按新镜头读取。</p></section>';
+  }
+  function switchLens(lens, who, scene) {
+    // 此卡只切三档；群像 / 客观镜头仍在导演页登记。
+    if (['first', 'limited', 'omniscient'].indexOf(lens) < 0 || !who) return { ok: false, reason: 'missing-fields' };
+    return WA.perspective.assign(scene || lensScene(null), lens, [who], { replace: true });
+  }
+  function bindLens(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    const box = root.querySelector('[data-wa-lens-box]');
+    const btns = root.querySelectorAll('[data-wa-lens]');
+    Array.from(btns).forEach(function (el) {
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+      el.addEventListener('click', function () {
+        const sel = root.querySelector('[data-wa-lens-who]');
+        const who = sel ? sel.value : '';
+        const out = safe(function () { return switchLens(el.dataset.waLens, who, sel ? sel.dataset.scene : ''); }, { ok: false, reason: 'write-failed' });
+        if (box && 'innerHTML' in box) { box.innerHTML = lensCard(); bindLens(root); }
+        const st = root.querySelector('.wa-lens-status');
+        if (st) st.textContent = out && out.ok ? '已切到' + LENS_NAMES[out.lens] + '（' + who + '）。下一次生成按这个镜头读取。'
+          : '没切成：' + ((out && out.reason) || 'unknown');
+      });
+    });
+  }
+
   function render() {
     const s = store();
     const started = !!(s && s.clock && s.clock.label);
@@ -568,6 +644,8 @@
     if (sched) parts.push(sched);
     const scene = sceneCard();
     if (scene) parts.push(scene);
+    const lens = safe(lensCard, '');
+    if (lens) parts.push('<div data-wa-lens-box>' + lens + '</div>');
     if (started) {
       const now = justNowBlock();
       if (now) parts.push(now);
@@ -590,7 +668,7 @@
     });
   }
 
-  WA.panelNowPage = { render: render, bind: bind, ferryCard: ferryCard, bindFerry: bindFerry, ver: '2.518.0' };
+  WA.panelNowPage = { render: render, bind: bind, ferryCard: ferryCard, bindFerry: bindFerry, lensCard: lensCard, switchLens: switchLens, ver: '2.518.0' };
   if (typeof WA.registerModule === 'function') {
     WA.registerModule('ui/pages/now-page.js', { kind: 'ui', ver: '2.518.0' });
   }

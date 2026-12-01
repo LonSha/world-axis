@@ -23052,6 +23052,9 @@ await runScript('./state-ownership-v33.js');
 // V33 EX4：世界体检（engines/world-checkup.js + 健康页顶部）。四项读数与源模块现场值一致。
 //   单独跑：node tests/world-checkup-v33.js
 await runScript('./world-checkup-v33.js');
+// V33 EX5 + EX6：人物页「他知道什么」与此刻页镜头切换（同一视角读口 perspective.reach / antiOmniscience.perceivedLines）。
+//   单独跑：node tests/lens-knows-v33.js
+await runScript('./lens-knows-v33.js');
 // V33 OP1 收口：12-01 批次新增的三个测试一直没挂载（orphan-lock-v2750 [B] 报 unregistered-orphan）。
 //   三者都是「直跑即判、失败非零退出」的脚本体，按 spawn 档挂载。
 //   单独跑：node tests/return-mail.js / node tests/horizon-receipt-versions.js / node tests/livelihood-scene.js

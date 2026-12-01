@@ -1759,9 +1759,10 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // 镜头显示开关不决定知情权限；只有所有来源都关闭才可跳过查询。
       const pov = SOURCES.some(k => vis[k]) && WA.perspective?.current
         ? engineCall('perspective', function () { return WA.perspective.current(); }) : null;
-      const omniscient = !!(pov && pov.ok && pov.lens === 'omniscient');
-      const viewer = pov && pov.ok && (pov.lens === 'limited' || pov.lens === 'first') &&
-        Array.isArray(pov.persons) && pov.persons.length === 1 ? pov.persons[0] : '';
+      // V33 EX6：放行判据只在 perspective.reach 一处（此刻页镜头卡读同一条）。
+      const reach = pov && typeof WA.perspective.reach === 'function' ? WA.perspective.reach(pov) : null;
+      const omniscient = !!(reach && reach.omniscient);
+      const viewer = (reach && reach.viewer) || '';
       const archiveView = { excludeHorizon: !omniscient, excludePrivate: !omniscient };
       // 私人叙事源共用：undefined 是显式全知，空串是无可授权的个人镜头。
       const privateViewer = omniscient ? undefined : viewer || '';

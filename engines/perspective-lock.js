@@ -295,6 +295,23 @@
       at: hit.at, updatedAt: hit.updatedAt, history: (hit.history || []).slice(-8) };
   }
 
+  /**
+   * V33 EX6：这个镜头放行什么（纯读）。注入链（render/inject.js）与此刻页镜头卡共用这一条判据：
+   *   omniscient ⇒ 场外纪事与私人消息全放；first / limited 且恰好一人 ⇒ 只放此人实得的；
+   *   其余（未登记 / ensemble / camera / 多人）⇒ 一条私人消息都不放（未登记不等于全知）。
+   * @param {object} [cur] current() 的返回值；不给就现读
+   */
+  function reach(cur) {
+    const c = cur === undefined ? current() : cur;
+    const ok = !!(c && c.ok);
+    const omniscient = ok && c.lens === 'omniscient';
+    const viewer = ok && (c.lens === 'limited' || c.lens === 'first') &&
+      Array.isArray(c.persons) && c.persons.length === 1 ? c.persons[0] : '';
+    return { ok: ok, lens: ok ? c.lens : '', scene: ok ? c.scene : '', persons: ok && Array.isArray(c.persons) ? c.persons.slice() : [],
+      omniscient: omniscient, viewer: viewer,
+      reason: ok ? (omniscient ? 'omniscient' : viewer ? 'single-viewer' : 'no-private') : ((c && c.reason) || 'no-scene') };
+  }
+
   /** 内部：一笔的裁决（allows 与 audit 共用同一条判据，不写两份实现）。 */
   function verdict(entry) {
     const cfg = settings();
@@ -478,7 +495,7 @@
     setSettings: function (patch) { return saveSettings(Object.assign(settings(), patch || {})); },
     // 产品面七口：登记 / 当前 / 单笔裁决 / 批量闸门 / 事后扫描 / 注入块 / 诊断
     //   —— 每一口都有真消费方（面板「导演」页 / 注入链 perspective 源 / 诊断 secPerspective）。
-    assign: assign, current: current, allows: allows, audit: audit, leakScan: leakScan,
+    assign: assign, current: current, reach: reach, allows: allows, audit: audit, leakScan: leakScan,
     buildBlock: buildBlock, boundary: boundary,
     // v2.149.0（P3）：全局观测视角三口。真消费方三处（缺一不挂）：
     //   ① 面板顶部视角选择器（setView）与重渲染时的 DOM 过滤（applyView，玩家页真调）；
