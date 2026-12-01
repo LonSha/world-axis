@@ -33,7 +33,7 @@
 | OP6 | 读数单一真源 | 模块 | done（25 处断言共用快照；旧锁 61 项通过；`node tools/sync-hardcoded.js --check`） | 20 条红里 12 条是同一组清册读数（refs / 命名空间 / 成员 / dead / dataOnly）写死在多把锁里，每加一个出口就要改十处 | 生成一份 `tests/inventory-readings.json`，各锁改读它，不再各写一份数字。完成标志：新增一个出口后只需 `--write` 一次，无需手改锁 |
 | OP7 | 全量回归可续跑 | 模块 | done（节进度账本 + `--resume <任务目录>`：仅复用只读清册检查并保留其失败；摘要/仓库/模式不符即拒） | 本轮 wa_opt1 那趟跑到第 163 / 164 节被截断，只能整趟重来（30+ 分钟） | `tests/isolated-runner.js` 记录已完成节，`--resume` 从断点续跑，源码摘要变了则拒绝续跑。完成标志：截断后续跑的结果与整趟跑一致 |
 | OP8 | 仓库对象防护 | 模块 | done（251077c4；hook 已装，首个 bundle 已验） | proot link2symlink 把 loose object 写成悬空符号链接，丢了 master 1 个、reality 11 个提交的对象；设了 `core.createObject=rename` 后仍生成 520 个 `.l2s` 链接 | `tools/git-store-guard.js`：提交前查悬空对象、写失败自动重试、每次提交后增量写 bundle 到仓外。完成标志：人为造一个悬空对象，提交被拦下并能自愈 |
-| OP9 | 真宿主验收入口 | 模块 | blocked（入口已交付：`node tools/v33-host-acceptance.js`；@8000 拒绝连接，两组场景未执行） | V30 #9：`v10-ui-pills` / `v10-r3-persist-hosted` 仍缺真 SillyTavern @8000 证据 | 一条命令连真宿主跑这两组场景，证据落 `docs/evidence/`。完成标志：两组都有带时间戳的真宿主证据；没有宿主时如实报 blocked，不拿 headless 结果顶替 |
+| OP9 | 真宿主验收入口 | 模块 | done（真 SillyTavern 1.19.1 @8000，宿主自装载 2.620.0；两组 PASS：`docs/evidence/v33-op9-2026-12-01T15-52-29-336Z.json`；首跑 FAIL 证据同目录保留，病因是 `v10-ui-pills` 写死 32 页，现场 36 页，改读 `WA.ui.pages()`） | V30 #9：`v10-ui-pills` / `v10-r3-persist-hosted` 仍缺真 SillyTavern @8000 证据 | 一条命令连真宿主跑这两组场景，证据落 `docs/evidence/`。完成标志：两组都有带时间戳的真宿主证据；没有宿主时如实报 blocked，不拿 headless 结果顶替 |
 
 ## 拓展计划（9 项）
 

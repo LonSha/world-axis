@@ -6,9 +6,10 @@
  * 1. 结构完整性：5 个分类 pill（core/world/workshop/meta/all）全部存在并具有角色属性
  * 2. 初始状态：core 分类默认激活，且 aria-selected 为 true
  * 3. 程序化切类：WA.ui.showCat('world') 能够正确切换激活态并过滤 tab
- * 4. 开发者模式联动：开启开发者模式时分类条显示，切 all 类能够使全部 32 个 tab 可见
+ * 4. 开发者模式联动：开启开发者模式时分类条显示，切 all 类能够使全部 tab 可见
  * 5. 跨分类切页：WA.ui.goPage('settings') 自动将分类联动切换到 'meta'
- * 6. 32 页无损性：DOM 中仍保留全部 32 个 tab，且原顺序保持不变
+ * 6. 页无损性：DOM 中的 tab 与 WA.ui.pages() 逐项一致，顺序不变
+ *    （v2.620.0 OP9：页数随产品增长，原写死 32 在 36 页时误报；改读页表真源）
  */
 const LIVE = require('./ui-live');
 
@@ -30,6 +31,8 @@ const VERIFY_SCRIPT = `(function () {
 
   const allTabs = Array.from(panel.querySelectorAll('.wa-tab'));
   const totalTabs = allTabs.length;
+  const pageIds = WA.ui.pages();
+  const tabsMatchPages = JSON.stringify(allTabs.map(t => t.dataset.page)) === JSON.stringify(pageIds);
 
   // 2. 切到 world 分类并检查
   const rWorld = WA.ui.showCat('world');
@@ -60,6 +63,8 @@ const VERIFY_SCRIPT = `(function () {
     pillsOk,
     catIds,
     totalTabs,
+    pageCount: pageIds.length,
+    tabsMatchPages,
     world: { ok: rWorld.ok, activePill: activePill1, count: visibleTabsWorld.length },
     meta: { ok: rMeta.ok, activePill: activePill2, count: visibleTabsMeta.length, hasSettings: visibleTabsMeta.includes('settings') },
     all: { ok: rAll.ok, activePill: activePill3, count: visibleTabsAll },
@@ -92,11 +97,11 @@ async function run() {
     const res = await page.evaluate(VERIFY_SCRIPT);
     console.log('UI PILLS SUITE RESULT:', JSON.stringify(res, null, 2));
 
-    if (!res || !res.ok || !res.pillsOk || res.totalTabs !== 32 || !res.autoLinkMeta || !res.autoLinkCore) {
+    if (!res || !res.ok || !res.pillsOk || !res.tabsMatchPages || res.all.count !== res.pageCount || !res.autoLinkMeta || !res.autoLinkCore) {
       console.error('FAIL: UI pills assertion failed');
       process.exit(1);
     }
-    console.log('PASS: UI pills navigation and backwards-compat fully verified (32 tabs, 5 pills, bidirectional sync)');
+    console.log('PASS: UI pills navigation and backwards-compat fully verified (' + res.pageCount + ' tabs, ' + res.catIds.length + ' pills, bidirectional sync)');
   } finally {
     await cdp.close();
   }

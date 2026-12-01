@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-01T15:52:29.336Z",
+  "tier": "hosted",
+  "host": "http://127.0.0.1:8000",
+  "status": "passed",
+  "suites": [
+    {
+      "file": "tests/v10-ui-pills.js",
+      "at": "2026-12-01T15:54:42.961Z",
+      "code": 0,
+      "signal": null,
+      "stdout": "UI PILLS SUITE RESULT: {\n  \"ok\": true,\n  \"pillsOk\": true,\n  \"catIds\": [\n    \"core\",\n    \"world\",\n    \"story\",\n    \"history\",\n    \"meta\",\n    \"workshop\",\n    \"all\"\n  ],\n  \"totalTabs\": 36,\n  \"pageCount\": 36,\n  \"tabsMatchPages\": true,\n  \"world\": {\n    \"ok\": true,\n    \"activePill\": \"world\",\n    \"count\": 7\n  },\n  \"meta\": {\n    \"ok\": true,\n    \"activePill\": \"meta\",\n    \"count\": 5,\n    \"hasSettings\": true\n  },\n  \"all\": {\n    \"ok\": true,\n    \"activePill\": \"all\",\n    \"count\": 36\n  },\n  \"autoLinkMeta\": true,\n  \"autoLinkCore\": true\n}\nPASS: UI pills navigation and backwards-compat fully verified (36 tabs, 7 pills, bidirectional sync)\n",
+      "stderr": ""
+    },
+    {
+      "file": "tests/v10-r3-persist-hosted.js",
+      "at": "2026-12-01T15:56:27.446Z",
+      "code": 0,
+      "signal": null,
+      "stdout": "V9 PERSIST RESULT: {\n  \"ok\": true,\n  \"writeOk\": true,\n  \"readOk\": true,\n  \"rejectOk\": true,\n  \"mismatchHandled\": true\n}\nAFTER RELOAD RESULT: {\n  \"ok\": true,\n  \"record\": {\n    \"ver\": \"2.295.0\",\n    \"round\": 12,\n    \"seed\": \"TEST_SEED_99\",\n    \"budgetCap\": 1500,\n    \"tags\": [\n      \"v9\",\n      \"r3-persist-check\"\n    ]\n  }\n}\nPASS: V9 persist lifecycle (write, read, reject, reload) verified on real host\n",
+      "stderr": ""
+    }
+  ],
+  "preflight": {
+    "file": "tools/hosted_smoke.js",
+    "at": "2026-12-01T15:53:15.371Z",
+    "code": 0,
+    "signal": null,
+    "stdout": "=== 真宿主冒烟读数\n  tier=full driver=builtin-cdp@node-websocket\n  host=sillytavern hostVersion=null\n  url=http://127.0.0.1:8000/\n  loadPath=host（host=宿主自己装载 / manual-script=退到真 DOM 装载链）\n  waLoaded=true waVersion=2.620.0 panelMounted=true\n  pages=36 controls=47 waitedMs=22717\n  thrown=0 rej=0 pageErr=3 consoleErr=0\n  loadErrors=[]\n  errors=[]\n  roundtrip=true\n  页错样本=[\"NotAllowedError: Failed to execute 'writeText' on 'Clipboard': Write permission denied.\",\"NotAllowedError: Failed to execute 'writeText' on 'Clipboard': Write permission denied.\",\"NotAllowedError: Failed to execute 'writeText' on 'Clipboard': Write permission denied.\"]\n  环境类页错（非产品缺陷，3）: [\"NotAllowedError: Failed to execute 'writeText' on 'Clipboard': Write permission denied.\",\"NotAllowedError: Failed to execute 'writeText' on 'Clipboard': Write permission denied.\"]\nHOSTED-SMOKE: PASS（真宿主=sillytavern 装载路径=host 面板=true 页数=36 控件=47 产品页错=0 环境页错=3）\n",
+    "stderr": ""
+  }
+}
