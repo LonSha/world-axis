@@ -108,7 +108,10 @@
         + (coming ? '从' + esc(r.from) + '来，还剩 ' + esc(r.left) + ' 分钟' + (r.eta ? '，约 ' + esc(r.eta) + ' 到' : '') : esc(r.text))
         + (r.next ? ' · ' + esc(r.next) : '') + ' ' + src(r) + '</li>';
     };
-    return '<div data-wa-whereabouts="board">' + b.places.map(function (g) {
+    const arrivals = b.arrivals || [];
+    const queue = arrivals.length ? '<details data-wa-arrivals><summary>即将到站（' + arrivals.length + '）</summary><ol>'
+      + arrivals.map(r => '<li>' + esc(r.name) + ' → ' + esc(r.to) + ' · ' + esc(r.left) + ' 分钟' + (r.eta ? ' · ' + esc(r.eta) : '') + '</li>').join('') + '</ol></details>' : '';
+    return '<div data-wa-whereabouts="board">' + queue + b.places.map(function (g) {
       return '<details open><summary>' + esc(g.place) + '（在此 ' + g.here.length + ' · 在来的路上 ' + g.coming.length + '）</summary><ul>'
         + g.here.map(function (r) { return who(r, false); }).join('')
         + g.coming.map(function (r) { return who(r, true); }).join('') + '</ul></details>';

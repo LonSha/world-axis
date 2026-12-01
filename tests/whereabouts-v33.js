@@ -77,4 +77,20 @@ const keep = W.whereabouts; delete W.whereabouts;
 ok(W.panelMapPage.render().includes('data-wa-whereabouts="absent"'), 'G1 模块缺席 ⇒ 报读数缺口');
 W.whereabouts = keep;
 
+// V34 EX1 / OP1：不同目的地共用一条到站队列，不改原地点列表的分组、顺序。
+const realWhere = W.world.where;
+try {
+  W.world.where = name => {
+    if (name === '纸商') return { ok: true, inTransit: true, from: '北埠', to: '东市', left: 30 };
+    if (name === '过客') return { ok: true, inTransit: true, from: '北埠', to: '南巷', left: 5 };
+    if (name === '<img src=x>') return { ok: true, inTransit: true, from: '北埠', to: '南巷', left: null };
+    return realWhere(name);
+  };
+  const board = X.board();
+  eq(board.arrivals.map(r => r.name).join(','), '过客,纸商', 'V34 实际在途、剩余时间有效者按分钟排列');
+  eq(board.places.map(g => g.place).join(','), '东市,南巷', 'V34 地点按登记顺序，与到站先后无关');
+  const html = W.panelMapPage.render().split('<details data-wa-arrivals>')[1].split('</details>')[0];
+  ok(html.includes('即将到站（2）') && html.indexOf('过客 → 南巷') >= 0 && html.indexOf('纸商 → 东市') > html.indexOf('过客 → 南巷'), 'V34 地图展示引擎次序和目的地');
+} finally { W.world.where = realWhere; }
+
 console.log('WHEREABOUTS-V33: pass（' + n + ' 项）');

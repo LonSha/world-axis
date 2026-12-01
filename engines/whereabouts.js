@@ -95,16 +95,25 @@
     const list = names(d);
     const nexts = nextMap(list);
     const rows = list.map(function (n) { return row(n, nexts); });
-    const order = placeNames(d);
-    rows.forEach(function (r) { [r.place, r.to].forEach(function (p) { if (p && order.indexOf(p) < 0) order.push(p); }); });
-    const places = order.map(function (p) {
-      return { place: p,
-        here: rows.filter(function (r) { return r.place === p; }),
-        coming: rows.filter(function (r) { return r.inTransit && r.to === p; }) };
-    }).filter(function (g) { return g.here.length || g.coming.length; });
-    const unknown = rows.filter(function (r) { return !r.place && !r.inTransit; });
+    // Map 保留登记顺序；行程中才出现的地点首次遇到时追加。
+    const groups = new Map();
+    function group(place) {
+      if (!groups.has(place)) groups.set(place, { place: place, here: [], coming: [] });
+      return groups.get(place);
+    }
+    placeNames(d).forEach(group);
+    const arrivals = [], unknown = [];
+    rows.forEach(function (r) {
+      if (r.place) group(r.place).here.push(r);
+      else if (r.inTransit && r.to) {
+        group(r.to).coming.push(r);
+        if (Number.isFinite(r.left) && r.left >= 0) arrivals.push(r);
+      } else unknown.push(r);
+    });
+    const places = Array.from(groups.values()).filter(g => g.here.length || g.coming.length);
+    arrivals.sort((a, b) => a.left - b.left);
     stat.lastReason = rows.length ? 'built' : 'no-people';
-    return { ok: true, places: places, unknown: unknown, total: rows.length };
+    return { ok: true, places: places, unknown: unknown, arrivals: arrivals, total: rows.length };
   }
 
   WA.whereabouts = {
