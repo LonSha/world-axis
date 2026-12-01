@@ -183,6 +183,30 @@
     });
     return lines.length ? '[信]\n' + lines.join('\n') : '';
   }
+  // V33 EX5：寄给 name、还没到他手里的信（在路上 / 路上丢了 / 被人截了），给人物页标注。
+  //   纯读；这些信不进此人的注入正文（buildBlock(viewer) 只认已判 arrived 的）。
+  function pendingFor(name) {
+    const who = clean(name, 40);
+    if (!settings().enabled) return { ok: false, reason: 'disabled', rows: [] };
+    if (!who) return { ok: false, reason: 'missing-fields', rows: [] };
+    const r = round();
+    const rows = [];
+    all().forEach(function (x) {
+      if (x.to !== who) return;
+      const judged = Number.isFinite(x.verdictRound) && x.verdictRound <= r;
+      if (judged && x.verdict === 'arrived') return;
+      const from = clean(x.from, 16) || '有人';
+      if (!x.verdict || !judged) {
+        const left = Math.max(0, (x.arriveRound || r) - r);
+        rows.push({ id: x.id, from: from, state: 'in-transit', left: left, text: from + '寄来的信在路上（还要 ' + left + ' 轮才可能到）' });
+      } else if (x.verdict === 'lost') {
+        rows.push({ id: x.id, from: from, state: 'lost', text: from + '寄来的信路上丢了，他没收到' });
+      } else if (x.verdict === 'intercepted') {
+        rows.push({ id: x.id, from: from, state: 'intercepted', text: from + '寄来的信落在了' + (clean(x.interceptedBy, 16) || '别人') + '手里，他没收到' });
+      }
+    });
+    return { ok: true, who: who, rows: rows.slice(-6) };
+  }
   function view() {
     const list = all();
     return { enabled: settings().enabled, total: list.length,
@@ -195,7 +219,7 @@
   WA.letterPost = {
     getSettings: settings,
     setSettings: function (p) { return WA.settingsBus ? WA.settingsBus.saveOrThrow(__REG, WA.settingsBus.normalize(__REG, Object.assign({}, settings(), p || {}))) : { ok: false, reason: 'no-settings-bus' }; },
-    send: send, deliver: deliver, reply: reply, view: view, buildBlock: buildBlock,
+    send: send, deliver: deliver, reply: reply, view: view, buildBlock: buildBlock, pendingFor: pendingFor,
     VERDICTS: VERDICTS.slice(),
     stat: function () { return Object.assign({}, stat); }
   };

@@ -208,6 +208,28 @@
         + (tail ? '<ul class="wa-people-trust-why">' + tail + '</ul>' : '');
     }).join('') + '</div>';
   }
+  // V33 EX5：他知道什么 —— 与该人单人镜头下的注入正文同一份行文：
+  //   场外消息读 antiOmniscience.perceivedLines，经手的信读 letterPost.buildBlock(name)。
+  //   另列寄给他、还没到手的信（letterPost.pendingFor）；丢了 / 被截的信他本人不知道，
+  //   标 data-omniscient，玩家视角下由 perspective.applyView 摘掉。
+  function knowsBlock(name) {
+    const lines = safe(function () { return WA.antiOmniscience.perceivedLines(name); }, []) || [];
+    const letters = safe(function () { return WA.letterPost.buildBlock(name); }, '') || '';
+    const mail = letters ? letters.split('\n').slice(1).map(function (l) { return l.replace(/^- /, ''); }).filter(Boolean) : [];
+    const pend = safe(function () { return WA.letterPost.pendingFor(name); }, null);
+    const pending = pend && pend.ok && Array.isArray(pend.rows) ? pend.rows : [];
+    if (!lines.length && !mail.length && !pending.length) return '';
+    const known = lines.map(function (l) {
+      return '<li data-basis="' + esc(l.basis) + '"><b>' + esc(l.label) + '</b>：' + esc(l.text) + '</li>';
+    }).concat(mail.map(function (t) { return '<li data-basis="letter">' + esc(t) + '</li>'; })).join('');
+    const wait = pending.map(function (p) {
+      return '<li class="is-' + esc(p.state) + '"' + (p.state === 'in-transit' ? '' : ' data-omniscient="letter"') + '>' + esc(p.text) + '</li>';
+    }).join('');
+    return '<details class="wa-people-knows" data-wa-knows="' + esc(name) + '"><summary>他知道什么</summary>'
+      + (known ? '<ul class="wa-people-knows-list">' + known + '</ul>' : '<p class="is-quiet">还没有经他手的场外消息。</p>')
+      + (wait ? '<p class="wa-people-knows-sub">还没到他手里的信</p><ul class="wa-people-knows-pending">' + wait + '</ul>' : '')
+      + '</details>';
+  }
   function personCard(person, key, index, recKey) {
     const p = person || {};
     const name = p.name || key || ('人物 ' + (index + 1));
@@ -231,6 +253,7 @@
       + (line ? '<p class="wa-people-relation">' + esc(line) + '</p>' : '<p class="wa-people-relation is-quiet">还没有足够的相处记录。</p>')
       + whereLine(name)
       + trustBlock(name)
+      + knowsBlock(name)
       + tagHtml
       + actHtml + contact
       + '</article>';

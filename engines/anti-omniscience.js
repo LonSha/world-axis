@@ -285,22 +285,33 @@
         Array.isArray(pov.persons) && pov.persons.length === 1 && pov.persons[0] &&
         WA.sceneNarrative && typeof WA.sceneNarrative.perceivedHorizon === 'function') {
       lines.push('· 当前视角：' + pov.persons[0] + '。旧楼层里的旁白、玩家独白与他人独处的经历，不是此人的回忆；没有获知经过，不借猜测说出秘密细节。');
-      const horizon = WA.sceneNarrative.perceivedHorizon(pov.persons[0]);
-      const labels = { witness: '亲见', inbox: '收到传讯（只知来信如此说）', fact: '已知线索', belief: '本人判断' };
-      for (const e of horizon.horizonEvents) {
-        if (!Object.prototype.hasOwnProperty.call(labels, e.basis)) continue;
-        let label = labels[e.basis];
-        if (e.basis === 'belief' || (e.basis === 'witness' && e.certainty)) {
-          if (e.source === 'rumor' || e.source === 'hearsay') label = '听到的传闻';
-          else if (e.source === 'document' || e.source === 'direct_proof') label = '读到的凭据';
-          label += e.certainty === 'certain' ? '（本人确信）' : e.certainty === 'distrusted' ? '（本人存疑）' : '（待核）';
-        }
-        const text = e.summary || e.title;
-        if (text) lines.push('· 本视角' + label + '：' + text);
-        if (e.receipt) lines.push('· 本视角' + labels.inbox + '：' + (e.receipt.summary || e.receipt.title));
-      }
+      for (const l of perceivedLines(pov.persons[0])) lines.push('· 本视角' + l.label + '：' + l.text);
     }
     return lines.join('\n') + '\n';
+  }
+
+  // V33 EX5：某人实得的场外消息，逐条给来源标签。注入正文（buildBlock 单人镜头段）与
+  //   人物页「他知道什么」都只读这一份行文 —— 两处措辞同源，不各写一套标签表。
+  //   纯读：只转手 sceneNarrative.perceivedHorizon（未送达、hidden 的纪事本来就不在里面）。
+  const HORIZON_LABELS = { witness: '亲见', inbox: '收到传讯（只知来信如此说）', fact: '已知线索', belief: '本人判断' };
+  function perceivedLines(who) {
+    const name = typeof who === 'string' ? who.trim() : '';
+    if (!name || !WA.sceneNarrative || typeof WA.sceneNarrative.perceivedHorizon !== 'function') return [];
+    const horizon = WA.sceneNarrative.perceivedHorizon(name);
+    const out = [];
+    for (const e of (horizon && Array.isArray(horizon.horizonEvents)) ? horizon.horizonEvents : []) {
+      if (!e || !Object.prototype.hasOwnProperty.call(HORIZON_LABELS, e.basis)) continue;
+      let label = HORIZON_LABELS[e.basis];
+      if (e.basis === 'belief' || (e.basis === 'witness' && e.certainty)) {
+        if (e.source === 'rumor' || e.source === 'hearsay') label = '听到的传闻';
+        else if (e.source === 'document' || e.source === 'direct_proof') label = '读到的凭据';
+        label += e.certainty === 'certain' ? '（本人确信）' : e.certainty === 'distrusted' ? '（本人存疑）' : '（待核）';
+      }
+      const text = e.summary || e.title;
+      if (text) out.push({ ref: e.ref || '', basis: e.basis, label: label, text: text });
+      if (e.receipt) out.push({ ref: e.ref || '', basis: 'inbox', label: HORIZON_LABELS.inbox, text: e.receipt.summary || e.receipt.title });
+    }
+    return out;
   }
 
   function stat() {
@@ -314,6 +325,7 @@
     filterInjectKnowledge: filterInjectKnowledge,
     auditGeneratedContent: auditGeneratedContent,
     buildBlock: buildBlock,
+    perceivedLines: perceivedLines,
     getSettings: settings,
     setSettings: saveSettings,
     stat: stat
