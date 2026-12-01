@@ -54,7 +54,7 @@
     // v2.566.0 裁决过期：`followupGate.due` 已有**真产品调用点** ——
     //   engines/spotlight.js:202 的轻提静默闸每轮 `WA.followupGate.due({ item, idleMinutes, at })`。
     //   按本表自身纪律（「有产品调用点 ⇒ 裁决过期」），条目移除。
-    { api: 'activity.settle', cls: 'entry', driver: null,
+    { api: 'activity.settle', cls: 'entry', driver: null, form: {"label":"结算活动","fields":["活动编号"]},
       reason: '结算需表演对象：settle(idOrOpts) 的入参是具体活动编号，只能由剧情事件提供' },
     { api: 'liaison.advance', cls: 'entry', driver: null,
       reason: '联络推进需企划坐标：advance(opId,stage,why) 三个入参均由运营面提供' },
@@ -122,7 +122,7 @@
       reason: '探索推进需侦察目标与选项（advance(opts)），未开侦察时直接拒（scout-closed）' },
     { api: 'oracle.advance', cls: 'entry', driver: null,
       reason: '占卜推进需已登记的占卜计划（零参调用直接抛 plan 未定义），由剧情事件铺好再推' },
-    { api: 'collab.settle', cls: 'entry', driver: null,
+    { api: 'collab.settle', cls: 'entry', driver: null, form: {"label":"结算协作","fields":["任务编号"]},
       reason: '协作结算需任务编号（settle(taskId0,opts)），零参拒 bad-task，任务只能由协作面产生' },
     { api: 'mend.step', cls: 'entry', driver: null,
       reason: '关系修复推进需人物、事项与类型（step(person,id,kind,opts)），零参拒 bad-kind' },
@@ -132,11 +132,11 @@
       reason: '组织制度结算需组织与分支编号（settle(orgId,brId,opts)），零参拒 missing-evidence' },
     { api: 'lifeline.advance', cls: 'entry', driver: null,
       reason: '生理照护推进需人物/病情/疗程四参（advance(person,condition,course,opts)），零参拒 missing-fields' },
-    { api: 'commission.advance', cls: 'entry', driver: null,
+    { api: 'commission.advance', cls: 'entry', driver: null, form: {"label":"推进委托","fields":["委托编号","回执编号"]},
       reason: '多阶段委托推进需委托编号与回执（advance(id,receiptId)），零参拒 not-found' },
-    { api: 'commission.settle', cls: 'entry', driver: null,
+    { api: 'commission.settle', cls: 'entry', driver: null, form: {"label":"结算委托","fields":["委托编号"]},
       reason: '委托结算需委托编号（settle(id)），交付核验必须由委托面按号触发，零参拒 not-found' },
-    { api: 'operations.settle', cls: 'entry', driver: null,
+    { api: 'operations.settle', cls: 'entry', driver: null, form: {"label":"结算运营项目","fields":["项目编号"]},
       reason: '组织项目运营结算需项目编号（settle(projId,opts)），零参拒 not-found' },
     { api: 'campaign.advance', cls: 'entry', driver: null,
       reason: '战役推进需在场场景（零参拒 no-scene），场景由剧情层开启后才轮得到推进' },

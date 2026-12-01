@@ -4852,6 +4852,7 @@ ${emptyDrill}
          <label class="wa-row"><input id="wa-desk-on" type="checkbox" ${on ? 'checked' : ''}/> 启用行动桌</label>
        </div>
        <div id="wa-desk-out" class="wa-out"></div>
+       ${WA.entryForms ? WA.entryForms.render(esc) : ''}
        <div class="wa-sec">跨轮生命周期</div>
        <div class="wa-dim">上一轮留下的活计：哪件卡在缺料、哪件等人确认、哪件已部分完成。
          本区同样是**纯读投影**（引擎不落阶段字段），恢复动作一律转回原机制入口。</div>
@@ -5503,6 +5504,7 @@ const flowOut = function () { const r = $('#wa-desk-flow-out'); return r; };
         });
       };
 on('#wa-desk-show', showDesk);
+       if (WA.entryForms) WA.entryForms.bind($('#wa-desk-entry-forms'));
        on('#wa-desk-life', showLife);
        on('#wa-desk-flow', showFlow);
        on('#wa-desk-sched', showSched);

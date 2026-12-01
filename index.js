@@ -1522,6 +1522,7 @@
     // v2.299.0（V11 OPV11-4）：推进类 API 死面裁决表 —— 11 条真零调用的单一真源。
     //   同样排在 round-drivers 之前（drive 类要派生进 DRIVERS）。
     'engines/push-api-registry.js',
+    'engines/entry-forms.js',
     'engines/round-drivers.js',
     // v2.294.0（V8 EXV8-2）：写口台 —— 悬空引擎的统一手动写入口。
     //   台面清单从 write-contract 契约现场读（参数形状/拒收码/hint），

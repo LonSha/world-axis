@@ -21,6 +21,7 @@
   const WA = G.WorldAxis = G.WorldAxis || {};
 
   const MODULE_EXPORTS = {
+    'engines/entry-forms.js': 'entryForms', // V33 EX9
     'engines/rx-trend-log.js': 'rxTrendLog',   // 2.524.0: OPV29-25 脚手架生成
     'engines/whereabouts.js': 'whereabouts',   // V33 EX3
     'engines/world-checkup.js': 'worldCheckup',   // V33 EX4

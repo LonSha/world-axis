@@ -1070,7 +1070,7 @@ const LOAD = [
   // v2.299.0（V11 OPV11-3）：L3 分级登记表 —— 必须在 round-drivers 之前装载
   'engines/field-writers.js', 'engines/l3-registry.js',
   // v2.299.0（V11 OPV11-4）：推进 API 裁决表 —— 同上
-  'engines/push-api-registry.js', 'engines/round-drivers.js',
+  'engines/push-api-registry.js', 'engines/entry-forms.js', 'engines/round-drivers.js',
   'engines/write-desk.js', 'engines/capability-tier.js',
   'engines/capability-audit.js',
   // ── v2.400.0（V22 拓展线 EXV22-1～8）：八项制度性引擎 ──
@@ -23061,6 +23061,7 @@ await runScript('./lens-knows-v33.js');
 //   单独跑：node tests/model-fingerprint-v33.js
 await runScript('./model-fingerprint-v33.js');
 await runScript('./rx-trend-log-v33.js');
+    await runScript('./entry-forms-v33.js');
 // V33 OP1 收口：12-01 批次新增的三个测试一直没挂载（orphan-lock-v2750 [B] 报 unregistered-orphan）。
 //   三者都是「直跑即判、失败非零退出」的脚本体，按 spawn 档挂载。
 //   单独跑：node tests/return-mail.js / node tests/horizon-receipt-versions.js / node tests/livelihood-scene.js
