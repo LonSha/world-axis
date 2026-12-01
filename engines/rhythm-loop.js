@@ -67,7 +67,7 @@
     if (!Array.isArray(b.devices)) b.devices = [];
     return b;
   }
-  function view() { const s = WA.store && WA.store.get ? (WA.store.get() || {}) : {}; return (s.rhythm && typeof s.rhythm === 'object') ? s.rhythm : { phase: 'unset', seq: 0, cycles: 0, devices: [] }; }
+  function view() { const s = WA.store && WA.store.get ? (WA.store.get() || {}) : {}; return (s.rhythm && typeof s.rhythm === 'object') ? JSON.parse(JSON.stringify(s.rhythm)) : { phase: 'unset', seq: 0, cycles: 0, devices: [] }; }
   function phase() { return view().phase || 'unset'; }
 
   /** 相位单向推进一格。`rewind:true` 为显式回退（跳回 Inhale），是唯一允许的反向动作。 */

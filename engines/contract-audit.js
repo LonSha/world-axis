@@ -24,6 +24,16 @@
   const PROBE_TAG = '__audit_';
   function deepClone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; } }
   function safe(fn, fb) { try { const v = fn(); if (v !== undefined) return v; } catch (e) {} return fb === undefined ? null : fb; }
+  // V33 OP5：沙箱——fn 在一个最后 return false 的事务里跑，期间所有嵌套 transact（horizon.rollLane /
+  //   acceptResult / addWind …）都落在这份草稿上，放弃即丢：live store 与 meta 一格不动。
+  //   事务开不起来（无 store / 授权拒写）时 fn(null) 走旧路径。
+  function sandboxed(fn) {
+    let out, ran = false;
+    if (WA.store && typeof WA.store.transact === 'function') {
+      try { WA.store.transact(function (d) { ran = true; out = fn(d); return false; }); } catch (e) { /* 落到下方 */ }
+    }
+    return ran ? out : fn(null);
+  }
 
   // ── 哨兵探针：每个字段一个足以引发状态变化的合成值（标记 PROBE_TAG 便于追踪）──
   const PROBES = {
@@ -137,7 +147,10 @@
     // 因此探针期间必须把 live store 快照起来，结束后再恢复，否则会污染真实存档。
     const keepDigest = WA.digest;
     const noop = function () { return null; };
-    const liveSnapshot = safe(function () { return deepClone(WA.store.get()); }, null);
+    let sbx = null;
+    const liveGet = function () { return sbx || WA.store.get(); };
+    const runProbes = function () {
+    const liveSnapshot = safe(function () { return deepClone(liveGet()); }, null);
     try {
       if (keepDigest) WA.digest = Object.assign({}, keepDigest, { generate: noop });
       FIELDS.forEach(function (f) {
@@ -151,10 +164,10 @@
         if (SEEDS[f]) { safe(function () { SEEDS[f](before); }); safe(function () { SEEDS[f](draft); }); }
         // 本轮开始前的 live 快照：live 兜底必须用「本轮前后差分」而不是「相对整个循环起点」——
         //   循环内前面的字段会把哨兵留在 live，用全局差分会让后续字段恒真（假阳性漏报漂移）。
-        const liveBefore = safe(function () { return deepClone(WA.store.get()); }, null);
+        const liveBefore = safe(function () { return deepClone(liveGet()); }, null);
         // 喂探针前把 live store 压回干净基线（acceptResult 会绕过 draft 直接写 store）
         safe(function () {
-          const ls = WA.store.get();
+          const ls = liveGet();
           ls.evolution.horizon.distant.pending = null;
           ls.evolution.horizon.near.pending = null;
           ls.chronicle = ls.chronicle || [];
@@ -164,7 +177,7 @@
         try { retRaw = applyFn(draft, probe, { idx: 999 }); }
         catch (e) { ok = false; err = String((e && e.message) || e); }
         const changed = ok && diffState(before, draft);
-        const liveAfter = safe(function () { return WA.store.get(); }, {});
+        const liveAfter = safe(function () { return liveGet(); }, {});
         const liveChanged = diffState(liveSnapshot, liveAfter);
         const marked = JSON.stringify(draft || {}).indexOf(PROBE_TAG) >= 0
           || JSON.stringify(liveAfter).indexOf(PROBE_TAG) >= 0;
@@ -199,7 +212,8 @@
     } finally {
       // 探针期间 horizon/chronicle 等委托写入会污染 live store，
       // 全量原位还原（保留 memCache 引用，避免破坏 store 的引用一致性）
-      if (liveSnapshot) safe(function () {
+      // 沙箱内不需要还原（草稿整份放弃）；旧路径只在 live 真被改过时才还原，免得白写一次 meta。
+      if (liveSnapshot && !sbx && diffState(liveSnapshot, WA.store.get())) safe(function () {
         // v0.1.39: 还原走事务栈——深改写在 transact draft 上进行（原先裸改 live store + 裸 save），
         // 计量/批作用域/审计语义与常规写路径一致
         WA.store.transact(function (d) {
@@ -210,6 +224,8 @@
       });
       if (keepDigest) WA.digest = keepDigest;
     }
+    };
+    sandboxed(function (d) { sbx = d; try { runProbes(); } finally { sbx = null; } });
     return result;
   }
 
@@ -380,9 +396,15 @@
     // 保证整条对账链路用的是同一份干净 state
     const auditBase = ('baseState' in o) ? o.baseState : safe(function () { return deepClone(WA.store.get()); }, null);
     const promptFn = ('promptFn' in o) ? o.promptFn : (WA.backstage && WA.backstage.buildPrompt);
-    const prompt = safe(function () { return promptFn ? promptFn({ idx: 1, text: '' }, '') : []; }, []);
+    // V33 OP5：buildPrompt 会掷 horizon 骰（ledger++ 走 transact），对账只要提示词文本，放进沙箱。
+    const prompt = sandboxed(function () { return safe(function () { return promptFn ? promptFn({ idx: 1, text: '' }, '') : []; }, []); });
     const contract = parseContract(prompt);
-    const consumed = consumedFields({ applyFn: o.applyFn, baseState: auditBase });
+    // V33 OP5（顺带）：只在调用方真给了 applyFn 时才转交。此前无条件传 `applyFn: o.applyFn`，
+    //   未传时是 undefined，而 consumedFields 用 `'applyFn' in o` 判「显式指定」⇒ 判成 applyResult 不可用，
+    //   默认路径（store.maintain deep）恒报 26 项「声明但未消费」的假提醒。
+    const cfOpts = { baseState: auditBase };
+    if ('applyFn' in o) cfOpts.applyFn = o.applyFn;
+    const consumed = consumedFields(cfOpts);
     const declaredList = Object.keys(contract.fields);
     const consumedList = Object.keys(consumed).filter(function (f) { return consumed[f].consumed; });
     // 声明但未消费：模型产出了却没人读（白产出）

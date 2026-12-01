@@ -376,23 +376,18 @@
     const vid = P + V;
     const state = ST.getState();
     if (!state || !state.nodes) return fault('topology-empty');
-    let nodes = 0;
-    const ids = Object.keys(state.nodes);
-    for (let i = 0; i < ids.length; i++) {
-      const id = ids[i];
-      if (id === vid || id.indexOf(vid + '#') === 0) { delete state.nodes[id]; nodes++; }
-    }
-    const kept = [];
-    let portals = 0;
-    for (let i = 0; i < (state.portals || []).length; i++) {
-      const p = state.portals[i];
-      const hit = String(p.id || '').indexOf(vid + '~') === 0
+    // V33 OP5：getState() 现在交的是副本——在它上面 delete 不改存档（此前改的是活引用，
+    //   等于事务外写）。这里只读出要撤的 id，删除交给拓扑自己的写口 removeNodes（走事务）。
+    const killIds = Object.keys(state.nodes).filter(function (id) { return id === vid || id.indexOf(vid + '#') === 0; });
+    const killPortals = (state.portals || []).filter(function (p) {
+      return p && (String(p.id || '').indexOf(vid + '~') === 0
         || String(p.id || '').indexOf(vid + '>') === 0
-        || (String(p.from || '').indexOf(vid) === 0 && String(p.to || '').indexOf(vid) === 0);
-      if (hit) portals++; else kept.push(p);
-    }
-    state.portals = kept;
-    return { ok: true, venue: V, removedNodes: nodes, removedPortals: portals };
+        || (String(p.from || '').indexOf(vid) === 0 && String(p.to || '').indexOf(vid) === 0));
+    }).map(function (p) { return p.id; });
+    if (typeof ST.removeNodes !== 'function') return fault('topology-no-remove');
+    const rm = ST.removeNodes(killIds, { portalIds: killPortals }) || {};
+    if (rm.ok === false) return fault(rm.reason || 'remove-failed');
+    return { ok: true, venue: V, removedNodes: rm.removedNodes || 0, removedPortals: rm.removedPortals || 0 };
   }
 
   /** 投影现状：谁已经被接到树上、树上有没有别人的节点。 */

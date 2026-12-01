@@ -336,8 +336,9 @@
         events: (s.evolution.events || []).filter(e => !(TERMINAL[e.type] || []).includes(e.stage)).slice(0, 8).map(e => ({ n: e.name || e.title, ty: e.type, lv: e.level, st: e.stage, sr: e.stageRound })),
         factions: (s.evolution.factions || []).slice(0, 6).map(f => ({ n: f.name, st: f.status, rel: f.relation, goal: (f.currentGoal || '').slice(0, 30) })),
         winds: (s.evolution.winds || []).slice(0, 6).map(w => ({ t: w.topic, lv: w.level, ty: w.type })),
-        reputation: s.evolution.reputation,
-        economy: s.evolution.economy
+        // V33 OP5：两个对象原样交出就是存档活引用（world-reader.snapshot 再转手给外部读者）。
+        reputation: s.evolution.reputation ? JSON.parse(JSON.stringify(s.evolution.reputation)) : s.evolution.reputation,
+        economy: s.evolution.economy ? JSON.parse(JSON.stringify(s.evolution.economy)) : s.evolution.economy
       };
     },
 

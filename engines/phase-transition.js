@@ -111,6 +111,13 @@
     return bucket() || { regions: {}, history: [], paths: {}, investments: [] };
   }
 
+  // V33 OP5：只读视图——不开事务、不补子容器、返回深拷贝（改返回值不污染存档）。
+  //   写口仍走 ensureBucket；读口一律走这里。
+  function readBucket() {
+    var bk = bucket() || {};
+    return JSON.parse(JSON.stringify({ regions: bk.regions || {}, history: bk.history || [], paths: bk.paths || {}, investments: bk.investments || [], rules: bk.rules }));
+  }
+
   /**
    * 采集某区域的各项读数（从 IN-4/5/6/7 各 owner 读取真实状态）。
    */
@@ -150,7 +157,7 @@
     if (WA.customLax && typeof WA.customLax.activeRules === 'function') {
       // customLax 按 orgId 查，此处取近似
       try {
-        var bk = ensureBucket();
+        var bk = readBucket();
         var rules = (bk.rules || WA.customLax.activeRules(rid).rules) || [];
         if (Array.isArray(rules)) readings.ruleCount = rules.length;
       } catch (e) {}
@@ -299,7 +306,7 @@
    */
   function history(regionId) {
     var rid = clean(regionId, 60);
-    var bk = ensureBucket();
+    var bk = readBucket();
     var hist = (bk.history || []).filter(function (h) { return h && h.regionId === rid; });
     return { ok: true, regionId: rid, transitions: hist, count: hist.length };
   }
@@ -379,12 +386,12 @@
         return true;
       }, 'phaseTransition:investPath');
     }
-    return { ok: true, investment: invRecord, currentPath: ensureBucket().paths[pId] };
+    return { ok: true, investment: invRecord, currentPath: readBucket().paths[pId] };
   }
 
   function evaluatePlacePath(placeId) {
     var pId = clean(placeId, 40);
-    var bk = ensureBucket();
+    var bk = readBucket();
     var cur = bk.paths && bk.paths[pId];
     if (!cur) {
       return {
@@ -440,7 +447,7 @@
   function planTransitionRoute(placeId, targetLayout, opts) {
     var pId = clean(placeId, 40);
     var target = clean(targetLayout, 40);
-    var bk = ensureBucket();
+    var bk = readBucket();
     var cur = bk.paths && bk.paths[pId];
     if (!cur) return { ok: false, reason: 'layout-not-declared' };
     if (cur.layoutType === target) return { ok: false, reason: 'already-in-target-layout' };

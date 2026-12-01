@@ -23046,6 +23046,9 @@ await runScript('./whereabouts-v33.js');
 // V33 OP3：请求 → 功能归因（engines/request-attrib.js）。任意一次请求读得出发起功能、token、耗时。
 //   单独跑：node tests/request-attrib-v33.js
 await runScript('./request-attrib-v33.js');
+// V33 OP5：状态所有权补审（事务外读口返回快照、写只走事务；7 台逐台回归）
+//   单独跑：node tests/state-ownership-v33.js
+await runScript('./state-ownership-v33.js');
 // V33 OP1 收口：12-01 批次新增的三个测试一直没挂载（orphan-lock-v2750 [B] 报 unregistered-orphan）。
 //   三者都是「直跑即判、失败非零退出」的脚本体，按 spawn 档挂载。
 //   单独跑：node tests/return-mail.js / node tests/horizon-receipt-versions.js / node tests/livelihood-scene.js

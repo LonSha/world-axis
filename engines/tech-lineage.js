@@ -52,6 +52,13 @@
     return s.techLineage || { traditions: {}, standards: {}, retrofits: {}, adapters: [] };
   }
 
+  // V33 OP5：只读视图（不开事务、不补子容器）；对外交出的对象一律 cloneOut。
+  function readLineage() {
+    const t = state().techLineage || {};
+    return { traditions: t.traditions || {}, standards: t.standards || {}, retrofits: t.retrofits || {}, adapters: t.adapters || [] };
+  }
+  function cloneOut(v) { return (v === null || v === undefined) ? v : JSON.parse(JSON.stringify(v)); }
+
   /**
    * 声明一项技术传统 / 谱系
    */
@@ -103,8 +110,8 @@
   }
 
   function getTradition(traditionId) {
-    const tStore = ensureLineageStore();
-    return (tStore.traditions && tStore.traditions[clean(traditionId, 40)]) || null;
+    const t = readLineage().traditions[clean(traditionId, 40)];
+    return t ? cloneOut(t) : null;
   }
 
   /**
@@ -322,15 +329,14 @@
   }
 
   function getStandard(specId) {
-    const tStore = ensureLineageStore();
-    return (tStore.standards && tStore.standards[clean(specId, 40)]) || null;
+    const t = readLineage().standards[clean(specId, 40)];
+    return t ? cloneOut(t) : null;
   }
 
   function listStandards(opts) {
-    const tStore = ensureLineageStore();
-    const st = tStore.standards || {};
+    const st = readLineage().standards;
     const o = opts || {};
-    let list = Object.keys(st).map(function (k) { return st[k]; });
+    let list = Object.keys(st).map(function (k) { return cloneOut(st[k]); });
     if (o.placeId) {
       list = list.filter(function (s) { return s.placeId === clean(o.placeId, 40); });
     }

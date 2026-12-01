@@ -76,6 +76,12 @@
     return bucket() || { legacies: [], witnesses: [], claims: [], groupMemories: {}, handovers: {} };
   }
 
+  // V33 OP5：只读视图——不开事务、不补子容器、返回深拷贝（改返回值不污染存档）。
+  function readBucket() {
+    var bk = bucket() || {};
+    return JSON.parse(JSON.stringify({ legacies: bk.legacies || [], witnesses: bk.witnesses || [], claims: bk.claims || [], groupMemories: bk.groupMemories || {}, handovers: bk.handovers || {} }));
+  }
+
   /**
    * 从已结算事件形成遗产。
    */
@@ -182,7 +188,7 @@
    */
   function viewLegacy(legacyId) {
     var lId = clean(legacyId, 60);
-    var bk = ensureBucket();
+    var bk = readBucket();
     var leg = (bk.legacies || []).filter(function (l) { return l && l.id === lId; })[0];
     if (!leg) return { ok: false, reason: 'legacy-not-found' };
 
@@ -201,7 +207,7 @@
    */
   function legaciesOf(originator) {
     var who = clean(originator, 40);
-    var bk = ensureBucket();
+    var bk = readBucket();
     var legs = (bk.legacies || []).filter(function (l) { return l && l.originator === who; });
     return { ok: true, legacies: legs, count: legs.length };
   }
@@ -308,7 +314,7 @@
   function groupMemoryStance(groupId, who) {
     var gId = clean(groupId, 40);
     var w = clean(who, 40);
-    var bk = ensureBucket();
+    var bk = readBucket();
     var grp = (bk.groupMemories && bk.groupMemories[gId]) || {};
     var stances = [];
     Object.keys(grp).forEach(function (eId) {

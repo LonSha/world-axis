@@ -115,6 +115,21 @@
     } catch (e) {}
     return 'mem';
   }
+  // V33 OP5：内部只读视图。live 对象形状不全时在浅副本上补，不原地改存档；
+  //   对外的 getState 再深拷贝一次（改返回值不影响存档）。
+  function shapedView(st) {
+    if (st.nodes && typeof st.nodes === 'object' && Array.isArray(st.portals) && st.activeScenes && typeof st.activeScenes === 'object' && st.transitLocks && typeof st.transitLocks === 'object') return st;
+    return ensureShape(Object.assign({}, st));
+  }
+  function peekState() {
+    try {
+      if (WA.store && typeof WA.store.get === 'function') {
+        const s = WA.store.get();
+        if (s && s.spatialTopology) return shapedView(s.spatialTopology);
+      }
+    } catch (e) {}
+    return ensureShape(memState());
+  }
   /**
    * 空间拓扑管理器
    */
@@ -122,16 +137,10 @@
     version: VERSION,
     MAX: MAX,
     /**
-     * 获取（不写）当前状态。**只读用途**：要改就调下面的写方法，别就地改返回值。
+     * 获取（不写）当前状态的深拷贝（V33 OP5）：改返回值不影响存档；要改就调下面的写方法。
      */
     getState() {
-      try {
-        if (WA.store && typeof WA.store.get === 'function') {
-          const s = WA.store.get();
-          if (s && s.spatialTopology) return ensureShape(s.spatialTopology);
-        }
-      } catch (e) {}
-      return ensureShape(memState());
+      return ensureShape(JSON.parse(JSON.stringify(peekState())));
     },
     /** v2.522.0：当前状态来源（'store' = 随存档持久化 / 'mem' = 仅在本次进程内） */
     stateSource: stateSource,
@@ -150,6 +159,26 @@ registerNode(id, opts) {
         const node = createNode(key, opts);
         state.nodes[key] = node;
         return { ok: true, node: node };
+      });
+    },
+    /**
+     * V33 OP5：批量撤节点（唯一的删除写口）。ids 里的节点删掉；通道按 portalIds 点名删，
+     *   外加两端都已被删的通道（不留悬空边）。返回实删数。
+     */
+    removeNodes(ids, opts) {
+      const kill = new Set((Array.isArray(ids) ? ids : []).map(String));
+      const pk = new Set(((opts && opts.portalIds) || []).map(String));
+      if (!kill.size && !pk.size) return { ok: true, removedNodes: 0, removedPortals: 0 };
+      return write(function (state) {
+        let nodes = 0;
+        kill.forEach(function (id) { if (state.nodes[id]) { delete state.nodes[id]; nodes++; } });
+        const before = state.portals.length;
+        state.portals = state.portals.filter(function (p) {
+          if (!p) return false;
+          if (pk.has(String(p.id || ''))) return false;
+          return !(kill.has(String(p.from)) && kill.has(String(p.to)));
+        });
+        return { ok: true, removedNodes: nodes, removedPortals: before - state.portals.length };
       });
     },
     /**
@@ -210,7 +239,7 @@ registerNode(id, opts) {
      */
     canTraverse(fromId, toId, actorContext) {
       actorContext = actorContext || {};
-      const state = this.getState();
+      const state = peekState();
       const toNode = state.nodes[toId];
       if (!toNode) {
         return { ok: true, direct: true, note: 'untracked-destination' };
@@ -322,7 +351,7 @@ registerNode(id, opts) {
      * 获取角色的完整空间层级溯源（如：歌舞伎町一番街 > 风林会馆 > 3F 台球厅）
      */
     getHierarchy(nodeId) {
-      const state = this.getState();
+      const state = peekState();
       const chain = [];
       let cur = state.nodes[nodeId];
       let depth = 0;
@@ -332,18 +361,18 @@ registerNode(id, opts) {
         cur = state.nodes[cur.parentId];
         depth++;
       }
-      return chain;
+      return chain.map(function (n) { return JSON.parse(JSON.stringify(n)); });
     },
 
     /**
      * 查询某角色所在位置的功能潜力
      */
     getAffordancesFor(charName) {
-      const state = this.getState();
+      const state = peekState();
       const loc = state.activeScenes[charName];
       if (!loc) return [];
       const node = state.nodes[loc.nodeId];
-      return node ? node.affordances : [];
+      return node ? (Array.isArray(node.affordances) ? node.affordances.slice() : node.affordances) : [];
     },
     /**
      * OPV19-3: 水文洋流、气象与声学视口在空间拓扑的级联感知评估
@@ -390,7 +419,7 @@ registerNode(id, opts) {
      * 叙事透镜 Prompt 构建器
      */
     buildBlock() {
-      const state = this.getState();
+      const state = peekState();
       const charEntries = Object.entries(state.activeScenes);
       if (charEntries.length === 0) return '';
 
