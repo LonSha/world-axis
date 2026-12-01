@@ -54,8 +54,10 @@
     // v2.566.0 裁决过期：`followupGate.due` 已有**真产品调用点** ——
     //   engines/spotlight.js:202 的轻提静默闸每轮 `WA.followupGate.due({ item, idleMinutes, at })`。
     //   按本表自身纪律（「有产品调用点 ⇒ 裁决过期」），条目移除。
-    { api: 'activity.settle', cls: 'entry', driver: null, form: {"label":"结算活动","fields":["活动编号"]},
-      reason: '结算需表演对象：settle(idOrOpts) 的入参是具体活动编号，只能由剧情事件提供' },
+    // v2.620.0（V34 EX9）：`activity.settle` 的裁决出表 —— 按编号推进/结算的表单面
+    //   （engines/entry-forms.js）已经把它接成**真调用点**，本表「真零调用」前提失效。
+    //   表单面单独登记在下方 FORMS 表（同批新增），两表共用 api 键、职责不同：
+    //   ENTRIES 管「零调用死面裁决」，FORMS 管「玩家入口长什么样」。
     { api: 'liaison.advance', cls: 'entry', driver: null,
       reason: '联络推进需企划坐标：advance(opId,stage,why) 三个入参均由运营面提供' },
     { api: 'collab.flush', cls: 'entry', driver: null,
@@ -122,8 +124,7 @@
       reason: '探索推进需侦察目标与选项（advance(opts)），未开侦察时直接拒（scout-closed）' },
     { api: 'oracle.advance', cls: 'entry', driver: null,
       reason: '占卜推进需已登记的占卜计划（零参调用直接抛 plan 未定义），由剧情事件铺好再推' },
-    { api: 'collab.settle', cls: 'entry', driver: null, form: {"label":"结算协作","fields":["任务编号"]},
-      reason: '协作结算需任务编号（settle(taskId0,opts)），零参拒 bad-task，任务只能由协作面产生' },
+// v2.620.0（V34 EX9）：`collab.settle` 同上 —— 表单面已接成真调用点，裁决出表。
     { api: 'mend.step', cls: 'entry', driver: null,
       reason: '关系修复推进需人物、事项与类型（step(person,id,kind,opts)），零参拒 bad-kind' },
     { api: 'economy.tick', cls: 'entry', driver: null,
@@ -132,12 +133,7 @@
       reason: '组织制度结算需组织与分支编号（settle(orgId,brId,opts)），零参拒 missing-evidence' },
     { api: 'lifeline.advance', cls: 'entry', driver: null,
       reason: '生理照护推进需人物/病情/疗程四参（advance(person,condition,course,opts)），零参拒 missing-fields' },
-    { api: 'commission.advance', cls: 'entry', driver: null, form: {"label":"推进委托","fields":["委托编号","回执编号"]},
-      reason: '多阶段委托推进需委托编号与回执（advance(id,receiptId)），零参拒 not-found' },
-    { api: 'commission.settle', cls: 'entry', driver: null, form: {"label":"结算委托","fields":["委托编号"]},
-      reason: '委托结算需委托编号（settle(id)），交付核验必须由委托面按号触发，零参拒 not-found' },
-    { api: 'operations.settle', cls: 'entry', driver: null, form: {"label":"结算运营项目","fields":["项目编号"]},
-      reason: '组织项目运营结算需项目编号（settle(projId,opts)），零参拒 not-found' },
+    // v2.620.0（V34 EX9）：三台委托/运营结算口有表单面真调用点 ⇒ 裁决出表（表单登记见 FORMS）。
     { api: 'campaign.advance', cls: 'entry', driver: null,
       reason: '战役推进需在场场景（零参拒 no-scene），场景由剧情层开启后才轮得到推进' },
     { api: 'modelCatalog.refresh', cls: 'entry', driver: null,
@@ -153,10 +149,36 @@
       reason: '到期清单是读面（due({atRound})）：只返回 items、不推进状态，需调用方给出轮次坐标；正文面走 buildBlock（render/inject 的 vis 分支），本口不参与正文注入' },
     { api: 'consequenceSchedule.settle', cls: 'entry', driver: null,
       reason: '后果结算需后果编号与证据（settle({id,evidence})），零参拒 missing-id、无证据拒 no-evidence；编号只能由后果面产生' },
-    { api: 'appointment.settle', cls: 'entry', driver: null,
-      reason: '承诺债结算需人物编号（settle({id,atRound,showUp})），零参拒 missing-id；到场与否是剧情判定，轮次造不出' },
+    // v2.620.0（V34 EX3/OP5）：承诺债结算有了真调用点（schedule-loop 的赴约/失约两处 +
+    //   now-page 的「今日行程」复盘回执）⇒ 本表「真零调用」前提失效，裁决出表。
     { api: 'farAccount.tick', cls: 'entry', driver: null,
-      reason: '别处在走推进需地点与事件（tick({place,what})），零参拒 missing-place；地点必须已在世界表里登记' }
+      reason: '别处在走推进需地点与事件（tick({place,what})），零参拒 missing-place；地点必须已在世界表里登记' },
+    // ── v2.620.0（V34 EX3 / OP5）：两台新轮次引擎的导出 tick 补裁决 ──────────────
+    //   为什么是 entry 不是 drive：它们的轮次驱动**已经接上了** —— 两个文件各自在
+    //   `WA.workflow.register({ id: 'scheduleLoop.tick' / 'trustRepair.tick', chain: 'after',
+    //   order: 31 / 32, run() { tick(); } })` 里真调本地 tick（同文件自调，本锁口径只认
+    //   `WA.ns.method(` / `ns.method(`，自调不产生调用点）。导出的 tick 是给复盘/重放用的
+    //   零参只读重算口，跨文件无读点；按四类语义它既不属于 drive（不进 roundDrivers.DRIVERS，
+    //   驱动走 workflow 链），也不是 dead（本轮真会跑）。故裁 entry 并如实写明驱动来源。
+    { api: 'scheduleLoop.tick', cls: 'entry', driver: null,
+      reason: '日程推进由 workflow after 链（order 31）每轮真调本地 tick；导出面只作复盘/重放的零参重算，跨文件零读点' },
+    { api: 'trustRepair.tick', cls: 'entry', driver: null,
+      reason: '信任修复由 workflow after 链（order 32，晚于日程 31）每轮真调本地 tick；导出面只作复盘，跨文件零读点' }
+  ];
+
+  /**
+   * 玩家入口表单面（v2.620.0 / V34 EX9）。
+   *   为什么单独立表：ENTRIES 的判据是「真零调用」，而这些 api **正是因为有了表单入口**
+   *   才产生调用点（engines/entry-forms.js 的 invoke 表真调它们）。混在一张表里会让
+   *   「裁决过期」与「入口已交付」两个真事实互相打架（v11-push-api-coverage 的 C4 现场报出）。
+   *   fields 是**玩家要填的编号**，label 是按钮/图例上的人读名，与业务 API 一一对应。
+   */
+  const FORMS = [
+    { api: 'activity.settle', label: '结算活动', fields: ['活动编号'] },
+    { api: 'collab.settle', label: '结算协作', fields: ['任务编号'] },
+    { api: 'commission.advance', label: '推进委托', fields: ['委托编号', '回执编号'] },
+    { api: 'commission.settle', label: '结算委托', fields: ['委托编号'] },
+    { api: 'operations.settle', label: '结算运营项目', fields: ['项目编号'] }
   ];
 
   const CLS = ['drive', 'entry', 'ui', 'dead'];
@@ -183,7 +205,7 @@
   }
 
   WA.pushApiRegistry = {
-    ENTRIES: ENTRIES, CLASSES: CLS,
+    ENTRIES: ENTRIES, CLASSES: CLS, FORMS: FORMS,
     byClass: byClass, driveDrivers: driveDrivers, entryOf: entryOf,
     stat: stat, view: view
   };

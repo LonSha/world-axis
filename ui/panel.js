@@ -5511,7 +5511,11 @@ const flowOut = function () { const r = $('#wa-desk-flow-out'); return r; };
         });
       };
 on('#wa-desk-show', showDesk);
-       if (WA.entryForms) WA.entryForms.bind($('#wa-desk-entry-forms'));
+       // v2.620.0（V34 收口）：按属性选择器绑定，不写死 '#id' ——
+       //   这块 <details> 的渲染面在 engines/entry-forms.js（引擎自出的 DOM），
+       //   不在 panel 的渲染面里；用 '#id' 会让「引用面 → 渲染面」审计把它读成幽灵绑定。
+       //   属性选择器只表达「绑定引擎渲染的那一块」，与渲染归属一致。
+       if (WA.entryForms) WA.entryForms.bind($('[data-wa-entry-forms]'));
        on('#wa-desk-life', showLife);
        on('#wa-desk-flow', showFlow);
        on('#wa-desk-sched', showSched);
@@ -14848,6 +14852,9 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       on('#wa-cp-enabled', () => {
         if (!WA.campaign) return cpOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
         const el = $('#wa-cp-enabled');
+        // v2.620.0（V34 收口）：体检卡上的「去哪看」会切页重绘，旧页控件被点到时 el 可能已离树。
+        //   此时没有可写的值面 —— 直接返回，不抛（控件离树 ⇒ 用户点不到，不该是异常）。
+        if (!el) return;
         WA.campaign.setSettings({ enabled: !!el.checked });
         // 【函数名必须是本文件里真实存在的那个】初版这里写的是 `rerender()` —— 本文件
         //   没有这个名字（全仓只此一处调用），于是这一点击在真机上直接 ReferenceError：

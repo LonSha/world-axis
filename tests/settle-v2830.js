@@ -390,7 +390,14 @@ async function judge(a) {
 //   （+6 / +6 —— 新增三个引擎各在尾部调 registerModule（+1 边），并各自读 store / clock /
 //   evolution / settingsBus / characterDrive 等面（去重后 +2 引用）；两处读数与
 //   module-registry-gate 现场报的 498 / 804 同源，不是另算一份。
-a(led.totals.loadEdges === 597 && led.totals.callRefs === 942,
+// v2.620.0（V34 交付期跟位）：装载期边 597 → 611、调用期引用 942 → 961。
+//   来源：本批八台引擎（schedule-loop / trust-repair / whereabouts / world-checkup /
+//   world-brief / request-attrib / model-fingerprint / entry-forms）尾部各调 registerModule
+//   ⇒ 装载期边 +8；另有 6 条装载期边来自同批 index.js 首帧位次与既有引擎的尾部补位。
+//   两处读数**不是另算一份**：真源仍是 tests/module-registry-ledger.json，由
+//   `node tests/module-registry-gate.js --update` 现场复算落定（611 / 961）。
+//   口径一字未改，只跟位。
+a(led.totals.loadEdges === 611 && led.totals.callRefs === 961,
     'v2.224.0(拓展 N8):新增 engines/branch-diff.js(branchDiff 命名空间)⇒ 装载期边 +1(尾部调 registerModule)、调用期引用 +2(读 store 的 registerModule 与 settingsBus)、命名空间 +1、装载文件 +1 —— 本处四个数字由 U3 散装读数核对器(node tools/loose-readings.js)一次报出,不必等全量回归;\\n    v2830/mr: 装载期边 110 / 调用期引用 215（v2.604.0（TLX-1）：新增 engines/time-axis-bridge.js ⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读 store 与 calendarPlan 的月表折算；calendar / clock 两 ns 已在基线内，集合去重后不增）（v2.600.0（BND-1）：新增 engines/binding-bridge.js（bindingBridge 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读 store 的 registerModule 与 settingsBus）、命名空间 +1、装载文件 +1）（v2.193.0（第二批 · U1）：新增 engines/beat-facade.js（beatFacade 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读四个拍引擎家族成员与 rejectRecovery，并在 engines/tool-diag.js 的诊断表被登记）、命名空间 +1、装载文件 +1；本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出，不必等全量回归）（v2.189.0 实测回填：四个新引擎 beat-report / plan-audit / beat-ledger / gen-gate）（引用多 ≠ 必须先装载；v2.187.0（第三批 E4/E6/E8）：新增 engines/campaign.js / engines/atlas.js / engines/dep-check.js ⇒ 装载期边 +3（尾部各调 registerModule）、调用期 +4；v2.135.0（E6）：新增 engines/foreshadow.js ⇒ 装载期边 +1（尾部调 registerModule）、调用期 +2（读 store/clock）；v2.130.0（缝 A1–A4 / B1 / C1 / C2 / D1–D4）：十二个新引擎尾部各调 registerModule ⇒ 装载期边 +12；其调用期读 store/clock/evict/settingsBus/apiRouter ⇒ 调用期 +24；v2.129.0（缝 A1–A10）：十个新引擎尾部各调 registerModule ⇒ 装载期边 +10；其调用期读 store/clock/evict/settingsBus/inputGuard/apiRouter/worldbook ⇒ 调用期 +20；'
     + 'v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js / '
     + 'engines/recipe.js 三模块（act / opportunity 尾读 WA.registerModule ⇒ 装载期边 +1；'
@@ -464,7 +471,12 @@ a(led.totals.loadEdges === 597 && led.totals.callRefs === 942,
   // v2.616.0（RTL-1 / RVW-1 / PLG-1）：三件新引擎各提供一个命名空间与一个装载文件
   //   ⇒ 两边各 +3：608/597 → 611/600。四读数（ns / 装载文件 / 装载期边 / 调用期引用）同批跟位，
   //   与 module-registry-gate 现场读数同源（600 / 611 / 498 / 804）。
-a(led.nsCount === 663 && led.loadedCount === 652,
+// v2.620.0（V34 交付期跟位）：命名空间 663 → 671、装载文件 652 → 660（两边各 +8）。
+//   归因逐条可数：本批八台引擎各提供一个命名空间、各是一个装载文件 ⇒ 两边各 +8
+//   （scheduleLoop / trustRepair / whereabouts / worldCheckup / worldBrief /
+//   requestAttrib / modelFingerprint / entryForms）。仍然同增同减（比例不失真），
+//   不是放宽判据：跟位值取自 tests/module-registry-ledger.json 的现场复算（671 / 660）。
+a(led.nsCount === 671 && led.loadedCount === 660,
     'v2.224.0(拓展 N8):新增 engines/branch-diff.js(branchDiff 命名空间)⇒ 两边各 +1(装载期边与调用期引用另计,见上一条);本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出,不必等全量回归;\n    v2830/mr: 命名空间 215 / 装载文件 207（v2.604.0（TLX-1）：time-axis-bridge（timeAxisBridge 命名空间）⇒ 命名空间 +1、装载文件 +1（v2.600.0（BND-1）：新增 engines/binding-bridge.js ⇒ 命名空间 +1、装载文件 +1；与上一条同批同源）（v2.193.0（第二批 · U1）：新增 engines/beat-facade.js（beatFacade 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读四个拍引擎家族成员与 rejectRecovery，并在 engines/tool-diag.js 的诊断表被登记）、命名空间 +1、装载文件 +1；本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出，不必等全量回归）（v2.189.0 实测回填：四个新引擎 beat-report / plan-audit / beat-ledger / gen-gate）（v2.187.0（第三批 E4/E6/E8）：campaign / atlas / depCheck 三命名空间 ⇒ 两边各 +1，叠加 ui/* 三件后装载文件面 194 → 197；v2.135.0（E6）新增 engines/foreshadow.js ⇒ 两边各 +1；v2.130.0（缝 A1–A4 / B1 / C1 / C2 / D1–D4）十二个新引擎 ⇒ 两边各 +12；v2.129.0（缝 A1–A10）十个新引擎 ⇒ 两边各 +10；与 LOAD_ORDER 的 149 差 3 个 ui/*——'
     + 'LOAD_ORDER 含 ui/* 三项而装载文件面排除 ui：127 - 3 = 124；'
     + 'v2.117.0（计划二 B1–B6）新增 engines/act.js / engines/opportunity.js / '

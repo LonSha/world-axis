@@ -1,14 +1,14 @@
 {
  "version": "2.620.0",
- "loadOrderCount": 651,
+ "loadOrderCount": 659,
  "lazyCount": 27,
- "loadedCount": 652,
+ "loadedCount": 660,
  "uiCount": 26,
- "nsCount": 663,
+ "nsCount": 671,
  "totals": {
-  "loadEdges": 597,
+  "loadEdges": 611,
   "hardEdges": 0,
-  "callRefs": 942,
+  "callRefs": 961,
   "ghostRefs": 0
  },
  "loadErrors": {},
@@ -148,6 +148,7 @@
     "engines/enemies.js",
     "engines/ensemble-bridge.js",
     "engines/ensemble.js",
+    "engines/entry-forms.js",
     "engines/entry-router.js",
     "engines/environmental-capacity.js",
     "engines/epidemic-contagion.js",
@@ -240,6 +241,7 @@
     "engines/mixed-index.js",
     "engines/mob-stampede.js",
     "engines/model-catalog.js",
+    "engines/model-fingerprint.js",
     "engines/model-pin.js",
     "engines/model-receipt.js",
     "engines/modelink.js",
@@ -327,6 +329,7 @@
     "engines/relation-temp.js",
     "engines/replica-family.js",
     "engines/reply-guard.js",
+    "engines/request-attrib.js",
     "engines/request-viewer.js",
     "engines/research-closure.js",
     "engines/research.js",
@@ -379,6 +382,7 @@
     "engines/rx-time-anchor.js",
     "engines/rx-transition-quality.js",
     "engines/rx-translationese.js",
+    "engines/rx-trend-log.js",
     "engines/salt-franchise.js",
     "engines/sartorial-regalia.js",
     "engines/save-audit.js",
@@ -388,6 +392,7 @@
     "engines/save-throttle.js",
     "engines/scene-intent.js",
     "engines/scene-narrative.js",
+    "engines/schedule-loop.js",
     "engines/scope-tag.js",
     "engines/sediment.js",
     "engines/service-network.js",
@@ -443,12 +448,14 @@
     "engines/trace-post.js",
     "engines/training.js",
     "engines/travel-desk.js",
+    "engines/trust-repair.js",
     "engines/undercurrent-calendar.js",
     "engines/userlock.js",
     "engines/vitals.js",
     "engines/ward-compact.js",
     "engines/wb-inject.js",
     "engines/wb-search.js",
+    "engines/whereabouts.js",
     "engines/whisper-backchannel.js",
     "engines/word-budget.js",
     "engines/world-autobiography.js",
@@ -457,6 +464,7 @@
     "engines/world-brief.js",
     "engines/world-briefing.js",
     "engines/world-changes.js",
+    "engines/world-checkup.js",
     "engines/world-clock.js",
     "engines/world-diary.js",
     "engines/world-graph.js",
@@ -671,6 +679,7 @@
     "engines/recall-cue.js",
     "engines/regional.js",
     "engines/reject-phrase.js",
+    "engines/request-attrib.js",
     "engines/research-closure.js",
     "engines/reward-lag.js",
     "engines/routine-pacing.js",
@@ -712,10 +721,12 @@
     "engines/rx-time-anchor.js",
     "engines/rx-transition-quality.js",
     "engines/rx-translationese.js",
+    "engines/rx-trend-log.js",
     "engines/sanctuary-scramble.js",
     "engines/sartorial-regalia.js",
     "engines/save-curve.js",
     "engines/scene-intent.js",
+    "engines/schedule-loop.js",
     "engines/settings-index.js",
     "engines/shadow-council.js",
     "engines/somatic-trauma.js",
@@ -729,6 +740,7 @@
     "engines/thread-visibility.js",
     "engines/time-ledger.js",
     "engines/trace-post.js",
+    "engines/trust-repair.js",
     "engines/vitals.js",
     "engines/wb-inject.js",
     "engines/whisper-backchannel.js",
@@ -862,6 +874,7 @@
     "engines/elsewhere.js",
     "engines/ensemble-bridge.js",
     "engines/ensemble.js",
+    "engines/entry-forms.js",
     "engines/environmental-capacity.js",
     "engines/epidemic-contagion.js",
     "engines/epochal-transition.js",
@@ -946,6 +959,7 @@
     "engines/mixed-index.js",
     "engines/mob-stampede.js",
     "engines/model-catalog.js",
+    "engines/model-fingerprint.js",
     "engines/model-pin.js",
     "engines/model-receipt.js",
     "engines/modelink.js",
@@ -1028,6 +1042,7 @@
     "engines/relation-temp.js",
     "engines/replica-family.js",
     "engines/reply-guard.js",
+    "engines/request-attrib.js",
     "engines/request-viewer.js",
     "engines/research-closure.js",
     "engines/research.js",
@@ -1080,6 +1095,7 @@
     "engines/rx-time-anchor.js",
     "engines/rx-transition-quality.js",
     "engines/rx-translationese.js",
+    "engines/rx-trend-log.js",
     "engines/salt-franchise.js",
     "engines/sartorial-regalia.js",
     "engines/save-audit.js",
@@ -1089,6 +1105,7 @@
     "engines/save-throttle.js",
     "engines/scene-intent.js",
     "engines/scene-narrative.js",
+    "engines/schedule-loop.js",
     "engines/scope-tag.js",
     "engines/sediment.js",
     "engines/service-network.js",
@@ -1143,11 +1160,13 @@
     "engines/trace-post.js",
     "engines/training.js",
     "engines/travel-desk.js",
+    "engines/trust-repair.js",
     "engines/undercurrent-calendar.js",
     "engines/userlock.js",
     "engines/vitals.js",
     "engines/ward-compact.js",
     "engines/wb-search.js",
+    "engines/whereabouts.js",
     "engines/whisper-backchannel.js",
     "engines/word-budget.js",
     "engines/world-autobiography.js",
@@ -1156,6 +1175,7 @@
     "engines/world-brief.js",
     "engines/world-briefing.js",
     "engines/world-changes.js",
+    "engines/world-checkup.js",
     "engines/world-clock.js",
     "engines/world-diary.js",
     "engines/world-graph.js",
@@ -1419,8 +1439,11 @@
     "engines/pmem.js",
     "engines/proactive.js",
     "engines/regional.js",
+    "engines/rx-trend-log.js",
+    "engines/schedule-loop.js",
     "engines/stage-presence.js",
     "engines/summarizer.js",
+    "engines/trust-repair.js",
     "engines/vitals.js",
     "engines/wb-inject.js"
    ]
@@ -6282,6 +6305,96 @@
    ],
    "consumedBy": []
   },
+  "engines/schedule-loop.js": {
+   "ns": [
+    "scheduleLoop"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus",
+    "workflow"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js",
+    "core/workflow.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_schedule_loop_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/trust-repair.js": {
+   "ns": [
+    "trustRepair"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus",
+    "workflow"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js",
+    "core/workflow.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_trust_repair_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/whereabouts.js": {
+   "ns": [
+    "whereabouts"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/world-checkup.js": {
+   "ns": [
+    "worldCheckup"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
   "engines/world-brief.js": {
    "ns": [
     "worldBrief"
@@ -7622,6 +7735,29 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_requestviewer_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/request-attrib.js": {
+   "ns": [
+    "requestAttrib"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_request_attrib_settings_v1"
    ],
    "consumedBy": []
   },
@@ -10124,6 +10260,25 @@
     "engines/round-drivers.js"
    ]
   },
+  "engines/entry-forms.js": {
+   "ns": [
+    "entryForms"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
   "engines/round-drivers.js": {
    "ns": [
     "roundDrivers"
@@ -12438,6 +12593,28 @@
    ],
    "consumedBy": []
   },
+  "engines/rx-trend-log.js": {
+   "ns": [
+    "rxTrendLog"
+   ],
+   "requires": [
+    "registerModule",
+    "workflow"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/workflow.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules",
+    "settingsBus"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
   "engines/branch-continuity.js": {
    "ns": [
     "branchContinuity"
@@ -12796,6 +12973,27 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_model_receipt_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/model-fingerprint.js": {
+   "ns": [
+    "modelFingerprint"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_model_fingerprint_settings_v1"
    ],
    "consumedBy": []
   },
