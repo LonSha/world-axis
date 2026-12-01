@@ -88,7 +88,7 @@
       const r = await WA.apiRouter.call('observe', [
         { role: 'system', content: OPINION_SYS },
         { role: 'user', content: '【候选公开事件】' + JSON.stringify(candidates) + '\n【上轮舆情快照】' + JSON.stringify(prev) }
-      ], { json: true, maxTokens: 3000, temperature: 0.8 }).catch(e => { WA.log('warn', '舆情生成失败', e.message); return null; });
+      ], { json: true, maxTokens: 3000, temperature: 0.8, feature: 'opinion' }).catch(e => { WA.log('warn', '舆情生成失败', e.message); return null; });
       if (!r) return { ok: false, reason: 'api-fail' };
       if (!settleOf(ticket, 'opinion:generate')) return { ok: false, reason: _stat.lastBlockedReason || 'settle-rejected' };
       const now = clockNow('opinion');
@@ -127,7 +127,7 @@
       const r = await WA.apiRouter.call('observe', [
         { role: 'system', content: SANDBOX_SYS },
         { role: 'user', content: '生成一批世界碎片（纯氛围，NON-CANON）。' }
-      ], { json: true, maxTokens: 1500, temperature: 1.0 }).catch(() => null);
+      ], { json: true, maxTokens: 1500, temperature: 1.0, feature: 'opinion.fragments' }).catch(() => null);
       if (!r || !r.fragments) return { ok: false, reason: 'api-fail' };
       if (!settleOf(ticket, 'opinion:sandbox')) return { ok: false, reason: _stat.lastBlockedReason || 'settle-rejected' };
       const now = clockNow('opinion');

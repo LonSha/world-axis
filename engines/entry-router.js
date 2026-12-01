@@ -174,7 +174,7 @@
     try {
       const r = await WA.apiRouter.call('inference',
         [{ role: 'system', content: ROUTE_SYS }, { role: 'user', content: buildRouteInput(input, recent) }],
-        { json: true, signal: ac.signal, maxTokens: 500, temperature: 0.2 });
+        { json: true, signal: ac.signal, maxTokens: 500, temperature: 0.2, feature: 'entryRouter' });
       const enabled = expandLinks(normalizeEnabled(r && r.enabled));
       pushCache(key, enabled);
       lastPlan = { enabled: enabled.slice(), at: clockNow('entryRouter'), reason: '路由成功' };

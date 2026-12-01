@@ -91,7 +91,7 @@
       out = await WA.apiRouter.call(CHANNEL, [
         { role: 'system', content: '你是叙事输入润色器。把用户的一句话展开成可直接发出的剧情开场。每一版独占一行，以「1. 」开头编号，不要解释、不要前后语、不要代码块。' },
         { role: 'user', content: '写 ' + want + ' 个不同走向的版本。' + extra + '\n\n--- 用户输入 ---\n' + src }
-      ], { temperature: cfg.temperature / 100, maxTokens: cfg.maxTokens, timeoutMs: cfg.timeoutMs });
+      ], { temperature: cfg.temperature / 100, maxTokens: cfg.maxTokens, timeoutMs: cfg.timeoutMs, feature: 'polish' });
     } catch (e) {
       noteFault('api-fail'); stat.failed++;
       return { ok: false, reason: 'api-fail', detail: (e && e.message) || '', variants: [src], original: src };

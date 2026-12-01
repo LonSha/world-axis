@@ -267,7 +267,7 @@
       text = await WA.apiRouter.call('default', [
         { role: 'system', content: SYS },
         { role: 'user', content: user }
-      ], { maxTokens: o.maxTokens || 1500, temperature: 0.4 });
+      ], { maxTokens: o.maxTokens || 1500, temperature: 0.4, feature: 'assistant' });
     } catch (e) { noteFault('api-threw'); text = null; }
     if (!text) {
       stat.lastReason = 'api-fail'; stat.lastMs = clockNow() - t0;

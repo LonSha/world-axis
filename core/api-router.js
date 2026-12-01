@@ -242,6 +242,7 @@
       const timer = setTimeout(() => ac.abort(new Error('timeout')), timeoutMs);
       const t0 = clockWall();
       let callErr = null;
+      let __attrUsage = null, __attrModel = '';   // V33 OP3：归因表要的两个数（成功时才有）
       try {
         const url = cfg.baseUrl + '/chat/completions';
         const body = {
@@ -278,6 +279,7 @@
           const __respModel = data && data.model ? String(data.model) : '';
           const __usage = data && data.usage ? data.usage : null;
           const __ms = clockWall() - t0;
+          __attrUsage = __usage; __attrModel = __respModel;
           if (WA.modelReceipt && typeof WA.modelReceipt.record === 'function') {
             WA.modelReceipt.record({ channel, reqModel: cfg.model, respModel: __respModel, ms: __ms, usage: __usage, finish: (data.choices && data.choices[0] && data.choices[0].finish_reason) || '' });
           }
@@ -302,6 +304,13 @@
         clearTimeout(timer);
         release();
         recCall(channel, clockWall() - t0, callErr);
+        // V33 OP3：请求 → 功能归因。调用方在 opts.feature 自报功能名；没报的记 unattributed，不按通道猜。
+        try {
+          if (WA.requestAttrib && typeof WA.requestAttrib.record === 'function') {
+            WA.requestAttrib.record({ feature: opts.feature, channel: channel, model: __attrModel || cfg.model, ms: clockWall() - t0,
+              usage: __attrUsage, ok: !callErr, errorKind: callErr ? (callErr.kind || (String(callErr.message || '').match(/timeout|abort/i) ? 'timeout' : 'unknown')) : null });
+          }
+        } catch (e) { /* 观测面故障不阻断调用 */ }
       }
     },
     /** v0.1.27: 通道调用台账只读视图（tool-diag 消费） */

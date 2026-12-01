@@ -194,7 +194,7 @@
     let text = '';
     try {
       text = await call(channel, built.messages, {
-        temperature: 0, maxTokens: 256,
+        temperature: 0, maxTokens: 256, feature: 'channelProbe',
         timeoutMs: Math.max(3000, Math.min(60000, Math.floor(Number(o.timeoutMs) || 20000)))
       });
     } catch (e) {

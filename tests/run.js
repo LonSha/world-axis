@@ -757,7 +757,7 @@ const LOAD = [
   //   就是这里装载出来的那个 —— 装载面没给它模块，相关码的见证与锚点核对会整段静默跳过。
   'engines/userlock.js', 'engines/rhythm-loop.js', 'engines/motif.js', 'engines/beat-mask.js', 'engines/power-anchor.js',
   'engines/rewriter.js', 'engines/storyclock.js',
-  'engines/preset-world.js', 'engines/request-viewer.js', 'engines/wb-search.js',
+  'engines/preset-world.js', 'engines/request-viewer.js', 'engines/request-attrib.js', 'engines/wb-search.js',
   // v2.189.0（缝 A1/A2/A3 + B1/B2）：四个新引擎。位置与 index.js LOAD_ORDER 同序
   //   （beat-report / gen-gate 产注入块，须早于 render/inject.js）。
   //   **这些文件必须进 LOAD**：见证表（tests/reject-v2780.js）用真 API 把码跑出来，而
@@ -23043,6 +23043,9 @@ await runScript('./trust-repair-v33.js');
 // V33 EX3：地图三账合一（engines/whereabouts.js）。地图 / 人物页 / 今日行程三处位置同源。
 //   单独跑：node tests/whereabouts-v33.js
 await runScript('./whereabouts-v33.js');
+// V33 OP3：请求 → 功能归因（engines/request-attrib.js）。任意一次请求读得出发起功能、token、耗时。
+//   单独跑：node tests/request-attrib-v33.js
+await runScript('./request-attrib-v33.js');
 // V33 OP1 收口：12-01 批次新增的三个测试一直没挂载（orphan-lock-v2750 [B] 报 unregistered-orphan）。
 //   三者都是「直跑即判、失败非零退出」的脚本体，按 spawn 档挂载。
 //   单独跑：node tests/return-mail.js / node tests/horizon-receipt-versions.js / node tests/livelihood-scene.js

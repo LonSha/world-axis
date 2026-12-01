@@ -107,7 +107,7 @@ const memory = WA.memory = {
       const r = await WA.apiRouter.call('digest', [
         { role: 'system', content: '你是记忆摘要器。把最近一段剧情压缩为一条≤80字的客观摘要（第三人称、含关键事实与状态变化）。只输出JSON：{"summary":"..."}' },
         { role: 'user', content: recentText(3) }
-      ], { json: true, maxTokens: 300, temperature: 0.3 }).catch(() => null);
+      ], { json: true, maxTokens: 300, temperature: 0.3, feature: 'memory' }).catch(() => null);
       if (!r || !r.summary) return null;
       if (!settleOf(ticket, 'memory:digestRound')) return null;
       WA.store.transact(draft => {
@@ -131,7 +131,7 @@ const memory = WA.memory = {
       const r = await WA.apiRouter.call('digest', [
         { role: 'system', content: '你是记忆巩固器。把多条单轮摘要合成一条阶段性回顾（≤150字，保留关键转折与人物状态）。同时提取≤3条长期事实候选与≤1条伏笔候选。只输出JSON：{"recap":"...","facts":[{"key":"...","value":"..."}],"foreshadow":{"content":"..."}或null}' },
         { role: 'user', content: batch.map((b, i) => (i + 1) + '. ' + b.s).join('\n') }
-      ], { json: true, maxTokens: 600, temperature: 0.3 }).catch(() => null);
+      ], { json: true, maxTokens: 600, temperature: 0.3, feature: 'memory' }).catch(() => null);
       if (!r || !r.recap) return false;
       if (!settleOf(ticket, 'memory:consolidateL1')) return false;
       WA.store.transact(draft => {
@@ -162,7 +162,7 @@ const memory = WA.memory = {
       const r = await WA.apiRouter.call('digest', [
         { role: 'system', content: '你是章节回顾器。把多条阶段回顾合并为一条章节级叙事（≤250字，呈现主线进展与重大转折）。同时更新≤3条长期事实。只输出JSON：{"chapter":"...","facts":[{"key":"...","value":"..."}]}' },
         { role: 'user', content: batch.map((b, i) => (i + 1) + '. ' + b.s).join('\n') }
-      ], { json: true, maxTokens: 800, temperature: 0.3 }).catch(() => null);
+      ], { json: true, maxTokens: 800, temperature: 0.3, feature: 'memory' }).catch(() => null);
       if (!r || !r.chapter) return false;
       if (!settleOf(ticket, 'memory:consolidateL2')) return false;
       WA.store.transact(draft => {
@@ -189,7 +189,7 @@ const memory = WA.memory = {
       const r = await WA.apiRouter.call('digest', [
         { role: 'system', content: '你是长线沉淀器。把多条章节回顾提炼为贯穿性长线主题/世界底层变化（≤200字，如势力格局演变、角色关系网定型、时代基调）。只输出JSON：{"theme":"...","worldShift":"..."}' },
         { role: 'user', content: batch.map((b, i) => (i + 1) + '. ' + b.s).join('\n') }
-      ], { json: true, maxTokens: 600, temperature: 0.3 }).catch(() => null);
+      ], { json: true, maxTokens: 600, temperature: 0.3, feature: 'memory' }).catch(() => null);
       if (!r || !r.theme) return false;
       if (!settleOf(ticket, 'memory:consolidateL3')) return false;
       WA.store.transact(draft => {

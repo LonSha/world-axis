@@ -704,7 +704,7 @@
         try { wbSection = await WA.worldbook.buildPromptSection(recentText(8)); } catch (e) { WA.log('warn', '世界书段构建失败', e); }
       }
       const messages = this.buildPrompt(anchor, wbSection);
-      return await WA.apiRouter.call('inference', messages, { json: true, signal, maxTokens: 5000, temperature: 0.6 });
+      return await WA.apiRouter.call('inference', messages, { json: true, signal, maxTokens: 5000, temperature: 0.6, feature: 'backstage' });
     },
 
     // ════════════════════════════════════════════════════

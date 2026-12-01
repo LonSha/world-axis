@@ -49,7 +49,7 @@
       const r = await WA.apiRouter.call('inference', [
         { role: 'system', content: BOX_SYS.replace('N轮', turns + '轮') },
         { role: 'user', content: '【事件要求】' + (opts.prompt || '（自由生成一个突发事件）') + '\n【近期剧情参考】\n' + recent }
-      ], { json: true, maxTokens: 4000, temperature: 0.9 }).catch(e => { WA.log('error', '突发事件生成失败', e.message); return null; });
+      ], { json: true, maxTokens: 4000, temperature: 0.9, feature: 'directEvent' }).catch(e => { WA.log('error', '突发事件生成失败', e.message); return null; });
       if (!r || !r.notes || !r.notes.length) return { ok: false };
       WA.store.transact(d => {
         // 同时只允许一个活跃突发事件

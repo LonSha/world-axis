@@ -58,6 +58,7 @@
     { page: 'tools', id: 'audit', label: '审计取证' },
     { page: 'tools', id: 'recovery', label: '恢复与撤销' },
     { page: 'tools', id: 'sampler', label: '记忆采样预览' },
+    { page: 'tools', id: 'reqattrib', label: '本轮请求去哪了' },   // V33 OP3
     { page: 'tools', id: 'traces', label: '运行痕迹' },
     { page: 'tools', id: 'seedlib', label: '世界种子库' },
     { page: 'tools', id: 'blueprint', label: '世界蓝图' },

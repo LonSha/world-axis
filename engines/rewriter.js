@@ -74,7 +74,7 @@
       out = await WA.apiRouter.call(CHANNEL, [
         { role: 'system', content: '你是文本改写器。只输出改写后的正文本身：不要解释、不要前言、不要后记、不要代码块。' },
         { role: 'user', content: '改写要求：' + instruction + '\n\n--- 待改写正文 ---\n' + src }
-      ], { temperature: cfg.temperature / 100, maxTokens: cfg.maxTokens, timeoutMs: cfg.timeoutMs });
+      ], { temperature: cfg.temperature / 100, maxTokens: cfg.maxTokens, timeoutMs: cfg.timeoutMs, feature: 'rewriter' });
     } catch (e) {
       noteFault('api-fail');
       return { ok: false, reason: 'api-fail', detail: (e && e.message) || '', text: src };

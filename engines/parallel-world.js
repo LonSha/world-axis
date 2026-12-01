@@ -286,7 +286,7 @@
         const parsed = await WA.apiRouter.call('inference', [
           { role: 'system', content: '你是平行世界推演器。只输出 JSON。' },
           { role: 'user', content: buildPrompt() }
-        ], { json: true, maxTokens: 2200, temperature: 0.8 });
+        ], { json: true, maxTokens: 2200, temperature: 0.8, feature: 'parallelWorld' });
         if (parsed && typeof parsed === 'object') {
           // apiRouter call(json) 已解析；个别网关多包一层 content 时兜底
           if (!parsed.clock && !parsed.npcs && !parsed.modules && typeof parsed.content === 'string') {

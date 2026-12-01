@@ -29,7 +29,7 @@
         const people = Object.values(s.people).slice(0, 6).map(p => p.name + '(' + (p.location || '?') + ')').join('、');
         const sys = '你是小剧场编剧。基于指令与世界状态，写一段独立番外（' + (opts.length || '中篇500-800字') + '）。不影响正文正史，轻松/日常/幕后风格均可。可直接输出文本。';
         const user = '【剧场指令】' + (instruction || '生成一段日常番外') + (people ? '\n【可用人物】' + people : '') + (s.clock.label ? '\n【世界时间】' + s.clock.label : '');
-        const text = await WA.apiRouter.call('inference', [{ role: 'system', content: sys }, { role: 'user', content: user }], { maxTokens: opts.maxTokens || 2500, temperature: 0.9 });
+        const text = await WA.apiRouter.call('inference', [{ role: 'system', content: sys }, { role: 'user', content: user }], { maxTokens: opts.maxTokens || 2500, temperature: 0.9, feature: 'theater' });
         __thStat.generated++; __thStat.lastAt = clockWall();
         return { ok: true, text: String(text || '').trim() };
       } catch (e) {

@@ -25,6 +25,10 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'requestAttrib.view': function (o) {   // V33 OP3：只读路由，无副作用
+      if (WA.requestAttrib && typeof WA.requestAttrib.view === 'function') return WA.requestAttrib.view(o || {});
+      return { ok: false, refusal: 'request-attrib-unavailable' };
+    },
     'whereabouts.board': function () {   // V33 EX3：只读路由，无副作用
       if (WA.whereabouts && typeof WA.whereabouts.board === 'function') return WA.whereabouts.board();
       return { ok: false, refusal: 'whereabouts-unavailable' };

@@ -223,6 +223,9 @@
         <button class="wa-btn" id="wa-maintain" title="健康巡视：逐站点扫描容量、陈旧、孤立数据">健康巡视</button>
       </div>
       `)}
+      ${foldSec('tools', 'reqattrib', '本轮请求去哪了<span class="wa-dim">（每次模型请求是哪个功能发的、花了多少）</span>', () => `
+      ${requestAttribCard()}
+      `)}
       ${foldSec('tools', 'storage', '存储与现场<span class="wa-dim">（看磁盘上真实存了什么）</span>', () => `
       <div class="wa-row">
         <button class="wa-btn" id="wa-key-check" title="存储键体检：列出本扩展写过的所有键与占用">存储键体检</button>
@@ -888,9 +891,39 @@
       `)}
       </div>`;
   }
+  // V33 OP3：请求归因卡 —— 读 requestAttrib.view()（apiRouter 每次调用结束时记一笔）。
+  //   本轮有请求就看本轮，没有就看最近的；按功能聚合，并列最近 8 笔。usage 缺席如实写「未回 usage」。
+  function requestAttribCard() {
+    // 本卡会被单独调用（只读路由 / 测试），不能依赖 bind() 注入的 esc —— 未注入时它是恒等函数。
+    const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    const RA = WA.requestAttrib;
+    if (!RA || typeof RA.view !== 'function') return '<div class="wa-dim" data-wa-reqattrib="absent">请求归因模块未装载（engines/request-attrib.js）—— 这是读数缺口，不是「没有请求」。</div>';
+    if (!RA.getSettings().enabled) return '<div class="wa-dim" data-wa-reqattrib="off">请求归因已关闭（设置页可开）。</div>';
+    let r = null, scope = '最近';
+    try {
+      const cur = WA.evolution && WA.evolution.roundOf ? WA.evolution.roundOf() : null;
+      const mine = cur == null ? null : RA.view({ round: cur });
+      if (mine && mine.total) { r = mine; scope = '第 ' + cur + ' 轮'; } else r = RA.view({});
+    } catch (e) { r = null; }
+    if (!r || !r.ok) return '<div class="wa-dim">请求归因读不到。</div>';
+    if (!r.total) return '<div class="wa-dim" data-wa-reqattrib="empty">还没有发出过模型请求。</div>';
+    const tok = function (x) { return x == null ? '未回 usage' : x + 't'; };
+    const label = function (f) { return f === RA.UNATTRIBUTED ? '未标功能' : f; };
+    return '<div data-wa-reqattrib="card"><div class="wa-dim">' + esc(scope) + '：' + r.total + ' 次请求</div>'
+      + '<table class="wa-table"><thead><tr><th>功能</th><th>次数</th><th>失败</th><th>耗时</th><th>token</th><th>通道</th></tr></thead><tbody>'
+      + r.byFeature.map(function (a) {
+        return '<tr><td>' + esc(label(a.feature)) + '</td><td>' + a.calls + '</td><td>' + a.errors + '</td><td>' + Math.round(a.ms) + 'ms</td><td>'
+          + esc(tok(a.tokens)) + (a.tokensPartial ? '（部分）' : '') + '</td><td>' + esc(a.channels.join('、')) + '</td></tr>';
+      }).join('') + '</tbody></table>'
+      + '<details><summary>最近 ' + Math.min(8, r.rows.length) + ' 笔</summary><ul>' + r.rows.slice(0, 8).map(function (x) {
+        return '<li>' + esc(label(x.feature)) + ' · ' + esc(x.channel) + (x.model ? ' / ' + esc(x.model) : '') + ' · '
+          + (x.ms == null ? '?' : Math.round(x.ms)) + 'ms · ' + esc(tok(x.totalTokens)) + (x.ok ? '' : ' · 失败（' + esc(x.error) + '）') + '</li>';
+      }).join('') + '</ul></details></div>';
+  }
   // ══ 段体结束 ══
   const API = {
     renderTools: renderTools,
+    requestAttribCard: requestAttribCard,
     bind: bind,
     ver: '2.401.0'
   };

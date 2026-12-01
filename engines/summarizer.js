@@ -116,7 +116,7 @@
     ];
     let r = null;
     try {
-      r = await WA.apiRouter.call('digest', msgs, { json: true, maxTokens: 400, temperature: 0.3 }).catch(() => null);
+      r = await WA.apiRouter.call('digest', msgs, { json: true, maxTokens: 400, temperature: 0.3, feature: 'summarizer' }).catch(() => null);
     } catch (e) { r = null; }
     // v2.159.0（TP2）：落地前复核。拒收 ⇒ 明确丢弃这次结果（不偷偷写回已离开的旧局，也不进新局）。
     if (ticket && WA.store && typeof WA.store.settleAsync === 'function') {
@@ -187,7 +187,7 @@
     ];
     let r = null;
     try {
-      r = await WA.apiRouter.call('digest', msgs, { json: true, maxTokens: 1200, temperature: 0.4 }).catch(() => null);
+      r = await WA.apiRouter.call('digest', msgs, { json: true, maxTokens: 1200, temperature: 0.4, feature: 'summarizer.chapter' }).catch(() => null);
     } catch (e) { r = null; }
     if (ticket && WA.store && typeof WA.store.settleAsync === 'function') {
       const v = WA.store.settleAsync(ticket, { site: 'summarizer:big' });

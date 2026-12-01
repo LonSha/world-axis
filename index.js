@@ -1030,6 +1030,8 @@
     //   都在调用期取，不构成装载期依赖。A7 只写自己的 localStorage 键（一次不碰 store）。
     'engines/preset-world.js',
     'engines/request-viewer.js',
+    // V33 OP3：请求 → 功能归因（apiRouter 调用期才读，运行时环，不进存档）。
+    'engines/request-attrib.js',
     'engines/wb-search.js',
     // v2.189.0（缝 A1/A2/A3 + B1/B2）：四个新引擎。位置与 tests/run.js 的 LOAD 同序。
     //   三条硬约束：

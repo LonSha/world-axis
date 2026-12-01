@@ -263,7 +263,7 @@
     }
     let r = null;
     try {
-      r = await WA.apiRouter.call('digest', msgs, { json: true, maxTokens: 900, temperature: 0.2 }).catch(() => null);
+      r = await WA.apiRouter.call('digest', msgs, { json: true, maxTokens: 900, temperature: 0.2, feature: 'pmem' }).catch(() => null);
     } catch (e) { r = null; }
     if (ticket && WA.store && typeof WA.store.settleAsync === 'function') {
       const v = WA.store.settleAsync(ticket, { site: 'pmem:extract' });
