@@ -1698,6 +1698,7 @@
     'engines/rx-paragraph-flow.js',
     'engines/rx-stakes-ledger.js',
     'engines/rx-craft-brief.js',        // V31 总台：只汇总，不重写正文；默认关时零注入
+    'engines/rx-trend-log.js', // V33 EX8: after 链与文风读数已装载
 
     // v2.407.0（外部 11 份资料主线 A/B/C/E/F/G）：两个只读判据引擎。
     //   两者都是调用期读 WA 命名空间，装载期零上游读、零 store 写、零落盘、零模型；

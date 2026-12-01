@@ -608,7 +608,7 @@
     //   表现就是「开关点了没反应」，与 v2.38.0 的 echoes 同族。
     //   口径：**总台是这个功能的唯一开关**，18 台的 enabled 只管「单台诊断」；
     //   总台开着就该代它们跑（force 只让分析执行，不改任何一台的 enabled，也不写盘）。
-    const run = runUnits(sample.text, { round: (typeof o.round === 'number' ? o.round : null), force: !!cfg.enabled });
+    const run = runUnits(sample.text, { round: (typeof o.round === 'number' ? o.round : null), chatId: o.chatId, force: !!cfg.enabled });
     if (!run.rows.length) {
       stat.refused += 1; stat.lastReason = 'no-unit-enabled';
       last = { ok: false, reason: 'no-unit-enabled', skipped: run.skipped, missing: run.missing };

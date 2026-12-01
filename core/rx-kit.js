@@ -147,7 +147,9 @@
       stat.lastAt = row.at;
       if (band !== 'unknown') stat.bands[band] += 1;
       last = row;
-      ring.push({ band: band, reading: row.reading, round: row.round });
+      const point = { band: band, reading: row.reading, round: row.round };
+      if (typeof o.chatId === 'string') point.chatId = o.chatId;
+      ring.push(point);
       while (ring.length > RING_MAX) ring.shift();
       return Object.assign({}, row);
     }

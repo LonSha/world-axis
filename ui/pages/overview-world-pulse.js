@@ -427,8 +427,20 @@
    * 聚合块：按「世界在动什么」的顺序拼六段。
    * 全部段都为空时返回空串——本块整体缺席，不给面板留空白框。
    */
+  function savedCraftCurve() {
+    const log = WA.rxTrendLog;
+    if (!log) return '';
+    const points = log.view().rows.slice(-8);
+    if (!points.length) return '';
+    const bars = points.map(function (p) {
+      const label = '第 ' + p.round + ' 轮：' + p.alarm + ' 项要改、' + p.watch + ' 项提醒、' + p.ok + ' 项正常';
+      return '<li title="' + esc(label) + '">' + esc(label) + ' <span aria-hidden="true">'
+        + '█'.repeat(p.alarm) + '░'.repeat(p.watch) + '</span></li>';
+    });
+    return '<details class="wa-rx-saved"><summary>近 ' + points.length + ' 个有样本轮次的文风曲线</summary><ol>' + bars.join('') + '</ol></details>';
+  }
   function worldPulseBlock() {
-    const body = foreshadowSect() + threadsSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect() + craftSect();
+    const body = foreshadowSect() + threadsSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect() + craftSect() + sect(savedCraftCurve);
     if (!body) return '';
     // wa-pulse-res：机会应答的结果回显行。常在场（登记 ids 层的理由：它是「块渲染了但
     //   id 写错」这类断裂的观测点，与 wa-first-out 的先例同规格——面板回显，不是控件）。

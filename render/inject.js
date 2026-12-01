@@ -1633,7 +1633,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v2.619.0（V31）：上一轮的写法提示（句长/段落/对白/复读/引号/标签泄漏…）。
       //   三态如实：可见性关 / 模块缺席 / 引擎总开关关（buildBlock 返回 ''）⇒ 一项都不 push，
       //   注入字节与 v2.618.0 逐字节一致。它读的是**最后一条 AI 正文**，不改写它。
-      if (vis.rxCraftBrief && WA.rxCraftBrief) { const cb = engineCall('rxCraftBrief', function () { return WA.rxCraftBrief.buildBlock(); }); if (cb) items.push({ source: '上一轮的写法', content: cb }); }
+      if (vis.rxCraftBrief && WA.rxCraftBrief) { const cb = engineCall('rxCraftBrief', function () { return WA.rxCraftBrief.buildBlock({ round: roundNow, chatId: WA.store && WA.store.chatId() }); }); if (cb) items.push({ source: '上一轮的写法', content: cb }); }
       // v2.52.0：人物生活。模块或开关关闭时 buildBlock 返回空串，不注入。
       // v2.56.0: 补 `vis.life` —— 本分支只有模块总开关、没读可见性（见 SOURCES 上方注释），
       //   于是面板上这个源关掉后仍照常注入，是 v2.38.0「开关点了零效果」的原样复刻。

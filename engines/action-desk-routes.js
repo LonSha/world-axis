@@ -25,6 +25,10 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'rxTrendLog.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.rxTrendLog && typeof WA.rxTrendLog.stat === 'function') return WA.rxTrendLog.stat();
+      return { ok: false, refusal: 'rx-trend-log-unavailable' };
+    },
     'requestAttrib.view': function (o) {   // V33 OP3：只读路由，无副作用
       if (WA.requestAttrib && typeof WA.requestAttrib.view === 'function') return WA.requestAttrib.view(o || {});
       return { ok: false, refusal: 'request-attrib-unavailable' };

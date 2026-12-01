@@ -1226,6 +1226,7 @@ const LOAD = [
   'engines/rx-prose-voice.js',
   'engines/rx-paragraph-flow.js', 'engines/rx-stakes-ledger.js',
   'engines/rx-craft-brief.js',
+  'engines/rx-trend-log.js', // V33 EX8: after 链与文风读数已装载
   'compat/host.js', 'compat/mvu.js', 'compat/th-helper.js'
 ];
 for (const rel of LOAD) {
@@ -23059,6 +23060,7 @@ await runScript('./lens-knows-v33.js');
 // V33 EX7：模型数值指纹探针（engines/model-fingerprint.js + 连接页按钮）。人工触发、限次、三态、与回执对证。
 //   单独跑：node tests/model-fingerprint-v33.js
 await runScript('./model-fingerprint-v33.js');
+await runScript('./rx-trend-log-v33.js');
 // V33 OP1 收口：12-01 批次新增的三个测试一直没挂载（orphan-lock-v2750 [B] 报 unregistered-orphan）。
 //   三者都是「直跑即判、失败非零退出」的脚本体，按 spawn 档挂载。
 //   单独跑：node tests/return-mail.js / node tests/horizon-receipt-versions.js / node tests/livelihood-scene.js
