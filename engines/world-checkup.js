@@ -23,6 +23,14 @@
   const NAME_CAP = 8;      // 空产出台点名上限
   const stat = { builds: 0, absent: 0, lastReason: '' };
 
+  // V34 EX8：体检每格「去哪看」的唯一表。只跳页（WA.ui.goPage），不改任何设置。
+  const GO = {
+    save:   { page: 'settings', label: '去存档设置' },
+    inject: { page: 'settings', label: '去注入设置' },
+    empty:  { page: 'tools',    label: '去工具页看窄消费台' },
+    codes:  { page: 'logs',     label: '去日志页看上下文' }
+  };
+
   function call(ns, fn) {
     const m = WA[ns];
     if (!m || typeof m[fn] !== 'function') return { absent: true, from: ns + '.' + fn };
@@ -139,6 +147,8 @@
   function build() {
     stat.builds++;
     const items = [saveItem(), injectItem(), emptyItem(), codesItem()];
+    // V34 EX8：每条读数给出「去哪看」—— 只跳页，不改任何设置。
+    items.forEach(function (it) { const g = GO[it.key]; if (g) { it.go = g.page; it.goLabel = g.label; } });
     const absent = items.filter(function (i) { return i.state === 'absent' || i.state === 'fault'; }).map(function (i) { return i.key; });
     stat.lastReason = absent.length ? ('absent:' + absent.join(',')) : 'built';
     return { ok: true, ver: VERSION, items: items, absent: absent };
@@ -169,6 +179,7 @@
       return '<div class="wa-checkup-item" data-wa-checkup-key="' + esc(it.key) + '" data-wa-checkup-state="' + esc(it.state) + '">'
         + '<b>' + esc(it.label) + '</b>：' + esc(it.text || '') + extra
         + '<div class="wa-dim">建议：' + esc(it.advice || '') + '（依据 <code>' + esc(it.adviceFrom || it.from || '') + '</code>）</div>'
+        + (it.go ? '<div class="wa-row"><button class="wa-btn wa-mini" data-wa-checkup-go="' + esc(it.go) + '" title="只切页，不改任何设置">' + esc(it.goLabel || '去对应页') + '</button></div>' : '')
         + '</div>';
     }).join('');
     return '<div class="wa-sec">世界体检</div>'

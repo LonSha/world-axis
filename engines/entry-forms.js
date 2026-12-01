@@ -25,6 +25,7 @@
       ' <button class="wa-btn" type="submit">提交</button> <output aria-live="polite"></output></fieldset></form>'
     ).join('') + '</details>';
   }
+  const pending = new Set();
   function bind(root) {
     if (!root) return;
     root.querySelectorAll('form[data-wa-entry]').forEach(form => {
@@ -40,16 +41,19 @@
         if (args.length !== entry.form.fields.length || args.some(x => !x || x.length > 60)) {
           out.textContent = '请填写全部字段，每项最多 60 字。'; return;
         }
+        const key = JSON.stringify([WA.store && WA.store.chatId ? WA.store.chatId() : '', id, ...args]);
+        if (pending.has(key)) { out.textContent = '编号 ' + args[0] + ' 正在处理。'; return; }
+        pending.add(key);
         button.disabled = true;
         try {
           const r = await invoke[id](args);
-          if (r && r.ok === true) { out.textContent = r.already ? '该记录已处理，无需重复提交。' : '已提交：' + entry.form.label; return; }
+          if (r && r.ok === true) { out.textContent = '编号 ' + args[0] + '：' + (r.already ? '该记录已处理，无需重复提交。' : '已提交：' + entry.form.label); return; }
           const code = String((r && (r.reason || r.refusal)) || 'unknown');
           const recovery = WA.rejectRecovery && WA.rejectRecovery.explain(code);
           const hint = own(messages, code) ? messages[code] : (recovery && recovery.action) || '请在对应业务面板核对编号、阶段和前置条件。';
-          out.textContent = '未执行（' + code + '）：' + hint;
-        } catch (e) { out.textContent = '调用异常，请先核对记录状态，再决定是否重试。'; }
-        finally { button.disabled = false; }
+          out.textContent = '编号 ' + args[0] + ' 未执行（' + code + '）：' + hint;
+        } catch (e) { out.textContent = '编号 ' + args[0] + ' 调用异常，请先核对记录状态，再决定是否重试。'; }
+        finally { pending.delete(key); button.disabled = false; }
       };
     });
   }

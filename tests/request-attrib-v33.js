@@ -121,5 +121,48 @@ global.fetch = async () => {
   ok(sites >= 18, 'G1 扫到的调用点数（' + sites + '）');
   eq(missing.join(' '), '', 'G2 每个 apiRouter.call 调用点都报了 feature');
 
-  console.log('REQUEST-ATTRIB-V33: pass（' + n + ' 项）');
+  // H. V34 EX7：耗时榜只聚同一轮的请求，取单笔最长（不是把跨轮耗时相加）
+RA.clear();
+const realRoundOf = W.evolution.roundOf;
+let curRound = 11;
+W.evolution.roundOf = () => curRound;
+RA.record({ feature: 'memory', channel: 'digest', ms: 9, usage: { total_tokens: 10 } });
+RA.record({ feature: 'memory', channel: 'digest', ms: 40, usage: { total_tokens: 10 } });
+RA.record({ feature: 'polish', channel: 'inference', ms: 25, usage: null });
+let vr = RA.view({ round: 11 });
+const mem = vr.byFeature.find(x => x.feature === 'memory');
+eq(mem.slowMs, 40, 'H1 耗时榜取该功能单笔最长');
+eq(mem.slowRound, 11, 'H1 最长那笔带轮次');
+eq(vr.singleRound, true, 'H2 指定轮次时结果只含一轮');
+curRound = 12;
+RA.record({ feature: 'memory', channel: 'digest', ms: 300 });
+eq(RA.view({ round: 12 }).byFeature.find(x => x.feature === 'memory').slowMs, 300, 'H3 下一轮单独算');
+eq(RA.view({}).byFeature.find(x => x.feature === 'memory').slowMs, 300, 'H4 不带轮次也只取最大单笔（跨轮不相加）');
+eq(RA.view({}).singleRound, false, 'H5 跨轮时标出不是单一轮次');
+W.evolution.roundOf = realRoundOf;
+
+// I. V34 OP9：账单按调用号归并三处读数 —— token 只算一次，缺 usage 不估算
+RA.clear();
+if (W.modelReceipt && W.modelReceipt.reset) W.modelReceipt.reset();
+if (W.tokenBudget && W.tokenBudget.reset) W.tokenBudget.reset();
+replies.push({ usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 } });
+await W.apiRouter.call('digest', [{ role: 'user', content: 'x' }], { json: true, feature: 'memory' });
+replies.push({ usage: null });
+await W.apiRouter.call('observe', [{ role: 'user', content: 'x' }], { json: true, feature: 'opinion' });
+const b = RA.bill({});
+eq(b.total, 2, 'I1 两次调用两行账单');
+const withTok = b.rows.find(x => x.feature === 'memory');
+eq(withTok.totalTokens, 120, 'I2 token 只算一次（三处读数是同一份 usage 的副本，不相加）');
+eq(withTok.tokenSource, 'modelReceipt', 'I2 以回执为第一读数源');
+ok(withTok.sources.join('+') === 'modelReceipt+tokenBudget+requestAttrib', 'I3 标出三个来源都到齐');
+const noTok = b.rows.find(x => x.feature === 'opinion');
+eq(noTok.totalTokens, null, 'I4 服务端没回 usage ⇒ null，不估算');
+ok(noTok.missingTokens === true, 'I4 缺读数如实标出');
+eq(b.tokens, 120, 'I5 账单合计只含有读数的那一笔');
+eq(b.missingTokens, 1, 'I5 缺读数的笔数如实计数');
+const card9 = W.panelToolsPage.requestAttribCard();
+ok(card9.includes('耗时榜') && card9.includes('账单'), 'I6 工具页有耗时榜与账单两块');
+ok(card9.includes('缺') && card9.includes('modelReceipt'), 'I7 卡片写出缺读数与读数来源');
+
+console.log('REQUEST-ATTRIB-V33: pass（' + n + ' 项）');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -61,7 +61,7 @@
       stat.refused++; stat.lastReason = 'bad-sample';
       return { ok: false, reason: 'bad-sample', hint: 'bad-sample：tokens 不许负值；ms 给了就也不许负' }; }
     const kind = str(s.kind) || 'unknown';
-    SAMPLES.push({ channel: channel, kind: kind, promptTokens: pt, completionTokens: ct, ms: ms, at: num(s.at) || wallNow() });
+    SAMPLES.push({ callId: str(s.callId) || null, channel: channel, kind: kind, promptTokens: pt, completionTokens: ct, ms: ms, at: num(s.at) || wallNow() });
     trimCap(cfg.maxSamples);
     stat.observed++;
     return { ok: true, samples: SAMPLES.length };
@@ -107,13 +107,18 @@
       hint: rows.length ? '以下渠道登记过配置但从未产生用量样本：要么没人调用它，要么它调用时没喂账' : '登记渠道全部有账' };
   }
   function statView() { return Object.assign({ samples: SAMPLES.length }, stat); }
+  /** V34 OP9：原始样本只读副本（按调用号可归并；新在前）。 */
+  function samples(limit) {
+    const n = num(limit) || 200;
+    return SAMPLES.slice(-n).reverse().map(function (x) { return Object.assign({}, x); });
+  }
   function reset() {
     SAMPLES.length = 0;
     stat.observed = 0; stat.trimmed = 0; stat.refused = 0; stat.lastReason = '';
     return { ok: true };
   }
   WA.tokenBudget = {
-    observe: observe, view: view, debt: debt,
+    observe: observe, view: view, debt: debt, samples: samples,
     stat: statView, reset: reset, setSettings: saveSettings, getSettings: settings
   };
   if (typeof WA.registerModule === 'function') WA.registerModule('engines/token-budget.js', { kind: 'engine', ver: '2.517.0' });

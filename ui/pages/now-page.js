@@ -545,8 +545,8 @@
       const head = x.who + '与' + x.withWhom + '约在' + x.place + '（第 ' + x.from + '–' + x.to + ' 轮）· ' + x.result
         + (x.player ? ' · 你的约，由你去赴' : '');
       const where = x.parties.map(function (p) { return p.name + p.where; }).join('；');
-      const steps = x.steps.slice(-4).map(function (s) { return '<li>' + esc('第 ' + s.round + ' 轮：' + s.text) + '</li>'; }).join('');
-      return '<li><b>' + esc(head) + '</b><br>' + esc(where) + (steps ? '<ol>' + steps + '</ol>' : '') + '</li>';
+      const steps = x.steps.map(function (s) { return '<li>' + esc('第 ' + s.round + ' 轮：' + s.text) + '</li>'; }).join('');
+      return '<li><b>' + esc(head) + '</b><br>' + esc(where) + '<details><summary>约定复盘 · ' + esc(x.result) + '</summary>' + (steps ? '<ol>' + steps + '</ol>' : '尚无履约记录') + '</details>' + '</li>';
     }).join('');
     return '<section class="wa-schedule"><h3>今日行程</h3><ul>' + items + '</ul></section>';
   }

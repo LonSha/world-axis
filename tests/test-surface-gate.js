@@ -55,7 +55,11 @@ const EXEMPT = [
   //   它必须由人传 RUBY_CARD=<卡路径> 才能跑（卡是外部不可变输入，不进仓库、
   //   不进自动面）：缺路径即 exitCode=2。给它加自动 spawn 入口既无意义也会红。
   //   登记的是事实（外部手动作业入口），不是放过缺陷。
-  { rel: 'tests/ruby-card-profile.js', why: 'v2.518.0 外部验收卡画像器：需 RUBY_CARD=<外部卡路径> 手动执行，只读不写卡，不占自动执行面' }
+  { rel: 'tests/ruby-card-profile.js', why: 'v2.518.0 外部验收卡画像器：需 RUBY_CARD=<外部卡路径> 手动执行，只读不写卡，不占自动执行面' },
+  // v2.620.0（V34）：section-progress 是**工具模块**不是测试文件 ——
+  //   它被 tests/run.js（断点续跑）与 tests/isolated-runner.js 以 require 方式使用，
+  //   自己没有断言、也没有独立执行入口。登记的是事实（进度记录器），不是放过缺陷。
+  { rel: 'tests/section-progress.js', why: 'V34：回归进度记录器（run.js / isolated-runner 的 require 依赖），无独立执行入口；自身零断言故不进自动面' }
 ];
 
 const MIN_FILES = 30;

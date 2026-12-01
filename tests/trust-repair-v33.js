@@ -162,4 +162,40 @@ const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'ui
 const wait = src.slice(src.indexOf("if (action === 'wait') {"), src.indexOf("if (action === 'seal')"));
 ok(wait.indexOf('WA.trustRepair.tick()') > wait.indexOf('WA.scheduleLoop.tick()'), 'H2 守候按钮在日程之后补推信任修复');
 
+// V34 EX4：信任依据按事件全量展开（旧事件与新状态可区分：状态在行首，依据在折叠里）。
+reset(); rnd = 0;
+W.store.transact(d => { d.people = { p1: { name: '纸商', trust: 30 } }; return true; }, 'test:people-v34');
+const e4 = grudge('船工', '纸商', 'truce');
+T.tick();
+meet('纸商', '船工', '到场'); T.tick();
+meet('纸商', '船工', '到场'); T.tick();
+meet('纸商', '船工', '到场'); T.tick();
+const ev4 = (W.store.get().trustRepair.items[e4] || { evidence: [] }).evidence;
+ok(ev4.length >= 3, 'EX4 存档里记下了多轮依据（' + ev4.length + ' 条）');
+const ppl4 = W.panelPeoplePage.render();
+ok(ppl4.includes('查看信任依据'), 'EX4 人物页给依据一个折叠入口');
+const trustFold = ppl4.split('查看信任依据')[1] || '';
+eq((trustFold.match(/第 \d+ 轮：/g) || []).length, Math.min(ev4.length, 6), 'EX4 依据按轮次全量列出（不再只留最近 2 条）');
+ok(ppl4.includes('与船工的信任：'), 'EX4 状态与依据分处两行（旧事件不冒充本轮状态）');
+
+// V34 OP6：信任容器超限走统一回收（WA.evict.object），保留最近变化者并登记淘汰。
+reset();
+W.store.transact(d => {
+  d.trustRepair = { items: {}, _stats: { calls: 0 } };
+  for (let i = 0; i < 205; i += 1) {
+    const k = 't' + String(i).padStart(3, '0');
+    d.trustRepair.items[k] = { id: k, who: 'w' + i, target: 'x', at: i, status: 'repairing', evidence: [], base: [], prior: [], after: [], seen: [] };
+  }
+  return true;
+}, 'test:seed-trust-cap');
+const before6 = (W.evict.evictStat().bySite['trustRepair.items'] || {}).dropped || 0;
+grudge('船工', '纸商', 'truce');
+T.tick();
+const items6 = W.store.get().trustRepair.items;
+eq(Object.keys(items6).length, 200, 'OP6 信任容器压回 200');
+ok(!items6.t000 && !items6.t004 && !!items6.t204, 'OP6 挤掉的是最旧的 5 条，最近变化者留着');
+const st6 = W.evict.evictStat().bySite['trustRepair.items'] || {};
+ok((st6.dropped || 0) - before6 >= 5, 'OP6 淘汰记进 WA.evict 的站点账');
+ok(Array.isArray(st6.lastWhat) && st6.lastWhat.length > 0, 'OP6 诊断面能读出被挤掉的是哪几条');
+
 console.log('TRUST-REPAIR-V33: pass（' + n + ' 项）');

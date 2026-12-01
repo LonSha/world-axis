@@ -202,10 +202,10 @@
     if (!rows.length) return '';
     return '<div class="wa-people-trust">' + rows.slice(0, 3).map(function (r) {
       const other = r.who === name ? r.target : r.who;
-      const tail = (r.evidence || []).slice(-2).map(function (e) { return '<li>' + esc(e.text) + '</li>'; }).join('');
+      const tail = (r.evidence || []).map(function (e) { return '<li>第 ' + esc(e.round) + ' 轮：' + esc(e.text) + '</li>'; }).join('');
       return '<p class="wa-people-trust-row is-' + esc(r.status) + '"><b>与' + esc(other) + '的信任：' + esc(r.statusText) + '</b>'
         + (r.status === 'repairing' ? '（守约 ' + Number(r.kept || 0) + '/' + Number(r.required || 0) + '）' : '') + '</p>'
-        + (tail ? '<ul class="wa-people-trust-why">' + tail + '</ul>' : '');
+        + (tail ? '<details><summary>查看信任依据</summary><ol class="wa-people-trust-why">' + tail + '</ol></details>' : '');
     }).join('') + '</div>';
   }
   // V33 EX5：他知道什么 —— 与该人单人镜头下的注入正文同一份行文：
@@ -219,18 +219,20 @@
     const pend = safe(function () { return WA.letterPost.pendingFor(name); }, null);
     const pending = pend && pend.ok && Array.isArray(pend.rows) ? pend.rows : [];
     if (!lines.length && !mail.length && !pending.length) return '';
-    const known = lines.map(function (l) {
-      return '<li data-basis="' + esc(l.basis) + '"><b>' + esc(l.label) + '</b>：' + esc(l.text) + '</li>';
-    }).concat(mail.map(function (t) { return '<li data-basis="letter">' + esc(t) + '</li>'; })).join('');
+    const groups = new Map();
+    const add = (key, html) => { if (!groups.has(key)) groups.set(key, []); groups.get(key).push(html); };
+    lines.forEach(l => add(l.basis === 'inbox' ? '收信' : l.basis === 'witness' ? '目击' : l.basis === 'fact' ? '事实' : '判断', '<li data-basis="' + esc(l.basis) + '"><b>' + esc(l.label) + '</b>：' + esc(l.text) + '</li>'));
+    mail.forEach(t => add('收信', '<li data-basis="letter">' + esc(t) + '</li>'));
+    const known = Array.from(groups, ([label, entries]) => '<details><summary>' + label + '（' + entries.length + '）</summary><ul>' + entries.join('') + '</ul></details>').join('');
     const wait = pending.map(function (p) {
       return '<li class="is-' + esc(p.state) + '"' + (p.state === 'in-transit' ? '' : ' data-omniscient="letter"') + '>' + esc(p.text) + '</li>';
     }).join('');
     return '<details class="wa-people-knows" data-wa-knows="' + esc(name) + '"><summary>他知道什么</summary>'
-      + (known ? '<ul class="wa-people-knows-list">' + known + '</ul>' : '<p class="is-quiet">还没有经他手的场外消息。</p>')
+      + (known ? '<div class="wa-people-knows-list">' + known + '</div>' : '<p class="is-quiet">还没有经他手的场外消息。</p>')
       + (wait ? '<p class="wa-people-knows-sub">还没到他手里的信</p><ul class="wa-people-knows-pending">' + wait + '</ul>' : '')
       + '</details>';
   }
-  function personCard(person, key, index, recKey) {
+  function personCard(person, key, index, recKey, nearby) {
     const p = person || {};
     const name = p.name || key || ('人物 ' + (index + 1));
     const rec = recKey || '';
@@ -252,6 +254,7 @@
       + (tags.length ? '<span class="wa-people-tag-count">' + tags.length + ' 个印象</span>' : '') + '</div>'
       + (line ? '<p class="wa-people-relation">' + esc(line) + '</p>' : '<p class="wa-people-relation is-quiet">还没有足够的相处记录。</p>')
       + whereLine(name)
+      + (nearby && nearby.some(n => n !== name) ? '<p data-omniscient="location">同地：' + nearby.filter(n => n !== name).map(esc).join('、') + '</p>' : '')
       + trustBlock(name)
       + knowsBlock(name)
       + tagHtml
@@ -371,6 +374,12 @@
     const people = s && s.people && typeof s.people === 'object' ? s.people : {};
     const keys = Object.keys(people);
     const peopleIds = keys;
+    const coLocated = new Map();
+    const board = safe(() => WA.whereabouts.board(), null);
+    for (const group of (board && board.places) || []) {
+      const names = group.here.map(r => r.name);
+      for (const name of names) coLocated.set(name, names);
+    }
     const recKeyOf = function (name) {
       const n = String(name == null ? '' : name);
       for (let i = 0; i < peopleIds.length; i++) {
@@ -381,7 +390,7 @@
     };
     const cards = keys.map(function (key, index) {
       const person = people[key] || {};
-      return personCard(person, key, index, recKeyOf(person.name));
+      return personCard(person, key, index, recKeyOf(person.name), coLocated.get(person.name || key));
     }).join('');
     const relation = safe(function () {
       return WA.relationTemp && typeof WA.relationTemp.network === 'function'

@@ -39,29 +39,31 @@
       { ok: false, reason: 'world-failed' });
   }
   /** 到站时间：世界钟 ISO 时刻 + 剩余分钟。只做墙钟加法，不经设备时区。 */
-  function eta(left) {
-    const iso = String(safe(function () { return (state().clock || {}).iso; }, '') || '');
+  function eta(left, clock) {
+    const iso = String((clock || {}).iso || '');
     const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d)/.exec(iso);
-    if (!m || !(Number(left) >= 0)) return null;
+    if (!m || !Number.isFinite(left) || left < 0) return null;
     const ms = Date.parse(m[1] + 'Z');
     if (!Number.isFinite(ms)) return null;
-    return new Date(ms + Number(left) * 60000).toISOString().slice(0, 16).replace('T', ' ');
+    const at = new Date(ms + left * 60000);
+    if (!Number.isFinite(at.getTime())) return null;
+    return at.toISOString().slice(0, 16).replace('T', ' ');
   }
   /** 登记过的人：人物表 ∪ 走过行程的人（去重、保序，可复算）。 */
   function names(d) {
-    const out = [];
-    const add = function (n) { const s = String(n == null ? '' : n).trim(); if (s && out.indexOf(s) < 0) out.push(s); };
+    const out = new Set();
+    const add = function (n) { const s = String(n == null ? '' : n).trim(); if (s) out.add(s); };
     const ps = d.people && typeof d.people === 'object' ? d.people : {};
     Object.keys(ps).forEach(function (k) { add(ps[k] && ps[k].name || k); });
     ((d.world && Array.isArray(d.world.journeys)) ? d.world.journeys : []).forEach(function (j) { if (j) add(j.person); });
-    return out;
+    return Array.from(out);
   }
   function placeNames(d) {
     return ((d.world && Array.isArray(d.world.places)) ? d.world.places : []).map(function (p) { return p && p.name; }).filter(Boolean);
   }
   /** 下一站：dayRoute 的「接下来」一段（只取 known）。一次批量取，不逐人 build。 */
   function nextMap(list) {
-    const out = {};
+    const out = Object.create(null);
     if (!list.length || !WA.dayRoute || typeof WA.dayRoute.build !== 'function') return out;
     const r = safe(function () { return WA.dayRoute.build({ who: list.slice(0, ROUTE_CAP), maxPeople: ROUTE_CAP }); }, null);
     ((r && Array.isArray(r.rows)) ? r.rows : []).forEach(function (row) {
@@ -70,12 +72,12 @@
     });
     return out;
   }
-  function row(name, nexts) {
+  function row(name, nexts, clock, covered) {
     const pos = where(name);
     const r = { name: name, text: text(pos), place: pos.ok && !pos.inTransit ? (pos.place || null) : null,
       inTransit: !!(pos.ok && pos.inTransit), from: pos.inTransit ? pos.from : null, to: pos.inTransit ? pos.to : null,
-      left: pos.inTransit ? pos.left : null, eta: null, next: nexts[name] || null, sources: ['world.where'] };
-    if (r.inTransit) { r.eta = eta(r.left); if (r.eta) r.sources.push('calendar'); }
+      left: pos.inTransit ? pos.left : null, eta: null, nextState: nexts[name] ? 'known' : covered ? 'unknown' : 'outside-limit', next: nexts[name] || null, sources: ['world.where'] };
+    if (r.inTransit) { r.eta = eta(r.left, clock); if (r.eta) r.sources.push('calendar'); }
     if (r.next) r.sources.push('dayRoute');
     return r;
   }
@@ -86,7 +88,7 @@
     const n = String(name == null ? '' : name).trim();
     if (!n) { stat.lastReason = 'missing-name'; return { ok: false, reason: 'missing-name' }; }
     stat.lastReason = 'read';
-    return Object.assign({ ok: true }, row(n, nextMap([n])));
+    return Object.assign({ ok: true }, row(n, nextMap([n]), state().clock, true));
   }
   /** 按地点分组。地点顺序取世界登记顺序；没登记的地点（行程里出现的）排在后面。 */
   function board() {
@@ -94,7 +96,7 @@
     const d = state();
     const list = names(d);
     const nexts = nextMap(list);
-    const rows = list.map(function (n) { return row(n, nexts); });
+    const rows = list.map(function (n, i) { return row(n, nexts, d.clock, i < ROUTE_CAP); });
     // Map 保留登记顺序；行程中才出现的地点首次遇到时追加。
     const groups = new Map();
     function group(place) {

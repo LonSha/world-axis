@@ -18,7 +18,9 @@ const json = x => JSON.stringify(x);
     { round: null, band: 'alarm' },
     { round: round - 1, chatId: 'another-chat', band: 'alarm' }
   ] : [{ round: null, band: 'alarm' }] });
-  assert.equal((await node.run()).changed, false);
+  assert.equal((await node.run()).changed, true);
+  assert.equal(w.rxTrendLog.view().rows[0].missing, 36);
+  assert.match(w.panelWorldPulse.worldPulseBlock(), /第 0 轮：缺测/);
   sampled = true;
   assert.equal((await node.run()).changed, true);
   assert.equal((await node.run()).changed, false);
@@ -37,7 +39,9 @@ const json = x => JSON.stringify(x);
   rebooted.store.restore(JSON.parse(raw));
   assert.equal(json(rebooted.rxTrendLog.view()), json(w.rxTrendLog.view()));
   const html = rebooted.panelWorldPulse.worldPulseBlock();
-  assert.match(html, /近 8 个有样本轮次的文风曲线/);
+  assert.match(html, /近 8 轮文风曲线/);
   assert.match(html, /第 201 轮：12 项要改、12 项提醒、12 项正常/);
+  assert.match(html, /最近两轮文风对照/);
+  assert.match(html, /第 200 轮<\/th><th>第 201 轮/);
   console.log('RX-TREND-LOG-V33: pass');
 })().catch(e => { console.log(e.stack); process.exitCode = 1; });

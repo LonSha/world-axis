@@ -93,4 +93,60 @@ try {
   ok(html.includes('即将到站（2）') && html.indexOf('过客 → 南巷') >= 0 && html.indexOf('纸商 → 东市') > html.indexOf('过客 → 南巷'), 'V34 地图展示引擎次序和目的地');
 } finally { W.world.where = realWhere; }
 
+// V34 OP2：同一次地图构建共用一个世界钟快照；跨日按世界钟进位，缺钟不推测。
+W.store.transact(d => { d.clock = Object.assign({}, d.clock || {}, { iso: '2026-03-01T23:30', label: '第一日 子时' }); return true; }, 'test:clock-v34');
+try {
+  W.world.where = name => name === '纸商' ? { ok: true, inTransit: true, from: '北埠', to: '东市', left: 90 } : realWhere(name);
+  eq(X.of('纸商').eta, '2026-03-02 01:00', 'OP2 到站时间跨日按世界钟进位');
+  const cross = X.board();
+  const coming = cross.places.filter(g => g.place === '东市')[0].coming[0];
+  eq(coming.eta, '2026-03-02 01:00', 'OP2 同一次构建里每个人用同一个世界钟');
+  W.store.transact(d => { delete d.clock.iso; return true; }, 'test:no-iso-v34');
+  eq(X.of('纸商').eta, null, 'OP2 世界钟没有 ISO 时刻 ⇒ 不编到站时间');
+  eq(X.board().places.filter(g => g.place === '东市')[0].coming[0].eta, null, 'OP2 地图也不猜时刻');
+  W.store.transact(d => { d.clock.iso = '2026-03-01T23:30'; return true; }, 'test:clock-back');
+} finally { W.world.where = realWhere; }
+
+// V34 OP3：人物表 ∪ 行程名单按名字去重、保序。
+W.store.transact(d => { d.world.journeys.push({ person: '夜行人', from: '南巷', to: '南巷', status: 'arrived', left: 0, total: 0 }); return true; }, 'test:journey-only');
+const dd = X.board();
+const flat = dd.places.reduce((acc, g) => acc.concat(g.here.map(r => r.name), g.coming.map(r => r.name)), []).concat(dd.unknown.map(r => r.name));
+eq(flat.filter(x => x === '船工').length, 1, 'OP3 同名（人物表 + 行程名单）只出现一次');
+eq(flat.filter(x => x === '夜行人').length, 1, 'OP3 只在行程里的名字也只出现一次');
+eq(dd.total, flat.length, 'OP3 总数 = 实际列出的条目数（无重复计数）');
+const nan = dd.places.filter(g => g.place === '南巷')[0].here.map(r => r.name);
+ok(nan.indexOf('船工') >= 0 && nan.indexOf('夜行人') > nan.indexOf('船工'), 'OP3 仅在行程里的名字排在人物表之后（保序）');
+
+// V34 OP4：下一站读口区分「路线未知」与「超出读数范围」。
+const realBuild = W.dayRoute && W.dayRoute.build;
+try {
+  W.store.transact(d => { for (let i = 0; i < 10; i += 1) d.people['z' + i] = { name: '路' + i }; return true; }, 'test:route-cap');
+  W.dayRoute.build = function (o) {
+    return { rows: ((o && o.who) || []).slice(0, 8).map(function (n, i) {
+      return { who: n, segs: { next: i === 0 ? { state: 'unknown', text: '' } : { state: 'known', text: '去东市' } } };
+    }) };
+  };
+  const cap = X.board();
+  const all = cap.places.reduce((acc, g) => acc.concat(g.here, g.coming), []).concat(cap.unknown);
+  const by = name => all.filter(r => r.name === name)[0];
+  eq(by('纸商').nextState, 'unknown', 'OP4 读过但没有下一站 ⇒ 路线未知');
+  eq(by('路1').nextState, 'known', 'OP4 读到下一站 ⇒ known');
+  eq(by('路8').nextState, 'outside-limit', 'OP4 超出 8 人读数上限 ⇒ outside-limit');
+  eq(by('路8').next, null, 'OP4 没读到的就是 null，不编路线');
+  const capHtml = W.panelMapPage.render();
+  ok(capHtml.includes('下一站未读取（人数上限）'), 'OP4 地图把「未读取」与「未知」分开写');
+  ok(capHtml.includes('下一站未知') && !/路8[^<]*下一站未知/.test(capHtml), 'OP4 超出上限的人不被写成「没有行程」');
+} finally { if (realBuild) W.dayRoute.build = realBuild; }
+
+// V34 EX2：人物页同地名单 —— 只列真正在同一地点的人，不含在途者与本人。
+try {
+  W.world.where = name => name === '船工' ? { ok: true, place: '南巷' }
+    : name === '纸商' ? { ok: true, place: '南巷' }
+      : name === '过客' ? { ok: true, inTransit: true, from: '北埠', to: '南巷', left: 5 } : realWhere(name);
+  const pplHtml = W.panelPeoplePage.render();
+  ok(pplHtml.includes('同地：纸商'), 'EX2 人物卡列出同地的人');
+  ok(!pplHtml.includes('同地：纸商、船工') && !pplHtml.includes('同地：船工、纸商'), 'EX2 同地名单不含本人（自己那张卡只列对方）');
+  ok(!/同地：[^<]*过客/.test(pplHtml), 'EX2 目的地相同但尚未到达的人不算同地');
+} finally { W.world.where = realWhere; }
+
 console.log('WHEREABOUTS-V33: pass（' + n + ' 项）');

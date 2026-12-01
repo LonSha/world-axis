@@ -106,7 +106,7 @@
     const who = function (r, coming) {
       return '<li data-wa-person="' + esc(r.name) + '"><b>' + esc(r.name) + '</b> '
         + (coming ? '从' + esc(r.from) + '来，还剩 ' + esc(r.left) + ' 分钟' + (r.eta ? '，约 ' + esc(r.eta) + ' 到' : '') : esc(r.text))
-        + (r.next ? ' · ' + esc(r.next) : '') + ' ' + src(r) + '</li>';
+        + (r.next ? ' · ' + esc(r.next) : r.nextState === 'outside-limit' ? ' · 下一站未读取（人数上限）' : ' · 下一站未知') + ' ' + src(r) + '</li>';
     };
     const arrivals = b.arrivals || [];
     const queue = arrivals.length ? '<details data-wa-arrivals><summary>即将到站（' + arrivals.length + '）</summary><ol>'

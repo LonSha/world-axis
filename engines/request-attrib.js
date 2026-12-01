@@ -47,7 +47,7 @@
       const s = spec && typeof spec === 'object' ? spec : {};
       const feature = str(s.feature, 60) || UNATTRIBUTED;
       const u = s.usage && typeof s.usage === 'object' ? s.usage : null;
-      const row = { seq: ++seq, at: num(s.at) || wall(), round: round(),
+      const row = { seq: ++seq, callId: str(s.callId, 40) || null, at: num(s.at) || wall(), round: round(),
         feature: feature, channel: str(s.channel, 20) || 'default', model: str(s.model, 80) || null,
         ms: num(s.ms), ok: s.ok !== false, error: s.ok === false ? (str(s.errorKind, 30) || 'unknown') : null,
         promptTokens: u ? num(u.prompt_tokens) : null, completionTokens: u ? num(u.completion_tokens) : null,
@@ -69,26 +69,85 @@
     const rows = RING.filter(function (r) { return only == null || r.round === only; }).slice().reverse()
       .map(function (r) { return Object.assign({}, r); });
     const agg = {};
+    const rounds = [];
     rows.forEach(function (r) {
-      const a = agg[r.feature] || (agg[r.feature] = { feature: r.feature, calls: 0, errors: 0, ms: 0, tokens: 0, tokensKnown: 0, channels: [] });
+      const a = agg[r.feature] || (agg[r.feature] = { feature: r.feature, calls: 0, errors: 0, ms: 0, tokens: 0, tokensKnown: 0, channels: [],
+        slowMs: null, slowSeq: null, slowRound: null });
       a.calls++; if (!r.ok) a.errors++;
       if (r.ms != null) a.ms += r.ms;
+      // V34 EX7：同一功能里最长的那一笔（不跨轮相加；轮次另记，供「只聚同一轮」判定）
+      if (r.ms != null && (a.slowMs == null || r.ms > a.slowMs)) { a.slowMs = r.ms; a.slowSeq = r.seq; a.slowRound = r.round; }
       if (r.totalTokens != null) { a.tokens += r.totalTokens; a.tokensKnown++; }
       if (a.channels.indexOf(r.channel) < 0) a.channels.push(r.channel);
+      if (rounds.indexOf(r.round) < 0) rounds.push(r.round);
     });
     const byFeature = Object.keys(agg).map(function (k) {
       const a = agg[k];
       // 有一笔没回 usage，合计就不是全量：如实标出几笔有数
       return Object.assign(a, { tokens: a.tokensKnown ? a.tokens : null, tokensPartial: a.tokensKnown > 0 && a.tokensKnown < a.calls });
     }).sort(function (a, b) { return (b.ms - a.ms) || (b.calls - a.calls) || (a.feature < b.feature ? -1 : 1); });
-    return { ok: true, round: only, total: rows.length, rows: rows, byFeature: byFeature };
+    return { ok: true, round: only, total: rows.length, rows: rows, byFeature: byFeature,
+      rounds: rounds, singleRound: rounds.length <= 1 };
+  }
+  /**
+   * V34 OP9：请求账单 —— 同一次调用在回执账 / 用量账 / 归因表各留一份读数，
+   *   按 apiRouter 发的调用号归并成一行；**同一份 usage 只算一次**（回执优先，
+   *   其次用量账，最后归因表自带那份），缺 token 的记 null 并点名缺在谁身上，
+   *   绝不按字数估算。
+   */
+  function bill(spec) {
+    const s = spec && typeof spec === 'object' ? spec : {};
+    const only = s.round == null ? null : Number(s.round);
+    const receipts = Object.create(null), budgets = Object.create(null);
+    try {
+      const rr = WA.modelReceipt && typeof WA.modelReceipt.list === 'function' ? WA.modelReceipt.list({ limit: 2000 }) : null;
+      ((rr && rr.rows) || []).forEach(function (x) { if (x && x.callId) receipts[x.callId] = x; });
+    } catch (e) { /* 回执账缺席：账单只用其余两面 */ }
+    try {
+      const bb = WA.tokenBudget && typeof WA.tokenBudget.samples === 'function' ? WA.tokenBudget.samples(2000) : [];
+      (bb || []).forEach(function (x) { if (x && x.callId) budgets[x.callId] = x; });
+    } catch (e) { /* 用量账缺席：账单只用其余两面 */ }
+    const rows = RING.filter(function (r) { return only == null || r.round === only; }).slice().reverse()
+      .map(function (r) {
+        const rc = r.callId ? receipts[r.callId] : null;
+        const bg = r.callId ? budgets[r.callId] : null;
+        const opt = function (v) { return v == null || v === '' ? null : num(v); };
+        const sources = [];
+        if (rc) sources.push('modelReceipt');
+        if (bg) sources.push('tokenBudget');
+        sources.push('requestAttrib');
+        let prompt = null, completion = null, total = null, tokenSource = null;
+        // 三个来源是**同一次响应**的三个副本：取第一个有数的，不相加。
+        const take = function (p, c, t, tag) {
+          if (total != null && (p != null || c != null || t != null)) return false;
+          if (p == null && c == null && t == null) return false;
+          prompt = p; completion = c;
+          total = t != null ? t : (p != null && c != null ? p + c : null);
+          tokenSource = tag;
+          return true;
+        };
+        if (rc && !rc.usageAbsent) take(opt(rc.promptTokens), opt(rc.completionTokens), null, 'modelReceipt');
+        if (bg) take(opt(bg.promptTokens), opt(bg.completionTokens), null, 'tokenBudget');
+        take(opt(r.promptTokens), opt(r.completionTokens), opt(r.totalTokens), 'requestAttrib');
+        return { seq: r.seq, callId: r.callId, feature: r.feature, channel: r.channel,
+          model: (rc && rc.respModel) || r.model || null,
+          ms: r.ms, ok: r.ok, error: r.error,
+          promptTokens: prompt, completionTokens: completion, totalTokens: total,
+          tokenSource: tokenSource, sources: sources, missingTokens: total == null };
+      });
+    const tokens = rows.reduce(function (a, x) { if (x.totalTokens != null) { a.total += x.totalTokens; a.known++; } return a; }, { total: 0, known: 0 });
+    return { ok: true, round: only, total: rows.length, rows: rows,
+      tokens: tokens.known ? tokens.total : null, tokensKnown: tokens.known,
+      missingTokens: rows.length - tokens.known,
+      hint: rows.length && tokens.known < rows.length
+        ? '有 ' + (rows.length - tokens.known) + ' 笔没有 token 读数（服务端没回 usage）—— 如实留空，不按字数估算' : '' };
   }
   function clear() { const n = RING.length; RING.length = 0; return { ok: true, dropped: n }; }
 
   WA.requestAttrib = {
     getSettings: settings,
     UNATTRIBUTED: UNATTRIBUTED,
-    record: record, view: view, clear: clear,
+    record: record, view: view, bill: bill, clear: clear,
     stat: function () { return Object.assign({ ok: true, ns: 'requestAttrib', kept: RING.length }, stat); }
   };
   if (WA.registerModule) WA.registerModule('engines/request-attrib.js', { kind: 'engine', ver: VERSION });

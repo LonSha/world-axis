@@ -62,9 +62,9 @@
     const ks = Object.keys(items);
     if (ks.length <= CAP) return 0;
     ks.sort(function (a, b) { return (Number(items[a].at) || 0) - (Number(items[b].at) || 0) || (a < b ? -1 : a > b ? 1 : 0); });
-    const drop = ks.slice(0, ks.length - CAP);
-    drop.forEach(function (k) { delete items[k]; });
-    return drop.length;
+    const result = WA.evict.object(items, 'scheduleLoop.items', ks);
+    if (!result.ok) throw new Error(result.reason);
+    return result.dropped;
   }
 
   /** 一轮里攒下的步骤一次事务写完（逐条写会把一轮拆成几次存档）。 */

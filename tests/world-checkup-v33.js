@@ -89,5 +89,18 @@ ok('G5 卡片里怪码被转义（无裸 <img）', html.indexOf('<img') < 0 && h
 ok('G6 卡片四项各一个 data-wa-checkup-key', ['save', 'inject', 'empty', 'codes'].every(k => html.indexOf('data-wa-checkup-key="' + k + '"') >= 0));
 ok('G7 卡片里的存档体积句与 saveHealth.line 一致', html.indexOf(C.card === null ? '' : String(W.saveHealth.build().line).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')) >= 0);
 
+// ── H. V34 EX8：每格给「去哪看」，跳转只走 WA.ui.goPage，不改设置
+const rX = C.build();
+const goOf = k => (rX.items.find(x => x.key === k) || {}).go;
+ok('H1 存档体积 → 设置页', goOf('save') === 'settings');
+ok('H2 单轮成本 → 设置页', goOf('inject') === 'settings');
+ok('H3 空产出台 → 工具页（窄消费台在那）', goOf('empty') === 'tools');
+ok('H4 错误码 → 日志页', goOf('codes') === 'logs');
+ok('H5 卡片按格渲染跳转按钮', (C.card().match(/data-wa-checkup-go="[a-z]+"/g) || []).length === 4);
+ok('H6 绑定走 WA.ui.goPage（切页单一入口）', /data-wa-checkup-go[\s\S]{0,220}WA\.ui\.goPage\(page\)/.test(panelSrc));
+const mGo = panelSrc.match(/panelEl\.querySelectorAll\('\[data-wa-checkup-go\]'\)[\s\S]*?\n\s{2,6}\}\);/);
+const settingsSrc = mGo ? mGo[0] : '';
+ok('H7 跳转段不写设置（无 setSettings / transact）', settingsSrc.length > 0 && !/setSettings|transact/.test(settingsSrc));
+
 console.log('[world-checkup-v33] pass=' + pass + ' fail=' + fail);
 if (fail) process.exitCode = 1;

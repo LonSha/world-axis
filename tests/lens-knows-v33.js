@@ -36,9 +36,22 @@ const slots = new Map(), oldSet = host.setExtensionPrompt;
 host.setExtensionPrompt = (key, text) => slots.set(key, text);
 const prompt = () => { slots.clear(); W.render.applyInjections({ chat: [], injections: [] }); return Array.from(slots.values()).join('\n'); };
 const people = () => W.panelPeoplePage.render();
+// V34 EX5：卡片内层按来源分组也是 <details>，因此不能靠「第一个 </details>」截断；
+// 这里按嵌套深度找到与 wa-people-knows 配对的那个闭合标签。
 const knows = (html, who) => {
-  const m = html.match(new RegExp('<details class="wa-people-knows" data-wa-knows="' + who + '">([\\s\\S]*?)</details>'));
-  return m ? m[1] : '';
+  const needle = '<details class="wa-people-knows" data-wa-knows="' + who + '">';
+  const start = html.indexOf(needle);
+  if (start < 0) return '';
+  const from = start + needle.length;
+  let i = from, depth = 1;
+  while (depth > 0) {
+    const nextOpen = html.indexOf('<details', i);
+    const nextClose = html.indexOf('</details>', i);
+    if (nextClose < 0) return html.slice(from);
+    if (nextOpen >= 0 && nextOpen < nextClose) { depth += 1; i = nextOpen + 8; }
+    else { depth -= 1; i = nextClose + 10; }
+  }
+  return html.slice(from, i - 10);
 };
 const strip = s => s.replace(/<[^>]+>/g, '');
 
@@ -157,6 +170,20 @@ try {
   eq((ao.match(/本人判断/g) || []).length, 1, 'I3 来源标签表只有一份');
   const pp = fs.readFileSync(path.join(__dirname, '..', 'ui/pages/people-page.js'), 'utf8');
   ok(pp.includes('WA.antiOmniscience.perceivedLines(name)') && !/亲见|本人判断/.test(pp), 'I4 人物页不自写标签');
+  // ── J：V34 EX5 知情来源分组（目击 / 收信 / 事实 / 判断 各自折叠）──
+  //   分组只是排版：不改读口、不改镜头权限、不写存档。
+  const snapJ = JSON.stringify(W.store.get());
+  const kj = strip(knows(people(), A));
+  const kjb = strip(knows(people(), B));
+  eq(JSON.stringify(W.store.get()), snapJ, 'J0 分组渲染不写存档');
+  ok(/收信（\d+）/.test(kj) && kj.includes('明早暂缓交货'), 'J1 收到的消息归到「收信」并带条数');
+  ok(/目击（\d+）/.test(kjb) && kjb.includes('亲见'), 'J2 亲眼所见归到「目击」（标签仍是读口那份「亲见」）');
+  ok(!kjb.includes('明早暂缓交货'), 'J3 分组不串人（目击者看不到别人的收信）');
+  const kc2 = strip(knows(people(), C));
+  ok(/判断（\d+）/.test(kc2) && !kc2.includes('明早暂缓交货'), 'J4 分组后仍随人而异（守林人看不到别人的信）');
+  const beforeJ = JSON.stringify(AO.perceivedLines(A));
+  people();
+  eq(JSON.stringify(AO.perceivedLines(A)), beforeJ, 'J5 渲染不改变读口（权限只由读口决定）');
 } finally {
   host.setExtensionPrompt = oldSet;
 }

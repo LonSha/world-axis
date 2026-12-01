@@ -132,6 +132,7 @@
 
   // v0.1.27: 通道调用台账——成功/失败按归因分类计数 + 耗时（排查「推演为什么没跑」）
   const callLedger = new Map(); // channel -> {count, ok, errors, byKind, lastAt, lastMs, lastError, totalMs}
+  let __callSeq = 0;            // V34 OP9：一次调用一个号（回执 / 用量 / 归因按同号归并）
   function recCall(channel, ms, err) {
     try {
       const key = channel || 'default';
@@ -241,6 +242,8 @@
       const timeoutMs = opts.timeoutMs || 120000;
       const timer = setTimeout(() => ac.abort(new Error('timeout')), timeoutMs);
       const t0 = clockWall();
+      // V34 OP9：一次调用一个号，供回执 / 用量 / 归因三处读数按同一号归并（不重复计费）。
+      const __callId = 'call-' + (++__callSeq);
       let callErr = null;
       let __attrUsage = null, __attrModel = '';   // V33 OP3：归因表要的两个数（成功时才有）
       try {
@@ -281,10 +284,10 @@
           const __ms = clockWall() - t0;
           __attrUsage = __usage; __attrModel = __respModel;
           if (WA.modelReceipt && typeof WA.modelReceipt.record === 'function') {
-            WA.modelReceipt.record({ channel, reqModel: cfg.model, respModel: __respModel, ms: __ms, usage: __usage, finish: (data.choices && data.choices[0] && data.choices[0].finish_reason) || '' });
+            WA.modelReceipt.record({ channel, callId: __callId, reqModel: cfg.model, respModel: __respModel, ms: __ms, usage: __usage, finish: (data.choices && data.choices[0] && data.choices[0].finish_reason) || '' });
           }
           if (WA.tokenBudget && typeof WA.tokenBudget.observe === 'function' && __usage) {
-            WA.tokenBudget.observe({ channel, model: __respModel || cfg.model, ms: __ms, promptTokens: __usage.prompt_tokens, completionTokens: __usage.completion_tokens });
+            WA.tokenBudget.observe({ channel, callId: __callId, model: __respModel || cfg.model, ms: __ms, promptTokens: __usage.prompt_tokens, completionTokens: __usage.completion_tokens });
           }
         } catch (e) { /* 观测面故障不阻断调用 */ }
         const content = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
@@ -307,7 +310,7 @@
         // V33 OP3：请求 → 功能归因。调用方在 opts.feature 自报功能名；没报的记 unattributed，不按通道猜。
         try {
           if (WA.requestAttrib && typeof WA.requestAttrib.record === 'function') {
-            WA.requestAttrib.record({ feature: opts.feature, channel: channel, model: __attrModel || cfg.model, ms: clockWall() - t0,
+            WA.requestAttrib.record({ callId: __callId, feature: opts.feature, channel: channel, model: __attrModel || cfg.model, ms: clockWall() - t0,
               usage: __attrUsage, ok: !callErr, errorKind: callErr ? (callErr.kind || (String(callErr.message || '').match(/timeout|abort/i) ? 'timeout' : 'unknown')) : null });
           }
         } catch (e) { /* 观测面故障不阻断调用 */ }

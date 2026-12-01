@@ -136,4 +136,39 @@ if (nodes) {
   ok(me && me.chain === 'after' && evo && me.order > evo.order, 'F1 after 链登记且晚于 evolution.tick');
 } else ok(true, 'F1 workflow.list 缺席（跳过）');
 
+// V34 EX3：今日行程按约定展开履约步骤（不再只留最近 4 条）。
+reset();
+placeAt('纸商', '北埠'); placeAt('船工', '南巷');
+const x3 = A.make({ who: '纸商', withWhom: '船工', place: '东市', from: 0, to: 3 });
+ok(x3.ok, 'EX3 立约');
+at(0); L.tick();
+for (let i = 1; i <= 5; i += 1) { at(i); L.tick(); }
+const nowHtml = W.panelNowPage.render();
+ok(nowHtml.includes('约定复盘'), 'EX3 行程卡把履约步骤收进「约定复盘」');
+const fold = nowHtml.split('约定复盘')[1] || '';
+ok(fold.includes('第 0 轮：') && fold.includes('第 4 轮：'), 'EX3 步骤全量展开（从立约到结算都在，不截成最近 4 条）');
+const stepCount = (W.store.get().scheduleLoop.items[x3.id] || { steps: [] }).steps.length;
+eq((fold.match(/第 \d+ 轮：/g) || []).length, stepCount, 'EX3 页面上列出的步骤数 = 存档里的步骤数');
+
+// V34 OP5：日程容器超限走统一回收（WA.evict.object），诊断面可查丢了哪几条。
+reset();
+W.store.transact(d => {
+  d.scheduleLoop = { items: {}, _stats: { calls: 0 } };
+  for (let i = 0; i < 205; i += 1) {
+    const k = 'k' + String(i).padStart(3, '0');
+    d.scheduleLoop.items[k] = { id: k, at: i, steps: [], flags: {} };
+  }
+  return true;
+}, 'test:seed-schedule-cap');
+const before5 = (W.evict.evictStat().bySite['scheduleLoop.items'] || {}).dropped || 0;
+placeAt('纸商', '北埠'); placeAt('船工', '南巷');
+A.make({ who: '纸商', withWhom: '船工', place: '东市', from: 0, to: 0 });
+at(0); L.tick();
+const items5 = W.store.get().scheduleLoop.items;
+eq(Object.keys(items5).length, 200, 'OP5 日程容器压回 200');
+ok(!items5.k000 && !items5.k004 && !!items5.k204, 'OP5 挤掉的是最旧的 5 条，最新的留着');
+const st5 = W.evict.evictStat().bySite['scheduleLoop.items'] || {};
+ok((st5.dropped || 0) - before5 >= 5, 'OP5 淘汰记进 WA.evict 的站点账（不再静默丢弃）');
+ok(Array.isArray(st5.lastWhat) && st5.lastWhat.length > 0, 'OP5 诊断面能读出被挤掉的是哪几条');
+
 console.log('SCHEDULE-LOOP-V33: pass（' + n + ' 项）');

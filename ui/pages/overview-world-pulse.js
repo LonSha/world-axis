@@ -430,14 +430,20 @@
   function savedCraftCurve() {
     const log = WA.rxTrendLog;
     if (!log) return '';
-    const points = log.view().rows.slice(-8);
+    const rows = log.view().rows;
+    const points = rows.slice(-8);
     if (!points.length) return '';
     const bars = points.map(function (p) {
+      if (!p.measured) return '<li>第 ' + esc(p.round) + ' 轮：缺测</li>';
       const label = '第 ' + p.round + ' 轮：' + p.alarm + ' 项要改、' + p.watch + ' 项提醒、' + p.ok + ' 项正常';
       return '<li title="' + esc(label) + '">' + esc(label) + ' <span aria-hidden="true">'
         + '█'.repeat(p.alarm) + '░'.repeat(p.watch) + '</span></li>';
     });
-    return '<details class="wa-rx-saved"><summary>近 ' + points.length + ' 个有样本轮次的文风曲线</summary><ol>' + bars.join('') + '</ol></details>';
+    const pair = rows.filter(p => p.measured > 0).slice(-2);
+    const words = {ok: '正常', watch: '提醒', alarm: '要改'};
+    const table = pair.length !== 2 ? '不足两个有样本轮次' : '<table><caption>最近两轮文风对照</caption><thead><tr><th>指标</th>' + pair.map(p => '<th>第 ' + esc(p.round) + ' 轮</th>').join('') + '</tr></thead><tbody>'
+      + Array.from(new Set(pair.flatMap(p => Object.keys(p.bands)))).map(ns => '<tr><th>' + esc(ns) + '</th>' + pair.map(p => '<td>' + (words[p.bands[ns]] || '缺测') + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+    return '<details class="wa-rx-saved"><summary>近 ' + points.length + ' 轮文风曲线</summary><ol>' + bars.join('') + '</ol>' + table + '</details>';
   }
   function worldPulseBlock() {
     const body = foreshadowSect() + threadsSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect() + craftSect() + sect(savedCraftCurve);

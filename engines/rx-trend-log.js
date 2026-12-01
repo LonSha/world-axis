@@ -26,7 +26,9 @@
       }
     });
     const prior = ledger().items[r];
-    if (!Object.keys(bands).length || JSON.stringify(bands) === JSON.stringify(prior)) return { ok: true, changed: false };
+    // A repeated after hook may have fewer live samples; never erase a saved reading.
+    Object.assign(bands, Object.fromEntries(Object.entries(prior || {}).filter(([ns]) => !(ns in bands))));
+    if (prior && Object.keys(bands).length === Object.keys(prior).length && Object.keys(bands).every(k => bands[k] === prior[k])) return { ok: true, changed: false };
     const tx = WA.store.transact(function (d) {
       const log = d.rxTrendLog;
       log.items[r] = bands;
@@ -45,6 +47,8 @@
         const band = items[r][ns];
         if (known.includes(band)) { bands[ns] = band; row[band]++; }
       });
+      row.measured = Object.keys(bands).length;
+      row.missing = units().length - row.measured;
       return row;
     }) };
   }

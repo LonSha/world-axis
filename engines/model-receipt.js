@@ -66,7 +66,8 @@
     const drift = !!(reqModel && respModel && reqModel !== respModel);
     // TPS：completion tokens / 秒。ms<=0 或 0 token ⇒ null（不产出除零伪读数）
     const tps = (usage.completionTokens > 0 && ms > 0) ? Math.round((usage.completionTokens / (ms / 1000)) * 10) / 10 : null;
-    const row = { channel: channel, reqModel: reqModel, respModel: respModel, drift: drift,
+    const row = { callId: str(s.callId, 40) || null, channel: channel, reqModel: reqModel, respModel: respModel, drift: drift,
+      usageAbsent: !(s.usage && typeof s.usage === 'object'),
       promptTokens: usage.promptTokens, completionTokens: usage.completionTokens,
       ms: ms, tps: tps, at: num(s.at) || wallNow() };
     ROWS.push(row);

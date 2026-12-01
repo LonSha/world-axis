@@ -909,12 +909,39 @@
     if (!r.total) return '<div class="wa-dim" data-wa-reqattrib="empty">还没有发出过模型请求。</div>';
     const tok = function (x) { return x == null ? '未回 usage' : x + 't'; };
     const label = function (f) { return f === RA.UNATTRIBUTED ? '未标功能' : f; };
+    // V34 EX7：耗时榜只排**同一轮**的请求 —— 跨轮相加会把「上一轮的长尾」算到这一轮头上。
+    let rank = r;
+    if (!r.singleRound && r.rows.length) {
+      const newest = r.rows[0].round;
+      const same = RA.view({ round: newest });
+      if (same && same.ok && same.total) rank = same;
+    }
+    const slow = rank.byFeature.slice().filter(function (a) { return a.slowMs != null; })
+      .sort(function (a, b) { return (b.slowMs - a.slowMs) || (a.feature < b.feature ? -1 : 1); });
+    const slowHtml = '<div data-wa-reqattrib="slowest"><div class="wa-dim">耗时榜（'
+      + (rank.singleRound && rank.rows.length ? '第 ' + esc(rank.rows[0].round) + ' 轮' : '本轮尚未标记') + '，按单笔最长排）：</div>'
+      + (slow.length ? '<ol>' + slow.slice(0, 6).map(function (a) {
+        return '<li>' + esc(label(a.feature)) + '：最长 ' + Math.round(a.slowMs) + 'ms（' + a.calls + ' 笔，合计 ' + Math.round(a.ms) + 'ms）</li>';
+      }).join('') + '</ol>' : '<p class="wa-dim">这一轮还没有带耗时的请求。</p>') + '</div>';
+    // V34 OP9：账单 —— 同一次调用只列一行、token 只算一次；缺 usage 如实留空。
+    let b = null;
+    try { b = typeof RA.bill === 'function' ? RA.bill(rank.round == null ? {} : { round: rank.round }) : null; } catch (e) { b = null; }
+    const billHtml = !b || !b.ok ? '' : ('<div data-wa-reqattrib="bill"><div class="wa-dim">账单：' + b.total + ' 笔，token '
+      + (b.tokens == null ? '全缺' : (b.tokens + 't，' + b.tokensKnown + ' 笔有数')) + (b.missingTokens ? '（' + b.missingTokens + ' 笔缺读数）' : '') + '</div>'
+      + (b.rows.length ? '<table class="wa-table"><thead><tr><th>功能</th><th>耗时</th><th>模型</th><th>token</th><th>读数来源</th></tr></thead><tbody>'
+        + b.rows.slice(0, 6).map(function (x) {
+          return '<tr><td>' + esc(label(x.feature)) + '</td><td>' + (x.ms == null ? '?' : Math.round(x.ms)) + 'ms</td><td>'
+            + esc(x.model || '—') + '</td><td>' + (x.totalTokens == null ? '缺' : (x.totalTokens + 't'))
+            + '</td><td>' + esc(x.tokenSource || (x.sources || []).join('+')) + '</td></tr>';
+        }).join('') + '</tbody></table>' : '')
+      + (b.hint ? '<p class="wa-dim">' + esc(b.hint) + '</p>' : '') + '</div>');
     return '<div data-wa-reqattrib="card"><div class="wa-dim">' + esc(scope) + '：' + r.total + ' 次请求</div>'
       + '<table class="wa-table"><thead><tr><th>功能</th><th>次数</th><th>失败</th><th>耗时</th><th>token</th><th>通道</th></tr></thead><tbody>'
       + r.byFeature.map(function (a) {
         return '<tr><td>' + esc(label(a.feature)) + '</td><td>' + a.calls + '</td><td>' + a.errors + '</td><td>' + Math.round(a.ms) + 'ms</td><td>'
           + esc(tok(a.tokens)) + (a.tokensPartial ? '（部分）' : '') + '</td><td>' + esc(a.channels.join('、')) + '</td></tr>';
       }).join('') + '</tbody></table>'
+      + slowHtml + billHtml
       + '<details><summary>最近 ' + Math.min(8, r.rows.length) + ' 笔</summary><ul>' + r.rows.slice(0, 8).map(function (x) {
         return '<li>' + esc(label(x.feature)) + ' · ' + esc(x.channel) + (x.model ? ' / ' + esc(x.model) : '') + ' · '
           + (x.ms == null ? '?' : Math.round(x.ms)) + 'ms · ' + esc(tok(x.totalTokens)) + (x.ok ? '' : ' · 失败（' + esc(x.error) + '）') + '</li>';

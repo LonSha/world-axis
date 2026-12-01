@@ -33,6 +33,10 @@
       if (WA.requestAttrib && typeof WA.requestAttrib.view === 'function') return WA.requestAttrib.view(o || {});
       return { ok: false, refusal: 'request-attrib-unavailable' };
     },
+    'requestAttrib.bill': function (o) {   // V34 OP9：账单归并（只读，同一调用只算一次）
+      if (WA.requestAttrib && typeof WA.requestAttrib.bill === 'function') return WA.requestAttrib.bill(o || {});
+      return { ok: false, refusal: 'request-attrib-unavailable' };
+    },
     'modelFingerprint.view': function (o) {   // V33 EX7：只读路由（发请求只在连接页按钮上）
       if (WA.modelFingerprint && typeof WA.modelFingerprint.view === 'function') return WA.modelFingerprint.view((o && o.channel) || '');
       return { ok: false, refusal: 'modelFingerprint-unavailable' };

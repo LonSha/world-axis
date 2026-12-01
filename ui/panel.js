@@ -5112,6 +5112,13 @@ ${emptyDrill}
       realityDetail.onchange = () => saveReality({ detail: realityDetail.value });
     }
     const collectorOn=$('#wa-collector-enabled'),collectorCap=$('#wa-collector-tokens'),changesOn=$('#wa-changes-enabled');
+    // V34 EX8：体检卡每格的「去哪看」—— 只走 WA.ui.goPage（切页单一入口），不写任何设置。
+    panelEl.querySelectorAll('[data-wa-checkup-go]').forEach(function (btn) {
+      btn.onclick = function () {
+        const page = btn.getAttribute('data-wa-checkup-go');
+        if (WA.ui && typeof WA.ui.goPage === 'function') WA.ui.goPage(page);
+      };
+    });
     if(collectorOn)collectorOn.onchange=()=>{WA.injectCollector.setSettings({enabled:collectorOn.checked});renderBody();};
     if(collectorCap)collectorCap.onchange=()=>{WA.injectCollector.setSettings({maxTokens:Number(collectorCap.value)});renderBody();};
     if(changesOn)changesOn.onchange=()=>{WA.worldChanges.setSettings({enabled:changesOn.checked});renderBody();};
