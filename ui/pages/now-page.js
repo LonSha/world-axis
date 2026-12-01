@@ -404,6 +404,8 @@
       if (row.reunion || !pos.arrived || (!atFerry && from !== row.place)) return '现在不能守候。';
       const before = WA.evolution.roundOf();
       WA.evolution.tick();
+      // V33 EX1：守候只推轮次、不跑 after 链 ⇒ 人物之间的约原地不动。这里补推一次日程。
+      if (WA.evolution.roundOf() === before + 1 && WA.scheduleLoop) safe(function () { WA.scheduleLoop.tick(); }, null);
       return WA.evolution.roundOf() === before + 1 ? '你又等了一轮。现在是第 ' + (before + 1) + ' 轮。' : '轮次尚未确认。';
     }
     if (action === 'seal') return takeSeal(row);
@@ -530,6 +532,22 @@
     });
   }
 
+  // V33 EX1：今日行程 —— 读 scheduleLoop.today()（约定 + 双方位置 + 已走过的步骤）。
+  //   只读：玩家自己的约在这里只显示，赴约仍走「东市之约」卡与人物页的按钮。
+  function scheduleCard() {
+    if (!WA.scheduleLoop || typeof WA.scheduleLoop.today !== 'function' || !WA.scheduleLoop.getSettings().enabled) return '';
+    const t = safe(function () { return WA.scheduleLoop.today(); }, null);
+    if (!t || t.ok !== true || !t.rows.length) return '';
+    const items = t.rows.slice(0, 6).map(function (x) {
+      const head = x.who + '与' + x.withWhom + '约在' + x.place + '（第 ' + x.from + '–' + x.to + ' 轮）· ' + x.result
+        + (x.player ? ' · 你的约，由你去赴' : '');
+      const where = x.parties.map(function (p) { return p.name + p.where; }).join('；');
+      const steps = x.steps.slice(-4).map(function (s) { return '<li>' + esc('第 ' + s.round + ' 轮：' + s.text) + '</li>'; }).join('');
+      return '<li><b>' + esc(head) + '</b><br>' + esc(where) + (steps ? '<ol>' + steps + '</ol>' : '') + '</li>';
+    }).join('');
+    return '<section class="wa-schedule"><h3>今日行程</h3><ul>' + items + '</ul></section>';
+  }
+
   function render() {
     const s = store();
     const started = !!(s && s.clock && s.clock.label);
@@ -544,6 +562,8 @@
     }
     const invite = safe(ferryCard, '');
     if (invite) parts.push('<div data-ferry-scene>' + invite + '</div>');
+    const sched = safe(scheduleCard, '');
+    if (sched) parts.push(sched);
     const scene = sceneCard();
     if (scene) parts.push(scene);
     if (started) {

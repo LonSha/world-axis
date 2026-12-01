@@ -43,7 +43,10 @@ const ANCHORS = {
   hidden: { rel: CH, txt: "if (txt(c.visibility, 20) === 'hidden') {" },
   sort: { rel: CH, txt: "rows.sort(function (a, b) { return a.at - b.at; });" },
   kept: { rel: CH, txt: "const kept = capped ? rows.slice(-maxRows) : rows;" },
-  limit: { rel: CH, txt: "chronicle({ limit: 12" },
+  // V33 OP1 收口：12-01 批次把本锚点截短成 `chronicle({ limit: 12`，它是下方 diagRead 锚点的子串，
+  //   本文件里同一字面量出现 3 次 ⇒ negative-control-audit 判 impure。改锚到 chrono.js 里
+  //   buildBlock 那一行的独有前缀（带 excludeHorizon），在 chrono.js 与本文件里都恰 1 次。
+  limit: { rel: CH, txt: "const r = chronicle({ limit: 12, excludeHorizon" },
   exp: { rel: CH, txt: "chronicle: chronicle, buildBlock: buildBlock," },
   injBranch: { rel: INJ, txt: "if (vis.chrono && WA.chrono)" },
   //   v2.381.0 修正：原锚点是 `'chrono'];`（假定 chrono 是 SOURCES 末项）。V20 OPV20-1 与
@@ -265,7 +268,7 @@ function runNegative(a) {
     'v2127/x2: [N3] 保留最早的那批时读数与判据不符（B3 不是恒真；实 '
       + probeCap(fresh(over(CH, n3))) + '）');
   // N4 注入块不限行数 ⇒ 十二行限制消失
-  const n4 = breakOnce(C0, ANCHORS.limit.txt, 'chronicle({ limit: 256', 'N4');
+  const n4 = breakOnce(C0, ANCHORS.limit.txt, 'const r = chronicle({ limit: 256, excludeHorizon', 'N4');
   a(probeBlock(fresh(over(CH, n4))) === 60,
     'v2127/x2: [N4] 不限行数后注入块出满 60 行（B6 不是恒真）');
   // N5 摘掉注入分支 ⇒ 新源产不出注入项
