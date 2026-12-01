@@ -9242,6 +9242,70 @@
       "tref": 0,
       "own": 28
     },
+    "modelFingerprint.buildProbe": {
+      "reason": "self-only",
+      "detail": "engines/model-fingerprint.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/model-fingerprint.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "modelFingerprint.fingerprint": {
+      "reason": "self-only",
+      "detail": "engines/model-fingerprint.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/model-fingerprint.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "modelFingerprint.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/model-fingerprint.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "modelFingerprint.pin": {
+      "reason": "self-only",
+      "detail": "engines/model-fingerprint.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/model-fingerprint.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "modelFingerprint.runOnce": {
+      "reason": "self-only",
+      "detail": "engines/model-fingerprint.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/model-fingerprint.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "modelFingerprint.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/model-fingerprint.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "modelFingerprint.stat": {
+      "reason": "self-only",
+      "detail": "engines/model-fingerprint.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/model-fingerprint.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 13
+    },
+    "modelFingerprint.textOf": {
+      "reason": "self-only",
+      "detail": "engines/model-fingerprint.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/model-fingerprint.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
     "modelPin.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -10266,6 +10330,14 @@
       "tref": 2,
       "own": 5
     },
+    "panelMapPage.peopleBoard": {
+      "reason": "self-only",
+      "detail": "ui/pages/map-page.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/map-page.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "panelMapPage.snapshot": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
@@ -10329,6 +10401,30 @@
       "refs": 0,
       "tref": 0,
       "own": 3
+    },
+    "panelNowPage.lensCard": {
+      "reason": "self-only",
+      "detail": "ui/pages/now-page.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/now-page.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 5
+    },
+    "panelNowPage.switchLens": {
+      "reason": "self-only",
+      "detail": "ui/pages/now-page.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/now-page.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "panelToolsPage.requestAttribCard": {
+      "reason": "self-only",
+      "detail": "ui/pages/tools-page.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/tools-page.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
     },
     "parallelEvents.active": {
       "reason": "test-only",
@@ -12770,6 +12866,22 @@
       "tref": 0,
       "own": 7
     },
+    "requestAttrib.clear": {
+      "reason": "self-only",
+      "detail": "engines/request-attrib.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/request-attrib.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "requestAttrib.stat": {
+      "reason": "self-only",
+      "detail": "engines/request-attrib.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/request-attrib.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 9
+    },
     "requestViewer.clear": {
       "reason": "self-only",
       "detail": "engines/request-viewer.js 内部自用、外部零引用（过度导出）",
@@ -14530,6 +14642,14 @@
       "tref": 0,
       "own": 1
     },
+    "spatialTopology.removeNodes": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/spatial-topology.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
     "spatialTopology.setTransitLock": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -16048,7 +16168,7 @@
       "src": "engines/tool-diag.js",
       "refs": 0,
       "tref": 4,
-      "own": 193
+      "own": 194
     },
     "toolDiag.secAgenda": {
       "reason": "self-only",
@@ -16906,6 +17026,14 @@
       "tref": 0,
       "own": 6
     },
+    "whereabouts.stat": {
+      "reason": "self-only",
+      "detail": "engines/whereabouts.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/whereabouts.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 8
+    },
     "wordBudget.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -17113,6 +17241,14 @@
       "refs": 0,
       "tref": 1,
       "own": 7
+    },
+    "worldCheckup.stat": {
+      "reason": "self-only",
+      "detail": "engines/world-checkup.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-checkup.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 6
     },
     "worldGraph.setSettings": {
       "reason": "test-only",

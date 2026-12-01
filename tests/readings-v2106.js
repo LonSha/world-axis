@@ -109,7 +109,13 @@ function injectLedger(rel, mut) {
 
 function runAll(assert) {
   const R = require('./readings.js');
-  const runSrc = rd(RUN_REL);
+  // Legacy scanner tests exercise numeric syntax using a virtual copy only.
+  const materialize = src => {
+    const expected = R.frozen();
+    return src.replace(/' \+ inventoryReadings\.(\w+) \+ '/g, (_, key) => String(expected[key]))
+      .replace(/=== inventoryReadings\.(\w+)/g, (_, key) => '=== ' + expected[key]);
+  };
+  const runSrc = materialize(rd(RUN_REL));
 
   // ═══════════ A 静态契约 ═══════════
   const exp = ['FIELD_OF', 'LEDGERS', 'MESSAGE_LABEL', 'sites', 'groups', 'measure', 'coherence',
@@ -158,7 +164,7 @@ function runAll(assert) {
   assert(unreadable.length === 0, 'A16 三本台账均可解析（坏：' + (unreadable.map(function (x) { return x.rel; }).join(',') || '无') + '）');
 
   // ═══════════ B 运行时 ═══════════
-  const d = R.discover();
+  const d = R.discover(runSrc);
   assert(d.fields.length === 7, 'B1 discover 覆盖 7 族（实 ' + d.fields.length + '）');
   assert(d.siteCount >= 20, 'B2 现场站点 ≥20（实 ' + d.siteCount + '）');
 
@@ -223,7 +229,7 @@ function runAll(assert) {
   // ═══════════ C 不变式 ═══════════
   const runNeg = function () { return R.coherence(runSrc); };
   const one = JSON.stringify(runNeg());
-  const two = JSON.stringify(R.coherence(rd(RUN_REL)));
+  const two = JSON.stringify(R.coherence(materialize(rd(RUN_REL))));
   assert(one === two, 'C1 判据幂等：同输入连调结果逐字一致（现场不被判据改变）');
 
   const liveSnap = JSON.stringify(R.measure());

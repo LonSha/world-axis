@@ -11,7 +11,7 @@ function audit(){
  }
  add('module-registry',['tests/module-registry-ledger.json'],['tests/module-registry-gate.js']);
  add('module-cycle',['tests/module-cycle-gate-v2107.js'],['-e',"const r=require('./tests/module-cycle-gate').audit();console.log(JSON.stringify({ok:r.ok,files:r.files,edges:r.edgesAll,ledgerMissing:r.runtimeMissing,problems:r.problems}));process.exit(r.ok?0:1);"],p=>JSON.parse(p.stdout.trim()));
- add('sync-hardcoded',['tests/run.js','tests/dead-export-ledger.json','tests/reject-code-ledger.json','tests/evidence-ledger.json'],['-e',"const fs=require('fs'),r=require('./tests/readings');const c=r.coherence(fs.readFileSync('tests/run.js','utf8')),l=r.ledgerReport();console.log('LEDGER_RESULT='+JSON.stringify({ok:c.length===0&&l.problems.length===0,readingsDrift:c,ledgerDrift:l.problems}));process.exit(c.length||l.problems.length?1:0);"],p=>JSON.parse(p.stdout.slice(p.stdout.lastIndexOf('LEDGER_RESULT=')+14).trim()));
+ add('sync-hardcoded',['tests/run.js','tests/inventory-readings.json','tests/dead-export-ledger.json','tests/reject-code-ledger.json','tests/evidence-ledger.json'],['-e',"const fs=require('fs'),r=require('./tests/readings');const c=r.snapshotDrift(),l=r.ledgerReport();console.log('LEDGER_RESULT='+JSON.stringify({ok:c.length===0&&l.problems.length===0,readingsDrift:c,ledgerDrift:l.problems}));process.exit(c.length||l.problems.length?1:0);"],p=>JSON.parse(p.stdout.slice(p.stdout.lastIndexOf('LEDGER_RESULT=')+14).trim()));
  add('export-contract',['tests/run.js'],['tests/export-contract.js'],p=>{
   const generated=fs.readFileSync(path.join(BASE,'tests/export_contract.txt'),'utf8').trim();
   const s=fs.readFileSync(path.join(BASE,'tests/run.js'),'utf8'),m=s.match(/^    const FROZEN2800 = (.+);$/m);

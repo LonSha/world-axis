@@ -525,8 +525,7 @@ function summary() {
     + ' · 死子面 ' + live.dead + '/' + live.uiDead + '/' + live.dataOnly + ' · 仅测试 ' + live.deadInTestsOnly;
 }
 
-function discover() {
-  const src = read('tests/run.js');
+function discover(src = read('tests/run.js')) {
   const g = groups(src);
   const led = ledgerReport();
   return {
@@ -544,7 +543,29 @@ function discover() {
   };
 }
 
-module.exports = {
+const SNAPSHOT = path.join(__dirname, 'inventory-readings.json');
+const FIELDS = Object.values(FIELD_OF);
+function frozen() {
+  const value = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'));
+  if (!value || Object.keys(value).length !== FIELDS.length ||
+      FIELDS.some(k => !Number.isSafeInteger(value[k]) || value[k] < 0)) {
+    throw new Error('Invalid inventory snapshot: ' + SNAPSHOT);
+  }
+  return Object.freeze(value);
+}
+
+function snapshotDrift(expected = frozen(), live = measure()) {
+  const drift = FIELDS.filter(k => expected[k] !== live[k])
+    .map(k => k + ': frozen=' + expected[k] + ', live=' + live[k]);
+  const ledger = require('./dead-export-gate').loadLedger();
+  for (const [key, actual] of [['dead', Object.keys(ledger.dead).length],
+    ['uiDead', Object.keys(ledger.uiDead).length], ['dataOnly', ledger.advisory.dataOnly]]) {
+    if (expected[key] !== actual) drift.push(key + ': frozen=' + expected[key] + ', ledger=' + actual);
+  }
+  return drift;
+}
+
+module.exports = { SNAPSHOT, frozen, snapshotDrift,
   FIELD_OF: FIELD_OF,
   LEDGERS: LEDGERS,
   MESSAGE_LABEL: MESSAGE_LABEL,
