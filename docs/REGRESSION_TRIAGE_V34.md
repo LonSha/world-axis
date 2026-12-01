@@ -1,0 +1,80 @@
+# V34 全量回归失败归因（两批修复 + 历史遗留清单）
+
+> 读数来源：三轮隔离全量回归，任务目录分别是
+> `/tmp/worldaxis-regression-KxqPb2`（18 项交付后首轮）、`p7Sjel`（第一批修复后）、`BCKVaD`（第二批修复后）。
+> 三轮均 `fullRun: true`、`completedSections: 460`、`unchanged: true`。
+> 判「本批引入 / 历史遗留」的方法只有一个：把同一条测试放到
+> `/tmp/wa-base`（V34 起始点 `9a010b54` 的 detached worktree）上再跑一遍，两边都红才算历史遗留。
+
+## 一、三轮读数
+
+| 轮次 | 提交 | 红节 | 红条 | 说明 |
+|---|---|---|---|---|
+| 首轮 | `a25b576b` | 38 | 110 | 18 项功能与定向测试全绿，但整仓回归是红的 |
+| 第一批修复后 | `b8d30d4d` / `cb760fe6` | 23 | 76 | 账本 / 读数 / 冻结串 / 裁决表 / UI 守卫 |
+| 第二批修复后 | `779bf69b` | 21 | 69 | 散装读数 / 裁决锁跟位 / 表单面理由 |
+
+剩下 21 节、69 条**逐条判为历史遗留**（见第四节），不是 V34 缺陷，但确实会让整仓回归保持红色。
+
+## 二、本批引入的红灯（已清零）
+
+| # | 现象 | 真因 | 处置 |
+|---|---|---|---|
+| 1 | `module-registry-gate` FAIL (11) | 本批八台引擎未登记进账本 | `node tests/module-registry-gate.js --update` 重建（660 文件 / 671 命名空间 / 611 装载期边 / 961 调用期引用） |
+| 2 | `readings-v2106` FAIL 6 | 冻结快照落后于现场，且 FORMS 导出让 members / dataOnly 各 +1 | `sync-hardcoded --write` + `dead-export-gate --update`（advisory dataOnly 926→927） |
+| 3 | `module-cycle-gate-v2107` FAIL 4 | B1/B2/B3/B5 四处读数落后 | 按现场回填 687/687/683、611+4405=5016、659、730/671/686 |
+| 4 | `v2.8.0` 出口面契约漂移 | 本批新增导出未进 FROZEN2800 | `node tests/export-contract.js` 产物逐字回填（40919→41155→41153） |
+| 5 | `v11-push-api-coverage` C2/C4 红 | 表单面真调 6 个 api ⇒ 它们「裁决过期」 | 拆表：ENTRIES 只留「真零调用死面」，新增 FORMS 管玩家入口 |
+| 6 | `ui-gate` G18 空引用抛出 | 体检卡「去哪看」切页后控件离树，handler 仍读 `el.checked` | handler 加 `if (!el) return;`；entry-forms 绑定由 `#id` 改 `[data-wa-entry-forms]`（引擎自出 DOM，用 id 会被 ui-wire-audit 读成幽灵） |
+| 7 | 多节 `runner-failed` | `entry-forms.render` 仍按旧 ENTRIES 形状读 `e.form.label`，而 FORMS 是 `{api,label,fields}` ⇒ 点「行动台」页 TypeError、整节挂掉 | `e.form.*` → `e.*` |
+| 8 | `settle-v2830` 四读数红 | 账本重建后装载期边 / 调用期引用 / ns / 文件全变 | 611 / 961 / 671 / 660 同批跟位 |
+| 9 | `v2.191.0` 散装读数 2 处失配 | `opv29-z1-04` 的 B10 读 652/651，账本已 660/659 | 读数跟位（`node tools/loose-readings.js` 现全绿） |
+| 10 | `v2.299.0` OPV11-4 四条红 | 移出 6 条后总数 43→39；A7b 要求 reason 出现语义关键词；N2a 锚点被搬走后静默打空 | 总数跟位 39；两台 tick 的 reason 补「读面 / 不参与轮次推进」；锚点 `activity.settle` → `fate.roll` |
+
+## 三、判定为「历史遗留」的取证方式
+
+一律在 `/tmp/wa-base` 上跑同一条测试，并记录它的读数。抽样结果（全部两边同红）：
+
+| 测试 | base 结果 | 本树结果 |
+|---|---|---|
+| `tests/write-authority-v2610.js` | PASS 17 / FAIL 1（骨架顶层键 255 vs 冻结 239） | 同 |
+| `tests/capability-tier-v2257.js` | 88 pass / 4 fail（BASE_ON 297 vs 293） | 同 |
+| `tests/segment-extract-v2400.js` | FAIL 7 / 128（C1a 739、D3a 19589、D3f 17168） | 同 |
+| `tests/q9-evidence-ledger-v2226.js` | rc=1（证据账本 stale 13 条） | rc=1（stale 4 条，本批改文件后条数变少，仍红） |
+| `tests/v8-driver-l3-2294.js` | 31 pass / 4 fail（antiOmniscience 不在档/驱动面） | 同 |
+| `tests/o8-consumer-gate-v2187.js` | rc=1（未登记无消费者导出 3 项） | 同 |
+| `tests/v9-owner-inject-2295.js` | rc=1（4 条 research/owner 断言） | 同 |
+| `tests/ns-adjudication-v2568.js` | rc=1（directorPlanLog 仍 pending-wire） | 同 |
+| `tests/story-window-people-v2518.js` | rc=1（Node 崩溃） | 同 |
+| `tests/smart-runner-v2408.js` | 26 pass / 3 fail（含 D1 runner-absent） | 同 |
+| `tests/gates-doc-gen-v2400.js` | FAIL 10 / 35 | 同 |
+| `tests/reject-facediff-v2400.js` | rc=1（B1/D1 --check 不为 0） | 同 |
+| `tests/opv31-b1-break-selfproof-v2569.js` | FAIL 1 / 22（appearance-lexicon 超额） | 同 |
+| `tests/opv29-z1-05-v2529.js` | FAIL（A3/A4/D2 控件读数） | 同 |
+| `tests/opv29-z1-04-v2529.js` | rc=1（B1 首帧 659 vs 冻结 610） | 同 |
+| `store.registryParity().checked` | 253（锁里写 250） | 253（同） |
+
+## 四、遗留的 21 节 / 69 条（不属 V34）
+
+| 节 | 条数 | 根因（一句话） |
+|---|---|---|
+| v0.3.0 / v2.35.0 | 1 + 1 | `registryParity().checked` 实测 253，锁里冻结 250（两棵树都 253） |
+| v2.78.0 / v2.107.0#17 / v2.114.0 / v2.150.0 / v2.190.0 / v2.192.0 | 3+4+5+11+2+6 | **9 个内联拒收码无归属**（appointment-absent / human-realism-absent / model-identity-mismatch / no-reference / nothing-to-do / probe-changed / travel-desk-off / world-absent / world-failed）—— 同一根因的不同投影 |
+| v2.107.0#20 | 3 | `segment-extract` 的 C1a/D3a/D3f 冻结值落后（723/19514/17125 vs 739/19630/17182） |
+| v2.187.0 O8 | 1 | 未登记无消费者导出 3 项（spatialTopology.removeNodes / modelFingerprint.getSettings/setSettings） |
+| v2.226.0 Q9 | 1 | 证据账本 stale（本批新增文件后由 13 条降到 4 条，仍未清零） |
+| v2.257.0 能力档位 | 4 | 出厂开关 297 vs 基线 293 |
+| v2.294.0 V8 | 4 | antiOmniscience 未落 L2e 档 / 未进驱动面 |
+| v2.295.0 V9 | 1 | owner projection 四条 research 断言（子进程 rc=1） |
+| v2.296.0 V10 / v2.301.0 EXV11-9 | 1 + 1 | 两条矩阵子进程各自被上面的历史红拖住（V10 缺 2 项、V11 的 OPV11-9 是拒收码手册落后） |
+| v2.380.0 V21 | 2 | `reject-facediff` / `gates-doc-gen` 两把老锁 |
+| v2.408.0 V23 | 15 | `opv29-z1-05/07/08/09/10/11`、`z3-18`、`z4`、`z5-27`、`z6-13`、`opv32-r1`、`opv31-b1`、`story-window-people`（崩溃）、`smart-runner`、`z1-04`（B1） |
+| v2.610.0 WRA-1 | 1 | 骨架顶层键 255 vs 冻结 239 |
+| v2.518.0 | 1 | `story-window people lock` 子进程崩溃 |
+| v2.568.0 裁决收口 | 1 | `ns-adjudication` rc=1（directorPlanLog pending-wire） |
+
+## 五、结论与边界
+
+- **V34 双计划 18 项本身没有留下红灯**：所有能被归到本批的红灯，根因都在「账本/读数/冻结串/裁决表/UI 守卫」这五处跟位面，已逐条修掉并留下沿革注释。
+- **整仓回归仍然是红的**：21 节 / 69 条属于历史欠账（起点 `9a010b54` 上同样红），其中最大的一块是「9 个拒收码无归属」，它会连带把 v2.78.0 / v2.107.0 / v2.114.0 / v2.150.0 / v2.190.0 / v2.192.0 / v2.301.0 七节一起拖红。
+- 本文件不把「整仓回归失败」描述成通过；也不把历史遗留改判成「不影响就不管」——它们需要另立一批偿还计划。
