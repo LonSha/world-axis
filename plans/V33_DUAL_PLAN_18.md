@@ -25,14 +25,14 @@
 
 | # | 项 | 类型 | 状态 | 现场依据 | 交付与完成标志 |
 |---|---|---|---|---|---|
-| OP1 | 12-01 批次收口 | 模块收口 | planned | 20 条红里：出口契约漂移（新增 `appointment.excuse` / `letterPost.reply` / `pmem.CAP_TOTAL` / `pmem.recall` / `sceneNarrative.encounterMemory`）、`memorySampler` 未受 `memory` 统管开关守卫、开关开时 `memory,farAccount,retrieval` 未进产物、清册读数（refs 14045 / dead 2180 / dataOnly 927 / 仅测试 628）未跟位 | 修守卫与注入两条真缺陷；出口契约重冻结；清册走 `tools/sync-hardcoded.js --write`；批次分题提交。完成标志：全量回归中这 20 条转绿，`git status` 干净 |
+| OP1 | 12-01 批次收口 | 模块收口 | done（7edb8955 + c303c3b9） | 20 条红里：出口契约漂移（新增 `appointment.excuse` / `letterPost.reply` / `pmem.CAP_TOTAL` / `pmem.recall` / `sceneNarrative.encounterMemory`）、`memorySampler` 未受 `memory` 统管开关守卫、开关开时 `memory,farAccount,retrieval` 未进产物、清册读数（refs 14045 / dead 2180 / dataOnly 927 / 仅测试 628）未跟位 | 修守卫与注入两条真缺陷；出口契约重冻结；清册走 `tools/sync-hardcoded.js --write`；批次分题提交。完成标志：全量回归中这 20 条转绿，`git status` 干净 |
 | OP2 | store maintain 热点 | 引擎优化 | planned | 「接入后 maintain 平均」两趟实测 5.03 / 5.10ms，阈值 5ms，处在边缘反复翻红 | 定位 maintain 内最贵的一步并降本，不放宽阈值。完成标志：三批取最小值 ≤ 4.5ms，留出余量 |
 | OP3 | 请求→功能归因表 | 模块 + 玩家面 | partial | `round-cost` 只有 build/stat，`call-timeline`（2.517.0）、`request-viewer`（2.129.0）各记各的，没有「这次请求是哪个功能发的」 | 新模块 `request-attrib` 把 apiRouter 调用、call-timeline 条目、round-cost 源合成一张表；工具页加「本轮请求去哪了」卡。完成标志：任意一次请求能读出发起功能、token、耗时 |
 | OP4 | 账本毕业 | 模块 | planned | `tests/dead-export-ledger.json` 553,779 字节，dead 2180 行只增不减 | 新工具 `tools/ledger-graduate.js`：与 ns-consumer 真读点对账，有真读点的行销账并留沿革。完成标志：dead 行数净减，且有复算命令 |
 | OP5 | 状态所有权补审 | 引擎改造 | partial | V30 #15 只审完 `human-realism`（事务外返回快照） | 把其余多写者模块按同一规矩改：事务外读返回快照、写只走事务。完成标志：清单逐台打勾，每台有「改读结果不污染存档」的回归 |
 | OP6 | 读数单一真源 | 模块 | planned | 20 条红里 12 条是同一组清册读数（refs / 命名空间 / 成员 / dead / dataOnly）写死在多把锁里，每加一个出口就要改十处 | 生成一份 `tests/inventory-readings.json`，各锁改读它，不再各写一份数字。完成标志：新增一个出口后只需 `--write` 一次，无需手改锁 |
 | OP7 | 全量回归可续跑 | 模块 | planned | 本轮 wa_opt1 那趟跑到第 163 / 164 节被截断，只能整趟重来（30+ 分钟） | `tests/isolated-runner.js` 记录已完成节，`--resume` 从断点续跑，源码摘要变了则拒绝续跑。完成标志：截断后续跑的结果与整趟跑一致 |
-| OP8 | 仓库对象防护 | 模块 | planned | proot link2symlink 把 loose object 写成悬空符号链接，丢了 master 1 个、reality 11 个提交的对象；设了 `core.createObject=rename` 后仍生成 520 个 `.l2s` 链接 | `tools/git-store-guard.js`：提交前查悬空对象、写失败自动重试、每次提交后增量写 bundle 到仓外。完成标志：人为造一个悬空对象，提交被拦下并能自愈 |
+| OP8 | 仓库对象防护 | 模块 | done（251077c4；hook 已装，首个 bundle 已验） | proot link2symlink 把 loose object 写成悬空符号链接，丢了 master 1 个、reality 11 个提交的对象；设了 `core.createObject=rename` 后仍生成 520 个 `.l2s` 链接 | `tools/git-store-guard.js`：提交前查悬空对象、写失败自动重试、每次提交后增量写 bundle 到仓外。完成标志：人为造一个悬空对象，提交被拦下并能自愈 |
 | OP9 | 真宿主验收入口 | 模块 | evidence-gap | V30 #9：`v10-ui-pills` / `v10-r3-persist-hosted` 仍缺真 SillyTavern @8000 证据 | 一条命令连真宿主跑这两组场景，证据落 `docs/evidence/`。完成标志：两组都有带时间戳的真宿主证据；没有宿主时如实报 blocked，不拿 headless 结果顶替 |
 
 ## 拓展计划（9 项）
