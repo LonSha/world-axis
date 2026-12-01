@@ -23029,6 +23029,10 @@ await runScript('./appointment-quota-v2562.js');
 // 失约之前捎话：appointment.excuse 只寄信不结算；等人的一方知道什么只看信的送达裁决与轮次。
 //   单独跑：node tests/missed-meeting.js
 await runScript('./missed-meeting.js');
+// V33 OP8：仓库对象防护（tools/git-store-guard.js）。临时仓里复现悬空对象链接 → check 报出 →
+//   heal 只删悬空链接 → 重写后复绿；bundle 只在健康时写到仓外；install 不覆盖他人 hook。
+//   单独跑：node tests/git-store-guard-v33.js
+await runScript('./git-store-guard-v33.js');
     // v2.563.0（按序截断第十一处）：地点后果注入名额 —— 旧写法取的是「最旧」的一半。
     //   病：engines/aftermath.js 的 buildBlock 用 cur.slice(0, maxEffects/2)，
     //   而 effects 是 push 追加（旧在前）⇒ 注面念的是最早那批后果。
