@@ -1765,6 +1765,13 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       const archiveView = { excludeHorizon: !omniscient, excludePrivate: !omniscient };
       // 私人叙事源共用：undefined 是显式全知，空串是无可授权的个人镜头。
       const privateViewer = omniscient ? undefined : viewer || '';
+      // 主观记忆候选集：显式全知不过滤（entries 为 undefined）；单人镜头只取本人持有的条目，
+      //   一条都没有就返回 null，这一段不出（不拿别人的记忆填空）。
+      const personalMemory = function () {
+        const entries = omniscient ? undefined : engineCall('pmem', function () { return WA.pmem.recall(viewer, WA.pmem.CAP_TOTAL); });
+        if (!omniscient && !(Array.isArray(entries) && entries.length)) return null;
+        return { entries: entries, recent: engineCall('pmem', function () { return WA.pmem.recentText(4); }) };
+      };
       if (viewer && vis.memory && WA.sceneNarrative?.encounterMemory) {
         const b = engineCall('sceneNarrative', function () { return WA.sceneNarrative.encounterMemory(viewer, vis); });
         if (b) items.push({ source: '眼前的旧事', content: b });
@@ -2119,13 +2126,11 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v0.8.2: 人物主观记忆块（认知与信息不对称）
       // v0.9.8: 采样器接管——指数衰减采样 + 上下文相关召回，替代 slice(-8) 无差别截取
       if (vis.memory && (omniscient || viewer)) {
-        const entries = omniscient ? undefined : engineCall('pmem', function () { return WA.pmem.recall(viewer, WA.pmem.CAP_TOTAL); });
-        if (omniscient || (Array.isArray(entries) && entries.length)) {
-          const recent = engineCall('pmem', function () { return WA.pmem.recentText(4); });
-          const pb = engineCall('memorySampler', function () { return WA.memorySampler.buildBlock({ recentText: recent, entries: entries }); }) ||
-            engineCall('pmem', function () { return WA.pmem.buildBlock(entries); });
-          if (pb) items.push({ source: '主观记忆', content: pb });
-        }
+        const mem = personalMemory();
+        const entries = mem && mem.entries, recent = mem && mem.recent;
+        const pb = mem && (engineCall('memorySampler', function () { return WA.memorySampler.buildBlock({ recentText: recent, entries: entries }); }) ||
+          engineCall('pmem', function () { return WA.pmem.buildBlock(entries); }));
+        if (pb) items.push({ source: '主观记忆', content: pb });
       }
       // v0.8.3: 双层叙事摘要块（优先总述回退纪要）
       if (vis.memory && WA.summarizer && omniscient) { const sb = engineCall('summarizer', function () { return WA.summarizer.buildBlock(); }); if (sb) items.push({ source: '叙事摘要', content: sb }); }

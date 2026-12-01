@@ -67,6 +67,9 @@ function ensureUserFrame(WA) {
 }
 
 function seedStore(WA) {
+  // 2026-12-01 起「未登记镜头不等于全知」：memory / farAccount / retrieval 只在显式全知镜头下进正文。
+  //   C 面判的是开关，不是镜头，所以先把全知镜头真的登记上（前提建起来，判据不放宽）。
+  if (WA.perspective && WA.perspective.assign) WA.perspective.assign('C面探针幕', 'omniscient', ['探针'], { replace: true });
   WA.store.transact(function (d) {
     d.clock = d.clock || {}; d.clock.label = 'TOKCLOCK 第1日';
     d.worldPulse = { pressure: 2, trend: 'rising', note: 'TOKPULSE' };

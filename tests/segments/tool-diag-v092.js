@@ -297,6 +297,10 @@ module.exports = async function toolDiagV092(ctx) {
   assert(WA.render && typeof WA.render.applyInjections === 'function', 'render 注入模块已加载');
   // 构造伪 ctx 直接调用 applyInjections，验证主观记忆源被采样器接管
   WA.store.init();
+  // 2026-12-01 起未登记镜头不放行主观记忆；本段验证的是采样器接管与回退，故显式登记全知镜头。
+  //   镜头登记写进共享存档，段尾原样还原，后续各节仍从「未登记镜头」读起。
+  const keepPov092 = JSON.stringify(WA.store.get().perspective === undefined ? null : WA.store.get().perspective);
+  WA.perspective.assign('采样器接管幕', 'omniscient', ['作者'], { replace: true });
   WA.store.transact(d => {
     d.memory.pmem = [
       { holders: ['酒保'], text: '酒保记得主角欠钱', time: '第1日' },
@@ -323,7 +327,11 @@ module.exports = async function toolDiagV092(ctx) {
   assert(injFallback !== null && injFallback.indexOf('【人物主观记忆】') >= 0, '采样器缺失时回退 pmem.buildBlock');
   WA.memorySampler = keepSampler;
   // 清理
-  WA.store.transact(d => { d.memory.pmem = []; });
+  WA.store.transact(d => {
+    d.memory.pmem = [];
+    const pov = JSON.parse(keepPov092);
+    if (pov === null) delete d.perspective; else d.perspective = pov;
+  });
 
 
   // ══════════ v0.9.9 采样器可配置化（backstage 设置联动）══════════
