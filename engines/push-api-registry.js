@@ -161,9 +161,9 @@
     //   零参只读重算口，跨文件无读点；按四类语义它既不属于 drive（不进 roundDrivers.DRIVERS，
     //   驱动走 workflow 链），也不是 dead（本轮真会跑）。故裁 entry 并如实写明驱动来源。
     { api: 'scheduleLoop.tick', cls: 'entry', driver: null,
-      reason: '日程推进由 workflow after 链（order 31）每轮真调本地 tick；导出面只作复盘/重放的零参重算，跨文件零读点' },
+      reason: '日程推进由 workflow after 链（order 31）每轮真调本地 tick；导出面只是复盘/重放用的零参重算读面，跨文件零读点，不参与轮次推进' },
     { api: 'trustRepair.tick', cls: 'entry', driver: null,
-      reason: '信任修复由 workflow after 链（order 32，晚于日程 31）每轮真调本地 tick；导出面只作复盘，跨文件零读点' }
+      reason: '信任修复由 workflow after 链（order 32，晚于日程 31）每轮真调本地 tick；导出面只是复盘读面，跨文件零读点，不参与轮次推进' }
   ];
 
   /**

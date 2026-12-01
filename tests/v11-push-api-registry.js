@@ -239,7 +239,13 @@ function runAll(a) {
     // v2.611.0 跟位：40 → 42（R7 偿还：arcGuideBridge.advance 裁 entry / panelFacesPage.refresh 裁 ui）。
     //   这两个数在 HEAD 上就是 42 vs 40 —— 锁用 runScript 挂载（spawn、rc 即结论），断言从未跑过，
     //   所以「现场 42」这件事只在有人手跑时现形。本批同时把挂载改成 runLock。
-    a(s.total === 43, 'v11push: [A10a] 登记总数 == 43（实 ' + s.total + '；v2.620.0 补登 pacingFatigue.step（V30 读者面纯递推函数，裁 entry）；v2.566.0 移出 followupGate.due；v2.611.0 补登两条）');
+    // v2.620.0 跟位：42 → 39。本批把 6 条「因表单面真调用而裁决过期」的条目移出 ENTRIES
+    //   （activity.settle / collab.settle / commission.advance / commission.settle /
+    //   operations.settle / appointment.settle），同批补登两条新轮次引擎的导出 tick
+    //   （scheduleLoop.tick / trustRepair.tick）⇒ 43 - 6 + 2 = 39。
+    //   减少同样必须同步下调本常量，不许悄悄少报；玩家的五个表单入口记在 FORMS 表里
+    //   （engines/entry-forms.js 的 invoke 表真调它们 ⇒ 它们本就不该留在「真零调用」表内）。
+    a(s.total === 39, 'v11push: [A10a] 登记总数 == 39（实 ' + s.total + '；v2.620.0 移出 6 条表单面有调用点的裁决 + 补登两台 tick；v2.566.0 移出 followupGate.due；v2.611.0 补登两条）');
     a(sum === s.total, 'v11push: [A10b] 各裁决之和 == 总数（' + sum + ' vs ' + s.total + '）');
   }
 }
@@ -261,14 +267,17 @@ function runNegative(a) {
   }
 
   {
+    // v2.620.0：锚点从 activity.settle 换成 fate.roll —— 前者本批因表单面真调用已移出
+    //   ENTRIES（改记在 FORMS），继续拿它当锚点会静默打空（N2a 实 0 ⇒ N2b 也跟着假）。
+    //   换成一条仍在表内、且引擎名不在 DRIVERS 里的 entry：改成 drive 后 fate 必须真进 DRIVERS。
     const srcReg = fs.readFileSync(path.join(BASE, REG), 'utf8');
-    const anchor = "{ api: 'activity.settle', cls: 'entry', driver: null,";
+    const anchor = "{ api: 'fate.roll', cls: 'entry', driver: null,";
     const nb = srcReg.split(anchor).length - 1;
     a(nb === 1, 'v11push: [N2a] entry 锚点在登记表源码中恰中 1 次（实 ' + nb + '）');
-    const brokenReg = srcReg.replace(anchor, "{ api: 'activity.settle', cls: 'drive', driver: { method: 'settle' },");
+    const brokenReg = srcReg.replace(anchor, "{ api: 'fate.roll', cls: 'drive', driver: { method: 'roll' },");
     const WA = freshEnv({ files: [REG, TARGET], srcOverride: (function(){ var m={}; m[REG]=brokenReg; return m; })() });
     const de = WA.roundDrivers.DRIVERS.map(function (d) { return d.engine; });
-    a(de.indexOf('activity') >= 0, 'v11push: [N2b] 把 entry 改成 drive 后 activity 真进了 DRIVERS ⇒ A5 不是恒真判据');
+    a(de.indexOf('fate') >= 0, 'v11push: [N2b] 把 entry 改成 drive 后 fate 真进了 DRIVERS ⇒ A5 不是恒真判据');
   }
 
   {
