@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-01T13:31:31.186Z",
+  "tier": "hosted",
+  "host": "http://127.0.0.1:8000",
+  "status": "blocked",
+  "suites": [],
+  "reason": "本机 SillyTavern @8000 不可用：ECONNREFUSED"
+}
