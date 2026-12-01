@@ -262,10 +262,13 @@ Cdp.prototype.launch = async function () {
   //   `Fetch.*` 都是**页面级**域，浏览器级连接上根本没有这几个域 —— 实测第一版就撞在
   //   `'Page.enable' wasn't found` 上。故这里先 /json/version 等端点就绪，再 /json/list 取
   //   一枚 type==='page' 的 target 的 webSocketDebuggerUrl（`about:blank` 就是那一枚）。
-  const deadline = Date.now() + 20000;
+  // v2.620.0 跟位：等待上限必须用**单调**时标 —— 宿主时钟回跳后壁钟比较会永远为真，
+  //   本锁就在全量回归里空转到无限（实测卡在 v2.137.0 这一节 5 分钟以上，子进程一直 R）。
+  //   语义是「等 20 秒」= 经过时间，不是时刻；单调钟才是它的正确工具。
+  const deadline = Number(process.hrtime.bigint()) + 20000 * 1e6;
   let wsUrl = null;
   let lastWhy = '';
-  while (Date.now() < deadline && !wsUrl) {
+  while (Number(process.hrtime.bigint()) < deadline && !wsUrl) {
     await new Promise((r) => setTimeout(r, 120));
     const ver = await this.httpJson('/json/version').catch(() => null);
     if (!ver) continue;
@@ -279,9 +282,16 @@ Cdp.prototype.launch = async function () {
   }
   this.wsUrl = wsUrl;
   this.ws = new WebSocket(wsUrl);
+  // v2.620.0 跟位：**WebSocket 握手必须有超时**。现场（全量回归 v2.137.0 节，两趟同一点）：
+  //   端点的 HTTP 面（/json/version、/json/list）还能应答，WebSocket 升级却不再回任何消息，
+  //   于是 'open' 与 'error' 一个都不来，这个 Promise **永不落定** ⇒ 整趟全量就此挂死，
+  //   而 `ps` 上只看到子进程 epoll_wait 空等（没有可追的子进程）。
+  //   超时即按「实机通道此刻不可用」抛错，由调用方如实降档/报红 —— 不许静默。
   await new Promise((resolve, reject) => {
-    this.ws.addEventListener('open', () => resolve());
-    this.ws.addEventListener('error', (e) => reject(new Error('WebSocket 连接失败：' + String((e && e.message) || e))));
+    const tm = setTimeout(function () { reject(new Error('WebSocket 握手超时（10s）：' + wsUrl)); }, 10000);
+    const wrap = (fn) => (v) => { clearTimeout(tm); fn(v); };
+    this.ws.addEventListener('open', wrap(() => resolve()));
+    this.ws.addEventListener('error', wrap((e) => reject(new Error('WebSocket 连接失败：' + String((e && e.message) || e)))));
   });
   this.ws.addEventListener('message', (ev) => {
     let msg = null;
@@ -461,8 +471,11 @@ CdpPage.prototype.goto = async function (url) {
   const nav = await this.cdp.send('Page.navigate', { url: url });
   if (nav && nav.errorText) throw new Error('导航失败（' + String(nav.errorText) + '）：' + url);
   const wantHref = url;
-  const deadline = Date.now() + 20000;
-  while (Date.now() < deadline) {
+  // v2.620.0 跟位：等待上限必须用**单调**时标 —— 宿主时钟回跳后壁钟比较会永远为真，
+  //   本锁就在全量回归里空转到无限（实测卡在 v2.137.0 这一节 5 分钟以上，子进程一直 R）。
+  //   语义是「等 20 秒」= 经过时间，不是时刻；单调钟才是它的正确工具。
+  const deadline = Number(process.hrtime.bigint()) + 20000 * 1e6;
+  while (Number(process.hrtime.bigint()) < deadline) {
     await new Promise((r) => setTimeout(r, 60));
     let probe = null;
     try {

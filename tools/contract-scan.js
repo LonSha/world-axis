@@ -147,6 +147,17 @@ const EXEMPT = {
   STATES: '同名不同义的「状态集」：diplomacy=外交关系态（accord/alliance/cold/…）、interop=互操作就绪态（absent/incompatible/partial/ready/unknown）',
   STRATEGIES: '同名不同义的「合并策略表」：collab=冲突取值策略（保留甲/保留乙/后写胜）、ensemble=多路选优策略（混合/取首/投票）',
   TERMINAL: '同名不同义的「终态表」：act/causal/events/foreshadow+longline/inst/mend 各自的终态集合，互不通约',
+  // v2.620.0（RLE-1 收口轮 · 补清存量「缺理由 1」）：
+  //   rx-dialogue-tag 与 world-seed 各有一张 TAGS，**合法地**指向两个完全不同的概念：
+  //     · rx-dialogue-tag 的 TAGS 是**说话动词标签表**（说道/问道/答道/喊道/…/轻声说）——
+  //       它是叙事分析面的**词表**，用来判断一句对白尾巴上挂的是哪种说话方式；
+  //     · world-seed 的 TAGS 是**题材标签表**（三国鼎立/都市商战/田园/门派/other）——
+  //       它是世界设定面的**分类枚举**，并且是导出面成员（WS.TAGS）与种子的键名真源。
+  //   一个是「这句话是怎么说的」，一个是「这个世界是哪一类」—— **同形不同义，不许互相校验**：
+  //   若强行统一，就会出现「说话方式要跟题材分类用同一套词」这种荒谬错配。
+  //   两者也不在同一个面上：前者只在 rx-dialogue-tag 内部当局部词表用（先在内核里找尾巴命中），
+  //   后者要落盘进世界种子并被面板读。
+  TAGS: '同名不同义的「标签表」：rx-dialogue-tag=TAGS 说话动词标签表（说道/问道/答道/喊道/低声说…，叙事分析用词表）、world-seed=TAGS 题材标签表（三国鼎立/都市商战/田园/门派/other，导出且为种子键名真源）',
   TIERS: '同名不同义的「档位表」：choices=难度档（易/中/难）、appearance=外观品级（A/B/C/S）',
   TYPES: '同名不同义的「类型表」：schema=数值模式类型（any/array/…）、bonds=羈绊类型（主权让渡/利益同盟/…）',
   // v2.183.0（第一批 · E1）：统一待办中心**归一化八个来源模块的 pending()**，其来源表按定义

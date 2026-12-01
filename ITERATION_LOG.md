@@ -9202,7 +9202,7 @@ module-registry / dead-export / engines-ns / test-surface 四门全绿 · 证据
 这些项缺的是入口设计、owner 写口或真宿主环境，不能用脚本桩冒充完成。
 全量回归按用户要求在计划收口后执行。
 
-### R291 · 2026-11-29 · v2.616.0 · 生成前审稿台 / 本场红线 / 楼层规划流水（三引擎 + 真接线面）
+## R291（v2.616.0 · 生成前审稿台 / 本场红线 / 楼层规划流水 —— 三引擎 + 真接线面）
 > 本轮不写死 hash；读数全部来自当场实测（inventory / 三本门禁 / 回归日志行号）。
 **用户要求**：继续推进加快速度；随后「把已经做好了，先提交并推送」。
 **新增三个引擎**：`director-review`（stage→四态→consume，abort 是唯一退出通道）、
@@ -9310,7 +9310,7 @@ OPV30-4 MODULE_EXPORTS +11 条；OPV30-9 本段三面文档跟位。
 见证零缺失零意外（`runWitness` missing=[], unexpected=[]）· `tests/opv29-z1-04-v2529.js` 45/46
 （46 项中 1 项为基线 skip）· `tests/engines-ns-gate.js` LOAD_ORDER 610 条装载 610 成功 0 失败。
 
-### R-V30 追加 · v2.618.0 收口轮（同一 HEAD，未新起版本）
+## R292（v2.618.0 · OPV30 收口轮 —— 读者面十一引擎 / 送达降档 / 现场诊断；同一提交序列内收口，未另起 HEAD）
 上一段列的三项遗留欠账，本轮清掉两项，并借全量回归再抓出**五个真缺陷 + 一处撞名假缺陷**：
 
 **① 欠账清理**（详见 `NEXT_PLAN.md` 的「v2.618.0 之后」段）：
@@ -9398,3 +9398,34 @@ B4/B5/B6/B10 全部归零。三处连带：
     `engines/reader-fatigue.js`、`engines/protagonist.js`）—— 全是我写 V30 引擎时的注释笔误。
     按 BASE_STALE「只减不增」的纪律，**修引擎注释指向真实文件**而非加豁免：
     `routine-pacing.js`（×3）、`pacing-fatigue.js`、`character-drive.js`。撤后缺失 0、PTH-1 pass(24)。
+## R293（v2.619.0 · V31 正文度量线 —— 18 台 rx-* 读「写出来的正文」+ 一台总台）
+
+- **起点是一个真实的空白**：全仓能回答「这句话好不好」的只有模型自己，而 `rx-scan` 已经能把正文切成句 / 段 / 对白（纯函数，同输入必同输出），却**没人拿它去量**。V31 就是把这堆切好的形状变成 18 个可读的读数。
+- **取舍：共用骨架一次钉死，而不是抄十八遍**。`core/rx-kit.js` 收掉七件台台一样的事（设置读取 / 五个拒收码 / `rxScan.shape` 只切一次 / 三档收敛 / 最近一次内存留存 / `view`+`stat` / `registerModule`）。抄十八遍的直接后果不是代码多，而是**十八份会各自漂移的拒收码** —— 同一个「没正文」在一处叫 `no-text`、另一处叫 `empty`、第三处返回 `ok:true`，于是「读不到」被当成「没问题」。故 `cfg` 缺席 ⇒ `bad-cfg`、引擎缺席 ⇒ `no-shape`（缺读 != 没问题）、`enabled:false`（默认）⇒ `disabled` 且**不做任何计算**。
+- **硬决定：本批不写存档**。V30 九台要记「哪条事实在哪层被注入过」——那是世界状态，必须落盘、有上界、有驱逐点。本批量的是正文形态（句长 / 对白比 / 复读率），它们重算必得同值，落盘只会换来 18 个新容器、18 条容量登记、18 个驱逐点，而换不来任何重算得不到的信息；更要紧的是：一旦落盘，「读者看不到的派生量」就被写进世界存档，而这条线的意义是**不改变世界**。故只留内存 `last` + 进程级 `ring`（默认 8 条），重启即清零是**刻意的**。
+- **十八台与一台总台**：句长 / 对白比 / 副词负荷 / 代词负荷 / 数词负荷 / 连接词密度 / 陈词密度 / 标签堆 / 引号配平 / 段落体量 / 地标锚 / 时间锚 / 视角混合 / 从句链 / 感官分布 / 动作动词 / 复读 / 问句负荷；`engines/rx-craft-brief.js` 汇总成一句话 + 红旗清单，是**唯一进注入链的出口**，其余只留显示名。
+- **接线三点缺一就是死面**：`index.js` 装载清单、`tests/run.js` 的 LOAD 面、`engines/tool-diag.js` 的模块导出表。专锁 `tests/rx-craft-v2619.js`：A 装载面 / B 三档收敛与拒收码 / C 总台只汇总不重算 / N 负控制（真源码破坏 + sha256 逐字还原）。
+## R294（v2.620.0 · V32 趋势底座 + 36 台总台 + 全量回归收口六笔账）
+
+- **V32 治的缺口先看现场**：V31 的 18 台每台都维护 `ring`（最近 8 条，带 `band` / `reading` / `round`），但全仓**零消费方**（`grep -rn ring --include=*.js engines/ core/ ui/ render/ | grep -v rx-kit` 一处读它的都没有）。于是 V31 只能回答「这一轮写得怎么样」，回答不了三个真问题：句长连续五轮 watch 是在变好还是变坏？上一轮 alarm 本轮回 ok 是真改好了还是只是这段短？哪几台在**反复**同一档？
+- **`core/rx-trend.js` 只读 ring，不再量一次正文**。输入契约只认 `{ band, reading, round }` 三个字段：档位由 rx-kit 归一（本模块不自己算档，否则两套档位又会各自漂）、读数只看白名单的数值字段、轮号可为 null（无轮号时斜率按样本序）。少于 **3 条有效样本**一律不下趋势结论 —— 两点连成的线是过拟合，不是趋势。同样不落盘：趋势是派生量，跨会话趋势是另一个问题（需要显式快照与容量登记），本版不做。
+- **接线：36 台共用一个出口**。`engines/rx-craft-brief.js` 汇总 V31+V32 共 **36 台**，仍是唯一注入源；分台显示名留在总台与概览页（`ui/pages/overview-world-pulse.js` 只读读数块），**不登记成注入源** —— 否则显示名会被当成可注入的源，注入源清单的契约当场破。
+- **两把新专锁**：`tests/rx-curve-v2620.js`（叙事曲线 12 台，145 行）、`tests/rx-trend-v2620.js`（趋势底座 + 中文文本病五台，321 行）。负控制都是**真源码破坏 + sha256 逐字还原**：把「少于 3 条不下结论」改成 2 条 ⇒ 必须变红；把 `band` 自己再算一遍 ⇒ 必须变红。
+- **本轮收口清掉的六笔账，全部是「读数落后于现场」，没有一笔是放宽判据**：
+  - `tools/gen-error-codes.js --check` 报「文档缺码 8 个」（空样本族六码 + reality-engine 两码没进手册）；重新生成 `docs/ERROR_CODES.md`（2003 码 / 见证 1003 / 死表 52 / 基线 948）后转绿。
+  - **G20 零裸调 `Date.now()`** 抓到两处：`core/rx-kit.js` 的 `at:` 与 `engines/rx-craft-brief.js` 的 `stat.lastAt`。它们是**测量时标**（「上次跑过」）而非判定时间，但全仓纪律要求统一走守卫 —— 各引入 `clockWall()`（`WA.clock.wallNow()` 的守卫 fallback 形态），判定时钟仍一处不读。
+  - **v2390 顶层 `.round` 幽灵读点** 抓到同两文件：`o.round` / `row.round` 是自带轮号字段（与 `director.js` / `coordinate.js` 同规），不是世界状态顶层轮号；按字典序补进 `LEGAL_GHOST_2390` 并写明归因。
+  - **v2570 模块分区分组** 抓到「启用事件真实性提示」的开关落在标题为「真实引擎」的分区里；修法是**把标题改成「事件真实性提示（真实引擎）」让身份词与标题对齐**，不是放宽 A 面。
+  - **sync-hardcoded** 报 refs 现场 14023 / 登记 14021（新增两个文件带来的引用面增量），走 `tools/sync-hardcoded.js --write` 回填三站点（r2700/r2800/r2900），写前复判、写后校验。
+  - **module-cycle B2 边恒等式** 写死 `597 + 4335 = 4932`，现场 `597 + 4337 = 4934`；同样按「读数跟位」回填并留沿革注 —— 装载期边不动也是结论（rx-kit 零 `registerModule` 尾读、craft-brief 进惰性档）。
+- **日志格式自身的一笔债**：v2.616.0 与 v2.618.0 两轮分别以 `### R291 · …` 与 `### R-V30 追加 · …` 追加，而尾部节解析器（`tests/iteration-log-v2595.js`，只认 `## RNNN（vX.Y.Z · …）`）认不出来，于是 C1「末节版本 == VERSION」自 v2.616.0 起一直红。本次把两处**标题层级**改正（正文一字未改 —— 日志是已发生事实的记录，只修格式不重写内容），并补上 V31/V32 两节，`244…294` 连续、末节 v2.620.0。
+- **证据索引同批跟位**：`tools/evidence-index.js --write` 重建后 `--check` 报「证据文件 719 条 · stale 0」（旧账 714 条、version 停在 2.618.0，是账本不是代码的债）。
+- **全量回归剩下的三条红，修的都是「装置面」而不是判据**：① `tests/run.js` 的 Y9 渲染段尾仍取 `foldSec('tools','capacity')`，与 n7 / y9 同一族段尾漂移（worldlab 之后又插进了 writers … refine 几节，refine 自带 `id="wa-rfa-out"`），跟位到紧跟其后的 `writers`；判据「本段只含唯一读数口 wa-wl-out」本身没错，错在段尾选太远。② `settings-desk-v2589.js` 的 `limit=400` 已小于现场 `totals.switchable`（400 是上限、不是总数，判据退化成「比的是上限」），上限抬到 2000 并补一条「上限 > 总数」断言。③ `tests/simplify-nav-v2255.js` 的 B4「开发者模式先显示当前行动」是一条**哑红**（消息不带实值，单跑 62/0 复现不出）：`currentPage` 是持久化读出来的（`let currentPage = __pageOr('overview')`），而 `tests/ui-gate-sync.js` 的 `fresh()` 与 run.js 共用同一个 global / localStorage ⇒ 全量里只要前面某节把 `store.page` 切到别的页且不还原，这里读到的起点就不是 overview。负向自证：污染成 `net` 后不复位，可见页实测 `["inject","offline","net","settings","connect"]`（world 分类），与期望 `["overview","todo","actiondesk"]` 不符。修法是**判据前提显式化**（先真点一下 overview 走产品同一路径 + 断言复位生效，复位失败仍红），不是放宽期望集。
+
+- **产品侧一处「读数撒谎」是被锁咬出来的真缺陷（不是跟位）**：`engines/health-preflight.js` 的 `yieldAttrib` 用 `String(m.buildBlock() || '').length` 判「这一台有没有产出」。现场 138 台带产出面的机制里 137 台返回字符串正文，`arcGuideBridge` 返回块对象 `{ok,text,why,…}`（它的注入点 `render/inject.js:1692` 本来就按 `r.text` 取）⇒ 块对象被字符串化成 `"[object Object]"`（15 字符）⇒ **关着的引导弧被算成有产出**：面板「本轮有产出的引擎 N 台」这条读数直接错，而 `tests/v7-yield-face-2279` 的「全关 ⇒ yield=0」判据因此永远不可能成立（B5 / B6 / B6b / B7 / B7b / N1b 六条全挂同一个数字）。修法是新增 `blockTextLen(m)`：字符串取本体、块对象取 `.text`，与注入点同一口径；判据面（什么算带产出面）与四态优先级一字未动。
+- **`tests/v7-cap-tier-2283.js` 的六条一直停在 v2.584.0 的现场**（又一把「锁没跟着版本跑」）：探测集 134 → 138 ⇒ full 档规模 99 → 103、`turnedOn` 2 → 6、`turnedOff` 同六台、`running` 134 → 138、回滚后 `dormant` 2 → 6。六台都是「出厂关 + 有注入面 + 有 setSettings」：arcGuideBridge / sceneIntent 两台旧账，加 v2.616.0 的 realityEngine、directorRedline，v2.618.0 的 recallCue，v2.619.0 的 rxCraftBrief。判据形态一字未改（仍是「探测集 − L3_EXCLUDES」与「full 收走的必须全数收回」）。
+
+- **壁钟 deadline 一整族改单调钟（不止忙等）**：上一轮只修了 `while (Date.now() ...)` 式的忙等，但同族还有**用壁钟算上限的等待循环**：`tests/ui-live.js` 两处（CDP 页面端点就绪 / 导航后等 readyState）、`tests/ui-gate.js` 与 `tests/run.js` 各两处（等 backstage 起停）、以及两个浏览器场景的页内 `waitFor()`。它们语义是「等 N 毫秒」= 经过时间，但时标取了时刻：宿主时钟回跳时 `Date.now() < deadline` 永远为真 ⇒ 无限等待。本趟全量回归就卡在 v2.137.0（真浏览器通道）这一节，子进程一直 R 状态空转。修法统一到单调钟（Node 侧 `process.hrtime.bigint()`、页内 `performance.now()`），判据与超时值一字未改。同族还有一处更硬的挂死：`ui-live.js` 的 `new WebSocket(wsUrl)` 握手**没有任何超时** —— 端点的 HTTP 面（`/json/version`、`/json/list`）还应答、WebSocket 升级却不回消息时，`open` 与 `error` 一个都不来，Promise 永不落定（`ps` 上只看到子进程 `epoll_wait` 空等，没有可追的子进程）。本趟全量在 v2.137.0 一节两次挂死在这里。补 10s 握手超时，超时按「实机通道此刻不可用」抛错，由调用方如实降档/报红。
+
+- **V30 读者面还留下一笔未裁决账**：`engines/pacing-fatigue.js` 的 `step` 是纯递推函数（prevF / dt / intensity / cfg 四个入参全由调用方给），产品面零调用 ⇒ 被 `v11-push-api-registry` 的 A1 咬出来（表 42 / 现场 43，现场多出 pacingFatigue.step）。裁 `entry`（需业务入口）而不是 drive（它没有自足的零参语义），也不是 dead（`record()` 是它的真实消费路径，存档面 pacingFatigue 有 cap 40 环形自裁剪）。判据一字未改，只是把新引擎暴露的推进口补进单一真源。连带 `A10a` 的登记总数基线 42 → 43（同一条跟位，不是放宽）。
+- **不该被当成承诺的地方**：趋势读数不跨进程（重启后需重新积累样本）；利害 / 铺垫 / 伏笔 / 承诺四台用文本标记做代理指标，不构成语义判定或跨回合匹配；局部锁全绿不等于真实宿主验收。

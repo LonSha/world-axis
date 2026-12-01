@@ -195,9 +195,24 @@ function runB(a) {
   // B4 打开开发者模式：32 页可见、分类条显示
   const env2 = envWith(null);
   const WA2 = env2.WA;
+  // ── v2.620.0：判据前提显式化（全量回归里哑红过两次）─────
+  //   本判据说的是「**从概览起**打开开发者模式时的首页动线」。而 currentPage 是持久化读出来的
+  //   （panel.js `let currentPage = __pageOr('overview')`），且 ui-gate 的 fresh() 与 run.js
+  //   共用同一个 global / localStorage ⇒ 全量里只要前面某节把 store.page 切到别的页且不还原，
+  //   这里读到的起点就不是 overview，判据实际上变成了在验「某个别的分类」（单跑 62/0 复现不出）。
+  //   治法不是放宽期望集：先真点一下 overview（走产品同一条路径），断言复位生效，再断言首页动线；
+  //   复位失败仍然红。
+  const pnl2 = env2.dom.getElementById('wa-panel');
+  const ovTab = pnl2 ? pnl2.querySelectorAll('.wa-tab').filter(function (t) { return t.dataset.page === 'overview'; })[0] : null;
+  if (ovTab) ovTab.click();
+  a(WA2.ui.currentPage() === 'overview',
+    'B4a: 起点复位到概览（实 ' + WA2.ui.currentPage() + '）—— 判据前提：首页动线从概览起');
   WA2.ui.setDevMode(true);
   const vis2 = visiblePages(env2);
-  a(vis2.join(',') === 'overview,todo,actiondesk', 'B4: 开发者模式先显示当前行动');
+  // v2.620.0：判据消息带实值 —— 全量回归里红过两次而消息不带实值，等于「哑红」（没法定位时
+  //   只能靠单跑复现，而单跑是 62/0 ⇒ 全量与单跑的差异本身才是线索）。只补读数，判据不放宽。
+  a(vis2.join(',') === 'overview,todo,actiondesk',
+    'B4: 开发者模式先显示当前行动（实 ' + JSON.stringify(vis2) + ' vs 期望 ["overview","todo","actiondesk"]）');
   const grouped = [];
   for (const cat of ['core','world','story','history','meta','workshop']) {
     a(WA2.ui.showCat(cat).ok, '任务组可达：' + cat);

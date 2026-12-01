@@ -41,6 +41,12 @@
   const ENTRIES = [
     { api: 'checkpoints.tick', cls: 'drive', driver: { method: 'tick' },
       reason: '自动快照推进：读自身 autoEvery 与内部计数，零参自足' },
+    // v2.620.0 跟位：V30 读者面 pacing-fatigue 的 `step` 是**纯递推函数**
+    //   （prevF / dt / intensity / cfg 四个入参全由调用方给），产品面零调用，且无法由轮次产生
+    //   ⇒ 按四类语义裁 `entry`（需业务入口）；不是 drive（它没有自足的零参语义），
+    //   也不是 dead（`record()` 是它的真实消费路径，存档面 pacingFatigue 有 cap 40 环形自裁剪）。
+    { api: 'pacingFatigue.step', cls: 'entry', driver: null,
+      reason: '疲劳递推需四个业务入参：step(prevF, dt, intensity, cfg) 由调用方给前值与强度，轮次给不出' },
     { api: 'hazard.tick', cls: 'entry', driver: null,
       reason: '危机窗口推进会写存档，不属于纯状态推进，需剧情事件触发' },
     { api: 'farfield.tick', cls: 'drive', driver: { method: 'tick' },

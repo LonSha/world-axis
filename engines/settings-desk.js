@@ -47,7 +47,12 @@
   const WA = root.WorldAxis = root.WorldAxis || {};
   const VERSION = '2.589.0';
   const LIMIT_DEF = 24;
-  const LIMIT_MAX = 400;
+  // v2.620.0 跟位：400 → 2000。现场可翻面已涨到 409，而本上限是「一次能取多少行」的硬夹取
+  //   （`list()` 第 130 行），不是页面渲染行数（页面默认 24 行、分页照旧）。旧值让「一次列全」
+  //   变成不可能：`tests/settings-desk-v2589.js` 的 B4b（行数 == totals.switchable）看似在比总数，
+  //   实际比的是上限 400 —— 那是判据退化，不是产品语义。上限抬到 2000 后 B4a 也钉住
+  //   「本次上限 > 可翻面总数」，等值比才真的在比总数。
+  const LIMIT_MAX = 2000;
   const __stat = {
     lists: 0, flips: 0, flipsOk: 0, flipsRefused: 0,
     lastFlip: null, lastList: null, faults: {}

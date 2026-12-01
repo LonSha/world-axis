@@ -116,7 +116,10 @@ const SEG_RENDER_START = '       <div class="wa-dim">v2.203.0（Y9）四件事�
 //   旧 <div class="wa-sec">…</div> 锚点已 0 命中，会导致 P.slice(start, -1) 切到文件末尾，
 //   把 wa-rp-/wa-wg-/wa-hs-/wa-cap- 四族它页内容吃进渲染段（本锁 A1c/A4d/A5 三条红即此）。
 //   锚点更新为下一折叠段的段头（判据意图不变：本页渲染段与它页同宽）。
-const SEG_RENDER_END = '      ${foldSec(\'tools\', \'capacity\',';
+// v2.620.0 跟位（同段尾漂移）：worldlab 之后又插入了 writers … refine 几节（refine 自带
+//   `id="wa-rfa-out"`），原段尾取 capacity 会把它们一起切进本段 ⇒ A4d 红。段尾必须是**下一节**表头，
+//   故跟到紧跟其后的 writers。
+const SEG_RENDER_END = '      ${foldSec(\'tools\', \'writers\',';
 const SEG_BIND_START = '    // ── v2.203.0（Y9）四件事：沙盒推进 / 结果报告 / 选择性采纳 / 拍引擎联动 ────';
 const SEG_END = "    on('#wa-life-goal', () => {";
 /** Y9 新增 6 枚（渲染段与守卫表口径一致；rounds / index 是输入框，无 onclick）。 */

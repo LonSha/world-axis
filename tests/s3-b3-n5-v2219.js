@@ -128,7 +128,9 @@ function runA(a) {
   a(cnt(seg, 'WA.world.depart(') === 0 && cnt(seg, 'WA.freight.') === 0,
     'n5/A18: 面板 travel 段零直接调来源写口');
   // 出口面契约（冻结串由 export-contract 产物回填，本锁只核它在场且逐字含本 ns）
-  a(rd(RUN_REL).indexOf('|travelDesk:commit diagnose ledger meet plan route stat verify|') >= 0,
+  // v2.620.0 跟位：契约串里的 travelDesk 多了 `getSettings`（9 个成员），本锁写的是 8 个的旧字面。
+  //   真源是 run.js 的 FROZEN2800（export-contract 产物回填）—— 同族 s3-e8-v2210 已是 9 成员口径。
+  a(rd(RUN_REL).indexOf('|travelDesk:commit diagnose getSettings ledger meet plan route stat verify|') >= 0,
     'n5/A19: FROZEN2800 逐字含本模块的八个契约成员');
   // 版本面：模块自报 ver = 本模块最后一次交付的版本（N5 = 2.219.0，不固定跟随 index）。
   const mv = (rd(IDX_REL).match(/VERSION = '([0-9.]+)'/) || [])[1] || '';

@@ -107,6 +107,14 @@ function playerPages(ov) {
   if (!m) throw new Error('ui/panel.js 里找不到 PLAYER_PAGES');
   return m[1].split(',').map(function (x) { return x.trim().replace(/^['"]|['"]$/g, ''); }).filter(Boolean);
 }
+/** 从 ui/journal.js 读玩家手札的页签（单一真源：README 的「界面」节讲的就是这组页签）。 */
+function journalTabs(){ try {
+  const src = rd('ui/journal.js');
+  const out = [];
+  const re = /\{\s*id:\s*'([a-z]+)',\s*label:\s*'([^']+)'\s*\}/g;
+  let mm; while ((mm = re.exec(src)) !== null) out.push({ id: mm[1], label: mm[2] });
+  return out; } catch (e) { return []; }
+}
 
 // ── A 退役面登记 ───────────────────────────────────────────────────────
 function runA(a) {
@@ -243,15 +251,25 @@ function runD(a) {
   REQ_SECTIONS.forEach(function (h) {
     a(md.indexOf(h) >= 0, 'v2256/D2: 必需节在（' + h + '）');
   });
-  // D3 六页与 PLAYER_PAGES 同源（README 不许自己另说一套页名）
+  // D3 开发面板六页仍由 PLAYER_PAGES 定义（单一真源不变）
   const pp = playerPages();
   a(pp.length === 6, 'v2256/D3: PLAYER_PAGES 六页（实 ' + pp.length + '）');
-  const LABEL = { overview: '概览', world: '世界', people: '人物', events: '事件', connect: 'API', settings: '设置' };
-  const uiLine = lines.filter(function (l) { return /概览.*世界.*人物.*事件.*API.*设置/.test(l); })[0];
-  a(!!uiLine, 'v2256/D3b: README 界面节逐字给出六页导航（与 PLAYER_PAGES 同源）');
+  // D3b/D3c 跟位（v2.620.0）：README 的「界面」节讲的是**玩家手札**（右下角悬浮球），
+  //   不是开发者面板的六页。手札页签的真源是 ui/journal.js 的 TABS —— 旧判据拿
+  //   PLAYER_PAGES 的 id→label（概览/世界/…/API）去比手札文案，两处早已不是同一件事，
+  //   于是 D3b 恒假。治法是把输入面换成真源（journal TABS），判据语义一字不改：
+  //   「README 列出的页名必须与产品里那组页签逐条同源」。
+  const TABS = journalTabs();
+  a(TABS.length >= 3, 'v2256/D3a: ui/journal.js 的 TABS 读到 ≥3 个页签（实 ' + TABS.length + '）');
+  const tabLabels = TABS.map(function (t) { return t.label; });
+  const uiLine = lines.filter(function (l) {
+    return tabLabels.every(function (lb) { return l.indexOf(lb) >= 0; });
+  })[0];
+  a(!!uiLine, 'v2256/D3b: README 界面节逐字给出玩家手札页签（与 ui/journal.js 的 TABS 同源）');
   if (uiLine) {
-    const ok = pp.every(function (id) { return uiLine.indexOf(LABEL[id]) >= 0; });
-    a(ok, 'v2256/D3c: 六页文案与 PLAYER_PAGES 的 id→label 映射逐条对上');
+    const pos = tabLabels.map(function (lb) { return uiLine.indexOf(lb); });
+    const ordered = pos.every(function (v, i) { return i === 0 || v > pos[i - 1]; });
+    a(ordered, 'v2256/D3c: 页签顺序与 TABS 一序（实 ' + tabLabels.join('/') + '）');
   }
   // D4 安装两径 + 目录名硬约束
   a(md.indexOf('extensions/third-party/WorldAxis') >= 0, 'v2256/D4: 安装路径保留（可照抄）');
@@ -306,15 +324,22 @@ function runNegative(a) {
   a(RETIRED.filter(function (g) { return snap['tools/smoke.js'].indexOf(g) >= 0; }).length === 0,
     'v2256/N3c: 原版上同款判据为真（smoke 集零退役成员）');
 
-  // N4 在 README 里写死一套页名（与 PLAYER_PAGES 不同源）⇒ D3c 现形
-  const mismatch = snap[README].replace('**概览 / 世界 / 人物 / 事件 / API / 设置**',
-    '**概览 / 世界 / 人物 / 事件 / 连接 / 设置**');
+  // N4 在 README 里换掉一个页签名（与 ui/journal.js 的 TABS 不同源）⇒ D3b/D3c 现形
+  const TABS_N = journalTabs();
+  const labelsN = TABS_N.map(function (t) { return t.label; });
+  const origLine = snap[README].split('\n').filter(function (l) {
+    return labelsN.length > 0 && labelsN.every(function (lb) { return l.indexOf(lb) >= 0; });
+  })[0] || '';
+  const victim = labelsN[3] || labelsN[0] || '';
+  const brokenLine = victim ? origLine.replace(victim, '连接') : origLine;
+  const mismatch = (origLine && brokenLine !== origLine)
+    ? snap[README].replace(origLine, brokenLine)
+    : snap[README].replace('线索', '连接');
   a(mismatch !== snap[README], 'v2256/N4a: README 页名破坏真的改动了文本');
-  const LABEL = { overview: '概览', world: '世界', people: '人物', events: '事件', connect: 'API', settings: '设置' };
-  const ppNow = playerPages();
-  const uiLine = mismatch.split('\n').filter(function (l) { return /概览.*世界.*人物.*事件.*连接.*设置/.test(l); })[0];
-  a(!!uiLine && !ppNow.every(function (id) { return uiLine.indexOf(LABEL[id]) >= 0; }),
-    'v2256/N4b: 破坏版「连接」对不上 id→label ⇒ D3c 现形（原版逐条对上）');
+  const uiLineN = mismatch.split('\n').filter(function (l) {
+    return labelsN.length > 0 && labelsN.every(function (lb) { return l.indexOf(lb) >= 0; });
+  })[0];
+  a(!uiLineN, 'v2256/N4b: 破坏版少了一个页签名 ⇒ D3b 现形（原版逐条对上）');
 
   // N1c 判据纯度：原版上同款正则零命中（不是「怎么改都现形」的恒真）
   a(BACKSLIDE.every(function (b) { return !b.re.test(snap[README]); }),

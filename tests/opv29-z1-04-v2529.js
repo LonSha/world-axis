@@ -184,8 +184,10 @@ const tick = function () { return new Promise(function (r) { setImmediate(r); })
   // v2.616.0 跟位：契约面 597 → 600、首帧 596 → 599（三件导演引擎进**首帧档**：panel 的审稿台真读
   //   directorReview，而惰性档首帧不装 ⇒ 那块会静默少功能，见 index.js LOAD_ORDER 同段注释）。
   //   惰性档仍是 27（它们没进过惰性档，只是本轮先错放进去了，已在 index.js 里搬回首帧）。
-  a(led.loadedCount === 600 && led.loadOrderCount === 599 && led.lazyCount === 27 && led.uiCount === 26,
-    'B10 契约面 600 = 首帧 599 − ui 26 + 惰性 27（v2.616.0：三件导演引擎入首帧档）（v2.604.0（TLX-1）：time-axis-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.603.0（CAL-1）：calendar-custom-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.602.0（PSC-1）：purify-scope-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.601.0（PLS-1）：polish-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.600.0：binding-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.599.0：contrast-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.598.0：byte-budget-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.597.0：ensemble-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.596.0：fact-age-bridge 入惰性档 ⇒ 契约面 +1）（v2.594.0：projection-bridge 入首帧与契约面各 +1）（契约面 = 首帧非 ui ∪ 惰性；实测 '
+  // v2.620.0 跟位：契约面 600 → 652、首帧 599 → 651（V30/V31/V32 三批引擎进场；惰性 27 与 ui 26 不动，
+  //   即 652 = 651 − 26 + 27 仍成立）—— 真源是 tests/module-registry-ledger.json，本锁只核它在场。
+  a(led.loadedCount === 652 && led.loadOrderCount === 651 && led.lazyCount === 27 && led.uiCount === 26,
+    'B10 契约面 652 = 首帧 651 − ui 26 + 惰性 27（v2.616.0：三件导演引擎入首帧档）（v2.604.0（TLX-1）：time-axis-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.603.0（CAL-1）：calendar-custom-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.602.0（PSC-1）：purify-scope-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.601.0（PLS-1）：polish-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.600.0：binding-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.599.0：contrast-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.598.0：byte-budget-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.597.0：ensemble-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.596.0：fact-age-bridge 入惰性档 ⇒ 契约面 +1）（v2.594.0：projection-bridge 入首帧与契约面各 +1）（契约面 = 首帧非 ui ∪ 惰性；实测 '
       + [led.loadedCount, led.loadOrderCount, led.lazyCount, led.uiCount].join(' / ') + '）',
     [led.loadedCount, led.loadOrderCount, led.lazyCount, led.uiCount]);
   // 首帧装载边 vs 全量装载边（验收原话的读数）

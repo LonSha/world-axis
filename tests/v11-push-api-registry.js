@@ -239,7 +239,7 @@ function runAll(a) {
     // v2.611.0 跟位：40 → 42（R7 偿还：arcGuideBridge.advance 裁 entry / panelFacesPage.refresh 裁 ui）。
     //   这两个数在 HEAD 上就是 42 vs 40 —— 锁用 runScript 挂载（spawn、rc 即结论），断言从未跑过，
     //   所以「现场 42」这件事只在有人手跑时现形。本批同时把挂载改成 runLock。
-    a(s.total === 42, 'v11push: [A10a] 登记总数 == 42（实 ' + s.total + '；v2.566.0 移出 followupGate.due；v2.611.0 补登两条）');
+    a(s.total === 43, 'v11push: [A10a] 登记总数 == 43（实 ' + s.total + '；v2.620.0 补登 pacingFatigue.step（V30 读者面纯递推函数，裁 entry）；v2.566.0 移出 followupGate.due；v2.611.0 补登两条）');
     a(sum === s.total, 'v11push: [A10b] 各裁决之和 == 总数（' + sum + ' vs ' + s.total + '）');
   }
 }

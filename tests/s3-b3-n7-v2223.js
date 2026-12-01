@@ -153,7 +153,11 @@ const SEG_RENDER_START = '       <div class="wa-dim">v2.203.0（Y9）四件事�
 //   改取本段**自己的**读数出口行:它唯一、且是这一段真正的收尾。
 //   ⚠ 切片左闭右开:段尾**不能**取 out 容器行本身(它会被排除在外 ⇒ A4b/A4d 必然落空)。
 //   取 out 行之后的下一节起点(capacity 段的 foldSec 调用),让 out 容器留在切片内。
-const SEG_RENDER_END = "      \x60)}\n      ${foldSec('tools', 'capacity'";
+// v2.620.0 跟位（段尾漂移）：原段尾取 capacity 节头，但 worldlab 之后又插入了 writers … refine 几节
+//   （其中 refine 自带 `id="wa-rfa-out"` 这个**它页读数口**），于是切片从「世界实验室渲染段」变成
+//   「世界实验室一直到存储压力面」⇒ A4d（只许一个读数口）当场红。这不是判据变严，是**段尾选错位置**：
+//   段尾必须是「**下一节**表头」。改取紧跟其后的 writers 节头（左闭右开，out 容器仍留在切片内）。
+const SEG_RENDER_END = "      \x60)}\n      ${foldSec('tools', 'writers'";
 const SEG_BIND_START = '    // ── v2.203.0（Y9）四件事：沙盒推进 / 结果报告 / 选择性采纳 / 拍引擎联动 ────';
 const SEG_END = "    on('#wa-life-goal', () => {";
 /** N7 新增 3 枚(渲染段与守卫表口径一致;advrounds 是输入框,无 onclick)。 */

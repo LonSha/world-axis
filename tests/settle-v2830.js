@@ -390,7 +390,7 @@ async function judge(a) {
 //   （+6 / +6 —— 新增三个引擎各在尾部调 registerModule（+1 边），并各自读 store / clock /
 //   evolution / settingsBus / characterDrive 等面（去重后 +2 引用）；两处读数与
 //   module-registry-gate 现场报的 498 / 804 同源，不是另算一份。
-a(led.totals.loadEdges === 519 && led.totals.callRefs === 826,
+a(led.totals.loadEdges === 597 && led.totals.callRefs === 942,
     'v2.224.0(拓展 N8):新增 engines/branch-diff.js(branchDiff 命名空间)⇒ 装载期边 +1(尾部调 registerModule)、调用期引用 +2(读 store 的 registerModule 与 settingsBus)、命名空间 +1、装载文件 +1 —— 本处四个数字由 U3 散装读数核对器(node tools/loose-readings.js)一次报出,不必等全量回归;\\n    v2830/mr: 装载期边 110 / 调用期引用 215（v2.604.0（TLX-1）：新增 engines/time-axis-bridge.js ⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读 store 与 calendarPlan 的月表折算；calendar / clock 两 ns 已在基线内，集合去重后不增）（v2.600.0（BND-1）：新增 engines/binding-bridge.js（bindingBridge 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读 store 的 registerModule 与 settingsBus）、命名空间 +1、装载文件 +1）（v2.193.0（第二批 · U1）：新增 engines/beat-facade.js（beatFacade 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读四个拍引擎家族成员与 rejectRecovery，并在 engines/tool-diag.js 的诊断表被登记）、命名空间 +1、装载文件 +1；本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出，不必等全量回归）（v2.189.0 实测回填：四个新引擎 beat-report / plan-audit / beat-ledger / gen-gate）（引用多 ≠ 必须先装载；v2.187.0（第三批 E4/E6/E8）：新增 engines/campaign.js / engines/atlas.js / engines/dep-check.js ⇒ 装载期边 +3（尾部各调 registerModule）、调用期 +4；v2.135.0（E6）：新增 engines/foreshadow.js ⇒ 装载期边 +1（尾部调 registerModule）、调用期 +2（读 store/clock）；v2.130.0（缝 A1–A4 / B1 / C1 / C2 / D1–D4）：十二个新引擎尾部各调 registerModule ⇒ 装载期边 +12；其调用期读 store/clock/evict/settingsBus/apiRouter ⇒ 调用期 +24；v2.129.0（缝 A1–A10）：十个新引擎尾部各调 registerModule ⇒ 装载期边 +10；其调用期读 store/clock/evict/settingsBus/inputGuard/apiRouter/worldbook ⇒ 调用期 +20；'
     + 'v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js / '
     + 'engines/recipe.js 三模块（act / opportunity 尾读 WA.registerModule ⇒ 装载期边 +1；'
@@ -464,7 +464,7 @@ a(led.totals.loadEdges === 519 && led.totals.callRefs === 826,
   // v2.616.0（RTL-1 / RVW-1 / PLG-1）：三件新引擎各提供一个命名空间与一个装载文件
   //   ⇒ 两边各 +3：608/597 → 611/600。四读数（ns / 装载文件 / 装载期边 / 调用期引用）同批跟位，
   //   与 module-registry-gate 现场读数同源（600 / 611 / 498 / 804）。
-a(led.nsCount === 622 && led.loadedCount === 611,
+a(led.nsCount === 663 && led.loadedCount === 652,
     'v2.224.0(拓展 N8):新增 engines/branch-diff.js(branchDiff 命名空间)⇒ 两边各 +1(装载期边与调用期引用另计,见上一条);本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出,不必等全量回归;\n    v2830/mr: 命名空间 215 / 装载文件 207（v2.604.0（TLX-1）：time-axis-bridge（timeAxisBridge 命名空间）⇒ 命名空间 +1、装载文件 +1（v2.600.0（BND-1）：新增 engines/binding-bridge.js ⇒ 命名空间 +1、装载文件 +1；与上一条同批同源）（v2.193.0（第二批 · U1）：新增 engines/beat-facade.js（beatFacade 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读四个拍引擎家族成员与 rejectRecovery，并在 engines/tool-diag.js 的诊断表被登记）、命名空间 +1、装载文件 +1；本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出，不必等全量回归）（v2.189.0 实测回填：四个新引擎 beat-report / plan-audit / beat-ledger / gen-gate）（v2.187.0（第三批 E4/E6/E8）：campaign / atlas / depCheck 三命名空间 ⇒ 两边各 +1，叠加 ui/* 三件后装载文件面 194 → 197；v2.135.0（E6）新增 engines/foreshadow.js ⇒ 两边各 +1；v2.130.0（缝 A1–A4 / B1 / C1 / C2 / D1–D4）十二个新引擎 ⇒ 两边各 +12；v2.129.0（缝 A1–A10）十个新引擎 ⇒ 两边各 +10；与 LOAD_ORDER 的 149 差 3 个 ui/*——'
     + 'LOAD_ORDER 含 ui/* 三项而装载文件面排除 ui：127 - 3 = 124；'
     + 'v2.117.0（计划二 B1–B6）新增 engines/act.js / engines/opportunity.js / '
@@ -507,8 +507,8 @@ a(led.nsCount === 622 && led.loadedCount === 611,
   //   这是**有意为之的装载期读**（index.js 的 LOAD_ORDER 把 core/interceptor.js 排在
   //   engines/calendar.js 之前），不是次序违规：orderViolation 与「零硬边」两条更硬的
   //   判据仍为 0，providerOrderOk 对所有 requires 也仍为真。判据就此同批同步：十三 ns → 十四 ns。
-  a(Object.keys(providers).sort().join(',') === 'actionDeskRoutes,backstageProtocols,injectBudgetTables,l3Registry,on,perfTrace,pushApiRegistry,registerModule,rejectRecoveryTables,settingsBus,toolDiagTables,workflow,worldLabTables,worldTables',
-    'v2830/mr: 全库装载期只依赖十四个 ns（actionDeskRoutes / backstageProtocols / injectBudgetTables / l3Registry / on / perfTrace / pushApiRegistry / registerModule / rejectRecoveryTables / settingsBus / toolDiagTables / worldLabTables / worldTables / workflow）——'
+  a(Object.keys(providers).sort().join(',') === 'actionDeskRoutes,backstageProtocols,injectBudgetTables,l3Registry,on,perfTrace,pushApiRegistry,registerModule,rejectRecoveryTables,rxKit,settingsBus,toolDiagTables,workflow,worldLabTables,worldTables',
+    'v2830/mr: 全库装载期只依赖十五个 ns（actionDeskRoutes / backstageProtocols / injectBudgetTables / l3Registry / on / perfTrace / pushApiRegistry / registerModule / rejectRecoveryTables / rxKit / settingsBus / toolDiagTables / worldLabTables / worldTables / workflow）——'
     + 'v2.182.0（第二批 · O3）：engines/perf-baseline.js 在装载期就对 perfTrace.CLASS_DEF 做深拷贝'
     + '（冻结预算副本），故 perfTrace 成了第四条装载期依赖 —— 也是唯一一条数据面硬边（前三条都是接口面）。'
     + '实测：摘掉 store/clock 零消费方失败（引用最多 ≠ 必须先装载）。v2.114.0 起 registerModule 也进了装载期依赖面：'

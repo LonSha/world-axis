@@ -132,8 +132,8 @@ async function main() {
       });
     };
     try { WA.backstage.forceSimulate(); } catch (e) {}
-    const dl = Date.now() + 2500;
-    while (!WA.backstage.isRunning() && Date.now() < dl) await sleep(10);
+    const dl = Number(process.hrtime.bigint()) + 2500 * 1e6;   // v2.620.0：单调钟（壁钟回跳会把这个上限变成无限）
+    while (!WA.backstage.isRunning() && Number(process.hrtime.bigint()) < dl) await sleep(10);
     assert(WA.backstage.isRunning() === true,
       '（正向）推演进行中 isRunning()===true（在途请求未回）',
       'inflight=' + inflight + ' last=' + JSON.stringify((WA.eventLog || []).slice(-1)[0] || null));
@@ -143,8 +143,8 @@ async function main() {
     let abortErr = null;
     try { if (abortBtn) abortBtn.click(); } catch (e) { abortErr = e; }
     assert(!abortErr, '点击中止不抛异常（绑定真实命中）');
-    const dl2 = Date.now() + 2500;
-    while (WA.backstage.isRunning() && Date.now() < dl2) await sleep(10);
+    const dl2 = Number(process.hrtime.bigint()) + 2500 * 1e6;   // 同上
+    while (WA.backstage.isRunning() && Number(process.hrtime.bigint()) < dl2) await sleep(10);
     assert(WA.backstage.isRunning() === false, '中止后 isRunning() 归 false（信号贯通到在途请求）');
     assert((WA.eventLog || []).some(function (l) { return /中止|abort/i.test(l.msg || ''); }), '中止动作已写入事件日志');
     global.fetch = origFetch;

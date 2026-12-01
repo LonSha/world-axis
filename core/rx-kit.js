@@ -28,7 +28,8 @@
  *   进程重启即清零 —— 这是**刻意的**，不是遗漏。
  *
  * ── 边界 ─────────────────────────────────────────────────────────
- *   · 不掷骰、不读时钟、不读 store、不写 store、零模型调用。
+ *   · 不掷骰、不读**判定**时钟（只借测量壁钟给 stat 打时标，冻结也不改它）、不读 store、
+ *     不写 store、零模型调用。
  *   · 引擎缺席 rxScan ⇒ 一律 `no-shape`（缺读 != 没问题）。
  *   · `enabled:false`（默认）时 analyze 立即返回 `disabled` 且**不做任何计算**。
  */
@@ -41,6 +42,10 @@
   const RING_MAX = 8;
 
   function clip(v, n) { return typeof v === 'string' ? v.slice(0, n || 120) : ''; }
+
+  /** 测量时钟：与全仓同型（WA.clock.wallNow 守卫 + 壁钟兜底）。stat 时标是「这台上一次何时跑过」，
+   *  属测量时间而不是判定时间 —— 冻结态下仍读真墙钟，否则「刚才跑过」会变成假话。 */
+  const clockWall = function () { try { return WA.clock.wallNow(); } catch (e) { return Date.now(); } };
 
   /** 三档归一：只认 ok/watch/alarm，其余（含 unknown）如实溢出到 stat。 */
   function bandOf(v) {
@@ -134,7 +139,7 @@
         why: clip(out.why, 160),
         round: (typeof o.round === 'number' && isFinite(o.round)) ? o.round : null,
         floor: (typeof o.floor === 'number' && isFinite(o.floor)) ? o.floor : -1,
-        at: Date.now()   // 纯测量时间（不参与任何判定，也不入档）
+        at: clockWall()   // 纯测量时间（不参与任何判定，也不入档）
       };
       stat.analyzed += 1;
       stat.lastReason = 'ok';

@@ -30,6 +30,8 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = (root.WorldAxis = root.WorldAxis || {});
+  /** 测量时钟：本台的 stat.lastAt 是「上次产出何时」，属测量时间（冻结不影响）。 */
+  const clockWall = function () { try { return WA.clock.wallNow(); } catch (e) { return Date.now(); } };
   const VERSION = '2.619.0';
   const LS_KEY = 'worldaxis_rx_craft_brief_settings_v1';
   const STORE_KEY = null;   // 明确没有：本台不写存档
@@ -631,7 +633,7 @@
     ].filter(Boolean).join('\n');
     stat.built += 1;
     stat.lastReason = 'built';
-    stat.lastAt = Date.now();
+    stat.lastAt = clockWall();
     last = {
       ok: true,
       band: picked.some(function (r) { return r.band === 'alarm'; }) ? 'alarm' : 'watch',

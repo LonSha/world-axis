@@ -337,7 +337,7 @@ function runAll(A) {
   //   增量 = 12 台新引擎 + 6 个 V32 第一批文件 + 此前未跟位的存量；B2/B3/B5 同批回填：
   //   519/4254/4773 → 593/4329/4922（恒等式 593+4329=4922 成立）、orderLen 610 → 649、
   //   ns 三面 681/622/637 → 720/661/676（账本 661 与 module-registry-gate 实测一致）。
-  A(a.files === 678 && a.aliasFiles === 678 && a.refFiles === 674,
+  A(a.files === 679 && a.aliasFiles === 679 && a.refFiles === 675,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -613,7 +613,11 @@ function runAll(A) {
 //   PS：polish-bridge 进的是**惰性档**（LAZY_ORDER，与 binding/contrast/byte 同口径），不是首帧，
 //   故 LOAD_ORDER 不动 —— 我第一版把它放进首帧，是照着「供者相邻」写的，现场口径不是那样。
 //   B6 漂移（664 - 605 = 59）与 B10 登记面（41/48，本桥不注册 settings）两处不动 —— 不动也是结论。
-A(a.edgesLoad === 595 && a.edgesCall === 4331 && a.edgesAll === 4926 && a.identityOk,
+// v2.620.0（V32 正文度量分台与趋势底座）跟位：新增 core/rx-kit.js 与 engines/rx-craft-brief.js 两文件
+//   （调用期读 WA.clock / WA.rxKit.BANDS / store 等）⇒ B2 调用期 4335 → 4337、合计 4932 → 4934；装载期 597 不动
+//   （rx-kit 进 core 首帧但零 registerModule 尾读，craft-brief 引擎进惰性档，两者都不产生装载期边）。
+//   口径一字未改：现场复算读数，不是放宽判据。
+A(a.edgesLoad === 597 && a.edgesCall === 4337 && a.edgesAll === 4934 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -717,7 +721,7 @@ A(a.edgesLoad === 595 && a.edgesCall === 4331 && a.edgesAll === 4926 && a.identi
   // v2.616.0：三件导演引擎从惰性档回首帧（ui/panel.js 真读 WA.directorReview，
   //   director-redline / director-plan-log 同批进首帧，紧跟 engines/director.js 之后）
   //   ⇒ LOAD_ORDER 596 → 599、LAZY_ORDER 30 → 27，惰性档非空约束未被破坏。
-  A(a.edgesLoad >= 20 && a.orderLen === 650,
+  A(a.edgesLoad >= 20 && a.orderLen === 651,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -819,7 +823,7 @@ A(a.edgesLoad === 595 && a.edgesCall === 4331 && a.edgesAll === 4926 && a.identi
 // v2.585.0（R261）：appearanceLexicon 命名空间入库（静态提供方 +1）且无产品读点（读面不动）
 //   ⇒ 静态提供方 648 → 649、账本 591 → 592、读面仍 598。差额 649−592=57 与回填前**同量**
 //   （三面同步记账，B6 漂移口径不动）。
-A(a.nsProvided === 721 && a.nsLedger === 662 && a.nsRead === 677,
+A(a.nsProvided === 722 && a.nsLedger === 663 && a.nsRead === 678,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽

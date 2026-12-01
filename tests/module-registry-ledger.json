@@ -1,14 +1,14 @@
 {
  "version": "2.620.0",
- "loadOrderCount": 650,
+ "loadOrderCount": 651,
  "lazyCount": 27,
- "loadedCount": 651,
+ "loadedCount": 652,
  "uiCount": 26,
- "nsCount": 662,
+ "nsCount": 663,
  "totals": {
-  "loadEdges": 595,
+  "loadEdges": 597,
   "hardEdges": 0,
-  "callRefs": 940,
+  "callRefs": 942,
   "ghostRefs": 0
  },
  "loadErrors": {},
@@ -310,6 +310,7 @@
     "engines/reader-memory.js",
     "engines/reader-surface.js",
     "engines/reading-bookmark.js",
+    "engines/reality-engine.js",
     "engines/reasoning-strip.js",
     "engines/reasoning.js",
     "engines/recall-cue.js",
@@ -666,6 +667,7 @@
     "engines/reader-inject-tier.js",
     "engines/reader-load.js",
     "engines/reader-memory.js",
+    "engines/reality-engine.js",
     "engines/recall-cue.js",
     "engines/regional.js",
     "engines/reject-phrase.js",
@@ -1010,6 +1012,7 @@
     "engines/reader-memory.js",
     "engines/reader-surface.js",
     "engines/reading-bookmark.js",
+    "engines/reality-engine.js",
     "engines/reasoning-strip.js",
     "engines/reasoning.js",
     "engines/recall-cue.js",
@@ -8362,6 +8365,29 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_story_window_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/reality-engine.js": {
+   "ns": [
+    "realityEngine"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_reality_engine_settings_v1"
    ],
    "consumedBy": []
   },

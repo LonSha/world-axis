@@ -510,7 +510,8 @@
     //       ⇒ request-setup，与 audit-absent / forecaster-absent 同一条边界。
     'empty-scene': { out: true, why: '注入分档时场景里没有地点/在场人可注入（inject-tier:87 的 skipped 理由）—— 开局空场是正常局面' },
     'none-developing': { out: true, why: '本幕没有正在发展的埋线（scene-intent:90 的 skipped 理由）—— 不是一次调用被拒' },
-    'no-text': { out: true, why: '触碰判定时本回合没有可比文本（character-drive:113 的 hit:false 读数）' },
+    // v2.620.0：原 `no-text` 条目（out:true）已迁入拒收面 —— 同一个码在 engines/rx-* 的十余处
+    //   是 ok:false 的拒收守卫，一个码只能有一个面，拒收优先。迁移理由见 REJECT_FACE 段。
     'no-field': { kind: 'request-setup', why: '人物画像里没有该字段（character-drive:73-75 的三面 / group-refuse:80）—— 去补人物卡的对应字段再看' },
     'no-line': { kind: 'request-setup', why: '人物画像里没写行为底线（character-drive:111）—— 先给这个角色写一条底线，再谈触碰' },
     // ── v2.542.18：engines/time-ledger.js 的四种「读不到」（与 NEUTRAL_FACE 同批，键集逐字同）──
@@ -524,6 +525,15 @@
     'storyclock-disabled': { out: true, why: 'time-ledger: 注桩总开关关着（storyclock 未启用）—— 关掉的功能不出读数，不是失败' },
     'no-messages': { out: true, why: 'time-ledger:57 拿不到楼层（无头环境 / 宿主未就绪）—— 算不出来，环境缺件而非玩家该动手' },
     'no-storyclock': { out: true, why: 'time-ledger: storyclock 未装载（依赖缺席）—— 本仓不替宿主装依赖' },
+    // ── v2.620.0（真实引擎 RLE-1 · 两条集合拒收）：与 NEUTRAL_FACE 同批，键集逐字相同（A7 咬这一条）。
+    //   input-limit：当事人 >12 或证据 >256 ⇒ 整批不判（只看前半批会漏掉反证，不能因此放行）。
+    //   invalid-participant：当事者无 id / id 重复 / 角色不在该事件的角色表里 ⇒ 拒判
+    //     （不把写错的人当成「未表态」）。
+    //   两条都给 adjust-input 而不是 request-setup：要改的是**这一批数据**（缩批量 / 改当事者登记），
+    //   不是「去把某个模块装回来」。合成一条会让「你一次给了 13 个人」与「你把司机和乘客写反了」
+    //   在读数上长得一样 —— 这正是两条必须分开命名的理由。
+    'input-limit': { kind: 'adjust-input', why: '这一批判不了：当事人超过 12 人或证据超过 256 条 —— 缩到预算内再看，不能只看前半批' },
+    'invalid-participant': { kind: 'adjust-input', why: '当事者写错了（无 id / 重复 id / 角色不在该事件的角色表里）—— 改正登记再来，不要当成未表态' },
   };
 /* 拒收面冻结快照（v2.203.0 现场实测 740 条）：至少在 `ok:false` 对象里出现过 ——
    *  只有这一面**才配恢复动作**。与现场的逐条一致性由 tests/reject-recovery-lock-v2192.js 核对。
@@ -573,6 +583,22 @@
    *   恢复档均不写 OVERRIDES:`unknown-*` 的分词本就被规则表收在 adjust-input 档。
    */
   const REJECT_FACE = [
+    // ── v2.620.0（空样本族清欠）：六条“上一轮正文读不到”的断点码 + no-text。
+    //   这七条在 clean HEAD 上就已被 contract-scan 判成「现场有、快照里没有」（历史欠债），
+    //   本轮按现场复算一次收敛。逐条为什么在拒收面：它们全部落在 ok:false 的对象里
+    //   （rx-craft-brief 的 buildBlock 分支、rx-dialogue-ratio/paragraph-mass/de-run 的 analyze 守卫、
+    //   rx-* 37 台的 no-text 守卫）—— 按本表判据「只要一处落在 ok:false 对象里即拒收面」
+    //   （先例：v2.195.0 的 no-step、v2.231.0 的 not-holder 都是这么迁的）。
+    //   恢复档全部由规则表收住（实测 via:'rule'）：chat-threw → retry-same-input，
+    //   其余六条 → request-setup。一条都不写 OVERRIDES（重复登记会让 A8 与规则表打架）。
+    //   ⚠ no-text 的面迁移要特别说清：它在 character-drive:118 是「本回合没有可比文本」的
+    //   hit:false 读数，此前因此被收在判不出面且 NEUTRAL_REVIEW 给 out:true。但同一个码在
+    //   engines/rx-* 的十余处是 ok:false 的拒收守卫 —— 一个码只能有一个面，拒收优先
+    //   （与 not-holder 同一条口径：不因为“它有时是正常局面”就把它从拒收面摘出去，
+    //   那会让真被拒的那十几处落进判不出面，恢复建议当场消失）。因此本轮把它从
+    //   NEUTRAL_FACE / NEUTRAL_REVIEW 迁到这里，两处同批删除（A7 要求两表键集逐字相同）。
+    'chat-threw', 'no-chars', 'no-paragraph', 'no-sample', 'no-sentence', 'no-unit-enabled',
+    'no-text',
     'common-overflow', 'incomplete-dims', 'no-intensity', 'no-key', 'no-plant-round',
     'no-to', 'shape-bad', 'step-bad', 'view-threw',
     // ── v2.231.0（拓展 EXP-1～EXP-7）：本批七个新引擎（training / gear / production /
@@ -1326,8 +1352,7 @@
     //   它落在 `{ file, title, at, seq, reason:'earliest-unlocked' }` 这个**不带 ok** 的对象里
     //   （那是 victims 数组的一行，不是调用返回体）⇒ 现场面判不出，按契约逐条登记。
     //   键集必须与 NEUTRAL_REVIEW 逐字相同（A7 咬这一条），故下方登记表同批补入。
-    'earliest-unlocked',
-    // ── v2.410.0：engines/elapsed-evidence.js 的证据定位两态（现场对账漏同步，本版补齐）──
+    'earliest-unlocked',    // ── v2.410.0：engines/elapsed-evidence.js 的证据定位两态（现场对账漏同步，本版补齐）──
     //   `no-evidence`（:213 autoMinutes 出口，模型没给 timeEvidence）/ `not-in-text`（:165
     //   locate() 内部定位码，出口拼成 evidence-not-in-text 再面世）—— 两条都出现在
     //   **不带 ok 的定位读数对象**里（`{ found:false, clause:'', reason:'…' }`），
@@ -1336,7 +1361,8 @@
     'not-in-text',
     // ── v2.542.8（叙事脊柱 L1–L4 判据面收口）：与本期 NEUTRAL_REVIEW 同批的五条 ——
     //   键集必须逐字相同（A7 咬这一条），故两处只能同批改。
-    'empty-scene', 'no-field', 'no-line', 'no-text', 'none-developing',
+    'empty-scene', 'no-field', 'no-line', 'none-developing',
+    // v2.620.0：`no-text` 已随 REJECT_FACE 同批迁出本表（一个码只能有一个面，拒收优先）。
     // ── v2.542.18：engines/time-ledger.js 「正文时间」读面的四种「读不到」（现场对账漏同步，本版补齐）──
     //   四个码都出现在 `read().story` / `read().reconcile` 这类**不带 ok 的读数对象**里
     //   （`{ known:false, reason:'no-stamp', scanned:n }`），语义是「这一格读不出来 / 本来就没有」，
@@ -1344,6 +1370,15 @@
     //   `no-messages`（拿不到楼层 = 算不出来）/ `no-stamp`（扫过了，正文真没写标签）/ `no-storyclock`（依赖缺席）/ `storyclock-disabled`（总开关关）四态分离。
     //   为什么进快照而不进 REJECT_FACE：它们的产品出口是**读数**，生成链不会因为「算不出时间」而拒收。
     'no-messages', 'no-stamp', 'no-storyclock', 'storyclock-disabled',
+    // ── v2.620.0（真实引擎 RLE-1 的两条集合拒收）：input-limit / invalid-participant。
+    //   为什么它们是**判不出面**而不是拒收面：engines/reality-engine.js 的 review() 返回的是
+    //   `{ type, status:'unknown', reason:'…', checks: [] }` —— 这个对象**不带 ok 字段**，
+    //   语义是「这一批候选判不了」，不是「你这次调用被拒」。契约面按括号配对判据如实记在判不出面
+    //   （与 not-in-text / no-evidence 同规：读不出结论 ≠ 调用被拒）。
+    //   两条的恢复档在 NEUTRAL_REVIEW 里分开给（adjust-input）：前者要缩小批量（>12 人或 >256 条证据），
+    //   后者要改当事者登记（无 id / 重复 id / 角色不在该事件角色表里）。合成一条会让
+    //   「你一次给了 13 个人」与「你把司机和乘客写反了」在读数上长得一样。
+    'input-limit', 'invalid-participant',
   ];
 
   WA.rejectRecoveryTables = {

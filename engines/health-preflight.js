@@ -935,15 +935,37 @@
       }
     } catch (e) { callFaceErr = String((e && e.message) || e).slice(0, 80); }
 
-    const rows = [];
+    /**
+   * v2.620.0 跟位：`buildBlock()` 的返回**两种形态并存** —— 现场实测 138 台带产出面的机制里
+   *   137 台返回字符串正文，`arcGuideBridge` 返回块对象 `{ok,text,why,…}`（它的注入点
+   *   `render/inject.js:1692` 本来就是按 `r.text` 取的：`return (r && r.ok && r.text) ? r.text : ''`）。
+   *   而本函数原先一律 `String(m.buildBlock() || '').length`，于是块对象被字符串化成
+   *   `"[object Object]"`（15 个字符）⇒ **关着的引导弧被算成「有产出」**。
+   *   后果不是好看不好看：`state:'yield'` 会进「本轮有产出的引擎 N 台」这条面板读数（读数撒谎），
+   *   而 `tests/v7-yield-face-2279` 的「全关 ⇒ yield=0」判据因此**永远不可能成立** ——
+   *   量具指着一台关着的引擎说它在产出。
+   *   这里改成与注入点同一口径取正文：字符串取本体、块对象取 `.text`。判据面（什么算带产出面）
+   *   与四态优先级一字未动，只是「长度」这个读数不再带字符串化的假值。
+   */
+  function blockTextLen(m) {
+    let b = null;
+    try { b = m.buildBlock(); } catch (e) { return { len: -1, threw: String((e && e.message) || e).slice(0, 80) }; }
+    if (typeof b === 'string') return { len: b.length, threw: null };
+    if (b && typeof b === 'object') {
+      const t = (b.text === undefined || b.text === null) ? '' : b.text;
+      return { len: String(t).length, threw: null };
+    }
+    return { len: 0, threw: null };
+  }
+  const rows = [];
     Object.keys(WA).forEach(function (key) {
       let sh = null;
       try { sh = WA.capabilityTier.shapeOf(key); } catch (e) { sh = null; }
       if (!sh || !sh.hasBuild) return;
       if (Array.isArray(o.keys) && o.keys.indexOf(key) < 0) return;
       const m = WA[key];
-      let len = -1, threw = null;
-      try { len = String(m.buildBlock() || '').length; } catch (e) { threw = String((e && e.message) || e).slice(0, 80); }
+      const __bl = blockTextLen(m);
+      let len = __bl.len, threw = __bl.threw;
       let stt = null;
       try { stt = (typeof m.stat === 'function') ? m.stat() : null; } catch (e2) { stt = null; }
       const act = activityOf(stt);

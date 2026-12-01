@@ -2060,7 +2060,8 @@ function runWitness(WA) {
       want('sandbox-timeout', 'sandbox.run：同步体跑过 timeoutMs ⇒ sandbox-timeout'
         + '（超时是读数不是崩：仍把已完成的返回值带出供调用方判，v2.114.0）');
       trip('sandbox-timeout', function () {
-        const r = Sb.run(function () { const t0 = Date.now(); while (Date.now() - t0 < 40) {} return 'done'; }, {}, [], { timeoutMs: 1 });
+        //   忙等用单调钟（宿主时钟回跳会让 `Date.now() - t0 < 40` 永真，见证就变成真挂）。
+        const r = Sb.run(function () { const t0 = process.hrtime.bigint(); while (Number(process.hrtime.bigint() - t0) < 4e7) {} return 'done'; }, {}, [], { timeoutMs: 1 });
         return [r.reason];
       });
     }
@@ -9647,8 +9648,9 @@ function runWitness(WA) {
     };
     if (LT && WA.store && typeof WA.store.get === 'function') {
       const keepCh4 = (WA.store.get() || {}).chronicle;
+      const keepRound4 = WA.store.get().evolution.round;
       try {
-        putL(function (d) { d.chronicle = []; });
+        putL(function (d) { d.chronicle = []; d.evolution.round = 0; });
         want('missing-from', 'V28 EXV28-32：信没说谁写的 ⇒ missing-from');
         trip('missing-from', function () { return LT.send({ to: '乙', content: '货到了' }).reason; });
         want('missing-to', 'V28 EXV28-32：信没说要送给谁 ⇒ missing-to');
@@ -9665,10 +9667,12 @@ function runWitness(WA) {
         want('already-judged', 'V28 EXV28-32：同一封信判两次 ⇒ already-judged（v2.529.0 改名：原 already-arrived 与 freight 的死码撞名）');
         trip('already-judged', function () { return LT.deliver({ id: lt1.id, atRound: 9 }).reason; });
         want('replied', 'V28 EXV28-32：收到之后能回 ⇒ replied');
+        putL(function (d) { d.evolution.round = 9; });
         trip('replied', function () { return LT.reply({ id: lt1.id, text: '知道了，等我回信' }).reason; });
         want('already-replied', 'V28 EXV28-32：同一封回两次 ⇒ already-replied');
         trip('already-replied', function () { return LT.reply({ id: lt1.id, text: '再回一次' }).reason; });
         want('lost', 'V28 EXV28-32：路上丢了 ⇒ lost（不假装送到）');
+        putL(function (d) { d.evolution.round = 0; });
         const lt2 = LT.send({ from: '甲', to: '丙', content: '一封信', delay: 2 });
         trip('lost', function () { return LT.deliver({ id: lt2.id, atRound: 9, verdict: 'lost' }).reason; });
         want('intercepted', 'V28 EXV28-32：半路被截 ⇒ intercepted 并记下落在谁手里');
@@ -9678,7 +9682,7 @@ function runWitness(WA) {
         const lt4 = LT.send({ from: '甲', to: '戊', content: '还在路上', delay: 4 });
         trip('not-received', function () { return LT.reply({ id: lt4.id, text: '收到' }).reason; });
       } finally {
-        putL(function (d) { d.chronicle = keepCh4; });
+        putL(function (d) { d.chronicle = keepCh4; d.evolution.round = keepRound4; });
       }
     }
   }
@@ -10556,6 +10560,124 @@ function runWitness(WA) {
     } catch (e) {}
   })();
 
+  // ── 真实引擎（v2.620.0 · RLE-1）：review() 的两条结构拒收。
+  //   两个码都不是「设置写错」，而是「这一批候选不能判」：一是超预算（>12 人或 >256 条证据）。
+  //   二是当事者描述不合法（无 id / 重复 id / 角色不在该事件类型的角色表里）。
+  //   为什么必须分开命名：前者要缩小批量、后者要改当事人登记 —— 合成一个「输入不对」
+  //   会让「你一次给了 13 个人」与「你把司机和乘客写反了」在读数上长得一样。
+  try {
+    const R = WA.realityEngine;
+    want('input-limit', '真实引擎：当事人 >12 或证据 >256 ⇒ 整批不判（只看前半批会漏反证，不能放行）');
+    trip('input-limit', function () {
+      const many = []; for (let i = 0; i < 13; i++) many.push('p' + i);
+      return R.review({ type: 'invitation', participants: many, evidence: [] }).reason;
+    });
+    want('invalid-participant', '真实引擎：当事者无 id / 重复 / 角色不在该事件角色表 ⇒ 拒判（不把写错的人当未表态）');
+    trip('invalid-participant', function () {
+      return R.review({ type: 'ride', participants: ['甲', '甲'], evidence: [] }).reason;
+    });
+  } catch (e) { /* 真实引擎缺席 ⇒ 两个码如实落 missing，由门禁红灯 */ }
+
+  // ── 空样本族（v2.620.0 · 补清 6 条历史欠债）：chat-threw / no-chars / no-paragraph /
+  //   no-sample / no-sentence / no-unit-enabled。
+  //
+  //   这 6 条在 HEAD 基线上就红（不是本批引入），但“历史欠债”不是不登记的理由：
+  //   它们全是**可达**的（本轮用真 API 逐条跑出来了，而非凭源码猜），只是没人写见证。
+  //   按本门禁纪律，可达的码进见证表，不可达的才进死表 —— 把它们列死表就是撒谎。
+  //
+  //   为什么值得逐条钉住：这 6 条正是“上一轮 AI 正文读不到”在一整条链上的**六个断点**。
+  //   链是：聊天读不出（chat-threw）→ 读出了但全空（no-sample）→ 有字但切不出句（no-sentence）
+  //   → 切出句但数不出段（no-paragraph）→ 有段但 0 个字（no-chars）→ 全都读了但 18 台一台没开
+  //   （no-unit-enabled）。任何一个断点被改坏，面板都会显示“无问题”——而这六种“无问题”
+  //   的处置办法完全相反（改宿主接入 / 等 AI 说话 / 改分句器 / 改分段器 / 改字数口径 /
+  //   开总台开关）。合起来才叫“诊断说得清”。
+  //
+  //   收卷契约（同 E9/E10 与 __keepBeat 的纪律）：本段真开 rxCraftBrief、真换 WA.mainWin、
+  //   真摘 18 台 ns、真桩 rxScan.shape —— 四样都在 finally 里还原，不把状态留给后面的见证。
+  //   “靠顺序活着”的教训见本函数开头 __keepBeat 那段注释。
+  try {
+    const CB = WA.rxCraftBrief;
+    const LSlocal = LS;
+    const keepSet = CB && typeof CB.getSettings === 'function' ? CB.getSettings() : null;
+    const keepWin = WA.mainWin;
+    const keepShape = WA.rxScan ? WA.rxScan.shape : undefined;
+    try {
+      if (CB && typeof CB.setSettings === 'function' && keepSet) {
+        CB.setSettings({ enabled: true });
+      }
+
+      // ① chat-threw：宿主取聊天上下文**抛异常**时，不能当作“没有样本”。
+      //   两者处置相反：前者是宿主接入坏了（要修），后者是 AI 还没说话（要等）。
+      //   桩必须带 localStorage：settingsBus 读设置走 (WA.mainWin || window).localStorage，
+      //   少了它 buildBlock 会先在 settings() 里读到空设置而返回 disabled —— 那就没跑到本码。
+      want('chat-threw', '宿主聊天上下文抛异常 ⇒ 记原因，不与“AI 还没说话”混为一谈');
+      trip('chat-threw', function () {
+        WA.mainWin = { localStorage: LSlocal,
+          SillyTavern: { getContext: function () { throw new Error('boom'); } } };
+        try {
+          CB.buildBlock({});
+          return CB.stat().lastReason;
+        } finally { WA.mainWin = keepWin; }
+      });
+
+      // ② no-sample：正文取到了但是空的（传空串走同一条口径）。
+      want('no-sample', '上一轮正文为空 ⇒ 不出块也不假装干净（空样本与“写得没问题”不是一回事）');
+      trip('no-sample', function () {
+        CB.buildBlock({ text: '   ' });
+        return CB.stat().lastReason;
+      });
+
+      // ③ no-sentence：有字但抽不出一句（纯结句符/成对引号，无实字尾段）。
+      want('no-sentence', '有字却切不出一句 ⇒ 拒判（分句器坏了与“文章无问题”不同）');
+      trip('no-sentence', function () {
+        return WA.rxDeRun.analyze('「」', { force: true }).reason;
+      });
+
+      // ④ no-paragraph / ⑤ no-chars：rxScan 读数面缺段 / 缺字。
+      //   ★ 这两条用桩模拟“切分器给出了空段表 / 零字数”，而不是去找一段真文本 ——
+      //   真文本里几乎不可能同时满足，硬找等于拿“恰好没见过”冒充“不可达”。
+      //   桩只动纯派生读数的入口，不写盘；被测的仍是各台自己的守卫分支。
+      if (WA.rxScan && typeof WA.rxScan.shape === 'function') {
+        const emptyShape = { ok: true, empty: false, chars: 0, paraLens: [], sentences: [], dialogueSpans: [], dialogueChars: 0, paraMean: 0, paraSep: 'single-newline' };
+        want('no-chars', '读数面零字数 ⇒ 对白占比拒判（分母为 0 时算出的比例不是比例）');
+        trip('no-chars', function () {
+          WA.rxScan.shape = function () { return emptyShape; };
+          try { return WA.rxDialogueRatio.analyze('abc', { force: true }).reason; }
+          finally { WA.rxScan.shape = keepShape; }
+        });
+        want('no-paragraph', '读数面零段落 ⇒ 段落负担拒判（一段都没有时“均值段落长度”无意义）');
+        trip('no-paragraph', function () {
+          WA.rxScan.shape = function () {
+            return Object.assign({}, emptyShape, { chars: 5, sentences: [{ raw: 'abc' }] });
+          };
+          try { return WA.rxParagraphMass.analyze('abc', { force: true }).reason; }
+          finally { WA.rxScan.shape = keepShape; }
+        });
+      }
+
+      // ⑥ no-unit-enabled：总台开着、18 台一台都不在场（全摘掉）。
+      //   这条是 v2.619.0 那个真缺陷的守卫：当时 18 台默认 enabled=false 而总台没传 force，
+      //   于是总台开着也恒返回本码 ⇒ 用户点了开关什么也不会发生。
+      want('no-unit-enabled', '18 台一齐缺场 ⇒ 总台如实自报（而不是输出一个空注入块冒充“干净”）');
+      trip('no-unit-enabled', function () {
+        const saved = {};
+        const units = (CB.UNITS || []).slice();
+        units.forEach(function (n) { saved[n] = WA[n]; delete WA[n]; });
+        try {
+          CB.buildBlock({ text: '他说：走吧。好。' });
+          return CB.stat().lastReason;
+        } finally {
+          units.forEach(function (n) { if (saved[n]) WA[n] = saved[n]; });
+        }
+      });
+    } finally {
+      if (CB && typeof CB.setSettings === 'function' && keepSet) {
+        CB.setSettings({ enabled: !!keepSet.enabled, maxLines: keepSet.maxLines, includeWatch: keepSet.includeWatch });
+      }
+      WA.mainWin = keepWin;
+      if (WA.rxScan && keepShape !== undefined) WA.rxScan.shape = keepShape;
+    }
+  } catch (e) { /* 引擎缺席 ⇒ 六条如实落 missing，由门禁红灯 */ }
 
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });

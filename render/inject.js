@@ -279,7 +279,7 @@
     //   （只加分支不加源表 = 开关点了零效果；只加源表不加分支 = 声明了没人消费）。
     //   默认 **false**：这是**常驻**文本（每轮都在），与 style / appearanceLexicon 同一条理由 ——
     //   没开过这个设置面的人不该凭空多出一段约束，也看不到它是哪来的。
-    'directorRedline', 'rxCraftBrief'
+    'directorRedline', 'rxCraftBrief', 'realityEngine'
   ];
   const __REG = { key: LS_KEY, def: { sceneIntent: true, clock: true, background: true, people: true, currents: true, echoes: false, memory: true, opinion: false, pulse: true, ledger: true, digest: true,
         // 默认 **false**：与 rules.craft「未开启时不额外约束」一致。默认 true 会让所有
@@ -418,7 +418,7 @@ style: false,
         // v2.616.0（RTL-1）：本场动态红线。同 narrowConsumers 的理由取默认 true ——
         //   `directorRedline.buildBlock()` 在引擎开关关着（DEF.enabled=false）时恒返回 ''，
         //   默认开不产生任何 token；开了引擎才有那一段「禁止｜改为」的边界。
-        directorRedline: true }, module: 'render' };
+        directorRedline: true, realityEngine: true }, module: 'render' };
   // v2.3.0: 读路径统一走 settingsBus（写路径早已迁移）——可见性配置损坏此前静默回落默认
   /**
    * v2.4.0: 可见性读入口（含子键缺口自愈 + 声明完整性检查）。
@@ -727,6 +727,7 @@ style: false,
     consequenceSchedule: '该来的事',
     appointment: '说好的事',
     socialEncounter: '亲历偶遇',
+    sceneNarrative: '眼前的旧事',
     timeLedger: '时间与期限',
     hearsayLedger: '听来的',
     farAccount: '别处也在走',
@@ -779,7 +780,7 @@ style: false,
     // v2.616.0（RTL-1）：本场动态红线的显示名。缺此项 ⇒ 失败台账（SRC_NAME）会把英文键名
     //   `directorRedline` 直接写给用户看。取名口径同 genGate：答「这一段是什么」，
     //   而不是「哪个模块产的」——它进正文的是那份边界清单，不是模块名。
-    directorRedline: '本场红线'
+    directorRedline: '本场红线', realityEngine: '真实引擎'
   };
   // ── v2.91.0 O4：开关两面对账 ──────────────────────────────────────────
   /**
@@ -901,6 +902,7 @@ style: false,
     //   sediment（v2.149.0）、worldBridge（v2.154.0）、diplomacy（v2.165.0）各付过一次学费。
     beatReport: 'worldaxis_beat_report_settings_v1',
     storylineAdvance: 'worldaxis_storyline_advance_settings_v1',
+    realityEngine: 'worldaxis_reality_engine_settings_v1',
     worldChanges: 'worldaxis_world_changes_settings_v1',
     beatLedger: 'worldaxis_beat_ledger_settings_v1', family: 'worldaxis_family_settings_v1',
     research: 'worldaxis_research_settings_v1', opportunity: 'worldaxis_opportunity_settings_v1',
@@ -1753,7 +1755,21 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v2.127.0（X2）：世界编年史。只报**已结算归档**里最近若干条（未结算暗流归既有 `currents` 源，
       //   两个源各答各的问题：那个答「此刻在酝酿什么」，这个答「此前发生过什么」）。
       //   显式标 hidden 的历史行由 `chrono.chronicle` 挡在表外，本块不另做一遍过滤。
-      if (vis.chrono && WA.chrono) { const chb = engineCall('chrono', function () { return WA.chrono.buildBlock(); }); if (chb) items.push({ source: '世界编年史', content: chb }); }
+      // 同一轮的两条来源必须使用同一镜头；未登记不等于全知。
+      // 镜头显示开关不决定知情权限；只有所有来源都关闭才可跳过查询。
+      const pov = SOURCES.some(k => vis[k]) && WA.perspective?.current
+        ? engineCall('perspective', function () { return WA.perspective.current(); }) : null;
+      const omniscient = !!(pov && pov.ok && pov.lens === 'omniscient');
+      const viewer = pov && pov.ok && (pov.lens === 'limited' || pov.lens === 'first') &&
+        Array.isArray(pov.persons) && pov.persons.length === 1 ? pov.persons[0] : '';
+      const archiveView = { excludeHorizon: !omniscient, excludePrivate: !omniscient };
+      // 私人叙事源共用：undefined 是显式全知，空串是无可授权的个人镜头。
+      const privateViewer = omniscient ? undefined : viewer || '';
+      if (viewer && vis.memory && WA.sceneNarrative?.encounterMemory) {
+        const b = engineCall('sceneNarrative', function () { return WA.sceneNarrative.encounterMemory(viewer, vis); });
+        if (b) items.push({ source: '眼前的旧事', content: b });
+      }
+      if (vis.chrono && WA.chrono) { const chb = engineCall('chrono', function () { return WA.chrono.buildBlock(archiveView); }); if (chb) items.push({ source: '世界编年史', content: chb }); }
       // v2.230.0（拓展 N12）：六条新注入源的分支消费点。
       //   与 SOURCES 同批登记（只加源表不加分支 = 声明了没人消费）；
       //   各处一律 engineCall 包裹 + 先判开关，缺模块时静默不出块（不抛）。
@@ -1767,7 +1783,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (vis.personalInventory && WA.personalInventory) { const pib = engineCall('personalInventory', function () { return WA.personalInventory.buildInventoryFeed('主角'); }); if (pib) items.push({ source: '随身行囊与财物', content: pib }); }
       if (vis.metabolismClock && WA.metabolismClock) { const mcb = engineCall('metabolismClock', function () { return WA.metabolismClock.buildVitalsFeed('主角'); }); if (mcb) items.push({ source: '生理代谢与体态', content: mcb }); }
       if (vis.healthPreflight && WA.healthPreflight) { const hpb = engineCall('healthPreflight', function () { return WA.healthPreflight.buildBlock(); }); if (hpb) items.push({ source: '系统健康与写作防线', content: hpb }); }
-      if (vis.antiOmniscience && WA.antiOmniscience) { const aob = engineCall('antiOmniscience', function () { return WA.antiOmniscience.buildBlock(); }); if (aob) items.push({ source: '防全知认知视界', content: aob }); }
+      if (vis.antiOmniscience && WA.antiOmniscience) { const aob = engineCall('antiOmniscience', function () { return WA.antiOmniscience.buildBlock(null, pov); }); if (aob) items.push({ source: '防全知认知视界', content: aob }); }
       if (vis.personaAnchor && WA.personaAnchor) { const pab = engineCall('personaAnchor', function () { return WA.personaAnchor.buildBlock(); }); if (pab) items.push({ source: '性格绝对锚定', content: pab }); }
       // v2.250.0（拓展）：四条新注入源的分支消费点。与 SOURCES 同批登记
       //   （只加源表不加分支 = 声明了没人消费）；一律 engineCall 包裹 + 先判开关，
@@ -1824,7 +1840,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       //   列出秘密名就是把未揭示剧情写进正文。本块是「只依据角色可知信息演绎」的引擎判据兜底。
       // v2.231.0（拓展 EXP-4）：探索与地理发现。**只在设了 viewer 时才有内容** ——
       //   未设观察者时 buildBlock 返回空串（不产全知版地图，这是本源的防泄露闸）。
-      if (vis.survey && WA.survey) { const sv = engineCall('survey', function () { return WA.survey.buildBlock(); }); if (sv) items.push({ source: '探索与地理发现', content: sv }); }
+      if (vis.survey && WA.survey) { const sv = engineCall('survey', function () { return WA.survey.buildBlock(privateViewer); }); if (sv) items.push({ source: '探索与地理发现', content: sv }); }
       // v2.231.0（拓展 EXP-5）：对抗场景。**只在设了 viewer 且他真参与过时才有内容** ——
       //   这是本源的防泄露闸：绝不产出「别人在打什么」的全知版战报。
       if (vis.contest && WA.contest) { const cs = engineCall('contest', function () { return WA.contest.buildBlock(); }); if (cs) items.push({ source: '对抗场景', content: cs }); }
@@ -1867,7 +1883,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (vis.agency && WA.agency) { const agb = engineCall('agency', function () { return WA.agency.buildBlock(); }); if (agb) items.push({ source: '行动调度', content: agb }); }
       if (vis.freight && WA.freight) { const frb = engineCall('freight', function () { return WA.freight.buildBlock(); }); if (frb) items.push({ source: '货运在途', content: frb }); }
       if (vis.storyChoice && WA.storyChoice) { const scb = engineCall('storyChoice', function () { return WA.storyChoice.buildBlock(); }); if (scb) items.push({ source: '故事分支', content: scb }); }
-      if (vis.commission && WA.commission) { const cmb = engineCall('commission', function () { return WA.commission.buildBlock(); }); if (cmb) items.push({ source: '委托履约', content: cmb }); }
+      if (vis.commission && WA.commission) { const cmb = engineCall('commission', function () { return WA.commission.buildBlock(privateViewer); }); if (cmb) items.push({ source: '委托履约', content: cmb }); }
       if (vis.investigation && WA.investigation) { const ivb = engineCall('investigation', function () { return WA.investigation.buildBlock(); }); if (ivb) items.push({ source: '线索调查', content: ivb }); }
       if (vis.operations && WA.operations) { const ob = engineCall('operations', function () { return WA.operations.buildBlock(); }); if (ob) items.push({ source: '运营结算', content: ob }); }
       // v2.189.0（缝 A1）：拍回报三档。**只出「按住的那一拍 + 待补的因 + 调整档的边界」**，
@@ -1880,7 +1896,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (vis.worldChanges && WA.worldChanges) { const wcb = engineCall('worldChanges', function () { return WA.worldChanges.buildBlock(); }); if(wcb) items.push({source:'世界变化摘要',content:wcb}); }
       if (vis.storylineAdvance && WA.storylineAdvance) { const sab = engineCall('storylineAdvance', function () { return WA.storylineAdvance.buildBlock(); }); if (sab) items.push({ source: '暗流阶段推进', content: sab }); }
       if (vis.family && WA.family) { const b = engineCall('family', function () { return WA.family.buildBlock(); }); if (b) items.push({ source: '共同生活', content: b }); }
-      if (vis.research && WA.research) { const b = engineCall('research', function () { return WA.research.buildBlock(); }); if (b) items.push({ source: '研究进程', content: b }); }
+      if (vis.research && WA.research) { const b = engineCall('research', function () { return WA.research.buildBlock(privateViewer); }); if (b) items.push({ source: '研究进程', content: b }); }
       if (vis.opportunity && WA.opportunity) { const b = engineCall('opportunity', function () { return WA.opportunity.buildBlock(); }); if (b) items.push({ source: '机会窗口', content: b }); }
       // v2.228.0(拓展 N10):历史留存与检索。**本源是本模块唯一需要「本轮输入」的注入源** ——
       //   OR 规则(因果相关**或**被提及,任一成立即入包)的输入面就是玩家这一句话。
@@ -1890,7 +1906,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       //   不是整部自传（整部有几百行，塞进正文会把正文挤没）。buildBlock 自己
       //   在关闭态 / 空归档时返回空串，故缺模块或缺章节时静默不出块。
       if (vis.worldAutobiography && WA.worldAutobiography) {
-        const ab = engineCall('worldAutobiography', function () { return WA.worldAutobiography.buildBlock(); });
+        const ab = engineCall('worldAutobiography', function () { return WA.worldAutobiography.buildBlock(archiveView); });
         if (ab) items.push({ source: '世界自传', content: ab });
       }
 
@@ -2049,7 +2065,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         const cib = engineCall('courtIntrigue', function () { return WA.courtIntrigue.buildBlock(); });
         if (cib) items.push({ source: '宫廷内斗', content: cib });
       }
-      if (vis.retrieval && WA.retrieval) {
+      if (vis.retrieval && WA.retrieval && omniscient) {
         const rq = (function () {
           try {
             const ctx0 = WA.mainWin.SillyTavern.getContext();
@@ -2071,7 +2087,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v2.63.0：社交漩涡。只报**仍在生效**的共同隐瞒与最近的关系经历。
       //   口径：秘密只对被持有者公开（未持有者在本块里看不到它）；已变淡的秘密不进正文块
       //   （它仍留在存档里，因为「秘密存在过」是事实，不是态度）。
-      if (vis.shadow && WA.shadow) { const sb = engineCall('shadow', function () { return WA.shadow.buildBlock(); }); if (sb) items.push({ source: '社交漩涡', content: sb }); }
+      if (vis.shadow && WA.shadow) { const sb = engineCall('shadow', function () { return WA.shadow.buildBlock(privateViewer); }); if (sb) items.push({ source: '社交漩涡', content: sb }); }
       // v2.63.0：悬案。只报**未结案**（open/stalled）的案与它的线索。
       //   特别注意它**不与「因果与情报」重复**：那块讲「某人以为」（可错），
       //   本块讲「查到了哪」（必须有据）——若二者同形，「有人怀疑是他」就会被读成「查实是他」。
@@ -2079,7 +2095,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (vis.offstageQueue && WA.offstageQueue) { const b = engineCall('offstageQueue', function () { return WA.offstageQueue.buildBlock(); }); if (b) items.push({ source: '退场人物', content: b }); }
       if (vis.actStep && WA.actStep) { const b = engineCall('actStep', function () { return WA.actStep.buildBlock(); }); if (b) items.push({ source: '行动回执', content: b }); }
       if (vis.tracePost && WA.tracePost) { const b = engineCall('tracePost', function () { return WA.tracePost.buildBlock(); }); if (b) items.push({ source: '可察觉的痕迹', content: b }); }
-      if (vis.misbelief && WA.misbelief) { const b = engineCall('misbelief', function () { return WA.misbelief.buildBlock(); }); if (b) items.push({ source: '他们以为', content: b }); }
+      if (vis.misbelief && WA.misbelief) { const b = engineCall('misbelief', function () { return WA.misbelief.buildBlock(privateViewer); }); if (b) items.push({ source: '他们以为', content: b }); }
       if (vis.threadSprout && WA.threadSprout) { const b = engineCall('threadSprout', function () { return WA.threadSprout.buildBlock(); }); if (b) items.push({ source: '长出来的线', content: b }); }
       if (vis.dormantLadder && WA.dormantLadder) { const b = engineCall('dormantLadder', function () { return WA.dormantLadder.buildBlock(); }); if (b) items.push({ source: '暗线阶梯', content: b }); }
       if (vis.consequenceSchedule && WA.consequenceSchedule) { const b = engineCall('consequenceSchedule', function () { return WA.consequenceSchedule.buildBlock(); }); if (b) items.push({ source: '该来的事', content: b }); }
@@ -2088,28 +2104,31 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         if (b) items.push({ source: '说好的事', content: b });
       }
       if (vis.socialEncounter && WA.socialEncounter) {
-        const b = engineCall('socialEncounter', function () { return WA.socialEncounter.buildBlock(); });
+        const b = engineCall('socialEncounter', function () { return WA.socialEncounter.buildBlock({ viewer: privateViewer }); });
         if (b) items.push({ source: '亲历偶遇', content: b });
       }
       if (vis.timeLedger && WA.timeLedger) { const b = engineCall('timeLedger', function () { return WA.timeLedger.buildBlock(); }); if (b) items.push({ source: '时间与期限', content: b }); }
-      if (vis.hearsayLedger && WA.hearsayLedger) { const b = engineCall('hearsayLedger', function () { return WA.hearsayLedger.buildBlock(); }); if (b) items.push({ source: '听来的', content: b }); }
-      if (vis.farAccount && WA.farAccount) { const b = engineCall('farAccount', function () { return WA.farAccount.buildBlock(); }); if (b) items.push({ source: '别处也在走', content: b }); }
-      if (vis.interlude && WA.interlude) { const b = engineCall('interlude', function () { return WA.interlude.buildBlock(); }); if (b) items.push({ source: '镜头之外', content: b }); }
-      if (vis.letterPost && WA.letterPost) { const b = engineCall('letterPost', function () { return WA.letterPost.buildBlock(); }); if (b) items.push({ source: '信', content: b }); }
+      if (vis.hearsayLedger && WA.hearsayLedger) { const b = engineCall('hearsayLedger', function () { return WA.hearsayLedger.buildBlock(privateViewer); }); if (b) items.push({ source: '听来的', content: b }); }
+      if (vis.farAccount && WA.farAccount && omniscient) { const b = engineCall('farAccount', function () { return WA.farAccount.buildBlock(); }); if (b) items.push({ source: '别处也在走', content: b }); }
+      if (vis.interlude && WA.interlude) { const b = engineCall('interlude', function () { return WA.interlude.buildBlock(privateViewer); }); if (b) items.push({ source: '镜头之外', content: b }); }
+      if (vis.letterPost && WA.letterPost) { const b = engineCall('letterPost', function () { return WA.letterPost.buildBlock(privateViewer); }); if (b) items.push({ source: '信', content: b }); }
       // v2.524.0（X6）：世界一句话 + 安静的权利（无事时明说「没有值得说的事」）。
       if (vis.worldBrief && WA.worldBrief) { const b = engineCall('worldBrief', function () { return WA.worldBrief.buildBlock(); }); if (b) items.push({ source: '世界近况', content: b }); }
       // 记忆块（visibility控制）
-      if (vis.memory && WA.memory) { const mb = engineCall('memory', function () { return WA.memory.buildMemoryBlock(); }); if (mb) items.push({ source: '记忆', content: mb }); }
+      if (vis.memory && WA.memory && omniscient) { const mb = engineCall('memory', function () { return WA.memory.buildMemoryBlock(); }); if (mb) items.push({ source: '记忆', content: mb }); }
       // v0.8.2: 人物主观记忆块（认知与信息不对称）
       // v0.9.8: 采样器接管——指数衰减采样 + 上下文相关召回，替代 slice(-8) 无差别截取
-      if (vis.memory && WA.memorySampler) {
-        const recent = engineCall('pmem', function () { return WA.pmem.recentText(4); }) || '';
-        const pb = engineCall('memorySampler', function () { return WA.memorySampler.buildBlock({ recentText: recent }); });
-        if (pb) items.push({ source: '主观记忆', content: pb });
-        else { const pb2 = engineCall('pmem', function () { return WA.pmem.buildBlock(); }); if (pb2) items.push({ source: '主观记忆', content: pb2 }); }
-      } else if (vis.memory && WA.pmem) { const pb = engineCall('pmem', function () { return WA.pmem.buildBlock(); }); if (pb) items.push({ source: '主观记忆', content: pb }); }
+      if (vis.memory && (omniscient || viewer)) {
+        const entries = omniscient ? undefined : engineCall('pmem', function () { return WA.pmem.recall(viewer, WA.pmem.CAP_TOTAL); });
+        if (omniscient || (Array.isArray(entries) && entries.length)) {
+          const recent = engineCall('pmem', function () { return WA.pmem.recentText(4); });
+          const pb = engineCall('memorySampler', function () { return WA.memorySampler.buildBlock({ recentText: recent, entries: entries }); }) ||
+            engineCall('pmem', function () { return WA.pmem.buildBlock(entries); });
+          if (pb) items.push({ source: '主观记忆', content: pb });
+        }
+      }
       // v0.8.3: 双层叙事摘要块（优先总述回退纪要）
-      if (vis.memory && WA.summarizer) { const sb = engineCall('summarizer', function () { return WA.summarizer.buildBlock(); }); if (sb) items.push({ source: '叙事摘要', content: sb }); }
+      if (vis.memory && WA.summarizer && omniscient) { const sb = engineCall('summarizer', function () { return WA.summarizer.buildBlock(); }); if (sb) items.push({ source: '叙事摘要', content: sb }); }
       // 舆情块
       if (vis.opinion && WA.opinion) { const ob = engineCall('opinion', function () { return WA.opinion.buildOpinionBlock(); }); if (ob) items.push({ source: '舆情', content: ob }); }
       // v0.8: 重大事件账本块
@@ -2146,6 +2165,12 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (vis.directorRedline && WA.directorRedline) {
         const rlb = engineCall('directorRedline', function () { return WA.directorRedline.buildBlock(); });
         if (rlb) items.push({ source: '本场红线', content: rlb });
+      }
+      if (vis.realityEngine && WA.realityEngine) {
+        const reality = engineCall('realityEngine', function () {
+          return WA.realityEngine.buildBlock(Array.isArray(ctx.chat) ? ctx.chat : c.chat, ctx.realityEvents);
+        });
+        if (reality) items.push({ source: '真实引擎', content: reality });
       }
       // v0.7: 近端事件一次性消费
       // v2.86.0 A5：本块既是读也是**写**（一次性消费要清 nearEvent），故整体守卫。

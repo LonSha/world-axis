@@ -858,6 +858,7 @@
     //   （export-contract 只认这张表里的模块）—— 而 render/inject.js 已经真读
     //   WA.directorRedline.buildBlock、ui/panel.js 真调 WA.directorReview.decide：
     //   注册面漏登等于「产品在用的成员不在承诺面上」，改名/删除会静默降级。
+    'engines/reality-engine.js': 'realityEngine',
     'engines/director-redline.js': 'directorRedline',
     'engines/director-review.js': 'directorReview',
     'engines/director-plan-log.js': 'directorPlanLog',
@@ -1107,7 +1108,8 @@
     // v2.616.0（RVW-3）：生成前审稿台的两个设置项。它们只在 directorReview 装载时才有控件
     //   （引擎缺席时那一节如实降级成一行说明）⇒ 归 cond 档而非 ids 档：写进 ids 会在
     //   「模块未装载」的装载序用例里被判成恒缺的假红。
-    { page: 'inject', ids: [], cond: ['wa-collector-enabled','wa-collector-tokens','wa-changes-enabled','wa-rvw-enabled','wa-rvw-maxage','wa-budget-source-board','wa-inj-arc','wa-inj-arc-out','wa-inj-arc-absent'] },
+    { page: 'inject', ids: [], cond: ['wa-collector-enabled','wa-collector-tokens','wa-changes-enabled','wa-rvw-enabled','wa-rvw-maxage','wa-budget-source-board','wa-inj-arc','wa-inj-arc-out','wa-inj-arc-absent',
+      'wa-reality-enabled','wa-reality-mode','wa-reality-detail','wa-reality-msg'] },
     { page: 'tools', ids: [], cond: ['wa-par-round','wa-par-continue','wa-rfa-scan','wa-rfa-out','wa-opj-line','wa-fag-line','wa-ens-line','wa-byte-line','wa-cnt-line','wa-bnd-line','wa-pls-line','wa-psc-line','wa-cal-line','wa-tlx-line','wa-rfa-line'] },
     { page: 'events', ids: [], cond: ['wa-sc-capacity','wa-cm-capacity','wa-inv-capacity','wa-af-capacity','wa-ops-capacity'] },
     { page: 'desk', ids: ['wa-wdesk-ns', 'wa-wdesk-load', 'wa-wdesk-stat',

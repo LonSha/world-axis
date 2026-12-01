@@ -213,7 +213,8 @@ function runAll(a) {
   a(gt.limitsOf().inlineMs === 10800, 'B1 同进程探针上限 inline = 2700ms × 4 = 10800ms（实 ' + gt.limitsOf().inlineMs + '）');
   const ok = gt.withTimeout(function () { return 1; }, 200, 'ok');
   a(ok.ok === true && ok.timedOut === false, 'B2 withTimeout 对正常 fn 通过（实 ' + ok.ms + 'ms）');
-  const slow = gt.withTimeout(function () { const t = Date.now(); while (Date.now() - t < 30) {} return 0; }, 1, 'slow');
+  //   忙等用单调钟（同 perf-trace-v2102 的现场：宿主时钟回跳会让 `Date.now() - t < 30` 永真）。
+  const slow = gt.withTimeout(function () { const t = process.hrtime.bigint(); while (Number(process.hrtime.bigint() - t) < 3e7) {} return 0; }, 1, 'slow');
   a(slow.ok === false && slow.timedOut === true && slow.ms >= 30, 'B3 withTimeout 对超时 fn 判超时（实 ' + slow.ms + 'ms > 1ms）——判据是真谓词');
   const threw = gt.withTimeout(function () { throw new Error('boom'); }, 200, 'threw');
   a(threw.ok === false && threw.timedOut === false && /boom/.test(threw.error), 'B4 fn 抛错如实记档（不许冒充超时）：' + threw.error);

@@ -99,6 +99,11 @@ function commitsByR() {
       (map[n] = map[n] || []).push(sha);
     });
   });
+  // v2.620.0：isolated-run 的镜像仓是**合成基线**（一笔 `Independent baseline`、零个 R 号提交）。
+  //   此时 git 明明可用，但 B 段拿到的是一份空提交面 —— 直接跑下去会把「镜像仓没有历史」判成
+  //   「日志里每一节都是编的」（B3 会点名 244…293 全节）。那不是现场的真结论，是装置的边界。
+  //   故：一个 R 号都没读到 ⇒ 如实返回 null（走 B0 的 SKIP 分支，写明原因），不拿空集冒充对账。
+  if (Object.keys(map).length === 0) return null;
   return map;
 }
 
@@ -127,8 +132,8 @@ function runAll(a) {
   const byR = commitsByR();
   let skipped = '';
   if (!byR) {
-    skipped = 'git-unavailable';
-    a(!!skipped, 'B0: git 不可用 ⇒ 提交面对账 SKIP（原因 git-unavailable，不拿空集冒充“都对上了”）');
+    skipped = 'git-unavailable-or-synthetic-baseline';
+    a(!!skipped, 'B0: git 不可用或镜像仓无 R 号提交 ⇒ 提交面对账 SKIP（原因 ' + skipped + '，不拿空集冒充“都对上了”）');
   } else {
     const commitR = Object.keys(byR).map(Number).filter(function (n) { return n >= FLOOR; });
     const logOnly = t.uniq.filter(function (n) { return n >= FLOOR && commitR.indexOf(n) < 0; });

@@ -358,7 +358,14 @@ function jWarmSplit(W) {
     const P = W.perfTrace;
     const d0 = W.render.buildWorldSnapshot;
     let nonce = 0, k = 0;
-    const busy = function () { const t = Date.now(); while (Date.now() - t < 3) { /* 让两次调用耗时不同 */ } };
+    //   忙等 3ms 必须用**单调**时标（process.hrtime），不能用 Date.now()：
+  //   现场（v2.620.0 收口轮）宿主时钟回跳后，`Date.now() - t < 3` 会**永远为真**，
+  //   本锁在子进程里空转到超时 —— 全量回归当场卡死在 v2.82.0 这一节（两趟同一点）。
+  //   忙等的语义是「真的过了 3 毫秒」，那是**经过时间**，不是时刻；单调钟才是它的正确工具。
+  const busy = function () {
+    const t = process.hrtime.bigint();
+    while (Number(process.hrtime.bigint() - t) < 3e6) { /* 让两次调用耗时不同 */ }
+  };
     W.render.buildWorldSnapshot = function () { k++; if (k % 2 === 0) busy(); nonce++; return 'snap#' + nonce; };
     P.coldStart(); P.warmStart();
     const w = P.warmStart();

@@ -164,12 +164,16 @@ const BASE_ON = 293;        // 本测试面：出厂就开着的带 enabled 引�
 //   （判据见 tests/scene-intent-v2542.js 的 A 段）。于是它成为**第一个**「关着但有注入面」的机制，
 //   这不是漂移，是有意的设计：MECH 131→132、DORMANT 0→1、FULL_MECH 131→132，
 //   恒等式 MECH − RUNNING0 = DORMANT 仍成立（132 − 131 = 1）。
-const MECH = 134;           // 有注入面的机制数（v2.591.0: +arcGuideBridge；v2.584.0: +attireState）
-const DORMANT = 2;          // 关着但有注入面的（= sceneIntent + arcGuideBridge：出厂关、有注入面，见上）
+// v2.620.0（V30/V31/V32 三批收口 · 基线跟位）：三个基线常量按恒等式同批跟位 ——
+//   注入面 +4（realityEngine / directorRedline / recallCue / rxCraftBrief 四台都带 buildBlock 且出厂关），
+//   ⇒ MECH 134 → 138、DORMANT 2 → 6、FULL_MECH 134 → 138；BASE_ON 293 与 RUNNING0 132 不动
+//   （那四台本来就不在出厂 on 集里）。恒等式仍成立：138 − 132 = 6；FULL_RUNNING = 138 + (293 − 132) = 299（实测 299）。
+const MECH = 138;           // 有注入面的机制数（v2.620.0: +realityEngine/directorRedline/recallCue/rxCraftBrief）
+const DORMANT = 6;          // 关着但有注入面的（arcGuideBridge / sceneIntent / realityEngine / directorRedline / recallCue / rxCraftBrief）
 const RUNNING0 = 132;        // 出厂开 且 有注入面的（v2.584.0: +attireState）
 // full 后的 running 不是魔法数，是恒等式：全部有注入面的 + 出厂就开着的无注入面那些
 // v2.294.0：= MECH(103) − L3_EXCLUDES(35)。排除名单本身未变，变的只有 MECH。
-const FULL_MECH = 134; // 全开策略后 full 与出厂一致（134；v2.591.0 随 MECH 133→134 跟位；v2.584.0 随 MECH 132→133 跟位）
+const FULL_MECH = 138; // 全开策略后 full 与出厂一致（138；v2.620.0 随 MECH 134→138 跟位）
 const FULL_RUNNING = FULL_MECH + (BASE_ON - RUNNING0);
 
 // ═══ 装载环境 ═══════════════════════════════════════════════════════
@@ -355,8 +359,9 @@ function runB(a) {
   a(r4.ok === true && r4.tier === 'standard',
     'B5: full → standard 回滚成功且档位真回到 standard（实 ' + (r4 && (r4.tier || r4.reason)) + '）'
       + ' —— v2.542.6 之前这里是 no-history：full 无可开故不写栈，现在 full 真开了那一个', r4);
-  a(r4.turnedOff.slice().sort().join(',') === 'arcGuideBridge,sceneIntent' && r4.granted.length === 0,
-    'B5b: 回滚只收回 full 开的那一个（turnedOff ' + r4.turnedOff.join(',') + ' / granted ' + r4.granted.length + '）',
+  // v2.620.0 跟位：full 新开的从两台变六台（注入面 +4），名单是现场读数、逐字比对。
+  a(r4.turnedOff.slice().sort().join(',') === 'arcGuideBridge,directorRedline,realityEngine,recallCue,rxCraftBrief,sceneIntent' && r4.granted.length === 0,
+    'B5b: 回滚只收回 full 新开的那批（turnedOff ' + r4.turnedOff.join(',') + ' / granted ' + r4.granted.length + '）',
     r4.turnedOff);
   a(T.view().running === MECH - DORMANT,
     'B5c: 回到 standard 后 ' + (MECH - DORMANT) + ' 个机制在跑（full 新开的那一个已随回滚关掉，实 ' + T.view().running + '）');
@@ -425,8 +430,12 @@ function runC(a) {
   //   归因如实给 no-builder。断言点名到 ns 而不是数字：数字漂了看不出是谁。
   const nbNs = au.dormantRows.filter(function (r) { return r.reason === 'no-builder'; })
     .map(function (r) { return r.ns; }).sort();
-  a(nbNs.join(',') === 'arcPhase,characterDrive,injectTier',
-    'C3c: 「关着且没有注入面」的休眠者恰是叙事脊柱那三台纯读数引擎（' + nbNs.join(',') + '）'
+  // v2.620.0 跟位：「关着且无注入面」的名单从三台长到 49 台 —— V30 读者面十一台、V31/V32 的 rx-* 十九台，
+  //   以及 director* / jargonDebt / pacingFatigue / threadVisibility 等纯读数引擎。名单是**现场读数**：
+  //   按 ns 字典序逐字比对，多一台少一台都会红（不是放宽判据）。
+  const NB_NS_EXPECT = 'arcPhase,characterDrive,directorPlanLog,directorReview,injectTier,jargonDebt,pacingFatigue,readerAttention,readerConfusion,readerInjectTier,readerLoad,readerMemory,rewardLag,rxActionVerb,rxAdverbLoad,rxBeatDensity,rxChapterBeat,rxClauseChain,rxClicheDensity,rxConnectiveDensity,rxDeRun,rxDialogueRatio,rxDialogueTag,rxEmotionArc,rxForeshadowDebt,rxHookLoad,rxImageRepeat,rxInfoDensity,rxNumeralLoad,rxParagraphFlow,rxParagraphMass,rxPlaceAnchor,rxPovMix,rxPromiseLedger,rxPronounLoad,rxProseVoice,rxQuestionLoad,rxQuoteBalance,rxRepetition,rxSceneCut,rxSensorySpread,rxSentenceLength,rxSetupPayoff,rxStakesLedger,rxTagDump,rxTensionCurve,rxTimeAnchor,rxTransitionQuality,rxTranslationese,threadVisibility';
+  a(nbNs.join(',') === NB_NS_EXPECT,
+    'C3c: 「关着且没有注入面」的休眠者名单与登记逐字一致（' + nbNs.length + ' 台）'
       + ' —— 它们不写注入面，归因如实给 no-builder（不是丢档）', nbNs);
   // C4 玩家手动关掉一个默认开的 ⇒ 归因变 user-off（不是 default-off）
   const onRow = au.runningRows.filter(function (r) { return r.hasBuild; })[0];
@@ -453,7 +462,7 @@ function runC(a) {
   // C7 档位与归因交叉：applyTier('standard') 后 defaultOff 应降到 61
   T.applyTier('standard');
   const a4 = A.audit();
-  a(a4.byReason.defaultOff === DORMANT, 'C7: standard 后出厂关只剩 ' + DORMANT + ' 个（= sceneIntent + arcGuideBridge：有注入面但不在白名单里，实 ' + a4.byReason.defaultOff + '）—— 两个模块读的是同一个现场');
+  a(a4.byReason.defaultOff === DORMANT, 'C7: standard 后出厂关只剩 ' + DORMANT + ' 个（有注入面但不在 standard 白名单里的那六台，实 ' + a4.byReason.defaultOff + '）—— 两个模块读的是同一个现场');
 }
 
 // ═══ D 面：边界与不变量 ═════════════════════════════════════════════
@@ -495,7 +504,7 @@ function runD(a) {
   T2.applyTier('full');
   const g = T2.view().granted;
   a(g.length === DORMANT && g.indexOf('sceneIntent') >= 0 && g.indexOf('arcGuideBridge') >= 0,
-    'D2b: 全开只把出厂休眠的 sceneIntent / arcGuideBridge 记进 granted（' + g.join(',') + '）'
+    'D2b: 全开只把出厂休眠的那 ' + DORMANT + ' 台记进 granted（' + g.join(',') + '）'
       + ' —— 出厂就开着的 ' + RUNNING0 + ' 个一个都不进（否则 lite 回滚会误关它们）', g);
   a(g.indexOf('livingWorld') < 0, 'D2c: 出厂就开着的 livingWorld 不在 granted 里 —— 它不该被档位收回');
   // D3 回滚栈只装启用面（不装世界键、不装引擎设置副本）

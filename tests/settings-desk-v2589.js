@@ -91,7 +91,13 @@ function runAll(a) {
   const noSw = D.list({ only: 'no-enabled', limit: 400 });
   a(noSw.rows.length > 0 && noSw.rows.every(function (r) { return r.hasSwitch === false; }),
     'B4: only=no-enabled ⇒ 每行都没有开关（实 ' + noSw.rows.length + ' 行）');
-  const swOnly = D.list({ only: 'switchable', limit: 400 });
+  // v2.620.0：原 limit 写死 400，而当口径现场 switchable 已涨过 400 ⇒ rows 被分页截断，
+  //   于是 B4b（行数 == totals.switchable）变成「比较的是上限不是总数」。上限抬到 2000 并在下一条
+  //   断言「上限 > 总数」，让截断这件事再也无法冒充等值（判据本身不放松）。
+  const SW_LIMIT = 2000;
+  const swOnly = D.list({ only: 'switchable', limit: SW_LIMIT });
+  a(SW_LIMIT > all.totals.switchable,
+    'B4a: 本次取数上限 ' + SW_LIMIT + ' > 可翻面总数 ' + all.totals.switchable + '（否则下面的等值比的是上限）');
   a(swOnly.rows.length === all.totals.switchable,
     'B4b: only=switchable 的行数 = totals.switchable（' + swOnly.rows.length + '）');
   const kwMap = D.list({ only: 'all', kw: 'map', limit: 400 });

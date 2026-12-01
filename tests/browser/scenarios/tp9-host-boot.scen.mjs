@@ -35,8 +35,10 @@ function ok(name, cond, detail) {
 }
 
 async function waitFor(fn, ms) {
-  const t0 = Date.now();
-  while (Date.now() - t0 < ms) {
+  // v2.620.0 跟位：页内等待用 performance.now()（页内单调钟）—— 系统时钟回跳时
+  //   Date.now() 会往回跳，这个「等 ms 毫秒」的上限就变成无限。语义是经过时间。
+  const t0 = performance.now();
+  while (performance.now() - t0 < ms) {
     try { if (fn()) return true; } catch (_e) { /* 尚未就绪 */ }
     await window.__sleep(50);
   }

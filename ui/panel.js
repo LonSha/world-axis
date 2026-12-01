@@ -228,6 +228,7 @@
         // v2.616.0（RTL-1）：本场红线的显示名。与 render/inject.js 的 SOURCES / SRC_NAME /
         //   注入分支 source 名逐字同批登记 —— 只加源表不加显示名 ⇒ 注入页把开关渲染成
         //   裸英文键 `directorRedline`，而那是玩家唯一能开关它的地方。
+        realityEngine: '真实引擎',
         directorRedline: '本场红线',
     // v2.529.0（收口 v2560/【D】的 14 条缺口）：V28 新增的 14 个注入源**只进了源表、
     //   没进显示名表** ⇒ 注入页/导演页把这些开关渲染成裸英文键名，而那是用户唯一能
@@ -2506,6 +2507,15 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     out += '<div class="wa-sec">公开世界变化摘要 · 本轮世界变化</div>';
     if(WA.worldChanges)out+='<label><input id="wa-changes-enabled" type="checkbox" '+(WA.worldChanges.getSettings().enabled?'checked':'')+'/>启用公开世界变化摘要</label>';
     if(WA.worldChanges)out+='<div class="wa-item">'+esc(WA.worldChanges.view().text)+'</div>';
+    if (WA.realityEngine) {
+      const cfg = WA.realityEngine.getSettings();
+      const opt = (value, label, current) => '<option value="' + value + '"' + (value === current ? ' selected' : '') + '>' + label + '</option>';
+      out += '<div class="wa-sec">事件真实性提示（真实引擎）</div><label><input id="wa-reality-enabled" type="checkbox" ' + (cfg.enabled ? 'checked' : '') + '>启用事件真实性提示</label>'
+        + '<label>模式 <select id="wa-reality-mode">' + opt('world', '随世界观', cfg.mode) + opt('manual', '手动', cfg.mode) + '</select></label>'
+        + '<label>手动反馈 <select id="wa-reality-detail"' + (cfg.mode === 'manual' ? '' : ' disabled') + '>'
+        + opt('light', '精简', cfg.detail) + opt('standard', '标准', cfg.detail) + opt('detailed', '详细', cfg.detail) + '</select></label>'
+        + '<div class="wa-dim">只提示续写取证；不会替角色作答或执行事件。</div><div id="wa-reality-msg" role="status"></div>';
+    }
     out += '<div class="wa-sec">逐源共享预算看板</div>';
     out += (function(){
        const li=WA.store.get().lastInjection,v=li&&li.volume;
@@ -5066,6 +5076,22 @@ ${emptyDrill}
     '#wa-co-out', '#wa-ff-out', '#wa-inj-out', '#wa-rt-out'];
   function bindBody() {
     const $ = sel => panelEl.querySelector(sel);
+    const realityOn = $('#wa-reality-enabled'), realityMode = $('#wa-reality-mode'), realityDetail = $('#wa-reality-detail');
+    if (realityOn && realityMode && realityDetail && WA.realityEngine) {
+      const saveReality = function (patch) {
+        const r = WA.realityEngine.setSettings(patch);
+        const cfg = WA.realityEngine.getSettings();
+        realityOn.checked = cfg.enabled;
+        realityMode.value = cfg.mode;
+        realityDetail.value = cfg.detail;
+        realityDetail.disabled = cfg.mode !== 'manual';
+        const msg = $('#wa-reality-msg');
+        if (msg) msg.textContent = r.ok ? '已保存；下次生成生效。' : r.reason;
+      };
+      realityOn.onchange = () => saveReality({ enabled: realityOn.checked });
+      realityMode.onchange = () => saveReality({ mode: realityMode.value });
+      realityDetail.onchange = () => saveReality({ detail: realityDetail.value });
+    }
     const collectorOn=$('#wa-collector-enabled'),collectorCap=$('#wa-collector-tokens'),changesOn=$('#wa-changes-enabled');
     if(collectorOn)collectorOn.onchange=()=>{WA.injectCollector.setSettings({enabled:collectorOn.checked});renderBody();};
     if(collectorCap)collectorCap.onchange=()=>{WA.injectCollector.setSettings({maxTokens:Number(collectorCap.value)});renderBody();};

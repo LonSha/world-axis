@@ -86,13 +86,22 @@ function yieldedKeys(W) {
   //   故这里改按**产品自己的口径**枚举全集：`capabilityTier.shapeOf(k).hasBuild` 决定
   //   「什么算带产出面的机制」（与 yieldAttrib 同一个判据面），`buildBlock()` 非空决定
   //   「此刻有没有产出」（与 yieldAttrib 的 state=yield 同一个证据）。判据文字与阈值一字未改。
+  // v2.620.0 跟位：**「有产出」这个读数不能靠字符串化块对象**。产品侧 yieldAttrib 同时修了
+  //   同一处（`blockTextLen`）：现场 138 台带产出面的机制里 137 台返回字符串正文，
+  //   `arcGuideBridge` 返回块对象 `{ok,text,…}`（注入点按 `r.text` 取）。旧写法
+  //   `String(buildBlock()||'').length` 把它算成 `"[object Object]"`（15 字符）⇒ 一台**关着**的
+  //   引擎被点名「在产出」，B5「全关 ⇒ yield=0」于是永远不可能成立（B6/B6b/B7/B7b/N1b 全挂同一数字）。
+  //   这里与产品同一口径取正文，判据文字与阈值一字未改。
   const out = [];
   Object.keys(W).forEach(function (k) {
     let sh = null;
     try { sh = W.capabilityTier.shapeOf(k); } catch (e) { sh = null; }
     if (!sh || !sh.hasBuild) return;
-    let len = 0;
-    try { len = String(W[k].buildBlock() || '').length; } catch (e) { len = 0; }
+    let b = null;
+    try { b = W[k].buildBlock(); } catch (e) { b = null; }
+    const len = (typeof b === 'string') ? b.length
+      : (b && typeof b === 'object') ? String((b.text === undefined || b.text === null) ? '' : b.text).length
+      : 0;
     if (len > 0) out.push(k);
   });
   return out;
