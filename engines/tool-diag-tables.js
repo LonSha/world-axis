@@ -22,6 +22,7 @@
 
   const MODULE_EXPORTS = {
     'engines/whereabouts.js': 'whereabouts',   // V33 EX3
+    'engines/world-checkup.js': 'worldCheckup',   // V33 EX4
     'engines/request-attrib.js': 'requestAttrib',   // V33 OP3
     'engines/trust-repair.js': 'trustRepair',   // 2.524.0: OPV29-25 脚手架生成
     'engines/schedule-loop.js': 'scheduleLoop',   // 2.524.0: OPV29-25 脚手架生成

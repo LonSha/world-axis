@@ -3436,6 +3436,14 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
    *     把两者压成一个绿点，正是「点了没反应」的另一种写法；
    *   · 关掉的模块其待办不出现（如实进 skipped），不静默当成「没有待办」。
    */
+  /** V33 EX4：世界体检卡。渲染体在 engines/world-checkup.js 的 card()（读数与 HTML 同一处、转义自带），
+   *  此处只转发；模块缺席即报读数缺口，不画一张全绿的空卡。 */
+  function worldCheckupCard() {
+    if (!(WA.worldCheckup && typeof WA.worldCheckup.card === 'function')) {
+      return '<div class="wa-dim" data-wa-checkup="absent">世界体检模块缺席（engines/world-checkup.js 未装载）—— 这不是「一切正常」，是读数缺口</div>';
+    }
+    return WA.worldCheckup.card();
+  }
   function renderHealth() {
     // 用模块级 esc（走 WA.sanitize.html 的唯一出口）——不另立一份局部转义：
     //   两份转义实现正是「证据与判据不同宽」的老毛病，且死子面门禁只看 `WA.<ns>.<mem>` 字面形态。
@@ -3450,6 +3458,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     const cpc = (WA.campaign && WA.campaign.getSettings) ? WA.campaign.getSettings() : null;
     const cpOn = !!(cpc && cpc.enabled);
     return `
+      ${worldCheckupCard()}
       <div class="wa-sec">世界期刊</div>
       <label class="wa-row">刊物标识 <input id="wa-periodical-id" value="world-paper" maxlength="40"/></label>
       <label class="wa-row">刊名 <input id="wa-periodical-name" value="世界日报" maxlength="80"/></label>

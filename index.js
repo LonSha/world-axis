@@ -858,6 +858,8 @@
     'engines/trust-repair.js',
     // V33 EX3：人在哪的唯一读口（world.where + dayRoute + calendar）。纯读，调用期才读依赖。
     'engines/whereabouts.js',
+    // V33 EX4：世界体检（纯读汇总 save-health / round-cost / narrow-consumers / world-health / rejectRecovery）。调用期才读依赖。
+    'engines/world-checkup.js',
     // v2.524.0（X6）：世界简报 —— 拼图板 / 世界一句话 / 安静的权利 / 世界年表。
     //   硬依赖：须晚于 engines/hearsay-ledger.js（拼图板读它落的 shard）；
     //   须早于 render/inject.js（注入读 worldBrief.buildBlock()）。

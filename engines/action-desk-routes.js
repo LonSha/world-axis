@@ -29,6 +29,10 @@
       if (WA.requestAttrib && typeof WA.requestAttrib.view === 'function') return WA.requestAttrib.view(o || {});
       return { ok: false, refusal: 'request-attrib-unavailable' };
     },
+    'worldCheckup.build': function () {   // V33 EX4：只读路由，无副作用
+      if (WA.worldCheckup && typeof WA.worldCheckup.build === 'function') return WA.worldCheckup.build();
+      return { ok: false, refusal: 'world-checkup-unavailable' };
+    },
     'whereabouts.board': function () {   // V33 EX3：只读路由，无副作用
       if (WA.whereabouts && typeof WA.whereabouts.board === 'function') return WA.whereabouts.board();
       return { ok: false, refusal: 'whereabouts-unavailable' };
