@@ -345,7 +345,10 @@ function runAll(A) {
   //   B3 orderLen 651 → 659（LOAD_ORDER 现场 659 行，order-violation 仍 0）；
   //   B5 722/663/678 → 730/671/686（账本 671 由 module-registry-gate --update 落定）。
   //   口径一字未改：全部是 `node tests/module-cycle-gate-v2107.js` 的现场读数，不是放宽判据。
-  A(a.files === 687 && a.aliasFiles === 687 && a.refFiles === 683,
+  // v2.623.0（V35 玩家面十八台 + V36 玩家面十八台）跟位：687/687/683 → 723/723/719（三数同步 +36）。
+  //   +36 是这 36 个 engines/player-*.js 全部进产品面（engines/ 目录本来就在 DIRS 里），且每个都 require
+  //   core/store.js 等既有模块 ⇒ 有引用数同步 +36。口径一字未改（「有人引用即算」）。
+  A(a.files === 723 && a.aliasFiles === 723 && a.refFiles === 719,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -625,7 +628,14 @@ function runAll(A) {
 //   （调用期读 WA.clock / WA.rxKit.BANDS / store 等）⇒ B2 调用期 4335 → 4337、合计 4932 → 4934；装载期 597 不动
 //   （rx-kit 进 core 首帧但零 registerModule 尾读，craft-brief 引擎进惰性档，两者都不产生装载期边）。
 //   口径一字未改：现场复算读数，不是放宽判据。
-A(a.edgesLoad === 611 && a.edgesCall === 4405 && a.edgesAll === 5016 && a.identityOk,
+// v2.623.0 跟位：611 + 4405 = 5016 → 647 + 4679 = 5326。拆解逐项可核：
+  //   装载期 +36 = 36 台尾部各一次 `WA.registerModule('engines/player-*.js', …)`（与 module-registry-gate
+  //     报的装载期边 647 同源，不是一个仓两套口径）；
+  //   调用期 +274 = 238 + 36：238 是这 36 台自己读的 (file,ns) 去重对（每台读 store / clock / settingsBus /
+  //     evolution / modules / playerIndex 等约 7 个，38 个 player 文件中 36 台新文件合计 238 对）；
+  //     36 是 ui/pages/overview-blocks.js 新增的 36 个 player ns 读点（V36 双块 + V35 块各读 18 台）。
+  //   两边分开记：装载期是尾调 registerModule 的一对一，调用期是「谁真读了谁」，不许用一个数替另一个。
+  A(a.edgesLoad === 647 && a.edgesCall === 4679 && a.edgesAll === 5326 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -831,7 +841,10 @@ A(a.edgesLoad === 611 && a.edgesCall === 4405 && a.edgesAll === 5016 && a.identi
 // v2.585.0（R261）：appearanceLexicon 命名空间入库（静态提供方 +1）且无产品读点（读面不动）
 //   ⇒ 静态提供方 648 → 649、账本 591 → 592、读面仍 598。差额 649−592=57 与回填前**同量**
 //   （三面同步记账，B6 漂移口径不动）。
-A(a.nsProvided === 730 && a.nsLedger === 671 && a.nsRead === 686,
+// v2.623.0 跟位：730/671/686 → 766/707/722（三面各 +36）。静态提供方 +36 = 36 台各一个命名空间；
+  //   账本 707 的真源是 tests/module-registry-ledger.json（与 module-registry-gate 报的「命名空间 707」同值），
+  //   本常量必须跟账本走而不是跟上一版自己的冻结值走；读面 +36 = overview-blocks 的 36 个读点（同上条）。
+  A(a.nsProvided === 766 && a.nsLedger === 707 && a.nsRead === 722,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽

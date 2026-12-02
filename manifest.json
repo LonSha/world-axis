@@ -7,9 +7,9 @@
   "js": "index.js",
   "css": "style.css",
   "author": "LonSha & sutured sources",
-  "version": "2.620.0",
+  "version": "2.623.0",
   "auto_update": false,
   "minimum_client_version": "1.12.0",
   "generate_interceptor": "worldAxisGenerateInterceptor",
-  "buildId": "a1b7c3d9e2f5"
+  "buildId": "c80495e12604326f2a5f6514c8efe8a27c995008"
 }

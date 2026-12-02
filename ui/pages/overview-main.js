@@ -37,6 +37,9 @@
   // v2.413.0（OPV24-1）：世界脉搏聚合块转发。同一条契约：缺席返回空串。
   let worldPulseBlock = function () { return ''; };
   let v24CivilBlock = function () { return ''; };
+  // v2.623.0（V36 玩家面）：十八台只读读数块。同一条契约 —— 模块缺席时返回空串，绝不兜底造读数。
+  let v36PlayerBlock = function () { return ''; };
+  let v35PlayerBlock = function () { return ''; };
   // v2.519.0（空间引擎接线）：局部网格只读块。同一条契约：缺席返回空串。
   let localGridBlock = function () { return ''; };
   /**
@@ -56,6 +59,8 @@
     if (typeof ctx.v23StitchBlock === 'function') v23StitchBlock = ctx.v23StitchBlock;
     if (typeof ctx.worldPulseBlock === 'function') worldPulseBlock = ctx.worldPulseBlock;
     if (typeof ctx.v24CivilBlock === 'function') v24CivilBlock = ctx.v24CivilBlock;
+    if (typeof ctx.v36PlayerBlock === 'function') v36PlayerBlock = ctx.v36PlayerBlock;
+    if (typeof ctx.v35PlayerBlock === 'function') v35PlayerBlock = ctx.v35PlayerBlock;
     if (typeof ctx.localGridBlock === 'function') localGridBlock = ctx.localGridBlock;
     return API;
   }
@@ -698,7 +703,7 @@
           ${visLine}
         </div>
       </details>
-      <div data-omniscient>${heartbeatBlock()}${evictBlock()}${randBlock()}${clockBlock()}${bridgeBlock()}${lonshaBlock()}${v22OmensBlock()}${v23StitchBlock()}${v24CivilBlock()}${localGridBlock()}</div>
+      <div data-omniscient>${heartbeatBlock()}${evictBlock()}${randBlock()}${clockBlock()}${bridgeBlock()}${lonshaBlock()}${v22OmensBlock()}${v23StitchBlock()}${v24CivilBlock()}${localGridBlock()}${v36PlayerBlock()}${v35PlayerBlock()}</div>
       <details class="wa-details" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">
         <summary style="cursor:pointer;opacity:0.75;font-size:12px;">⚡ 工作流节点开关（${nodes.length}）</summary>
         <div class="wa-sec" style="margin-top:4px;">工作流节点开关</div>

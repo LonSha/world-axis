@@ -328,7 +328,49 @@ const NS_FIELD_MAP = {
   pacingFatigue: 'engines/pacing-fatigue.js',
   readerConfusion: 'engines/reader-confusion.js',
   readerInjectTier: 'engines/reader-inject-tier.js',
-  readerSurface: 'engines/reader-surface.js'
+  readerSurface: 'engines/reader-surface.js',
+  // v2.623.0（V35 玩家面 EXV35-1~18）：十八台新 ns。与 v2.409.0 / v2.618.0 同一条教训的第三次发生 ——
+  //   不登记 ⇒ 本门禁判「ns 面漂移（static-only）」18 条，读数上像接线断裂，其实只是十八个新文件。
+  //   三处口径必须同批：本表 / index.js 与 tests/run.js 两份装载清单 / 各引擎的 registerModule 调用。
+  playerNote: 'engines/player-note.js',
+  playerTodo: 'engines/player-todo.js',
+  playerWish: 'engines/player-wish.js',
+  playerClue: 'engines/player-clue.js',
+  playerGrudge: 'engines/player-grudge.js',
+  playerPraise: 'engines/player-praise.js',
+  playerQuestion: 'engines/player-question.js',
+  playerOath: 'engines/player-oath.js',
+  playerGift: 'engines/player-gift.js',
+  playerDebt: 'engines/player-debt.js',
+  playerSecret: 'engines/player-secret.js',
+  playerRumorHeard: 'engines/player-rumor-heard.js',
+  playerMood: 'engines/player-mood.js',
+  playerGoal: 'engines/player-goal.js',
+  playerMapNote: 'engines/player-map-note.js',
+  playerSupply: 'engines/player-supply.js',
+  playerSelfView: 'engines/player-self-view.js',
+  playerIndex: 'engines/player-index.js',
+  // v2.623.0（V36 玩家面 EXV36-1~18）：十八台新 ns。第四次同一条教训 ——
+  //   不登记 ⇒ 本门禁判「ns 面漂移（static-only）」18 条，读数上像接线断裂，其实只是十八个新文件。
+  //   三处口径必须同批：本表 / index.js 与 tests/run.js 两份装载清单 / 各引擎的 registerModule。
+  playerUnknowns: 'engines/player-unknowns.js',
+  playerUnspoken: 'engines/player-unspoken.js',
+  playerStake: 'engines/player-stake.js',
+  playerLeakMap: 'engines/player-leak-map.js',
+  playerWindow: 'engines/player-window.js',
+  playerLesson: 'engines/player-lesson.js',
+  playerTaboo: 'engines/player-taboo.js',
+  playerKeepsake: 'engines/player-keepsake.js',
+  playerSilence: 'engines/player-silence.js',
+  playerProvenance: 'engines/player-provenance.js',
+  playerTwoTell: 'engines/player-two-tell.js',
+  playerHypo: 'engines/player-hypo.js',
+  playerDeadline: 'engines/player-deadline.js',
+  playerEcho: 'engines/player-echo.js',
+  playerFade: 'engines/player-fade.js',
+  playerContra: 'engines/player-contra.js',
+  playerReckon: 'engines/player-reckon.js',
+  playerDeck: 'engines/player-deck.js',
 };
 
 /**

@@ -684,6 +684,12 @@
   function v24CivilBlock() { return __obBind() ? WA.panelOverviewBlocks.v24CivilBlock() : ''; }
   // v2.519.0（空间引擎接线）：局部网格只读块转发。同上，直写 `WA.panelOverviewBlocks.<mem>`。
   function localGridBlock() { return __obBind() ? WA.panelOverviewBlocks.localGridBlock() : ''; }
+  // v2.623.0（V36 玩家面）：十四本簿子 + 四台只读台。同上，直写 `WA.panelOverviewBlocks.<mem>`
+  //   —— 死子面门禁的引用正则只认 `WA.<ns>.<mem>` 字面形态；写成中间变量会被报 self-only。
+  function v36PlayerBlock() { return __obBind() ? WA.panelOverviewBlocks.v36PlayerBlock() : ''; }
+  // v2.623.0（V35 玩家面补接）：V35 批次当初只写了引擎、漏了消费点（零读 ns 未定性 18 条）。
+  //   本次把它补成真读点，与 V36 块同形。
+  function v35PlayerBlock() { return __obBind() ? WA.panelOverviewBlocks.v35PlayerBlock() : ''; }
   // <<<OPV22-4 OVERVIEW-BLOCKS END>>>
   // <<<OPV24-1 WORLD-PULSE BEGIN>>>
   // ══ OPV24-1（2.413.0）：世界脉搏聚合块 ══
@@ -721,7 +727,9 @@
         v23StitchBlock: v23StitchBlock,
         worldPulseBlock: worldPulseBlock,
         v24CivilBlock: v24CivilBlock,
-        localGridBlock: localGridBlock
+        localGridBlock: localGridBlock,
+        v36PlayerBlock: v36PlayerBlock,
+        v35PlayerBlock: v35PlayerBlock
       });
     }
     return true;

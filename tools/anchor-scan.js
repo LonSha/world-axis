@@ -55,7 +55,7 @@ const PATTERNS = [
     // 反向排除：文件常量（相对路径形态）归 target 面，不当锚点。
     exclude: function (name, val) {
       return /^(REL|FILE|PATH|MOD|SRC|TARGET)[A-Z0-9_]*$/.test(name)
-        || /^[a-z][\w.-]*\/[\w.-]+\.js$/.test(val)
+        || /^[a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js$/.test(val)
         // v2.133.0（O18 第二刀）：**声明串**（`const A = 'x', B = 'y';`）不是锚点原文。
         //   现场取证（/tmp/wa_o18g.js，全仓非统一档锁实测）：`anchor-const` 的 5 条假锚点
         //   100% 是声明串 —— journal-v2940（`ORG` / `STORE` / `DIAG` / `PANEL` 一条串）、
@@ -102,20 +102,20 @@ const PATTERNS = [
   { id: 'file-const-multi', what: "const A = 'engines/x.js'; / const A = 'x', B = 'engines/y.js';（声明串里的文件常量）",
     re: /\bconst\s+([^;]*?)\s*;/g,
     kind: 'target', group: 0,
-    each: /\b([A-Z][A-Z0-9_]*)\s*=\s*(['"`])([a-z][\w.-]*\/[\w.-]+\.js)\2/g },
+    each: /\b([A-Z][A-Z0-9_]*)\s*=\s*(['"`])([a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\2/g },
   { id: 'path-join', what: 'path.join(BASE, "rel")',
-    re: /path\.join\(\s*BASE\s*,\s*(['"])([a-z][\w.-]*\/[\w.-]+\.js)\1\s*\)/g,
+    re: /path\.join\(\s*BASE\s*,\s*(['"])([a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\1\s*\)/g,
     kind: 'target', group: 2 },
   { id: 'src-override', what: "{ 'rel': … }（srcOverride 的键）",
-    re: /srcOverride\s*:\s*\{\s*(['"])([a-z][\w.-]*\/[\w.-]+\.js)\1/g,
+    re: /srcOverride\s*:\s*\{\s*(['"])([a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\1/g,
     kind: 'target', group: 2 },
   // v2.131.0（O18）：**目标面第二档**——原先 4 把锁卡在「认不出目标文件」。
   //   现场形态是 `const REL = 'engines/x.js'` 之外的三种：数组元素、对象值、模板拼接。
   { id: 'rel-array', what: "['engines/x.js'] / [ 'rel' ]（数组里的相对路径）",
-    re: /\[\s*(['"])([a-z][\w.-]*\/[\w.-]+\.js)\1\s*\]/g,
+    re: /\[\s*(['"])([a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\1\s*\]/g,
     kind: 'target', group: 2 },
   { id: 'rel-plain-value', what: "rel: 'engines/x.js'（对象字段里的相对路径）",
-    re: /(?:\brel|\bpath|\bfile)\s*:\s*(['"])([a-z][\w.-]*\/[\w.-]+\.js)\1/g,
+    re: /(?:\brel|\bpath|\bfile)\s*:\s*(['"])([a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\1/g,
     kind: 'target', group: 2 },
   // ── v2.134.0（O18 第三刀）：**站点表记录形态**（配对核验） ─────────────
   //   现场形态（8 把未识别锁里占 5 把，/tmp/wa_o18_3detail.js 逐条取证）：
@@ -137,7 +137,7 @@ const PATTERNS = [
     //   不为它写更宽的正则（那会把函数体等大块代码当成记录吞进来）。
     re: /\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g,
     kind: 'pair',
-    tgt: /\b(?:rel|file|engine|path)\s*:\s*(['"])([a-z][\w.-]*\/[\w.-]+\.js)\1/g,
+    tgt: /\b(?:rel|file|engine|path)\s*:\s*(['"])([a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\1/g,
     anc: /\b(?:anchor|copyAnchor|neu)\s*:\s*(['"`])((?:\\.|(?!\1)[\s\S])*)\1/g },
   // ── 自由锚点形态（非记录） ──────────────────────────────────────────
   //   · style-craft-v2510：`const anchor = 'const PERSP_TEXT = {';`（局部锚点常量）
@@ -168,7 +168,7 @@ const PATTERNS = [
   //     按本仓「零消费能力当场删」纪律删除。
   //   · tools-v2110：`const src23 = srcOf('tools/gen-lock.js');`（取源码文件的调用）
   { id: 'srcOf-call', what: "srcOf('tools/x.js')（取源码文件的调用）",
-    re: /\bsrcOf\(\s*(['"])([a-z][\w.-]*\/[\w.-]+\.js)\1\s*\)/g,
+    re: /\bsrcOf\(\s*(['"])([a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\1\s*\)/g,
     kind: 'target', group: 2 },
   //   · docs-archive-gate-v2120：`const README_REL = 'README.md';`（**文档**文件常量；
   //     既有 `file-const-multi` 只收 `…/….js`，文档门的目标文件因此认不出）
@@ -194,7 +194,7 @@ const PATTERNS = [
     re: /\bconst\s+(anchor(?:[0-9]+|[A-Z][A-Z0-9_]*))\s*=\s*(['"`])((?:\\.|(?!\2)[\s\S])*)\2/g,
     kind: 'anchor', group: 3 },
   { id: 'path-resolve-parent', what: "path.resolve(__dirname, '../engines/x.js')（以 __dirname 上跳取目标文件）",
-    re: /path\.(?:resolve|join)\(\s*__dirname\s*,\s*(['"])(\.\.\/[a-z][\w.-]*\/[\w.-]+\.js)\1\s*\)/g,
+    re: /path\.(?:resolve|join)\(\s*__dirname\s*,\s*(['"])(\.\.\/[a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\1\s*\)/g,
     kind: 'target', group: 2 },
   { id: 'mutation-row', what: "['name', '锚点原文', '替换串', fn]（变异表行：锚点与替换同在一行三元组）",
     re: /\[\s*(['"])([^'"\n]{2,60})\1\s*,\s*(['"])((?:\\.|(?!\3)[\s\S])*?)\3\s*,\s*(['"])((?:\\.|(?!\5)[\s\S])*?)\5\s*,/g,
@@ -568,7 +568,7 @@ function selfTest() {
     const o = Object.assign({}, p);
     o.exclude = function (name, val) {
       return /^(REL|FILE|PATH|MOD|SRC|TARGET)[A-Z0-9_]*$/.test(name)
-        || /^[a-z][\w.-]*\/[\w.-]+\.js$/.test(val);
+        || /^[a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js$/.test(val);
     };
     return o;
   });

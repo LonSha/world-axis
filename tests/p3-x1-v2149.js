@@ -76,8 +76,12 @@ const BROKEN = [
         // v2.517.0（V26 修欠账）：from/to 同步补上第九块 `${v24CivilBlock()}` —— V24 加块
     //   时本锚停在八块形态，from 作为子串仍部分命中而变成半破坏（omni 命中 0）。
     //   修法同前两笔：扩输入面（锚点跟现场走），不是削判据。
-from: "      <div data-omniscient>${heartbeatBlock()}${evictBlock()}${randBlock()}${clockBlock()}${bridgeBlock()}${lonshaBlock()}${v22OmensBlock()}${v23StitchBlock()}${v24CivilBlock()}${localGridBlock()}</div>\n",
-    to:   "      <div>${heartbeatBlock()}${evictBlock()}${randBlock()}${clockBlock()}${bridgeBlock()}${lonshaBlock()}${v22OmensBlock()}${v23StitchBlock()}${v24CivilBlock()}${localGridBlock()}</div>\n" },
+// v2.623.0（V36/V35 玩家面双块）跟位：from/to 同步补上第十一块 ${v36PlayerBlock()} 与
+    //   第十二块 ${v35PlayerBlock()} —— 与前三次（V22 第七块 / V23 第八块 / V26 第九块）
+    //   逐字同族：加块时锚点停在旧块数，from 作为子串部分命中而变成半破坏（N0 报 omni(0)）。
+    //   修法同前：扩输入面（锚点跟现场走），不是削判据。
+    from: "      <div data-omniscient>${heartbeatBlock()}${evictBlock()}${randBlock()}${clockBlock()}${bridgeBlock()}${lonshaBlock()}${v22OmensBlock()}${v23StitchBlock()}${v24CivilBlock()}${localGridBlock()}${v36PlayerBlock()}${v35PlayerBlock()}</div>\n",
+    to:   "      <div>${heartbeatBlock()}${evictBlock()}${randBlock()}${clockBlock()}${bridgeBlock()}${lonshaBlock()}${v22OmensBlock()}${v23StitchBlock()}${v24CivilBlock()}${localGridBlock()}${v36PlayerBlock()}${v35PlayerBlock()}</div>\n" },  // v2.623.0 跟位：十二块（+v36/v35 玩家面）
   { key: 'writeset', rel: 'engines/sediment.js',
     from: "    setSettings: saveSettings,\n",
     to:   "    setSettingsX: saveSettings,\n" }

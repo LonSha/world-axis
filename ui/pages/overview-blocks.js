@@ -937,6 +937,167 @@
         + '连线仅表示同平面相邻，不含距离、不含方位。</div></div>', bad);
     } catch (e) { return ''; }
   }
+  // ══ V36 玩家面：十八台只读读数（v2.623.0 · EXV36-1~18）══════════════════════
+  /**
+   * ── 为什么这一块必须存在（与 v22OmensBlock / v23StitchBlock 同一条理由）──
+   *   V36 的十八台引擎若只被 tests 读，dead-export-gate 会逐条报 self-only / unwired。
+   *   那不是误报 —— 「能算但没人看得见」的账本就是死的。但它们的**写口**
+   *   （add / update / remove）不该由面板代按：玩家自己的簿子只能玩家自己写。
+   *   所以本块只接 `view()` 一个只读口，一个写口都不接。
+   *
+   * ── 三条口径（与 V22 / V23 逐字同源）────────────────────────────
+   *   ① 只读、零动作：只调 view()；本块绝不调 add / update / remove。
+   *   ② 缺席即缺席：引擎不在场就写「未装载」，不补默认读数、不假装 0 条。
+   *      「休眠」（开关关着）与「未装载」（模块不在场）必须是两句话。
+   *   ③ 不新增控件：零 button / input / id=" —— 不触碰 UI 绑定守卫。
+   *
+   * ── 为什么直写 `WA.<ns>.view()` 而不做表驱动动态取 ────────────────
+   *   module-cycle-gate 的读面是**静态正则**，只认 `WA.<ns>.<mem>` 字面形态。
+   *   写成 `WA[sp.ns].view()` 时，人眼里已经接上了、判据眼里还没接 —— 那是假消费点
+   *   （v2.409.0 / v2.618.0 先后付过两次价）。下面十八行就是十八个 ns 的真读点。
+   */
+  function v36PlayerBlock() {
+    const rows = [];
+    let bad = false;
+
+    const READERS = [
+      { label: '未知', ns: 'playerUnknowns', read: function () { return WA.playerUnknowns.view(); } },
+      { label: '未言', ns: 'playerUnspoken', read: function () { return WA.playerUnspoken.view(); } },
+      { label: '押注', ns: 'playerStake', read: function () { return WA.playerStake.view(); } },
+      { label: '泄径', ns: 'playerLeakMap', read: function () { return WA.playerLeakMap.view(); } },
+      { label: '时窗', ns: 'playerWindow', read: function () { return WA.playerWindow.view(); } },
+      { label: '教训', ns: 'playerLesson', read: function () { return WA.playerLesson.view(); } },
+      { label: '雷区', ns: 'playerTaboo', read: function () { return WA.playerTaboo.view(); } },
+      { label: '念物', ns: 'playerKeepsake', read: function () { return WA.playerKeepsake.view(); } },
+      { label: '沉默', ns: 'playerSilence', read: function () { return WA.playerSilence.view(); } },
+      { label: '来源', ns: 'playerProvenance', read: function () { return WA.playerProvenance.view(); } },
+      { label: '两说', ns: 'playerTwoTell', read: function () { return WA.playerTwoTell.view(); } },
+      { label: '假说', ns: 'playerHypo', read: function () { return WA.playerHypo.view(); } },
+      { label: '期限', ns: 'playerDeadline', read: function () { return WA.playerDeadline.view(); } },
+      { label: '复读', ns: 'playerEcho', read: function () { return WA.playerEcho.view(); } },
+      { label: '褪色', ns: 'playerFade', read: function () { return WA.playerFade.view(); } },
+      { label: '对冲', ns: 'playerContra', read: function () { return WA.playerContra.view(); } },
+      { label: '结账', ns: 'playerReckon', read: function () { return WA.playerReckon.view(); } },
+      { label: '台面', ns: 'playerDeck', read: function () { return WA.playerDeck.view(); } },
+    ];
+
+    /** V36 的读数取句：十四台写入簿 + 四台只读台的 view() 同一形状（ok / enabled / total / text）。
+     *  与 V35 块那份**刻意不共用**（同名同体在 dup-decl-gate 下就是「静默覆盖」）：
+     *  V36 多一档 `source-absent`（只读台读不到源时不替它算 0），故文案与判据都不同。 */
+    function line36(v) {
+      if (!v || typeof v !== 'object') return { sum: '无读数', note: 'V36 view() 没有返回对象 —— 不补默认值' };
+      if (v.ok === false) return { sum: '读不出', note: 'V36 view() 被拒：' + esc(v.reason || '?') };
+      if (v.enabled === false) return { sum: '休眠', note: 'V36 开关关着（设置页可开）' };
+      if (Number(v.count) === 0 && v.reason && String(v.reason).indexOf('source-absent') >= 0) {
+        return { sum: '缺源', note: 'V36 读不到源：如实报 source-absent（不替它算 0）' };
+      }
+      return { sum: (Number(v.total) || 0) + ' 条', note: v.text || '（V36 view 没有给出人话读数）' };
+    }
+
+    READERS.forEach(function (sp) {
+      let sum = '未装载';
+      let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
+      try {
+        const r = line36(sp.read());
+        sum = r.sum; note = r.note;
+      } catch (e) {
+        bad = true;
+        sum = '读取失败';
+        note = esc(e && e.message ? e.message : String(e));
+      }
+      const cls = /休眠|未|无|读不出/.test(sum) ? 'wa-dim' : '';
+      rows.push('<div class="wa-kv"><span>' + esc(sp.label) + '</span>'
+        + '<span class="' + cls + '">' + esc(sum) + '</span></div>'
+        + '<div class="wa-dim" style="font-size:11px;margin:-2px 0 4px 0;">' + note + '</div>');
+    });
+
+    return foldCard('V36 玩家面', rows.length + ' 项 <span class="wa-dim">（十八项同屏 · 只读）</span>',
+      '<div class="wa-card"><div class="wa-card-h">V36 玩家面：十八项只读读数</div>'
+      + rows.join('')
+      + '<div class="wa-hint">这十八本簿子只属于玩家：内容在世界侧<b>没有副本</b>，'
+      + '所以它们是<b>唯一真源</b>而不是第二真源。<br>'
+      + '前十四台是簿子（未知 / 未言 / 押注 / 泄径 / 时窗 / 教训 / 雷区 / 念物 / 沉默 / 来源 / 两说 / 假说 / 期限 / 复读）；'
+      + '后四台是只读台（褪色 = 按轮龄算哪条还热；对冲 = 既记仇又感念的人与两种说法；'
+      + '结账 = 你手上还压着几件事；台面 = V35+V36 三十一本簿子的一览）。<br>'
+      + '本块<b>只读</b>：写入口在各引擎自己的 add / update / remove；'
+      + '「休眠」与「未装载」照实分开写。</div></div>', bad);
+  }
+  // ══ V35 玩家面：十八台只读读数（v2.623.0 · EXV35-1~18）══════════════════════
+  /**
+   * ── 这一块是 V35 批次的**门禁可见消费点**（不是装饰）──────────────
+   *   V35 的十七本簿子 + player-index 当初只在引擎与 tests 里被读过，
+   *   产品源面一个 `WA.<ns>.view()` 都没有 —— module-cycle-gate 判「零读 ns 未定性 18 条」，
+   *   读数上像十八台引擎白装了。补这块就是补那个洞：让**判据**看得见玩家面。
+   *
+   * ── 三条口径（与 v22OmensBlock / v23StitchBlock / v36PlayerBlock 逐字同源）──
+   *   ① 只读、零动作：只调 view()；本块绝不调 add / update / remove。
+   *   ② 缺席即缺席：引擎不在场写「未装载」，不补默认读数、不假装 0 条。
+   *   ③ 不新增控件：零 button / input / id=" —— 不触碰 UI 绑定守卫。
+   *
+   * ── 为什么直写 `WA.<ns>.view()` ────────────────────────────────
+   *   module-cycle-gate 只认 `WA.<ns>.<mem>` 字面形态；表驱动 `WA[sp.ns].view()`
+   *   会变成假消费点（v2.409.0 / v2.618.0 的教训，V36 块同批遵守）。
+   */
+  function v35PlayerBlock() {
+    const rows = [];
+    let bad = false;
+
+    const READERS = [
+      { label: '手记', ns: 'playerNote', read: function () { return WA.playerNote.view(); } },
+      { label: '待办', ns: 'playerTodo', read: function () { return WA.playerTodo.view(); } },
+      { label: '心愿', ns: 'playerWish', read: function () { return WA.playerWish.view(); } },
+      { label: '线索', ns: 'playerClue', read: function () { return WA.playerClue.view(); } },
+      { label: '记仇', ns: 'playerGrudge', read: function () { return WA.playerGrudge.view(); } },
+      { label: '感念', ns: 'playerPraise', read: function () { return WA.playerPraise.view(); } },
+      { label: '待答', ns: 'playerQuestion', read: function () { return WA.playerQuestion.view(); } },
+      { label: '誓言', ns: 'playerOath', read: function () { return WA.playerOath.view(); } },
+      { label: '赠礼', ns: 'playerGift', read: function () { return WA.playerGift.view(); } },
+      { label: '人情', ns: 'playerDebt', read: function () { return WA.playerDebt.view(); } },
+      { label: '机密', ns: 'playerSecret', read: function () { return WA.playerSecret.view(); } },
+      { label: '耳报', ns: 'playerRumorHeard', read: function () { return WA.playerRumorHeard.view(); } },
+      { label: '心境', ns: 'playerMood', read: function () { return WA.playerMood.view(); } },
+      { label: '长志', ns: 'playerGoal', read: function () { return WA.playerGoal.view(); } },
+      { label: '勘注', ns: 'playerMapNote', read: function () { return WA.playerMapNote.view(); } },
+      { label: '补给', ns: 'playerSupply', read: function () { return WA.playerSupply.view(); } },
+      { label: '自视', ns: 'playerSelfView', read: function () { return WA.playerSelfView.view(); } },
+      { label: '索引', ns: 'playerIndex', read: function () { return WA.playerIndex.view(); } },
+    ];
+
+    /** V35 的读数取句：十七本簿子与 player-index 的 view() 同形（ok / enabled / total / text / rows）。
+     *  与 V36 块那份**刻意不共用**：两块的标签档位不同（V35 没有「缺源」档，簿子永远有源）。 */
+    function line35(v) {
+      if (!v || typeof v !== 'object') return { sum: '无读数', note: 'V35 view() 没有返回对象 —— 不补默认值' };
+      if (v.ok === false) return { sum: '读不出', note: 'V35 view() 被拒：' + esc(v.reason || '?') };
+      if (v.enabled === false) return { sum: '休眠', note: 'V35 开关关着（设置页可开）' };
+      return { sum: (Number(v.total) || 0) + ' 条', note: v.text || '（V35 view 没有给出人话读数）' };
+    }
+
+    READERS.forEach(function (sp) {
+      let sum = '未装载';
+      let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
+      try {
+        const r = line35(sp.read());
+        sum = r.sum; note = r.note;
+      } catch (e) {
+        bad = true;
+        sum = '读取失败';
+        note = esc(e && e.message ? e.message : String(e));
+      }
+      const cls = /休眠|未|无|读不出/.test(sum) ? 'wa-dim' : '';
+      rows.push('<div class="wa-kv"><span>' + esc(sp.label) + '</span>'
+        + '<span class="' + cls + '">' + esc(sum) + '</span></div>'
+        + '<div class="wa-dim" style="font-size:11px;margin:-2px 0 4px 0;">' + note + '</div>');
+    });
+
+    return foldCard('V35 玩家面', rows.length + ' 项 <span class="wa-dim">（十八项同屏 · 只读）</span>',
+      '<div class="wa-card"><div class="wa-card-h">V35 玩家面：十八项只读读数</div>'
+      + rows.join('')
+      + '<div class="wa-hint">十七本簿子 + 一张总索引：手记 / 待办 / 心愿 / 线索 / 记仇 / 感念 / 待答 / 誓言 / '
+      + '赠礼 / 人情 / 机密 / 耳报 / 心境 / 长志 / 勘注 / 补给 / 自视，索引把十七本数成一屏。<br>'
+      + '这些内容在世界侧<b>没有副本</b>（玩家私有），所以是<b>唯一真源</b>；'
+      + '本块<b>只读</b>，写入口在各簿子自己的 add / update / remove。'
+      + '「休眠」与「未装载」照实分开写。</div></div>', bad);
+  }
   // ══ 段体结束 ══
   //   v2.400.0（V22 后续修正）：EXV22-9 当初把本块写在了段体标记**之外**，
   //   后果是重组面（panelSource() 还原的「假如没拆」的 panel.js）里挂载行
@@ -954,6 +1115,8 @@
     v22OmensBlock: v22OmensBlock,
     v23StitchBlock: v23StitchBlock,
     v24CivilBlock: v24CivilBlock,
+    v36PlayerBlock: v36PlayerBlock,
+    v35PlayerBlock: v35PlayerBlock,
     localGridBlock: localGridBlock,
     bind: bind,
     ver: '2.520.0'

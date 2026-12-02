@@ -762,7 +762,17 @@ function runF(T, S) {
   T(v22ViewHits === 8, 'F1b 段文件里 8 个 V22 ns 的 view() 字面读点恰 8 处（实 ' + v22ViewHits + '）');
   //   总数另一条：V22 八 + V23 三 = 11。这条守的是「没有多出第四块读点」
   //   （重复块 / 复制粘贴的治疗点），与上一条分工：那条问「八项齐不齐」，本条问「总数对不对」。
-  T(viewHits === 11, 'F1b2 段文件里 view() 字面读点总数恰 11 处（V22 八 + V23 三；实 ' + viewHits + '）');
+  //   v2.623.0（玩家面两块接线）：总数 11 → 47（11 + V36 十八 + V35 十八）。
+  //   上一次改法是「按 ns 点名计数、总数另立一条」，这条总数判据守的仍是「没有多出第四块读点」。
+  //   所以本批不把 47 当成一个新阈值：先按两块各自点名（各 18 个 ns 的 view() 是否逐 ns 在位），
+  //   再由总数 47 = 11 + 18 + 18 兜住「有人又多接了一块」。两问分工与上一条同源。
+  const NS_V36 = ['playerUnknowns','playerUnspoken','playerStake','playerLeakMap','playerWindow','playerLesson','playerTaboo','playerKeepsake','playerSilence','playerProvenance','playerTwoTell','playerHypo','playerDeadline','playerEcho','playerFade','playerContra','playerReckon','playerDeck'];
+  const NS_V35 = ['playerNote','playerTodo','playerWish','playerClue','playerGrudge','playerPraise','playerQuestion','playerOath','playerGift','playerDebt','playerSecret','playerRumorHeard','playerMood','playerGoal','playerMapNote','playerSupply','playerSelfView','playerIndex'];
+  const v36Hits = NS_V36.filter(function (ns) { return new RegExp('WA\\.' + ns + '\\.view\\s*\\(', 'm').test(blkCode); }).length;
+  const v35Hits = NS_V35.filter(function (ns) { return new RegExp('WA\\.' + ns + '\\.view\\s*\\(', 'm').test(blkCode); }).length;
+  T(v36Hits === 18, 'F1b3 段文件里 V36 十八台的 view() 字面读点逐 ns 在位（实 ' + v36Hits + '/18）');
+  T(v35Hits === 18, 'F1b4 段文件里 V35 十八项的 view() 字面读点逐 ns 在位（实 ' + v35Hits + '/18）');
+  T(viewHits === 47, 'F1b2 段文件里 view() 字面读点总数恰 47 处（V22 八 + V23 三 + V36 十八 + V35 十八；实 ' + viewHits + '）');
 
   // ── F2 只读零动作：绝不出现任何有副作用入口 ──
   //   这是本组**最重要**的一条。概览页一打开就调 levySeason / holdFuneral，

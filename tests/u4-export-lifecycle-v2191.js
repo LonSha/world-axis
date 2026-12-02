@@ -62,6 +62,15 @@ const FIELDS = ['purpose', 'nextConsumer', 'reviewAfter', 'disposition'];
 //   这不是"改日期续命"：v2.565.0 拒绝的是**一重建就把全表 336 条一起往后挪**（那条现在由
 //   `tools/consumer-types.js` 的 `keep()` 硬拦，本锁 E 段盯着）；这里是 8 条各自到期、
 //   各自复查、各自续窗。续完现场 = 373，按「少了必须同步下调」把常量跟到 373。
+//   v2.623.0：这一轮（V36 十八台 + 全量回归）首次真跑本锁，报「实 389 ≠ 账 373」。
+//   差的 16 条**不是新增未处理**，是复查窗自己走过去：11 条 @2.622.0（v2.616.0 那批
+//   续窗后到点）+ 5 条 @2.621.0（appearanceLexicon 两条 / panelFacesPage / refineBridge /
+//   directorReview）。逐条复查结论一致：产品面与测试面**仍零引用**（`classify` 的 hits
+//   仅 programmatic，o8 的 38/38 亦证明无 ghost-entry），故两侧仍属「登记了没人读」，
+//   按各自复查窗口各续一条至 2.629.0，复查版本与结论写进这 16 条的 `why` 段。
+//   处置后现场回到 373 ⇒ **常量不动**（既没少报也没多报）。
+//   顺带记账：本轮登记面新增 3 条（spatialTopology.removeNodes / modelFingerprint
+//   .getSettings / .setSettings，复查期 2.629.0）—— 它们未超期，不造 overdue。
 const KNOWN_OVERDUE_DEBT = 373;
 
 // ══════════ A. 静态 ══════════

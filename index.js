@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.620.0';
+  const VERSION = '2.623.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1865,6 +1865,49 @@
     'engines/store-merge.js',
     'engines/stream-gate.js',
     'engines/write-serial.js',
+    // ── V35 玩家面（v2.623.0）：十七台玩家私有簿记 + 一台只读索引。
+    //   纪律：零注入、零跨引擎写、写侧自裁剪环形；容量登记见 __BOUNDED_CAPS 与 evict 的 NON_EVICT。
+    //   本段注释不得含方括号 —— module-cycle-gate 用非贪婪正则切 LOAD_ORDER，方括号会提前截断。
+    'engines/player-note.js',
+    'engines/player-todo.js',
+    'engines/player-wish.js',
+    'engines/player-clue.js',
+    'engines/player-grudge.js',
+    'engines/player-praise.js',
+    'engines/player-question.js',
+    'engines/player-oath.js',
+    'engines/player-gift.js',
+    'engines/player-debt.js',
+    'engines/player-secret.js',
+    'engines/player-rumor-heard.js',
+    'engines/player-mood.js',
+    'engines/player-goal.js',
+    'engines/player-map-note.js',
+    'engines/player-supply.js',
+    'engines/player-self-view.js',
+    'engines/player-index.js',
+
+    // ── v2.623.0（V36 玩家面 EXV36-1~18）：十四台玩家私有簿记 + 四台只读台。
+    //   只读台（fade / contra / reckon / deck）必须排在它们读的那些引擎之后 ——
+    //   reckon 在**调用期**读 stake/deadline/silence/hypo 的公开读口。
+    'engines/player-unknowns.js',
+    'engines/player-unspoken.js',
+    'engines/player-stake.js',
+    'engines/player-leak-map.js',
+    'engines/player-window.js',
+    'engines/player-lesson.js',
+    'engines/player-taboo.js',
+    'engines/player-keepsake.js',
+    'engines/player-silence.js',
+    'engines/player-provenance.js',
+    'engines/player-two-tell.js',
+    'engines/player-hypo.js',
+    'engines/player-deadline.js',
+    'engines/player-echo.js',
+    'engines/player-fade.js',
+    'engines/player-contra.js',
+    'engines/player-reckon.js',
+    'engines/player-deck.js',
   ];
 
   // v0.1.16: 多源容灾——主源（本地扩展目录）失败时依次回退 jsDelivr 三域，每源 12s 闸刀
@@ -1879,7 +1922,7 @@
   //   同一构建标识下取到的模块与本地是同一次产物,这才谈得上「同版容灾」。
   //   纪律:升版时 BUILD_ID 与 VERSION 同批推进(判据见 tests/index-build-v2211.js),
   //   不允许只改其一 —— 只改 VERSION 会让回退源指向旧代码,只改 BUILD_ID 会让版本账对不上现场。
-  const BUILD_ID = 'b404b77dda830731ff72c87418cde88fdb8f60b1';
+  const BUILD_ID = 'c80495e12604326f2a5f6514c8efe8a27c995008';
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,

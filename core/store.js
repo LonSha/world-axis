@@ -103,6 +103,46 @@
       pacingFatigue: [],                    // [{round, intensity, F, band, at}]
       readerConfusion: [],                  // [{kind:'switch', round, from, to} | {kind:'seen', round, pov}]
       readerInjectTier: [],                 // [{round, band, rows[{source, act, rank, pinned}], advice}]
+      //   v2.623.0（V35 玩家面 EXV35-1~17）：十七台玩家私有簿记。
+      //   与 readerMemory 同纪律：登记 ≠ 物化 —— 这里物化成 []，__BOUNDED_CAPS 同批登记 kind:array，
+      //   写侧自裁剪（超出 cap 丢最旧并报 evicted）。
+      //   为什么它们配得上一个新顶层键：内容不存在于任何既有引擎（玩家私有、无世界侧副本），
+      //   因此是**唯一真源**而不是第二真源。第十八台 player-index 只读、不建键，故不在此列。
+      playerNote: [],                      // EXV35-1 玩家手记
+      playerTodo: [],                      // EXV35-2 玩家待办
+      playerWish: [],                      // EXV35-3 玩家心愿
+      playerClue: [],                      // EXV35-4 玩家线索板
+      playerGrudge: [],                    // EXV35-5 玩家记仇簿
+      playerPraise: [],                    // EXV35-6 玩家感念簿
+      playerQuestion: [],                  // EXV35-7 玩家待答问题
+      playerOath: [],                      // EXV35-8 玩家誓言簿
+      playerGift: [],                      // EXV35-9 玩家赠礼簿
+      playerDebt: [],                      // EXV35-10 玩家人情账
+      playerSecret: [],                    // EXV35-11 玩家机密簿
+      playerRumorHeard: [],                // EXV35-12 玩家耳报簿
+      playerMood: [],                      // EXV35-13 玩家心境流水
+      playerGoal: [],                      // EXV35-14 玩家长志
+      playerMapNote: [],                   // EXV35-15 玩家地图批注
+      playerSupply: [],                    // EXV35-16 玩家补给簿
+      playerSelfView: [],                  // EXV35-17 玩家自视簿
+
+      //   v2.623.0（V36 玩家面 EXV36-1~14）：十四台玩家私有簿记在这里**出生**。
+      //   EXV36-15~18（fade / contra / reckon / deck）是只读台 —— 零 store 写、不建键，故不在此列。
+      //   与 V35 同纪律：登记 ≠ 物化；冷启动直写会炸事务（v2.116.0 / v2.524.0 已付过价）。
+      playerUnknowns: [],                      // EXV36-1 玩家已知的未知
+      playerUnspoken: [],                      // EXV36-2 玩家没说出口的话
+      playerStake: [],                      // EXV36-3 玩家押注簿
+      playerLeakMap: [],                      // EXV36-4 玩家泄密推演
+      playerWindow: [],                      // EXV36-5 玩家机会窗
+      playerLesson: [],                      // EXV36-6 玩家教训条
+      playerTaboo: [],                      // EXV36-7 玩家雷区表
+      playerKeepsake: [],                      // EXV36-8 玩家纪念物
+      playerSilence: [],                      // EXV36-9 玩家沉默账
+      playerProvenance: [],                      // EXV36-10 玩家来源分级
+      playerTwoTell: [],                      // EXV36-11 玩家两套说法
+      playerHypo: [],                      // EXV36-12 玩家假说板
+      playerDeadline: [],                      // EXV36-13 玩家期限簿
+      playerEcho: [],                      // EXV36-14 玩家复读簿
       //   v2.524.0：同上 —— 声明 kind:'object' 就必须物化成对象；读侧对非对象一律当空表，
       //   `decline` 仍是删键（零残留的判据看的是键数，不是 null）。
       reputationAfter: {},                  // EXV29-20 身后名（一人一票：subject|by 一条，含来源）
@@ -1871,6 +1911,41 @@
     pacingFatigue: { cap: 40, kind: 'array', site: 'pacing-fatigue.js record()（自裁剪环形，超出丢最旧并报 evicted）' },
     readerConfusion: { cap: 40, kind: 'array', site: 'reader-confusion.js switchTo()（切换行 + seen 行混存，超出丢最旧并报 evicted）' },
     readerInjectTier: { cap: 40, kind: 'array', site: 'reader-inject-tier.js record()（自裁剪环形，超出丢最旧并报 evicted）' },
+    // v2.623.0（V35 玩家面 EXV35-1~17）：十七个玩家簿记键，全部自裁剪环形；
+    //   cap 与各引擎 DEF.maxRows 逐字对齐（改一处不改另一处 = 登记上界与真裁剪点打架）。
+    playerNote: { cap: 80, kind: 'array', site: 'player-note.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerTodo: { cap: 60, kind: 'array', site: 'player-todo.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerWish: { cap: 40, kind: 'array', site: 'player-wish.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerClue: { cap: 60, kind: 'array', site: 'player-clue.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerGrudge: { cap: 40, kind: 'array', site: 'player-grudge.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerPraise: { cap: 40, kind: 'array', site: 'player-praise.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerQuestion: { cap: 40, kind: 'array', site: 'player-question.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerOath: { cap: 40, kind: 'array', site: 'player-oath.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerGift: { cap: 30, kind: 'array', site: 'player-gift.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerDebt: { cap: 40, kind: 'array', site: 'player-debt.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerSecret: { cap: 40, kind: 'array', site: 'player-secret.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerRumorHeard: { cap: 60, kind: 'array', site: 'player-rumor-heard.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerMood: { cap: 80, kind: 'array', site: 'player-mood.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerGoal: { cap: 20, kind: 'array', site: 'player-goal.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerMapNote: { cap: 60, kind: 'array', site: 'player-map-note.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerSupply: { cap: 60, kind: 'array', site: 'player-supply.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerSelfView: { cap: 40, kind: 'array', site: 'player-self-view.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+
+    // ── v2.623.0（V36 玩家面 EXV36-1~14）：容量登记与各引擎 DEF.maxRows 逐字对齐 ──
+    playerUnknowns: { cap: 60, kind: 'array', site: 'player-unknowns add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerUnspoken: { cap: 40, kind: 'array', site: 'player-unspoken add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerStake: { cap: 40, kind: 'array', site: 'player-stake add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerLeakMap: { cap: 40, kind: 'array', site: 'player-leak-map add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerWindow: { cap: 30, kind: 'array', site: 'player-window add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerLesson: { cap: 40, kind: 'array', site: 'player-lesson add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerTaboo: { cap: 40, kind: 'array', site: 'player-taboo add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerKeepsake: { cap: 30, kind: 'array', site: 'player-keepsake add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerSilence: { cap: 40, kind: 'array', site: 'player-silence add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerProvenance: { cap: 80, kind: 'array', site: 'player-provenance add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerTwoTell: { cap: 60, kind: 'array', site: 'player-two-tell add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerHypo: { cap: 40, kind: 'array', site: 'player-hypo add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerDeadline: { cap: 40, kind: 'array', site: 'player-deadline add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerEcho: { cap: 30, kind: 'array', site: 'player-echo add()（自裁剪环形，超出丢最旧并报 evicted）' },
     reputationAfter: { cap: 64, kind: 'object', site: 'reputation-after.js capIt()（CAP 上界 64）' },
     posthumous: { cap: 64, kind: 'object', site: 'posthumous.js capObj()（各路分桶：记忆 24/遗愿 24/翻案 16）' },
     livelihood: { cap: 64, kind: 'object', site: 'livelihood.js ENTRY_CAP（流水 32 笔 + 记恨/折算两份小表）' },

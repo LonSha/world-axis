@@ -1,0 +1,354 @@
+'use strict';
+/**
+ * tests/exv36-v2623.js — EXV36-1～18 专锁（v2.623.0 · V36 玩家面第二批）。
+ *
+ * ── 它治什么（缺口）────────────────────────────────────────────────────
+ *   第二批十八台（十四本簿子 + 四台只读台）落地时，有四类**假绿**不在 `node --check` 里：
+ *     ① 文件在、装载序没接 ⇒ 面板与见证面都看不见（v2.618.0 漏 run.js 一次）；
+ *     ② 接了序、骨架没物化 ⇒ 冷启动直写炸事务（v2.116.0 / v2.524.0 付过价）；
+ *     ③ 物化了、容量没登记 ⇒ 容量治理对这十四台空转（登记 ≠ 物化，两者都要）；
+ *     ④ 都齐了，但**没有任何判据看得见消费点** ⇒ 零读 ns 未定性 + 死导出 self-only。
+ *   本锁逐条咬住这四类，并额外钉住「只读台零写」这条 V36 独有的纪律。
+ *
+ * ── 六组判据 ─────────────────────────────────────────────────────────────
+ *   A 静态面：18 文件 · 两份装载清单各 18 条 · registerModule/自述行/版本逐台核对 ·
+ *     骨架 14 键 · __BOUNDED_CAPS 14 条（cap 与引擎 DEF 逐字对齐）· NON_EVICT 14 条。
+ *   B 装载面：宿主装载后 18 ns 全在位、18 条 registerModule、18 条设置面注册。
+ *   C 机制：抽六台给「真读数」判据（押注校准 / 期限锚定 / 教训命中 / 来源分档 /
+ *     沉默轮数 / 两说并列）—— ok:true 不算过，读数必须对。
+ *   D 拒收口径：disabled / empty-text / bad-field / no-such-* / store-absent 逐条咬住。
+ *   E 只读台：fade / contra / deck / reckon 四台**零 store 写**（世界逐字未变），
+ *     且 reckon 在源缺席时如实报 source-absent（不替缺席算 0）。
+ *   F 消费点：overview-blocks 里 36 条字面 `WA.<ns>.view()`（V35 十八 + V36 十八）；
+ *     两块都能真渲染；块内**零写口**调用（add/update/remove 一次都不许出现）。
+ *
+ * ── N 负控制（打在真源码上，try/finally + sha256 双兜）───────────────────
+ *   N1 把 V36 块里一条 `view()` 改成 `add()` ⇒ F 组的「块内零写口」判据必须现形。
+ */
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const BASE = path.join(__dirname, '..');
+const BLOCKS_REL = 'ui/pages/overview-blocks.js';
+// v2.623.0 收尾：负控制的锚点原文取**具名常量**形态（tools/anchor-scan.js 才认得出它）。
+//   写成一个内联字面量时本锁会落进「未识别（无具名常量 / 无 txt|from 字段）」——
+//   那不是「没有锚点」，是扫描器看不见它（判据漂了也没人说话）。这里改成具名常量，
+//   让「块内 view 读口」这条锚点第一次进入可核面（唯一性 + 纯度两向都有人管）。
+const NEG_ANCHOR_36 = 'return WA.playerStake.view();';
+
+const WRITE = [
+  ['player-unknowns.js', 'playerUnknowns', 60],
+  ['player-unspoken.js', 'playerUnspoken', 40],
+  ['player-stake.js', 'playerStake', 40],
+  ['player-leak-map.js', 'playerLeakMap', 40],
+  ['player-window.js', 'playerWindow', 30],
+  ['player-lesson.js', 'playerLesson', 40],
+  ['player-taboo.js', 'playerTaboo', 40],
+  ['player-keepsake.js', 'playerKeepsake', 30],
+  ['player-silence.js', 'playerSilence', 40],
+  ['player-provenance.js', 'playerProvenance', 80],
+  ['player-two-tell.js', 'playerTwoTell', 60],
+  ['player-hypo.js', 'playerHypo', 40],
+  ['player-deadline.js', 'playerDeadline', 40],
+  ['player-echo.js', 'playerEcho', 30]
+];
+const READ = [
+  ['player-fade.js', 'playerFade'],
+  ['player-contra.js', 'playerContra'],
+  ['player-reckon.js', 'playerReckon'],
+  ['player-deck.js', 'playerDeck']
+];
+const V35 = [
+  ['player-note.js', 'playerNote'], ['player-todo.js', 'playerTodo'], ['player-wish.js', 'playerWish'],
+  ['player-clue.js', 'playerClue'], ['player-grudge.js', 'playerGrudge'], ['player-praise.js', 'playerPraise'],
+  ['player-question.js', 'playerQuestion'], ['player-oath.js', 'playerOath'], ['player-gift.js', 'playerGift'],
+  ['player-debt.js', 'playerDebt'], ['player-secret.js', 'playerSecret'], ['player-rumor-heard.js', 'playerRumorHeard'],
+  ['player-mood.js', 'playerMood'], ['player-goal.js', 'playerGoal'], ['player-map-note.js', 'playerMapNote'],
+  ['player-supply.js', 'playerSupply'], ['player-self-view.js', 'playerSelfView'], ['player-index.js', 'playerIndex']
+];
+
+function read(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
+function count(re, s) { const m = s.match(re); return m ? m.length : 0; }
+
+function makeHost(files, state) {
+  const st = state || {};
+  const regs = [];
+  const mods = [];
+  let seq = 0;
+  const settings = {};
+  const bin = {
+    push(x) { regs.push(x); return regs.length; },
+    concat(list) { (list || []).forEach(x => regs.push(x)); return bin; },
+    get length() { return regs.length; }
+  };
+  const WA = {
+    store: {
+      get: () => st,
+      transact: (fn) => { fn(st); return { ok: true }; }
+    },
+    settingsBus: {
+      read: (reg) => (settings[reg.module] || {}),
+      normalize: (reg, v) => Object.assign({}, reg.def, v || {}),
+      saveOrThrow: (reg, v) => { settings[reg.module] = v; return v; }
+    },
+    rand: { id: (p) => p + '-t' + (++seq) },
+    clock: { wallNow: () => 1700000000000 },
+    evolution: { roundOf: (s) => (s && s.round) || 1 },
+    log: () => {},
+    registerModule: (name, meta) => { mods.push([name, meta]); },
+    modules: []
+  };
+  Object.defineProperty(WA, '__settingsRegs', { get() { return bin; }, set() {} });
+  const g = global;
+  g.window = g;
+  g.WorldAxis = WA;
+  for (const f of files) {
+    const src = read('engines/' + f);
+    new Function(src)();
+  }
+  return { WA, st, regs, mods, settings };
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+function runA(T, S) {
+  S('A 静态面：18 文件 / 两份装载清单 / 注册与自述 / 骨架与容量登记');
+
+  const idx = read('index.js');
+  const run = read('tests/run.js');
+  const store = read('core/store.js');
+  const caps = store.slice(store.indexOf('__BOUNDED_CAPS'));
+  const evict = read('core/evict.js');
+
+  for (const [f] of WRITE.concat(READ)) {
+    T(fs.existsSync(path.join(BASE, 'engines', f)), 'A1 文件在位 engines/' + f);
+    const s = read('engines/' + f);
+    T(idx.indexOf("'engines/" + f + "'") >= 0, 'A2 index.js LOAD_ORDER 已接 engines/' + f);
+    T(run.indexOf("'engines/" + f + "'") >= 0, 'A3 tests/run.js LOAD 已接 engines/' + f);
+    T(count(/registerModule\('engines\//g, s) === 1, 'A4 registerModule 恰一次 ' + f);
+    T(count(/已加载（/g, s) === 1, 'A5 自述行恰一次 ' + f);
+    T(s.indexOf("VERSION = '2.623.0'") >= 0, 'A6 版本串 2.623.0 ' + f);
+  }
+  for (const [f, ns] of WRITE) {
+    T(store.indexOf(ns + ': [],') >= 0, 'A8 骨架物化 ' + ns);
+    T(caps.indexOf(ns + ': { cap:') >= 0, 'A9 __BOUNDED_CAPS 登记 ' + ns);
+    T(evict.indexOf("'" + ns + "':") >= 0, 'A10 NON_EVICT 登记 ' + ns);
+  }
+  for (const [f, ns, cap] of WRITE) {
+    const s = read('engines/' + f);
+    const m = s.match(/maxRows: (\d+)/);
+    T(!!m && Number(m[1]) === cap, 'A11 DEF.maxRows 与登记 cap 一致 ' + ns + '=' + cap);
+    T(caps.indexOf(ns + ': { cap: ' + cap + ',') >= 0, 'A12 容量 cap 逐字 ' + ns);
+  }
+  for (const [f, ns] of READ) {
+    const s = read('engines/' + f);
+    T(count(/transact/g, s) === 0, 'A13 只读台零事务 ' + ns);
+    T(s.indexOf('STORE_KEY') < 0, 'A14 只读台不建键 ' + ns);
+    T(store.indexOf(ns + ': []') < 0, 'A15 只读台不在骨架 ' + ns);
+  }
+}
+
+function runB(T, S) {
+  S('B 装载面：18 ns / 18 注册 / 18 设置面');
+  const h = makeHost(WRITE.map(x => x[0]).concat(READ.map(x => x[0])));
+  for (const [f, ns] of WRITE) {
+    T(!!h.WA[ns], 'B1 导出 ' + ns);
+    for (const k of ['getSettings', 'setSettings', 'add', 'update', 'remove', 'list', 'view', 'stat']) {
+      T(typeof h.WA[ns][k] === 'function', 'B2 ' + ns + '.' + k);
+    }
+  }
+  for (const [f, ns] of READ) {
+    T(!!h.WA[ns], 'B3 导出只读台 ' + ns);
+    T(typeof h.WA[ns].view === 'function', 'B4 ' + ns + '.view');
+    T(typeof h.WA[ns].stat === 'function', 'B5 ' + ns + '.stat');
+    T(!h.WA[ns].add, 'B6 只读台没有写口 ' + ns);
+  }
+  T(h.regs.length === 18, 'B7 设置面注册 18 条（实 ' + h.regs.length + '）');
+  T(h.mods.length === 18, 'B8 registerModule 18 条（实 ' + h.mods.length + '）');
+  T(h.WA.playerStake.calibration && h.WA.playerLesson.hit
+    && h.WA.playerDeadline.overdue && h.WA.playerSilence.silenceRounds, 'B9 四个附加读口在位');
+}
+
+function runC(T, S) {
+  S('C 机制：六台真读数（ok:true 不算过）');
+  const h = makeHost(WRITE.map(x => x[0]), { round: 10 });
+
+  const st = h.WA.playerStake;
+  st.add({ text: '雨三日内停', conf: 90, status: 'hit' });
+  st.add({ text: '掌柜在撒谎', conf: 90, status: 'miss' });
+  st.add({ text: '井水来自盐脉', conf: 90, status: 'miss' });
+  st.add({ text: '他们是一伙的', conf: 90, status: 'miss' });
+  const cal = st.calibration();
+  T(cal.decided === 4 && cal.hits === 1 && cal.rate === 25 && cal.avgConf === 90, 'C1 校准读数（4/1/25%/90）');
+  T(cal.verdict === '你一直在高估自己', 'C2 校准判语');
+
+  const dl = h.WA.playerDeadline;
+  const d1 = dl.add({ text: '回去取货', due: '三日后', inRounds: 3 });
+  T(dl.list().rows[0].dueRound === 13, 'C3 相对期限锚成绝对轮号');
+  T(dl.overdue().total === 0, 'C4 未到期不过期');
+  h.st.round = 20;
+  T(dl.overdue().total === 1, 'C5 过期 1 条');
+  dl.update(d1.id, { status: 'done' });
+  T(dl.overdue().total === 0, 'C6 处置后不再过期');
+
+  const les = h.WA.playerLesson;
+  les.add({ text: '别在雨夜走窄巷', trigger: '雨夜' });
+  T(les.hit('又是个雨夜').total === 1, 'C7 教训命中');
+  T(les.hit('今天天气不错').total === 0, 'C8 教训不误命中');
+
+  const pr = h.WA.playerProvenance;
+  pr.add({ text: 'a', src: 'seen' }); pr.add({ text: 'b', src: 'heard' }); pr.add({ text: 'c', src: 'guess' });
+  const cn = pr.counts();
+  T(cn.seen === 1 && cn.heard === 1 && cn.guess === 1 && cn.total === 3, 'C9 来源三档计数');
+
+  h.st.round = 3;
+  const sl = h.WA.playerSilence;
+  const s1 = sl.add({ text: '他问我那天在哪', who: '掌柜' });
+  T(sl.list().rows[0].since === 3, 'C10 沉默起点自动落写入轮号');
+  h.st.round = 9;
+  T(sl.silenceRounds(sl.list().rows[0]) === 6, 'C11 沉默拖了 6 轮');
+  sl.update(s1.id, { settled: true });
+  T(sl.list({ settled: false }).total === 0, 'C12 结清后不计入');
+
+  const tt = h.WA.playerTwoTell;
+  tt.add({ text: '掌柜说他在铺里', subject: '初七夜', who: '掌柜' });
+  tt.add({ text: '脚夫说他出城了', subject: '初七夜', who: '脚夫' });
+  T(tt.list({ subject: '初七夜' }).total === 2, 'C13 两套说法并列两条');
+}
+
+function runD(T, S) {
+  S('D 拒收口径：disabled / empty-text / bad-field / no-such-* / store-absent');
+  const h = makeHost(WRITE.map(x => x[0]));
+  h.settings.playerWindow = { enabled: false };
+  T(h.WA.playerWindow.add({ text: 'x' }).reason === 'disabled', 'D1 disabled');
+  T(h.WA.playerWindow.view().text.indexOf('disabled') >= 0, 'D2 view 如实报 disabled');
+  T(h.WA.playerUnknowns.add({ text: '   ' }).reason === 'empty-text', 'D3 empty-text');
+  const a = h.WA.playerUnknowns.add({ text: 'ok' });
+  T(h.WA.playerUnknowns.update(a.id, { bogus: 1 }).reason === 'bad-field', 'D4 未知键 bad-field');
+  T(h.WA.playerUnknowns.update(a.id, {}).reason === 'bad-field', 'D5 空 patch bad-field');
+  T(String(h.WA.playerUnknowns.remove('nope').reason).indexOf('no-such-') === 0, 'D6 删不存在 no-such-*');
+  T(h.WA.playerUnknowns.update(a.id, { text: '改了' }).ok === true, 'D7 正文可改');
+  T(h.WA.playerUnknowns.list().rows[0].text === '改了', 'D8 正文改后读回');
+
+  const ns = makeHost(WRITE.map(x => x[0]));
+  ns.WA.store.transact = undefined;
+  T(ns.WA.playerUnknowns.add({ text: 'x' }).reason === 'store-absent', 'D9 store 缺席 store-absent');
+}
+
+function runE(T, S) {
+  S('E 只读台：零写 + 缺席如实报');
+  const st = {
+    round: 40,
+    playerNote: [{ id: 'n1', text: 'a', at: 1, round: 1 }, { id: 'n2', text: 'b', at: 2, round: 39 }],
+    playerGrudge: [{ id: 'g1', text: 'x', who: '掌柜', at: 5 }],
+    playerPraise: [{ id: 'p1', text: 'y', who: '掌柜', at: 6 }]
+  };
+  const h = makeHost(READ.map(x => x[0]), st);
+  const before = JSON.stringify(st);
+
+  const f = h.WA.playerFade.snapshot();
+  T(f.total === 4, 'E1 fade 读到 4 条（实 ' + f.total + '）');
+  T(f.bands.fresh === 1, 'E2 一条还热');
+  T(f.books.filter(b => b.key === 'playerNote')[0].band === 'ghost', 'E3 最旧一条落 ghost');
+
+  const c = h.WA.playerContra.view();
+  T(c.hedged.length === 1 && c.hedged[0].who === '掌柜', 'E4 对冲名单 1 人');
+  T(c.text.indexOf('不判谁对') >= 0, 'E5 contra 明说不裁决');
+
+  const dk = h.WA.playerDeck.snapshot();
+  T(dk.books.length === 31, 'E6 deck 31 本');
+  T(dk.total === 4 && dk.filled === 3, 'E7 deck 合计 4 条 / 3 本有内容');
+
+  const rk = h.WA.playerReckon.reckoning();
+  T(rk.total === 0, 'E8 源缺席时 reckoning 不算数');
+  T(rk.missing.length >= 5 && rk.text.indexOf('读不到') >= 0, 'E9 缺席如实报 source-absent');
+
+  T(JSON.stringify(st) === before, 'E10 四台只读台世界逐字未变');
+}
+
+function runF(T, S) {
+  S('F 消费点：36 条字面 view() / 两块真渲染 / 块内零写口');
+  const s = read(BLOCKS_REL);
+  const all = V35.concat(READ);
+  for (const [, ns] of all) {
+    T(s.indexOf('WA.' + ns + '.view()') >= 0, 'F1 字面消费点 WA.' + ns + '.view()');
+  }
+  const code = s.split('\n').filter(function (l) { return !/^\s*(\/\/|\*)/.test(l); }).join('\n');
+  T(count(/WA\[[^\]]+\]\.view\(\)/g, code) === 0, 'F2 没有表驱动假消费点');
+  T(count(/(?:WA\.player\w+\.)(?:add|update|remove)\(/g, code) === 0, 'F3 块内零写口调用');
+
+  const h = makeHost(WRITE.map(x => x[0]).concat(V35.map(x => x[0])).concat(READ.map(x => x[0])), { round: 5 });
+  new Function(read(BLOCKS_REL))();
+  const api = h.WA.panelOverviewBlocks;
+  T(!!api && typeof api.v36PlayerBlock === 'function', 'F4 panelOverviewBlocks.v36PlayerBlock 在位');
+  T(!!api && typeof api.v35PlayerBlock === 'function', 'F5 panelOverviewBlocks.v35PlayerBlock 在位');
+  const h36 = String(api.v36PlayerBlock() || '');
+  const h35 = String(api.v35PlayerBlock() || '');
+  T(h36.indexOf('V36 玩家面') >= 0, 'F6 V36 块渲染出标题');
+  T(h35.indexOf('V35 玩家面') >= 0, 'F7 V35 块渲染出标题');
+  T(count(/class="wa-kv"/g, h36) === 18, 'F8 V36 块 18 行（实 ' + count(/class="wa-kv"/g, h36) + '）');
+  T(count(/class="wa-kv"/g, h35) === 18, 'F9 V35 块 18 行（实 ' + count(/class="wa-kv"/g, h35) + '）');
+  T(count(/(?:<button|<input)/g, h36 + h35) === 0, 'F10 块内零控件');
+}
+
+function runNeg(T) {
+  // 目标文件用**字面量**形态再钉一次（toolS/anchor-scan.js 的 path-join 面才认得出；
+  //   用常量间接传参时它报「认不出目标文件」——那不是没有锚点，是看不见）。
+  const abs = path.join(BASE, 'ui/pages/overview-blocks.js');
+  const orig = fs.readFileSync(abs, 'utf8');
+  const sha0 = crypto.createHash('sha256').update(orig).digest('hex');
+  try {
+    const broken = orig.replace(NEG_ANCHOR_36, 'return WA.playerStake.add();');
+    if (broken === orig) throw new Error('负控制锚点不存在：找不到 WA.playerStake.view()');
+    fs.writeFileSync(abs, broken, 'utf8');
+    const s = fs.readFileSync(abs, 'utf8');
+    T(count(/(?:WA\.player\w+\.)(?:add|update|remove)\(/g, s) >= 1, 'N1 块内写口被植入后判据现形');
+  } finally {
+    fs.writeFileSync(abs, orig, 'utf8');
+    const sha1 = crypto.createHash('sha256').update(fs.readFileSync(abs, 'utf8')).digest('hex');
+    if (sha1 !== sha0) throw new Error('负控制还原失败：overview-blocks.js sha256 不一致');
+    T(sha1 === sha0, 'N2 负控制还原（sha256 一致）');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+function runAll(assert) {
+  const A = assert || function (c, m) { if (!c) throw new Error('断言失败：' + m); };
+  let n = 0;
+  const T = function (c, m) { n++; A(c, m); };
+  const S = function (title) { n++; A(true, title); };
+
+  runA(T, S);
+  runB(T, S);
+  runC(T, S);
+  runD(T, S);
+  runE(T, S);
+  runF(T, S);
+  return { count: n };
+}
+
+function runNegative(assert) {
+  const A = assert || function (c, m) { if (!c) throw new Error('断言失败：' + m); };
+  let n = 0;
+  const T = function (c, m) { n++; A(c, m); };
+  runNeg(T);
+  return { count: n };
+}
+
+if (require.main === module) {
+  let pass = 0, fail = 0;
+  const lines = [];
+  const assert = function (cond, msg) {
+    if (cond) { pass++; return; }
+    fail++;
+    lines.push('  ✗ ' + msg);
+  };
+  let r = { count: 0 }, rn = { count: 0 };
+  try { r = runAll(assert); } catch (e) { fail++; lines.push('  ✗ 套件抛错：' + (e && e.message)); }
+  try { rn = runNegative(assert); } catch (e) { fail++; lines.push('  ✗ 负控制抛错：' + (e && e.message)); }
+  lines.forEach(function (l) { console.log(l); });
+  console.log('EXV36-V2623: ' + (fail === 0 ? 'pass' : 'FAIL') + '（通过 ' + pass + ' / 失败 ' + fail + '），共 ' + (r.count + rn.count) + ' 项');
+  process.exit(fail === 0 ? 0 : 1);
+}
+
+module.exports = { runAll: runAll, runNegative: runNegative };
