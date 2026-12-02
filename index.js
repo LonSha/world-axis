@@ -1768,6 +1768,11 @@
     //   （而 renderOverview 的 try/catch 不会报错，症状是「概览页那几块突然没内容了」）。
     //   本模块零世界写、零落盘、零控件、零 id（只拼 HTML 字符串）。
     'ui/pages/overview-blocks.js',
+    // v2.623.0 收尾（实测补）：玩家面簿子的**逐本写入控件**。必须在 overview-blocks 之后、
+    //   ui/panel.js 之后 —— 控件本身是**通用注册表**（对具体簿子零知识），每本簿子在装载时
+    //   用 WA.playerEntryForms.slot(...) 自报一行；删某本 = 删该引擎文件 + 它自己那一行。
+    //   零世界写：只调各簿子自己的 add()（控件不直写 store）。
+    'ui/pages/player-entry-forms.js',
     // v2.413.0（OPV24-1）：世界脉搏聚合块。**必须排在 ui/panel.js 之后、overview-main.js 之前**：
     //   panel.js 的 worldPulseBlock 转发在运行期惰性读 WA.panelWorldPulse，overview-main 的段体
     //   经 bind 注入消费它。先装/后装都成立（首次渲染前 bind 到即可），但排这里最稳。

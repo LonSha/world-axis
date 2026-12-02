@@ -5294,6 +5294,12 @@ ${emptyDrill}
     };
     panelEl.querySelectorAll('[data-node]').forEach(cb => cb.onchange = () => WA.workflow.setEnabled(cb.dataset.node, cb.checked));
     panelEl.querySelectorAll('[data-vis]').forEach(cb => cb.onchange = () => { WA.render.setVisibility(cb.dataset.vis, cb.checked); });
+    // v2.623.0 收尾（实测补）：玩家面逐本写入控件的绑定。
+    //   控件是**通用注册表**（ui/pages/player-entry-forms.js 对具体簿子零知识），
+    //   所以这里只调一次 bind；删某本簿子不需要改这一行。查询失败就不绑，不假装绑上。
+    try {
+      if (WA.playerEntryForms && typeof WA.playerEntryForms.bind === 'function') WA.playerEntryForms.bind(panelEl);
+    } catch (e) { /* 查询失败 ⇒ 不绑 */ }
     panelEl.querySelectorAll('[data-unreg]').forEach(x => x.onclick = () => { WA.registry.unregister(x.dataset.unreg); renderBody(); });
     panelEl.querySelectorAll('[data-observe]').forEach(b => b.onclick = async () => { setOut('#wa-observe-out', '观测中…'); const r = await WA.observe.slice(b.dataset.observe); setOut('#wa-observe-out', r.ok ? r.text : ('失败：' + (r.error && r.error.message || r.reason))); });
     // v2.301.0（EXV11-1）：开局页候选蓝图按钮——真写口，回执原样展示，不代答。

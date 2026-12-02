@@ -8425,6 +8425,8 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   新增「入口型零读取」分类要显式点名的一族，故不在零引用判据里当成死文件。
       'journal',
       'console',
+      // v2.623.0（R295 收尾）：玩家面逐本写入控件 —— 与 export-contract 的 OPTIONAL 成对。
+      'playerEntryForms',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',

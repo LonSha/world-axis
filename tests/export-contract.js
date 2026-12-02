@@ -57,6 +57,9 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   //   无头环境里 ui/*.js 不装载，故属可选缺席（与 panelNowPage 同款）。
   'journal',
   'console',
+  // v2.623.0（R295 收尾）：玩家面逐本写入控件页模块 —— 与 tests/run.js 的 UI_NS2800 成对（两处同批）。
+  //   无头环境里 ui/pages/*.js 不装载，故属可选缺席；不登记会被写进契约串，而冻结值不收它。
+  'playerEntryForms',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

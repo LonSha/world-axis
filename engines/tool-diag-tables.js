@@ -622,6 +622,11 @@
     //   没有别的模块读 WA.journal / WA.console，缺席的表现是「◈ 还是老面板 / 面板还是老样子」，
     //   不是一段降级行。故同时进 OPTIONAL_EXPORTS（无头不装载 → optionalMissing）。
     'ui/journal.js': 'journal',
+    // v2.623.0（R295 收尾）：玩家面逐本写入控件。登记为**必载** —— ui/panel.js 的 bindBody
+    //   真调 WA.playerEntryForms.bind(panelEl)、ui/pages/overview-main.js 真调 render()；
+    //   缺席时 31 行控件整段消失（renderOverview 的 try/catch 不报错），正是
+    //   「看起来正常、实际没读数」那一族。
+    'ui/pages/player-entry-forms.js': 'playerEntryForms',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',
@@ -1026,6 +1031,8 @@
       // v2.542.0：手札 / 工作台外壳（无头环境不装载 → optionalMissing）。
       'journal',
       'console',
+      // v2.623.0（R295 收尾）：玩家面逐本写入控件同款（无头环境不装载 → optionalMissing）。
+      'playerEntryForms',
     ];
 
   const UI_BINDINGS = [

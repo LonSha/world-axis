@@ -348,7 +348,10 @@ function runAll(A) {
   // v2.623.0（V35 玩家面十八台 + V36 玩家面十八台）跟位：687/687/683 → 723/723/719（三数同步 +36）。
   //   +36 是这 36 个 engines/player-*.js 全部进产品面（engines/ 目录本来就在 DIRS 里），且每个都 require
   //   core/store.js 等既有模块 ⇒ 有引用数同步 +36。口径一字未改（「有人引用即算」）。
-  A(a.files === 723 && a.aliasFiles === 723 && a.refFiles === 719,
+  // v2.623.0（R295 收尾 · 玩家面写入控件）：723/723/719 → 724/724/720（三数同步 +1）。
+  //   +1 就是新建的 ui/pages/player-entry-forms.js：它进产品面（ui/ 在 DIRS 里）、有自己的别名形态、
+  //   且真读 WA.registerModule ⇒ 「有引用」也 +1。口径不变。
+  A(a.files === 724 && a.aliasFiles === 724 && a.refFiles === 720,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -635,7 +638,15 @@ function runAll(A) {
   //     evolution / modules / playerIndex 等约 7 个，38 个 player 文件中 36 台新文件合计 238 对）；
   //     36 是 ui/pages/overview-blocks.js 新增的 36 个 player ns 读点（V36 双块 + V35 块各读 18 台）。
   //   两边分开记：装载期是尾调 registerModule 的一对一，调用期是「谁真读了谁」，不许用一个数替另一个。
-  A(a.edgesLoad === 647 && a.edgesCall === 4679 && a.edgesAll === 5326 && a.identityOk,
+  // v2.623.0（R295 收尾 · 玩家面写入控件）跟位：调用期 4679 → 4713（+34），装载期 647 不动、恒等式仍平。
+  //   +34 逐条可核（用 audit 的差分实验复算，不是估数）：
+  //     · +31 = 31 台可写簿子的尾部自登记读 `WA.playerEntryForms.slot`（每台文件 1 条）
+  //     · +1  = ui/pages/overview-main.js 真调 `WA.playerEntryForms.render()`
+  //     · +1  = ui/panel.js 真调 `WA.playerEntryForms.bind(panelEl)`
+  //     · +1  = 新模块自身 1 条 `WA.registerModule('ui/pages/player-entry-forms.js', …)`
+  //   复核方式：把新模块从文件面摘掉 ⇒ 4713→4679（差 34，=33 条跨文件消费边 + 该文件自身 1 条出边）；
+  //   只剪 registerModule 那段 ⇒ 4713→4712（差恰好 1）。
+  A(a.edgesLoad === 647 && a.edgesCall === 4713 && a.edgesAll === 5360 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -739,7 +750,9 @@ function runAll(A) {
   // v2.616.0：三件导演引擎从惰性档回首帧（ui/panel.js 真读 WA.directorReview，
   //   director-redline / director-plan-log 同批进首帧，紧跟 engines/director.js 之后）
   //   ⇒ LOAD_ORDER 596 → 599、LAZY_ORDER 30 → 27，惰性档非空约束未被破坏。
-  A(a.edgesLoad >= 20 && a.orderLen === 659,
+  // v2.623.0（R295 收尾）：LOAD_ORDER 659 → 660 —— ui/pages/player-entry-forms.js 进首帧面
+  //   （必须在 overview-blocks 之后、ui/panel.js 之后：前者提供 render 的块、后者真调 bind）。
+  A(a.edgesLoad >= 20 && a.orderLen === 660,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -844,7 +857,11 @@ function runAll(A) {
 // v2.623.0 跟位：730/671/686 → 766/707/722（三面各 +36）。静态提供方 +36 = 36 台各一个命名空间；
   //   账本 707 的真源是 tests/module-registry-ledger.json（与 module-registry-gate 报的「命名空间 707」同值），
   //   本常量必须跟账本走而不是跟上一版自己的冻结值走；读面 +36 = overview-blocks 的 36 个读点（同上条）。
-  A(a.nsProvided === 766 && a.nsLedger === 707 && a.nsRead === 722,
+  // v2.623.0（R295 收尾）：766/707/722 → 767/707/723。静态提供方 +1 = 新模块提供 WA.playerEntryForms；
+  //   读面 +1 = 它的真读者（ui/panel.js 的 bind）。账本 707 不动 —— 这不是漏登记：
+  //   tests/module-registry-ledger.json 只收 core/engines/actors/… 的命名空间（ui 层有意不进账本，
+  //   uiCount 另算），故 UI 层新 ns 的正确登记面是 UI_NS（四处副本），已同批补齐、现场漂移归零。
+  A(a.nsProvided === 767 && a.nsLedger === 707 && a.nsRead === 723,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽
@@ -860,7 +877,10 @@ function runAll(A) {
   // v2.194.0（U2 批次④）：差**仍为 39**（与批次③持平）—— 本轮一度写成 41（照抄批次③
   //   的自证槽增量），但两个自证槽实测不可达已撤除 ⇒ 静态提供方没涨，差自然也不涨。
   // v2.401.0(OPV23):实测回填（差 46 → 50——静态提供方 +12 / 账本 +8，差额仍全有登记理由：入口/UI/内部前缀）
-  A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 59,
+  // v2.623.0（R295 收尾）实测：差 59 → 60（静态提供方 +1、账本不动 ⇒ 差 +1）。这一条 +1 与
+  //   v2.152.0 的 renderPerf 完全同型：**UI 层刻意不进 LOAD、也不进账本**，它的 ns 只在
+  //   UI_NS 登记 ⇒ 差值天然 +1，不是「未登记漂移」（nsFaceDrift.length 仍为 0 就是这条的实证）。
+  A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 60,
     'B6 ns 面差 ' + (a.nsProvided - a.nsLedger) + ' 个全部有登记理由（入口/UI/内部前缀），零未登记漂移');
   // v2.153.0（RX5+RX6）：零读 ns 22 → 21（plotGauge 与 branchTree 都被 tool-diag 与面板真读，
   //   从零读名单里离场）。
@@ -916,7 +936,7 @@ A(a.deadNs.length === 48, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
   //   新增第六个 UI 层命名空间 panelFold(ui/panel-fold.js),它**有真读者**
   //   (ui/panel.js 的 foldSec() 直写 `WA.panelFold.isCollapsed(...)`),故计入「在用」而非零读。
   // v2.401.0(OPV23):实测回填（28/35 → 32/39——panelOverviewMain/panelToolsPage/uiDashboards 三段 ns 接上真读者）
-  A(a.registeredUsed === 41 && a.registeredTotal === 48,
+  A(a.registeredUsed === 42 && a.registeredTotal === 49,
     'B10 登记面在用 ' + a.registeredUsed + '/' + a.registeredTotal
     + '（v2.600.0 实测：未在用的 7 个均属取数型入口 ns，只在 index.js 内部自用；v2.181.0：UI 主题层 9 个 ns 全部接上真读者）');
   // v2.153.0（RX5+RX6）：两个新引擎进账本 ⇒ 账本缺项文件面收缩，缺项 5 不变（UI 层仍 4 文件）。
@@ -925,7 +945,10 @@ A(a.deadNs.length === 48, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
   //   ui 文件）。两个新表文件曾一度使缺项变 24（它们进文件面、账本还没收），
   //   `node tests/module-registry-gate.js --update` 把账本落定后即回到 22 ——
   //   这一轮记下这个中间态，是因为「+2 就该把常量写 24」会让判据在 --update 之后反而红。
-  A(a.runtimeMissing === 27 && a.ledgerAvailable,
+  // v2.623.0（R295 收尾）：27 → 28。缺项清单 = index.js + 28 个 ui 文件里**不进账本**的那一本，
+  //   新增的正是 ui/pages/player-entry-forms.js（ui 层有意不进 module-registry 账本）。
+  //   这一条与 B5 的账本 707 不动同源：都是「ui 层不在这个账本的面上」这件事的如实读数。
+  A(a.runtimeMissing === 28 && a.ledgerAvailable,
     'B11 账本缺项文件 ' + a.runtimeMissing + ' 个（入口 + 十二个 ui 文件，如实报出）');
   // 次序判据方向的两向自证（用假产品面，不碰真文件）
   const fakeOk = M.audit({

@@ -9509,3 +9509,74 @@ B4/B5/B6/B10 全部归零。三处连带：
 ⇒ 玩家只能在块里看见「0 条 / 缺源」，没有入口自己录一条。
 下一批的正解是**一个**通用录入控件（选簿子 + 文本 + 提交 ⇒ 调对应 `add()`），
 并用仓里现成的「真 DOM」装置做点击级验收（不是只看函数返回值）。
+
+
+### R295 收尾：玩家面「逐本一行」写入控件 + 全部判据跟位
+
+**任务落点**：上一节留下的「玩家路径」，用户选定的方案是**每本簿子各占一行独立控件**，
+并要求「删哪一本都非常简单」。故控件刻意做成**对具体簿子零知识**的注册表：
+
+- `ui/pages/player-entry-forms.js`（123 行）只认 `slot({ns,label,ph,add})` 这一张登记表；
+  弹出一行 = 一本簿子。文件里**一个字都不提任何簿子名**（`I1` 判据现场复验：五个簿子名全不在源码里）。
+- **删一本的方法**：删 `engines/player-xxx.js` + `index.js` 里它那一行 ⇒ 控件自动消失一行，控件文件不用改。
+  这就是用户要的「非常简单」：登记发生在各自的引擎文件尾部，不在共享表单里。
+- 31 台**可写簿子**各自在文件尾部自报（`slot({... add: function(p){ return WA.<ns>.add(p); }})`）。
+  首轮脚本误加到 37 处 —— 把 `playerArchive` / `playerContra` / `playerDeck` / `playerFade` /
+  `playerIndex` / `playerReckon` 六台只读台也植入了 `slot`，而那六台没有 `add()`、点下去会抛。
+  **当场回滚这六处**，复验「登记数 = 31」正好等于实测能写的 31 本。
+
+**三处接线**（各一行量级）：`index.js` 的 `LOAD_ORDER`（必须在 `overview-blocks` 之后、
+`ui/panel.js` 之后）；`ui/pages/overview-main.js` 在 `<div data-omniscient>` 之后挂钩 `render()`；
+`ui/panel.js` 的 `bindBody` 里调一次 `bind(panelEl)`（查询失败就不绑，不假装绑上）。
+
+**点击级验收（20/20，真 DOM、真点击）**：`F0–F3` 装载与登记面；`G0–G9` 点一下真写进 1 条 /
+输入框清空 / 回执文案 / 空文本先拦且不写库 / 引擎拒收时**原样回显 reason**；
+`H0–H3` 删掉 `player-note.js` 后控件只剩 30 行、少掉的正是那本、`render()` 不抛；
+`I1–I2` 模块零簿子知识。
+这里的验收脚本用 `index.js` 的**真实 `LOAD_ORDER`** 装载（不是 `tests/run.js` 的历史清单），
+并补装全部 `engines/player-*.js`；`tests/mock.js` 自带的 `global.document` 是桩（`createElement`
+返回没有 `childNodes` 的壳），真 mini-DOM 必须从 `tests/ui-dom.js` 的 `install()` 取 —— 这一条是踩出来的。
+
+**首次实测即抓出一条真缺陷（不是测试错）**：`dead-export-gate` 报「新增死导出 3 项」——
+`playerEntryForms.reflow`（self-only，只有自己调）、`list` / `stat`（产品与测试均零引用）。
+处置按本仓口径「收窄接口」而不是「登记成死面」：导出面从 7 个口收到**真有外部消费的 4 个**
+（`slot` ← 31 台引擎；`render` ← overview-main；`bind` ← panel；`VERSION` ← 版本面）；
+`reflow` 退为内部函数（登记晚于首帧渲染，必须自己刷一次，但不是对外承诺）；
+`hits` 计数器随 `stat` 一起删掉（否则变成「写了没人读」的内部死面）。
+
+**判据跟位（全部按现场实测，逐条给理由，没有一条是放宽）**：
+- **UI 层命名空间四处副本同批登记**（本仓反复点过的那件事）：`tests/module-cycle-gate.js` 的 `UI_NS`
+  第 20 条、`tests/run.js` 的 `UI_NS2800`、`tests/export-contract.js` 的 `OPTIONAL`、
+  `engines/tool-diag-tables.js` 的 `MODULE_EXPORTS`（必载）+ `OPTIONAL_EXPORTS`（无头合法缺席）。
+  漏一处就是「ns 面漂移（未登记的一对一差）：playerEntryForms（static-only）」—— 落地时**现场就报了这一条**。
+- `module-cycle-gate`：文件面 724/724/720、提供方 767（账本 707 不动，UI 层有意不进该账本）、
+  读面 723、边 647 + 4713 = 5360、LOAD_ORDER 660、漂移 0、登记在用 42/49、账本缺项 28。
+- `module-cycle-gate-v2107`：B1/B2/B3/B5/B6/B10/B11 全部跟位（65/65）。
+  **调用期 4679 → 4713（+34）逐条可核**，用 `audit()` 的差分实验复算：+31 = 31 台可写簿子尾部各读一条
+  `WA.playerEntryForms.slot`；+1 = overview-main 真调 `render()`；+1 = panel 真调 `bind()`；
+  +1 = 新模块自身那一条 `WA.registerModule`。复核：把新模块从文件面摘掉 ⇒ 4713→4679（差 34）；
+  只剪 `registerModule` 那段 ⇒ 4713→4712（差恰好 1）。
+- `segment-extract-v2400`：段体 1086 不动，重组面 19851 → **19858**（+7 = panel 的 bind 6 行 + overview-main 的挂钩 1 行）、
+  拆后 `panel.js` 17190 → **17196**（+6，同源）；`run.js` 上限 23936 → **23938**、阈值 2065 → **2063**
+  （`UI_NS2800` 补了 2 行登记；仍是「只许更少」的单向约束）。
+- `opv29-z1-04-v2529` 的 B10：`loadOrderCount` 659 → **660**、`uiCount` 26 → **27**，
+  等式 `696 = 660 − 27 + 63` 仍成立（契约面 696 与惰性 63 一增一减正好抵消 —— 这正是「进首帧不改契约面」的直接证据）。
+- **读数快照重新冻结**（`tools/sync-hardcoded.js --write`，不是手写数字）：
+  `refs` 14694 → **14760**、`namespaces` 661 → **662**、`members` 6800 → **6804**、`dataOnly` 927 → **928**。
+  归因：+1 ns / +4 members 就是新模块（收窄后恰好四个对外口）；`dataOnly +1` 与 `dead 2194 不变`
+  正是「删掉三个死导出、把一个成员归为备查」的结果。`dead-export-ledger` 的 `advisory.dataOnly` 同批由
+  `--update` 落定（988 → 928 的那条 drift 随之消失）。
+- `tests/evidence-ledger.json`：`tools/evidence-index.js --write` 重建 736 条，`--check` 报 stale 0。
+
+**这一批的判据面（全绿，逐条跑过）**：`o8-consumer-gate`(38) / `u4-export-lifecycle`(41) /
+`module-cycle-gate` / `module-cycle-gate-v2107`(65) / `ns-consumer-ledger-v2400`(72) /
+`export-contract` / `dead-export-gate` / `readings-v2106`(61) / `u3-loose-readings`(35) /
+`segment-extract-v2400`(128) / `exv36-v2623`(406) / `ui-wire-audit` / `ui-binding-coverage` /
+`ui-gate-sync` / `overview-fold-v2254`(116) / `p3-x1-v2149`(54) / `delete-gate-v2124`(63) /
+`opv29-z5-27-v2529`(23) / `iteration-log-v2595` / `version-consistency`(22) /
+`member-surface-gate` / `test-surface-gate` / `reject-code-gate` / `engines-ns-gate` /
+`field-liveness-gate` / `inventory` / `scenario-v61` / `scenario-v68`(150) /
+`tools/evidence-index --check`（stale 0）。
+
+**如实登记的边界**：控件只调各簿子自己的 `add({text})`，不做语义解析、不代答；引擎拒了就原样回显理由；
+只读台（褪色 / 对冲 / 结账 / 台面 / 索引）**没有控件**——它们算的是别的簿子的账，没有写口不是遗漏。

@@ -226,4 +226,13 @@
   };
   if (WA.registerModule) WA.registerModule('engines/player-gift.js', { kind: 'engine', ver: VERSION });
   if (typeof console !== 'undefined' && console.log) console.log('[WorldAxis] engines/player-gift 已加载（' + VERSION + '）');
+
+  // v2.623.0（玩家面写入控件）：本簿子自己的那一行控件由**本文件**自报。
+  //   删这本簿子 = 删本文件 + index.js 里它那一行 ⇒ 控件自动消失，控件模块不用改一个字。
+  if (WA.playerEntryForms && typeof WA.playerEntryForms.slot === 'function') {
+    WA.playerEntryForms.slot({
+      ns: 'playerGift', label: '赠礼', ph: '送出或收到的礼',
+      add: function (p) { return WA.playerGift.add(p); }
+    });
+  }
 })();

@@ -225,4 +225,13 @@
   };
   if (WA.registerModule) WA.registerModule('engines/player-todo.js', { kind: 'engine', ver: VERSION });
   if (typeof console !== 'undefined' && console.log) console.log('[WorldAxis] engines/player-todo 已加载（' + VERSION + '）');
+
+  // v2.623.0（玩家面写入控件）：本簿子自己的那一行控件由**本文件**自报。
+  //   删这本簿子 = 删本文件 + index.js 里它那一行 ⇒ 控件自动消失，控件模块不用改一个字。
+  if (WA.playerEntryForms && typeof WA.playerEntryForms.slot === 'function') {
+    WA.playerEntryForms.slot({
+      ns: 'playerTodo', label: '待办', ph: '还没做的事（做完可 update 标 done）',
+      add: function (p) { return WA.playerTodo.add(p); }
+    });
+  }
 })();

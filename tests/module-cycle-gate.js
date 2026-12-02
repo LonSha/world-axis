@@ -247,6 +247,11 @@ const UI_NS = {
   //   它们必须以「入口型零读取」出现（而不是被当成死文件）。
   journal: 'UI 玩家面手札(ui/journal.js)',
   console: 'UI 开发者面工作台外壳(ui/console.js)',
+  // v2.623.0（R295 收尾）：第 20 个 UI 层命名空间（ui/pages/player-entry-forms.js）。
+  //   与前几条同型：提供方在 ui/pages/ 子目录，读者是 ui/pages/overview-main.js（真调 render()）
+  //   与 ui/panel.js（真调 bind(panelEl)），静态图看不见提供方 ⇒ 落地时现场报
+  //   「ns 面漂移（未登记的一对一差）：playerEntryForms（static-only）」。本表是四处副本的第四处。
+  playerEntryForms: 'UI 玩家面逐本写入控件(ui/pages/player-entry-forms.js)',
 };
 
 /**
