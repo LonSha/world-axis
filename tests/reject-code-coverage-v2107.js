@@ -100,12 +100,13 @@ function deferredRegion(src) {
   return src.slice(i, j + 1);
 }
 
-function runAll(A) {
+async function runAll(A) {
   const S = rd(MOD_REL);
   const M = require('./reject-code-coverage.js');
 
   // ── A 静态契约 ──
-  const EXPORTS = ['DEFERRED', 'declarations', 'coverage', 'summary', 'discover', 'WANT_RE'];
+  // v2.622.0：discoverAsync 与 discover 同源（同一装载面 + 同一读数口径），只换结算方式。
+  const EXPORTS = ['DEFERRED', 'declarations', 'coverage', 'summary', 'discover', 'discoverAsync', 'WANT_RE'];
   const keys = Object.keys(M).sort();
   A(keys.join(',') === EXPORTS.slice().sort().join(','),
     'A1 导出面恰为 ' + EXPORTS.length + ' 项（实 ' + keys.join(',') + '）');
@@ -150,7 +151,10 @@ function runAll(A) {
     'B2 注释里的 want() 不计入声明面（实声明 ' + dGhost.declared + ' 个：'
     + dGhost.rows.map(function (r) { return r.code; }).join(',') + '）');
 
-  const D = M.discover();
+  // v2.622.0：runAll 已转 async（本锁由 run.js 的 `await runLock(...)` 挂载），
+  //   discover 也必须走 async 版 —— 同步泵在 async 续体里推不动三条 MF 见证，
+  //   会把「跑不出来」静默读成见证缺口（全量回归实测 B7 缺三条）。
+  const D = await M.discoverAsync();
   const c = D.coverage;
   A(c.total >= 300 && c.witnessed >= 100 && c.dead >= 1 && c.base >= 100,
     'B3 覆盖率分母 ' + c.total + ' ≥300（见证 ' + c.witnessed + ' / 死表 ' + c.dead + ' / 基线 ' + c.base + '）');
@@ -210,7 +214,7 @@ function runAll(A) {
     'C2 判据纯只读：连调后见证表与台账逐字未变（取证不得改变被取证对象）');
 }
 
-function runNegative(A) {
+async function runNegative(A) {
   const S = rd(MOD_REL);
   const gate = require('./reject-code-gate.js');
   const sc = gate.scan();
@@ -305,7 +309,7 @@ function runNegative(A) {
   const M = require('./reject-code-coverage.js');
   A(defaultDeferJudgment(M) === true,
     'N7 原版上「DEFERRED 恰为空」为真，破坏副本上为假 —— 两向自证成立');
-  A(M.discover().coverage.identityOk === true,
+  A((await M.discoverAsync()).coverage.identityOk === true,
     'N7b 原版上恒等式为真，破坏副本上为假（N4b）—— 两向自证成立');
 
   // ── N8 破坏落点全部可核（不靠改真文件） ──
@@ -323,10 +327,13 @@ function defaultDeferJudgment(M) {
 module.exports = { ANCHORS: ANCHORS, runAll: runAll, runNegative: runNegative };
 
 if (require.main === module) {
-  let P = 0, F = 0;
-  const A = function (c, m) { if (c) { P += 1; } else { F += 1; console.log('  ✗ ' + m); } };
-  try { runAll(A); } catch (e) { F += 1; console.log('  ✗ 异常：' + e.message); }
-  try { runNegative(A); } catch (e) { F += 1; console.log('  ✗ 负控制异常：' + e.message); }
-  console.log('REJECT-COVERAGE-V2107: ' + (F === 0 ? 'pass（' + P + ' 项）' : 'FAIL ' + F + ' / ' + (P + F)));
-  process.exit(F === 0 ? 0 : 1);
+  // v2.622.0：两段都转 async（discover 内部真 await 三条 MF 见证），单跑入口同步跟位。
+  (async function () {
+    let P = 0, F = 0;
+    const A = function (c, m) { if (c) { P += 1; } else { F += 1; console.log('  ✗ ' + m); } };
+    try { await runAll(A); } catch (e) { F += 1; console.log('  ✗ 异常：' + e.message); }
+    try { await runNegative(A); } catch (e) { F += 1; console.log('  ✗ 负控制异常：' + e.message); }
+    console.log('REJECT-COVERAGE-V2107: ' + (F === 0 ? 'pass（' + P + ' 项）' : 'FAIL ' + F + ' / ' + (P + F)));
+    process.exit(F === 0 ? 0 : 1);
+  })();
 }

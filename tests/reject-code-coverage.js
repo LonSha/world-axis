@@ -136,7 +136,7 @@ function summary(deps) {
  * 运行时发现：真要装载产品面才拿得到见证结果。
  * 与 reject-code-gate 的 CLI 同机制（vm + 逐文件 runInContext）。
  */
-function discover() {
+function discoverLoad() {
   require('./mock.js');
   const vm = require('vm');
   const ctx = vm.createContext(global);
@@ -150,14 +150,41 @@ function discover() {
   const ledger = JSON.parse(read('tests/reject-code-ledger.json'));
   const base = {};
   (ledger.base || []).forEach(function (c) { base[c] = true; });
-  const w = witness.runWitness(global.WorldAxis);
-  const c = coverage({ expect: w.expect, seen: w.seen, dead: witness.DEAD, base: base });
+  return { witness: witness, base: base };
+}
+
+function discoverShape(e, w) {
+  const c = coverage({ expect: w.expect, seen: w.seen, dead: e.witness.DEAD, base: e.base });
   const dec = declarations();
   return {
-    coverage: c, summary: summary({ expect: w.expect, seen: w.seen, dead: witness.DEAD, base: base }),
+    coverage: c, summary: summary({ expect: w.expect, seen: w.seen, dead: e.witness.DEAD, base: e.base }),
     declarations: { declared: dec.declared, occurrences: dec.occurrences, duplicated: dec.duplicated },
     missing: w.missing, unexpected: w.unexpected, deferred: DEFERRED
   };
+}
+
+function discover() {
+  const e = discoverLoad();
+  return discoverShape(e, e.witness.runWitness(global.WorldAxis));
+}
+
+/**
+ * async 版发现（v2.622.0）：给「跑在 async 续体里的调用方」用（run.js 的 v2.107.0 段 / v2107 专锁）。
+ *
+ *   为什么需要这一版（现场立据，全量回归 firsthand）：同步版靠 tripAwait 的 microtask 泵
+ *   （process._tickCallback）结算三条 MF 见证，而那个泵**只在同步段有效** —— 调用点落在
+ *   await 恢复处时 V8 把当前 microtask 队列标记为「正在排空」，泵连续空转，三条码如实落
+ *   missing（no-reference / probe-changed / model-identity-mismatch）。
+ *   全量里因此同时红了四处：render-pre-v2108 的 A2c、run.js 的 v2.100.0 见证面、v2107 的 B7/B7b。
+ *
+ *   与同步版的唯一差别是**结算方式**（这里真 await）；装载面（discoverLoad）、读数口径
+ *   （discoverShape，按 reason 逐字比）与同步版同源，不另写一套判据。
+ *   同步版保留：tools/fact-report.js 在 CLI 同步段调用它，那里泵有效；它的读数也不在 async 面。
+ */
+async function discoverAsync() {
+  const e = discoverLoad();
+  const w = await e.witness.runWitnessAsync(global.WorldAxis);
+  return discoverShape(e, w);
 }
 
 module.exports = {
@@ -166,5 +193,6 @@ module.exports = {
   coverage: coverage,
   summary: summary,
   discover: discover,
+  discoverAsync: discoverAsync,
   WANT_RE: WANT_RE
 };

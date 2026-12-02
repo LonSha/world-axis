@@ -16923,7 +16923,9 @@ const LEGAL_GHOST_2390 = "core/rx-kit.js:3,engines/anti-omniscience.js:1,engines
     });
     // 见证面：两个新拒收码与旧八码同规格（表内可查 + 真能跑出码）
     const rvA2100 = require('./reject-v2780.js');
-    const wA2100 = rvA2100.runWitness(WA2100);
+    // v2.622.0：本段在 async 续体里执行，同步泵推不动三条 MF 见证（missing 三条）
+    //   ⇒ 换结算通道，判据不变（runWitnessAsync 仍按 reason 逐字比）。
+    const wA2100 = await rvA2100.runWitnessAsync(WA2100);
     ['no-signal', 'no-history'].forEach(function (code) {
       assert(typeof wA2100.expect[code] === 'string' && wA2100.expect[code].length > 0,
         'v2.100.0: 拒收码 ' + code + ' 带可执行见证（' + String(wA2100.expect[code] || '').slice(0, 60) + '）');
@@ -17460,7 +17462,8 @@ const LEGAL_GHOST_2390 = "core/rx-kit.js:3,engines/anti-omniscience.js:1,engines
   //   另治：见证表是字典赋值，同码写两次 ⇒ 第二处静默顶掉第一处的描述（与 dup-decl 同族）。
   section('v2.107.0（计划一 #17）：拒收码覆盖率与恒等式（三集铺满分母 + 重复声明可见 + 延后须显式登记）');
   {
-    const d = rcc.discover();
+    // v2.622.0：走 async 版（内部真 await 三条 MF 见证）；同步版在 async 续体里会静默落 missing。
+    const d = await rcc.discoverAsync();
     const c = d.coverage;
     // 读数**必须打出来**：看不见的东西等于不存在
     console.log('  ' + d.summary);

@@ -176,6 +176,24 @@ async function runAll(a) {
   a(typeof witness.runWitness === 'function' && typeof witness.runWitnessAsync === 'function'
     && witness.DEAD && typeof witness.DEAD === 'object',
     'v2780: [A] 见证表导出 runWitness()/runWitnessAsync() 与非空 DEAD 表');
+  // A6（v2.622.0）：async 续体里的见证调用必须走 await 版。
+  //   现场立据（全量回归 firsthand，行 135633 / 143108）：render-pre-v2108 的 A2c 与
+  //   run.js 的 v2.100.0 见证面各红一条，missing 恰是三条 MF（no-reference / probe-changed /
+  //   model-identity-mismatch）—— 同一把锁独立跑（同步段）绿、全量跑（async 续体）红。
+  //   根因仍是那一个：tripAwait 的 microtask 泵在 async 续体里推不动 await。
+  //   修法是换结算通道（runWitnessAsync 真 await），**不是**放宽判据。
+  const ASYNC_WITNESS_CALLERS = [
+    { rel: 'tests/render-pre-v2108.js', bad: 'wit.runWitness(WA)', good: 'await wit.runWitnessAsync(WA)' },
+    { rel: 'tests/run.js', bad: 'rvA2100.runWitness(WA2100)', good: 'await rvA2100.runWitnessAsync(WA2100)' }
+  ];
+  ASYNC_WITNESS_CALLERS.forEach(function (c) {
+    const txt = fs.readFileSync(path.join(BASE, c.rel), 'utf8');
+    a(txt.indexOf(c.good) >= 0,
+      'v2780: [A6] ' + c.rel + ' 的见证结算走 await 版（' + c.good + '）');
+    const broken = txt.split(c.good).join(c.bad);
+    a(broken !== txt && broken.indexOf(c.good) < 0,
+      'v2780: [A6] （负向自证）换回同步形态后本判据不成立（' + c.rel + '）');
+  });
   a(gate.FACE.indexOf('strip-comments') >= 0,
     'v2780: [A] 扫描面自称「去注释」（判据的输入面与结论面同宽）');
   const led = loadLedger();

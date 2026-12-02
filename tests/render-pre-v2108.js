@@ -72,7 +72,10 @@ async function runAll(A) {
   A(!!Rd && typeof Rd.uninject === 'function', 'A1c render.uninject 在场');
   // 见证表已有本码（否则门禁会报未分类）
   const wit = require('./reject-v2780.js');
-  const w = wit.runWitness(WA);
+  // v2.622.0：本锁由 run.js 以 `await runAll(assert)` 挂在 async 续体里，
+  //   同步泵（process._tickCallback）在那里推不动三条 MF 见证 ⇒ 如实记 missing。
+  //   改用 runWitnessAsync：只换结算方式，判据口径（按 reason 逐字比）一字未变。
+  const w = await wit.runWitnessAsync(WA);
   A(typeof w.expect['pre-violation'] === 'string' && w.expect['pre-violation'].length > 0,
     'A2 见证表声明了 pre-violation（' + String(w.expect['pre-violation'] || '').slice(0, 60) + '）');
   A(w.seen['pre-violation'] === true, 'A2b 见证真把它跑出来了（不是只声明）');
