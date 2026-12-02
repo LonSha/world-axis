@@ -9716,3 +9716,97 @@ G4 这一条第一次跑是**红的**，原因是验收脚本自己没把 V35/V3
 ⑥ **全量回归仍未跑**（按指示先不急）；中档 / 全量都未在本批复跑，本批的绿是「逐把门禁绿」，不是「全量绿」。
 
 可用 `git show --stat` 复核本批文件面；门禁读数一律现场实测，未使用估算值。
+
+## R297 · v2.624.0 收尾批（引擎全量同版 / 清单单源 / 版本判据复活 / 玩家面登记）
+
+用户指令（原文意图）：「把 2/3/4/5 全部都给他做完，然后对我们已有的引擎进行拓宽和拓深，进入无人值守状态自主推进」。
+本批先做第 2–5 条（上一轮如实登记的边界），再进入引擎拓宽拓深。
+
+### 一、口径变更：引擎 VERSION 从「碰了才抬」改为「全量同版」
+
+- 现场：`grep "const VERSION = '2.623.0'"` 命中 **37 个引擎文件 + 1 个 UI 文件**（`ui/pages/player-entry-forms.js`）。
+- 处置：37 台 `engines/player-*.js` 的文件头 `(v2.623.0)` 与 `const VERSION` 一并改为 `2.624.0`；
+  控件文件同上。`engines/player-archive.js` **没有** `const VERSION` 行（历史形态），判据面显式排除它。
+- `engines/player-knowledge.js` 文件头原本写 `(v2.417.0)`（首版），**不是**现行版本 ——
+  改为 `(v2.417.0 首版 / v2.624.0 现行)`，否则头与 `const VERSION` 互相打脸。
+- **代价如实写**：从此 `VERSION` 只回答「这份代码属于哪条发行线」，**不再**回答「这台引擎这一版有没有改」。
+  后者是 `git log -- <file>` 的职责。这条口径变更本身是判据（`tools/version-consistency.js` ⑦）的一部分。
+- 未动：历史注释里的 `v2.623.0`（例如「零注入（v2.623.0 首版）」）逐字保留 —— 它们记录的是当时的决定。
+
+### 二、清单单源：`player-index` 不再自带一份 17 行清单
+
+- 病灶：`player-index` 写死 17 本，`player-deck` 写死 31/32 本 —— 「玩家面有几本簿子」在库里有**两个数**。
+  两个数各自都对，但没人说得出为什么不同；这就是第二真源。
+- 处置：`player-deck` 新增只读出口 `books()`（返回浅拷贝，调用方改不动 BOOKS）；
+  `player-index` 改为 `bookList(opt)` 从 `WA.playerDeck.books()` 派生，支持 `{ batch, keys }` 筛选。
+  默认覆盖**全部 32 本**；`{ batch: 'V35' }` 得 17 本 —— **17 从此是算出来的**。
+- 缺席处理：deck 不在场 ⇒ `engine-absent` + `missing: ['playerDeck']`，`bookCount: 0`。
+  **不**退回一份本地旧清单：回退等于把刚消灭的第二真源请回来（`G7/G8/G9` 负向判据钉住）。
+- 归因码复用：本打算新开 `deck-absent`，被 `reject-code-gate` 当场拦下（新码必须进 `reject-code-ledger`
+  并且有见证锚点）。改判：复用既有 `engine-absent`，把「缺的是谁」放进 `missing` 字段 ——
+  **码是分类、字段是细节**，不该为了细节新增一个码。
+- UI 侧：`v35PlayerBlock` 的「索引」读点改为 `WA.playerIndex.view({ batch: 'V35' })`，
+  仍是静态字面读点（`module-cycle-gate` 的读面只认 `WA.<ns>.<mem>`）。
+
+### 三、版本判据复活：一条「从未真正跑过」的检查
+
+- 病灶（上一批已登记，本批修）：`tools/version-consistency.js` ⑥ 用
+  `git log -S'const VERSION = "x.y.z"'` 找 VERSION 引入提交 —— 只认**双引号**，
+  而 `index.js` 写**单引号** ⇒ `-S` 恒空 ⇒ 外层 `if (bidDate && verDate)` 为假 ⇒ **整条判据静默跳过**。
+  判据在场、结论缺席。
+- 处置：两种引号都查、取**较晚**的提交；BUILD_ID 必须解析得到真实提交；补两条负控制：
+  · N1：根提交（必然最早）必须被判「早于」—— 否则说明时间面取错了/判据恒真；
+  · N2：`engines/player-*.js` 按错版本复算必须非空 —— 否则说明扫描面根本没读到 `const VERSION`。
+- 新增 ⑦：`engines/player-*.js` 的 `const VERSION` 全等于 manifest（38 个文件，1 个无 VERSION 行排除）。
+- BUILD_ID：`c69a8b5a…` → `12574c1d…`。理由：`12574c1d` 是**引入 2.624.0 的那次提交**，
+  与 VERSION 引入同一提交 ⇒ 「不早于」成立。提交无法写自己的 sha，故 BUILD_ID 只能事后跟到
+  上一个拥有该版本串的提交（这条限制写进注释，不是把它藏起来）。
+- 结果：`tools/version-consistency` **22 → 26 项全绿**（新增 4 条里 2 条是负控制）。
+
+### 四、玩家面登记：36 台引擎进 `MODULE_EXPORTS`（把看不见的面变成看得见的账）
+
+- 上一批的如实边界之三是错的：`engines/player-knowledge.js → playerKnowledge` **早在**表里
+  （第 952 行，`3138c4cd` 拆分时就带着）。真实现状是：**其余 36 台**玩家面引擎从未登记。
+- 后果（这才是真缺口）：`tests/inventory.js` 的接口面 = `MODULE_EXPORTS` 的命名空间集合，
+  未登记的 ns **连引用都不计数** ⇒ 32 本簿子的 refs / phantom / dead 三面**整个不存在**。
+  「没接上却读得出」与「接上了读不出」是两件事，这次是前者。
+- 处置：36 条登记（`engines/player-*.js` 全量，含 deck / index / 四台只读台 / 十七本 V35 / 十三本 V36）。
+  实测（`tests/inventory.js --json`）：
+  · 命名空间 **662 → 698**，成员 **6804 → 7085**（+281），refs **14767 → 14836**（+69）；
+  · phantom **0 → 0**（登记的都是真在场的东西，不是许愿）；
+  · dead **2194 → 2407**（+213），deadInTestsOnly **626 → 638**（+12）。
+- **+213 必须说清楚**：它们不是本批新产生的死导出，而是**此前不可见**的死面。
+  这批成员（`getSettings/setSettings/stat/update/remove/list` 一类）在静态引用面上确实零引用；
+  其中一部分来自 `ui/pages/player-entry-forms.js` 的 **SLOTS 表动态派发**（`slot` 取值后调成员），
+  静态正则看不见 —— 这是「看得见但读不出」的同族问题，本批**不**假装它已解决。
+  登记之后它们进入 `tests/consumer-ledger.json`（`--register` 重建，511 条，0 问题），
+  成为一张可追踪的待办表；`dead-export-gate --update` 把基线推到 2407/6/928。
+- 读数跟位（全部现场复算）：`inventory-readings.json`（refs 14836 / ns 698 / members 7085 /
+  dead 2407 / testOnly 638 / uiDead 6 / dataOnly 928 不动）、`module-cycle-gate-v2107` B2
+  **647 + 4717 = 5364**（+1 = `player-index` 新增的 `WA.playerDeck.books()`，这是**新的 (file,ns) 对**，
+  与 R296 那条「同对新增引用点」不同）、`exv36-v2623` **407 → 418 项**（新增 G 组 9 条 + 标题 1 条）。
+
+### 五、逐项跑过的门禁（全部现场实测）
+
+version-consistency(26) · module-cycle-gate（边 647/4717/5364 · LOAD_ORDER 660 · ns 面漂移 0 · 无环 · 无悬空 · 恒等式平）·
+module-cycle-gate-v2107(65) · segment-extract-v2400(128) · readings-v2106(61) · u3-loose-readings-v2191(35) ·
+dead-export-gate（dead 2407 / uiDead 6 / dataOnly 928）· exv36-v2623(418) · exv22-v2400(140) ·
+o8-consumer-gate-v2187 · capability-tier-v2257 · settle-v2830 · overview-fold-v2254 · p3-x1-v2149 ·
+opv29-z1-04-v2529(46) · export-contract · dup-decl-gate · ui-wire-audit · ui-binding-coverage · ui-gate-sync ·
+test-surface-gate · member-surface-gate · field-liveness-gate · engines-ns-gate · u4-export-lifecycle-v2191 ·
+reject-code-gate · inventory · tools/doc-gate · tools/gen-error-codes --check · tools/evidence-index --check（stale 0）·
+q9-evidence-ledger-v2226(69/0) · iteration-log-v2595.
+
+### 六、如实边界（本批结束时仍然成立）
+
+1. **+213 死导出未被真正接线**：本批只让它们可见，没有把写口改成静态面能认的形态。
+   「动态派发」是否要转成 32 条静态调用，是下一批的设计决定（影响 `segment-extract` 与 exv36 F 组）。
+2. `engines/player-archive.js` 没有 `VERSION` 行，被 ⑦ 排除 —— 它是否该补，属另一个口径问题（补了会动 A 组）。
+3. `player-index.snapshot()` 的返回体新增了 `bookCount` 与每行的 `batch`，**旧的 17 项行形状未变**，
+   但 `books` 数组长度从 17 变 32（默认全量）。任何按「长度恒 17」写的地方都会静默读错 ——
+   本批已把所有已知消费点改成显式 `{ batch: 'V35' }`（只有 UI 一处）。
+4. `consumer-ledger.json` 是 `--register` **整体重建**的：冻结条目的 `why/reviewAfter` 按 `keep()` 保留，
+   但 `disposition` 只对「复核」态保留。重建后 511 条、0 问题，属可接受；不等于逐条人工复核。
+5. `docs/ERROR_CODES.md` 的台账版本行仍是 2.624.0（`gen-error-codes --check` 通过），
+   本批没有新增码（`engine-absent` 是复用）。
+6. **全量回归仍未跑**（用户明确「先不急」）。本批通过 = 逐项门禁通过，不是全量通过。

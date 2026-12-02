@@ -1,5 +1,5 @@
 /**
- * WorldAxis ui/pages/player-entry-forms.js (v2.623.0) — 玩家面簿子的逐本写入控件
+ * WorldAxis ui/pages/player-entry-forms.js (v2.624.0) — 玩家面簿子的逐本写入控件
  *
  * 它治什么（实测出来的缺口）：V35/V36 共 31 本簿子的数据面 / 持久面 / 展示面全部真到位，
  * 但产品面对写口的调用点为 0、引擎也不订阅任何聊天事件 ⇒ 玩家只能看「0 条 / 缺源」，没有入口自己录。
@@ -29,7 +29,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
 
   const SLOTS = [];
   const BYNS = {};

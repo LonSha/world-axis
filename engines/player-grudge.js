@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-grudge.js (v2.623.0) — V35 玩家面 EXV35-5：玩家记仇簿
+ * WorldAxis engines/player-grudge.js (v2.624.0) — V35 玩家面 EXV35-5：玩家记仇簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家被谁坑过这件事没有任何地方记：世界侧的情谊/敌意由 NPC 的模型与关系引擎持有，
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerGrudge_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerGrudge', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

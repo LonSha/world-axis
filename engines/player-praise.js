@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-praise.js (v2.623.0) — V35 玩家面 EXV35-6：玩家感念簿
+ * WorldAxis engines/player-praise.js (v2.624.0) — V35 玩家面 EXV35-6：玩家感念簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   和记仇簿对称：玩家欠谁一份人情 / 谁帮过自己，世界侧只有 NPC 的视角，
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerPraise_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerPraise', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

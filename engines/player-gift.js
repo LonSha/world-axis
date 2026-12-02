@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-gift.js (v2.623.0) — V35 玩家面 EXV35-9：玩家赠礼簿
+ * WorldAxis engines/player-gift.js (v2.624.0) — V35 玩家面 EXV35-9：玩家赠礼簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家送出去的东西和收回来的回礼没有落点：世界侧的 inventory/赠礼结算记的是
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerGift_settings_v1';
   const DEF = { enabled: true, maxRows: 30, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerGift', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

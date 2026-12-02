@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-map-note.js (v2.623.0) — V35 玩家面 EXV35-15：玩家地图批注
+ * WorldAxis engines/player-map-note.js (v2.624.0) — V35 玩家面 EXV35-15：玩家地图批注
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家在一处地方留下的私人批注（「这口井夜里会响」「这户人家不点灯」）没有落点：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerMapNote_settings_v1';
   const DEF = { enabled: true, maxRows: 60, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerMapNote', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

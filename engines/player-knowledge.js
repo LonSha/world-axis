@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-knowledge.js (v2.417.0) — EXV25-1 角色对主角的了解清单
+ * WorldAxis engines/player-knowledge.js (v2.417.0 首版 / v2.624.0 现行) — EXV25-1 角色对主角的了解清单
  *
  * ── 它治什么（缺口，开工前实测）──────────────────────────────────────
  *   本仓防全知已有两道，但都不是这一层：
@@ -30,7 +30,7 @@
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
   // v2.417.0 交付；v2.623.0 本批给玩家面写入控件补一格写口（见文件尾的 slot 自登记）。
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return null; } };
   const LS_KEY = 'worldaxis_player_knowledge_settings_v1';
   const DEF = { enabled: true, maxRows: 256, perPerson: 24 };

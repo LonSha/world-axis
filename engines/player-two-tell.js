@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-two-tell.js (v2.623.0) — V36 玩家面 EXV36-11：玩家两套说法
+ * WorldAxis engines/player-two-tell.js (v2.624.0) — V36 玩家面 EXV36-11：玩家两套说法
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   同一件事，两个人说的不一样 —— 玩家必须能把两句**并排存着等验**。
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerTwoTell_settings_v1';
   const DEF = { enabled: true, maxRows: 60, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerTwoTell', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

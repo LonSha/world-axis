@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-stake.js (v2.623.0) — V36 玩家面 EXV36-3：玩家押注簿
+ * WorldAxis engines/player-stake.js (v2.624.0) — V36 玩家面 EXV36-3：玩家押注簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家对世界的预测（「这雨三天内不会停」「掌柜在撒谎」）没有落点。
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerStake_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerStake', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

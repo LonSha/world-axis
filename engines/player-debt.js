@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-debt.js (v2.623.0) — V35 玩家面 EXV35-10：玩家人情账
+ * WorldAxis engines/player-debt.js (v2.624.0) — V35 玩家面 EXV35-10：玩家人情账
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家欠谁的、谁欠玩家的，两个方向都会影响后面每一次讨价还价：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerDebt_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerDebt', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

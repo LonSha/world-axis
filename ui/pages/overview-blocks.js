@@ -1113,7 +1113,7 @@
       { label: '勘注', ns: 'playerMapNote', read: function () { return WA.playerMapNote.view(); } },
       { label: '补给', ns: 'playerSupply', read: function () { return WA.playerSupply.view(); } },
       { label: '自视', ns: 'playerSelfView', read: function () { return WA.playerSelfView.view(); } },
-      { label: '索引', ns: 'playerIndex', read: function () { return WA.playerIndex.view(); } },
+      { label: '索引', ns: 'playerIndex', read: function () { return WA.playerIndex.view({ batch: 'V35' }); } },
     ];
 
     /** V35 的读数取句：十七本簿子与 player-index 的 view() 同形（ok / enabled / total / text / rows）。

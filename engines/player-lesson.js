@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-lesson.js (v2.623.0) — V36 玩家面 EXV36-6：玩家教训条
+ * WorldAxis engines/player-lesson.js (v2.624.0) — V36 玩家面 EXV36-6：玩家教训条
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   吃过的亏如果不写成一句规则，下一轮会再吃一次。
@@ -36,7 +36,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerLesson_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerLesson', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

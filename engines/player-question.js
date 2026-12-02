@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-question.js (v2.623.0) — V35 玩家面 EXV35-7：玩家待答问题
+ * WorldAxis engines/player-question.js (v2.624.0) — V35 玩家面 EXV35-7：玩家待答问题
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家心里那个「为什么井水是咸的」会一直悬着，但没有任何地方能挂住它：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerQuestion_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerQuestion', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

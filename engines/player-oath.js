@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-oath.js (v2.623.0) — V35 玩家面 EXV35-8：玩家誓言簿
+ * WorldAxis engines/player-oath.js (v2.624.0) — V35 玩家面 EXV35-8：玩家誓言簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家对谁许下的那句「我会回来」没有落点：世界侧的 oath/legacyOath 记的是
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerOath_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerOath', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

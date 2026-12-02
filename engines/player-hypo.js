@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-hypo.js (v2.623.0) — V36 玩家面 EXV36-12：玩家假说板
+ * WorldAxis engines/player-hypo.js (v2.624.0) — V36 玩家面 EXV36-12：玩家假说板
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家拼出来的猜测（「井水咸，是因为下面有盐脉」）没有落点：clue 簿只存**碎片**，
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerHypo_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerHypo', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

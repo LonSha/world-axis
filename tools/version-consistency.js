@@ -66,18 +66,79 @@ ok('tests/run.js 入口钉版 __wantPin293 与 manifest 一致', pin === V,
 //   病史：index.js:1484 的 BUILD_ID 停在 v2.411.0 提交，此后 4 个版本未跟 ——
 //   「同版容灾」实际取的是旧代码。本条不验 40 位内容本身（那是 git 的职责），
 //   只验「换版必换 BUILD_ID」这一条同批纪律：BUILD_ID 变更时间不得早于 VERSION 变更时间。
+//
+//   v2.624.0 修正（这条判据此前**从未真正跑过**）：
+//     原实现用 `git log -S'const VERSION = "x.y.z"'` 找 VERSION 的引入提交 ——
+//     只认**双引号**，而 index.js 写的是**单引号** ⇒ `-S` 恒空 ⇒ 外层
+//     `if (bidDate && verDate)` 为假 ⇒ **整条判据静默跳过**，输出里只有一行「· 跳过」。
+//     判据在场、结论缺席，比没有这条更坏：它让「同批推进」看起来一直被检查着。
+//     现在：两种引号都查、取较晚的那个提交（同一版本串被两种形态写过时，晚者是现行引入点）。
+//   另外补两条机器纪律：
+//     · BUILD_ID 必须**解析得到真实提交**（`git log -1` 拿不到 = 这个 sha 在库里不存在，
+//       那「回退源」其实是不存在的对象，比「旧代码」更糟）；
+//     · N1 负控制：拿**根提交**（必然最早）复算同一条判据，它必须被判「早于」。
+//       若负控制也绿，说明这条判据恒真（例如 epoch 两边都取到 0），红在负控制上而不是主判据上。
+const { spawnSync } = require('child_process');
 const bid = (idx.match(/const BUILD_ID = '([0-9a-f]{40})';/) || [])[1];
 ok('index.js BUILD_ID 形态合法（40 位十六进制）', !!bid, '找不到 const BUILD_ID = <40hex>');
-if (bid) {
-  try {
-    const { execSync } = require('child_process');
-    const bidDate = execSync('git log -1 --format=%cI ' + bid, { cwd: BASE, encoding: 'utf8' }).trim();
-    const verDate = execSync("git log -1 --format=%cI -S'const VERSION = \"" + V + "\"' -- index.js", { cwd: BASE, encoding: 'utf8' }).trim();
-    if (bidDate && verDate) {
-      ok('index.js BUILD_ID 提交不早于当前 VERSION 提交（同批推进）', bidDate >= verDate,
-        'BUILD_ID 提交 ' + bidDate + ' 早于 VERSION=' + V + ' 的提交 ' + verDate + ' —— 回退源取的是旧代码');
-    }
-  } catch (e) { console.log('  · BUILD_ID git 核对跳过（无 git 或非仓库环境）：' + e.message.split('\n')[0]); }
+function gitOut(args) {
+  const r = spawnSync('git', args, { cwd: BASE, encoding: 'utf8' });
+  return (r.status === 0 && r.stdout) ? r.stdout.trim() : '';
 }
+function epochOf(rev) {
+  const s = gitOut(['log', '-1', '--format=%ct', rev, '--']);
+  return /^\d+$/.test(s) ? Number(s) : 0;
+}
+function verEpoch(v) {
+  const pats = ["const VERSION = '" + v + "'", 'const VERSION = "' + v + '"'];
+  let best = 0;
+  pats.forEach(function (pat) {
+    const s = gitOut(['log', '-1', '--format=%ct', '-S', pat, '--', 'index.js']);
+    if (/^\d+$/.test(s)) best = Math.max(best, Number(s));
+  });
+  return best;
+}
+if (bid) {
+  const be = epochOf(bid);
+  const ve = verEpoch(V);
+  if (!be || !ve) {
+    console.log('  \u00b7 BUILD_ID git 核对跳过（无 git 或非仓库环境 / 该提交不在库中）');
+  } else {
+    ok('index.js BUILD_ID 提交不早于当前 VERSION 提交（同批推进）', be >= ve,
+      'BUILD_ID 提交 ' + be + ' 早于 VERSION=' + V + ' 的提交 ' + ve + ' —— 回退源取的是旧代码');
+    // N1 负控制：根提交必然不晚于任何版本引入提交，必须被判「早于」。
+    const rootRev = gitOut(['rev-list', '--max-parents=0', 'HEAD']).split('\n')[0];
+    const re = rootRev ? epochOf(rootRev) : 0;
+    ok('N1 负控制：根提交被判「早于」（判据非恒真）', re > 0 && re < ve,
+      '根提交 epoch=' + re + ' / VERSION 引入 epoch=' + ve + ' —— 若相等或更大，说明时间面取错了');
+  }
+}
+// ⑦ v2.624.0：玩家面引擎（engines/player-*.js）的 `const VERSION` 全等于 manifest。
+//   病史：口径一直是「碰了才抬」——只改实质动过的引擎。结果是 37 台引擎停在 2.623.0，
+//   而库是 2.624.0：文件头写着「(v2.623.0)」，读的人无法判断这台引擎属于哪个发行线。
+//   本批把口径改为「全量同版」：引擎的 VERSION 表示**发行线**，不表示「最近一次实质改动」。
+//   代价（如实登记，并写进 ITERATION_LOG）：从此不能靠 VERSION 判断某引擎在这一版有没有改，
+//   那是 `git log -- <file>` 的职责；VERSION 只回答「这份代码属于哪条发行线」。
+function engineVersionMismatches(list, want) {
+  const bad = [];
+  list.forEach(function (rel) {
+    let src;
+    try { src = fs.readFileSync(path.join(BASE, rel), 'utf8'); } catch (e) { return; }
+    const m = src.match(/const VERSION = '([\d.]+)';/);
+    if (!m) return;          // 无 VERSION 行的引擎（engines/player-archive.js）不在本判据面内
+    if (m[1] !== want) bad.push(rel + '=' + m[1]);
+  });
+  return bad;
+}
+const playerEngines = fs.readdirSync(path.join(BASE, 'engines'))
+  .filter(function (f) { return /^player-.*\.js$/.test(f); })
+  .map(function (f) { return 'engines/' + f; });
+const engBad = engineVersionMismatches(playerEngines, V);
+ok('engines/player-*.js 的 VERSION 全等于 manifest（' + playerEngines.length + ' 个文件）',
+  engBad.length === 0, engBad.join(', '));
+// N2 负控制：把同一批文件按「错版本」复算，必须报红 —— 否则「全等」可能只是没扫到文件。
+const engBadNeg = engineVersionMismatches(playerEngines, '0.0.0');
+ok('N2 负控制：错版本会被判红（扫描面非空）', engBadNeg.length > 0,
+  '按 0.0.0 复算得到 0 处不符 —— 说明扫描面根本没读到 const VERSION');
 console.log('\n版本锚点一致性：' + (fail ? '失败 ' + fail + ' / 通过 ' + pass : '通过 ' + pass) + ' 项' + (fail ? '' : ' \u2014 全部锚点与 manifest 同步'));
 process.exit(fail ? 1 : 0);

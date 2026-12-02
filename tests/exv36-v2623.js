@@ -73,6 +73,11 @@ const V35 = [
 
 function read(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
 function count(re, s) { const m = s.match(re); return m ? m.length : 0; }
+// v2.624.0：版本串不再写死在本锁里，改取 manifest（单一真源）。
+//   为什么这不是「放宽判据」：A6 的意图是「每台引擎的自述版本串跟库同一条发行线」，
+//   把期望值抄一遍只是让升版时必须手改第二处 —— 那正是 v2.412 之后 7 个 s3 锁漂移的病根。
+//   现在期望值是 manifest，引擎若没跟位，A6 立刻红（且与 tools/version-consistency 的 ⑦ 同源）。
+const V_CUR = JSON.parse(read('manifest.json')).version;
 
 function makeHost(files, state) {
   const st = state || {};
@@ -130,7 +135,7 @@ function runA(T, S) {
     T(run.indexOf("'engines/" + f + "'") >= 0, 'A3 tests/run.js LOAD 已接 engines/' + f);
     T(count(/registerModule\('engines\//g, s) === 1, 'A4 registerModule 恰一次 ' + f);
     T(count(/已加载（/g, s) === 1, 'A5 自述行恰一次 ' + f);
-    T(s.indexOf("VERSION = '2.623.0'") >= 0, 'A6 版本串 2.623.0 ' + f);
+    T(s.indexOf("VERSION = '" + V_CUR + "'") >= 0, 'A6 版本串与 manifest 一致（' + V_CUR + '）' + f);
   }
   for (const [f, ns] of WRITE) {
     T(store.indexOf(ns + ': [],') >= 0, 'A8 骨架物化 ' + ns);
@@ -274,7 +279,10 @@ function runF(T, S) {
   const s = read(BLOCKS_REL);
   const all = V35.concat(PLUS).concat(READ);
   for (const [, ns] of all) {
-    T(s.indexOf('WA.' + ns + '.view()') >= 0, 'F1 字面消费点 WA.' + ns + '.view()');
+    // v2.624.0：playerIndex 的读点带参（`view({ batch: 'V35' })`），故匹配面放宽到 `.view(`
+    //   —— 它仍是**静态字面**形态（module-cycle-gate 的读面只认 `WA.<ns>.<mem>`），
+    //   放宽的只是「读点有没有参数」，不是「能不能动态拼 ns 名」。
+    T(s.indexOf('WA.' + ns + '.view(') >= 0, 'F1 字面消费点 WA.' + ns + '.view(');
   }
   const code = s.split('\n').filter(function (l) { return !/^\s*(\/\/|\*)/.test(l); }).join('\n');
   T(count(/WA\[[^\]]+\]\.view\(\)/g, code) === 0, 'F2 没有表驱动假消费点');
@@ -314,6 +322,30 @@ function runNeg(T) {
   }
 }
 
+function runG(T, S) {
+  S('G 单源：playerIndex 的清单从台面派生（17 是算出来的，不是写死的）');
+  const h = makeHost(WRITE.map(x => x[0]).concat(V35.map(x => x[0]))
+    .concat(PLUS.map(x => x[0]).concat(READ.map(x => x[0]))), { round: 5 });
+  const dk = h.WA.playerDeck.books();
+  T(dk.length === 32, 'G1 台面清单 32 本（实 ' + dk.length + '）');
+  const ix = h.WA.playerIndex.books();
+  T(Array.isArray(ix) && ix.length === dk.length, 'G2 playerIndex 清单与台面同长（实 ' + (ix && ix.length) + '）');
+  T(ix.length === dk.length && ix.every(function (b, i) { return b.key === dk[i].key && b.batch === dk[i].batch; }),
+    'G3 逐项 key/batch 与台面一致（同源，不是另抄一份）');
+  const v35 = h.WA.playerIndex.books({ batch: 'V35' });
+  T(v35.length === 17, 'G4 按 batch=V35 筛出 17 本（实 ' + v35.length + ' 本）—— 17 是算出来的');
+  T(h.WA.playerIndex.snapshot().bookCount === 32, 'G5 snapshot 缺省覆盖全部 32 本');
+  T(h.WA.playerIndex.snapshot({ batch: 'V35' }).bookCount === 17, 'G6 snapshot 可筛 V35（17 本）');
+  T(h.WA.playerIndex.view({ batch: 'V35' }).bookCount === 17, 'G6b view 的 bookCount 同样是算出来的 17');
+
+  // 负向：清单的源不在场 ⇒ 如实 engine-absent，**不**退回一份陈旧副本（否则等于把第二真源请回来）
+  const h2 = makeHost(V35.map(x => x[0]));
+  T(h2.WA.playerIndex.snapshot().reason === 'engine-absent', 'G7 台面不在场 ⇒ engine-absent（不回退旧清单）');
+  T(h2.WA.playerIndex.snapshot().bookCount === 0, 'G8 缺席时不给数（0 本，而不是 17 本）');
+  T(h2.WA.playerIndex.view().ok === false && h2.WA.playerIndex.view().text.indexOf('engine-absent') >= 0,
+    'G9 view 如实报 engine-absent');
+}
+
 // ══════════════════════════════════════════════════════════════════════════
 function runAll(assert) {
   const A = assert || function (c, m) { if (!c) throw new Error('断言失败：' + m); };
@@ -327,6 +359,7 @@ function runAll(assert) {
   runD(T, S);
   runE(T, S);
   runF(T, S);
+  runG(T, S);
   return { count: n };
 }
 

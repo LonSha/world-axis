@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-taboo.js (v2.623.0) — V36 玩家面 EXV36-7：玩家雷区表
+ * WorldAxis engines/player-taboo.js (v2.624.0) — V36 玩家面 EXV36-7：玩家雷区表
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   哪句话不能在这家说、哪个名字不能在谁面前提 —— 世界侧的 etiquette 记的是**世界的礼数**，
@@ -34,7 +34,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerTaboo_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerTaboo', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

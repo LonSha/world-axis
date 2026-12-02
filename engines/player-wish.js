@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-wish.js (v2.623.0) — V35 玩家面 EXV35-3：玩家心愿
+ * WorldAxis engines/player-wish.js (v2.624.0) — V35 玩家面 EXV35-3：玩家心愿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家想做的事（想见谁、想去哪、想要什么）没有任何地方能存：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerWish_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerWish', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

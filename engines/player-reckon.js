@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-reckon.js (v2.623.0) — V36 玩家面 EXV36-17：玩家结账台
+ * WorldAxis engines/player-reckon.js (v2.624.0) — V36 玩家面 EXV36-17：玩家结账台
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   V36 把玩家「欠自己的事」拆成了好几本簿子：待验的假说、没去问的未知、没说出口的话、
@@ -26,7 +26,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerReckon_settings_v1';
   const DEF = { enabled: true, maxRows: 12 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerReckon', bounds: { maxRows: [4, 40] } };

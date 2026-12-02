@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-secret.js (v2.623.0) — V35 玩家面 EXV35-11：玩家机密簿
+ * WorldAxis engines/player-secret.js (v2.624.0) — V35 玩家面 EXV35-11：玩家机密簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家听来的、猜到的、撞见的那点不能说的话，没有任何容器：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerSecret_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerSecret', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

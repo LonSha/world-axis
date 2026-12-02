@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-window.js (v2.623.0) — V36 玩家面 EXV36-5：玩家机会窗
+ * WorldAxis engines/player-window.js (v2.624.0) — V36 玩家面 EXV36-5：玩家机会窗
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   有些事只在某个时段能办：药铺申时打烊、城门卯时开、某个货只在集日有。
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerWindow_settings_v1';
   const DEF = { enabled: true, maxRows: 30, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerWindow', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

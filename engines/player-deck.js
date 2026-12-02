@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-deck.js (v2.623.0) — V36 玩家面 EXV36-18：玩家台面总索引
+ * WorldAxis engines/player-deck.js (v2.624.0) — V36 玩家面 EXV36-18：玩家台面总索引
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   `player-index`（V35-18）只索引 V35 的十七本簿子；V36 又添了十四本。
@@ -29,7 +29,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerDeck_settings_v1';
   const DEF = { enabled: true, maxRows: 40 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerDeck', bounds: { maxRows: [8, 100] } };
@@ -153,9 +153,23 @@
     return { ok: true, enabled: cfg.enabled, total: s.total, filled: s.filled, rows: rows, text: text };
   }
 
+  /**
+   * 台面清单的**只读出口**（v2.624.0）。
+   *   为什么必须开这个口：`player-index`（V35 内部索引）此前自己写死了一份 17 行清单，
+   *   于是「玩家面一共有几本簿子」在库里有两个数（17 与 31/32）——两个真源。
+   *   v2.624.0 起改为：清单只有这一份（本文件的 BOOKS），player-index 从本出口取，
+   *   它自己的 17 只是「按 batch 筛出来的结果」，不再是写死的常量。
+   *   返回**副本**（深拷贝一层）：调用方改不动 BOOKS，避免「下游把清单改了」这种暗写。
+   * @returns {Array<{key:string,label:string,batch:string}>}
+   */
+  function books() {
+    return BOOKS.map(function (b) { return { key: b.key, label: b.label, batch: b.batch }; });
+  }
+
   WA.playerDeck = {
     getSettings: settings, setSettings: saveSettings,
     snapshot: snapshot, view: view,
+    books: books,
     stat: function () { return Object.assign({}, __stat); }
   };
   if (WA.registerModule) WA.registerModule('engines/player-deck.js', { kind: 'engine', ver: VERSION });

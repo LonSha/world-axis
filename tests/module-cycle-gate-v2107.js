@@ -658,7 +658,13 @@ function runAll(A) {
   //   WA.playerKnowledge.view() ⇒ 摘掉那一行（连同它的 label 行）后调用期回 4715。
   //   只此一条：playerDeck 新增 BOOKS 条目走的是 WA.store 直读、按键名取数，
   //   不产生未有的 (file,ns) 对（store 边早已在基线里，集合去重后计数不动）。
-  A(a.edgesLoad === 647 && a.edgesCall === 4716 && a.edgesAll === 5363 && a.identityOk,
+  // v2.624.0 收尾（R296b）：调用期 4716 → 4717（+1），装载期 647 不动。
+//   +1 = engines/player-index.js 的 `WA.playerDeck.books()` —— 清单单源化（index 不再自带一份
+//   写死的 17 行清单，改为从跨批台面派生）。这是**新增的 (file,ns) 对**
+//   （player-index → playerDeck），与 R296 那条 `WA.playerKnowledge.view()` 不同：
+//   后者是已有 (ui/pages/overview-blocks.js, playerKnowledge) 对上的**新增引用点**，
+//   集合去重后不动；这一条是新的一对，故边数与恒等式一起 +1。
+A(a.edgesLoad === 647 && a.edgesCall === 4717 && a.edgesAll === 5364 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'

@@ -314,6 +314,14 @@
       "reviewAfter": "2.529.0",
       "disposition": "keep"
     },
+    "spatialTopology.removeNodes": {
+      "shape": "query-api",
+      "why": "程序化写口：V33 OP5 的唯一批量删除写口（删节点 + 按 portalIds 点名删通道 + 两端皆亡的悬空边一并清），面板与诊断均未接删除操作 —— 现有产品面只增不删〔v2.623.0 登记：产品/测试仍零引用〕",
+      "purpose": "query-api",
+      "nextConsumer": "面板空间页的「批量清理」操作（选中节点 → 删除）",
+      "reviewAfter": "2.629.0",
+      "disposition": "keep"
+    },
     "spatialTopology.importNodes": {
       "shape": "query-api",
       "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
@@ -344,14 +352,6 @@
       "purpose": "query-api",
       "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
       "reviewAfter": "2.529.0",
-      "disposition": "keep"
-    },
-    "spatialTopology.removeNodes": {
-      "shape": "query-api",
-      "why": "程序化写口：V33 OP5 的唯一批量删除写口（删节点 + 按 portalIds 点名删通道 + 两端皆亡的悬空边一并清），面板与诊断均未接删除操作 —— 现有产品面只增不删〔v2.623.0 登记：产品/测试仍零引用〕",
-      "purpose": "query-api",
-      "nextConsumer": "面板空间页的「批量清理」操作（选中节点 → 删除）",
-      "reviewAfter": "2.629.0",
       "disposition": "keep"
     },
     "spatialBridge.resetStat": {
@@ -2170,6 +2170,22 @@
       "reviewAfter": "2.529.0",
       "disposition": "keep"
     },
+    "modelFingerprint.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（key=worldaxis_model_fingerprint_settings_v1；enabled / maxRuns / maxRefs / refs 均有 bounds），但产品与测试都没有消费方调用这个读/写口 —— 面板设置面尚未渲染「模型指纹」区〔v2.623.0 登记：现场 registryLiveness[modelFingerprint]=true〕",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件回显）",
+      "reviewAfter": "2.629.0",
+      "disposition": "keep"
+    },
+    "modelFingerprint.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（key=worldaxis_model_fingerprint_settings_v1；enabled / maxRuns / maxRefs / refs 均有 bounds），但产品与测试都没有消费方调用这个读/写口 —— 面板设置面尚未渲染「模型指纹」区〔v2.623.0 登记：现场 registryLiveness[modelFingerprint]=true〕",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（写口 ← 控件：maxRuns / maxRefs / 参考表）",
+      "reviewAfter": "2.629.0",
+      "disposition": "keep"
+    },
     "tokenBudget.getSettings": {
       "shape": "settings-registry-only",
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
@@ -2224,22 +2240,6 @@
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
       "reviewAfter": "2.529.0",
-      "disposition": "keep"
-    },
-    "modelFingerprint.setSettings": {
-      "shape": "settings-registry-only",
-      "why": "设置口：模块已把设置注册进 settingsBus（key=worldaxis_model_fingerprint_settings_v1；enabled / maxRuns / maxRefs / refs 均有 bounds），但产品与测试都没有消费方调用这个读/写口 —— 面板设置面尚未渲染「模型指纹」区〔v2.623.0 登记：现场 registryLiveness[modelFingerprint]=true〕",
-      "purpose": "settings-registry-only",
-      "nextConsumer": "面板该模块的设置区（写口 ← 控件：maxRuns / maxRefs / 参考表）",
-      "reviewAfter": "2.629.0",
-      "disposition": "keep"
-    },
-    "modelFingerprint.getSettings": {
-      "shape": "settings-registry-only",
-      "why": "设置口：模块已把设置注册进 settingsBus（key=worldaxis_model_fingerprint_settings_v1；enabled / maxRuns / maxRefs / refs 均有 bounds），但产品与测试都没有消费方调用这个读/写口 —— 面板设置面尚未渲染「模型指纹」区〔v2.623.0 登记：现场 registryLiveness[modelFingerprint]=true〕",
-      "purpose": "settings-registry-only",
-      "nextConsumer": "面板该模块的设置区（读口 → 控件回显）",
-      "reviewAfter": "2.629.0",
       "disposition": "keep"
     },
     "degradeAudit.setSettings": {
@@ -2352,6 +2352,878 @@
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
       "reviewAfter": "2.625.0",
+      "disposition": "keep"
+    },
+    "playerNote.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerNote.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerNote.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTodo.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTodo.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTodo.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerWish.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerWish.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerWish.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerClue.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerClue.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerClue.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGrudge.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGrudge.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGrudge.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerPraise.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerPraise.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerPraise.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerQuestion.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerQuestion.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerQuestion.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerOath.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerOath.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerOath.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGift.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGift.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGift.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDebt.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDebt.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDebt.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSecret.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSecret.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSecret.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerRumorHeard.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerRumorHeard.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerRumorHeard.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerMood.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerMood.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerMood.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGoal.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGoal.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerGoal.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerMapNote.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerMapNote.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerMapNote.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSupply.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSupply.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSupply.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSelfView.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSelfView.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSelfView.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerIndex.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerIndex.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerIndex.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerUnknowns.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerUnknowns.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerUnknowns.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerUnspoken.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerUnspoken.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerUnspoken.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerStake.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerStake.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerStake.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerLeakMap.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerLeakMap.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerLeakMap.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerWindow.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerWindow.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerWindow.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerLesson.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerLesson.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerLesson.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTaboo.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTaboo.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTaboo.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerKeepsake.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerKeepsake.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerKeepsake.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSilence.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSilence.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerSilence.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerProvenance.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerProvenance.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerProvenance.counts": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerProvenance.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTwoTell.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTwoTell.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerTwoTell.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerHypo.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerHypo.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerHypo.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDeadline.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDeadline.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDeadline.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerEcho.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerEcho.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerEcho.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerFade.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerFade.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerFade.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerContra.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerContra.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerContra.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerReckon.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerReckon.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerReckon.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDeck.getSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDeck.setSettings": {
+      "shape": "settings-registry-only",
+      "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
+      "purpose": "settings-registry-only",
+      "nextConsumer": "面板该模块的设置区（读口 → 控件）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
+    "playerDeck.stat": {
+      "shape": "query-api",
+      "why": "程序化查询口：由调用方按需派生（面板与诊断当前未接）",
+      "purpose": "query-api",
+      "nextConsumer": "按需派生的调用方（无面板入口时复核窗口内确认保留）",
+      "reviewAfter": "2.630.0",
       "disposition": "keep"
     },
     "compat.diagnose": {

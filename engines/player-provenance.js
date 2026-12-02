@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-provenance.js (v2.623.0) — V36 玩家面 EXV36-10：玩家来源分级
+ * WorldAxis engines/player-provenance.js (v2.624.0) — V36 玩家面 EXV36-10：玩家来源分级
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   每条信息「我是怎么知道的」从来没有落点：亲见的、听人说的、自己推的，
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerProvenance_settings_v1';
   const DEF = { enabled: true, maxRows: 80, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerProvenance', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

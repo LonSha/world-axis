@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-mood.js (v2.623.0) — V35 玩家面 EXV35-13：玩家心境流水
+ * WorldAxis engines/player-mood.js (v2.624.0) — V35 玩家面 EXV35-13：玩家心境流水
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家当时是什么心情、为什么 —— 世界侧只推 NPC 的情绪与气氛，**玩家自己的**那一段感受
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.623.0';
+  const VERSION = '2.624.0';
   const LS_KEY = 'worldaxis_playerMood_settings_v1';
   const DEF = { enabled: true, maxRows: 80, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerMood', bounds: { maxRows: [8, 200], maxText: [40, 400] } };
