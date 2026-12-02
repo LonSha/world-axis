@@ -535,7 +535,19 @@
     READERS.forEach(function (sp) {
       let sum = '未装载';
       let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
-      try {
+      // v2.623.0 实测修复（首帧窗口）：文档写着「缺席即缺席」，但首版**无条件调 read()**，
+      //   引擎不在场时抛出 TypeError，被下面的 catch 兜成「读取失败 + JS 报错原文」——
+      //   玩家在惰性档补装前那几十毫秒看到的是
+      //   「读取失败 Cannot read properties of undefined (reading 'view')」。
+      //   那不是读数，是把实现细节当结论：缺席是**已知状态**，不是异常。
+      //   改动只加一层**在场判定**：`WA.<ns>.view()` 的静态字面读点一条不动
+      //   （module-cycle-gate 的读面是静态正则；动态成员访问只用于在场判定）。
+      var __eng = WA[sp.ns];
+      if (!__eng || typeof __eng.view !== 'function') {
+        bad = true;
+        sum = '未装载';
+        note = 'WA.' + sp.ns + ' 不在场（首帧惰性档尚未补装）：如实写缺席，不补默认读数';
+      } else try {
         const v = sp.read();
         const r = FORMAT[sp.ns](v);
         sum = r.sum; note = r.note;
@@ -639,7 +651,19 @@
     READERS.forEach(function (sp) {
       let sum = '未装载';
       let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
-      try {
+      // v2.623.0 实测修复（首帧窗口）：文档写着「缺席即缺席」，但首版**无条件调 read()**，
+      //   引擎不在场时抛出 TypeError，被下面的 catch 兜成「读取失败 + JS 报错原文」——
+      //   玩家在惰性档补装前那几十毫秒看到的是
+      //   「读取失败 Cannot read properties of undefined (reading 'view')」。
+      //   那不是读数，是把实现细节当结论：缺席是**已知状态**，不是异常。
+      //   改动只加一层**在场判定**：`WA.<ns>.view()` 的静态字面读点一条不动
+      //   （module-cycle-gate 的读面是静态正则；动态成员访问只用于在场判定）。
+      var __eng = WA[sp.ns];
+      if (!__eng || typeof __eng.view !== 'function') {
+        bad = true;
+        sum = '未装载';
+        note = 'WA.' + sp.ns + ' 不在场（首帧惰性档尚未补装）：如实写缺席，不补默认读数';
+      } else try {
         const v = sp.read();
         const r = FORMAT[sp.ns](v);
         sum = r.sum; note = r.note;
@@ -738,7 +762,19 @@
     READERS.forEach(function (sp) {
       let sum = '未装载';
       let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
-      try {
+      // v2.623.0 实测修复（首帧窗口）：文档写着「缺席即缺席」，但首版**无条件调 read()**，
+      //   引擎不在场时抛出 TypeError，被下面的 catch 兜成「读取失败 + JS 报错原文」——
+      //   玩家在惰性档补装前那几十毫秒看到的是
+      //   「读取失败 Cannot read properties of undefined (reading 'view')」。
+      //   那不是读数，是把实现细节当结论：缺席是**已知状态**，不是异常。
+      //   改动只加一层**在场判定**：`WA.<ns>.view()` 的静态字面读点一条不动
+      //   （module-cycle-gate 的读面是静态正则；动态成员访问只用于在场判定）。
+      var __eng = WA[sp.ns];
+      if (!__eng || typeof __eng.view !== 'function') {
+        bad = true;
+        sum = '未装载';
+        note = 'WA.' + sp.ns + ' 不在场（首帧惰性档尚未补装）：如实写缺席，不补默认读数';
+      } else try {
         const s = sp.read();
         const r = FORMAT[sp.ns](s);
         sum = r.sum; note = r.note;
@@ -997,7 +1033,19 @@
     READERS.forEach(function (sp) {
       let sum = '未装载';
       let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
-      try {
+      // v2.623.0 实测修复（首帧窗口）：文档写着「缺席即缺席」，但首版**无条件调 read()**，
+      //   引擎不在场时抛出 TypeError，被下面的 catch 兜成「读取失败 + JS 报错原文」——
+      //   玩家在惰性档补装前那几十毫秒看到的是
+      //   「读取失败 Cannot read properties of undefined (reading 'view')」。
+      //   那不是读数，是把实现细节当结论：缺席是**已知状态**，不是异常。
+      //   改动只加一层**在场判定**：`WA.<ns>.view()` 的静态字面读点一条不动
+      //   （module-cycle-gate 的读面是静态正则；动态成员访问只用于在场判定）。
+      var __eng = WA[sp.ns];
+      if (!__eng || typeof __eng.view !== 'function') {
+        bad = true;
+        sum = '未装载';
+        note = 'WA.' + sp.ns + ' 不在场（首帧惰性档尚未补装）：如实写缺席，不补默认读数';
+      } else try {
         const r = line36(sp.read());
         sum = r.sum; note = r.note;
       } catch (e) {
@@ -1075,7 +1123,19 @@
     READERS.forEach(function (sp) {
       let sum = '未装载';
       let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
-      try {
+      // v2.623.0 实测修复（首帧窗口）：文档写着「缺席即缺席」，但首版**无条件调 read()**，
+      //   引擎不在场时抛出 TypeError，被下面的 catch 兜成「读取失败 + JS 报错原文」——
+      //   玩家在惰性档补装前那几十毫秒看到的是
+      //   「读取失败 Cannot read properties of undefined (reading 'view')」。
+      //   那不是读数，是把实现细节当结论：缺席是**已知状态**，不是异常。
+      //   改动只加一层**在场判定**：`WA.<ns>.view()` 的静态字面读点一条不动
+      //   （module-cycle-gate 的读面是静态正则；动态成员访问只用于在场判定）。
+      var __eng = WA[sp.ns];
+      if (!__eng || typeof __eng.view !== 'function') {
+        bad = true;
+        sum = '未装载';
+        note = 'WA.' + sp.ns + ' 不在场（首帧惰性档尚未补装）：如实写缺席，不补默认读数';
+      } else try {
         const r = line35(sp.read());
         sum = r.sum; note = r.note;
       } catch (e) {
