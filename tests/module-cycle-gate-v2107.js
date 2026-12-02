@@ -646,7 +646,14 @@ function runAll(A) {
   //     · +1  = 新模块自身 1 条 `WA.registerModule('ui/pages/player-entry-forms.js', …)`
   //   复核方式：把新模块从文件面摘掉 ⇒ 4713→4679（差 34，=33 条跨文件消费边 + 该文件自身 1 条出边）；
   //   只剪 registerModule 那段 ⇒ 4713→4712（差恰好 1）。
-  A(a.edgesLoad === 647 && a.edgesCall === 4713 && a.edgesAll === 5360 && a.identityOk,
+  // v2.623.0（补录二 · 就地重绘 + 多格行）再跟位：调用期 4713 → 4715（+2），装载期 647 不动。
+  //   +2 同样是差分实验复算出来的，不是估数：
+  //     · +1 = engines/player-knowledge.js 尾部自登记读 `WA.playerEntryForms.slot`（第 32 台）
+  //            —— 只摘这段 ⇒ 4715→4714；
+  //     · +1 = ui/pages/player-entry-forms.js 新增读 `WA.ui`（goPage / currentPage）
+  //            —— 把该文件里 `WA.ui` 全部换名 ⇒ 4715→4714；两段都摘 ⇒ 4713（回到上一批的读数）。
+  //   注意这两条是**不同方向**的边：一条是引擎→控件（自登记），一条是控件→面板（就地重绘的单一入口）。
+  A(a.edgesLoad === 647 && a.edgesCall === 4715 && a.edgesAll === 5362 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'

@@ -9603,3 +9603,68 @@ B4/B5/B6/B10 全部归零。三处连带：
 `tools/evidence-index.js --write` 重建后 `--check` 报 **stale 0**（736 条）。
 这两条也说明「相关锁逐把点射」这种验收方式的天花板：**没被点到的锁，红了也没人知道**——
 本轮的四条红全在「上一批真跑过、这一批没跑」的锁里。
+
+**补录三（玩家点名要的两件）：写完当场可见 + 把 `player-knowledge` 升级成同形写簿**
+
+① **就地重绘**（原来回执写「重开一次概览页可见」—— 那是把刷新这件机器该做的事推给玩家）：
+写成功后调 `WA.ui.goPage('overview')` 重绘本页正文。为什么走这个口而不是自己写 `renderBody`：
+`goPage` 是切页的**单一入口**，它一次做完三件事（`syncTabs` / `renderBody` / `__persistPanel`）；
+自己再抄一遍就是第二处写法，漏一件的表现各不相同（仓里 v2.209.0 已经把这个病写过一遍）。
+细节三条：① 只在 `currentPage() === 'overview'` 时重绘（越界切页会把玩家带走）；
+② 重绘前记住 `[data-player-entries]` 的展开态、重绘后恢复 —— 否则玩家每记一条就被折叠回去；
+③ 全局 `document` 可能只是桩（无头/测试），查询一律包成「查不到就 null」，**不能因为查不到节点就说重绘失败**。
+回执两种说法**据实两分**：重绘真的发生 ⇒「已就地重绘：本页读数当场刷新」；没有 `WA.ui`（面板没挂）⇒
+「此刻重绘不可用：重开一次概览页可见」。
+措辞改过一次，原因值得留档：初版写的是「上面「玩家面」块里当场出现这一条」，**验收当场把它咬掉了** ——
+V35/V36 两块只渲染「N 条 + 一句人话」，**不逐条列正文**（`playerKnowledge` 甚至不在任何一块里，
+它的内容走注入内联）。把「读数刷新」说成「内容上屏」是夸张，改成诚实的「本页读数当场刷新」。
+
+② **多格行 + 第 32 台**：`engines/player-knowledge.js` 的 `add()` 要 `who + about + text` 三格，
+是**唯一一本不吃单 `{text}` 的簿子**（这也是它此前「无控件六台」之一：接口形态不同，不是遗漏）。
+治法不是给它造一个会静默丢字段的单格行，而是让**簿子自己**声明要几格：
+`slot({ …, fields: [{ key: 'who', ph }, { key: 'about', ph }, { key: 'text', ph }] })`，
+控件照声明渲染、照 key 收值、原样交给 `add()`——控件只知道「这几个 key」，不知道 key 的语义（零簿子知识不变）。
+单格行**一个字没动**：`fields` 缺席时字段表退回 `[{ key: 'text' }]`，31 台既有簿子的 `add({text})` 形状照旧。
+`playerKnowledge` 的 `VERSION` 从在位版本 `2.417.0` 抬到 `2.623.0`（本批碰了它就必须抬，与 bump 脚本同一口径）。
+**它仍然不在 V35/V36 两块读数里**（那两块是十七 + 十八项的定长清单）：本条只给它补写口，不顺手改读数块 ——
+读数块加一项是另一批的事，且会让两块的行数判据一起动。
+
+③ **判据面跟位（三处，全部当场实测）**
+- `module-cycle-gate-v2107` B2：调用期 **4713 → 4715（+2）**、合计 5360 → **5362**。差分复算，不估数：
+  +1 = `player-knowledge` 尾部自登记读 `WA.playerEntryForms.slot`（只摘这段 ⇒ 4715→4714）；
+  +1 = 控件新增读 `WA.ui`（把该文件里 `WA.ui` 全改名 ⇒ 4715→4714；两段都摘 ⇒ 4713，回到上一批读数）。
+  这两条是**不同方向的边**：一条引擎→控件（自登记），一条控件→面板（就地重绘的单一入口）。
+- `opv29-z1-04-v2529` B1：**659 → 660**。上一版把这条写成 659 是**判据少算了 1**，不是现场多了：
+  `ui/pages/player-entry-forms.js` 是首帧档（控件要在首帧就 bind 上，否则 panel 的 `bind(panelEl)` 没有对象），
+  而上一版跟位时把它漏了。现场 `LOAD_ORDER` 660 条、账本 `loadOrderCount` 也是 660 —— **同一个文件里的 B10 一直按 660 核**，
+  只有 B1 停在 659。这条现在三条读数同值。
+- 读数快照重新冻结（`tools/sync-hardcoded.js --write`）：`refs` 14760 → **14766**（+6：
+  控件新增 4 处动态 `querySelector` 站点 + `player-knowledge` 尾部的 2 处）；`namespaces 662 / members 6804 /
+  dataOnly 928 / dead 2194 / uiDead 6` 全部不动（没新增导出、没新增死面）。`dead-export-gate` 转绿（死子面无新增）。
+  证据索引 `--write` 重建 736 条、`--check` stale 0。
+
+④ **这一轮的验收**（写口级，新增 `/tmp/probe_forms2.js`，**24/24**）
+A1 整页 32 行控件 · A2–A5 第 32 台真在且三格齐 · A6 只读台仍零控件 · A7 单格行仍是单格 ·
+B1 绑定 32 个按钮 · C0/C1 单格真写入且回执非空 · D0/D1 三格写入后 `knows()` 答 `known:true` ·
+E1/E2 缺格被**引擎**拒收且原样回显 `missing-about`（控件不代答）、那条真没写进去 ·
+F1 三格全空被控件先拦 · G1 写成功后真调了一次 `goPage` · G2 重绘后仍 32 行且没有叠第二层绑定 ·
+G3 结构仍在 · **G4 本页读数当场刷新**（重绘后能看到「已记 2 条」）· G5 写口次数正确 ·
+G6/G7 回执写「已就地重绘」且不夸口「内容上屏」· H1 无面板时退为「重开一次可见」（不假称已刷新）·
+I1 重绘后本块仍展开（不把玩家折叠回去）。
+G4 这一条第一次跑是**红的**，原因是验收脚本自己没把 V35/V36 块接进 `overview-main`（`bind()` 没调）——
+块返回空串，读数当然看不见。改脚本（接真块）之后才绿：**先修装配，再谈产品**。
+
+⑤ **判据面（本轮逐把跑过，全绿）**：`module-cycle-gate` / `module-cycle-gate-v2107`(65) /
+`segment-extract-v2400`(128) / `readings-v2106`(61) / `u3-loose-readings`(35) / `dead-export-gate` /
+`o8-consumer-gate`(38) / `u4-export-lifecycle`(41) / `export-contract` / `ui-wire-audit` /
+`ui-binding-coverage` / `ui-gate-sync` / `exv36-v2623`(406) / `opv29-z1-04-v2529`(46) /
+`opv29-z5-27`(23) / `overview-fold`(116) / `p3-x1`(54) / `delete-gate`(63) /
+`member-surface-gate` / `test-surface-gate` / `reject-code-gate` / `engines-ns-gate` /
+`field-liveness-gate` / `inventory` / `scenario-v69` / `q9-evidence-ledger`(69) /
+`version-surface-gate-v2185`(14) / `tools/version-consistency`(22) / `iteration-log-v2595` /
+`tools/evidence-index --check`（stale 0）。
+
+⑥ **如实登记的边界**：① 版本号**没有抬**（仍是 2.623.0，本批是同一版的补录；抬版要动 25 处版本白名单 + README/plans 锚点，
+那是另一批的整活，不当顺手活做）；② `playerKnowledge` 仍不进 V35/V36 读数块（见 ②）；
+③ 就地重绘只保证「本页重建 + 读数刷新」，**不保证逐条列出内容**（上面已说明原因）；
+④ 缺格提交不拦截，交给引擎拒 —— 控件不做字段校验，这是「只走引擎自己的 add()」的一部分。

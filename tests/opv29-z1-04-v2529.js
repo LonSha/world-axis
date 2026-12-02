@@ -140,7 +140,12 @@ const tick = function () { return new Promise(function (r) { setImmediate(r); })
   const parse = function (mm) { return mm ? (mm[1].match(/'([^']+\.js)'/g) || []).map(function (q) { return q.slice(1, -1); }) : null; };
   const eager = parse(mOrd), lazy = parse(mLazy);
   // v2.542.23 跟位：582 → 583（story-export 从惰性档回首帧：工具页「导出正文」两个按钮真调它）。
-  a(!!eager && eager.length === 659, 'B1 首帧清单 LOAD_ORDER 解析出 659 条（v2.623.0 跟位：610 → 659 = 首帧面在 v2.61x–v2.623.0 之间各批引擎进场累积 +49 条，本批 V35/V36 三十六台全在惰性档、首帧面零新增；描述串里的旧读数 599 也一并跟到实测值，两者必须同值：判据读数 = 现场实测 = 账本 loadOrderCount）（v2.616.0：三件导演引擎 redline/review/plan-log 入首帧——panel 的审稿台真读 directorReview，惰性档首帧不装会静默少功能）（v2.594.0 跟位：595 → 596 = engines/projection-bridge.js 入首帧，排在 observation-projection 之后）（v2.592.0 跟位：594 → 595 = engines/refine-bridge.js 入首帧）（v2.591.0 跟位：592 → 594 = engines/arc-guide-bridge.js 与 v2.590.0 的 engines/pending-recon.js 各入一条首帧，两步合一补记）（v2.589.0 跟位：588 → 592 = engines/settings-desk.js + ui/pages/faces-page.js 两表各 +2）（v2.585.0 跟位：586 → 587 = appearance-lexicon（data-only 词表）入首帧）（v2.583.0 跟位：585 → 586 = attire-state 归位首帧）（v2.542.24：583 → 584 = api-vault 归位）（v2.542.21 跟位：575 → 581 → 582 = 叙事脊柱 L1–L4 四台引擎 + ui/* 首帧条目 + json-repair 归位；v2.542.23 → 583 = story-export 归位）', eager && eager.length);
+  // v2.623.0（补录二）跟位：659 → **660**。上一版把这条写成 659 是**漏数了本批新增的那一条**：
+  //   ui/pages/player-entry-forms.js 是**首帧档**（控件要在首帧就 bind 上，否则 panel 的
+  //   `bind(panelEl)` 没有对象可绑 —— 惰性档补装时首帧早就渲染过了）。现场实测 LOAD_ORDER 660 条、
+  //   账本 loadOrderCount 也是 660（同文件里的 B10 一直按 660 核），只有这条判据停在 659。
+  //   这正是「判据读数必须等于现场实测」这条纪律要咬的形态：不是现场多了，是判据少算了。
+  a(!!eager && eager.length === 660, 'B1 首帧清单 LOAD_ORDER 解析出 660 条（v2.623.0 跟位：610 → 659 = 首帧面在 v2.61x–v2.623.0 之间各批引擎进场累积 +49 条，本批 V35/V36 三十六台全在惰性档、首帧面零新增；描述串里的旧读数 599 也一并跟到实测值，两者必须同值：判据读数 = 现场实测 = 账本 loadOrderCount）（v2.616.0：三件导演引擎 redline/review/plan-log 入首帧——panel 的审稿台真读 directorReview，惰性档首帧不装会静默少功能）（v2.594.0 跟位：595 → 596 = engines/projection-bridge.js 入首帧，排在 observation-projection 之后）（v2.592.0 跟位：594 → 595 = engines/refine-bridge.js 入首帧）（v2.591.0 跟位：592 → 594 = engines/arc-guide-bridge.js 与 v2.590.0 的 engines/pending-recon.js 各入一条首帧，两步合一补记）（v2.589.0 跟位：588 → 592 = engines/settings-desk.js + ui/pages/faces-page.js 两表各 +2）（v2.585.0 跟位：586 → 587 = appearance-lexicon（data-only 词表）入首帧）（v2.583.0 跟位：585 → 586 = attire-state 归位首帧）（v2.542.24：583 → 584 = api-vault 归位）（v2.542.21 跟位：575 → 581 → 582 = 叙事脊柱 L1–L4 四台引擎 + ui/* 首帧条目 + json-repair 归位；v2.542.23 → 583 = story-export 归位）（v2.623.0 补录二再跟位：659 → 660 = ui/pages/player-entry-forms.js 入首帧档）', eager && eager.length);
   // A0b / A0e：惰性档非空 ——防「删空档换下降」
   a(!!lazy && lazy.length >= 10, 'B2 惰性档**非空**且成规模（≥10 条；删空换下降会在这里红）', lazy && lazy.length);
   // v2.542.23 跟位：21 → 20（story-export 同病：产品面真读，不能再懒）。

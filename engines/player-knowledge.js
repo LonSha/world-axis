@@ -29,6 +29,8 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
+  // v2.417.0 交付；v2.623.0 本批给玩家面写入控件补一格写口（见文件尾的 slot 自登记）。
+  const VERSION = '2.623.0';
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return null; } };
   const LS_KEY = 'worldaxis_player_knowledge_settings_v1';
   const DEF = { enabled: true, maxRows: 256, perPerson: 24 };
@@ -171,6 +173,22 @@
     unknownFor: unknownFor, stat: statView, reset: reset,
     setSettings: saveSettings, getSettings: settings, SOURCES: SOURCES.slice()
   };
-  if (typeof WA.registerModule === 'function') WA.registerModule('engines/player-knowledge.js', { kind: 'engine', ver: '2.417.0' });
-  if (typeof console !== 'undefined' && console.log) console.log('[WorldAxis] engines/player-knowledge 已加载（2.417.0）');
+  if (typeof WA.registerModule === 'function') WA.registerModule('engines/player-knowledge.js', { kind: 'engine', ver: VERSION });
+  if (typeof console !== 'undefined' && console.log) console.log('[WorldAxis] engines/player-knowledge 已加载（' + VERSION + '）');
+
+  // v2.623.0（玩家面写入控件）：本簿子的那一行由本文件自报。
+  //   它是**唯一一本 add() 不只吃 text 的簿子**（要 who + about + text 三格），
+  //   故用 fields 声明三格；控件只照 key 收值、原样交给 add()，不解释 who / about 的语义。
+  //   删这本 = 删本文件 + index.js 里它那一行 ⇒ 控件自动少一行，控件模块不用改一个字。
+  if (WA.playerEntryForms && typeof WA.playerEntryForms.slot === 'function') {
+    WA.playerEntryForms.slot({
+      ns: 'playerKnowledge', label: '了解（谁·哪一面·内容）',
+      fields: [
+        { key: 'who', ph: '谁记着这件事（角色名）' },
+        { key: 'about', ph: '关于主角的哪一面（身世/秘密/喜好）' },
+        { key: 'text', ph: '他具体知道的是什么' }
+      ],
+      add: function (p) { return add(p); }
+    });
+  }
 })();
