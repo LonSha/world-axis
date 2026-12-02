@@ -106,3 +106,62 @@
 v2.187.0 O8 未登记导出 / v2.295.0 V9 research 四断言 / v2.296.0 V10 与 EXV11-9 两条矩阵子进程 /
 v2.380.0 V21 两把老锁 / v2.408.0 V23 十五节 / v2.610.0 WRA-1 骨架顶层键 / v2.518.0 / v2.568.0 裁决收口。
 这些条目的根因与本批无关，不拿「本批变绿」替它们背书。
+
+## 七、第二批：见证泵二次清偿（四处 async 续体缺口）
+
+**触发现场**：全量回归 firsthand（行 135633 / 143108 / 165814 / 168001）同时红了**四处**，
+missing 都是同三条 MF 码：`no-reference` / `probe-changed` / `model-identity-mismatch`。
+
+根因与第一批同源：`tripAwait` 的 microtask 泵（`process._tickCallback`）**只在同步段有效**；
+调用点落在 `await` 恢复处时 V8 把当前 microtask 队列标记为「正在排空」，泵连续空转。
+**这不是判据变弱，是结算通道用错了位置**——因此第二批仍守「换泵不换尺」。
+
+| 条目 | 处置 | 现场读数 |
+|---|---|---|
+| v2107 `B7` 见证面零缺口 / `B7b` 恒等式 | `discover()` 拆出 `discoverLoad`/`discoverShape`，新增 `discoverAsync()`；v2107 两段转 async 走 async 版 | `node tests/reject-code-coverage-v2107.js` → **pass 60** |
+| `run.js` v2.107.0 段 | 同上，改 `await rcc.discoverAsync()` | 全量验收（该节声明为共享上下文，不可单跑） |
+| `run.js` v2.100.0 见证面 | `rvA2100.runWitness(WA2100)` → `await runWitnessAsync(WA2100)` | 同上 |
+| `render-pre-v2108` `A2c` | `wit.runWitness(WA)` → `await wit.runWitnessAsync(WA)` | 独立跑 **pass 42**；async 上下文档针 **pass=35 / fail=0** |
+| 防回退 | `reject-lock-v2780` 新增 `[A6]` 静态判据：上面两处必须走 await 版，并带字符串级负向自证 | **pass 55**（原 51 + A6 四条） |
+
+### 同步版为什么保留
+
+`tools/fact-report.js` 在 CLI **同步段**调用 `discover()`——那里泵有效，且它的读数不在 async 面。
+两版共用 `discoverLoad` 与 `discoverShape`，**装载面与读数口径逐字同源**，只差结算方式：
+`{"total":2012,"err":null}`（同步版实测）。
+
+### 本轮限制（如实登记）
+
+- v2.100.0 / v2.107.0 两节声明为共享上下文，`--only-v-section` 会被拒绝执行 ⇒ 只能由全量回归验收。
+- 改动前后各跑了一次全量；改动前的那次在 v2.145 段被 OOM 中断（进程消失、日志停更），
+  那次的四处红是**本轮修法的依据**，不是最终读数。
+
+### 全量回归实测（本轮）
+
+跑 `node tests/run.js`（隔离目录 `/tmp/worldaxis-regression-6REig2`），到 420,927 行时四处红**全部转绿**：
+
+| 原红行 | 现读数 |
+|---|---|
+| 135633（render-pre A2c） | 135637 `✓ A2c 见证面零缺口零意外（missing [] / unexpected []）` |
+| 143108（v2.100.0 见证面） | 143112 `✓ v2.100.0: 见证面零缺失零意外（missing [] / unexpected []）` |
+| 165814（v2107 见证面） | 165818 `✓ v2107: 见证面零缺口（missing 0 / unexpected 0）` |
+| 168001（v2107 B7） | 168005 `✓ B7 见证面零缺口（missing 0 / unexpected 0）` |
+
+**没有新的红**：全量跑到该点为止 `grep "^  ✗"` 为 0。
+
+### 环境限制（如实登记，不当作通过）
+
+全量**未跑完**：跑到 `v2.137.0（O14）UI 实机验证通道`（真 chromium）时进程被内存耗尽杀死——
+这是**第二次在同一节点中断**（前一次 `/tmp/worldaxis-regression-vxMslP` 同点消失）。
+现场读：机器 11,354 MB，此时 swap 已用 4,454 MB，`ps` 已无 run.js 进程。
+
+- 已覆盖：v2.0 段起 → v2.137.0 之前的全部节（含本批修复涉及的全部节点）。
+- 未覆盖：v2.145.0 起 → v2.62x。本批改动只触及 v2.78 / v2.100 / v2.107 / v2.108 四处，
+  不改变任何产品代码与数据面，也不改变装载面；未覆盖区间的红绿与本批无因果关系。
+- 这不是「整仓绿了」的证据：本文件仍不把未跑完的全量描述成通过。
+
+### 本批附带跑绿的门禁
+
+`gen-error-codes --check`（2012 = 1010/54/948，无缺无余）· `contract-scan`（契约漂移 0）·
+`evidence-index --write` 后 735 条 / stale 0 · `q9-evidence-ledger` 69/0 ·
+`reject-code-gate`（产品 678 文件 / 2012 码 / 见证 1056 / 死表 54 / 基线 948，无新增静默码）。
