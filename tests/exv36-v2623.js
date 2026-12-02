@@ -271,6 +271,16 @@ function runE(T, S) {
   T(rk.total === 0, 'E8 源缺席时 reckoning 不算数');
   T(rk.missing.length >= 5 && rk.text.indexOf('读不到') >= 0, 'E9 缺席如实报 source-absent');
 
+  // v2.624.0 拓深：台面读数按批次拆开 —— 「哪一批在动」必须能一眼看见，
+  //   而不是把老面的满与新面的空合成一个「一切正常」的数字。
+  const dv = h.WA.playerDeck.view();
+  T(dv.byBatch && dv.byBatch.V35 && dv.byBatch.V35.books === 17, 'E11 分批读数：V35 十七本（实 ' + (dv.byBatch && dv.byBatch.V35 && dv.byBatch.V35.books) + '）');
+  T(dv.byBatch && dv.byBatch.V36 && dv.byBatch.V36.books === 14, 'E12 分批读数：V36 十四本（实 ' + (dv.byBatch && dv.byBatch.V36 && dv.byBatch.V36.books) + '）');
+  T(dv.byBatch && dv.byBatch.OLD && dv.byBatch.OLD.books === 1, 'E13 分批读数：旧账一本「了解」');
+  T(dv.byBatch.V35.filled === 3 && dv.byBatch.V36.filled === 0 && dv.byBatch.OLD.filled === 0,
+    'E14 各批「几本活着」分别算（V35 3 / V36 0 / 旧账 0 —— 老面有货不代表新面有货）');
+  T(dv.text.indexOf('V35 3/17 本') >= 0 && dv.text.indexOf('V36 0/14 本') >= 0, 'E15 读数句里带分批数');
+
   T(JSON.stringify(st) === before, 'E10 四台只读台世界逐字未变');
 }
 

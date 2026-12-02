@@ -147,10 +147,26 @@
       .filter(function (b) { return b.count > 0; })
       .sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); })
       .slice(0, Math.max(1, Math.min(100, Number(cfg.maxRows) || 40)));
+    // v2.624.0 拓深：按批次拆读数。此前只报「32 本里 4 本活着」——
+    //   而 V35/V36/旧账三批的**生命周期完全不同**（V35 是老面、V36 是新面、旧账是补接的），
+    //   合成一个数的后果是：新面全空、老面很满，读起来像「一切正常」。
+    //   分批之后，「哪一批在动」在读数里就能看见，不必点开 32 行去数。
+    const byBatch = {};
+    s.books.forEach(function (b) {
+      const k = b.batch || '?';
+      const e = byBatch[k] || (byBatch[k] = { books: 0, filled: 0, total: 0 });
+      e.books += 1;
+      e.total += b.count;
+      if (b.count > 0) e.filled += 1;
+    });
+    const batchLine = Object.keys(byBatch).map(function (k) {
+      const e = byBatch[k];
+      return k + ' ' + e.filled + '/' + e.books + ' 本';
+    }).join(' · ');
     const text = s.total === 0
-      ? '台面上还没有东西：' + BOOKS.length + ' 本簿子全空着'
-      : ('台面上 ' + BOOKS.length + ' 本簿子里有 ' + s.filled + ' 本活着，共 ' + s.total + ' 条');
-    return { ok: true, enabled: cfg.enabled, total: s.total, filled: s.filled, rows: rows, text: text };
+      ? '台面上还没有东西：' + BOOKS.length + ' 本簿子全空着（' + batchLine + '）'
+      : ('台面上 ' + BOOKS.length + ' 本簿子里有 ' + s.filled + ' 本活着，共 ' + s.total + ' 条（' + batchLine + '）');
+    return { ok: true, enabled: cfg.enabled, total: s.total, filled: s.filled, rows: rows, byBatch: byBatch, text: text };
   }
 
   /**
