@@ -158,7 +158,16 @@ const A_DEF = "  const DEF = { tier: 'lite', granted: [], history: [] };";
 //   ⚠ 它**不进** standard 白名单：进白名单等于替所有存量用户把新机制静默打开，
 //     那是另一件事，不能搭在「补落地面」这一版里做。玩家想开请在设置面自己开。
 
-const BASE_ON = 293;        // 本测试面：出厂就开着的带 enabled 引擎数（全开策略 v2.412.0）
+// v2.620.0（V34 交付期跟位）：BASE_ON 293 → 297（+4）。
+//   四个新增开关都是「出厂就开着」的引擎设置面：scheduleLoop（loss lead 默认 1）、
+//   trustRepair、requestAttrib、modelFingerprint（各 enabled:true）。
+//   MECH / FULL_MECH / RUNNING0 一个数都不动 —— 那四台里只有 requestAttrib 有注入面
+//   （`bill`），其余三台是观测/只写不入文；worldBrief 早就在基线内。
+//   恒等式照旧：FULL_RUNNING = FULL_MECH + (BASE_ON − RUNNING0) = 138 + (297 − 132) = 303（实测 303），
+//   与 B8b 的「138 有注入面 + 165 出厂开着的观测型」逐字对得上。
+//   为什么会涨：见上一条同型先例（mapEditor / appearanceLexicon）——
+//   只动开集、不动注入面时，只能改 BASE_ON 一个数；把 MECH 一并 +4 才是造数据。
+  const BASE_ON = 297;        // 本测试面：出厂就开着的带 enabled 引擎数（全开策略 v2.412.0）
 // v2.542.6 跟位：叙事脊柱 L1 的 sceneIntent **有 buildBlock（有注入面）但出厂 enabled:false**。
 //   为什么它必须是出厂关：L1 的零 token 边界——它被打开之前，注入字节必须与 v2.541.7 逐字节一致
 //   （判据见 tests/scene-intent-v2542.js 的 A 段）。于是它成为**第一个**「关着但有注入面」的机制，

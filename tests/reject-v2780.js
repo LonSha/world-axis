@@ -383,6 +383,31 @@ const DEAD = {
       + '（ui 缺席时 return {ok:false, reason: "ui-not-loaded"}，正常时 return 行表），'
       + '异常被 safe 吃掉 ⇒ fallback 永不取。实测 /tmp/probe_v8_wit2.js：摘掉 WA.ui 得到的是'
       + 'ui-not-loaded（不是本码）。不删：safe() 契约若放宽，它是第一道防线。'
+  },
+
+  // ── v2.620.0（V34 收口）：EX3 的两条「构造得出、但从不透传」的码 ──────────────
+  //   与 store-absent 那条同型：分支会执行、对象会构造出来，但没有一个调用方把
+  //   reason 交给上层 —— 于是产品面**观测不到**它。判据要的是「跑得出来」，不是
+  //   「字面量存在」，所以如实进死表并钉住前提，不拿它冒充见证。
+  //   为什么观测不到：两处唯一的读口都把它折叠成一句人话 ——
+  //     · schedule-loop 的 where()（本文件 47/48 行）：只用于「能不能动身」的决策，
+  //       pos.ok 为假时直接跳过，reason 不进 notes、不进 today()；
+  //     · whereabouts 的 where()（engines/whereabouts.js:38/39）：它的返回值只经
+  //       text() 变成「位置读不到」，of()/board() 的行里没有 reason 字段。
+  //   若哪天有人把 reason 透出来（例如 of() 的行里加 reason），anchors 仍在，
+  //   本门禁不会因此变绿 —— 正确的做法是把这两条**移出死表、改成见证**（同 store-absent
+  //   在 v2.407.0 那次迁移），而不是留着两处都写。
+  'world-absent': {
+    anchor: "WA.world && WA.world.where ? (WA.world.where(who) || { ok: false }) : { ok: false, reason: 'world-absent' };",
+    why: 'schedule-loop.where()/whereabouts.where() 在世界面缺席时构造它，但两者都不透传：'
+      + 'schedule-loop 只拿 pos.ok 做动身决策（reason 不上 notes、不进 today()），'
+      + 'whereabouts 把它折叠成 text() 的「位置读不到」。产品面无可观测出口 ⇒ 不可见证。'
+  },
+  'world-failed': {
+    anchor: "catch (e) { return { ok: false, reason: 'world-failed' }; }",
+    why: '同上：world.where 抛错时由 catch 构造（schedule-loop:48），或由 whereabouts 的 safe() 兜底'
+      + '（engines/whereabouts.js:39）。两条路的返回值都不把 reason 交给调用方 —— '
+      + 'schedule-loop 只看 pos.ok，whereabouts 只出「位置读不到」这句人话。'
   }
 };
 
@@ -391,7 +416,17 @@ const DEAD = {
  *   missing：触发路径存在却跑不出该码（行为被改，防静默）；
  *   unexpected：见证中冒出来的、不在预期集合里的码（防再命名）。
  */
-function runWitness(WA) {
+function runWitness(WA, opts) {
+  // 【v2.621.0】deferAsync：把「必须真 await 才能定结论」的三条 MF 见证挂进 pendingAsync，
+  //   交给 runWitnessAsync() 结算。为什么要有这个开关（现场立据）：
+  //   tripAwait 的泵是 process._tickCallback()，它只在**同步主线**里推得动 await 续体。
+  //   一旦本函数跑在 async 续体里（tests/run.js 是 `await runLock(...)`），三条 MF 码就一起
+  //   落 missing —— 实测同步栈 missing=[]、`await Promise.resolve()` 之后 missing 恰为这三条
+  //   （/tmp/probe-mf5.js）。这不是「码跑不出」，是**泵用错了地方**，所以：
+  //     · 同步调用方（各工具与单跑）照旧走 runWitness，行为一字不变；
+  //     · async 调用方用 runWitnessAsync，它用真 await 结算，不靠微任务泵。
+  const deferAsync = !!(opts && opts.deferAsync);
+  const pendingAsync = [];
   const LS = global.localStorage;
   const K = WA.kaleidoscope, Rg = WA.registry, I = WA.intel, Lf = WA.life,
         C = WA.causal, O = WA.org, Wd = WA.world, Wt = WA.weather;
@@ -702,6 +737,53 @@ function runWitness(WA) {
       realAsync: pump(new Promise(function (res) { setTimeout(function () { res('real-async'); }, 5); }), true) === null,
       noPump: pump(Promise.resolve('sync-settled'), false) === null
     };
+  })();
+  /**
+   * 深层异步见证（v2.620.0）：入口是 async、且结论**在 await 之后**才定的那种。
+   *
+   * 为什么 tripAsync 对它无效（实测立据，/tmp/pump-probe.js）：
+   *   readBack 在**独立 vm 上下文**里注册 then，而那个上下文自带一个微任务队列
+   *   （`microtaskMode: 'afterEvaluate'`）。本上下文的续体排在 await 之后，**不在**它的队列里，
+   *   于是 done 永远 false —— 三种形态（一层 await / await 后再挂 then / 两层 await）实测全 false，
+   *   再多推一个 tick 也一样。所以 tripAsync 只对「返回时 Promise 已 settled」的口有效。
+   *
+   * 这里改用 `process._tickCallback()`：它排的是**当前**上下文的微任务队列，同步段调用有效
+   * （实测：一层 await 一次即到、两层 await 两次即到，见 asyncAwaitProof.settled）。
+   * 边界如实登记：
+   *   ① 只用在「回执由夹具注入的固定值」上（下面三条的 call 都是 Promise.resolve）——
+   *      不靠等真实 IO，也不制造新的异步分支；
+   *   ② 真异步（setTimeout 链）推不动 ⇒ 仍判 missing（asyncAwaitProof.realAsync 每次现算）；
+   *   ③ 泵不动 ⇒ 返回 false，门禁红灯，不静默不延后。
+   */
+  function tripAwait(code, fn) {
+    let p = null;
+    try { p = fn(); if (!p || typeof p.then !== 'function') return false; } catch (e) { return false; }
+    let done = false, got = null, failed = false;
+    p.then(function (r) { done = true; got = r; }, function () { done = true; failed = true; });
+    for (let i = 0; i < 12 && !done; i++) { try { process._tickCallback(); } catch (e) { break; } }
+    if (!done || failed) return false;
+    const arr = Array.isArray(got) ? got : [got];
+    const vals = arr.map(function (x) {
+      return (x && typeof x === 'object' && typeof x.reason === 'string') ? x.reason : x;
+    });
+    if (vals.indexOf(code) >= 0) { seen[code] = true; return true; }
+    return false;
+  }
+  /**
+   * tripAwait 的两向自证（与 asyncPumpProof 同口径，每次现算）：
+   *   settled   —— 一层 await 的链必须取得到（手法有效）；
+   *   realAsync —— setTimeout 链必须取不到（手法不是恒真）。
+   */
+  const asyncAwaitProof = (function () {
+    let d1 = false, v1 = null;
+    (async function () { const x = await Promise.resolve('await-settled'); return x; })()
+      .then(function (r) { d1 = true; v1 = r; });
+    for (let i = 0; i < 12 && !d1; i++) { try { process._tickCallback(); } catch (e) { break; } }
+    let d2 = false;
+    new Promise(function (res) { setTimeout(function () { res('real-async'); }, 5); })
+      .then(function () { d2 = true; });
+    for (let i = 0; i < 12 && !d2; i++) { try { process._tickCallback(); } catch (e) { break; } }
+    return { settled: d1 && v1 === 'await-settled', realAsync: d2 };
   })();
   if (WA.store && WA.store.init) WA.store.init();
   WA.store.transact(function (d) {
@@ -10679,12 +10761,180 @@ function runWitness(WA) {
     }
   } catch (e) { /* 引擎缺席 ⇒ 六条如实落 missing，由门禁红灯 */ }
 
+  // ── v2.620.0（V34 收口 / 第十二面补账）：EX1/EX2/EX3/EX7 四台新引擎的 7 个内联码 ──
+  //   这 7 个 reason 字面量是本批四台新引擎写的，首轮全量回归把它们一律判成「未分类」：
+  //   码写在源码里了，却没人证明它跑得出来。逐条核过触发条件后，全部走真 API 补见证。
+  //   （另外两条 world-absent / world-failed 构造得出但不透传，已登记进死表，见上方 DEAD 段。）
+  try {
+    const SL = WA.scheduleLoop, TR = WA.trustRepair, MF = WA.modelFingerprint;
+    const SB = WA.settingsBus;
+    /** 临时把某台引擎写成「开着」（可带额外字段），跑完按原值还原。
+     *  为什么不用各台自己的 setSettings：scheduleLoop / trustRepair 刻意不导出它
+     *  （设置页由 __settingsRegs 现场生成，写口统一走 settingsBus）。这里就用那个写口，
+     *  跑完把原来的原始值写回去 —— 不留下「见证顺手改了用户设置」的副作用。 */
+    const withOn = function (reg, extra, fn) {
+      let prev = null;
+      try { prev = SB && typeof SB.read === 'function' ? SB.read(reg) : null; } catch (e) { prev = null; }
+      try {
+        if (SB && typeof SB.saveOrThrow === 'function') {
+          SB.saveOrThrow(reg, Object.assign({}, prev || {}, { enabled: true }, extra || {}));
+        }
+        return fn();
+      } finally {
+        try { if (SB && typeof SB.saveOrThrow === 'function') SB.saveOrThrow(reg, prev || {}); } catch (e2) { /* 还原失败不掩盖被测结果 */ }
+      }
+    };
+    const REG_SL = { key: 'worldaxis_schedule_loop_settings_v1', def: { enabled: true, lead: 1 }, module: 'scheduleLoop', bounds: { lead: [0, 3] } };
+    const REG_TR = { key: 'worldaxis_trust_repair_settings_v1', def: { enabled: true }, module: 'trustRepair' };
+    const REG_MF = { key: 'worldaxis_model_fingerprint_settings_v1', def: { enabled: true, maxRuns: 3, maxRefs: 24, refs: {} },
+      module: 'modelFingerprint', bounds: { maxRuns: [1, 10], maxRefs: [4, 64] } };
+
+    // ① appointment-absent：约面整体缺席时，日程推进如实自报而不是静默空转。
+    if (SL && typeof SL.tick === 'function') {
+      want('appointment-absent', '约面整体缺席（appointment.settle 不在）⇒ 日程推进如实自报，不静默空转');
+      trip('appointment-absent', function () {
+        const keep = WA.appointment;
+        WA.appointment = { together: function () { return false; } };   // 有对象、但没有 settle
+        try { return SL.tick().reason; } finally { WA.appointment = keep; }
+      });
+    }
+
+    // ② travel-desk-off：出行台关着时，动身不是「悄悄跳过」，而是把拒绝写进这一步的依据
+    //   （今日行程读得出「没能动身（travel-desk-off）」）。
+    //   夹具：一条两人未结的约（不是玩家参与的 —— 玩家的约只读不写）+ 位置可读 + 出行台关。
+    if (SL && typeof SL.tick === 'function' && typeof SL.today === 'function') {
+      const keepStore = WA.store ? { get: WA.store.get, transact: WA.store.transact } : null;
+      const data = { actors: { a: { appointments: [{ id: 'witness-appt', who: '甲', withWhom: '乙',
+        place: '学校', from: 0, to: 99999, result: '未到' }] } } };
+      try {
+        if (WA.store) {
+          WA.store.get = function () { return data; };
+          WA.store.transact = function (fn) { try { fn(data); return { ok: true }; } catch (e) { return { ok: false }; } };
+        }
+        want('travel-desk-off', '出行台关闭 ⇒ 日程推进把「没能动身」如实写进这一步的依据，不假装已经出发');
+        tripDeep('travel-desk-off', function () {
+          return withOn(REG_SL, null, function () {
+            // 只改这两个读口，**不整体替换** WA.world / WA.travelDesk —— 它们各自还有
+            // getSettings / together 等被 appointment 真读的方法，换掉整对象会让
+            // 「没能动身」这条判据改由别的异常先炸掉（实测：TypeError world.getSettings）。
+            const keepWhere = WA.world && WA.world.where;
+            const keepDeskSet = WA.travelDesk && WA.travelDesk.getSettings;
+            try {
+              if (WA.world) WA.world.where = function () { return { ok: true, place: '宿舍', arrived: true }; };
+              if (WA.travelDesk) WA.travelDesk.getSettings = function () { return { enabled: false }; };
+              SL.tick();
+              return SL.today();
+            } finally {
+              if (WA.world && keepWhere) WA.world.where = keepWhere;
+              if (WA.travelDesk && keepDeskSet) WA.travelDesk.getSettings = keepDeskSet;
+            }
+          });
+        });
+      } finally {
+        if (keepStore) { WA.store.get = keepStore.get; WA.store.transact = keepStore.transact; }
+      }
+    }
+
+    // ③ human-realism-absent / ④ nothing-to-do：信任修复轴的两条前置码。
+    if (TR && typeof TR.tick === 'function') {
+      want('human-realism-absent', '恩怨面缺席（listGrudges 不在）⇒ 信任修复自报，不假装「没有恩怨」');
+      trip('human-realism-absent', function () {
+        const keep = WA.humanRealism;
+        WA.humanRealism = {};
+        try { return TR.tick().reason; } finally { WA.humanRealism = keep; }
+      });
+
+      want('nothing-to-do', '没有待修的恩怨 ⇒ 如实报无事可做（不空写一次存档，也不谎报修好了）');
+      trip('nothing-to-do', function () {
+        const keep = WA.humanRealism;
+        if (keep) WA.humanRealism = Object.assign({}, keep, { listGrudges: function () { return []; } });
+        try { return withOn(REG_TR, null, function () { return TR.tick().reason; }); }
+        finally { WA.humanRealism = keep; }
+      });
+    }
+
+    // ⑤⑥⑦ model-fingerprint 的三条判定码（async 口 ⇒ tripAsync）。
+    //   runOnce 的限次是「本会话 maxRuns」，见证要跑三次 ⇒ 临时抬到 10 再还原，
+    //   否则第三条第会被 run-limit 顶掉（那不是「码跑不出来」，是夹具自己没留额度）。
+    if (MF && typeof MF.runOnce === 'function') {
+      const BASE_W = 'https://witness.test', MODEL_W = 'witness-model';
+      const reply = '1) 1024\n2) 6170\n3) 3.1416';
+      const call = function () { return Promise.resolve(reply); };
+      const run = function (refs) {
+        let prev = null;
+        try { prev = SB && typeof SB.read === 'function' ? SB.read(REG_MF) : null; } catch (e) { prev = null; }
+        if (SB && typeof SB.saveOrThrow === 'function') {
+          SB.saveOrThrow(REG_MF, Object.assign({}, prev || {}, { enabled: true, maxRuns: 10, refs: refs || {} }));
+        }
+        const restore = function () {
+          try { if (SB && typeof SB.saveOrThrow === 'function') SB.saveOrThrow(REG_MF, prev || {}); } catch (e2) { /* 还原失败不掩盖被测结果 */ }
+        };
+        // 为什么这里不用上面的 withOn：runOnce 是 async，而 withOn 的 finally 是**同步**执行的 ——
+        //   它会在 await 之前就把 refs 还原成空，于是 judge() 读到「没有参考」，
+        //   三条见证会一起退化成 no-reference（实测踩过：三条全 missing）。
+        //   还原必须挂在**同一条 Promise 的结算点**上。
+        return MF.runOnce({ channel: 'witness', base: BASE_W, model: MODEL_W, call: call })
+          .then(function (r) { restore(); return r; }, function (e) { restore(); throw e; });
+      };
+
+      // 三条 MF 码怎么跑：同步主线走 tripAwait（泵得动）；async 主线挂 pendingAsync，
+      //   由 runWitnessAsync 用真 await 结算（原因见函数头 deferAsync 注释）。
+      const mfCode = function (code, fn) {
+        if (!deferAsync) return tripAwait(code, fn);
+        pendingAsync.push({ code: code, fn: fn });
+        return false;
+      };
+
+      want('no-reference', '还没有参考指纹 ⇒ 如实 unknown（不把「没参考」读成「一致」）');
+      mfCode('no-reference', function () { return run({}); });
+
+      want('probe-changed', '问法版本变了 ⇒ 旧参考一律 unknown（不拿旧参考判新问法）');
+      mfCode('probe-changed', function () {
+        return run({ 'witness.test|witness-model': { fp: 'p0-v0#old', endpoint: 'witness.test', model: MODEL_W, at: 1 } });
+      });
+
+      want('model-identity-mismatch', '同端点同模型名同问法下指纹不一致 ⇒ 报身份不符（不折叠成 match）');
+      mfCode('model-identity-mismatch', function () {
+        return run({ 'witness.test|witness-model': { fp: 'p1-v1#different', endpoint: 'witness.test', model: MODEL_W, at: 2 } });
+      });
+    }
+  } catch (e) { /* 引擎缺席 ⇒ 七条如实落 missing，由门禁红灯 */ }
+
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 
   return { expect: expect, seen: seen, missing: missing, unexpected: unexpected,
-    asyncPumpProof: asyncPumpProof };
+    asyncPumpProof: asyncPumpProof, asyncAwaitProof: asyncAwaitProof, pendingAsync: pendingAsync };
+}
+
+/**
+ * async 版见证驱动（v2.621.0）：给「跑在 async 续体里的调用方」用（tests/run.js 的 runLock）。
+ *
+ *   与同步版的唯一差别是**结算方式**：三条 MF 见证不靠 process._tickCallback() 泵，
+ *   而是由这里真 await。判据口径一字未变（仍是「产品真 API 跑出该 reason」）。
+ *   为什么不分两套判据：把 async 面另写一份「只要跑了就算过」就会让这三条变成恒真 ——
+ *   这里只换泵，不换尺（matched 仍按 reason 逐字比）。
+ */
+async function runWitnessAsync(WA) {
+  const w = runWitness(WA, { deferAsync: true });
+  const rescued = [];
+  for (let i = 0; i < w.pendingAsync.length; i++) {
+    const t = w.pendingAsync[i];
+    let got = null;
+    try { got = await t.fn(); } catch (e) { got = null; }   // 跑不出来：如实不记（不留「算过」）
+    const arr = Array.isArray(got) ? got : [got];
+    const vals = arr.map(function (x) {
+      return (x && typeof x === 'object' && typeof x.reason === 'string') ? x.reason : x;
+    });
+    if (vals.indexOf(t.code) >= 0) { w.seen[t.code] = true; rescued.push(t.code); }
+  }
+  w.pendingAsync = [];
+  w.asyncRescued = rescued;
+  // 结算后重算两向名单：missing 仍是「有预期、没跑出来」，unexpected 仍是「跑出来的没登记」
+  w.missing = Object.keys(w.expect).filter(function (c) { return !w.seen[c]; });
+  w.unexpected = Object.keys(w.seen).filter(function (c) { return !w.expect[c]; });
+  return w;
 }
 
 function tables() { return { DEAD: DEAD }; }
-module.exports = { tables: tables, DEAD: DEAD, runWitness: runWitness };
+module.exports = { tables: tables, DEAD: DEAD, runWitness: runWitness, runWitnessAsync: runWitnessAsync };

@@ -36,7 +36,20 @@ function from(a) {
 function restoring(fn) {
   return function (a) {
     const win = global.window;
-    try { return fn(a); } finally { global.window = win; }
+    // v2.621.0：**Promise 感知**。原版是 `try { return fn(a); } finally { global.window = win; }`，
+    //   对 async 锁体来说 finally 在 **fn 返回 Promise 的那一刻**就执行了 —— 锁还没跑完，
+    //   宿主 window 已经被还原成「锁进来之前」的样子，锁体内后续的 await 段读到的就是旧宿主。
+    //   （本轮现场：reject-lock-v2780 的 runAll 因三条 MF 见证改用真 await 而变 async，
+    //     一改就撞上这条。）口径：同步锁体一分未变；async 锁体在**结算点**还原。
+    let out;
+    try { out = fn(a); }
+    catch (e) { global.window = win; throw e; }
+    if (out && typeof out.then === 'function') {
+      return out.then(function (v) { global.window = win; return v; },
+        function (e) { global.window = win; throw e; });
+    }
+    global.window = win;
+    return out;
   };
 }
 

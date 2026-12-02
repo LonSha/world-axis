@@ -169,12 +169,13 @@ function probeDeadAnchor(read) {
 }
 
 // ── runAll：A 结构 / B 现场（真源码上必须为真）──
-function runAll(a) {
+async function runAll(a) {
   // A 结构
   a(typeof gate.scan === 'function' && typeof gate.audit === 'function' && typeof gate.productFiles === 'function',
     'v2780: [A] 门禁导出 scan()/audit()/productFiles()');
-  a(typeof witness.runWitness === 'function' && witness.DEAD && typeof witness.DEAD === 'object',
-    'v2780: [A] 见证表导出 runWitness() 与非空 DEAD 表');
+  a(typeof witness.runWitness === 'function' && typeof witness.runWitnessAsync === 'function'
+    && witness.DEAD && typeof witness.DEAD === 'object',
+    'v2780: [A] 见证表导出 runWitness()/runWitnessAsync() 与非空 DEAD 表');
   a(gate.FACE.indexOf('strip-comments') >= 0,
     'v2780: [A] 扫描面自称「去注释」（判据的输入面与结论面同宽）');
   const led = loadLedger();
@@ -187,7 +188,9 @@ function runAll(a) {
   // B 现场
   const sc = gate.scan();
   const codes = Object.keys(sc.hits).sort();
-  const w = witness.runWitness(global.WorldAxis);
+  // v2.621.0：本函数现在是 async（run.js 用 `await runLock(...)` 挂它），而 tripAwait 的微任务泵
+  //   在 async 续体里推不动三条 MF 见证 —— 用 await 版结算，判据口径不变（仍按 reason 逐字比）。
+  const w = await witness.runWitnessAsync(global.WorldAxis);
   const base = ledgerMap(led);
   const r = gate.audit({ witnessed: w.expect, dead: witness.DEAD, base: base });
   a(r.files === sc.files.length && r.files >= 100, 'v2780: [B] 产品面够大（' + r.files + ' 文件）');
@@ -304,7 +307,7 @@ function runNegative(a) {
   a(probeDeadAnchor(readOv) === false, 'v2780: [C2] 前置：覆盖读下锚点确实不在（实 ' + probeDeadAnchor(readOv) + '）');
   const scOv = gate.scan({ read: readOv });
   a(scOv.hits['bad-operator'] === undefined, 'v2780: [C2] 改名后 bad-operator 已不在扫描面');
-  const w = witness.runWitness(global.WorldAxis);
+  const w = witness.runWitness(global.WorldAxis, { deferAsync: true });   // v2.621.0：本区只读 expect，不必跑 async 面（省三次真请求）
   const rOv = gate.audit({ read: readOv, witnessed: w.expect, dead: witness.DEAD, base: ledgerMap(loadLedger()) });
   a(rOv.deadMissing.indexOf('bad-operator') >= 0, 'v2780: [C2] 死表码从源码消失 ⇒ 点名（实 ' + JSON.stringify(rOv.deadMissing) + '）');
   a(rOv.ok === false, 'v2780: [C2] 且总判据转红（judge 不是「只看 unclassified」）');
@@ -364,10 +367,18 @@ function isolated(fn) {
 module.exports = { runAll: require('./lock-assert.js').restoring(runAll), runNegative: require('./lock-assert.js').restoring(runNegative), BROKEN: BROKEN };
 
 if (require.main === module) {
-  let pass = 0, fail = 0;
-  const a = function (cond, name) { if (cond) pass++; else { fail++; console.log('  x ' + name); } };
-  try { require('./mock.js'); require('./ui-gate-sync.js').fresh({}); runAll(a); runNegative(a); }
-  catch (e) { fail++; console.log('  x threw: ' + (e && e.stack)); }
-  if (fail) { console.log('REJECT-LOCK-V2780: FAIL ' + fail + ' / ' + (pass + fail)); process.exit(1); }
-  console.log('REJECT-LOCK-V2780: pass (' + pass + ')');
+  (async function () {
+    let pass = 0, fail = 0;
+    const a = function (cond, name) { if (cond) pass++; else { fail++; console.log('  x ' + name); } };
+    try {
+      require('./mock.js');
+      require('./ui-gate-sync.js').fresh({});
+      // v2.621.0：runAll 变 async（三条 MF 见证改用真 await 结算，见 reject-v2780.js 的
+      //   deferAsync 注释）—— 单跑主线必须等它跑完，否则「跑完了」就成了靠时序猜的事。
+      await runAll(a);
+      runNegative(a);
+    } catch (e) { fail++; console.log('  x threw: ' + (e && e.stack)); }
+    if (fail) { console.log('REJECT-LOCK-V2780: FAIL ' + fail + ' / ' + (pass + fail)); process.exit(1); }
+    console.log('REJECT-LOCK-V2780: pass (' + pass + ')');
+  })();
 }

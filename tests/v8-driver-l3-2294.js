@@ -41,6 +41,17 @@
  *   dream / gauge / moodGlide / survival 被路由表登记为可执行动作 ⇒ 合法升入 L2r；
  *   floorSnapshot 仍无任何驱动登记（路由没登记它）⇒ 恒留 L3a，P3 的「不洗白」判据保住。
  *   P1b / P2c / N1 / N2 的期望名单据此逐条跟位（判据形态未变，只跟分层事实）。
+ *
+ *   【v2.621.0 跟位】antiOmniscience 由 L2e 升 L2p —— 先把事实查清，再动期望：
+ *     · V33 EX5/EX6 给「此刻页」与「人物页」加了面板读口：
+ *       ui/pages/now-page.js:585 `WA.antiOmniscience.perceivedLines(r.viewer)`、
+ *       ui/pages/people-page.js:216  `WA.antiOmniscience.perceivedLines(name)`；
+ *     · 台账的裁决顺序是 链 > 路由 > 面板 > 互调（面板 = 玩家点得到的控制面，
+ *       强度高于引擎逻辑传导），故它此刻如实落 L2p；
+ *     · 这不是洗白：L2p 要求面板源码里真有具名成员在调它，P1b3 把成员名钉死
+ *       （只报「面板有控件」而不给成员名，与「有个模糊的东西在调它」没区别）。
+ *   于是「六台 → 三档」：moodGlide/survival→L2r、antiOmniscience→L2p、其余三台→L2e。
+ *   判据形态一处未变：逐台点名目标档 + 驱动者具名 + 负控两向自证。
  */
 const fs = require('fs');
 const path = require('path');
@@ -122,15 +133,27 @@ function runAll(assertFn) {
   // 每一台的具体落层也要核：修完应进 L2e（引擎互调/入口驱动），不是别的档。
   //   v2.407.0 跟位：moodGlide / survival 被 actionDesk 路由表登记（L2r），
   //   其余四台仍落 L2e。判据从「六台全在 L2e」改为「六台各在其升级后的档」。
+  //   v2.621.0 跟位：antiOmniscience 落 L2p（V33 EX5/EX6 的面板读口，见文件头）。
+  //   判据形态不变：每台仍逐条点名一个目标档，不是「随便哪档都算」。
   const IN_L2R = ['moodGlide', 'survival'];
-  const IN_L2E = MISLABELED.filter(function (ns) { return IN_L2R.indexOf(ns) < 0; });
+  const IN_L2P = ['antiOmniscience'];
+  const IN_L2E = MISLABELED.filter(function (ns) {
+    return IN_L2R.indexOf(ns) < 0 && IN_L2P.indexOf(ns) < 0;
+  });
   const wrong = MISLABELED.filter(function (ns) {
-    const tgt = IN_L2R.indexOf(ns) >= 0 ? v.layerNames.L2r : v.layerNames.L2e;
+    const tgt = IN_L2R.indexOf(ns) >= 0 ? v.layerNames.L2r
+      : (IN_L2P.indexOf(ns) >= 0 ? v.layerNames.L2p : v.layerNames.L2e);
     return (tgt || []).indexOf(ns) < 0;
   });
-  a(wrong.length === 0, 'P1b: 六台各落其升级后的档（moodGlide/survival→L2r，其余→L2e；不在的：' + JSON.stringify(wrong) + '）');
+  a(wrong.length === 0, 'P1b: 六台各落其升级后的档（moodGlide/survival→L2r，antiOmniscience→L2p，其余→L2e；不在的：' + JSON.stringify(wrong) + '）');
   const wrongE = IN_L2E.filter(function (ns) { return (v.layerNames.L2e || []).indexOf(ns) < 0; });
-  a(wrongE.length === 0, 'P1b2: 四台引擎互调档仍落 L2e（不在的：' + JSON.stringify(wrongE) + '）');
+  a(wrongE.length === 0, 'P1b2: 三台引擎互调档仍落 L2e（不在的：' + JSON.stringify(wrongE) + '）');
+  //   P1b3（v2.621.0）：升 L2p 必须给出具名面板成员 —— 空口「面板有控件」不算证据。
+  //   与 P2c 同口径：驱动者必须点到「哪个成员」，否则与「有个模糊的东西在调它」没区别。
+  const aow = WA.driverLedger.why('antiOmniscience');
+  a(aow.layer === 'L2p' && (aow.panelMembers || []).indexOf('perceivedLines') >= 0,
+    'P1b3: antiOmniscience 的 L2p 有具名面板成员（实 ' + JSON.stringify({
+      layer: aow.layer, panel: (aow.panelMembers || []).slice(0, 3) }) + '）');
 
   // ── P2 修的是「入口边」：计数可观测且驱动者具名 ──
   a(v.scan.reachEntry > 0, 'P2: 入口边计数可见且非零（实 ' + v.scan.reachEntry + '）');
@@ -140,13 +163,16 @@ function runAll(assertFn) {
   //   v2.407.0 跟位：moodGlide 的 hint 现在是 L2r 路由形态（「actionDesk 路由表给它登记了
   //   可执行动作：…」），不再是「被可达引擎调用」。判据改为「hint 点名到成员」：
   //   L2e 形态点「引擎.成员」，L2r 形态点「命名空间.动作」——都算点名，不收笼统话术。
+  //   v2.621.0 跟位：antiOmniscience 的 hint 是 L2p 形态（「面板有控件在调它：perceivedLines」），
+  //   同样要求点到成员名 —— 三形态并列，判据强度不变（都不是「有东西在调它」这类空话）。
   const missingVia = roundBoundary.filter(function (ns) {
     const w = WA.driverLedger.why(ns);
     if (/被可达引擎调用：[A-Za-z_$][\w$]*\.[A-Za-z_$][\w$]*/.test(w.hint)) return false;
     if (/actionDesk 路由表给它登记了可执行动作：[A-Za-z_$][\w$]*\.[A-Za-z_$][\w$]*/.test(w.hint)) return false;
+    if (/面板有控件在调它：[A-Za-z_$][\w$]*/.test(w.hint)) return false;
     return true;
   });
-  a(missingVia.length === 0, 'P2c: 轮边界五台的驱动者都能点出「引擎.成员/命名空间.动作」（缺：' + JSON.stringify(missingVia) + '）');
+  a(missingVia.length === 0, 'P2c: 轮边界五台的驱动者都能点出「引擎.成员/命名空间.动作/面板成员」（缺：' + JSON.stringify(missingVia) + '）');
 
   // ── P3 不洗白：注入链消费的四台仍在，且措辞如实 ──
   INJECT_CONSUMED.forEach(function (ns) {
@@ -223,11 +249,19 @@ function runNegative(assertFn) {
     const v = W.driverLedger.view();
     //   v2.407.0 跟位：moodGlide / survival 已由 actionDesk 路由面驱动（L2r），入口播种
     //   破坏不影响它们；会被打回 L3 的是仍依赖宿主入口播种的 antiOmniscience / outputGuard。
+    //   v2.621.0 跟位：antiOmniscience 另有面板面（perceivedLines）兜住 ⇒ 入口播种坏了它
+    //   仍留 L2p，唯一会被打回 L3 的只剩 outputGuard。判据由「两台退回」改成「恰好一台
+    //   退回且是 outputGuard」+ 两条两向证据（破坏版 antiOmniscience 仍在 L2p；原版两台
+    //   都不在 L3）—— 负控强度不减：它证明的仍是「拿掉入口播种 ⇒ 依赖它的引擎退回 L3」。
     const back = ['antiOmniscience', 'outputGuard']
       .filter(function (ns) { return (v.layerNames.L3a || []).concat(v.layerNames.L3b || []).indexOf(ns) >= 0; });
-    a(back.length === 2,
-      'N1（现形）：拿掉入口播种 ⇒ 依赖宿主入口的两台退回 L3（实 ' + back.length + '）：'
+    a(back.length === 1 && back[0] === 'outputGuard',
+      'N1（现形）：拿掉入口播种 ⇒ 依赖宿主入口的那台退回 L3（实 ' + back.length + '）：'
       + JSON.stringify(back) + ' —— 这就是修复前的假阴性');
+    const nw = W.driverLedger.why('antiOmniscience');
+    a(nw.layer === 'L2p',
+      'N1c（现形方向）：入口播种坏了 antiOmniscience 仍留 L2p（实 ' + nw.layer
+      + '）—— 面板面独立于宿主入口，这正是它没退层的唯一原因');
     // 两向：原版上同款判据必须真的没有它们
     const WO = setPrefetch(load(null));
     const vo = WO.driverLedger.view();

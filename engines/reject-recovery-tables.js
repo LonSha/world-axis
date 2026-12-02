@@ -358,6 +358,13 @@
    *  两种合法登记：给一个档（`kind`），或明说它不在这份契约里（`out:true` + why）。
    *  **未登记的判不出面码一律算缺口**（边界 ③）。 */
   const NEUTRAL_REVIEW = {
+    // ── v2.620.0（V34 收口）：上面三条判不出面的逐条人工判定（键集与 NEUTRAL_FACE 逐字相同，A7 咬这条）。
+    'model-identity-mismatch': { kind: 'manual-review',
+      why: '同端点 + 同模型名 + 同问法下数值指纹变了 ⇒ 服务端很可能换了同族模型。机器判得出「不一致」，但判不出「这是不是你要的那个模型」⇒ 交人核对（不是改输入就能好的事）' },
+    'no-reference': { kind: 'manual-review',
+      why: '还没有参考指纹 ⇒ 无法比对。要么先探测一次再点「设为参考」，要么确认这台不值得设参考 ⇒ 交人决定。' },
+    'probe-changed': { kind: 'manual-review',
+      why: '问法版本升级后旧参考一律作废 ⇒ 旧参考不能拿判新问法。要不要重设参考是人的决定，不是输入错误。' },
     'reader-tier': { out: true, why: '本轮送达时按读者分档缩短或省略了该内部源，是去向说明，不是调用失败' },
     'bad-zone': { kind: 'adjust-input', why: '注意力批次内的单项缺少源名或分区无效；修正该项，不必重放整个批次' },
     // v2.524.0（V27 收口）：与上方 NEUTRAL_FACE 同批补的两条，都走 out:true ——
@@ -583,6 +590,13 @@
    *   恢复档均不写 OVERRIDES:`unknown-*` 的分词本就被规则表收在 adjust-input 档。
    */
   const REJECT_FACE = [
+    // ── v2.620.0（V34 收口）：EX1/EX2/EX3 四台新引擎的 5 条拒收面码 ──
+    //   全部出现在 `ok:false` 的对象字面量里（schedule-loop 的 where/depart 前置闸、
+    //   trust-repair 的恩怨面缺席）。恢复档**一条都不写 OVERRIDES**：
+    //   分词本就被规则表收住 —— absent → request-setup（缺前置）、
+    //   travel-desk-off 的 off / world-failed 的 failed 也各有词族，实测 via:'rule'。
+    //   重复登记会让 A8（OVERRIDES 与规则表不得打架）打架。
+    'appointment-absent', 'human-realism-absent', 'travel-desk-off', 'world-absent', 'world-failed',
     // ── v2.620.0（空样本族清欠）：六条“上一轮正文读不到”的断点码 + no-text。
     //   这七条在 clean HEAD 上就已被 contract-scan 判成「现场有、快照里没有」（历史欠债），
     //   本轮按现场复算一次收敛。逐条为什么在拒收面：它们全部落在 ok:false 的对象里
@@ -1221,7 +1235,12 @@
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。
    *  与现场的逐条一致性由 tests/reject-recovery-lock-v2192.js 核对（多一条少一条都红）。 */
-  const SUCCESS_FACE = ['absent', 'all-duplicates', 'already', 'already-consumed', 'already-open',
+// ── v2.620.0（V34 收口）：trust-repair 的「无事可做」是**成功面** ──
+  //   它出现在 `{ ok:true, reason:'nothing-to-do' }` 里：没有待修的恩怨不是失败，
+  //   给它编恢复动作就是造数据（本表头注第 ② 条同理）。
+  //   ⚠ 插在 'absent' 之后、同一行：负控制 N4 的锚点就是 `const SUCCESS_FACE = ['absent', `
+  //   （带尾随空格），把码插在别的行会把那个锚点顶掉，让 N4 报「破坏未生效」。
+  const SUCCESS_FACE = ['absent', 'nothing-to-do', 'all-duplicates', 'already', 'already-consumed', 'already-open',
     // v2.518.0：story-window 的 `wait` 入口在没有 act 写口可委托时，返回 ok:true 并把窗口挂在
     //   deferred 上（不产生任何完成事实）—— 它是成功面，不是拒收面。
     'waiting-window-held',
@@ -1312,7 +1331,12 @@
     'dup', 'made', 'same-visit', 'sent',
   ];
   /** 判不出面冻结快照（v2.192.0 现场实测 53 条），与 NEUTRAL_REVIEW 的键集**必须逐字相同**。 */
-  const NEUTRAL_FACE = ['reader-tier', 'bad-zone', 'after-reply', 'already-done', 'already-json', 'already-running',
+  const NEUTRAL_FACE = ['reader-tier',
+     // ── v2.620.0（V34 收口）：model-fingerprint 的三条判定码是**判不出面** ──
+    //   为什么机器判不出：它们的返回体里 `ok` 是**算出来的**（`ok: j.status !== 'unknown'`），
+    //   而面判据只看「字面量所在对象是否带 ok:false」—— 计算出来的 ok 不在字面量里，故归 neutral。
+    //   语义上三条都不是「你做错了」，是「这个结论要靠人核对」⇒ 逐条给 manual-review。
+    'model-identity-mismatch', 'no-reference', 'probe-changed', 'bad-zone', 'after-reply', 'already-done', 'already-json', 'already-running',
     // v2.524.0（V27 收口）：两条现场落在判不出面的新码 —— 它们所在的对象**不带 ok**
     //   （`hits.push({outcome:'kept', reason:'landed'})` / boot-report 的归档口在没有 console 时
     //   返回 `{reason:'no-console'}`），故既不是拒收也不是成功。按现场归属收在这里，不按名字猜。
