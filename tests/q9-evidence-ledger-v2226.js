@@ -311,7 +311,11 @@ function runB(a) {
     'tests/v11-push-api-registry.js': { title: '2.299.0', log: '2.612.0',
       why: '交付 v2.299.0；只在 v2.612.0 的「只有 module.exports、无顶层执行」条被点名' },
     'tests/x4-resolve-v2128.js': { title: '2.128.0', log: '2.142.0',
-      why: '交付 v2.128.0；只在 v2.142.0 的「族三 x4 尾锚失效」条被点名' }
+      why: '交付 v2.128.0；只在 v2.142.0 的「族三 x4 尾锚失效」条被点名' },
+    'tests/v11-source-contract.js': { title: '2.297.0', log: '2.623.0',
+      why: '交付 v2.297.0（V11 注入源五表契约锁）；此前日志只以简称 `v11-source-contract` 出现过，'
+        + 'R295（v2.623.0）的「两笔如实记下的欠账」段第一次带 tests/ 全路径点名（该锁单跑 100s 超时、'
+        + '以全量回归实测为准），于是它从「从未被点名」变成「被点名的版本 2.623.0 ≠ 标题 2.297.0」' }
   };
   const unreg = crossBad.filter(function (r) { return !B10G_KNOWN[r.file]; });
   a(unreg.length === 0, 'B10g: 标题自述版落在 ITERATION_LOG 该文件被提及的段版本集里(未登记 '
