@@ -344,6 +344,20 @@ function runG(T, S) {
   T(h2.WA.playerIndex.snapshot().bookCount === 0, 'G8 缺席时不给数（0 本，而不是 17 本）');
   T(h2.WA.playerIndex.view().ok === false && h2.WA.playerIndex.view().text.indexOf('engine-absent') >= 0,
     'G9 view 如实报 engine-absent');
+
+  // v2.624.0 拓深：了解账的 digest —— 「同一件事被几个人知道」是这张账最有用的一维。
+  //   判据不认 ok:true，只认读数：面数、人头去重、以及读数句子是否同时给出宽度与浓度。
+  const pk = h.WA.playerKnowledge;
+  pk.add({ who: '掌柜', about: '左手旧伤', text: '掌柜看见他左手有旧伤' });
+  pk.add({ who: '脚夫', about: '左手旧伤', text: '脚夫也看见他左手有旧伤' });
+  pk.add({ who: '脚夫', about: '左手旧伤', text: '脚夫又提了一次' });   // 同人同面：人头不重复计
+  pk.add({ who: '掌柜', about: '夜里出城', text: '掌柜说他初七夜里出城' });
+  const vk = pk.view();
+  T(vk.facets === 2, 'H1 了解账面数 2（实 ' + vk.facets + '）');
+  T(vk.digest && vk.digest[0].about === '左手旧伤' && vk.digest[0].who.length === 2,
+    'H2 最多人知道的那一面排第一、且人头按人去重（实 ' + (vk.digest && vk.digest[0] && vk.digest[0].who.length) + ' 人）');
+  T(vk.text.indexOf('2 个面') >= 0 && vk.text.indexOf('（2 人）') >= 0,
+    'H3 读数句子同时给出宽度（面数）与浓度（最多人知道的那一面）');
 }
 
 // ══════════════════════════════════════════════════════════════════════════

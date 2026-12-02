@@ -136,6 +136,39 @@
    *  `count` 保形不回退（tests/scenario-v69-v25-stitch.js 的 P-xx 与专锁都读它）。
    *  开关关着（enabled:false）时如实返回 ok:false + enabled:false，由面板写「休眠」；
    *  但**不动 __stat.refused** —— 读数不是一次拒收，与写口拒收分开记账。 */
+  /**
+   * 注：紧邻上方的 docstring 描述的是 `view()`（本函数之后那个）—— 插入 `digestOf` 时
+   *  它被推到了这里。语义未变，位置是编辑顺序的副产物，不是「digestOf 的文档」。
+   * v2.624.0 拓深：把「谁知道主角哪一面」压成一张短表。
+   *
+   *   为什么要有它：`view()` 此前只答「几条 / 几人」，而了解账真正的用处是
+   *   **「同一件事被几个人知道」** —— 一个人知道是秘密，三个人知道就是流言，
+   *   而这三个人可能是同一批人说出去的。只报条数等于把最有用的那一维藏起来。
+   *
+   *   口径（三条）：
+   *     ① 一面 = `about`（缺则退到 `text`），按**知道的人头数**降序，其次按条数；
+   *     ② 同一人写两条同一面只算一人（`who` 去重）—— 「三个人知道」不能是「一个人说了三遍」；
+   *     ③ 不新增导出：它是 `view()` 的内部读数，免得为「给面板看」多出一个人人可见的 API
+   *        （本仓的账：多一个导出就多一条死面候选）。
+   *
+   * @param {Array} rows 已映射的读数行（`{who, about, text}`）
+   * @param {number} [cap] 最多几面，缺省 6
+   * @returns {Array<{about:string, who:string[], count:number}>}
+   */
+  function digestOf(rows, cap) {
+    const by = Object.create(null);
+    (rows || []).forEach(function (r) {
+      const k = str(r && r.about) || str(r && r.text);
+      if (!k) return;
+      const e = by[k] || (by[k] = { about: k, who: [], count: 0 });
+      e.count += 1;
+      const nm = str(r && r.who);
+      if (nm && e.who.indexOf(nm) < 0) e.who.push(nm);
+    });
+    return Object.keys(by).map(function (k) { return by[k]; })
+      .sort(function (a, b) { return (b.who.length - a.who.length) || (b.count - a.count); })
+      .slice(0, Math.max(1, Math.min(20, Number(cap) || 6)));
+  }
   function view(spec) {
     const cfg = settings();
     const s = spec && typeof spec === 'object' ? spec : {};
@@ -149,10 +182,20 @@
         at: r.at, correctedAt: r.correctedAt, pinned: r.pinned };
     });
     const people = (function () { const m = {}; rows.forEach(function (r) { m[r.whoKey || r.who] = 1; }); return Object.keys(m).length; })();
+    // v2.624.0：读数从「几条 / 几人」升级为「几条 / 几人 / 哪一面被最多人知道」。
+    //   facets = 不同面数（了解账的宽度），digest = 被最多人头知道的几面（了解账的「浓度」）。
+    const facets = (function () {
+      const m = {};
+      rows.forEach(function (r) { const k = str(r.about) || str(r.text); if (k) m[k] = 1; });
+      return Object.keys(m).length;
+    })();
+    const digest = digestOf(rows, s.cap);
     const text = rows.length === 0
       ? '还没有了解账：记下谁知道主角的哪一面'
-      : ('已记 ' + rows.length + ' 条了解账，涉及 ' + people + ' 人');
-    return { ok: true, enabled: true, count: rows.length, total: rows.length, people: people, rows: rows, text: text };
+      : ('已记 ' + rows.length + ' 条了解账，涉及 ' + people + ' 人 / ' + facets + ' 个面'
+        + (digest.length ? ' · 最多人知道「' + digest[0].about + '」（' + digest[0].who.length + ' 人）' : ''));
+    return { ok: true, enabled: true, count: rows.length, total: rows.length, people: people,
+      facets: facets, digest: digest, rows: rows, text: text };
   }
   /** 注入面：给定候选清单，逐条回答此人知道/不知道。不在候选里的不问。 */
   function unknownFor(spec) {
