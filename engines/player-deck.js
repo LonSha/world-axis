@@ -36,7 +36,7 @@
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
 
   /**
-   * 台面清单：V35 十七本 + V36 十四本。
+   * 台面清单：V35 十七本 + V36 十四本 + 旧账一本（了解账 / EXV25-1）= 三十二本。
    *   batch 字段标明批次，方便面板分组；写死清单的理由见文件头。
    */
   const BOOKS = [
@@ -70,7 +70,10 @@
     { key: 'playerTwoTell', label: '两说', batch: 'V36' },
     { key: 'playerHypo', label: '假说', batch: 'V36' },
     { key: 'playerDeadline', label: '期限', batch: 'V36' },
-    { key: 'playerEcho', label: '复读', batch: 'V36' }
+    { key: 'playerEcho', label: '复读', batch: 'V36' },
+    // v2.624.0 上读数面：了解账（EXV25-1，v2.417.0 交付，**不是 EXV36 项**）——
+    //   它在玩家面簿子里最老，但此前没有写口也没有读数位；本批补完后按「台面要合得上现场」入表。
+    { key: 'playerKnowledge', label: '了解', batch: 'OLD' }
   ];
 
   const __stat = { reads: 0, refused: 0, faults: 0, lastReason: '' };

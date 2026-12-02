@@ -130,14 +130,29 @@
     stat.forgotten++;
     return { ok: true, id: rec.id, reason: str(s.reason) || 'forgotten' };
   }
+  /** 读数口：v2.624.0 起与其余 31 台写簿**同形**（ok / enabled / total / text / rows）。
+   *  此前只回 { ok, count, rows } —— 面板块按族形态取 `total` 与 `text`，缺了就会
+   *  「读数 0 条 + 没有给出人话读数」，把「九个字的人话读数」当成「这本没数据」。
+   *  `count` 保形不回退（tests/scenario-v69-v25-stitch.js 的 P-xx 与专锁都读它）。
+   *  开关关着（enabled:false）时如实返回 ok:false + enabled:false，由面板写「休眠」；
+   *  但**不动 __stat.refused** —— 读数不是一次拒收，与写口拒收分开记账。 */
   function view(spec) {
+    const cfg = settings();
     const s = spec && typeof spec === 'object' ? spec : {};
+    if (!cfg.enabled) {
+      return { ok: false, reason: 'disabled', enabled: false, count: 0, total: 0, rows: [],
+        text: '了解账读不出来（开关关着）' };
+    }
     const who = str(s.who);
     const rows = (who ? rowsOf(who) : ROWS.slice()).map(function (r) {
       return { id: r.id, who: r.who, about: r.about, text: r.text, source: r.source,
         at: r.at, correctedAt: r.correctedAt, pinned: r.pinned };
     });
-    return { ok: true, count: rows.length, rows: rows };
+    const people = (function () { const m = {}; rows.forEach(function (r) { m[r.whoKey || r.who] = 1; }); return Object.keys(m).length; })();
+    const text = rows.length === 0
+      ? '还没有了解账：记下谁知道主角的哪一面'
+      : ('已记 ' + rows.length + ' 条了解账，涉及 ' + people + ' 人');
+    return { ok: true, enabled: true, count: rows.length, total: rows.length, people: people, rows: rows, text: text };
   }
   /** 注入面：给定候选清单，逐条回答此人知道/不知道。不在候选里的不问。 */
   function unknownFor(spec) {

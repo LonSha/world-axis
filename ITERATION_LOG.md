@@ -9668,3 +9668,51 @@ G4 这一条第一次跑是**红的**，原因是验收脚本自己没把 V35/V3
 那是另一批的整活，不当顺手活做）；② `playerKnowledge` 仍不进 V35/V36 读数块（见 ②）；
 ③ 就地重绘只保证「本页重建 + 读数刷新」，**不保证逐条列出内容**（上面已说明原因）；
 ④ 缺格提交不拦截，交给引擎拒 —— 控件不做字段校验，这是「只走引擎自己的 add()」的一部分。
+## R296（v2.624.0 · 抬版 + 了解账上读数面 —— 把上一轮登记的三条边界全做完）
+
+**这一轮做的是什么**：上一轮结尾如实登记了五条边界，其中三条在这一轮被点名做完：① 抬版（2.623.0 → 2.624.0）；② `playerKnowledge` 上 V35/V36 读数块；③ 它的 `view()` 与其余 31 台簿子同形。全量回归按指示**先不急**。
+
+### 一、抬版：25 条跟随型白名单 + 11 处活锚点
+
+- **活锚点的划法**（先分类再动手）：全仓 `2.623.0` 共 240 处 / 83 文件，但大多数是**历史注释**（「v2.623.0（V35 玩家面 EXV35-1~17）」这类）与 36 台玩家引擎各自的 `const VERSION = 2.623.0`（它们本批**一个字节没碰**，按「碰了才抬」的口径不动）。真正的活锚点只有 11 处：`manifest.version`、`index.js` 的 `const VERSION` / `BUILD_ID`、`tests/run.js` 的 `__wantPin293`、六本台账的 `version` 字段（module-registry / consumer / ns-consumer / reject-code / dead-export / evidence）、`plans/V29_LEDGER.json`、四份计划文档的现场版本行、`docs/ERROR_CODES.md` 的台账版本行。
+- **25 条白名单按形态补**，不用「精确串替换」（v2.184.0 / v2.185.0 两轮栽的就是这个）：先跑 `version-surface-gate-v2185` 拿到逐条清单（12 个 s3 文件、25 条命中、两种形态混在同一行），再按「每条命中自己的交替段 / 自己的方括号」补 `624` 与 `2.624.0`；补完复跑 14 项全绿，`tools/version-consistency` 22 项全绿。
+- **一处真事故（负控咬出来的，不是我自己发现的）**：第一版把 `|624` 插在 `|623)` **之前**（写成了 `|622|624|623)`）。主判据照样绿（它取 max），但 `version-surface-gate` 的 N1 负控制是**按末两项**造破坏锚点的：末项成了 623，破坏之后 max 仍是 624 ⇒ N1 报「破坏版与当前版本不符」。修法是把次序规范成 `…|623|624)`（当前版本永远在末尾），12 处一次性归位。这条留档的理由：**「判据取 max」与「负控取末项」不是同一条口径** —— 把白名单写成非规范序，主判据不会红，红的是那条用来证明主判据不恒假的负控，而这正是负控存在的意义。
+- **BUILD_ID 的如实边界**：提交不可能包含自己的 sha，故 `BUILD_ID` 指到父提交 `c69a8b5a`（与仓库既往做法一致：v2.623.0 交付时 BUILD_ID 也指向更早的 `c80495e1`）。另记一条**判据现状**（不改它，只登记）：`tools/version-consistency` 的「BUILD_ID 提交不早于 VERSION 提交」一条，正则写的是双引号形态，而 `index.js` 用的是单引号 ⇒ `git log -S` 找不到、该条**静默跳过**。这是「判据的输入面比现场窄」的又一例，属另一批活。
+
+### 二、了解账上读数面（`playerKnowledge`）
+
+- **先补引擎的读数句，再谈面板**：`view()` 此前只回 `{ ok, count, rows }`，而 V36 块的取句要 `total` 与 `text` —— 若直接加行，玩家会看到「0 条 + （V36 view 没有给出人话读数）」，把「这本有账」读成「这本没数据」。故先把 `view()` 补成族形态（`ok / enabled / total / text / rows`，`count` 与 `people` 保形不回退；开关关着时如实 `ok:false + enabled:false`，且**不动 `__stat.refused`** —— 读数不是一次拒收）。
+- **V36 块 18 → 19 项**：`READERS` 插在「复读」之后、「褪色」之前（写成静态字面读点 `WA.playerKnowledge.view()`，因为 module-cycle-gate 的读面只认字面形态）。标题 / 卡头 / 提示四处文案同步改字，并明写一句「第十五台『了解』是**旧账升级**（EXV25-1 / v2.417.0 就在场，本批才补写口与读数位，**不是 EXV36 项**）」—— 不把它冒充成 V36 第十九台。
+- **台面 31 → 32 本**：`playerDeck` 的 `BOOKS` 加入 `playerKnowledge`，`batch` 用新值 `OLD`（不是 V35/V36 —— 它不属于这两批，写 V36 是撒谎）；`BOOKS.length` 仍是单源，故「三十二本簿子」那句是算出来的，不是手写的。`engines/player-fade.js` 与 `engines/player-deck.js` 的文件头「31 本」同批改真。
+- **不改的**：`playerIndex` 仍只索引 V35 十七本（它的事是 V35 索引，不是总台面）；`playerKnowledge` 的 `add / knows / correct / forget / unknownFor / stat / reset` 一行未动。
+
+### 三、判据跟位（全部现场读数，逐条可复算）
+
+- `module-cycle-gate-v2107` B2：**647 + 4715 = 5362 → 647 + 4716 = 5363**。+1 是 V36 块那条 `WA.playerKnowledge.view()`（摘掉它回 4715）；`playerDeck` 加条目走 `WA.store` 按键名取数，不产生未有的 (file, ns) 对（store 边早已在基线里，集合去重后不动）。
+- `segment-extract-v2400`：`BASE_BODY_LINES 1086 → 1091`（+5）、`BASE_PANEL_LINES 19858 → 19863`（+5，全在段体内；D3a 仍要求重组面逐字等于它）。
+- `exv36-v2623`：F8 18 → **19** 行；E6 deck 31 → **32** 本；F1 的消费点名单新增 `PLUS = [[player-knowledge.js, playerKnowledge]]`，总数 36 → 37。
+- `exv22-v2400` F1b2：47 → **48**（V22 八 + V23 三 + V36 十八 + 了解账一 + V35 十八）。
+- 读数快照 `tests/inventory-readings.json`：`refs 14766 → **14767**`（+1 = 新读点），`namespaces 662 / members 6804 / dead 2194 / uiDead 6 / dataOnly 928` 全不动（**没新增导出**）；`ledgerDrift: []`。
+- 台账 `tests/module-registry-ledger.json` 由 `--update` 重写：`version=2.624.0, 文件 696, 命名空间 707, 装载期边 647, 硬边 0, 调用期引用 1033`（与前批同值 —— 本批没加文件）。
+- 证据索引 `tools/evidence-index.js --write`：736 条（14 条 sha-changed 按现场重记），`--check` **stale 0**。
+
+### 四、第二条真事故：`_note` 追加段被写了两遍
+
+- 给两本带 `_note` 的台账追加沿革段时，同一段文字在文件里落了**两份**（`readings-v2106` 的 B7/B9 只能看见「末次版本词」，看不见重复）。
+- 咬出来的是 N7 负控制：它按**末次版本词的尾段**（前 40 字 + 后 20 字）造破坏锚点，而该尾段要求**在文件里恰出现一次** —— 两份就是 `uniq=2`，破坏打空 ⇒ 「判据太弱」与「锚点重复」在结果上长得一样。去重后 `readings-v2106` 61/61、`dead-export-gate` 绿、`u3-loose-readings` 35/35。
+- 口径留档：**给 _note 追加是人工活，判据只有「末次词」一条**；重复段落不会被 B7 发现，只会在 N7 这种「按唯一性取靶」的负控上现形。两次事故同一条教训：主判据绿不等于现场对，负控才是那条「判据不恒假」的证明。
+
+### 五、逐把跑过的门禁（本批终态）
+
+`module-cycle-gate`（边 647/4716/5363、LOAD_ORDER 660、ns 面漂移 0、无环、无悬空）、`module-cycle-gate-v2107`(65)、`segment-extract-v2400`(128)、`readings-v2106`(61)、`u3-loose-readings`(35)、`dead-export-gate`（dead 2194 / uiDead 6 / dataOnly 928 不增不减）、`version-surface-gate-v2185`(14)、`tools/version-consistency`(22)、`opv29-z1-04-v2529`(46)、`opv29-z5-27`、`overview-fold-v2254`(116)、`p3-x1-v2149`(54)、`exv22-v2400`(140)、`exv36-v2623`(407)、`scenario-v69-v25-stitch`(265)、`capability-tier-v2257`(92)、`settle-v2830`(55)、`delete-gate`(63)、`q9-evidence-ledger-v2226`(69)、`o8-consumer-gate`(38)、`u4-export-lifecycle`(41)、`export-contract`、`ui-wire-audit`、`ui-binding-coverage`、`ui-gate-sync`、`member-surface-gate`、`test-surface-gate`、`reject-code-gate`、`engines-ns-gate`、`field-liveness-gate`、`inventory`、`dup-decl-gate`、`tools/gen-error-codes --check`、`tools/doc-gate`、`tools/evidence-index --check`（stale 0）。
+
+### 六、如实登记的边界（没做的，写在这里而不是写成做完了）
+
+① 36 台玩家引擎各自的 `const VERSION` 仍写 **2.623.0** —— 本批一个字节没碰它们，按「碰了才抬」不动；抬它们等于无差别翻 36 个文件，不属本批。
+② `playerKnowledge` **仍未进** `engines/tool-diag-tables.js` 的 MODULE_EXPORTS 映射表 ⇒ `tests/inventory.js` 的三个面看不见它。这不是「接上了却读不出来」，是「登记欠账还在」：补登会让命名空间面与成员面成批变，属另一批。
+③ `BUILD_ID` 指向**父提交**（提交无法写自己的 sha）；且 `version-consistency` 里那条同批检查因引号形态不符**静默跳过**（见一、）。
+④ 台面 `batch` 新值 `OLD` 是本批引入的第三个值（此前只有 V35 / V36）；UI 目前不渲染 batch，故无连带面，但日后若分组渲染必须先认这个值。
+⑤ `playerIndex` 仍索引十七本（V35 专用），与台面三十二本**不是同一个数** —— 两个数各自都有真源，不要把其中一个当总数。
+⑥ **全量回归仍未跑**（按指示先不急）；中档 / 全量都未在本批复跑，本批的绿是「逐把门禁绿」，不是「全量绿」。
+
+可用 `git show --stat` 复核本批文件面；门禁读数一律现场实测，未使用估算值。

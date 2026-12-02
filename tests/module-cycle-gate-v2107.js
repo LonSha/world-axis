@@ -653,7 +653,12 @@ function runAll(A) {
   //     · +1 = ui/pages/player-entry-forms.js 新增读 `WA.ui`（goPage / currentPage）
   //            —— 把该文件里 `WA.ui` 全部换名 ⇒ 4715→4714；两段都摘 ⇒ 4713（回到上一批的读数）。
   //   注意这两条是**不同方向**的边：一条是引擎→控件（自登记），一条是控件→面板（就地重绘的单一入口）。
-  A(a.edgesLoad === 647 && a.edgesCall === 4715 && a.edgesAll === 5362 && a.identityOk,
+  // v2.624.0 跟位（了解账上读数面）：调用期 4715 → 4716（+1），装载期 647 不动、恒等式仍平。
+  //   +1 的差分实测：ui/pages/overview-blocks.js 的 V36 块新增一条静态字面读点
+  //   WA.playerKnowledge.view() ⇒ 摘掉那一行（连同它的 label 行）后调用期回 4715。
+  //   只此一条：playerDeck 新增 BOOKS 条目走的是 WA.store 直读、按键名取数，
+  //   不产生未有的 (file,ns) 对（store 边早已在基线里，集合去重后计数不动）。
+  A(a.edgesLoad === 647 && a.edgesCall === 4716 && a.edgesAll === 5363 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'

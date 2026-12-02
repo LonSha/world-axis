@@ -59,6 +59,9 @@ const READ = [
   ['player-reckon.js', 'playerReckon'],
   ['player-deck.js', 'playerDeck']
 ];
+// v2.624.0 上读数面：了解账（EXV25-1，v2.417.0 交付）—— 与 V35/V36 两批并列的**旧账**，
+//   它不是 EXV36 项，本批只补了写口（控件第 32 台）与 V36 块的读数位。
+const PLUS = [['player-knowledge.js', 'playerKnowledge']];
 const V35 = [
   ['player-note.js', 'playerNote'], ['player-todo.js', 'playerTodo'], ['player-wish.js', 'playerWish'],
   ['player-clue.js', 'playerClue'], ['player-grudge.js', 'playerGrudge'], ['player-praise.js', 'playerPraise'],
@@ -256,7 +259,7 @@ function runE(T, S) {
   T(c.text.indexOf('不判谁对') >= 0, 'E5 contra 明说不裁决');
 
   const dk = h.WA.playerDeck.snapshot();
-  T(dk.books.length === 31, 'E6 deck 31 本');
+  T(dk.books.length === 32, 'E6 deck 32 本（V35 17 + V36 14 + 旧账「了解」1）');
   T(dk.total === 4 && dk.filled === 3, 'E7 deck 合计 4 条 / 3 本有内容');
 
   const rk = h.WA.playerReckon.reckoning();
@@ -267,9 +270,9 @@ function runE(T, S) {
 }
 
 function runF(T, S) {
-  S('F 消费点：36 条字面 view() / 两块真渲染 / 块内零写口');
+  S('F 消费点：37 条字面 view() / 两块真渲染 / 块内零写口');
   const s = read(BLOCKS_REL);
-  const all = V35.concat(READ);
+  const all = V35.concat(PLUS).concat(READ);
   for (const [, ns] of all) {
     T(s.indexOf('WA.' + ns + '.view()') >= 0, 'F1 字面消费点 WA.' + ns + '.view()');
   }
@@ -277,7 +280,7 @@ function runF(T, S) {
   T(count(/WA\[[^\]]+\]\.view\(\)/g, code) === 0, 'F2 没有表驱动假消费点');
   T(count(/(?:WA\.player\w+\.)(?:add|update|remove)\(/g, code) === 0, 'F3 块内零写口调用');
 
-  const h = makeHost(WRITE.map(x => x[0]).concat(V35.map(x => x[0])).concat(READ.map(x => x[0])), { round: 5 });
+  const h = makeHost(WRITE.map(x => x[0]).concat(V35.map(x => x[0])).concat(PLUS.map(x => x[0])).concat(READ.map(x => x[0])), { round: 5 });
   new Function(read(BLOCKS_REL))();
   const api = h.WA.panelOverviewBlocks;
   T(!!api && typeof api.v36PlayerBlock === 'function', 'F4 panelOverviewBlocks.v36PlayerBlock 在位');
@@ -286,7 +289,7 @@ function runF(T, S) {
   const h35 = String(api.v35PlayerBlock() || '');
   T(h36.indexOf('V36 玩家面') >= 0, 'F6 V36 块渲染出标题');
   T(h35.indexOf('V35 玩家面') >= 0, 'F7 V35 块渲染出标题');
-  T(count(/class="wa-kv"/g, h36) === 18, 'F8 V36 块 18 行（实 ' + count(/class="wa-kv"/g, h36) + '）');
+  T(count(/class="wa-kv"/g, h36) === 19, 'F8 V36 块 19 行（十四本 + 了解账 + 四台只读；实 ' + count(/class="wa-kv"/g, h36) + '）');
   T(count(/class="wa-kv"/g, h35) === 18, 'F9 V35 块 18 行（实 ' + count(/class="wa-kv"/g, h35) + '）');
   T(count(/(?:<button|<input)/g, h36 + h35) === 0, 'F10 块内零控件');
 }

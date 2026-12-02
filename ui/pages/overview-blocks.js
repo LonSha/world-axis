@@ -1011,6 +1011,10 @@
       { label: '假说', ns: 'playerHypo', read: function () { return WA.playerHypo.view(); } },
       { label: '期限', ns: 'playerDeadline', read: function () { return WA.playerDeadline.view(); } },
       { label: '复读', ns: 'playerEcho', read: function () { return WA.playerEcho.view(); } },
+      // v2.624.0 上读数面：了解账（EXV25-1，v2.417.0 交付）。**它不是 EXV36 项**，编号仍是
+      //   原来的 EXV25-1；本批只给它补了写口（控件第 32 台）与这一个读数位，语义一个字未动。
+      //   写成静态字面读点 —— module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面形态。
+      { label: '了解', ns: 'playerKnowledge', read: function () { return WA.playerKnowledge.view(); } },
       { label: '褪色', ns: 'playerFade', read: function () { return WA.playerFade.view(); } },
       { label: '对冲', ns: 'playerContra', read: function () { return WA.playerContra.view(); } },
       { label: '结账', ns: 'playerReckon', read: function () { return WA.playerReckon.view(); } },
@@ -1059,14 +1063,15 @@
         + '<div class="wa-dim" style="font-size:11px;margin:-2px 0 4px 0;">' + note + '</div>');
     });
 
-    return foldCard('V36 玩家面', rows.length + ' 项 <span class="wa-dim">（十八项同屏 · 只读）</span>',
-      '<div class="wa-card"><div class="wa-card-h">V36 玩家面：十八项只读读数</div>'
+    return foldCard('V36 玩家面', rows.length + ' 项 <span class="wa-dim">（十九项同屏 · 只读）</span>',
+      '<div class="wa-card"><div class="wa-card-h">V36 玩家面：十九项只读读数</div>'
       + rows.join('')
-      + '<div class="wa-hint">这十八本簿子只属于玩家：内容在世界侧<b>没有副本</b>，'
+      + '<div class="wa-hint">这十九本簿子只属于玩家：内容在世界侧<b>没有副本</b>，'
       + '所以它们是<b>唯一真源</b>而不是第二真源。<br>'
       + '前十四台是簿子（未知 / 未言 / 押注 / 泄径 / 时窗 / 教训 / 雷区 / 念物 / 沉默 / 来源 / 两说 / 假说 / 期限 / 复读）；'
+      + '第十五台「了解」是<b>旧账升级</b>（EXV25-1 / v2.417.0 就在场，本批才补上写口与这一个读数位，不是 EXV36 项）；'
       + '后四台是只读台（褪色 = 按轮龄算哪条还热；对冲 = 既记仇又感念的人与两种说法；'
-      + '结账 = 你手上还压着几件事；台面 = V35+V36 三十一本簿子的一览）。<br>'
+      + '结账 = 你手上还压着几件事；台面 = 三十二本簿子的一览）。<br>'
       + '本块<b>只读</b>：写入口在各引擎自己的 add / update / remove；'
       + '「休眠」与「未装载」照实分开写。</div></div>', bad);
   }
