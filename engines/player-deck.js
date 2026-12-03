@@ -136,6 +136,18 @@
     return { ok: true, enabled: true, books: books, total: total, filled: filled };
   }
 
+  /** 两位补零（ES5 口径，不用 padStart）。 */
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  /**
+   * 把「最近一次写」的时刻压成 `MM-DD HH:mm`（**UTC**，与 at 的存储口径一致）。
+   *   为什么不用本地时区：同一份世界在两台机器上要读成同一个时刻，否则读数会因环境漂移。
+   *   为什么只到分钟：这一层回答的是「这一批停了多久」，不是「精确到毫秒的那一次写」。
+   */
+  function hhmm(at) {
+    const d = new Date(Number(at) || 0);
+    return p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()) + ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes());
+  }
+
   /** 面板读数：一句人话 + 有内容的簿子（最多 maxRows 项）。 */
   function view() {
     const cfg = settings();
@@ -151,17 +163,25 @@
     //   而 V35/V36/旧账三批的**生命周期完全不同**（V35 是老面、V36 是新面、旧账是补接的），
     //   合成一个数的后果是：新面全空、老面很满，读起来像「一切正常」。
     //   分批之后，「哪一批在动」在读数里就能看见，不必点开 32 行去数。
+    // v2.624.0 拓深三（R300）：分批层再往上提一层 —— 每批的「最近一次写」。
+    //   「V36 0/14 本」只说得出现在是空的，说不出「是从来没人动，还是刚动过又清空」；
+    //   「V35 3/17 本」也说不出这一批是刚刚还在动，还是停在很久以前。
+    //   把 lastAt 提到分批层之后，「这一批停了多久」才在读数里有位 —— 而这是判断
+    //   「面板是不是活在旧世界上」第一个要看的东西。
+    //   空批一律 lastAt:null（**不是 0**）：0 会被读成「1970 年动过一次」，那是假时刻。
     const byBatch = {};
     s.books.forEach(function (b) {
       const k = b.batch || '?';
-      const e = byBatch[k] || (byBatch[k] = { books: 0, filled: 0, total: 0 });
+      const e = byBatch[k] || (byBatch[k] = { books: 0, filled: 0, total: 0, lastAt: null });
       e.books += 1;
       e.total += b.count;
       if (b.count > 0) e.filled += 1;
+      const a = Number(b.lastAt) || 0;
+      if (a > (Number(e.lastAt) || 0)) e.lastAt = a;
     });
     const batchLine = Object.keys(byBatch).map(function (k) {
       const e = byBatch[k];
-      return k + ' ' + e.filled + '/' + e.books + ' 本';
+      return k + ' ' + e.filled + '/' + e.books + ' 本' + (e.filled > 0 ? '（最近 ' + hhmm(e.lastAt) + '）' : '（空）');
     }).join(' · ');
     const text = s.total === 0
       ? '台面上还没有东西：' + BOOKS.length + ' 本簿子全空着（' + batchLine + '）'

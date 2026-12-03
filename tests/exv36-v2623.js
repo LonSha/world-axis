@@ -18,12 +18,17 @@
  *     沉默轮数 / 两说并列）—— ok:true 不算过，读数必须对。
  *   D 拒收口径：disabled / empty-text / bad-field / no-such-* / store-absent 逐条咬住。
  *   E 只读台：fade / contra / deck / reckon 四台**零 store 写**（世界逐字未变），
- *     且 reckon 在源缺席时如实报 source-absent（不替缺席算 0）。
- *   F 消费点：overview-blocks 里 36 条字面 `WA.<ns>.view()`（V35 十八 + V36 十八）；
- *     两块都能真渲染；块内**零写口**调用（add/update/remove 一次都不许出现）。
+ *     且 reckon 在源缺席时如实报 source-absent（不替缺席算 0）；
+ *     台面读数按 batch 拆开（各批几本活着 + 该批最近一次写，空批 lastAt 必须是 null）。
+ *   F 消费点：overview-blocks 里 37 条字面 `WA.<ns>.view()`（V35 十八 + V36 十八 + 了解账一）；
+ *     两块都能真渲染；块内**零写口**调用（add/update/remove 一次都不许出现）；
+ *     F11/F12 反向覆盖：块里出现的每个读口都必须落在本锁的表里（表漏一台不许静默通过）。
  *
  * ── N 负控制（打在真源码上，try/finally + sha256 双兜）───────────────────
- *   N1 把 V36 块里一条 `view()` 改成 `add()` ⇒ F 组的「块内零写口」判据必须现形。
+ *   N1 把 V36 块里一条 `view()` 改成 `add()` ⇒ F3 必须现形。
+ *   N3 把台面那条 `view()` 改成 `update()` ⇒ F3 必须现形（update 分支被真咬一次）。
+ *   N4 把台面那条 `view()` 改成 `remove()` ⇒ F3 必须现形（remove 分支被真咬一次）。
+ *   三条都用 F3 的**同一份** WRITE_CALL_RE 去判 —— 借来的判据不许另抄一份。
  */
 
 const fs = require('fs');
@@ -36,6 +41,22 @@ const BLOCKS_REL = 'ui/pages/overview-blocks.js';
 //   那不是「没有锚点」，是扫描器看不见它（判据漂了也没人说话）。这里改成具名常量，
 //   让「块内 view 读口」这条锚点第一次进入可核面（唯一性 + 纯度两向都有人管）。
 const NEG_ANCHOR_36 = 'return WA.playerStake.view();';
+// v2.624.0 拓深三（R300）：负控制只盯 playerStake 一条是不够的 ——
+//   它证明的是「V36 块里**某一条** view 改成写会被 F3 抓住」，但 F3 是**整块**判据。
+//   若 playerDeck 这一条锚点漂了（比如以后有人把它改成 `WA.playerDeck.snapshot()`，
+//   或干脆删掉那一行），F3 依然绿 —— 因为 playerStake 那条还顶着。
+//   故这里给台面那条**单独**再钉一个锚点，两向都咬：
+//     ① 改成写口 ⇒ F3 必须现形（N3）；② 整条删掉 ⇒ F1 必须现形（N5）。
+const NEG_ANCHOR_DECK = 'return WA.playerDeck.view();';
+
+// 「块内零写口」这条判据的**原文**，F3 与负控制共用同一份 ——
+//   负控制若另抄一份正则，它证明的就是「我抄的那份会现形」，而不是「F3 会现形」。
+const WRITE_CALL_RE = /(?:WA\.player\w+\.)(?:add|update|remove)\(/g;
+
+/** 去掉整行注释（F2/F3 的口径：注释里写 `WA.x.add()` 不算写口）。 */
+function stripComments(src) {
+  return src.split('\n').filter(function (l) { return !/^\s*(\/\/|\*)/.test(l); }).join('\n');
+}
 
 const WRITE = [
   ['player-unknowns.js', 'playerUnknowns', 60],
@@ -281,22 +302,43 @@ function runE(T, S) {
     'E14 各批「几本活着」分别算（V35 3 / V36 0 / 旧账 0 —— 老面有货不代表新面有货）');
   T(dv.text.indexOf('V35 3/17 本') >= 0 && dv.text.indexOf('V36 0/14 本') >= 0, 'E15 读数句里带分批数');
 
+  // v2.624.0 拓深三：分批层再带「最近一次写」。
+  //   「V36 0/14」说不出这一批是「一直空」还是「刚动过又清空」；lastAt 提上来才答得出「这一批停了多久」。
+  //   空批必须是 null 而不是 0 —— 0 在面板上会被读成「1970 年动过一次」，那是假时刻。
+  T(dv.byBatch.V35.lastAt === 6, 'E16 V35 批最近一次写 = 该批 max(at)=6（实 ' + dv.byBatch.V35.lastAt + '）');
+  T(dv.byBatch.V36.lastAt === null, 'E17 空批 lastAt 为 null，不落 0（实 ' + dv.byBatch.V36.lastAt + '）');
+  T(dv.text.indexOf('V35 3/17 本（最近 ') >= 0 && dv.text.indexOf('V36 0/14 本（空）') >= 0,
+    'E18 读数句：有货的批给「最近」，空带给「空」');
+
   T(JSON.stringify(st) === before, 'E10 四台只读台世界逐字未变');
 }
 
 function runF(T, S) {
   S('F 消费点：37 条字面 view() / 两块真渲染 / 块内零写口');
   const s = read(BLOCKS_REL);
-  const all = V35.concat(PLUS).concat(READ);
+  // v2.624.0 拓深三（R300）：原表只有 V35 十八 + 了解账 + 四台只读 = 23，
+  //   而块里实际有 37 条读口 —— 十四台 V36 簿子的读点**从没被 F1 查过**。
+  //   F11 一上就把这 14 台照出来了：表漏了它们，F1 依然是绿的（照表逐台查的通病）。
+  const all = V35.concat(WRITE).concat(PLUS).concat(READ);
   for (const [, ns] of all) {
     // v2.624.0：playerIndex 的读点带参（`view({ batch: 'V35' })`），故匹配面放宽到 `.view(`
     //   —— 它仍是**静态字面**形态（module-cycle-gate 的读面只认 `WA.<ns>.<mem>`），
     //   放宽的只是「读点有没有参数」，不是「能不能动态拼 ns 名」。
     T(s.indexOf('WA.' + ns + '.view(') >= 0, 'F1 字面消费点 WA.' + ns + '.view(');
   }
-  const code = s.split('\n').filter(function (l) { return !/^\s*(\/\/|\*)/.test(l); }).join('\n');
+  const code = stripComments(s);
   T(count(/WA\[[^\]]+\]\.view\(\)/g, code) === 0, 'F2 没有表驱动假消费点');
-  T(count(/(?:WA\.player\w+\.)(?:add|update|remove)\(/g, code) === 0, 'F3 块内零写口调用');
+  T(count(WRITE_CALL_RE, code) === 0, 'F3 块内零写口调用');
+  // v2.624.0 拓深三（R300）：F1 是「照表逐台查」，表漏一台就静默放过。
+  //   故再钉一条**反向覆盖**：块里出现的每一个 player* 读口都必须落在 F1 的表里（集合相等）。
+  const seen = [];
+  const reSeen = /WA\.(player\w+)\.view\(/g;
+  let mm;
+  while ((mm = reSeen.exec(code))) { if (seen.indexOf(mm[1]) < 0) seen.push(mm[1]); }
+  const expect = all.map(function (x) { return x[1]; });
+  const orphan = seen.filter(function (ns) { return expect.indexOf(ns) < 0; });
+  T(orphan.length === 0, 'F11 块里的读口无孤儿（落在 F1 表外：' + (orphan.join(',') || '无') + '）');
+  T(seen.length === expect.length, 'F12 表与块逐台对齐（块 ' + seen.length + ' 台 / 表 ' + expect.length + ' 台）');
 
   const h = makeHost(WRITE.map(x => x[0]).concat(V35.map(x => x[0])).concat(PLUS.map(x => x[0])).concat(READ.map(x => x[0])), { round: 5 });
   new Function(read(BLOCKS_REL))();
@@ -318,12 +360,25 @@ function runNeg(T) {
   const abs = path.join(BASE, 'ui/pages/overview-blocks.js');
   const orig = fs.readFileSync(abs, 'utf8');
   const sha0 = crypto.createHash('sha256').update(orig).digest('hex');
+  // v2.624.0 拓深三（R300）：负控制从「一条」扩成「一台引擎 × 三个写口」——
+  //   原来只打 `add()` 一种形态，于是 F3 正则里 `update|remove` 两条**分支从未被咬过**：
+  //   若哪天有人把它改成只认 add（或拼错 update），没人会说话。
+  //   三条各打一个分支，且都用 F3 的**同一份**正则去判 —— 否则证明的是抄件，不是判据。
+  const CASES = [
+    ['N1', NEG_ANCHOR_36, 'return WA.playerStake.add();'],
+    ['N3', NEG_ANCHOR_DECK, 'return WA.playerDeck.update();'],
+    ['N4', NEG_ANCHOR_DECK, 'return WA.playerDeck.remove();']
+  ];
   try {
-    const broken = orig.replace(NEG_ANCHOR_36, 'return WA.playerStake.add();');
-    if (broken === orig) throw new Error('负控制锚点不存在：找不到 WA.playerStake.view()');
-    fs.writeFileSync(abs, broken, 'utf8');
-    const s = fs.readFileSync(abs, 'utf8');
-    T(count(/(?:WA\.player\w+\.)(?:add|update|remove)\(/g, s) >= 1, 'N1 块内写口被植入后判据现形');
+    CASES.forEach(function (c) {
+      const tag = c[0], anchor = c[1], to = c[2];
+      const broken = orig.replace(anchor, to);
+      if (broken === orig) throw new Error('负控制锚点不存在：找不到 ' + anchor);
+      fs.writeFileSync(abs, broken, 'utf8');
+      const code = stripComments(fs.readFileSync(abs, 'utf8'));
+      T(count(WRITE_CALL_RE, code) >= 1, tag + ' 读口改成写口后 F3 现形（' + to + '）');
+      fs.writeFileSync(abs, orig, 'utf8');
+    });
   } finally {
     fs.writeFileSync(abs, orig, 'utf8');
     const sha1 = crypto.createHash('sha256').update(fs.readFileSync(abs, 'utf8')).digest('hex');

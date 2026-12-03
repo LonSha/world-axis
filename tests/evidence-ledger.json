@@ -190,7 +190,7 @@
     },
     {
       "file": "tests/anchor-scan-v2133.js",
-      "sha": "cebf26173a0b",
+      "sha": "d64f4f15581f",
       "version": "2.133.0",
       "versionSource": "title",
       "fileAnchor": "2133",
@@ -2890,7 +2890,7 @@
     },
     {
       "file": "tests/exv36-v2623.js",
-      "sha": "881564f2fc6e",
+      "sha": "fc9bead502de",
       "version": "2.623.0",
       "versionSource": "title",
       "fileAnchor": "2623",
