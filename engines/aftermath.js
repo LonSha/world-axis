@@ -193,8 +193,8 @@
     var progress = o.progress ? Number(o.progress) : 1;
     // 读面上的进度以**本层**为准（链内 find 已改查链草稿）
     rec = find(id) || rec;
-    rec.repairProgress += progress;
-    var done = rec.repairProgress >= (rec.repairTime || 1);
+    var nextProgress = rec.repairProgress + progress;
+    var done = nextProgress >= (rec.repairTime || 1);
     // ── U2 批次④：链级半写。修复完成与「渠道解除受阻」此前分属两笔顶层事务 ——
     //   探针实测：`aftermath.repair` 报 `{status:'repaired'}`，而 `region` 的
     //   `lane.blocked` **仍是 true**（路还是堵着）。世界读了两个互斥的事实：
@@ -218,6 +218,7 @@
     } else if (WA.store && typeof WA.store.transact === 'function') {
       _txr = WA.store.transact(function (d) { _applyRepair(d); }, 'aftermath:repair');
     } else {
+      rec.repairProgress = nextProgress;
       if (done) { rec.status = 'repaired'; rec.repairedAt = clockNow('aftermath'); }
     }
     if (done) {
@@ -229,7 +230,7 @@
       _out.chain = false; _out.persisted = true;
       return _out;
     }
-    var _mid = { ok: true, id: rec.id, progress: rec.repairProgress, target: rec.repairTime || 1 };
+    var _mid = { ok: true, id: rec.id, progress: nextProgress, target: rec.repairTime || 1 };
     if (_inf) return markInflight(_mid, { onChain: true });
     if (nestedTx(_txr)) return markInflight(_mid, { nestedHere: true });
     _mid.chain = false; _mid.persisted = true;

@@ -169,7 +169,7 @@
    *   现场：`pendingCenter` 已经把八个来源的四族形状归一成一张表（`items/soon/bySource/describe/act/timeline`），
    *   但它在 UI 上的**唯一消费者是 `ui/panel.js`（控制台）** —— 玩家面一次都没读过。
    *   于是「世界在等你选」与「世界没事」在玩家眼里长得一样。
-   *   边界：本卡**只读**（不替玩家点：`act()` 需要每个来源自己的参数，页面替它推就是第二套确认语义）；
+   *   边界：渲染只读。只有玩家点击来源给出的动作才调用 act()；
    *   三态必须分开：读不到（unavailable）/ 各源报空（emptyAll）/ 都办完了（allClear）—— 不能压成一句「暂无」。
    */
   function decideBlock() {
@@ -184,12 +184,13 @@
       return '<section class="wa-now-card"><h3 class="wa-now-card-t">等你决定</h3>'
         + '<p class="wa-now-note">' + esc(line) + '</p></section>';
     }
+    const chat = currentChat();
     const li = rows.map(function (r) {
       if (!r) return '';
       const src = r.source ? '（' + r.source + '）' : '';
       const why = r.blocked ? '，卡在 ' + r.blocked : '';
       const det = r.detail ? '·' + r.detail : '';
-      return '<li>' + esc(String(r.title || '') + src + det + why) + '</li>';
+      return '<li>' + esc(String(r.title || '') + src + det + why) + pendingButtons(r, chat) + '</li>';
     }).filter(Boolean).join('');
     if (!li) return '';
     const more = Number(c.total || 0) > rows.length ? Number(c.total) - rows.length : 0;
@@ -558,8 +559,68 @@
       + '<button type="button" class="wa-btn" id="wa-ferry-promise" data-chat="' + esc(chat) + '">答应阿舟，在东市见</button>'
       + '<p role="status" id="wa-ferry-status"></p></details>';
   }
+  function pendingLabel(kind, action) {
+    if (kind === 'aftermath' && action === 'repair') return '修复一步';
+    if (action !== 'cancel') return '';
+    if (kind === 'aftermath') return '放弃这项余波';
+    if (kind === 'commission') return '取消委托';
+    if (kind === 'operations') return '取消项目';
+    return '';
+  }
+  function pendingButtons(row, chat) {
+    if (!chat || chat === 'wa_default' || !row.ref || row.blocked || !Array.isArray(row.actions)) return '';
+    return row.actions.map(function (action) {
+      const label = pendingLabel(row.kind, action);
+      if (!label) return '';
+      return ' <button type="button" class="wa-btn" data-pending-action="' + esc(action)
+        + '" data-chat="' + esc(chat) + '" data-kind="' + esc(row.kind) + '" data-ref="' + esc(row.ref)
+        + '" aria-label="' + esc(label + ' · ' + (row.title || row.ref)) + '">' + label + '</button>';
+    }).join('');
+  }
+  function bindPending(root, redraw) {
+    const status = root.querySelector('[data-pending-status]');
+    if (!status || !root.querySelectorAll) return;
+    Array.from(root.querySelectorAll('[data-pending-action]')).forEach(function (btn) {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () {
+        if (btn.disabled) return;
+        const { kind, ref, chat, pendingAction: action } = btn.dataset;
+        const label = pendingLabel(kind, action);
+        if (!label || !ref || !chat || chat === 'wa_default' || chat !== currentChat()) {
+          status.textContent = '请在当前对话重新打开待办。';
+          return;
+        }
+        const list = safe(function () { return WA.pendingCenter.items({ limit: 3 }); }, null);
+        const row = list && list.ok === true && Array.isArray(list.rows) && list.rows.find(function (r) {
+          return r && r.kind === kind && r.ref === ref && !r.blocked && Array.isArray(r.actions) && r.actions.includes(action);
+        });
+        if (!row) { status.textContent = '这条待办已变化，请刷新。'; return; }
+        const target = row.title || ref;
+        if (action === 'cancel' && !safe(function () { return window.confirm('确定' + label + '「' + target + '」？'); }, false)) return;
+        btn.disabled = true;
+        const result = safe(function () { return WA.pendingCenter.act(kind, action, ref); }, null);
+        if (!result || result.ok !== true) {
+          status.textContent = result && result.fault ? '动作未接通（' + result.fault + '）'
+            : (result && result.reason ? '来源未受理（' + result.reason + '）' : '处理结果待核实，请刷新。');
+          btn.disabled = !result;
+          return;
+        }
+        const ack = result.data;
+        const pending = ack && (ack.persisted === false || ack.deferred === true);
+        const note = (pending ? '已受理，待提交「' : '已处理「') + target + '」 · ' + label;
+        status.textContent = note;
+        if (redraw) {
+          redraw();
+          const live = root.querySelector('[data-pending-status]');
+          if (live) live.textContent = note;
+        }
+      });
+    });
+  }
   function bindFerry(root, redraw) {
     bindLens(root);
+    bindPending(root, redraw);
     const btn = root.querySelector('#wa-ferry-promise'), status = root.querySelector('#wa-ferry-status');
     function refresh(note) {
       // 约定与行程可能同时影响本页的其他卡；宿主负责重绘并重新绑定整页。
@@ -702,9 +763,14 @@
     });
   }
 
-  function render() {
+  function pendingSection(started) {
+    const dec = started && safe(decideBlock, '');
+    return dec ? dec + '<div role="status" data-pending-status></div>' : '';
+  }
+  function render(section) {
     const s = store();
     const started = !!(s && s.clock && s.clock.label);
+    if (section === 'pending') return pendingSection(started);
     const parts = [];
     const hasStory = safe(function () { return WA.appointment.getSettings().enabled && !!ferryRow(); }, false);
     const boot = bootCard(started || hasStory);
@@ -716,10 +782,8 @@
       if (vd) parts.push(vd);
     }
     // v2.626.0（R307 P0-1）：世界在等你选的事，排在结论之后、场景之前。
-    if (started) {
-      const dec = safe(decideBlock, '');
-      if (dec) parts.push(dec);
-    }
+    const pending = pendingSection(started);
+    if (pending) parts.push(pending);
     const invite = safe(ferryCard, '');
     if (invite) parts.push('<div data-ferry-scene>' + invite + '</div>');
     const sched = safe(scheduleCard, '');

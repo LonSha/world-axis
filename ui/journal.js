@@ -429,16 +429,17 @@
     const body = root.querySelector('.wj-body');
     let html = '';
     try { const s = state(); openUnread = unread(s); html = PAGES[pref.tab](s); } catch (e) { html = empty('这一页暂时打不开。可以在设置里打开开发者模式看看原因。'); }
+    if (pref.tab === 'now') html = (WA.panelNowPage?.render?.('pending') || '') + html;
     body.innerHTML = '<div class="wj-page">' + html + '</div>';
-    if (pref.tab === 'now' && typeof WA.panelNowPage?.ferryCard === 'function') {
-      const scene = WA.panelNowPage.ferryCard();
+    if (pref.tab === 'now' && WA.panelNowPage) {
+      const scene = WA.panelNowPage.ferryCard?.();
       if (scene) {
         const slot = doc.createElement('div');
         slot.dataset.ferryScene = '';
         slot.innerHTML = scene;
         body.querySelector('.wj-page').prepend(slot);
-        WA.panelNowPage.bindFerry(body, render);
       }
+      WA.panelNowPage.bindFerry(body, render);
     }
     if (pref.tab === 'people') WA.panelPeoplePage?.bindContacts?.(body);
     const b = body.querySelector('.wj-busy'); if (b) b.hidden = !busy;

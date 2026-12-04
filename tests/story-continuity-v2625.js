@@ -265,4 +265,77 @@ ok('E5 「问一句」：bind 真跑，点击后只回账里的东西（本地�
   assert.ok(out.textContent.indexOf('客栈') >= 0 || out.textContent.indexOf('没兑现') >= 0,
     '查账没答上来：' + out.textContent);
 });
-console.log('\nstory-continuity-2625: pass (' + pass + ' 段：失约回声 / 推进留痕 / 玩家视图)');
+// R308 exercises the rendered buttons against a real pending aftermath record.
+ok('F1 修复、放弃与过期按钮按实际待办执行', function () {
+  W.aftermath.setSettings({ enabled: true });
+  W.region.setSettings({ enabled: true });
+  W.region.register('北桥', { distanceDays: 1, lane: 'road' });
+  const effect = W.aftermath.register({ placeId: '北桥', eventId: 'r308_bridge', effectType: 'damage', repairTime: 4 });
+  assert.ok(effect.ok);
+  assert.ok(W.aftermath.repair(effect.id).ok);
+  const root = env.dom.createElement('div');
+  function draw() {
+    root.innerHTML = W.panelNowPage.render();
+    W.panelNowPage.bindFerry(root, draw);
+  }
+  function button(action) {
+    return Array.from(root.querySelectorAll('[data-pending-action]')).find(b => b.dataset.ref === effect.id && b.dataset.pendingAction === action);
+  }
+  draw();
+  W.panelNowPage.bindFerry(root, draw);
+  const repair = button('repair');
+  assert.ok(repair && button('cancel'));
+  const original = repair.dataset.chat;
+  repair.dataset.chat = 'another-chat';
+  repair.click();
+  assert.strictEqual(W.aftermath.view(effect.id).repairProgress, 1);
+  repair.dataset.chat = original;
+  repair.click();
+  repair.click();
+  assert.strictEqual(W.aftermath.view(effect.id).repairProgress, 2);
+  assert.ok(root.querySelector('[data-pending-status]').textContent.includes('北桥'));
+  const cancel = button('cancel'), stale = button('repair');
+  const win = env.ctx.window, saved = win.confirm;
+  try {
+    win.confirm = () => false;
+    cancel.click();
+    assert.strictEqual(W.aftermath.view(effect.id).status, 'active');
+    win.confirm = msg => msg.includes('北桥');
+    cancel.click();
+    assert.ok(!button('cancel'));
+    assert.strictEqual(W.aftermath.view(effect.id).status, 'cancelled');
+    let calls = 0;
+    const act = W.pendingCenter.act;
+    try { W.pendingCenter.act = () => { calls++; }; stale.click(); }
+    finally { W.pendingCenter.act = act; }
+    assert.strictEqual(calls, 0);
+  } finally { win.confirm = saved; }
+});
+ok('F2 缺参和受阻项保持只读，委托、项目分别提供取消', function () {
+  const saved = W.pendingCenter.items;
+  const rows = [
+    { kind: 'commission', ref: 'c1', title: '护送', actions: ['cancel'] },
+    { kind: 'operations', ref: 'o1', title: '铺路', actions: ['cancel'] },
+    { kind: 'storyChoice', ref: 's1', title: '选一条路', actions: [] }
+  ];
+  W.pendingCenter.items = () => ({ ok: true, rows });
+  try {
+    const root = env.dom.createElement('div');
+    root.innerHTML = W.panelNowPage.render();
+    const labels = Array.from(root.querySelectorAll('[data-pending-action]')).map(b => b.textContent);
+    assert.deepStrictEqual(labels, ['取消委托', '取消项目']);
+    rows[0].blocked = '暂停';
+    root.innerHTML = W.panelNowPage.render();
+    assert.strictEqual(root.querySelectorAll('[data-pending-action]').length, 1);
+    const act = W.pendingCenter.act;
+    const confirm = env.ctx.window.confirm;
+    try {
+      env.ctx.window.confirm = () => true;
+      W.pendingCenter.act = () => ({ ok: true, data: { persisted: false } });
+      W.panelNowPage.bindFerry(root);
+      root.querySelector('[data-pending-action]').click();
+      const status = root.querySelector('[data-pending-status]').textContent;
+      assert.ok(status.includes('待提交') && !status.includes('已处理'));
+    } finally { W.pendingCenter.act = act; env.ctx.window.confirm = confirm; }
+  } finally { W.pendingCenter.items = saved; }
+});console.log('\nstory-continuity-2625: pass (' + pass + ' 段：失约回声 / 推进留痕 / 玩家视图)');
