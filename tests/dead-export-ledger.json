@@ -9130,14 +9130,6 @@
       "tref": 0,
       "own": 19
     },
-    "misbelief.view": {
-      "reason": "self-only",
-      "detail": "engines/misbelief.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/misbelief.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "mobStampede.escalateMobTension": {
       "reason": "test-only",
       "detail": "engines/mob-stampede.js 内部自用、外部零引用（过度导出）",
@@ -18766,6 +18758,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 934
+    "dataOnly": 935
   }
 }

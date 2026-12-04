@@ -93,6 +93,16 @@
     //   为什么放在「待办」之后、「设置」之前：前九页读世界 / 读自己 / 动手 / 看决策队列，
     //   本页管**退路**（把世界存回去、回到某一版），是动完手之后的事，再往后才是配置。
     { id: 'saves', label: '存档' },
+    // v2.629.0（R314）：第 11 个页签「所知」。
+    //   为什么要有它：世界里有整整一层在管「你知道什么、你又以为什么」，而玩家一次都够不到 ——
+    //   engines/dormant-ladder.js（六态阶梯：未闻/听闻/未确认/已介入/已错过/已了结，view() 是读口）
+    //   与 engines/misbelief.js（误信账，view({id}) 是读口）在 ui/ 里引用数都是 0，
+    //   只有 ui/panel.js 的诊断节读过它们。于是「你听说了三件事、其中两件还信错了」
+    //   与「你什么都不知道」在玩家眼里同形。
+    //   为什么放在「存档」之后、「设置」之前：前十页读世界 / 读自己 / 动手 / 看决策队列 / 管退路，
+    //   本页读**自己脑子里的世界**（知道什么、以为什么），仍在「读」这一侧，再往后才是配置。
+    //   ⚠ 加页签必须同批改 README 的「界面」节与 enums.tab（闭合集合，漏了会被归一回 'now' 且零报错）。
+    { id: 'know', label: '所知' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -117,7 +127,8 @@
       //   settingsBus.normalize 会把 'todo' 归一回缺省 'now'，表现为「点待办 →
       //   重开手札又回到此刻」且零报错（R310 漏过一次，专锁 A11 已钉）。
       // v2.628.0（R313）：'saves' 必须同批进枚举（闭合集合，漏了会被归一回缺省 'now' 且零报错）。
-      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'settings'],
+      // v2.629.0（R314）：'know' 同理（R310 漏过一次，专锁已钉）。
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -215,6 +226,8 @@
     todo: '<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4.4 5l1.2 1.2L8 3.9"/><path d="M4.4 12l1.2 1.2L8 10.9"/><path d="M4.4 19l1.2 1.2L8 17.9"/>',
     // v2.628.0（R313）：「存档」—— 一只带盖的匣子 + 里面的横条（归档 / 取回）。
     saves: '<path d="M4 8h16v11H4z"/><path d="M3 5h18v3H3z"/><path d="M9 12h6"/>',
+    // v2.629.0（R314）：「所知」—— 一只睁开的眼 + 下方一条虚线（看见的 / 以为看见的）。
+    know: '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12S18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M8 20h8" stroke-dasharray="2 2"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
@@ -478,7 +491,17 @@
     }
     return WA.playerSavesPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, settings: pageSettings };
+  // v2.629.0（R314）：手札「所知」页签。
+    //   与前三页同规：本层不含业务逻辑，只把 journal 的排版原语注入给页面模块
+    //   （esc/sec/empty 单一真源），并保留「缺席即报缺口」的降级行。
+    //   ⚠ 字面形态 `WA.playerKnowPage.page(s, JCTX)`：module-cycle-gate 的读面只认字面。
+  function pageKnow(s) {
+    if (!WA.playerKnowPage || typeof WA.playerKnowPage.page !== 'function') {
+      return empty('「所知」这一页缺席（ui/pages/player-know-page.js 未装载）—— 这不是你知道得少，是接线缺口。');
+    }
+    return WA.playerKnowPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';

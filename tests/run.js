@@ -8440,6 +8440,10 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
       //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
       'playerSavesPage',
+      // v2.629.0（R314）：手札「所知」页签渲染段（ui/pages/player-know-page.js）——
+      //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
+      //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+      'playerKnowPage',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',
@@ -23912,6 +23916,20 @@ await runScript('./story-window-evidence-v2518.js');
     const rPS2628 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-saves-v2628.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPS2628.status === 0, 'player-saves 专锁 exit 0（实 ' + rPS2628.status + '）'
       + (rPS2628.status === 0 ? '' : ' :: ' + String(rPS2628.stdout || '').slice(-600)));
+  }
+  // v2.629.0（R314）：手札第 11 页签「所知」—— 「你知道什么、你又以为什么」第一次接到玩家手上。
+  //   为什么单独成节：本页的失败形态与前面几页**都不同族** ——
+  //   ① 引擎缺席被渲染成「你没有线 / 你没有误信」：玩家会以为自己听说的都听完了；
+  //   ② 被关掉（enabled=false）与「是空的」挤成一句：关掉一层就悄悄变成「什么都没有」；
+  //   ③ `block === null`（没构建过）与 `picked: 0`（构建过、一条没提）同形：
+  //      前者是「这一轮还没发生」，后者是「发生了但名额/筛选一条没选上」，处置完全不同；
+  //   ④ 拿不到宿主 name1 时拿空 id 去查、再把 actor-missing 说成「你想的都对」。
+  //   四者都不报错、都不影响开局，必须单独锁。
+  section('v2.629.0（R314）：玩家「所知」面 —— 缺席≠没有 / 关掉≠没有 / null≠0 / 无名≠无错');
+  {
+    const rPK2629 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-know-v2629.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rPK2629.status === 0, 'player-know 专锁 exit 0（实 ' + rPK2629.status + '）'
+      + (rPK2629.status === 0 ? '' : ' :: ' + String(rPK2629.stdout || '').slice(-600)));
   }
   // v2.542.2（叙事脊柱 L1）：注入面第一次有「这一场戏」，而不是 165 份并列事实。
   //   为什么单独成节：本模块的失败形态是**静默的** —— 开关关、无排期、张力算不出，

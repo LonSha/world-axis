@@ -83,6 +83,9 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   // v2.628.0（R313）：手札「存档」页签渲染段（ui/pages/player-saves-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerSavesPage',
+  // v2.629.0（R314）：手札「所知」页签渲染段（ui/pages/player-know-page.js）—— 与
+  //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
+  'playerKnowPage',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

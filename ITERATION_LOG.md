@@ -10956,3 +10956,86 @@ readme-slim 73 · member-surface / version-surface / iteration-log 全 rc=0。
    （`data-armed` 挂在 DOM 上，重绘即重置，这是设计而不是 bug）**都未在真宿主上验证**；
 ⑤ 本批**未跑全量回归**（用户已明确要求延后到 18 项全部完成后统一跑）：上面列的是定向面，
    不构成「整轮 0 红」。
+
+## R314 · v2.629.0 · 18 项清欠批 · 第 5 项：玩家「所知」页（暗线阶梯与误信第一次接到玩家手上）
+### 缺口这次是量出来的，不是凭手感挑的
+前四项的缺口是「搜关键词零命中」找出来的。本项换了量法：拿 `module-cycle-gate` 的 `M.audit()`
+取两侧依赖边，按 `from` 前缀分成 `ui/` 与 `engines/` 两堆，算「引擎侧有、ui 侧零引用」的差集 ——
+实测引擎侧命名空间 **598 个**，其中 **ui 零引用 294 个**。这 294 个不是都该接（很多是叙事侧的内部账），
+但「哪些是玩家本来会关心、却一句都看不到的」这个问题，第一次有了分母。
+逐台看了三台：
+- `engines/dormant-ladder.js`：六态阶梯（`LADDER`）、`VISIBLE_STATES` 四态进注入块、`pickBlock` 先筛后截
+  按阶梯位次降序、`buildBlock` 里把 `__lastBlock` 的 `null` 与 `picked: 0` 分开记 —— 这台有「按玩家取账」的读口；
+- `engines/misbelief.js`：`view(spec)` 按人取账，返回 `{ok, beliefs, live, wrong}`，其中 `corrected` 的条目
+  不该再算进「我现在还信着」；
+- `engines/shared-awareness.js`：`viewPact(pactId, who)` 与 `coordination(pactId)` **都要求先有 pact id**，
+  且引擎没有「列出全部契约」的导出。没有 id 清单就没有「全部契约」这一面 —— 见下面「刻意不做」。
+### 本页做两件事，两件都对应一种「玩家本来会误判」的形态
+新建 `ui/pages/player-know-page.js`（189 行）+ `ui/journal.js` 第 11 个页签「所知」。
+1. **暗线阶梯**：`WA.dormantLadder.view()` 的 `items`（每一层现在在第几阶、还差什么）与名额读数。
+   玩家看不见的暗线，在这里第一次能看见「它正在往上爬」，而不用等它爬到顶才发现。
+2. **我以为的**：`WA.misbelief.view({ id: me })` 的**未纠正**条目 + `wrong` 计数。
+   `corrected === true` 的条目不进这一屏 —— 已经被推翻的想法再列出来，等于让玩家以为自己还在错着。
+### 三条边界，本页每一处写法都是照着它们定的
+1. **`null` ≠ `0`**。`block === null` 是「本进程还没构建过注入单」，`picked === 0` 是「构建过、这一轮一条没提」。
+   引擎 v2.556.0 在 `stat()` 里专门写了这条纪律，本页照念：前者说「还没构建过注入单」，
+   后者说「这一轮实际提了 0 条」。把两者合成「没有」会让玩家在「系统还没跑」和「跑了但没选中」之间彻底瞎掉。
+2. **被关掉 ≠ 没有**。`enabled === false` 必须说「这一层在设置里被关掉了」——关掉是**选择**，没有是**状态**。
+   把「你自己关的」说成「这里没有东西」，玩家会去找一个根本不存在的 bug。
+3. **拿不到名字 ≠ 没有误信**。`misbelief.view` 按人取账，`name1` 取不到时必须明说「拿不到你的名字」，
+   而不是拿空 id 去查、再把引擎的 `actor-missing` 念成「你想的都对」—— 那是把「读失败」包装成「好消息」，
+   本批最不能犯的一类错。
+4. **缺席即点名**。引擎没接上时直接报出 `engines/*.js` 的文件名并说「这是接线缺口」，
+   不落进「没有……」「暂无……」的口径 —— 降级行必须长得像故障，不能长得像空状态。
+### 刻意不做的两件（写进文件头如实登记，不是漏做）
+- `sharedAwareness`：契约共知要 pact id，而引擎**没有「列出全部契约」的导出**。
+  要么编一份 id 清单（编出来的清单会把「有三份契约」说成「有一份」，比不显示更坏），
+  要么这一版先不显示。选后者，并在页面末尾告诉玩家「契约共知在完整面板」。
+- `dormantLadder.mark`：**谁在哪一刻知道什么，是叙事侧的事**。玩家自己在「所知」页把一条线标成「已了结」，
+  等于让玩家替世界决定别人什么时候该知道 —— 这不是便利，是把叙事判断权交错了人。
+### 专锁 84 项（A27 / B12 / C15 / D5 / E3 / F8 / N5），五条负控制两向
+`tests/player-know-v2629.js`（345 行）。骨架照 `player-saves-v2628.js`：loadPage 沙箱 + makeCtx +
+假日引擎 + render + 五个可复用判据 + `withBroken` 的 sha256 双兜。首跑 **84/0 一次全绿**。
+五条负控制（每条都先断言锚点恰中 1 次，再断言破坏后判据必须变红）：
+- 关掉暗线缺席守卫 ⇒ C1/C4 红；
+- 关掉「被关掉」分支 ⇒ C5 红；
+- 关掉 `if (!b)` ⇒ C14 红（`null` 被念成 `0` 的那条）；
+- 关掉 `if (!me)` ⇒ C12/C13 红（拿不到名字那条）；
+- 把 `mv.reason` 换成固定串 ⇒ C10 红（引擎给的理由被吞掉）。
+**负控制也可能空转**：破坏点若被更靠前的分支遮住，判据照样绿 —— 故每条都必须两向断言，不能只看「破坏后红了」。
+### 逐项账面（全是本批现场实测，不按「加了几个文件」推）
+- `tests/run.js`：**24062 行**（`split('\n')` 计 24063），新增 R314 一节（`section(...)` + `spawnSync` + `assert`），
+  24048 → 24062。
+- `ui/journal.js`：**994 行**（第 11 个页签）。
+- `tests/segment-extract-v2400.js` 四处：`BASE_SECTION_CC` 480 → **481**、`BASE_ASSERT_CC` 5302 → **5303**、
+  `BASE_TEST_FILES` 749 → **750**、A11 阈值按判据公式 `26001 - 24063 = 1938`（**只读公式算**，
+  按「本批加了几行」推必错，R312 就这么错过一次）。门禁 pass **128 项**。
+- `tests/gate-timeout.js` 三表各 +1 ⇒ **103 处武装**（`armed 103 · sites 103 · budgetSites 103`，自洽）。
+- `tests/module-cycle-gate-v2107.js` 七处：B1 **733/733/729**、B2 **649 + 4795 = 5444**、
+  B3 **669**、B5 **776/709/734**、B6 差 **67**、B10 **49/56**、B11 **35**。门禁 pass **65 项**。
+- `tests/inventory-readings.json`：refs **15017** · 命名空间 **707** · 成员 **7115** · dead **2338** ·
+  uiDead **6** · dataOnly **935** · 仅测试 **636**。`readings-v2106` 61 项全过。
+- `inventory`：产品文件 **733** · 命名空间 **707** · 成员 **7115**；`member-surface` LOAD_ORDER **669**；
+  `test-surface` **750 文件**；`ui-binding-coverage` **100.0% / missing 0**。
+### 边集差实测（新增 4 条、消失 0 条）
+`git worktree add --detach /tmp/wa_head314 HEAD` 建干净树，两侧各 `M.audit()` 取 `graph.edges`，
+序列化 `from|to|ns` 后做集合差。**新增 4 条**：
+`journal→player-know-page [playerKnowPage]`、`player-know-page→dormant-ladder [dormantLadder]`、
+`player-know-page→misbelief [misbelief]`、`player-know-page→compat/host.js [compat]`
+（最后这条容易漏 —— 读宿主 `name1` 也算一条边，而「拿不到名字」那条边界正是靠它成立的）。
+`module-cycle` 的调用期计数按**实测增量**跟位，不按「改了几处代码」猜。
+### 回归读数（全是本批现场跑的）
+专锁 **84/0** · gate-timeout rc=0（**103 处武装**）· module-cycle-v2107 65 · segment-extract 128 ·
+readings-v2106 61 · export-contract / inventory（733 / 707 / 7115）/ test-surface（750 文件）/
+reject-code / module-registry / dead-export 全 rc=0 · ui-gate 60/0 · ui-a11y 100% · journal-v2940 40 项 ·
+ui-binding-coverage 100% · readme-slim 73 · member-surface / version-surface / iteration-log 全 rc=0。
+### 如实边界
+① 本批**未抬版**（页面自述 v2.629.0，而 `manifest.json` 与 `index.js` 的 VERSION 仍停在 `2.624.0`）；
+   抬版必须单独成批；
+② 18 项里完成**第 5 项**（前 4 项提交：`afb8c167` / `5ec4dec6` / `472dbf56` / `a8a48038`），其余 13 项未开始；
+③ 契约共知与阶梯态改**刻意不做**，理由逐条写进文件头，这不是漏做；
+④ 只验证到装载面 + 假 DOM 渲染面。真宿主 `127.0.0.1:8000` 仍不可达 ——
+   `dormantLadder.view()` 在真存档上的数、`misbelief.view` 在真对话里能不能取到 `name1`、
+   以及「暗线正在爬」在真世界里读起来像不像人话，**都未在真宿主上验证**；
+⑤ 本批**未跑全量回归**（用户已明确要求延后到 18 项全部完成后统一跑）：上面列的是定向面，
+   不构成「整轮 0 红」。
