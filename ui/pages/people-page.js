@@ -143,7 +143,11 @@
     return '<details data-contact="' + esc(key) + '" data-chat="' + esc(chat) + '"><summary>联系' + esc(name) + '</summary>'
       + pending.map(function (r) { return '<p>' + esc(r.place) + '，第 ' + esc(r.from) + ' 至 ' + esc(r.to) + ' 轮</p>'; }).join('')
       + (places.length ? '<label>地点 <select>' + places.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></label><button type="button" class="wa-btn" data-contact-action="meet">记下当面说好的约</button>' : '')
-      + '<label>口信 <input maxlength="140"></label><button type="button" class="wa-btn" data-contact-action="letter">托人带话</button><p role="status"></p></details>';
+      + '<label>口信 <input maxlength="140"></label><button type="button" class="wa-btn" data-contact-action="letter">托人带话</button><p role="status"></p>'
+      // v2.626.0（R307 P1-4）：问一句 —— 本地查账，不叫模型；输入框放在口信后面，不抢它那支的 querySelector('input')。
+      + '<label>问一句 <input data-ask-input maxlength="40" placeholder="他 / 她 / 某件事"></label>'
+      + '<button type="button" class="wa-btn wa-mini" data-contact-action="ask-ledger" title="只回答账上已经记着的">查账</button>'
+      + '<p data-ask-out role="note"></p></details>';
   }
   function bindContacts(root) {
     Array.from(root.querySelectorAll('[data-contact]')).forEach(function (box) {
@@ -158,6 +162,14 @@
           if (!p || !p.name || ['__proto__','constructor','prototype'].includes(p.name)) return;
           const who = p.name;
           try {
+            // v2.626.0（R307 P1-4）：查账不写任何东西，所以不走状态栏、也不阻断后面那两支。
+            if (b.dataset.contactAction === 'ask-ledger') {
+              const qbox = box.querySelector('[data-ask-input]');
+              const aout = box.querySelector('[data-ask-out]');
+              const ans = askLedger(who, qbox ? qbox.value : '');
+              if (aout) aout.textContent = ans;
+              return;
+            }
             if (b.dataset.contactAction === 'letter') {
               const input = box.querySelector('input'), text = input.value.trim();
               if (!text) { status.textContent = '口信还是空的。'; return; }
@@ -208,6 +220,72 @@
         + (tail ? '<details><summary>查看信任依据</summary><ol class="wa-people-trust-why">' + tail + '</ol></details>' : '');
     }).join('') + '</div>';
   }
+  /**
+   * v2.626.0（R307 P0-2）：「他记着你什么」—— 记恨账第一次到玩家面。
+   *   现场：`humanRealism.listGrudges` / `playerGrudge.list` / `appointment.view` 全都有账，
+   *   但玩家只能等模型在正文里说一句「他记恨你」—— 账与人脸之间没有任何一条线。
+   *   这一段就是那条线：只读，不替谁开脱、不写和解。账上没有的，这里也不会替世界编。
+   */
+  function grudgeBlock(name) {
+    const lines = [];
+    const mine = safe(function () { return WA.humanRealism.listGrudges(name); }, []);
+    (Array.isArray(mine) ? mine : []).slice(0, 4).forEach(function (g) {
+      if (!g) return;
+      const other = g.who === name ? g.target : g.who;
+      if (!other) return;
+      const dir = g.who === name ? ('他记着 ' + other) : ('你记着 ' + other);
+      lines.push(dir + '：' + (g.kind || '芥蒂') + (g.reason ? '（' + g.reason + '）' : ''));
+    });
+    const ap = safe(function () { return WA.appointment.view({ who: name }); }, null);
+    if (ap && ap.ok === true) {
+      (ap.appointments || []).forEach(function (r) {
+        if (!r || String(r.withWhom || '') !== '你') return;
+        if (r.result === '未到') lines.push('还欠他一场约：' + (r.place || '') + '（第 ' + r.from + '–' + r.to + ' 轮）');
+        if (r.result === '失约') lines.push('有一场约没兑现：' + (r.place || '') + '（第 ' + r.from + ' 轮）');
+      });
+    }
+    if (!lines.length) return '';
+    return '<div class="wa-people-grudge">' + '<h4>账上记着的</h4>'
+      + '<ul>' + lines.slice(0, 4).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+      + '<p class="wa-now-note">这些是账上已经记着的；账上没有的，这里不会替世界编。</p></div>';
+  }
+  /**
+   * v2.626.0（R307 P1-4）：问一句 —— **只回答账里已经记着的**。
+   *   本仓没有任何「玩家向世界提问」的入口：想知道「他为什么这样对我」，只能等模型开口。
+   *   而记恨账 / 约定账 / 玩家自己记的账都已有公开读口 —— 答案早就在，只是没人把它端出来。
+   *   这里刻意**不调模型**：叫模型来回答「你知道吗」 = 让它替世界现编一份知识，
+   *   正是 epistemic 那一族模块一路在挡的全知作弊。
+   */
+  function askLedger(who, query) {
+    const q = String(query || '').trim();
+    const hit = function (text) { return !q || String(text || '').indexOf(q) >= 0; };
+    const out = [];
+    const mine = safe(function () { return WA.humanRealism.listGrudges(who); }, []);
+    (Array.isArray(mine) ? mine : []).forEach(function (g) {
+      if (!g || !hit(g.reason)) return;
+      const other = g.who === who ? g.target : g.who;
+      if (!other) return;
+      out.push((g.who === who ? '他记着你：' : '你记着他：') + (g.reason || g.kind || '芥蒂'));
+    });
+    const own = safe(function () { return WA.playerGrudge.list({ who: who }); }, null);
+    if (own && own.ok === true) {
+      (own.rows || []).forEach(function (r) {
+        const t = r && (r.text || r.note || r.reason);
+        if (!t || !hit(t)) return;
+        out.push('你记下过：' + t);
+      });
+    }
+    const ap = safe(function () { return WA.appointment.view({ who: who }); }, null);
+    if (ap && ap.ok === true) {
+      (ap.appointments || []).forEach(function (r) {
+        if (!r || !hit(r.place)) return;
+        if (r.result === '未到') out.push('还欠他一场约：' + (r.place || '') + '（第 ' + r.from + '–' + r.to + ' 轮）');
+        if (r.result === '失约') out.push('有一场约没兑现：' + (r.place || '') + '（第 ' + r.from + ' 轮）');
+      });
+    }
+    if (!out.length) return q ? ('账上没有关于「' + q + '」的记载。') : '账上还没有关于这个人的记载。';
+    return out.slice(0, 3).join('；') + '。';
+  }
   // V33 EX5：他知道什么 —— 与该人单人镜头下的注入正文同一份行文：
   //   场外消息读 antiOmniscience.perceivedLines，经手的信读 letterPost.buildBlock(name)。
   //   另列寄给他、还没到手的信（letterPost.pendingFor）；丢了 / 被截的信他本人不知道，
@@ -256,6 +334,8 @@
       + whereLine(name)
       + (nearby && nearby.some(n => n !== name) ? '<p data-omniscient="location">同地：' + nearby.filter(n => n !== name).map(esc).join('、') + '</p>' : '')
       + trustBlock(name)
+      // v2.626.0（R307 P0-2）：记恨账 / 未兑现的约 —— 与上面信任账同一个人，同一张脸底下。
+      + grudgeBlock(name)
       + knowsBlock(name)
       + tagHtml
       + actHtml + contact

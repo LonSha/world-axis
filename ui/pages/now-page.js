@@ -164,6 +164,80 @@
       + '<ul class="wa-now-list">' + li + '</ul></section>';
   }
 
+  /**
+   * v2.626.0（R307 P0-1）：「等你决定」—— 待办中心的**第一个玩家面消费者**。
+   *   现场：`pendingCenter` 已经把八个来源的四族形状归一成一张表（`items/soon/bySource/describe/act/timeline`），
+   *   但它在 UI 上的**唯一消费者是 `ui/panel.js`（控制台）** —— 玩家面一次都没读过。
+   *   于是「世界在等你选」与「世界没事」在玩家眼里长得一样。
+   *   边界：本卡**只读**（不替玩家点：`act()` 需要每个来源自己的参数，页面替它推就是第二套确认语义）；
+   *   三态必须分开：读不到（unavailable）/ 各源报空（emptyAll）/ 都办完了（allClear）—— 不能压成一句「暂无」。
+   */
+  function decideBlock() {
+    const c = safe(function () { return WA.pendingCenter.items({ limit: 3 }); }, null);
+    // 关着 / 缺席：不渲染。不能把「模块没开」写成「没事办」。
+    if (!c || c.ok !== true) return '';
+    const rows = Array.isArray(c.rows) ? c.rows : [];
+    if (!rows.length) {
+      if (c.unavailable) return '';
+      const line = c.emptyAll ? '各来源都报了空。' : (c.allClear ? '该处理的都处理完了。' : '');
+      if (!line) return '';
+      return '<section class="wa-now-card"><h3 class="wa-now-card-t">等你决定</h3>'
+        + '<p class="wa-now-note">' + esc(line) + '</p></section>';
+    }
+    const li = rows.map(function (r) {
+      if (!r) return '';
+      const src = r.source ? '（' + r.source + '）' : '';
+      const why = r.blocked ? '，卡在 ' + r.blocked : '';
+      const det = r.detail ? '·' + r.detail : '';
+      return '<li>' + esc(String(r.title || '') + src + det + why) + '</li>';
+    }).filter(Boolean).join('');
+    if (!li) return '';
+    const more = Number(c.total || 0) > rows.length ? Number(c.total) - rows.length : 0;
+    return '<section class="wa-now-card"><h3 class="wa-now-card-t">等你决定</h3>'
+      + '<ul class="wa-now-list">' + li + '</ul>'
+      + (more ? '<p class="wa-now-note">还有 ' + esc(more) + ' 条没列。</p>' : '')
+      + '</section>';
+  }
+  /**
+   * v2.626.0（R307 P0-3）：「别处」—— 玩家面的场外世界。
+   *   现场：`livingWorld` / `sceneNarrative` / `elsewhere` / `offstageLife` 在 `ui/` 里的引用数全是 **0**。
+   *   「世界在你不在时也在动」是这条产品线的卖点，现在只有模型知道。
+   *   取词：tracePost 落在 `chronicle` 里的 trace 行；**只给已可见的**：
+   *     `hidden === true` 一律不出现，`expireAt <= 当前轮` 也不出现。
+   *   为什么不直接调 tracePost.find()：它需要一个 place，而本卡要的是「任何地方的痕迹」。
+   *   两处判据同源由锁守：本卡列出的每一条，必须也能被 `tracePost.find({place, atRound})` 认领（见 player-surface 专锁）。
+   */
+  function elsewhereBlock() {
+    const d = safe(function () { return store(); }, null);
+    const ch = (d && Array.isArray(d.chronicle)) ? d.chronicle : [];
+    const rd = safe(function () { return WA.evolution.roundOf(); }, 0);
+    const rows = ch.filter(function (x) {
+      return x && x.kind === 'trace' && x.hidden !== true && Number(x.expireAt) > rd;
+    }).sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); }).slice(0, 4);
+    if (!rows.length) return '';
+    const li = rows.map(function (x) {
+      const place = x.place ? '（' + x.place + '）' : '';
+      return '<li>' + esc(String(x.summary || x.title || '') + place) + '</li>';
+    }).join('');
+    return '<section class="wa-now-card"><h3 class="wa-now-card-t">别处</h3>'
+      + '<ul class="wa-now-list">' + li + '</ul>'
+      + '<p class="wa-now-note">这些是已经能听到、看到的痕迹；没被发现的不会出现在这里。</p></section>';
+  }
+  /**
+   * v2.626.0（R307 P1-5）：回合健康角标。
+   *   OP-7 已经把「上游中断 / 降智」自曝写进了推演前缀，但玩家页一个字都没说：
+   *   玩家会把「被截断的半截输出」当成完整事实。
+   *   平时**不占版面**：只有真出现非正常读数时才出现 —— 一个常绿的角标等于没角标。
+   */
+  function healthBlock() {
+    const pv = safe(function () { return WA.storyWindow.playerEvidence(); }, null);
+    if (!pv || !Array.isArray(pv.rows)) return '';
+    const bad = pv.rows.filter(function (r) { return r && r.ok !== true; });
+    if (!bad.length) return '';
+    const text = bad.map(function (r) { return r.label + '：' + r.text; }).join(' · ');
+    return '<section class="wa-now-card"><h3 class="wa-now-card-t">这一轮要留个心</h3>'
+      + '<p class="wa-now-note">' + esc(text) + '。上列内容可能不完整，未知仍按未知处理。</p></section>';
+  }
   /** 整页无内容时的唯一引导：一句话，不列「暂无」。 */
   function emptyHint() {
     return '<section class="wa-now-card wa-now-empty">'
@@ -641,6 +715,11 @@
       const vd = safe(verdictBlock, '');
       if (vd) parts.push(vd);
     }
+    // v2.626.0（R307 P0-1）：世界在等你选的事，排在结论之后、场景之前。
+    if (started) {
+      const dec = safe(decideBlock, '');
+      if (dec) parts.push(dec);
+    }
     const invite = safe(ferryCard, '');
     if (invite) parts.push('<div data-ferry-scene>' + invite + '</div>');
     const sched = safe(scheduleCard, '');
@@ -653,8 +732,14 @@
     if (started) {
       const now = justNowBlock();
       if (now) parts.push(now);
+      // v2.626.0（R307 P0-3）：场外世界 —— 只有已经能听见、看见的痕迹才会出现在这里。
+      const elsewhere = safe(elsewhereBlock, '');
+      if (elsewhere) parts.push(elsewhere);
       const notice = noticeBlock();
       if (notice) parts.push(notice);
+      // v2.626.0（R307 P1-5）：只在真出问题时才出现的一行（常绿角标等于没有角标）。
+      const health = safe(healthBlock, '');
+      if (health) parts.push(health);
     }
     if (!parts.length) parts.push(emptyHint());
     return '<div class="wa-now">' + parts.join('') + '</div>';

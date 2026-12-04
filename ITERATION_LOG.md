@@ -10461,3 +10461,94 @@ A11 的 run.js 行数阈值 2039→2029。
 （600 root）、也写不动 root 名下的既有文件（就地覆盖 EACCES，但**删+建可用**）。
 故本批全部落盘走「写 /tmp 输出 → `rm -f` + `cp` 覆盖」这条通道，代码与锁全绿，
 但 **commit / push 待 root 通道恢复后执行** —— 落点提交 sha 因此暂为占位。
+
+## R307 · v2.624.0 · 玩家面批 UI-1：五个「建好了但玩家够不到」的入口
+
+**落点提交**：`（待回填：本批提交 sha）`
+
+> 上一轮盘点读数：659 个引擎文件里，`ui/` 一次都没引用过的有 **277** 个；**117** 个引擎只写前缀、没有任何玩家读口；
+> 玩家能真正**动世界**的地方全仓只有 `people-page` 的 `respond` / `choose` 两处；`pendingCenter` 的唯一消费者
+> 是控制台 `ui/panel.js`，玩家面一次都没读过；`elsewhere` / `livingWorld` / `sceneNarrative` / `coincidence`
+> 在 `ui/` 里的引用数全是 **0**。
+> 本批**不动引擎**，只把已经建好的东西接到玩家手上：三张 now 卡 + 两个 people 功能。
+
+### P0-1 待办收件箱（now-page）
+- 做法：`decideBlock()` 读 `WA.pendingCenter.items({limit:3})`。
+- 关键判据：`ok !== true` ⇒ **不渲染**（关着 ≠ 没事办）。这是本卡唯一容易写歪的地方 ——
+  把「服务没开」渲染成「你没有待办」，等于拿沉默冒充好消息。
+- 三态分别出话：`unavailable` 不出卡 / `emptyAll`「各来源都报了空」/ `allClear`「该处理的都处理完了」；
+  有行则列 title + source + detail + blocked，超出 `total` 的写「还有 N 条没列」。
+- 装配位置：`verdictBlock` 之后、场景之前（读者先看到裁决，再看到「因此还欠着什么」）。
+
+### P0-2 人物底账（people-page）
+- `grudgeBlock(name)`：读 `WA.humanRealism.listGrudges(name)`，按 `g.who === name` 判方向
+  （出「他记着 X：kind（reason）」或「你记着 X」）；再读 `WA.appointment.view({who:name})` 里
+  `result === '未到' / '失约'` 的行（出「还欠他一场约」/「有一场约没兑现」）。最多 4 行。
+- 装配位置：`trustBlock` 之后、`knowsBlock` 之前。
+- 为什么按 `who` 判方向：同一张账上既住着他记恨你、也住着你记恨他，按位置取不靠谱（R306 D1 的教训）。
+
+### P0-3 别处卡（now-page）
+- `elsewhereBlock()`：直接读 `store().chronicle` 里
+  `kind === 'trace' && hidden !== true && expireAt > roundOf()` 的行，按 `at` 倒序取 4 条。
+- 为什么不用 `tracePost.find()`：它需要一个 `place`，而「别处」恰恰是「不在这里」。
+  但两套读法的**可见性判据必须同源** —— 这就是 E2 那条断言存在的理由。
+- 装配位置：`justNowBlock` 之后、`noticeBlock` 之前。
+
+### P1-4 玩家追问（people-page，本地查账）
+- `askLedger(who, query)`：本地查账 —— `listGrudges` 的 `reason`、`playerGrudge.list({who})` 的
+  `text` / `note` / `reason`、`appointment.view` 的 `place`，子串命中即出原话；无命中返回
+  「账上没有关于「q」的记载」/「账上还没有关于这个人的记载」。
+- **刻意不调模型**：叫模型回答「你知道吗」＝让它替世界现编知识，正是 epistemic 一族一路在挡的全知作弊。
+  这是本批最重要的取舍：宁可答「账上没有」，不许答「大概是」。
+- 交互：`contactForm` 加 `data-ask-input maxlength=40` + `data-contact-action="ask-ledger"` +
+  `data-ask-out role="note"`；**位置必须在口信 input 之后** —— 口信那支用 `box.querySelector('input')`
+  取第一个 `input`，插在前面会把它抢走。`bindContacts` 里 `ask-ledger` 分支**排在 letter 之前**，
+  查完 `return`，但不阻断后面两支。
+
+### P1-5 健康角标（now-page）
+- `healthBlock()`：读 `WA.storyWindow.playerEvidence()`，**只有 `ok !== true` 的行才出现**。
+  常绿角标等于没角标 —— 一张永远亮着「健康」的卡只会训练玩家忽略它。
+- 装配位置：`noticeBlock` 之后。
+
+### 锁（`tests/story-continuity-v2625.js`：17 → 22 段）
+- **E1** 待办中心关着不渲染 / 开着必须有卡；
+- **E2** 别处只给可见痕迹、hidden 不出现，且**页面上列出的每一条都必须能被 `tracePost.find({place, atRound})` 认领**；
+- **E3** 常态不出现健康卡、注入假 `playerEvidence` 后才出现；
+- **E4** 记恨与没兑现的约出现在人物页；
+- **E5** 手工造 `box` / `btn` / `root` 假 DOM 调 `bindContacts`，触发 `ask-ledger` 后断言输出含「客栈」或「没兑现」。
+
+### 读数（当场实测）
+- `story-continuity-v2625` → **22 段全绿**（R305 的 10 段 + R306 的 D1–D7 + 本批 E1–E5）；
+- 受影响页面锁：`ui-gate` 60/0、`ui-a11y-gate` 控件 1852 / 有名 1852（100%，下限 85%）、
+  `story-window-people-v2518` ok、`journal-v2940` 40 项、`ui-binding-coverage` rc=0；
+- 受影响功能锁：`lens-knows-v33` 68、`schedule-loop-v33` 48、`trust-repair-v33` 46、
+  `whereabouts-v33` 50、`appointment-quota-v2562` 33/0、`v9-storyline-advance-2295` 32/0、
+  `v9-continuation-2295` 24/0、`v9-backstage-chain-2295` 7/0、`undercurrent-calendar-v2268` 全通、
+  `undercurrent-brief-v2625` 10 段、`scenario-v42` / `v45` 全通、`human-realism-transaction-regression` PASS；
+- 结构门禁：`dead-export-gate` ✓（dataOnly 931→930）、`member-surface-gate` ✓、`module-cycle-gate` ✓、
+  `engines-ns-gate` ✓（664/664 装载成功）、`module-registry-gate` rc=0、`test-surface-gate` ✓、
+  `version-surface-gate-v2185` pass(14)、`segment-extract-v2400` 128 项 pass；
+- 出口面**零变化**：三个新函数都是页面模块内部函数，不导出、不进 `WA.*`，
+  故 `tests/export_contract.txt` 与 `FROZEN2800` 一字未动，无需回填；
+- `tests/run.js` 只做**同行**追加（行数 23972 → 23972），故 segment 基线
+  （`SECTION_CC` / `ASSERT_CC` / `A11`）**无需跟位**。
+
+**如实边界**：
+① 仍**未抬版**（v2.624.0）：无新引擎、无新 store 槽、无新设置项；
+② 全量回归**未跑**（用户口径「全量不急」），只跑受影响定向面 + 全结构门禁，故「整轮 0 红」**不成立**；
+③ 真宿主 `127.0.0.1:8000` 仍不可达：五张卡在真 SillyTavern 长局里的排版、可读性、
+   会不会被正文淹掉，都只验证到装载面与 DOM 断言这一层；
+④ P2-6（`ui/panel.js` 10888 行单文件、12 个页面里 6 个超 441 行）与
+   P2-7（117 个只写前缀的引擎逐个判该不该开玩家读口）**本批未动**，属长期账；
+⑤ 玩家能**写**的地方仍然只有 `people-page` 的 `respond` / `choose`：本批加的是「看见」，不是「能动」。
+   真正的动作面缺口（把待办条目渲染成 settle / claim 按钮）**未做** —— `pendingCenter.actionsOf`
+   已经给出可用动作，页面只是还没把它渲染成按钮。这笔留给下一批。
+
+**踩坑记录（两处，都记进锁里）**：
+- **E2 首轮红在「页面给的痕迹 `tracePost` 认领不了」**。读 `trace-post.js` 后发现真因是
+  `items.slice(0, cfg.blockLimit)` **有截断**，且「无地点」痕迹会无条件通过地点过滤 ——
+  前面的痕迹把目标挤出了窗口。**这不是判据分叉，是测试自己没清场**；
+  修法是在 E2 开头清 `d.chronicle`，判据一字未放宽。
+  但这恰恰证明 E2 那条断言有用：它当场把「两套读法可见性可能不同源」摁死在测试期，而不是等玩家剧透。
+- 本批沉淀的两条方法：① **新卡的取值必须与 owner 判据同源**；
+  ② **测试里别用 `pop()` 取「最新一笔」** —— `listGrudges` 是新到旧排，`pop()` 会取到最旧那条（R306 D1 踩过）。

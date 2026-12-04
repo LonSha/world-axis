@@ -192,4 +192,77 @@ ok('D7 映射不得变成通配符：认不出的阶段仍然拒绝托管', func
   const r = W.backstage.setCurrentAdvance('cur-odd', true);
   assert.strictEqual(r.ok, false, '拿不出的阶段不得被托管：' + JSON.stringify(r));
 });
+// ── E R307 玩家面（控件层）：收件箱 / 底账 / 别处 / 角标 / 问一句 ──
+//   共同纪律：**只读** —— 页面不许替玩家确认（act() 的参数是各来源自己的语义），
+//   也不许把「模块没开」写成「没事办」（unavailable / emptyAll / allClear 三态必须可分）。
+ok('E1 「等你决定」：待办中心关着不渲染；开着且没待办要说清楚是哪种没有', function () {
+  W.store.transact(function (d) { d.clock = d.clock || {}; d.clock.label = '第1日'; }, 'test:clock');
+  W.pendingCenter.setSettings({ enabled: false });
+  const off = String(W.panelNowPage.render() || '');
+  assert.ok(off.indexOf('等你决定') < 0, '待办中心关着时不该出现这张卡（关着≠没事办）');
+  W.pendingCenter.setSettings({ enabled: true });
+  const it = W.pendingCenter.items({ limit: 3 });
+  const on = String(W.panelNowPage.render() || '');
+  assert.ok(on.indexOf('等你决定') >= 0, '开着就该有这张卡（当前 total=' + (it && it.total) + '）');
+});
+ok('E2 「别处」：只给已可见痕迹；hidden 与过期一律不出现', function () {
+  // 先把场上清空：tracePost.find() 的 blockLimit 只截前 N 条，而「无地点」的痕迹会无条件通过
+  //   地点过滤（`!x.place` 那一支）—— 不清场的话这条交叉校验会被前面的痕迹挤出窗口，
+  //   变成「测试自己没读到」，不是「判据不同源」。
+  W.store.transact(function (d) { d.chronicle = []; }, 'test:clear-traces');
+  W.tracePost.setSettings({ enabled: true });
+  const seen = W.tracePost.post({ what: '渡口的灯一夜没灭', kind: '遗留', place: '渡口', life: 6 });
+  W.tracePost.post({ what: '密室换人正在进行', kind: '暗流', place: '密室', life: 6, hidden: true });
+  const page = String(W.panelNowPage.render() || '');
+  assert.ok(page.indexOf('渡口的灯') >= 0, '可见痕迹该出现在「别处」');
+  assert.ok(page.indexOf('密室换人') < 0, 'hidden 痕迹不得出现在玩家面');
+  // 判据同源：本卡列出的每一条，都必须也能被 tracePost 自己的读口认领（不是第二套可见性）。
+  const found = W.tracePost.find({ place: '渡口', atRound: W.evolution.roundOf() });
+  assert.ok(found && found.ok && (found.items || []).some(function (x) { return x && x.id === seen.id; }),
+    '页面给的痕迹 tracePost 认领不了（可见性变成第二套判据了）');
+});
+ok('E3 健康角标：常态不占版面；真有降级才出现（常绿角标等于没有角标）', function () {
+  const plain = String(W.panelNowPage.render() || '');
+  assert.ok(plain.indexOf('这一轮要留个心') < 0, '一切正常时不该出现健康卡');
+  const saved = W.storyWindow.playerEvidence;
+  W.storyWindow.playerEvidence = function () {
+    return { rows: [{ key: 'health', label: '现场健康', text: '有降级', ok: false }] };
+  };
+  let flagged = '';
+  try { flagged = String(W.panelNowPage.render() || ''); } finally { W.storyWindow.playerEvidence = saved; }
+  assert.ok(flagged.indexOf('这一轮要留个心') >= 0 && flagged.indexOf('有降级') >= 0,
+    '有降级时该出现在「此刻」页');
+});
+ok('E4 「账上记着的」：记恨与没兑现的约第一次上人物脸', function () {
+  W.store.transact(function (d) {
+    d.people = d.people || {};
+    d.people['a9'] = { name: '阿福' };
+  }, 'test:person');
+  W.humanRealism.recordGrudge({ who: '阿福', target: '阿川', kind: 'breach_trust', intensity: 40,
+    reason: '约在客栈见面，没等到人' });
+  const page = String(W.panelPeoplePage.render() || '');
+  assert.ok(page.indexOf('账上记着的') >= 0, '底账块没出现');
+  assert.ok(page.indexOf('约在客栈见面') >= 0, '记恨的理由没跟着人出现');
+});
+ok('E5 「问一句」：bind 真跑，点击后只回账里的东西（本地查账，不叫模型）', function () {
+  mkAppt('ap7', '客栈', 2);
+  const out = { textContent: '' };
+  const handlers = [];
+  const btn = { dataset: { contactAction: 'ask-ledger' },
+    addEventListener: function (t, fn) { handlers.push(fn); } };
+  const chat = W.store.chatId();
+  const box = { dataset: { contact: 'a9', chat: chat },
+    querySelector: function (sel) {
+      if (sel === '[data-ask-input]') return { value: '客栈' };
+      if (sel === '[data-ask-out]') return out;
+      return null;
+    },
+    querySelectorAll: function (sel) { return sel === '[data-contact-action]' ? [btn] : []; } };
+  const root = { querySelectorAll: function (sel) { return sel === '[data-contact]' ? [box] : []; } };
+  W.panelPeoplePage.bindContacts(root);
+  assert.ok(handlers.length >= 1, 'ask-ledger 按钮没被绑上');
+  handlers.forEach(function (fn) { fn(); });
+  assert.ok(out.textContent.indexOf('客栈') >= 0 || out.textContent.indexOf('没兑现') >= 0,
+    '查账没答上来：' + out.textContent);
+});
 console.log('\nstory-continuity-2625: pass (' + pass + ' 段：失约回声 / 推进留痕 / 玩家视图)');
