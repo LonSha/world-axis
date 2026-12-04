@@ -1064,7 +1064,7 @@
       "version": "2.624.0",
       "versionSource": "title",
       "fileAnchor": "2624",
-      "commit": null,
+      "commit": "c397a6f8",
       "wired": {
         "form": "runLock",
         "line": 22553
@@ -1173,7 +1173,7 @@
       "version": null,
       "versionSource": null,
       "fileAnchor": null,
-      "commit": null,
+      "commit": "c397a6f8",
       "wired": {
         "form": "require",
         "line": 7201
@@ -4102,7 +4102,7 @@
     },
     {
       "file": "tests/lens-knows-v33.js",
-      "sha": "13250feef75d",
+      "sha": "d1ea063f9cab",
       "version": null,
       "versionSource": null,
       "fileAnchor": null,
@@ -6939,7 +6939,7 @@
       "version": "2.624.0",
       "versionSource": "title",
       "fileAnchor": "2624",
-      "commit": null,
+      "commit": "c397a6f8",
       "wired": {
         "form": "runLock",
         "line": 22559
