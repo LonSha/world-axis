@@ -10323,3 +10323,58 @@ cascade-six-layer 26/0 · write-authority 10/0 · v9 suite 16/0 · opv29-z1-07/0
    `undercurrent-brief` 之外的门禁状态以最后一次整轮裁决为准；③ 真宿主 `127.0.0.1:8000` 仍不可达，
    四条口径对模型行为的**实际收敛效果**只验证到「文本确已进推演前缀、且无暗流时不进」这一层，
    未在真 SillyTavern 长局里量化「暗流被写成既成事实」的发生率下降了多少。
+
+## R305 · v2.624.0 · 叙事闭环三件：失约回声 / 推进留痕 / 玩家视图
+
+> **落点提交**：`（待回填：本批提交 sha）`
+> 除该占位外，本文读数全部来自当场实测。
+
+**用户要求**：上一轮给出三个候选，用户回「全做吧」。
+
+三件都做在**既有 owner 里**，没有新增引擎、没有新增 store 槽（这是本批能一次收口的根因）：
+
+**① SNS-2 / EX-8 失约回声**（`engines/appointment.js` + `engines/backstage.js`）
+- 缺口现场：失约只有一条**匿名**环境痕迹（`markTrace` 写「有人等过了约期」），`absence()` 也只每轮
+  临时给当事人一段文本；`human-realism` / `elsewhere` / `opinion` 里 `失约` **零命中** ——
+  于是「他记得你放过他鸽子」在重逢时没有任何账可依。
+- 做法：新增 `appointment.echoMissed()` —— 把未回声的失约交给 `humanRealism.recordGrudge`
+  记一笔 `breach_trust`（强度 40），并在原记录上钉 `echoAt`（同一笔永不回声第二次）；
+  接到 `backstage` 的结算后副作用层（与 `storylineAdvance.tick` 同一层，因为失约正是这一轮 settle 出来的）。
+
+**② SNS-3 / EX-1→EX-3 推进留痕**（`engines/storyline-advance.js`）
+- 缺口现场：`tick()` 把 stage 从 A 推到 B，只在推演提示里写「仅阶段推进，具体事件尚待叙事确认」，
+  玩家侧没有任何痕迹（`tracePost` 零调用）——「世界在动」与「世界没动」在正文里长得一样。
+- 做法：新增 `emitTraces(round)`，只对 `known/direct/public` 的暗流 `tracePost.post`；
+  **hidden/private 一律不留痕**（留痕就是剧透）；`tracedRound` 保证同一轮不重复。
+
+**③ SNS-4 / OP-8·OP-9 玩家视图**（`engines/story-window.js` + `ui/pages/journal-ledger-page.js`）
+- 缺口现场：`readHealth` / `readRouting` / `readStability` 都真有读数，但出口只有 `diagnose()` 与工具诊断面，
+  玩家看不到「这一轮为什么变成了这样」。
+- 做法：新增 `storyWindow.playerEvidence()`，把三组 verdict 压成固定三行中文（词表含 stable/clean/unknown/
+  drift/aligned，未知就写未知，不猜），并**真接进「我的」手札页**（不是只躺在引擎里）。
+
+**读数（当场实测）**：`story-continuity-2625` **10/10** · `appointment-quota-v2562` **33/33** ·
+story-window 四把（v2518 / integration / people / evidence）全绿 · `journal-v2940` ✓ · `opv32-r1` ✓ ·
+`human-realism-transaction-regression` ✓ · `scenario-v16-human-realism` ✓ · `v9-storyline` 32/0 ·
+`ui-gate` ✓ · `ui-a11y` ✓ · `module-cycle` ✓ · `segment-extract` 128/128 · `test-surface` ✓ ·
+`dead-export` ✓（无新增）· `module-registry` ✓ · `engines-ns` ✓ · `version-consistency` 26 项。
+
+**过程中的三处判据修正（都不是放宽）**：
+1. 専锁 B 段第一版用 `stage:'latent'` 造暗流，`tick()` 一步都不推 —— 查清 `backstage.advanceManagedCurrents`
+   的五段枚举是中文 `起线/延展/成形/收束/淡出`（与推演侧 latent 不是同一套）。测试改用真实枚举，
+   产品代码一字未动（这条错配本身记为债，见下）。
+2. `appointment-quota` 的 A6 以「`const cand = [];` 之后的片段里不许出现 BLOCK_QUOTA」为锚，
+   我新函数里同名变量让锚提前命中 ⇒ 改名 `pending`，判据未动。
+3. `playerEvidence` 的词表漏了 `stable`（`readStability` 的 verdict 就是 stable），专锁 C2 当场抓到
+   「未翻译的读数」，补词后转绿。
+
+**跟位（按实测，不预支）**：segment-extract 的 section 475→476、assert 5297→5298、测试文件面 744→745、
+A11 的 run.js 行数阈值 2039→2029。
+
+**如实边界**：
+① 仍**未抬版**（v2.624.0）：没有新引擎文件、没有新 store 槽；
+② 全量回归**未跑**（用户口径「全量不急」），本批只跑定向面；
+③ 两条已知粗糙点，明确记为债：**（a）** `echoMissed` 的 `target` 取默认「你」，因为 appointment 没有宿主
+玩家名解析口（`story-window` 内有 `hostPlayerName()` 但未导出，导出会被 dead-export 判 self-only）；
+**（b）** 推进留痕只在 `tick()` 内做 —— 外部直接改 `c.stage`（不经 tick）不会留痕；
+④ 真宿主 `127.0.0.1:8000` 仍不可达：重逢时模型「记不记得」的实际差异未在真 SillyTavern 量化。

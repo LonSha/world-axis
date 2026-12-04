@@ -23830,6 +23830,16 @@ await runScript('./story-window-evidence-v2518.js');
     assert(rUB2625.status === 0, 'undercurrent-brief 专锁 exit 0（实 ' + rUB2625.status + '）'
       + (rUB2625.status === 0 ? '' : ' :: ' + String(rUB2625.stdout || '').slice(-600)));
   }
+  // v2.624.0（R305）：叙事闭环三件 —— 失约回声（EX-8）/ 推进留痕（EX-1→EX-3）/ 玩家视图（OP-8·OP-9）。
+  //   三件都在既有 owner 里做，没有新引擎：失约记到 appointment 的 echoMissed + human-realism 记恨，
+  //   推进留痕走 storyline-advance 的 emitTraces + tracePost，玩家视图走 storyWindow.playerEvidence
+  //   并真接进「我的」手札页。锁必须同时咬「接没接」与「该不该出」（hidden 不留痕、owner 缺席不伪造）。
+  section('v2.624.0（R305 叙事闭环）：失约回声 / 推进留痕 / 玩家视图 —— 三面一锁');
+  {
+    const rSC2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/story-continuity-v2625.js')], { cwd: BASE, encoding: 'utf8', timeout: 600000, killSignal: 'SIGKILL' });
+    assert(rSC2625.status === 0, 'story-continuity 专锁 exit 0（实 ' + rSC2625.status + '）'
+      + (rSC2625.status === 0 ? '' : ' :: ' + String(rSC2625.stdout || '').slice(-600)));
+  }
   // v2.542.2（叙事脊柱 L1）：注入面第一次有「这一场戏」，而不是 165 份并列事实。
   //   为什么单独成节：本模块的失败形态是**静默的** —— 开关关、无排期、张力算不出，
   //   三者都表现为「注入里没有本幕这一项」，而注入链本身完全正常。没有这把锁，

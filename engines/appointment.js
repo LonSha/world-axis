@@ -22,7 +22,7 @@
   //   而它本来就是判据问题。
   const BLOCK_QUOTA = 3;      // 注入面列几条
   const BLOCK_HORIZON = 3;    // 只提示「几轮内」的约
-  const stat = { made: 0, kept: 0, late: 0, missed: 0, refused: 0, lastReason: '',
+  const stat = { made: 0, kept: 0, late: 0, missed: 0, refused: 0, echoed: 0, lastReason: '',
     // v2.562.0：注入面名额读数（覆盖式：最近一次 buildBlock 的选材现场）。
     //   `null` = 本进程从没构建过；`picked: 0` = 构建过但一条都没有 —— 两件事不许混。
     block: null };
@@ -235,6 +235,56 @@
     }, 'appointment:revisit');
     return { ok: !!(tx && tx.ok), deferred: !!(tx && tx.deferred), persisted: tx && tx.persisted };
   }
+  /**
+   * v2.625.0（R305 SNS-2 / EX-8）：失约回声 —— 把「有人等空了」记到**等的那个人**身上。
+   *
+   * 缺口现场：失约只留了一条**匿名**环境痕迹（markTrace 写「有人等过了约期」），
+   *   `absence()` 也只每轮临时给当事人一段文本；human-realism / elsewhere / opinion 里
+   *   `失约` 零命中 —— 于是重逢时，「他记得你放过他鸽子」这件事没有任何一条账支撑，
+   *   模型只能现编。本函数只做一件幂等的事：把未回声的失约交给 human-realism 记一笔
+   *   `breach_trust`，并在原记录上钉 `echoAt`（同一笔失约永不回声第二次）。
+   *
+   * 边界：不替玩家道歉、不写和解；owner 缺席时如实 refused，不伪造记恨。
+   */
+  function echoMissed(spec) {
+    const s = spec && typeof spec === 'object' ? spec : {};
+    const player = clean(s.player, 40) || '你';
+    const limit = Math.max(1, Math.min(12, Number(s.limit) || 6));
+    const out = { ok: true, echoed: 0, skipped: 0, refused: 0, items: [] };
+    if (!settings().enabled) return { ok: false, reason: 'disabled' };
+    let d = {};
+    try { d = WA.store && WA.store.get ? (WA.store.get() || {}) : {}; } catch (e) { return { ok: false, reason: 'store-unavailable' }; }
+    const m = d.actors && typeof d.actors === 'object' ? d.actors : {};
+    const pending = [];
+    Object.keys(m).forEach(function (k) {
+      const holder = clean(m[k].name || k, 40);
+      list(m[k]).forEach(function (x) {
+        if (!x || x.result !== '失约' || x.echoAt) return;
+        pending.push({ holder: holder, row: x });
+      });
+    });
+    out.skipped = pending.length;
+    if (!pending.length) return out;
+    pending.slice(0, limit).forEach(function (c) {
+      if (!WA.humanRealism || typeof WA.humanRealism.recordGrudge !== 'function') { out.refused++; return; }
+      let r = null;
+      try {
+        r = WA.humanRealism.recordGrudge({ who: c.holder, target: player, kind: 'breach_trust', intensity: 40,
+          reason: '约在' + clean(c.row.place, 20) + '见面，没等到人' });
+      } catch (e) { r = null; }
+      if (!r || r.ok !== true) { out.refused++; return; }
+      const tx = WA.store.transact(function (dd) {
+        const x = list(findActor(dd, c.holder)).find(function (v) { return v && v.id === c.row.id; });
+        if (!x || x.echoAt) return false;
+        x.echoAt = { round: round(), grudge: r.id || r.grudgeId || '', at: now() };
+        return true;
+      }, 'appointment:echo');
+      if (tx && tx.ok) { out.echoed++; stat.echoed++; out.items.push({ who: c.holder, id: c.row.id, place: c.row.place }); }
+      else out.refused++;
+    });
+    out.skipped = Math.max(0, pending.length - out.echoed);
+    return out;
+  }
   function view(spec) {
     const s = spec && typeof spec === 'object' ? spec : {};
     const who = clean(s.who || s.id, 40);
@@ -331,7 +381,7 @@
   WA.appointment = {
     getSettings: settings, setSettings: function (p) { return WA.settingsBus ? WA.settingsBus.saveOrThrow(__REG, WA.settingsBus.normalize(__REG, Object.assign({}, settings(), p || {}))) : { ok: false, reason: 'no-settings-bus' }; },
     RESULTS: RESULT.slice(), make: make, settle: settle, together: together, revisit: revisit, view: view, buildBlock: buildBlock,
-    excuse: excuse,
+    excuse: excuse, echoMissed: echoMissed,
     // v2.562.0：`stat` 的浅拷贝必须单独再拷 `block`（对象）—— 否则外部改返回值会污染下一次读数。
     stat: function () { return Object.assign({}, stat,
       { block: stat.block ? Object.assign({}, stat.block) : null }); }

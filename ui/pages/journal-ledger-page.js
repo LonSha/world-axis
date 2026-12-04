@@ -112,7 +112,19 @@
         + ' —— 其余照常显示。</p>'
       : '';
 
-    return hero + sec('按时间倒序', listHtml + moreHtml + failHtml, total ? '<em>' + esc(total) + ' 条</em>' : '') + emptyHtml;
+    // v2.625.0（R305 SNS-4 / OP-8·OP-9）：叙事现场三行 —— 读数与工具诊断面同源
+    //   （storyWindow.evidence()），这里只做「压成玩家能读的三行」，不另算一套。
+    let liveHtml = '';
+    try {
+      const pv = WA.storyWindow && WA.storyWindow.playerEvidence ? WA.storyWindow.playerEvidence() : null;
+      if (pv && pv.rows && pv.rows.length) {
+        liveHtml = sec('叙事现场', pv.rows.map(function (r) {
+          return '<p class="wj-hint">' + esc(r.label) + '：' + esc(r.text) + '</p>';
+        }).join('') + (pv.note ? '<p class="wj-hint">' + esc(pv.note) + '</p>' : ''));
+      }
+    } catch (e) { liveHtml = ''; }
+
+    return hero + sec('按时间倒序', listHtml + moreHtml + failHtml, total ? '<em>' + esc(total) + ' 条</em>' : '') + emptyHtml + liveHtml;
   }
 
   WA.journalLedgerPage = { VERSION: VERSION, page: page };

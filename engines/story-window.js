@@ -691,6 +691,35 @@
     return out;
   }
 
+  /**
+   * v2.625.0（R305 SNS-4 / OP-8·OP-9）：把三组证据读数压成**玩家能读的三行**。
+   *
+   * 缺口现场：readHealth / readRouting / readStability 都真有读数，但唯一出口是 diagnose()
+   *   与工具诊断面 —— 玩家在面板里看不到「这一轮为什么变成了这样」。
+   * 口径：缺源就写「未知」，**绝不猜**（OP-9 明写：缺少服务端回执时显示未知）；
+   *   每行原样带 verdict 的词，不做美化；读数与工具诊断面同源，不另算一套。
+   */
+  function playerEvidence() {
+    const ev = evidence();
+    const WORD = { clean: '正常', ok: '正常', stable: '正常', degraded: '有降级', unknown: '未知', drift: '有漂移', aligned: '对齐' };
+    const OK = { clean: 1, ok: 1, stable: 1, aligned: 1 };
+    function cell(block) {
+      const v = block && block.verdict ? String(block.verdict) : 'unknown';
+      const rs = block && Array.isArray(block.reasons) ? block.reasons : [];
+      return { text: (WORD[v] || v) + (rs.length ? '（' + rs.slice(0, 2).join('；') + '）' : ''), ok: !!OK[v] };
+    }
+    const h = cell(ev.health), r = cell(ev.routing), st = cell(ev.stability);
+    const rows = [
+      { key: 'health', label: '现场健康', text: h.text, ok: h.ok },
+      { key: 'routing', label: '模型路由', text: r.text, ok: r.ok },
+      { key: 'stability', label: '窗口稳定', text: st.text, ok: st.ok }
+    ];
+    const srcs = [ev.health && ev.health.sources, ev.routing && ev.routing.sources, ev.stability && ev.stability.sources]
+      .filter(Array.isArray).reduce(function (n, a) { return n + a.length; }, 0);
+    return { rows: rows, sources: srcs,
+      note: srcs ? '' : '这一轮还没有可读的调用证据（未接入模型回执时如实显示未知）。' };
+  }
+
   /** 三组合读：给诊断面与正文块共用同一份读数，避免两处各读一遍各说一套。 */
   function evidence() {
     return { stability: readStability(), health: readHealth(), routing: readRouting() };
@@ -789,6 +818,6 @@
   WA.storyWindow = { getSettings: settings, setSettings: function (p) { return WA.settingsBus.saveOrThrow(REG, WA.settingsBus.normalize(REG, Object.assign(settings(), p || {}))); },
     open: open, current: current, choose: choose, respond: respond, settle: settle,
     buildBlock: buildBlock, visibleTraces: visibleTraces,
-    diagnose: diagnose, stat: stat, evidence: evidence };
+    diagnose: diagnose, stat: stat, evidence: evidence, playerEvidence: playerEvidence };
   if (WA.registerModule) WA.registerModule('engines/story-window.js', { kind: 'engine', ver: '2.518.0' });
 })();

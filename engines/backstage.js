@@ -512,6 +512,12 @@
             try {
               if (WA.storylineAdvance && typeof WA.storylineAdvance.tick === 'function') WA.storylineAdvance.tick();
             } catch (e) { WA.log('warn', '暗流阶段推进异常', e && e.message); }
+            // v2.625.0（R305 SNS-2 / EX-8）：失约回声 —— 把「有人等空了」记到等的那个人身上。
+            //   位置与暗流推进同层（结算后副作用）：失约的结果是这一轮 settle 出来的，
+            //   同一层回收才不会漏；幂等靠记录上的 echoAt，重复调用零变化。
+            try {
+              if (WA.appointment && typeof WA.appointment.echoMissed === 'function') WA.appointment.echoMissed({});
+            } catch (e) { WA.log('warn', '失约回声异常', e && e.message); }
             try { if (WA.worldChanges) WA.worldChanges.settle(changeBefore); } catch (e) { WA.log('warn', '世界变化摘要异常', e && e.message); }
             // ── v2.285.0（V7 EXV7-1）：今日世界简报拍快照 ──────────────────────
             //   与 intake.run 同层（事务后副作用），但方向相反：intake 是「把事实写进
