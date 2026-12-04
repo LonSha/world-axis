@@ -264,6 +264,11 @@ const UI_NS = {
   //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报
   //   「ns 面漂移（未登记的一对一差）：journalLedgerPage（static-only）」。四处副本的第四处。
   journalLedgerPage: 'UI 手札「我的」页签(ui/pages/journal-ledger-page.js)',
+  // v2.625.0（EA-1）：手札「身家」页签（ui/pages/player-assets-page.js）。
+  //   与 tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /
+  //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+  //   读者是 ui/journal.js 的 pageAssets（真调 page(s, JCTX)）⇒ 不是 static-only。
+  playerAssetsPage: 'UI 手札「身家」页签(ui/pages/player-assets-page.js)',
 };
 
 /**

@@ -8418,6 +8418,12 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   无头环境里 ui/pages/*.js 不装载 ⇒ 合法缺席。读者是 ui/journal.js 的 pageMine
       //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报 ns 面漂移。
       'journalLedgerPage',
+      // v2.625.0（EA-1）：手札「身家」页签渲染段（ui/pages/player-assets-page.js）——
+      //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
+      //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+      //   无头环境里 ui/pages/*.js 不装载 ⇒ 合法缺席。读者是 ui/journal.js 的 pageAssets
+      //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报 ns 面漂移。
+      'playerAssetsPage',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',
@@ -23839,6 +23845,17 @@ await runScript('./story-window-evidence-v2518.js');
     const rSC2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/story-continuity-v2625.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rSC2625.status === 0, 'story-continuity 专锁 exit 0（实 ' + rSC2625.status + '）'
       + (rSC2625.status === 0 ? '' : ' :: ' + String(rSC2625.stdout || '').slice(-600)));
+  }
+  // v2.625.0（EA-1）：手札第 7 页签「身家」—— 六台管钱引擎的读口第一次接到玩家手上。
+  //   为什么单独成节：本页的失败形态**全部是静默的**。① 引擎在场但玩家看不见（页面没接进 TABS）；
+  //   ② 服务缺席被渲染成 0（「你没有钱」与「这局没开这门」长得一样，最坏的一种谎）；
+  //   ③ 页面读了口但没登记（五处 UI_NS 副本任一处漏，装载期就静默少一项）。
+  //   三者都不报错、都不影响开局，只在玩家打开手札时表现为少一页或多数一行 0，必须单独锁。
+  section('v2.625.0（EA-1）：身家页 —— 六台聚合 / 缺席报缺口 / 零写世界 / 五处登记');
+  {
+    const rPA2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-assets-v2625.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rPA2625.status === 0, 'player-assets 专锁 exit 0（实 ' + rPA2625.status + '）'
+      + (rPA2625.status === 0 ? '' : ' :: ' + String(rPA2625.stdout || '').slice(-600)));
   }
   // v2.542.2（叙事脊柱 L1）：注入面第一次有「这一场戏」，而不是 165 份并列事实。
   //   为什么单独成节：本模块的失败形态是**静默的** —— 开关关、无排期、张力算不出，

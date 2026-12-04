@@ -1783,6 +1783,12 @@
     //   表现为「这一页缺席」的降级行）。它零世界写、零落盘、零控件（只拼 HTML 字符串），
     //   esc / sec / empty 三个排版原语由 journal.js 在调用时注入，本文件不自带副本。
     'ui/pages/journal-ledger-page.js',
+    // v2.625.0（EA-1）：玩家手札「身家」页签的渲染段。**排在 ui/journal.js 之前**：
+    //   journal.js 的 pageAssets 在渲染期惰性读 WA.playerAssetsPage（先读会读到 undefined，
+    //   表现为「这一页缺席」的降级行）。它零世界写、零落盘、零控件（只拼 HTML 字符串），
+    //   只调六台管钱引擎的**读口**（ledgerView / list / stat / view），不新建任何账本。
+    //   esc / sec / empty 三个排版原语同样由 journal.js 在调用时注入。
+    'ui/pages/player-assets-page.js',
     // v2.413.0（OPV24-1）：世界脉搏聚合块。**必须排在 ui/panel.js 之后、overview-main.js 之前**：
     //   panel.js 的 worldPulseBlock 转发在运行期惰性读 WA.panelWorldPulse，overview-main 的段体
     //   经 bind 注入消费它。先装/后装都成立（首次渲染前 bind 到即可），但排这里最稳。

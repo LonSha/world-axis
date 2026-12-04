@@ -355,7 +355,10 @@ function runAll(A) {
    //   +4 = 本轮四个新产品源文件的现场实测：engines/char-forge.js、engines/player-ledger.js、
    //   ui/pages/char-forge.js、ui/pages/journal-ledger-page.js —— 四者都在 DIRS 里（engines/ 与 ui/）、
    //   各自有别名形态、且都真 require 既有模块 ⇒ 「有引用」同步 +4。口径一字未改。
-   A(a.files === 728 && a.aliasFiles === 728 && a.refFiles === 724,
+   // v2.625.0（EA-1 玩家资产面）跟位：728/728/724 → 729/729/725（三数同步 +1）。
+   //   +1 = 新建的 ui/pages/player-assets-page.js：它进产品面（ui/ 在 DIRS 里）、
+   //   有自己的别名形态、尾部真调 WA.registerModule ⇒ 「有引用」同步 +1。口径一字未改。
+   A(a.files === 729 && a.aliasFiles === 729 && a.refFiles === 725,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -684,7 +687,16 @@ function runAll(A) {
 //   装载期 +2 = 两个新引擎尾部各调一次 WA.registerModule（registerModule 由 store 提供 ⇒ 各多 1 条装载期边）。
 //   调用期 +40 = 两批接线的真读点按 (file, ns) 对去重后的净增（CF-1 的角色建档页与面板接线、
 //   MY-1 的投手与「我的」页读口）；口径仍是「边是 (file,ns) 对，不是站点数」，故 40 与改动行数无关。
-A(a.edgesLoad === 649 && a.edgesCall === 4772 && a.edgesAll === 5421 && a.identityOk,
+// v2.625.0（EA-1 玩家资产面）跟位：649 / 4772 / 5421 → 649 / 4780 / 5429（调用期 +8、装载期不动）。
+//   装载期不动的理由：新页面尾部的 WA.registerModule 与它的读者在同一次装载里被算作
+//   已经存在的 registerModule 站点的同一 (file,ns) 对；现场复算确认 649 未变。
+//   调用期 +8 的构成（按 (file,ns) 对去重，不是站点数）：
+//     ui/pages/player-assets-page.js → livelihood / creditLedger / pawnRedemption /
+//       silverAssay / economy / commodityCirculation（六台管钱引擎）    = +6
+//     ui/journal.js → playerAssetsPage（pageAssets 真调 page(s, JCTX)） = +1
+//     ui/journal.js → 无新 ns 的第二条不计（PAGES/TABS 是同文件内部表）
+//   恒等式 649 + 4780 = 5429 当场成立。
+A(a.edgesLoad === 649 && a.edgesCall === 4780 && a.edgesAll === 5429 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -793,7 +805,10 @@ A(a.edgesLoad === 649 && a.edgesCall === 4772 && a.edgesAll === 5421 && a.identi
   // v2.624.0 跟位：LOAD_ORDER 660 → 664 —— 上述四个新文件全部进首帧面
    //   （两个引擎须在 store 之后、两个 ui 页须在 ui/panel.js 与 ui/pages/overview-blocks.js 之后；
    //   现场 order-violation 仍为 0，B4 不动）。
-   A(a.edgesLoad >= 20 && a.orderLen === 664,
+   // v2.625.0（EA-1）：LOAD_ORDER 664 → 665（index.js 的装载清单多一行
+//   'ui/pages/player-assets-page.js'）。order-violation 仍 0：新页面排在 ui/journal.js 之前，
+//   而它只读六台早已在前的引擎 ⇒ 无逆序。
+A(a.edgesLoad >= 20 && a.orderLen === 665,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -906,7 +921,13 @@ A(a.edgesLoad === 649 && a.edgesCall === 4772 && a.edgesAll === 5421 && a.identi
    //   提供方 +4 = 四个新文件各一个命名空间；账本 +2 = 其中两个引擎层的（charForge / playerLedger，
    //   由 node tests/module-registry-gate.js --update 落定），两个 ui 层的按既有口径不进账本（uiCount 另算）；
    //   读面 +4 = 四者都有真读者（index 的装载面 + 面板/手札「我的」页的读口）。
-   A(a.nsProvided === 771 && a.nsLedger === 709 && a.nsRead === 727,
+   // v2.625.0（EA-1）跟位：771/709/727 → 772/709/730（静态提供方 +1、账本不动、读面 +3）。
+//   提供方 +1 = 新模块提供 WA.playerAssetsPage；
+//   账本 709 不动 —— ui 层新 ns 按既有口径不进 module-registry-ledger.json（同 v2.623.0 的
+//     playerEntryForms 一条），它登记在 UI_NS（四处副本），已同批补齐；
+//   读面 +3 = pageAssets「真被读到」的三面向：journal.js 的 pageAssets、index.js 的装载面、
+//     tool-diag-tables 的登记面（静态扫描按 (file,ns) 去重后的净增）。
+A(a.nsProvided === 772 && a.nsLedger === 709 && a.nsRead === 730,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽
@@ -928,7 +949,10 @@ A(a.edgesLoad === 649 && a.edgesCall === 4772 && a.edgesAll === 5421 && a.identi
   // v2.624.0 跟位：差 60 → 62（提供方 +4、账本 +2 ⇒ 差 +2）。+2 与 v2.152.0 的 renderPerf 同型：
    //   两个 ui 层 ns 刻意不进 LOAD、也不进账本，只在 UI_NS（四处副本）登记 ⇒ 差值天然 +2。
    //   强约束未动：nsFaceDrift.length 仍必须为 0（未登记漂移一个都不许有）。
-   A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 62,
+      // v2.625.0（EA-1）跟位：差 62 → 63（提供方 +1、账本不动 ⇒ 差 +1）。
+   //   与 v2.152.0 的 renderPerf / v2.623.0 的 playerEntryForms 同型：ui 层 ns 刻意不进账本，
+   //   只在 UI_NS（四处副本）登记 ⇒ 差值天然 +1。强约束未动：nsFaceDrift 仍必须为 0。
+A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 63,
     'B6 ns 面差 ' + (a.nsProvided - a.nsLedger) + ' 个全部有登记理由（入口/UI/内部前缀），零未登记漂移');
   // v2.153.0（RX5+RX6）：零读 ns 22 → 21（plotGauge 与 branchTree 都被 tool-diag 与面板真读，
   //   从零读名单里离场）。
@@ -968,7 +992,11 @@ A(a.edgesLoad === 649 && a.edgesCall === 4772 && a.edgesAll === 5421 && a.identi
 // v2.585.0（R261）：零读 ns 54 → 55 —— appearanceLexicon 入库后产品面零读。这不是漏接线，
 //   而是本版要钉住的事实：词表 data-only、引擎不消费（appearance.js 源码不出现 appearanceLexicon，
 //   由 tests/appearance-items-v2585.js 的 C5 静态锁住）。
-A(a.deadNs.length === 48, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不红：消费者可能是 tests/宿主）');
+// v2.625.0（EA-1）：零读 ns 48 → 46。本轮**销掉两条**（pawnRedemption / silverAssay）：
+//   它们原本是「产品面零读」，登记账 tests/ns-consumer-ledger.json 里写的收口条件正是
+//   「留到 OPV27-5 的窄消费面接线批」。本批就是那一批 —— 身家页真读两者 ⇒ 同时从
+//   零读名单与定性账本里离场（两处必须同批，否则账本有、门禁无 = expiredNs 红）。
+A(a.deadNs.length === 46, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不红：消费者可能是 tests/宿主）');
   A(a.crossFileWrite.length === 0 && a.staleRegistration.length === 0
     && a.unreflected.length === 0 && a.ownerMismatch.length === 0,
     'B8 四条硬判据全绿（跨文件写 ' + a.crossFileWrite.length + ' / 过期登记 '
@@ -987,7 +1015,9 @@ A(a.deadNs.length === 48, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
   // v2.624.0 跟位：42/49 → 44/51（登记表 +2 项，两项都有真读者，不是零读占位）。
    //   两个 ui 页面的命名空间由 UI_NS 四处副本登记：charForge 由 ui/panel.js 的角色建档页真读、
    //   journalLedgerPage 由 ui/journal.js 的手札「我的」页真读 ⇒ 两者都计入「在用」。
-   A(a.registeredUsed === 44 && a.registeredTotal === 51,
+   // v2.625.0（EA-1）跟位：44/51 → 45/52。登记表 +1 项 = playerAssetsPage（由 UI_NS 四处副本登记），
+//   且它有真读者（ui/journal.js 的 pageAssets）⇒ 计入「在用」而非零读。
+A(a.registeredUsed === 45 && a.registeredTotal === 52,
     'B10 登记面在用 ' + a.registeredUsed + '/' + a.registeredTotal
     + '（v2.600.0 实测：未在用的 7 个均属取数型入口 ns，只在 index.js 内部自用；v2.181.0：UI 主题层 9 个 ns 全部接上真读者）');
   // v2.153.0（RX5+RX6）：两个新引擎进账本 ⇒ 账本缺项文件面收缩，缺项 5 不变（UI 层仍 4 文件）。
@@ -1002,7 +1032,10 @@ A(a.deadNs.length === 48, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
   // v2.624.0 跟位：28 → 30。缺项 = index.js + 30 个 ui 文件里不进账本的那一本；
    //   新增两项正是 ui/pages/char-forge.js 与 ui/pages/journal-ledger-page.js（ui 层有意不进
    //   module-registry 账本，与 B5「账本 +2 而不是 +4」同源）。两个 engines/ 文件进了账本，不计缺项。
-   A(a.runtimeMissing === 30 && a.ledgerAvailable,
+   // v2.625.0（EA-1）跟位：30 → 31。缺项 = index.js + 31 个 ui 文件里不进账本的那一本；
+//   新增的正是 ui/pages/player-assets-page.js（ui 层有意不进 module-registry 账本，
+//   与 B5「账本 709 不动」同源）。
+A(a.runtimeMissing === 31 && a.ledgerAvailable,
     'B11 账本缺项文件 ' + a.runtimeMissing + ' 个（入口 + 十二个 ui 文件，如实报出）');
   // 次序判据方向的两向自证（用假产品面，不碰真文件）
   const fakeOk = M.audit({

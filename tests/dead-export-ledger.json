@@ -2986,14 +2986,6 @@
       "tref": 4,
       "own": 5
     },
-    "commodityCirculation.view": {
-      "reason": "self-only",
-      "detail": "engines/commodity-circulation.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/commodity-circulation.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "compactTiming.saveSettings": {
       "reason": "self-only",
       "detail": "engines/compact-timing.js 内部自用、外部零引用（过度导出）",
@@ -3894,14 +3886,6 @@
       "reason": "self-only",
       "detail": "engines/covert-espionage.js 内部自用、外部零引用（过度导出）",
       "src": "engines/covert-espionage.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
-    "creditLedger.list": {
-      "reason": "self-only",
-      "detail": "engines/credit-ledger.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/credit-ledger.js",
       "refs": 0,
       "tref": 0,
       "own": 3
@@ -4897,14 +4881,6 @@
       "refs": 0,
       "tref": 1,
       "own": 3
-    },
-    "economy.stat": {
-      "reason": "self-only",
-      "detail": "engines/economy.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/economy.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 33
     },
     "ecosystemCascade.diagnose": {
       "reason": "self-only",
@@ -10546,14 +10522,6 @@
       "tref": 0,
       "own": 1
     },
-    "pawnRedemption.stat": {
-      "reason": "self-only",
-      "detail": "engines/pawn-redemption.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/pawn-redemption.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 19
-    },
     "pawnRedemption.view": {
       "reason": "self-only",
       "detail": "engines/pawn-redemption.js 内部自用、外部零引用（过度导出）",
@@ -15394,14 +15362,6 @@
       "tref": 0,
       "own": 3
     },
-    "silverAssay.stat": {
-      "reason": "self-only",
-      "detail": "engines/silver-assay.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/silver-assay.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 21
-    },
     "silverAssay.view": {
       "reason": "self-only",
       "detail": "engines/silver-assay.js 内部自用、外部零引用（过度导出）",
@@ -18814,6 +18774,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 930
+    "dataOnly": 931
   }
 }

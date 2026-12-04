@@ -56,6 +56,16 @@
     //   ⚠ 加页签必须同批改 README 的「界面」节（tests/readme-slim-v2256.js 的 D3b/D3c
     //     拿本表做真源逐字比对页名与顺序）。
     { id: 'mine', label: '我的' },
+    // v2.625.0（EA-1）：第 7 个页签「身家」。
+    //   为什么要有它：六台管钱的引擎（livelihood / creditLedger / pawnRedemption /
+    //   silverAssay / economy / commodityCirculation）全部有读口，但 `ui/` 里引用数为 0
+    //   —— 玩家一处都看不到自己有多少钱、欠多少、当了什么。本页把六台读口聚合成一页。
+    //   为什么放在「我的」之后、「设置」之前：前六页依次读世界（此刻/远方/人物/线索）、
+    //   读自己记的（我的），本页读**自己的身家**，与「我的」同档（私有读数），
+    //   再往后才是配置 —— 读法是同一条动线的下一站。
+    //   ⚠ 加页签必须同批改 README 的「界面」节（tests/readme-slim-v2256.js 的 D3b/D3c
+    //     拿本表做真源逐字比对页名与顺序）。
+    { id: 'assets', label: '身家' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -161,6 +171,8 @@
     // v2.624.0（MY-1）：「我的」—— 合着的簿子压着一支笔（读的是自己记下的东西）。
     mine: '<path d="M5 5h9a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2z"/><path d="M16 9h3v12H9"/><path d="M8 9h5M8 13h5"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+    // v2.625.0（EA-1）：「身家」—— 一只钱袋（扎口 + 袋身 + 袋底弧线）。读的是手头/欠账/当票/成色。
+    assets: '<path d="M9 3h6l-1 3h-4z"/><path d="M8 6h8l4 8c.8 1.6-.2 4-2 4.6H6c-1.8-.6-2.8-3-2-4.6z"/><path d="M9.5 13.5c1.8 1.2 3.2 1.2 5 0"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
@@ -379,7 +391,18 @@
     }
     return WA.journalLedgerPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, settings: pageSettings };
+  // v2.625.0（EA-1）：第 7 页「身家」。与 pageMine 同一契约：
+  //   页面体在 ui/pages/player-assets-page.js，只拼 HTML、零宿主调用；
+  //   排版原语（esc/sec/empty）由本层注入（转义单真源）。
+  function pageAssets(s) {
+    // ⚠ 字面形态：module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面，
+    //   中间变量会让提供方被判成 static-only。
+    if (!WA.playerAssetsPage || typeof WA.playerAssetsPage.page !== 'function') {
+      return empty('身家这一页缺席（ui/pages/player-assets-page.js 未装载）—— 这不是没有钱，是接线缺口。');
+    }
+    return WA.playerAssetsPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';

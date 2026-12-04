@@ -10639,3 +10639,87 @@ A11 的 run.js 行数阈值 2039→2029。
 - 未新增设置、存档字段或公开 API（`WA.journal.refresh` 是既有壳的对称补位，`nonEvictSkips`/`lastNonEvictSkip` 进的是 `evictStat()` 读数面）。
 - 遗留（如实记，不在本轮范围）：`tests/run.js` 里 `gate-timeout` 之外仍有 2 处历史漂移项已修，但 `dataOnly` 的释义注释与
   历史叙述里的旧数字（931 一类）仍散落在多处文案中 —— 它们不是判据，不参与比对，本轮未动。
+
+## R310 · v2.625.0 · 18 项清欠批 · 第 1 项：身家页（六台管钱引擎的读口第一次接到玩家手上）
+> **批 1 / P0 第 1 项**。用户口径：「18 件全部搞完」，按 P0→P3 分四批真落地，本批只做第 1 项，其余留给后续三批。
+> 正文所有读数都是现场现跑，不是估算。
+
+### 起因（盘点读数，全部实测）
+- `ui/` 对六台管钱引擎的引用数**全为 0**：`silverAssay` / `pawnRedemption` / `commodityCirculation` / `priceVoice` / `livelihood` / `creditLedger`。
+  这六台已经能做实事（记账、计息、当票、验银损耗、货栈、商债），但玩家在手札里一个字都看不到。
+- 全仓 659 个引擎文件里 **186 台**在 `ui/` 零引用；**132 台**只写不读。
+- 故本批走 R307 已验证的那条路：**不改引擎，只把已有读口聚合起来接到玩家手上**。
+
+### 做法（新增一个页面模块，只读不写）
+新建 `ui/pages/player-assets-page.js`（196 行），聚合六台：
+- `livelihood.ledgerView()` → 手头结余 / 进项 / 支出 / 笔数 / 最近几笔；
+- `creditLedger.list()` + `stat()` → 未清借据笔数 / 逾期数 / 合计待还 / 明细（`principalLeft` + `interest` + `lender`）；
+- `pawnRedemption.stat()` → 在押当票数 / 押出本金；
+- `silverAssay.stat()` → 验银次数 / 倾煎损耗 / 短陌；
+- `economy.view()` + `routeView()` → 在册货物 / 商路 / 不通数；
+- `commodityCirculation.view()` + `getStockpile()` → 货栈节点 / 生效商债。
+
+### 四条硬契约（后续同类页面一律照抄）
+1. **零写世界**：只调读口，一次写都不发（D 组两条判据咬这一点）。
+2. **缺席即报缺口**：引擎不在场时**显式写出引擎名**，绝不渲染成 0。
+   「服务没开」与「你没有钱」必须长得不一样 —— 这是本页最要紧的判据，也是全仓最容易写歪的一类谎。
+3. **esc/sec/empty 由 `ui/journal.js` 注入**，页面不自带兜底（转义单一真源）。
+4. **不猜语义、不换算单位**：引擎给什么单位就显示什么单位。
+
+### 接线（6 处，缺一条就成死面）
+- `ui/journal.js`：`TABS` 加第 7 项 `{id:'assets', label:'身家'}`、`IC` 表加钱袋图标（缺 key 会渲染 `undefined`）、
+  `pageAssets()` 函数、`PAGES` 表加 `assets: pageAssets`；
+- `index.js`：装载清单加 `'ui/pages/player-assets-page.js'`（排在 `ui/journal.js` **之前**）；
+- `README.md`：界面节页名行改为「此刻 / 远方 / 人物 / 线索 / 我的 / 身家 / 设置」——
+  **这一步不能省**：`tests/readme-slim-v2256.js` 的 D3b/D3c 以 `TABS` 为真源逐字比对页名与顺序；
+- 五处 `UI_NS`/`OPTIONAL` 副本各加 `playerAssetsPage`：`tests/run.js`（UI_NS2800）、`tests/export-contract.js`（OPTIONAL）、
+  `tests/module-cycle-gate.js`（UI_NS）、`engines/tool-diag-tables.js`（两处）。
+  新增 UI 层 ns **不进** `module-registry-ledger.json`（ui 层有意不进账本），正确登记面就是这五处副本。
+
+### 专锁 `tests/player-assets-v2625.js`（341 行 / 七组 56 项）
+A 接线面 10 / B 渲染面 19 / C 缺口面 9 / D 零写面 2 / E 注入面 3 / F 拒收面 5 / N 负控制 3（sha256 双兜）。
+C 组是最要紧的一组：逐台拔掉引擎后断言页面**出现引擎名**且**不出现 0 值**。
+
+### 接进 run.js + 三表同批落（本轮踩到的第一处必红）
+新锁建好但未接入时，`test-surface-gate` 如实报 `[unregistered-orphan] tests/player-assets-v2625.js` ——
+这是**预期中的红灯**，不是缺陷。接入动作：
+- `tests/run.js` 新 section（排在 `story-continuity` 节之后），`spawnSync` + `assert(status === 0)`；
+- `tests/gate-timeout.js` **三张表同批落**（`TIMEOUT_ARMED` / `ARMED_SITES` / `GATES`），
+  锚点截到 options 之前（不含它要守卫的预算值，否则自我指涉）。
+  R309 已踩过一次「两个调用点开了却没入表」（98 vs 96），故本批一次性落齐。
+  补后 `blocks=99 armed=99 unarmed=0`、`coherence="自洽（一套预算）"`、**54 项全过**。
+
+### 账面回填（五处，全部按现场值 + 写明理由）
+- `tests/module-cycle-gate-v2107.js` 八处常量：B1 728/728/724 → 729/729/725；B2 649+4772=5421 → 649+4780=5429
+  （调用期 +8：页面读六台 = +6 个 (file,ns) 对、journal 读 `playerAssetsPage` = +1；装载期 649 不动）；
+  B3 orderLen 664 → 665；B5 771/709/727 → 772/709/730（读面 +3：journal 的 `pageAssets`、index 装载面、tool-diag-tables 登记面）；
+  B6 差值 62 → 63（ui 层 ns 刻意不进账本的天然差额，强约束是 `nsFaceDrift` 必须为 0）；B7 零读 ns 48 → 46；B10 44/51 → 45/52；B11 30 → 31。回填后 **65 项全过**。
+- **一笔真缺陷**：`M.audit()` 报 `expiredNs = [pawnRedemption, silverAssay]`。
+  查 `tests/ns-consumer-ledger.json` 原文，这两条的 evidence 写着「产品面当前零读是如实记账：
+  把「谁该读它」留到 **OPV27-5 的窄消费面接线批**」。**本批正是那一批**，故按登记原文的收口条件从账本删掉这两条（48 → 46），
+  并在 `_note` 写明移除理由与收口证据。这不是放宽判据，是账本的双向规则正常收口（门禁有、账本无 ⇒ undetermined；账本有、门禁无 ⇒ expired）。
+- `tests/inventory-readings.json` 快照：走 `tools/sync-hardcoded.js --write`（`dataOnly 930 → 931`）；
+  `tests/dead-export-ledger.json` 走 `tests/dead-export-gate.js --update`（`dead 2345 → 2340`，证据复核写入 2346 条）。
+- `tests/segment-extract-v2400.js` 四处：A11 上限 23972 → 23989（run.js 实测 23989；本批 +16 行）、
+  `BASE_SECTION_CC` 476 → 477（新 section）、`BASE_ASSERT_CC` 5298 → 5299（新 exit-0 断言）、
+  `BASE_TEST_FILES` 745 → 746（新增一个测试文件）。回填后 **128 项全过**。
+
+### 门禁读数（现场）
+- 七道主门禁：`export-contract 0` / `inventory 0` / `test-surface-gate 0`（孤儿 3 个全是既有豁免）/
+  `reject-code-gate 0` / `module-registry-gate 0`（文件 698 / 命名空间 709 未变）/ `dead-export-gate 0` / `readings-v2106 0`；
+- `gate-timeout-v2105`：`pass（54 项）`，`armed 99 / sites 99 / budgetSites 99`，`spawn 97 / spawn+shell 1 / spawn-only 1`；
+- `segment-extract-v2400`：`pass（128 项）`；`module-cycle-gate-v2107`：`pass（65 项）`；
+- UI 面：`ui-gate 0` / `ui-a11y-gate 0` / `journal-v2940 0` / `ui-binding-coverage 0` /
+  `readme-slim-v2256 0` / `member-surface-gate 0` / `version-surface-gate-v2185 0`；
+- 本项专锁：**56 / 0**。
+
+### 锁首轮的两处自伤（如实记）
+- `B4 记账笔数 7`：判据写成 `/ 7<\/span>/` 但真页面用全角空格，改为 `/　7<\/span>/`。
+- `N2`：锚点写成 `(n === null ? '—' : `，而真源码是 `return n === null ? '—' : `，锚点不纯 ⇒ 负控制恒真。改成完整前缀后通过。
+
+**如实边界**：
+① 本批**未抬版**（仍是 v2.625.0，`manifest.json` 停在 `2.624.0`）。抬版必须单独成批，不在本批范围；
+② 只做了 18 项里的**第 1 项**。第 2 项（玩家动作面）、第 3 项（待办动作覆盖面）、第 4 项（存档管理员）尚未开始；
+③ 本页只验证到装载面 + 假 DOM 渲染面这一层。真宿主 `127.0.0.1:8000` 仍不可达，
+   七页签在真长局里的排版、可读性、会不会被正文淹掉，**都未验证**；
+④ 全量回归**未重跑**（上一趟在 175/462 节被 OOM 杀掉），故「整轮 0 红」不成立 —— 本批的绿只是上面这些定向面的绿。
