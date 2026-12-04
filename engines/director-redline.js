@@ -178,12 +178,19 @@
     // ① 权威面：本轮在场名单
     const ps = store && store.stagePresence;
     const cast = (ps && Array.isArray(ps.activeCast)) ? ps.activeCast : null;
-    if (cast) cast.forEach(take);
-    else skipped.push({ face: 'stagePresence.activeCast', reason: 'absent' });
-    // ② 兜底：排期条目里的人
-    raw.forEach(function (r0) {
-      take(r0 && r0.item && (r0.item.who || r0.item.target));
-    });
+    if (cast) {
+      cast.forEach(take);
+      // 在场面存在即**不再**用排期兜底：排期条目里的人可能整场都在镜头之外，
+      //   而人物底线来自 `people[id].drive.line`（私人事实）—— 后台档案不能因为
+      //   「排上了」就变成正文可见信息。要让他进正文，舞台面会把他写进 activeCast。
+      if (!cast.length) skipped.push({ face: 'stagePresence.activeCast', reason: 'empty' });
+    } else {
+      skipped.push({ face: 'stagePresence.activeCast', reason: 'absent' });
+      // ② 兜底：只在权威面**根本不存在**时启用（此时既无在场证据也无反证）。
+      raw.forEach(function (r0) {
+        take(r0 && r0.item && (r0.item.who || r0.item.target));
+      });
+    }
     if (!ids.length) { skipped.push({ face: 'characterDrive.derive', reason: 'no-cast' }); return []; }
     const out = [];
     ids.forEach(function (id) {

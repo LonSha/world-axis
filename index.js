@@ -1737,6 +1737,11 @@
     'engines/call-timeline.js',        // OPV26-4 单轮调用时间线 / 关键渠道占比
     'engines/model-catalog.js',        // OPV26-5 模型清单拉取与在册核对 / ingest 纯收账
     'engines/degrade-audit.js',        // OPV26-6 降智行为面审计 / 样本不足不给结论
+    // v2.624.0（CF-1）：角色建档工作台（缝合自 ST「众生相 v1.1」的数据契约）。
+    //   **纯函数面**：零 store 写、零落盘、零时钟读数、装载期不读任何上游命名空间
+    //   ⇒ 不登记容量、不入 evict SITES、不进 defaultWorldState 骨架（同 arc-guide / rx-scan 口径）。
+    //   排位在 ui/panel.js 之前即可：面板的 renderCharForgeDesk 在**渲染期**惰性读 WA.charForge。
+    'engines/char-forge.js',
     'ui/panel.js',
     // v2.209.0（优化 6）：面板导航协议。**必须排在 ui/panel.js 之后**：协议调用期读
     //   `WA.ui.pages()`（页白名单的真源是 panel.js 的 PAGES 表）与 `WA.ui.goPage()`；
@@ -1773,6 +1778,11 @@
     //   用 WA.playerEntryForms.slot(...) 自报一行；删某本 = 删该引擎文件 + 它自己那一行。
     //   零世界写：只调各簿子自己的 add()（控件不直写 store）。
     'ui/pages/player-entry-forms.js',
+    // v2.624.0（MY-1）：玩家手札「我的」页签的渲染段。**排在 ui/journal.js 之前**：
+    //   journal.js 的 pageMine 在渲染期惰性读 WA.journalLedgerPage（先读会读到 undefined，
+    //   表现为「这一页缺席」的降级行）。它零世界写、零落盘、零控件（只拼 HTML 字符串），
+    //   esc / sec / empty 三个排版原语由 journal.js 在调用时注入，本文件不自带副本。
+    'ui/pages/journal-ledger-page.js',
     // v2.413.0（OPV24-1）：世界脉搏聚合块。**必须排在 ui/panel.js 之后、overview-main.js 之前**：
     //   panel.js 的 worldPulseBlock 转发在运行期惰性读 WA.panelWorldPulse，overview-main 的段体
     //   经 bind 注入消费它。先装/后装都成立（首次渲染前 bind 到即可），但排这里最稳。
@@ -1799,6 +1809,10 @@
     //   panel.js 的 renderFacesDesk 在渲染期惰性读 WA.panelFacesPage，先装会一直显示「页面缺席」降级行。
     //   零世界写、零落盘、零控件 id 冲突（wa-faces-* 前缀独占）；写回一律委托 engines/settings-desk。
     'ui/pages/faces-page.js',
+    // v2.624.0（CF-1）：角色建档工作台页（页 id `charforge`）。**排在 ui/panel.js 之后**：
+    //   panel.js 的 renderCharForgeDesk 在渲染期惰性读 WA.panelCharForgePage，先装会一直显示
+    //   「页面缺席」降级行。零世界写、零落盘、零控件 id 冲突（wa-cf-* 前缀独占）。
+    'ui/pages/char-forge.js',
     // v2.535.0：声明式视图层（schema → DOM）。必须排在 ui/panel.js **之后**：panel.js
     //   的事件页在渲染期惰性读 WA.schemaView，先装会让首帧拿到 undefined（降级行一直显示）。
     //   零世界读、零落盘、零控件绑定（只出结构，绑定归消费方）。
@@ -1812,6 +1826,13 @@
     //   无头环境（无 doc.body 或 UA 含 jsdom/HeadlessChrome）只登记空壳命名空间、不碰 DOM。
     'ui/journal.js',
     'ui/console.js',
+    // v2.624.0（MY-1）：玩家簿子的跨簿翻阅器。**必须在首帧档**—— ui/journal.js 的「我的」页
+    //   是首帧面（面板一打开就能切过去），它在里面真读 WA.playerLedger；而惰性档的 ns 一旦
+    //   出现在 ui/ 首帧面就是「按钮点了什么都不发生」（判据：opv29-z1-04 的 D1，不靠人记得）。
+    //   它自身装载期零读：台面清单只在调用时从 WA.playerDeck.books() 取（deck 仍在惰性档，
+    //   首帧缺席时 stats() 如实回 engine-absent，不伪造空簿）；零 store 写（删除转发给各簿
+    //   自己的 remove()）；零 settings 面；零注入源。
+    'engines/player-ledger.js',
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的

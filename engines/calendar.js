@@ -75,6 +75,11 @@
       const corrected = /^.+[，,]不对[，,]实际(只?(?:用了|花了).+)$/.exec(fact);
       const s = corrected ? corrected[1] : fact;
       if (/不到|差点|差一点|还剩|往往|通常|每天|以往|之前|曾|说|问|告诉|写着|意味着|[?？]/.test(s)) continue;
+      // A narrative fortnight is a calendar span, outside the evidence parser's one-week limit.
+      if (/^(?:半个月|半月|十五天|15天)后(?:$|[，,](?!.*(?:分钟|小时|天后|月后)))/.test(s)) {
+        spans.push(21600);
+        continue;
+      }
       const p = E.parse(s);
       if (!p.ok || !p.minutes || p.minutes > E.settings().maxMinutes || repeatsWalk(s, p.minutes, st)) continue;
       const a = s.indexOf(p.anchor), before = s.slice(0,a), after = s.slice(a+p.anchor.length);
@@ -168,7 +173,8 @@
       if (o.force !== true && loadSettings().auto === false) { __calStat.skipped++; return { ok: false, reason: 'disabled' }; }
       const st = WA.store.get();
       const facts = narratedFacts(t);
-      const action = st.clock && (!st.clock.iso || instant(st.clock.iso)) && elapsedAction(facts, st);
+      const candidate = st.clock && elapsedAction(facts, st);
+      const action = candidate && (!st.clock.iso || shifted(st.clock.iso, candidate.minutes)) ? candidate : null;
       const minutes = action?.minutes || 0;
       const kind = minutes ? 'elapsed' : suggestPart(facts);
       if (!kind) { __calStat.noSignal++; return { ok: false, reason: 'no-time-word' }; }
@@ -177,6 +183,7 @@
       const sig = (WA.store.chatId?.() || '') + ':' + (o.floor ?? '') + ':' + evidence;
       if (sig === __calStat.lastSig) { __calStat.deduped++; return { ok: false, reason: 'dedup', kind: kind }; }
       __calStat.lastSig = sig;
+      const startMinute = instant(st.clock?.iso) ? Number(st.clock.iso.slice(11,13))*60 + Number(st.clock.iso.slice(14,16)) : st.clock?.relative?.minutes || 0;
       let label;
       if (kind === 'elapsed' && !st.clock.iso) {
         // No civil start time: keep a relative span, never invent midnight or a date.
@@ -202,7 +209,10 @@
       __calStat.lastKind = kind;
       __calStat.lastLabel = label;
       WA.log('info', '世界钟自动推进（正文时间词：' + kind + '）→ ' + label);
-      return { ok: true, kind: kind, label: label, dayIndex: WA.store.read('clock.dayIndex', 0) };
+      const span = minutes || (kind === 'day' || kind === 'dawn' ? 1440 : 0);
+      const period = 1440 / (WA.livingWorld?.DAY_PERIODS?.length || 5);
+      const routineSteps = Math.floor((startMinute + span) / period) - Math.floor(startMinute / period);
+      return { ok: true, kind, label, dayIndex: WA.store.read('clock.dayIndex', 0), routineSteps };
     },
     /** v2.1.0: 自动推进观测（此前零消费，接入后必须能回答「到底推没推」） */
     stat() {
@@ -257,7 +267,7 @@
         const chat = (ctx && ctx.chat) || [];
         const last = chat.length ? chat[chat.length - 1] : null;
         const text = (last && !last.is_user && last.mes) || '';
-        if (text && !last.is_system) WA.calendar.autoAdvance(text, {floor:chat.length});
+        if (ctx) ctx.routineSteps = text && !last.is_system ? WA.calendar.autoAdvance(text, {floor:chat.length}).routineSteps || 0 : 0;
       }
     });
   }

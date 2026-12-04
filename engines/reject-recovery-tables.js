@@ -366,6 +366,11 @@
     'probe-changed': { kind: 'manual-review',
       why: '问法版本升级后旧参考一律作废 ⇒ 旧参考不能拿判新问法。要不要重设参考是人的决定，不是输入错误。' },
     'reader-tier': { out: true, why: '本轮送达时按读者分档缩短或省略了该内部源，是去向说明，不是调用失败' },
+    // v2.624.0 跟位（MY-1）：no-adapter 给 request-setup 而不是 out:true ——
+    //   「某簿在跨簿清单里、但本引擎的适配器表（ACCESS）里没有它的读口」是**可以动手补的**
+    //   （补上读口 / 查装载），与 audit-absent 同型；它确实不是玩家做错了什么，
+    //   但也确实不是「这条码不在这份契约里」。
+    'no-adapter': { kind: 'request-setup', why: '该簿还没进本引擎的适配器表（ACCESS 缺项）：先把读口接上，再回来看这条读数' },
     'bad-zone': { kind: 'adjust-input', why: '注意力批次内的单项缺少源名或分区无效；修正该项，不必重放整个批次' },
     // v2.524.0（V27 收口）：与上方 NEUTRAL_FACE 同批补的两条，都走 out:true ——
     //   它们是**决策/治理理由**（注入记账说「这条已落地」；宿主没有 console 时说「归档口不可用」），
@@ -1231,6 +1236,15 @@
     'bad-people', 'decide-missing', 'directions-locked', 'empty-draft', 'empty-needle',
     'geography-locked', 'invalid-elapsed-time', 'invalid-zone', 'no-record', 'not-on-agenda',
     'superseded', 'tx-refused',
+    // ── v2.624.0 跟位（CF-1 角色建档页 + MY-1 玩家簿投手）：8 条拒收面码一次入面 ──
+    //   它们本来就在码面里（tests/reject-v2780.js 本轮为它们写的见证全是 ok:false 对象），
+    //   只是没进本快照 ⇒ B3/B4/C4 自那批起红（本仓第十一次同一个形态：新码进了码面、忘了这一个面）。
+    //   面值按 tools/reject-recovery.js 的现场复算逐条对齐，不按名字猜：
+    //     · bad-return / name-as-key / unknown-book：簿读写口径（回执不是对象 / 拿标签当键 / 无此簿）；
+    //     · no-explicit-keys / no-public-facts / no-samples / too-few-fields / too-many-keys：
+    //       char-forge 建档的字段面色（缺显式键 / 缺公开事实 / 缺样本 / 字段太少 / 键太多）。
+    'bad-return', 'name-as-key', 'no-explicit-keys', 'no-public-facts', 'no-samples',
+    'too-few-fields', 'too-many-keys', 'unknown-book',
   ];
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。
@@ -1332,6 +1346,10 @@
   ];
   /** 判不出面冻结快照（v2.192.0 现场实测 53 条），与 NEUTRAL_REVIEW 的键集**必须逐字相同**。 */
   const NEUTRAL_FACE = ['reader-tier',
+    // v2.624.0 跟位（MY-1）：player-ledger 的 no-adapter 是**判不出面** ——
+    //   两处调用点（跨簿统计 / 纠正路径）推的是不带 ok 的对象（`{key,label,count:0,reason:'no-adapter'}`），
+    //   现场复算按它所在对象的字面形态判，故落在这一面而不是拒收面。
+    'no-adapter',
      // ── v2.620.0（V34 收口）：model-fingerprint 的三条判定码是**判不出面** ──
     //   为什么机器判不出：它们的返回体里 `ok` 是**算出来的**（`ok: j.status !== 'unknown'`），
     //   而面判据只看「字面量所在对象是否带 ok:false」—— 计算出来的 ok 不在字面量里，故归 neutral。

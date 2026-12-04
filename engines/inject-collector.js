@@ -80,12 +80,13 @@
     }
     read('life', function () {
       // Existing owner block is the only public goal reader. Preserve its fact boundaries.
-      const block = WA.life.buildBlock();
+      const block = WA.life.buildBlock(c.viewer);
       if (block) String(block).split('\n').slice(1, -1).forEach(function (s, i) {
         const name = s.split('：')[0]; add('life', 'goal:' + name + ':' + i, s, [name], 0, '目标/安排');
       });
       const v = WA.life.commitmentsView({ maxPeople: 8, maxPer: 12 });
       if (v && v.ok) (v.rows || []).forEach(function (r) {
+        if (c.viewer !== undefined && (!c.viewer || r.person !== c.viewer)) return;
         (r.items || []).filter(function (x) { return x.kind !== 'secret'; }).forEach(function (x) {
           add('life', x.id, r.person + '：' + x.kind + '「' + x.text + '」'
             + (x.target ? '，对象 ' + x.target : '') + (x.overdue ? '（已到期，未结清）' : '（承诺，非完成事实）'),
@@ -104,6 +105,7 @@
       }
       allIds.slice(0, SAMPLE.people).forEach(function (id) {
         const p = people[id]; if (!p) return;
+        if (c.viewer !== undefined && (!c.viewer || p.name !== c.viewer)) return;
         const v = WA.plan.chain(p.name || id.replace(/^p_/, ''));
         if (!v || !v.ok || ['done', 'abandoned', 'refused'].indexOf(v.status) >= 0) return;
         const blockers = (v.blockedBy || []).map(function (b) {
@@ -125,6 +127,7 @@
       const v = WA.intel.network({});
       if (v && v.ok) (v.rows || []).filter(function (r) {
         // In-transit payload is not yet known to its recipient. Never print it.
+        if (c.viewer !== undefined && (!c.viewer || r.person !== c.viewer)) return false;
         return r.state === 'held' && r.status !== 'retracted' && r.status !== 'superseded';
       }).forEach(function (r) {
         add('intel', r.id, r.person + '持有情报「' + r.claim + '」（'
@@ -214,16 +217,6 @@
             const m = cleanLine.match(/^([^（(：:]+)/);
             const who = m ? m[1].trim() : '';
             add('life', 'presence:' + idx, cleanLine, who ? [who] : [], clockNow('inject-collector'), '退场生计');
-          });
-        }
-      } else if (WA.offstageLife && typeof WA.offstageLife.buildBlock === 'function') {
-        const ob = WA.offstageLife.buildBlock();
-        if (ob) {
-          String(ob).split('\n').filter(function (l) { return l.indexOf('· ') === 0; }).forEach(function (line, idx) {
-            const cleanLine = line.replace(/^· /, '');
-            const m = cleanLine.match(/^([^（(：:]+)/);
-            const who = m ? m[1].trim() : '';
-            add('life', 'offstage:' + idx, cleanLine, who ? [who] : [], clockNow('inject-collector'), '退场生计');
           });
         }
       }

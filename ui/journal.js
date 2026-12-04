@@ -33,12 +33,25 @@
 //   故补三条结构判据：documentElement / querySelector / createDocumentFragment 任一不存在
 //   = 不是真浏览环境（jsdom 三条都过，仍由 UA 那条兜住）。
   const __noDom = !doc || !doc.body || !doc.documentElement || typeof doc.querySelector !== 'function' || typeof doc.createDocumentFragment !== 'function' || (typeof navigator !== 'undefined' && /jsdom|HeadlessChrome/i.test(navigator.userAgent || ''));
-  if (__noDom) { WA.journal = { open() {} }; return; }   // 无头装载（测试）
+  // v2.624.0（R303 跟位）：无头壳补 ownsOrb:false —— 面板的读点 `WA.journal && WA.journal.ownsOrb`
+  //   在无头环境下原本查不到这个成员（inventory 判「成员不存在」= 真悬空），但语义上「没装载 UI
+  //   就没有谁接管球」正是 false。补成员面而不是改判据：读点真实存在，缺的是无头壳的对称性。
+  if (__noDom) { WA.journal = { open() {}, ownsOrb: false }; return; }   // 无头装载（测试）
   const KEY = 'worldaxis_journal_v1';
 
   const TABS = [
     { id: 'now', label: '此刻' }, { id: 'away', label: '远方' }, { id: 'people', label: '人物' },
-    { id: 'threads', label: '线索' }, { id: 'settings', label: '设置' }
+    { id: 'threads', label: '线索' },
+    // v2.624.0（MY-1）：第 6 个页签「我的」。
+    //   为什么要有它：V35/V36 的 32 本玩家簿子此前只能写、只能在概览页看「本有几条 +
+    //   最近三条」；玩家记到第 4 条以后就再也翻不到，也不能删。本页签把
+    //   `WA.playerLedger.entries()` 的跨簿时间线给玩家看，并允许逐条删（转发给各簿 remove）。
+    //   为什么放在「线索」与「设置」之间：前三页读世界（此刻/远方/人物），「线索」读世界
+    //   的未收伏笔，本页读**我自己记的**，再往后才是配置 —— 读法上是同一条动线的下一站。
+    //   ⚠ 加页签必须同批改 README 的「界面」节（tests/readme-slim-v2256.js 的 D3b/D3c
+    //     拿本表做真源逐字比对页名与顺序）。
+    { id: 'mine', label: '我的' },
+    { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
   //   原稿直接 localStorage.getItem/setItem，回归实测两处红都打在这上面：
@@ -53,7 +66,7 @@
     // 三个枚举都是闭合集合：旧版本删掉某档后磁盘里会留一个永远切不过去的值，
     //   表现为「点了没反应」且零报错（与 ui/theme-switch.js 的 theme 同款理由）。
     enums: {
-      tab: ['now', 'away', 'people', 'threads', 'settings'],
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -140,6 +153,8 @@
     away: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/>',
     people: '<circle cx="9" cy="9" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M16 6a3 3 0 0 1 0 6M21 19c0-2-1.5-4-4-4.7"/>',
     threads: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+    // v2.624.0（MY-1）：「我的」—— 合着的簿子压着一支笔（读的是自己记下的东西）。
+    mine: '<path d="M5 5h9a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2z"/><path d="M16 9h3v12H9"/><path d="M8 9h5M8 13h5"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
@@ -345,7 +360,21 @@
       + sec('连接与机制', '<button class="wj-btn" data-wj="open-connect">配置 API 通道<span>›</span></button><button class="wj-btn" data-wj="open-settings">机制开关与强度<span>›</span></button>')
       + sec('高级', '<label class="wj-switch"><input type="checkbox" data-wj="dev" ' + (devMode() ? 'checked' : '') + '/><span></span>开发者模式</label>' + (devMode() ? '<button type="button" class="wj-btn" data-wj="open-full">打开完整面板<span>›</span></button>' : ''));
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, settings: pageSettings };
+    // v2.624.0（MY-1）：手札「我的」页签。
+  //   它自己不含任何业务逻辑：跨簿时间线与删除都走 `WA.playerLedger`
+  //   （engines/player-ledger.js），本段只把 journal 的排版原语注入过去。
+  //   注入而不是让它自己带一份 esc：转义在本仓有单一真源，第二份迟早会走样
+  //   —— 而走样的表现是「多转义一次/少转义一次」，两种都不报错。
+  const JCTX = { esc: esc, sec: sec, empty: empty };
+  function pageMine(s) {
+    // ⚠ 字面形态（不先 `const p = WA.journalLedgerPage`）：module-cycle-gate 的读面只认
+    //   `WA.<ns>.<mem>` 字面，中间变量会让提供方被判成 static-only。
+    if (!WA.journalLedgerPage || typeof WA.journalLedgerPage.page !== 'function') {
+      return empty('玩家簿子这一页缺席（ui/pages/journal-ledger-page.js 未装载）—— 这不是没有内容，是接线缺口。');
+    }
+    return WA.journalLedgerPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';
@@ -470,9 +499,29 @@
   }
 
   function onClick(e) {
-    const t = e.target.closest('[data-tab],[data-wj],[data-cite],[data-pref]');
+    const t = e.target.closest('[data-tab],[data-wj],[data-cite],[data-pref],[data-pl]');
     if (!t) return;
     if (t.dataset.cite) { e.preventDefault(); citeToChat(t.dataset.cite); return; }
+    // v2.624.0（MY-1）：「我的」页的逐条删除。
+    //   值形如 `playerTodo|<id>`（簿名列 id）。删不是本层删的 —— 转发给
+    //   `WA.playerLedger.remove(book, id)`，由那本簿子自己的 remove() 落盘。
+    //   回执**原样**显示 reason：成功就重绘（条数当场变小），失败就把引擎的话贴出来，
+    //   不翻译成「删除失败」这种看不出原因的人话（no-such-todo ≠ 没权限 ≠ 引擎缺席）。
+    if (t.dataset.pl) {
+      e.preventDefault();
+      const raw = String(t.dataset.pl);
+      const cut = raw.indexOf('|');
+      const book = cut < 0 ? raw : raw.slice(0, cut);
+      const id = cut < 0 ? '' : raw.slice(cut + 1);
+      //    ⚠ 写成 `WA.playerLedger.remove(...)` 字面形态（不先取中间变量）：
+      //      tests/module-cycle-gate.js 的读面只认字面形态，用中间变量会被判成产品源没人读。
+      const r = (WA.playerLedger && typeof WA.playerLedger.remove === 'function')
+        ? WA.playerLedger.remove(book, id)
+        : { ok: false, reason: 'engine-absent' };
+      render();
+      toast(r && r.ok ? '已删掉这一条。' : ('没删掉：' + ((r && r.reason) || 'unknown')));
+      return;
+    }
     if (t.dataset.tab) { go(t.dataset.tab); return; }
     if (t.dataset.pref) { const [k, v] = t.dataset.pref.split(':'); pref[k] = v; save(); render(); return; }
     const a = t.dataset.wj;
@@ -612,8 +661,9 @@
     const t = e && e.target;
     if (!t || (t.id !== 'wa-orb' && !(t.closest && t.closest('#wa-orb')))) return false;
     const now = clockWall();
-    if (now - lastTapAt < 600) return false;
-    if (lastDown && (Math.abs(e.clientX - lastDown.x) + Math.abs(e.clientY - lastDown.y) > 5)) return false;
+    const keyboardClick = kind === 'click' && e.detail === 0;
+    if (!keyboardClick && now - lastTapAt < 600) return false;
+    if (!keyboardClick && lastDown && (Math.abs(e.clientX - lastDown.x) + Math.abs(e.clientY - lastDown.y) > 5)) return false;
     lastTapAt = now; lastTapKind = kind;
     const pnl = doc.getElementById('wa-panel');
     if (pnl && !pnl.classList.contains('wa-hidden')) pnl.classList.add('wa-hidden');

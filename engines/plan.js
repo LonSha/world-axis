@@ -749,13 +749,14 @@
     return '（本面名额：' + parts.join('；')
       + '。未列出不等于没有——还在登记表上；名额只截断不筛选，不改任何既有事实）';
   }
-  function buildBlock() {
+  function buildBlock(viewer) {
     headRound();
     const cfg = settings(); if (!cfg.enabled || !WA.store) return '';
     const lines = [];
     pickHead(rowsOf().filter(function (r) { return r && FINAL.indexOf(r.status) < 0; }), headQuota(cfg, 'maxPlans', 24, DEF.maxPlans), '计划').forEach(function (r) {
         const p = (state().people || {})[r.personId];
         const name = (p && p.name) || String(r.personId || '').replace(/^p_/, '');
+        if (viewer !== undefined && (!viewer || viewer !== name)) return;
         const s = (r.status === 'blocked' ? r.steps.filter(function (x) { return x && x.status === 'blocked'; })[0] : null) || currentStep(r);
         if (!s) return;
         lines.push(name + '（目标「' + (r.goalText || r.goalId) + '」）' + (r.status === 'blocked' ? '受阻' : '进行中')

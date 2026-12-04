@@ -63,9 +63,10 @@
       const done = s.state === 'done' || s.state === 'skipped';
       const mark = done ? '✓' : '○';
       const cls = done ? 'wa-now-step is-done' : 'wa-now-step';
-      const hint = (!done && s.exit && s.exit.hint) ? '<div class="wa-now-step-hint">' + esc(s.exit.hint) + '</div>' : '';
+      const modelStep = s.id === 'api';
+      const hint = modelStep ? '<div class="wa-now-step-hint">赴约、步行和人物手札不需要模型连接。</div>' : (!done && s.exit && s.exit.hint) ? '<div class="wa-now-step-hint">' + esc(s.exit.hint) + '</div>' : '';
       return '<li class="' + cls + '"><span class="wa-now-step-mark" aria-hidden="true">' + mark + '</span>'
-        + '<span class="wa-now-step-title">' + esc(s.title || s.id) + '</span>' + hint + '</li>';
+        + '<span class="wa-now-step-title">' + esc(modelStep ? '生成故事正文时连接 API' : s.title || s.id) + '</span>' + hint + '</li>';
     }).join('');
     return '<section class="wa-now-card wa-now-boot">'
       + '<h3 class="wa-now-card-t">准备开局</h3>'
@@ -483,16 +484,23 @@
       + '<button type="button" class="wa-btn" id="wa-ferry-promise" data-chat="' + esc(chat) + '">答应阿舟，在东市见</button>'
       + '<p role="status" id="wa-ferry-status"></p></details>';
   }
-  function bindFerry(root, onPromise) {
+  function bindFerry(root, redraw) {
     bindLens(root);
     const btn = root.querySelector('#wa-ferry-promise'), status = root.querySelector('#wa-ferry-status');
     function refresh(note) {
+      // 约定与行程可能同时影响本页的其他卡；宿主负责重绘并重新绑定整页。
+      if (redraw) {
+        redraw();
+        const live = root.querySelector('#wa-ferry-status');
+        if (live) live.textContent = note;
+        return;
+      }
       const box = root.querySelector('[data-ferry-scene]');
       if (!box || !('innerHTML' in box)) return;
       box.innerHTML = ferryCard();
       const live = box.querySelector('#wa-ferry-status');
       if (live) live.textContent = note;
-      bindFerry(root, onPromise);
+      bindFerry(root);
     }
     const actions = root.querySelectorAll ? root.querySelectorAll('[data-ferry]') : [];
     Array.from(actions).forEach(function (el) {
@@ -524,13 +532,7 @@
         if (!row || row.id !== ack.id) { status.textContent = '未能确认约定，请稍后重试。'; btn.disabled = false; return; }
         if (!ack.repeated && WA.world && WA.travelDesk) safe(function () { npcDeparture(row); }, null);
         status.textContent = '东市见，第 ' + row.from + ' 至 ' + row.to + ' 轮。' + (ack.persisted === true ? '约定已保存。' : '当前对话可见，尚未确认落盘。');
-        if (onPromise) {
-          const note = status.textContent;
-          onPromise(note);
-          const live = root.querySelector('#wa-ferry-status');
-          if (live) live.textContent = note;
-        }
-        else refresh(status.textContent);
+        refresh(status.textContent);
       } catch (e) { status.textContent = '约定暂时无法确认。'; btn.disabled = false; }
     });
   }
@@ -630,7 +632,8 @@
     const s = store();
     const started = !!(s && s.clock && s.clock.label);
     const parts = [];
-    const boot = bootCard(started);
+    const hasStory = safe(function () { return WA.appointment.getSettings().enabled && !!ferryRow(); }, false);
+    const boot = bootCard(started || hasStory);
     if (boot) parts.push(boot);
     // 开局后先说「此刻该做什么」，再说「你在哪」（场景卡）——
     //   顺序反了就等于把结论压在细节后面，玩家又要自己找。
@@ -642,6 +645,7 @@
     if (invite) parts.push('<div data-ferry-scene>' + invite + '</div>');
     const sched = safe(scheduleCard, '');
     if (sched) parts.push(sched);
+    if (hasStory) parts.push('<div class="wa-now-actions"><button class="wa-btn" id="wa-now-back-chat">回到对话</button></div>');
     const scene = sceneCard();
     if (scene) parts.push(scene);
     const lens = safe(lensCard, '');

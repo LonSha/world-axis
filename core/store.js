@@ -1932,20 +1932,20 @@
     playerSelfView: { cap: 40, kind: 'array', site: 'player-self-view.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
 
     // ── v2.623.0（V36 玩家面 EXV36-1~14）：容量登记与各引擎 DEF.maxRows 逐字对齐 ──
-    playerUnknowns: { cap: 60, kind: 'array', site: 'player-unknowns add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerUnspoken: { cap: 40, kind: 'array', site: 'player-unspoken add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerStake: { cap: 40, kind: 'array', site: 'player-stake add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerLeakMap: { cap: 40, kind: 'array', site: 'player-leak-map add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerWindow: { cap: 30, kind: 'array', site: 'player-window add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerLesson: { cap: 40, kind: 'array', site: 'player-lesson add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerTaboo: { cap: 40, kind: 'array', site: 'player-taboo add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerKeepsake: { cap: 30, kind: 'array', site: 'player-keepsake add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerSilence: { cap: 40, kind: 'array', site: 'player-silence add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerProvenance: { cap: 80, kind: 'array', site: 'player-provenance add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerTwoTell: { cap: 60, kind: 'array', site: 'player-two-tell add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerHypo: { cap: 40, kind: 'array', site: 'player-hypo add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerDeadline: { cap: 40, kind: 'array', site: 'player-deadline add()（自裁剪环形，超出丢最旧并报 evicted）' },
-    playerEcho: { cap: 30, kind: 'array', site: 'player-echo add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerUnknowns: { cap: 60, kind: 'array', site: 'player-unknowns.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerUnspoken: { cap: 40, kind: 'array', site: 'player-unspoken.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerStake: { cap: 40, kind: 'array', site: 'player-stake.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerLeakMap: { cap: 40, kind: 'array', site: 'player-leak-map.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerWindow: { cap: 30, kind: 'array', site: 'player-window.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerLesson: { cap: 40, kind: 'array', site: 'player-lesson.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerTaboo: { cap: 40, kind: 'array', site: 'player-taboo.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerKeepsake: { cap: 30, kind: 'array', site: 'player-keepsake.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerSilence: { cap: 40, kind: 'array', site: 'player-silence.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerProvenance: { cap: 80, kind: 'array', site: 'player-provenance.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerTwoTell: { cap: 60, kind: 'array', site: 'player-two-tell.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerHypo: { cap: 40, kind: 'array', site: 'player-hypo.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerDeadline: { cap: 40, kind: 'array', site: 'player-deadline.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
+    playerEcho: { cap: 30, kind: 'array', site: 'player-echo.js add()（自裁剪环形，超出丢最旧并报 evicted）' },
     reputationAfter: { cap: 64, kind: 'object', site: 'reputation-after.js capIt()（CAP 上界 64）' },
     posthumous: { cap: 64, kind: 'object', site: 'posthumous.js capObj()（各路分桶：记忆 24/遗愿 24/翻案 16）' },
     livelihood: { cap: 64, kind: 'object', site: 'livelihood.js ENTRY_CAP（流水 32 笔 + 记恨/折算两份小表）' },
@@ -3614,8 +3614,7 @@ function rehearsePatch(path, value, before) {
       //      注意判据用**本次盘点**引发的读失败数，而非累计——累计数只增不减，
       //      会让「存储修好后分数复原」无法成立（与 v2.9.0 删除侧同一裁决）。
       //   ② 活跃时间读失败 ⇒ 该聊天会被判「最冷」而进可回收候选 ⇒ 有**误删风险**（warn，更重）。
-      let ssRead = null;
-      try { ssRead = this.storageStat(); } catch (e) { markDegraded('storageStat.read', e); }
+      const ssRead = stat; // 同轮读失败与占用表必须来自同一次盘点。
       if (ssRead && ssRead.readFailedKeys > 0) {
         score -= 7;
         const rdSrc = ssRead.readFailedDetail || {};
@@ -3733,11 +3732,10 @@ function rehearsePatch(path, value, before) {
             + '他实例的改动已被静默吞掉，无现场可查' });
         actions.push({ id: 'review-conflict', safe: false, detail: '存在未能保全的并发覆盖（对方 payload 读失败），建议先导出诊断包留证' });
       }
-      if (lfSrc === 'verifyState') {
+      if (va && ((va.currentOk && va.currentOk.reason === 'read-failed') || va.problems.some(function (p) { return p.reason === 'read-failed'; }))) {
         score -= 6;
         issues.push({ level: 'error', key: 'storage.readVerifyBlocked',
-          detail: '**最近一次**存储读取失败发生在存档巡检上：「所有聊天存档可解析」这一结论建立在一次失败的读取之上，'
-            + '该聊天既没被判定为正常、也没被判定为损坏（巡检留了空档）' });
+          detail: '本轮存档巡检未能读取部分存档，无法确认这些聊天的状态可解析' });
       }
       if (lfSrc === 'chatcacheInstallBack') {
         score -= 6;
@@ -5495,8 +5493,7 @@ function rehearsePatch(path, value, before) {
     diagBudget(opts) {
       const o = opts || {};
       const maxPct = typeof o.maxPct === 'number' && o.maxPct > 0 ? o.maxPct : 20;
-      const stat = this.storageStat();
-      const cur = stat.currentChat;
+      const cur = getChatId();
       const keys = listWorldAxisKeys();
       let diagBytes = 0, stateBytes = 0;
       keys.forEach(function (k) {

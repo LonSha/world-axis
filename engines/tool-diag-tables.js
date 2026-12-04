@@ -617,6 +617,9 @@
     'ui/pages/people-page.js': 'panelPeoplePage',
     'ui/pages/faces-page.js': 'panelFacesPage',
     'ui/pages/map-page.js': 'panelMapPage',
+    // v2.624.0（CF-1）：角色建档台页。与上面两条同款：面板在运行期惰性读 WA.panelCharForgePage，
+    //   缺席时整页降级 —— 不登记会被「诊断清单覆盖全部磁盘模块」当场报缺这个文件。
+    'ui/pages/char-forge.js': 'panelCharForgePage',
     // v2.542.0：玩家面手札 / 开发者面工作台外壳。登记为**必载**（都在 index.js 的 LOAD_ORDER
     //   里、且必须先于无头环境判定就能定义命名空间）—— 但它们的 ns 是**自执行入口型**：
     //   没有别的模块读 WA.journal / WA.console，缺席的表现是「◈ 还是老面板 / 面板还是老样子」，
@@ -627,6 +630,10 @@
     //   缺席时 31 行控件整段消失（renderOverview 的 try/catch 不报错），正是
     //   「看起来正常、实际没读数」那一族。
     'ui/pages/player-entry-forms.js': 'playerEntryForms',
+    // v2.624.0（MY-1）：手札「我的」页签渲染段。登记为**必载** —— ui/journal.js 的 pageMine
+    //   真调 WA.journalLedgerPage.page(s, JCTX)；缺席时这一页签会显示「接线缺口」降级行
+    //   （不是整页空白）。不登记会被「诊断清单覆盖全部磁盘模块」当场报缺这个文件。
+    'ui/pages/journal-ledger-page.js': 'journalLedgerPage',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',
@@ -989,6 +996,13 @@
     // v2.592.0（R267 / RFA-1）：档案精编落地面（三处只增不减的台账能省几条）。
     //   同前两条同理：不进本表，它的装载失败与契约漂移会被「覆盖全部磁盘模块」那条判据一并吞掉。
     'engines/refine-bridge.js': 'refineBridge',
+    // v2.624.0（CF-1）：角色建档工作台（纯函数面）。
+    //   进表理由与前几条同：不进本表，「诊断清单覆盖全部磁盘模块」那条判据会把它的装载失败
+    //   与契约漂移一并吞掉；而它恰好是唯一会把外部素材写成 people 草稿的面，静默缺功能最贵。
+    'engines/char-forge.js': 'charForge',
+    // v2.624.0（MY-1）：跨簿翻阅器。登记为**必载** —— ui/pages/journal-ledger-page.js 真读
+    //   WA.playerLedger（stats/entries/remove 三个口）；缺席时手札「我的」页签整段降级。
+    'engines/player-ledger.js': 'playerLedger',
     // v2.624.0（R297）玩家面簿子登记：36 台引擎此前未入表，inventory 的 refs/phantom/dead 三面看不见它们
     'engines/player-clue.js': 'playerClue',
     'engines/player-contra.js': 'playerContra',
@@ -1065,16 +1079,25 @@
       'panelPeoplePage',
       'panelFacesPage',
       'panelMapPage',
+      // v2.624.0（CF-1）：角色建档台页同款（无头环境不装载 → optionalMissing）。
+      'panelCharForgePage',
       // v2.542.0：手札 / 工作台外壳（无头环境不装载 → optionalMissing）。
       'journal',
       'console',
       // v2.623.0（R295 收尾）：玩家面逐本写入控件同款（无头环境不装载 → optionalMissing）。
       'playerEntryForms',
+      // v2.624.0（MY-1）：手札「我的」页签渲染段同款（无头环境不装载 → optionalMissing）。
+      'journalLedgerPage',
     ];
 
   const UI_BINDINGS = [
     { page: 'map', ids: ['wa-map-gen','wa-map-scan','wa-map-plan','wa-map-check','wa-map-clear','wa-map-set','wa-map-w','wa-map-h','wa-map-export','wa-map-json'], cond: ['wa-map-last','wa-map-out','wa-map-absent','wa-map-empty','wa-map-noviewport','wa-map-canvas','wa-map-page-absent'] },
     { page: 'faces', ids: ['wa-faces-apply','wa-faces-kw','wa-faces-limit','wa-faces-only','wa-faces-reload'], cond: ['wa-faces-out','wa-faces-absent','wa-faces-head','wa-faces-dup','wa-faces-list','wa-faces-count','wa-faces-page-absent'] },
+    // v2.624.0（CF-1）：角色建档台。ids = 9 个真控件（2 textarea / 3 input / 4 button）；
+    //   cond = 缺席与结果出口（只有引擎/页面缺席或按下按钮后才出现的节点）。
+    //   与 faces 同规格：新控件必须「渲染 + 绑定 + 守卫登记」三件齐做 —— 漏一件，
+    //   「渲染了但绑定 id 写错」这类断裂在守卫表里永远发现不了。
+    { page: 'charforge', ids: ['wa-cf-samples','wa-cf-extract','wa-cf-world','wa-cf-need','wa-cf-bp','wa-cf-dossier','wa-cf-parse','wa-cf-keys','wa-cf-draft'], cond: ['wa-cf-absent','wa-cf-page-absent','wa-cf-head','wa-cf-out','wa-cf-out-head','wa-cf-out-more'] },
     { page: 'tools', ids: ['wa-events-auto', 'wa-par-every', 'wa-par-max', 'wa-par-enabled', 'wa-par-export', 'wa-par-view', 'wa-par-seed', 'wa-par-import', 'wa-par-input', 'wa-an-run', 'wa-an-out', 'wa-snap-dl', 'wa-snap-up', 'wa-snap-file', 'wa-snap-faces', 'wa-snap-subset', 'wa-snap-out', 'wa-imp-pick', 'wa-imp-file', 'wa-imp-text', 'wa-imp-run', 'wa-imp-out', 'wa-diag-run', 'wa-diag-dl', 'wa-diag-out',
       // v2.2.0: 诊断出口收口——三个新增控件同样纳入「渲染 ↔ 绑定」一致性校验
       'wa-stat-reset', 'wa-compat-view', 'wa-wf-reset',

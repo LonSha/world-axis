@@ -143,7 +143,9 @@
         return row;
       }),
       currents: (s.currents || []).filter(c => !['已结束', 'closed'].includes(c.stage)).slice(0, 10).map(c => ({
-        id: c.id, t: c.title, v: c.visibility, pub: c.publicity || 'private', st: c.stage, s: (c.summary || '').slice(0, 120)
+        id: c.id, t: c.title, v: c.visibility, pub: c.publicity || 'private', st: c.stage, s: (c.summary || '').slice(0, 120),
+        causes: Array.isArray(c.causes) && c.causes.length ? c.causes.filter(x => typeof x === 'string').slice(-4).map(x => x.slice(0, 120)) : undefined,
+        participants: Array.isArray(c.participants) && c.participants.length ? c.participants.filter(x => typeof x === 'string').slice(0, 4).map(x => x.slice(0, 40)) : undefined
       })),
       // v2.404.0 选择回流：玩家确认过的选择是**必须结算的显式输入**。病灶（R245）：
       //   推演模型只看「世界现在的样子」，看不到「世界为什么变成这样」——它在
@@ -568,6 +570,13 @@
       const st = loadSettings();
       const s = WA.store.get();
       const snap = compactState(s, st.npcBudget);
+      const meetings = s.livingWorld && s.livingWorld.intersections;
+      if (Array.isArray(meetings)) {
+        const recent = meetings.slice(-4).filter(m => m && typeof m.id === 'string' && m.id && m.id.length <= 120 &&
+          Array.isArray(m.participants) && m.participants.length === 2 && m.participants.every(n => typeof n === 'string' && n) && m.participants[0] !== m.participants[1]);
+        if (recent.length) snap.peer_meetings = recent.map(m => ({ id: m.id, who: m.participants.map(n => n.slice(0, 40)),
+          place: String(m.place || '').slice(0, 60), what: String(m.summary || '').slice(0, 120) }));
+      }
       // v0.8: 预设覆写（默认全null时使用内置段）
       const ov = WA.preset ? WA.preset.getSegmentOverrides() : {};
       const segEngineRole = ov['engine-role'] || '你是「世界背面」推演引擎：镜头之外，世界仍在继续。你不续写正文，只做世界结算。';
@@ -651,6 +660,7 @@
         //   病灶：玩家在分支面板确认的选择，推演模型看不见 ⇒ 选择永远推不出后果（分支/后果/暗线三空）。
         '选择结算义务：世界快照的 choices_recent 列出了玩家最近的分支选择。st=chosen 的条目是你必须结算的输入：本回合必须用 events_update 推进该选择引发的事件链（或 events_create 新建由该选择直接触发的事件），并用 currents 为该选择起线至少1条暗流（causes 引用该选择的 id）。st=open 的条目是悬挂的选择点，不要替玩家做决定，但可以在 currents 里为各选项预埋可见的伏笔（visibility 用 trace）。已兑现（applied=true）的选择照常推进其后续。绝不代写玩家言行。绝不剧透suppress列内容。'
         + '\n宁缺毋滥：空数组只许用于「结算后确无变化」。若当前暗流为空而近期正文存在玩家行动或人物互动，你必须在 currents 里从正文事实起线至少1条暗流（causes 引用正文楼层），这是义务而非可选——正文本身就是因果源，与规则5一致。绝不代写玩家言行。绝不剧透suppress列内容。'
+        + (snap.peer_meetings ? '\n镜头外的 peer_meetings 是已结算的配角交集，不是玩家见闻。结合参与者目标、资源和处境判断后续：普通照面可以没有后果；若一人的行动改变了另一人的处境，可自行起线、续线或收线，不必等待玩家。起线用原交集 id 作 causes，列实际 participants；已有同一条线沿用原题。未经传播保持 hidden/private，不编造公开痕迹。' : '')
       ].filter(Boolean).join('\n');
       const user = [
         '【世界快照】' + JSON.stringify(snap),

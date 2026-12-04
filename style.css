@@ -153,9 +153,12 @@
 #wa-panel {
   position: fixed;
   right: 16px;
-  bottom: 140px;
+  /* A transformed host root may have zero height. Anchor to the viewport. */
+  top: max(8px, calc(100vh - 140px - var(--wa-panel-h)));
+  top: max(8px, calc(100dvh - 140px - var(--wa-panel-h)));
   width: var(--wa-panel-w);
-  height: var(--wa-panel-h);
+  height: min(var(--wa-panel-h), calc(100vh - 16px));
+  height: min(var(--wa-panel-h), calc(100dvh - 16px));
   background: linear-gradient(180deg, rgba(14, 18, 24, 0.98) 0%, rgba(9, 12, 16, 0.98) 100%);
   border: 1px solid var(--wa-border-regular);
   border-radius: var(--wa-r-md);
@@ -219,7 +222,10 @@
   border: 1px solid var(--wa-border-subtle);
 }
 
+#wa-orb:focus-visible, #wa-panel .wa-close:focus-visible { outline: 2px solid var(--wa-accent); outline-offset: 2px; }
 .wa-close {
+  background: transparent;
+  border: 0;
   cursor: pointer;
   color: var(--wa-text-secondary);
   font-size: var(--wa-fs-md);
@@ -1134,9 +1140,13 @@ div.wa-dim {
   #wa-panel {
     right: 0;
     left: 0;
-    bottom: 0;
+    /* 酒馆的根元素可能带 transform 且高度为 0，不能用它的底边定位。 */
+    bottom: auto;
+    top: 25vh;
+    top: 25dvh;
     width: 100vw;
     height: 75vh;
+    height: 75dvh;
     border-radius: 12px 12px 0 0;
     border-left: none;
     border-right: none;

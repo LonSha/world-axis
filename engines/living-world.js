@@ -660,7 +660,7 @@
       metabolicBuysCount: 0
     };
 
-    WA.store.transact(function (draft) {
+    function advancePeriod(draft) {
       const b = getBucket(draft);
       b.tick = (b.tick || 0) + 1;
       const currentPeriod = DAY_PERIODS[b.tick % DAY_PERIODS.length];
@@ -710,7 +710,7 @@
                 care: ['treatment', 'monitoring'],
                 replace: true
               });
-              card.status = (card.status || '') + '（' + condName + '，难以支撑）';
+              if (!(card.status || '').includes(condName)) card.status = (card.status || '') + '（' + condName + '，难以支撑）';
             } catch (e) {}
           }
         }
@@ -750,7 +750,7 @@
         if (card.worry) {
           card.worryRounds = (card.worryRounds || 0) + 1;
           strain.weariness = Math.min(100, strain.weariness + 8);
-          if (card.worryRounds >= 3) {
+          if (card.worryRounds === 3) {
             card.status = (card.status || '') + '（心绪渐重，暗自谋划）';
           }
         }
@@ -829,9 +829,9 @@
 
       // 3. NPC 之间的横向碰撞与交集结算（resolveIntersections）并沉淀恩义交往
       if (cfg.peerInteractions && ewRows.length >= 2) {
-        const placeGroups = {};
+        const placeGroups = Object.create(null);
         ewRows.forEach(function (r) {
-          if (!r || !r.place) return;
+          if (!r || !r.place || !r.name) return;
           placeGroups[r.place] = placeGroups[r.place] || [];
           placeGroups[r.place].push(r);
         });
@@ -839,8 +839,13 @@
         Object.keys(placeGroups).forEach(function (pl) {
           const peers = placeGroups[pl];
           if (peers.length >= 2) {
-            const p1 = peers[0];
-            const p2 = peers[1];
+            // One pair per place per tick; enumerate distinct pairs without a pair table.
+            const n = peers.length;
+            let slot = (b.tick - 1) % (n * (n - 1) / 2);
+            let i = 0;
+            while (slot >= n - i - 1) { slot -= n - i - 1; i++; }
+            const p1 = peers[i];
+            const p2 = peers[i + 1 + slot];
             const interItem = {
               id: 'inter_' + p1.name + '_' + p2.name + '_' + b.tick,
               place: pl,
@@ -906,6 +911,10 @@
         WA.evict.object(b.characterStates, 'livingWorld.characterStates', Object.keys(b.characterStates));
       }
 
+    }
+    WA.store.transact(function (draft) {
+      const steps = Number.isSafeInteger(o.steps) ? Math.min(1830, o.steps) : 1;
+      for (let i = 0; i < steps; i++) advancePeriod(draft);
       return true;
     }, 'livingWorld:autonomousTick');
 
@@ -1100,6 +1109,13 @@
     const b = (s && s.livingWorld) ? s.livingWorld : { encounters: [], livingTraces: [], characterStates: {}, vignettes: [], intersections: [], ripples: [], relationalDebts: [] };
     const ewRows = (s && s.elsewhere && Array.isArray(s.elsewhere.rows)) ? s.elsewhere.rows : [];
     const lines = [];
+    if (opts.audience === 'scene') {
+      for (const name of (s.stagePresence?.activeCast || []).slice(0, 6)) {
+        const strain = b.characterStates?.[name]?.vitalStrain;
+        if (strain?.weariness >= 25) lines.push(name + (strain.weariness >= 50 ? '眉眼带深重疲态' : '略有困顿倦色'));
+      }
+      return lines.join('；');
+    }
     const currentPeriod = DAY_PERIODS[(b.tick || 0) % DAY_PERIODS.length];
     lines.push('【时节与市井运转】此刻正值' + PERIOD_LABELS[currentPeriod] + '，天地与周遭生计各按日常流转。');
 
@@ -1320,8 +1336,8 @@
       order: 22,
       critical: false,
       label: '真实世界·NPC自主生活与作息演进步进',
-      async run() {
-        autonomousTick({});
+      async run(ctx) {
+        if (ctx?.routineSteps > 0) autonomousTick({ steps: ctx.routineSteps });
       }
     });
   }

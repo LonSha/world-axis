@@ -258,14 +258,14 @@
     return { picked: arr.slice(0, quota), hidden: Math.max(0, arr.length - quota),
       candidates: arr.length };
   }
-  function buildBlock() {
+  function buildBlock(viewer) {
     const cfg = settings(); if (!cfg.enabled || !WA.store) return '';
     var ql = quotaOf(cfg.maxLinks, DEF.maxLinks, LINKS_MAX);
     var qi = quotaOf(cfg.maxItems, DEF.maxItems, ITEMS_MAX);
     var cur = pickCurrents((state().currents || []).filter(function (x) {
-      return x && Array.isArray(x.causes) && x.causes.length; }), ql);
+      return viewer === undefined && x && Array.isArray(x.causes) && x.causes.length; }), ql);
     var ppl = pickPeople(Object.values(state().people || {}).filter(function (x) {
-      return x && x.knowledge && Array.isArray(x.knowledge.intel) && x.knowledge.intel.length; }), qi);
+      return x && (viewer === undefined || (viewer && x.name === viewer)) && x.knowledge && Array.isArray(x.knowledge.intel) && x.knowledge.intel.length; }), qi);
     var hiddenAny = cur.hidden + ppl.hidden;
     var mode = !(cur.candidates + ppl.candidates) ? 'empty' : (hiddenAny ? 'informative-first' : 'all-fit');
     stat.block = { candidates: cur.candidates + ppl.candidates,

@@ -402,6 +402,16 @@
     //   新引擎一登记就自动出现在台上，本文件一行都不用改。
     //   页 id 一律纯小写（C11 按 id/icon 形态解析；此处不写完整正则，否则会被页数扫描算成一项）。
     { id: 'faces', icon: '🎚', label: '设置面', ask: "回答：这个机制到底开没开、我能不能翻它、翻完存住了没有。" },
+    // v2.624.0（CF-1）：角色建档工作台（engines/char-forge.js + ui/pages/char-forge.js）。
+    //   插在 faces 之后、connect 之前：本页与 faces/desk/tools 同族（作者侧生产工具），
+    //   与「API / 设置」这类基础设施页相邻但排在它们前面 —— 读法上是「先有素材，再谈接线」。
+    //   ⚠ **不加入 PLAYER_PAGES**：建档产物是数据草稿，不是玩家在剧情里能做的选择；
+    //   与 faces / desk / port / tools 同档，默认收进开发者模式（见下方 __setDevMode 的弹回逻辑）。
+    //   页 id 一律纯小写字母（tests/run.js 的 C11 按 id/icon 形态解析页清单，
+    //   带连字符的 id 在那一面「不存在」= 该页永远不进守卫覆盖面），故用 charforge 不用 char-forge。
+    //   ⚠ 同 faces 那条的提醒：此处**不写完整正则**，否则会被页数扫描（tools/first-screen-budget
+    //     的 pages() 在这一段里逐字找 id 形态）算成一项。
+    { id: 'charforge', icon: '🪪', label: '建档', ask: "回答：这份人物设定能不能进本仓 —— 哪些是公开事实、哪些是私域、拿什么当关键词。" },
     { id: 'connect', icon: '🔌', label: 'API', ask: "回答：外面通不通、我的数据去哪了 —— 模型、存档、导出。" },
     // v2.294.0（V8 EXV8-2）：写口台 —— 悬空引擎的统一手动写入口。
     //   页 id 纯小写字母（tests/run.js 的 C11 用 /\{ id: '([a-z]+)', icon:/ 解析）。
@@ -443,7 +453,7 @@
     boot: 'story', events: 'story', director: 'story', beat: 'story', chapter: 'story', storyloop: 'story', drive: 'story',
     memory: 'history', sediment: 'history', find: 'history', evidence: 'history', retrieval: 'history', parallel: 'history', branchdiff: 'history',
     settings: 'meta', connect: 'meta', net: 'meta', offline: 'meta', inject: 'meta',
-    health: 'workshop', faces: 'workshop', logs: 'workshop', tools: 'workshop', port: 'workshop', desk: 'workshop', assistant: 'workshop'
+    health: 'workshop', faces: 'workshop', charforge: 'workshop', logs: 'workshop', tools: 'workshop', port: 'workshop', desk: 'workshop', assistant: 'workshop'
   };
   let currentCat = 'core';
 
@@ -751,9 +761,10 @@
     //   纯只读（不写存档、不跑引擎），每态给出可执行下一步。
     const vacuum = (function () {
       try {
-        const R = (WA.render && typeof WA.render.snapshotState === 'function') ? WA.render.snapshotState() : null;
+        const hasSnapshot = WA.render && typeof WA.render.snapshotState === 'function';
+        const R = hasSnapshot ? WA.render.snapshotState() : null;
         const st = (R && R.state) || null;
-        if (!st) return '<div class="wa-item wa-dim">真空诊断不可用（render.snapshotState 缺席——注入引擎未加载）</div>';
+        if (!st) return '<div class="wa-item wa-dim">' + (hasSnapshot ? '本轮还没有可显示的世界快照。' : (__devMode ? '真空诊断不可用（render.snapshotState 缺席）' : '世界记录暂时无法读取。')) + '</div>';
         const nextOf = {
           'no-session': '没开局：去开局页（🌱）一键立骨架，或写口台手动喂第一批事实',
           'no-facts': '开了但没事实：写口台（🎛）录目标/日程/羁绊/名册，或注入页看六源开关',
@@ -799,7 +810,7 @@
       const wf = (s.worldFacts || []).length;
       lines.push(wf
         ? ('权威事实：' + wf + ' 条（已结算，注入时压过推测）')
-        : '权威事实：0 条 —— 去写口台录第一条，否则模型只能自由发挥');
+        : '还没有已确认的世界事实。');
       return '<div class="wa-verdict"><b>此刻</b><ul>'
         + lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
         + '</ul></div>';
@@ -893,7 +904,7 @@
             + ' <select class="wa-input wa-w60" data-wb-ov="' + esc(r.id) + '"><option value="auto"' + (ov === 'auto' ? ' selected' : '') + '>自动</option>' + sel + '</select>'
             + ' <span class="wa-badge' + (r.active ? ' wa-on' : '') + '">' + (r.active ? '注入' : '跳过') + '</span>'
             + '<div class="wa-dim">' + esc(r.world || '') + ' · ' + esc(r.reason || '') + ((r.keys && r.keys.length) ? ' · 键 ' + esc(r.keys.slice(0, 4).join('/')) : '') + '</div></div>';
-        }).join('') : '<div class="wa-empty">尚无条目缓存——点「刷新条目」从当前世界书载入，无头环境可用 seedEntries mock</div>';
+        }).join('') : '<div class="wa-empty">当前没有已载入的世界书条目。</div>';
         return '<div class="wa-sec">世界书蓝绿灯（' + rows.length + '）</div>'
           + '<label class="wa-node"><input type="checkbox" id="wa-wb-trigger" ' + (trig ? 'checked' : '') + '/><span class="wa-node-label">关键词触发（关=已选全量注入）</span></label>'
           + '<label class="wa-node"><input type="checkbox" id="wa-wb-autogreen" ' + (autoGreen ? 'checked' : '') + '/><span class="wa-node-label">常驻条目先过关键词闸（关=常驻一律注入）</span></label>'
@@ -1535,7 +1546,20 @@ const digest = ev.worldDigest;
         + [l1, l2, l3].map(function (x) { return '<li>' + x + '</li>'; }).join('')
         + '</ul></div>';
     })();
+    // 约定与突发事件分开读。查看行程只导航，不代玩家履约。
+    let promises = '';
+    try {
+      const today = WA.scheduleLoop?.today();
+      const rows = today?.ok ? today.rows.filter(x => x.player && x.result === '未到') : [];
+      if (rows.length) promises = '<section class="wa-verdict"><b>近期要赴的约</b><ul>'
+        + rows.slice(0, 6).map(x => '<li>' + esc(x.place + '之约：' + x.who + '与' + x.withWhom
+          + '，第 ' + x.from + ' 至 ' + x.to + ' 轮') + '</li>').join('') + '</ul>'
+        + navBtn('查看行程', 'overview') + '</section>';
+    } catch (e) {
+      promises = '<p class="wa-dim">近期约定暂时无法读取。</p>';
+    }
     return `
+      ${promises}
       ${__evVerdict}
       <div class="wa-sec">突发事件（一轮生成·多轮解封）</div>
       ${active ? `<div class="wa-item"><b>${esc(active.title)}</b> <span class="wa-badge">第${active.currentTurn}/${active.totalTurns}轮</span><div class="wa-dim">对手：${esc(active.opponent || '未通报')}</div><button class="wa-btn wa-mini" id="wa-de-abort" title="立即终止当前突发事件">中止事件</button></div>`
@@ -1557,7 +1581,7 @@ const digest = ev.worldDigest;
             tone: e.status === 'active' ? 'info' : 'ok' });
         });
         if (!WA.schemaView || typeof WA.schemaView.render !== 'function') return '<div class="wa-dim">视图层缺席（ui/schema-view.js 未装载）</div>';
-        return WA.schemaView.render({ blocks: [{ type: 'timeline', items: items, empty: '世界还没动起来：推演一轮，或在「世界」页开局' }] });
+        return WA.schemaView.render({ blocks: [{ type: 'timeline', items: items, empty: '目前没有可列入时间轴的大势或突发事件。' }] });
       })()}
       <div class="wa-sec">势力（${factions.length}）</div>
       <div class="wa-list">${factions.slice(0,6).map(f => `<div class="wa-item">${factionBadge(f.status)} <b>${esc(f.name)}</b> <span class="wa-badge">${esc(f.status)}</span> <span class="wa-dim">${relBadge(f.relation)}${esc(f.relation)}</span>${f.currentGoal ? `<div class="wa-dim">目标：${esc(f.currentGoal)}</div>` : ''}</div>`).join('') || '<div class="wa-empty">暂无势力</div>'}</div>
@@ -3788,11 +3812,23 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     }
     return WA.panelFacesPage.render();
   }
+  /** v2.624.0（CF-1）：角色建档工作台页的渲染转发。
+   *  页面体在 ui/pages/char-forge.js（与 faces/map/tools 同一契约：页面模块只拼 HTML，
+   *  按钮行为由面板 bindBody 调它的 bind）。缺席时**报读数缺口** —— 不返回空表单：
+   *  一张能填能按但没有任何后端行为的表单，比「模块缺席」更坏。 */
+  function renderCharForgeDesk() {
+    if (!(WA.panelCharForgePage && typeof WA.panelCharForgePage.render === 'function')) {
+      return '<div class="wa-dim" id="wa-cf-page-absent">角色建档台页模块缺席（ui/pages/char-forge.js 未装载）—— 这不是「没有可建的人」，是读数缺口</div>';
+    }
+    return WA.panelCharForgePage.render();
+  }
   const RENDERERS = { actiondesk: renderActionDesk, overview: renderOverview, world: renderWorld, people: renderPeoplePlayerAware, memory: renderMemory, enemies: renderEnemies, parallel: renderParallelWorld, inject: renderInject, sediment: renderSediment, offline: renderOffline, net: renderNet, health: renderHealth, beat: renderBeatCenter, chapter: renderChapterWorkbench, todo: renderTodoCenter, port: renderPortCenter, find: renderFindCenter, graph: renderGraphCenter, travel: renderTravelDesk, supply: renderSupplyChain, evidence: renderEvidenceBoard, events: renderEvents, director: renderDirector, connect: renderConnect, tools: renderTools, branchdiff: renderBranchDiff, storyloop: renderStoryLoop, retrieval: renderRetrieval, logs: renderLogs, desk: renderWriteDesk, boot: renderBootDesk, drive: renderDriveDesk,
     // v2.588.0（R264 / MAP-5）：地图页。渲染体在 ui/pages/map-page.js，此处只转发（缺席即报缺口）。
     map: renderMapDesk,
     // v2.589.0（R264 / CFG-2）：设置面总账页。同上：只转发，缺席即报缺口。
     faces: renderFacesDesk,
+    // v2.624.0（CF-1）：角色建档工作台页。同上：只转发，缺席即报缺口。
+    charforge: renderCharForgeDesk,
     settings: () => WA.uiSettings ? WA.uiSettings.render() : '<div class="wa-empty">设置模块未加载</div>',
     assistant: renderAssistant };
 
@@ -5187,7 +5223,7 @@ ${emptyDrill}
     //   幂等：页模块的 bind 自己跳过已绑过的节点（DOM 每次重绘都是新节点，天然不叠）。
     try {
       if (currentPage === 'overview' && WA.panelNowPage && typeof WA.panelNowPage.bindFerry === 'function') {
-        WA.panelNowPage.bindFerry(panelEl);
+        WA.panelNowPage.bindFerry(panelEl, renderBody);
       }
       if (currentPage === 'people' && WA.panelPeoplePage && typeof WA.panelPeoplePage.bind === 'function') {
         WA.panelPeoplePage.bind(panelEl, function () {
@@ -5206,6 +5242,13 @@ ${emptyDrill}
         //   页模块自己按 data-key 委托（不逐个手写 id —— 那是第二份清单），幂等由它保证。
         if (currentPage === 'faces' && WA.panelFacesPage && typeof WA.panelFacesPage.bind === 'function') {
           WA.panelFacesPage.bind(panelEl);
+        }
+        // v2.624.0（CF-1）：角色建档台的四个按钮在这里绑（页模块只出 HTML，行为归面板 ——
+        //   与「此刻」「人物」「地图」「设置面」同一口径）。页模块自己保证幂等（已绑过就跳过），
+        //   且**每个处理器先取节点再判空**：本页有页内重绘（refresh 走 goPage），
+        //   重绘后旧节点已脱树 —— 这正是 v2.624.0 修掉的那 6 处 TypeError 的病灶。
+        if (currentPage === 'charforge' && WA.panelCharForgePage && typeof WA.panelCharForgePage.bind === 'function') {
+          WA.panelCharForgePage.bind(panelEl);
         }
       } catch (e) { /* 页面缺席或宿主查询失败：如实不绑，不假装可用 */ }
     } catch (e) { /* 页面缺席或宿主查询失败：如实不绑，不假装可用 */ }
@@ -10334,7 +10377,7 @@ on('#wa-desk-show', showDesk);
       const r = WA.threads.explain(wv('#wa-threads-id'));
       threadsOut(r.ok ? Object.assign({}, r, { id: r.answer + ':依据 ' + r.basis.length + ' 条' }) : r);
     });
-    on('#wa-de-create', async () => { const p = $('#wa-de-prompt').value.trim(); const t = +$('#wa-de-turns').value || 6; const btn = $('#wa-de-create'); if (btn) { btn.textContent = '生成中…'; btn.disabled = true; } try { await WA.directEvent.create({ prompt: p, turns: t }); } finally { renderBody(); } });
+    on('#wa-de-create', async () => { const dp = $('#wa-de-prompt'), dt = $('#wa-de-turns'); if (!dp || !dt) return; const p = String(dp.value || '').trim(); const t = +dt.value || 6; const btn = $('#wa-de-create'); if (btn) { btn.textContent = '生成中…'; btn.disabled = true; } try { await WA.directEvent.create({ prompt: p, turns: t }); } finally { renderBody(); } });
     // v2.99.0：原著幕目的面板绑定。
     //   四类拒绝理由都必须看得见——它们在世界状态里都长得像「什么都没发生」：
     //     · empty-text / too-long（贴错内容 / 超上限——超上限一律拒收，不静默截断）；
@@ -10727,8 +10770,13 @@ on('#wa-desk-show', showDesk);
     on('#wa-fr-enabled', () => {
     // v2.173.0（TX4b）：on() 是 onclick 接线，三参形态会把 onclick 赋成字符串
         if (!WA.freight || !WA.freight.setSettings) return frOut('未记录：module-missing');
-        WA.freight.setSettings({ enabled: $('#wa-fr-enabled').checked });
-        frOut('已记录 ' + ($('#wa-fr-enabled').checked ? 'enabled' : 'disabled'));
+        // v2.137.0 实机点击面实测：同一页里先点导航控件会切页并重渲染，随后点到的是**已脱树**的旧控件，
+        //   处理器读的仍是「本页字段」⇒ 直接读 null 会抛 TypeError（未捕获，是实机缺陷不是测试瑕疵）。
+        //   读不到字段就如实不落设置：宁可这一下不生效，也不替世界伪造一个 enabled=false。
+        const frEl = $('#wa-fr-enabled');
+        if (!frEl) return frOut('未记录：控件已离场');
+        WA.freight.setSettings({ enabled: !!frEl.checked });
+        frOut('已记录 ' + (frEl.checked ? 'enabled' : 'disabled'));
     });
     on('#wa-fr-dispatch', () => {
         if (!WA.freight) return frOut('货运未加载');
@@ -11104,10 +11152,15 @@ on('#wa-desk-show', showDesk);
     if (currentPage === 'events') {
       const efAdd = $('#wa-ef-add');
       if (efAdd && WA.editorFaction) efAdd.onclick = () => {
-        const pillars = ($('#wa-ef-pillars').value || '').split(/[,，]/).map(x => x.trim()).filter(Boolean);
+        // 实机点击面实测：切页/重渲染后旧控件仍会被点到，此时本页字段已不在树中；
+        //   直接 .value 会抛 TypeError。字段不在场就不落库（不拿空串造一条假势力）。
+        const efName = $('#wa-ef-name'), efScope = $('#wa-ef-scope');
+        const efGoal = $('#wa-ef-goal'), efCore = $('#wa-ef-core'), efPillars = $('#wa-ef-pillars');
+        if (!efName || !efScope || !efGoal || !efCore || !efPillars) return;
+        const pillars = (efPillars.value || '').split(/[,，]/).map(x => x.trim()).filter(Boolean);
         const r = WA.store.transact(d => WA.editorFaction.add(d, {
-          name: $('#wa-ef-name').value, scope: $('#wa-ef-scope').value,
-          currentGoal: $('#wa-ef-goal').value, core_person: $('#wa-ef-core').value,
+          name: efName.value, scope: efScope.value,
+          currentGoal: efGoal.value, core_person: efCore.value,
           powerPillars: pillars
         })).result;
         if (!r.ok) WA.log('warn', '势力新增失败：' + r.reason);
@@ -11137,7 +11190,9 @@ on('#wa-desk-show', showDesk);
       });
       const eeAdd = $('#wa-ee-add');
       if (eeAdd && WA.editorEvents) eeAdd.onclick = () => {
-        const r = WA.store.transact(d => WA.editorEvents.add(d, { name: $('#wa-ee-name').value, type: $('#wa-ee-type').value })).result;
+        const eeName = $('#wa-ee-name'), eeType = $('#wa-ee-type');
+        if (!eeName || !eeType) return;
+        const r = WA.store.transact(d => WA.editorEvents.add(d, { name: eeName.value, type: eeType.value })).result;
         if (!r.ok) WA.log('warn', '事件新增失败：' + r.reason);
         renderBody();
       };
@@ -11149,6 +11204,7 @@ on('#wa-desk-show', showDesk);
         const rep = WA.inspectorState.inspect();
         const flat = WA.inspectorState.flatten(rep);
         const out = $('#wa-inspect-out');
+        if (!out) return;
         out.innerHTML = '<div class="wa-item"><b>' + esc(WA.inspectorState.summaryText(rep)) + '</b></div>' +
           (flat.length ? flat.slice(0, 20).map(it => '<div class="wa-dim">[' + it.level + '] ' + esc(it.detail) + '</div>').join('') : '');
       };
@@ -12114,7 +12170,7 @@ on('#wa-desk-show', showDesk);
           + '<div class="wa-dim" style="margin-top:4px;">物理微观动力学与社会非全知对抗引擎集群运转正常</div>');
       });
     }
-    on('#wa-ch-start', () => { WA.chapters.start($('#wa-ch-title').value.trim()); renderBody(); });
+    on('#wa-ch-start', () => { const t = $('#wa-ch-title'); if (!t) return; WA.chapters.start(String(t.value || '').trim()); renderBody(); });
     on('#wa-ch-end', () => { WA.chapters.end(); renderBody(); });
     on('#wa-plan-start', () => { const lines = $('#wa-plan-beats').value.split('\n').map(s => s.trim()).filter(Boolean).map(g => ({ goal: g })); if (lines.length) { WA.oracle.setPlan({ kind: 'sequence', beats: lines, current: 0 }); renderBody(); } });
     // v2.1.0: 走 oracle.advance()（单一实现）——此前直接 plan.current++ 不落盘、末拍不清理
@@ -16854,7 +16910,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
         return '<select id="wa-view-sel" class="wa-input wa-viewsel" aria-label="观测视角（面板给谁看）">'
           + views.map(function (v) { return '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + esc(vn(v)) + '</option>'; }).join('')
           + '</select><span id="wa-view-out" class="wa-dim"></span>';
-      })()}</span><span class="wa-close">✕</span></div>
+      })()}</span><button type="button" class="wa-close" aria-label="关闭世界枢轴面板">✕</button></div>
       <div class="wa-nav-bar" role="navigation" aria-label="面板导航"><span id="wa-nav-out" class="wa-dim"></span>
         <button class="wa-btn wa-mini" id="wa-nav-back" title="回到上一页，并按离开时的样子还原输入与滚动位（ui/panel-nav.js 的回程栈，有界 8 层）">← 返回</button></div>
       <div class="wa-cat-bar wa-cat-nav" role="tablist" aria-label="面板分类">
@@ -16866,7 +16922,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       <div class="wa-body" role="main" aria-label="面板正文"></div>
     </div>`);
     mainDoc.body.appendChild(panelEl);
-    panelEl.querySelector('.wa-close').onclick = () => toggle(false);
+    panelEl.querySelector('.wa-close').onclick = () => { toggle(false); if (orbEl) orbEl.focus(); };
     panelEl.querySelector('#wa-setting-search').oninput = applySettingSearch;
     // v2.149.0（P3）：观测视角选择器。**绑定在 buildPanel 里而不是 bindBody 里** ——
     //   它在 wa-head 上，而 wa-head 不参与 renderBody 的整块重建（面板头只建一次）。
@@ -16957,7 +17013,13 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
   }
 
   function buildOrb() {
-    orbEl = h(`<div id="wa-orb" title="世界枢轴（可自由拖拽）">◈</div>`);
+    orbEl = h(`<button type="button" id="wa-orb" aria-label="打开世界枢轴面板" title="世界枢轴（可自由拖拽）">◈</button>`);
+    // 原生键盘点击没有 pointerup；指针和手札仍由各自已有的入口处理。
+    orbEl.onclick = e => {
+      if (e.detail !== 0 || (WA.journal && WA.journal.ownsOrb)) return;
+      toggle();
+      if (!panelEl.classList.contains('wa-hidden')) panelEl.querySelector('.wa-close').focus();
+    };
     mainDoc.body.appendChild(orbEl);
     if (__orbPos && typeof __orbPos.x === 'number' && __orbPos.x >= 0 && typeof __orbPos.y === 'number' && __orbPos.y >= 0) {
       orbEl.style.left = __orbPos.x + 'px';

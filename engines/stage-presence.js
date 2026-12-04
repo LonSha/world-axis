@@ -111,7 +111,10 @@
     if (!text || typeof text !== 'string' || !Array.isArray(knownActors)) return [];
     const detected = [];
     knownActors.forEach(name => {
-      if (name && text.includes(name)) {
+      // A plain name, request, memory or quotation isn't an encounter.
+      const scenes = text.split(/[。！？\n]/);
+      if (name && scenes.some(s => ['我看见', '你看见', '我迎面遇见', '你迎面遇见'].some(lead =>
+        s.trim().startsWith(lead + name) && !/[「『“”」』"？?]|如果|梦中|画像|照片|来信/.test(s)))) {
         detected.push(name);
       }
     });
@@ -161,7 +164,7 @@
 
     const knownActors = getAllKnownActors();
     const detected = detectActorsInText(mesText, knownActors);
-    if (speaker && !detected.includes(speaker)) {
+    if (!tailMsg?.is_user && !tailMsg?.is_system && speaker && !detected.includes(speaker)) {
       detected.push(speaker);
     }
 
@@ -273,6 +276,8 @@
 
       const offstageList = ps.offstageCast.length ? ps.offstageCast : Object.keys(b.characters).filter(n => !ps.activeCast.includes(n));
       const presetPool = (WA.offstageLife && WA.offstageLife.GENRE_PRESETS) ? WA.offstageLife.GENRE_PRESETS : null;
+      const steps = Number.isSafeInteger(opts?.steps) ? Math.min(1830, opts.steps) : 1;
+      for (let step = 0; step < steps; step++) {
 
       offstageList.forEach(name => {
         const card = b.characters[name];
@@ -300,7 +305,7 @@
 
         // 积累日常生计磨损 (精力与零钱花销)
         const wearRate = cfg.wearinessRate || 1.0;
-        card.weariness = Math.min(100, Math.max(0, (card.weariness || 10) + Math.round(5 * wearRate)));
+        card.weariness = Math.min(100, Math.max(0, (card.weariness ?? 10) + Math.round((card.roundsAway % 5 === 0 ? -16 : 5) * wearRate)));
         if (card.roundsAway % 3 === 0 && card.spareCoins > 2) {
           card.spareCoins = Math.max(0, card.spareCoins - 2); // 日常茶水干粮花销
         }
@@ -323,6 +328,7 @@
         result.progressedCount++;
         stat.offstageTicks++;
       });
+      }
     }, 'stagePresence:tickOffstageAutonomy');
 
     return { ok: true, data: result };
@@ -382,22 +388,12 @@
     const b = st.offstageLife;
     if (!b || !b.characters) return '';
 
-    const offstageChars = Object.keys(b.characters)
-      .map(k => b.characters[k])
-      .filter(c => c && c.roundsAway > 0);
+    const present = (ps?.activeCast || []).map(name => b.characters[name]).filter(Boolean);
+    if (!present.length) return '';
+    const lines = ['【重逢时可见的神态】'];
 
-    if (!offstageChars.length) return '';
-
-    // 按离场轮次降序排列，取前 5 位活跃幕后角色
-    offstageChars.sort((a, b) => (b.roundsAway || 0) - (a.roundsAway || 0));
-    const lines = ['【幕后世界动态·退场人物生活参考】（镜头外的人物拥有独立生活，若正文偶遇或提及请自然体现其生计痕迹）：'];
-
-    offstageChars.slice(0, 5).forEach(c => {
-      let desc = `· ${c.name}（离场 ${c.roundsAway} 轮）：正在「${c.place || '周边'}」${c.candidateDoing || c.doing || '忙于营生'}`;
-      if (c.reunionGossip) {
-        desc += `；刚才发生的小插曲：「${c.reunionGossip}」`;
-      }
-      lines.push(desc);
+    present.slice(0, 5).forEach(c => {
+      lines.push(`· ${c.name}：${c.weariness >= 60 ? '面带明显疲色' : c.weariness >= 30 ? '微有倦色' : '神色如常'}`);
     });
 
     return lines.join('\n') + '\n';
@@ -439,7 +435,7 @@
       label: '退场角色自主运转·全题材幕后作息与市井生活流转',
       async run(actx) {
         try {
-          tickOffstageAutonomy();
+          if (actx?.routineSteps > 0) tickOffstageAutonomy({ steps: actx.routineSteps });
         } catch (e) {
           // 容错不阻断主链
         }

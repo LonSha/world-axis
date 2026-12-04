@@ -1438,14 +1438,18 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       catch (e) { noteEngineFailure('background', e); }
       try {
         if (vis.people) {
-          const ps = Object.values(s.people || {}).filter(p => p && (p.location || p.action)).slice(0, 8);
+          const present = s.stagePresence?.activeCast || [];
+          const ps = Object.values(s.people || {}).filter(p => p && present.includes(p.name) && (p.location || p.action)).slice(0, 8);
           if (ps.length) parts.push('【人物此刻】' + ps.map(p => p.name + '：' + (p.location || '?') + '，' + (p.action || '')).join('；'));
         }
       } catch (e) { noteEngineFailure('people', e); }
       try {
         if (vis.currents) {
-          const cs = (s.currents || []).filter(c => c && c.visibility !== 'hidden').slice(0, 6);
-          if (cs.length) parts.push('【可感知暗流】' + cs.map(c => c.visibility === 'trace' ? (c.public_trace || c.title + '（异常迹象）') : c.title).join('；'));
+          const pos = WA.world?.where?.('你');
+          const here = pos?.arrived ? pos.place : !pos || pos.reason === 'no-journey' ? s.region?.currentPlace : '';
+          const cs = (s.currents || []).filter(c => c && (['known','direct','public'].includes(c.visibility) ||
+            (c.visibility === 'trace' && here && c.publicPlace === here && c.public_trace))).slice(0, 6);
+          if (cs.length) parts.push('【可感知暗流】' + cs.map(c => c.visibility === 'trace' ? c.public_trace : c.title).join('；'));
         }
       } catch (e) { noteEngineFailure('currents', e); }
       // v2.38.0: 回声分支此前**完全缺失**——`echoes` 在 SOURCES 与面板开关里都有，
@@ -1456,7 +1460,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         const es = (s.echoes || []).slice(-4);
         if (es.length) parts.push('【已结算回声】' + es.map(e => e.exposure === 'obvious'
           ? ((e.refCurrent || '?') + '→' + (e.result || ''))
-          : ((e.refCurrent || '?') + '（余波未明）')).join('；'));
+          : '余波未明').join('；'));
       }
       // v0.1.29: 呈现铁律只在真有状态内容时追加——此前无条件 push 导致
       // parts.length 恒真、可见性全关仍注入 221 字空壳（开关对世界状态失效）。
@@ -1614,6 +1618,13 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         catch (e) { return null; }
       })();
       const items = [];
+      const pov = SOURCES.some(k => vis[k]) && WA.perspective?.current
+        ? engineCall('perspective', function () { return WA.perspective.current(); }) : null;
+      const reach = pov && typeof WA.perspective.reach === 'function' ? WA.perspective.reach(pov) : null;
+      const omniscient = !!(reach && reach.omniscient);
+      const viewer = (reach && reach.viewer) || '';
+      // Undefined is an explicitly omniscient lens; unknown viewers receive no private facts.
+      const privateViewer = omniscient ? undefined : viewer || '';
       // v2.542.2：叙事脊柱 L1 ——「本幕」必须是**第一项**（它是这一场的意图，其余事实围绕它分档）。
       //   零 token 边界：开关关 / 模块缺席 / 合成失败 / 无排期 ⇒ 空串，**一项都不 push**，
       //   关闭时注入字节与 v2.541.7 逐字节一致（判据见 tests/scene-intent-v2542.js 的 A 段）。
@@ -1638,9 +1649,9 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v2.56.0: 补 `vis.life` —— 本分支只有模块总开关、没读可见性（见 SOURCES 上方注释），
       //   于是面板上这个源关掉后仍照常注入，是 v2.38.0「开关点了零效果」的原样复刻。
       //   口径与既有各源一致：**可见性关**与**模块缺席**都返回空串，两者都如实不注入。
-      if (vis.life && WA.life) { const lb = engineCall('life', function () { return WA.life.buildBlock(); }); if (lb) items.push({ source: '人物生活', content: lb }); }
+      if (vis.life && WA.life) { const lb = engineCall('life', function () { return WA.life.buildBlock(privateViewer); }); if (lb) items.push({ source: '人物生活', content: lb }); }
       // v2.53.0：因果与情报。模块或开关关闭时 buildBlock 返回空串，不注入。
-      if (vis.intel && WA.intel) { const ib = engineCall('intel', function () { return WA.intel.buildBlock(); }); if (ib) items.push({ source: '因果与情报', content: ib }); }
+      if (vis.intel && WA.intel) { const ib = engineCall('intel', function () { return WA.intel.buildBlock(privateViewer); }); if (ib) items.push({ source: '因果与情报', content: ib }); }
       // v2.54.0：资源与组织。模块或开关关闭时 buildBlock 返回空串，不注入。
       if (vis.org && WA.org) { const ob = engineCall('org', function () { return WA.org.buildBlock(); }); if (ob) items.push({ source: '资源与组织', content: ob }); }
       // v2.55.0：长线伏笔。只报逾期欠账，且不自动回收。
@@ -1738,7 +1749,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v2.119.0（拓展计划 ①）：人物多步计划。只报**当前那一步**与它的资源需求，
       //   不把整条计划摊开（摊开会让模型照着后续步骤往下演，把「他打算做」写成「他已经做了」）。
       //   受阻的步骤**照实报出受阻原因**——否则模型会把「卡住了」读成「正在推进」。
-      if (vis.plan && WA.plan) { const pl = engineCall('plan', function () { return WA.plan.buildBlock(); }); if (pl) items.push({ source: '人物计划', content: pl }); }
+      if (vis.plan && WA.plan) { const pl = engineCall('plan', function () { return WA.plan.buildBlock(privateViewer); }); if (pl) items.push({ source: '人物计划', content: pl }); }
       // v2.119.0（拓展计划 ②）：关系修复。只报**未了结**的伤害与还缺什么。
       //   特别注意本块**不给数值**：修复进度不是好感分，把数字写进正文等于替角色宣告「已原谅」，
       //   而那正是本模块要防的那件事（结案与否由 close 显式决定）。
@@ -1755,17 +1766,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v2.127.0（X2）：世界编年史。只报**已结算归档**里最近若干条（未结算暗流归既有 `currents` 源，
       //   两个源各答各的问题：那个答「此刻在酝酿什么」，这个答「此前发生过什么」）。
       //   显式标 hidden 的历史行由 `chrono.chronicle` 挡在表外，本块不另做一遍过滤。
-      // 同一轮的两条来源必须使用同一镜头；未登记不等于全知。
-      // 镜头显示开关不决定知情权限；只有所有来源都关闭才可跳过查询。
-      const pov = SOURCES.some(k => vis[k]) && WA.perspective?.current
-        ? engineCall('perspective', function () { return WA.perspective.current(); }) : null;
-      // V33 EX6：放行判据只在 perspective.reach 一处（此刻页镜头卡读同一条）。
-      const reach = pov && typeof WA.perspective.reach === 'function' ? WA.perspective.reach(pov) : null;
-      const omniscient = !!(reach && reach.omniscient);
-      const viewer = (reach && reach.viewer) || '';
       const archiveView = { excludeHorizon: !omniscient, excludePrivate: !omniscient };
-      // 私人叙事源共用：undefined 是显式全知，空串是无可授权的个人镜头。
-      const privateViewer = omniscient ? undefined : viewer || '';
       // 主观记忆候选集：显式全知不过滤（entries 为 undefined）；单人镜头只取本人持有的条目，
       //   一条都没有就返回 null，这一段不出（不拿别人的记忆填空）。
       const personalMemory = function () {
@@ -1781,8 +1782,13 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v2.230.0（拓展 N12）：六条新注入源的分支消费点。
       //   与 SOURCES 同批登记（只加源表不加分支 = 声明了没人消费）；
       //   各处一律 engineCall 包裹 + 先判开关，缺模块时静默不出块（不抛）。
-      if (vis.elsewhere && WA.elsewhere) { const eb = engineCall('elsewhere', function () { return WA.elsewhere.buildBlock(); }); if (eb) items.push({ source: '彼方档案', content: eb }); }
-      if (vis.livingWorld && WA.livingWorld) { const lwb = engineCall('livingWorld', function () { return WA.livingWorld.buildBlock(); }); if (lwb) items.push({ source: '真实世界运转', content: lwb }); }
+      // Dossiers and schedules are backstage inputs. Only current witnesses get a physical projection.
+      if (omniscient && vis.elsewhere && WA.elsewhere) { const b = engineCall('elsewhere', () => WA.elsewhere.buildBlock()); if (b) items.push({source:'彼方档案',content:b}); }
+      if (omniscient && vis.offstageQueue && WA.offstageQueue) { const b = engineCall('offstageQueue', () => WA.offstageQueue.buildBlock()); if (b) items.push({source:'退场人物',content:b}); }
+      if (vis.livingWorld && WA.livingWorld) {
+        const b = engineCall('livingWorld', () => WA.livingWorld.buildBlock(null, { audience: 'scene' }));
+        if (b) items.push({ source: '真实世界运转', content: b });
+      }
       if (vis.geoTracker && WA.geoTracker) { const gtb = engineCall('geoTracker', function () { return WA.geoTracker.buildBlock(); }); if (gtb) items.push({ source: '空间常识与位移', content: gtb }); }
       if (vis.spatialTopology && WA.spatialTopology) { const stb = engineCall('spatialTopology', function () { return WA.spatialTopology.buildBlock(); }); if (stb) items.push({ source: '分形空间拓扑', content: stb }); }
       if (vis.transitScheduler && WA.transitScheduler) { const tsb = engineCall('transitScheduler', function () { return WA.transitScheduler.buildBlock(); }); if (tsb) items.push({ source: '交通与滞留仲裁', content: tsb }); }
@@ -1945,7 +1951,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         const cPeople = sceneSee ? sceneSee.people : (Array.isArray(ctx.people) ? ctx.people : []);
         const cPlace = sceneSee ? sceneSee.place : (ctx.place || '');
         const cb = engineCall('injectCollector', function () {
-          const out = WA.injectCollector.buildBlock({ people: cPeople, place: cPlace, visibility: vis });
+          const out = WA.injectCollector.buildBlock({ people: cPeople, place: cPlace, visibility: vis, viewer: privateViewer });
           // 读数侧留痕：场景到底从哪来（真源 / ctx / 都没有），便于「选了但没变」时一眼分诊。
           try {
             if (WA.injectCollector.noteScene) {
@@ -2100,7 +2106,6 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       //   特别注意它**不与「因果与情报」重复**：那块讲「某人以为」（可错），
       //   本块讲「查到了哪」（必须有据）——若二者同形，「有人怀疑是他」就会被读成「查实是他」。
       if (vis.threads && WA.threads) { const tb = engineCall('threads', function () { return WA.threads.buildBlock(); }); if (tb) items.push({ source: '悬案', content: tb }); }
-      if (vis.offstageQueue && WA.offstageQueue) { const b = engineCall('offstageQueue', function () { return WA.offstageQueue.buildBlock(); }); if (b) items.push({ source: '退场人物', content: b }); }
       if (vis.actStep && WA.actStep) { const b = engineCall('actStep', function () { return WA.actStep.buildBlock(); }); if (b) items.push({ source: '行动回执', content: b }); }
       if (vis.tracePost && WA.tracePost) { const b = engineCall('tracePost', function () { return WA.tracePost.buildBlock(); }); if (b) items.push({ source: '可察觉的痕迹', content: b }); }
       if (vis.misbelief && WA.misbelief) { const b = engineCall('misbelief', function () { return WA.misbelief.buildBlock(privateViewer); }); if (b) items.push({ source: '他们以为', content: b }); }

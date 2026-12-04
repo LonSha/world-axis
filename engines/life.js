@@ -614,11 +614,11 @@
     return '（本面名额：' + parts.join('；')
       + '。未列出不等于没有——还在登记表上；名额只截断不筛选，不改任何既有事实）';
   }
-  function buildBlock() {
+  function buildBlock(viewer) {
     headRound();
     const cfg = settings(); if (!cfg.enabled || !WA.store) return '';
     const lines = [];
-    pickHead(Object.values((WA.store.get() || {}).people || {}).filter(function (p) { return p && p.life; }), headQuota(cfg, 'maxPeople', 8, DEF.maxPeople), '人物').forEach(function (p) {
+    pickHead(Object.values((WA.store.get() || {}).people || {}).filter(p => p && p.life && (viewer === undefined || (viewer && viewer === p.name))), headQuota(cfg, 'maxPeople', 8, DEF.maxPeople), '人物').forEach(function (p) {
       const goals = pickHead((p.life.goals || []).filter(function (x) { return x.status === 'active'; }), headQuota(cfg, 'maxItems', 4, DEF.maxItems), '目标');
       const cs = pickHead((p.life.commitments || []).filter(function (x) { return x.status === 'active'; }), headQuota(cfg, 'maxItems', 4, DEF.maxItems), '约定');
       if (!goals.length && !cs.length && !p.life.lastDecision) return;

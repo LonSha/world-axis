@@ -143,6 +143,16 @@
       phrase: '这身衣服的这次变更说不通：原因要解释得清（动作 / 环境 / 姿态 / 时间各只管自己够得着的那几处），升级也不能推翻已经写好的描写。'
     },
     {
+      id: 'refused', label: '这一步被系统拒了',
+      //   v2.624.0（R303）：覆盖率读数点名 5 条同族裸码 —— action-refused / chronicle-refused /
+      //   steps-refused / all-steps-refused / all-rejected / claim-rejected。它们说的都是
+      //   「这一步被规则挡回去了」（不是没做成、也不是缺参数），对玩家的下一步完全不同：
+      //   要换做法或先满足前提，而不是重试。
+      re: /(-refused$|-rejected$|^refused-)/i,
+      phrase: '这一步被规则挡回去了（不是你填错了，也不建议原样重试）：按提示换一种做法，' +
+        '或先把它的前提满足掉。'
+    },
+    {
       id: 'unmet', label: '条件还没满足',
       //   `not-authorized` 已被 permission 抢先命中（它更具体）；这里收剩下的 `not-*`。
       re: /^not(-|_)/i,

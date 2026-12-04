@@ -350,37 +350,8 @@
     return { ok: true, snap: snap };
   }
 
-  /**
-   * 提示词汇流块生产（注入管线）
-   */
-  function buildBlock(opts) {
-    const cfg = settings();
-    if (!cfg.enabled || !WA.store || !WA.store.get) return '';
-    const st = WA.store.get() || {};
-    const b = st.offstageLife;
-    if (!b || !b.characters) return '';
-
-    const filterWho = opts && opts.who ? String(opts.who) : '';
-    let list = Object.keys(b.characters).map(function (k) { return b.characters[k]; })
-      .filter(function (c) { return c && (c.roundsAway > 0 || (c.misadventures && c.misadventures.length > 0)); });
-
-    if (filterWho) {
-      list = list.filter(function (c) { return c.name === filterWho; });
-    } else {
-      list.sort(function (a, b) { return (b.roundsAway || 0) - (a.roundsAway || 0); });
-      list = list.slice(0, 6);
-    }
-
-    if (!list.length) return '';
-    const lines = ['【退场生活参考】（最后登记不等于当前位置；候选不得写成已发生经历，轮数不代表剧情耗时）：'];
-    list.forEach(function (c) {
-      const g = c.factStatus === 'reported' ? c.reunionGossip : '';
-      let line = '· ' + c.name + '（离场 ' + c.roundsAway + ' 轮）：最后登记地点「' + c.place + '」、活动「' + (c.doing || '未知') + '」、物品「' + (c.carriedItem || '未知') + '」；生活候选「' + (c.candidateDoing || '结合人物目标另行选择') + '」，非行动回执';
-      if (g) line += '；近期生活小插曲：「' + g + '」';
-      lines.push(line);
-    });
-    return lines.join('\n') + '\n';
-  }
+  // v2.624.0：老注入 fallback 已由 livingWorld/stagePresence 取代。当前零产品消费点，
+  //   按“无消费不导出”口径撤出提示词生产面，避免形成 self-only 死导出。
 
   function transactional(fn) {
     return function () {
@@ -406,7 +377,6 @@
     reunionSnap: transactional(reunionSnap),
     getOffstageCard: getOffstageCard,
     roster: roster,
-    buildBlock: buildBlock
   };
 
   if (typeof WA.registerModule === 'function') {
