@@ -80,6 +80,9 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席；
   //   不登记会被写进契约串，而冻结值不收它。
   'playerTodoPage',
+  // v2.628.0（R313）：手札「存档」页签渲染段（ui/pages/player-saves-page.js）—— 与
+  //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
+  'playerSavesPage',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

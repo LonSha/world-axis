@@ -8436,6 +8436,10 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   无头环境里 ui/pages/*.js 不装载 ⇒ 合法缺席。读者是 ui/journal.js 的 pageTodo
       //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报 ns 面漂移。
       'playerTodoPage',
+      // v2.628.0（R313）：手札「存档」页签渲染段（ui/pages/player-saves-page.js）——
+      //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
+      //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+      'playerSavesPage',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',
@@ -23894,6 +23898,20 @@ await runScript('./story-window-evidence-v2518.js');
     const rPT2627 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-todo-v2627.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPT2627.status === 0, 'player-todo 专锁 exit 0（实 ' + rPT2627.status + '）'
       + (rPT2627.status === 0 ? '' : ' :: ' + String(rPT2627.stdout || '').slice(-600)));
+  }
+  // v2.628.0（R313）：手札第 10 页签「存档」—— 存档管理员第一次接到玩家手上。
+  //   为什么单独成节：本页的失败形态与前三页**都不同族** ——
+  //   ① 「库读不出来」被渲染成「还没有存档」：玩家以为没存过，去重存一份把证据盖掉；
+  //   ② 「没装载 / 读坏 / 库是空的」三种话挤成一句：接错线时看起来像正常的空库；
+  //   ③ 一步就把世界换掉：恢复与删除都不可逆，触屏上按钮挨着按钮，点错一格的代价是
+  //      整个世界或一份存档；
+  //   ④ 存一档被拦下要确认：可撤销的动作白付一次点击，玩家会去学「乱点也一样」。
+  //   四者都不报错、都不影响开局，必须单独锁。
+  section('v2.628.0（R313）：玩家存档面 —— 读不出≠没存过 / 三态不塌 / 不可逆要两步 / 可撤销不拦');
+  {
+    const rPS2628 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-saves-v2628.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rPS2628.status === 0, 'player-saves 专锁 exit 0（实 ' + rPS2628.status + '）'
+      + (rPS2628.status === 0 ? '' : ' :: ' + String(rPS2628.stdout || '').slice(-600)));
   }
   // v2.542.2（叙事脊柱 L1）：注入面第一次有「这一场戏」，而不是 165 份并列事实。
   //   为什么单独成节：本模块的失败形态是**静默的** —— 开关关、无排期、张力算不出，

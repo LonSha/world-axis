@@ -84,6 +84,15 @@
     //   为什么放在「行动」之后、「设置」之前：前八页读世界 / 读自己记的 / 读身家 /
     //   动手；本页读**世界在等你什么**（决策队列），正接在「动手」之后，再往后才是配置。
     { id: 'todo', label: '待办' },
+    // v2.628.0（R313）：第 10 个页签「存档」。
+    //   为什么要有它：engines/checkpoints.js 是「存档 ≠ 保存过 = 分支」这一面的唯一实现
+    //   （具名槽位 / 父链 / 手动满拒收 slots-full / 版本迁移 / 导出导入 / 分支计划），
+    //   而 ui/journal.js 里搜「存档」零命中 —— 玩家够不到；ui/panel.js 的 #wa-par-* 是
+    //   playerArchive 的作品归档，不是这台的槽位。于是「我存过三档、能回到第二档」与
+    //   「我什么都没有、回不去」在玩家眼里同形。
+    //   为什么放在「待办」之后、「设置」之前：前九页读世界 / 读自己 / 动手 / 看决策队列，
+    //   本页管**退路**（把世界存回去、回到某一版），是动完手之后的事，再往后才是配置。
+    { id: 'saves', label: '存档' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -107,7 +116,8 @@
       // v2.627.0（R312）：'todo' 必须同批进枚举 —— 闭合集合，页签加了这里没加，
       //   settingsBus.normalize 会把 'todo' 归一回缺省 'now'，表现为「点待办 →
       //   重开手札又回到此刻」且零报错（R310 漏过一次，专锁 A11 已钉）。
-      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'settings'],
+      // v2.628.0（R313）：'saves' 必须同批进枚举（闭合集合，漏了会被归一回缺省 'now' 且零报错）。
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -203,6 +213,8 @@
     assets: '<path d="M9 3h6l-1 3h-4z"/><path d="M8 6h8l4 8c.8 1.6-.2 4-2 4.6H6c-1.8-.6-2.8-3-2-4.6z"/><path d="M9.5 13.5c1.8 1.2 3.2 1.2 5 0"/>',
     // v2.627.0（R312）：「待办」—— 三行清单 + 三个勾。读的是「世界在等你什么」。
     todo: '<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4.4 5l1.2 1.2L8 3.9"/><path d="M4.4 12l1.2 1.2L8 10.9"/><path d="M4.4 19l1.2 1.2L8 17.9"/>',
+    // v2.628.0（R313）：「存档」—— 一只带盖的匣子 + 里面的横条（归档 / 取回）。
+    saves: '<path d="M4 8h16v11H4z"/><path d="M3 5h18v3H3z"/><path d="M9 12h6"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
@@ -455,7 +467,18 @@
     }
     return WA.playerTodoPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, settings: pageSettings };
+  // v2.628.0（R313）：第 10 页「存档」。与前三页同一契约：
+  //   页面体在 ui/pages/player-saves-page.js，只调 stat() / list() 两个读口；
+  //   排版原语由本层注入。三个写口（save / restore / remove）在下面 onClick 的
+  //   save-now / restore-save / remove-save 分支里，后两个走页面导出的 gate() 两步确认。
+  function pageSaves(s) {
+    // ⚠ 字面形态：module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面。
+    if (!WA.playerSavesPage || typeof WA.playerSavesPage.page !== 'function') {
+      return empty('存档这一页缺席（ui/pages/player-saves-page.js 未装载）—— 这不是你没有存过档，是接线缺口。');
+    }
+    return WA.playerSavesPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';
@@ -639,6 +662,60 @@
     //      在语料里查到 ready 才动手，别的档位一律不当场执行；
     //   ③ 任何拒收都把 reason 原样念出来（不翻译成「失败了」）；
     //   ④ 成功后重绘 —— 但把状态回执留在 toast 上，不让「刚做完」这件事随重绘消失。
+    // v2.628.0（R313）：「存档」页的三件事 —— 存一档 / 恢复 / 删掉。
+    //   存一档：名字从输入框取，**本层不校验空名**（引擎的 missing-fields 更准，还带 need:'name'）。
+    //   恢复 / 删掉：两步确认，判据在 ui/pages/player-saves-page.js 导出的 gate() ——
+    //     逻辑只许有一份。上膛状态挂在 DOM 的 data-armed 上而不是本层闭包：
+    //     重绘即重置，避免「刚确认过删除，换一格也直接删」。
+    if (a === 'save-now') {
+      e.preventDefault();
+      const f = root.querySelector('#wj-sv-name');
+      const nm = f && typeof f.value === 'string' ? f.value.trim() : '';
+      const r = (WA.checkpoints && typeof WA.checkpoints.save === 'function')
+        ? WA.checkpoints.save(nm, {})
+        : { ok: false, reason: 'engine-absent' };
+      render();
+      // 拒收码原样念：slots-full（手动档满，引擎拒收而不是静默挤掉最旧）≠ disabled ≠ write-failed。
+      toast(r && r.ok ? ('已存下「' + String(r.name || nm) + '」（第 ' + String(r.count || 1) + ' 份）。')
+        : ('没存下：' + String((r && r.reason) || 'unknown')));
+      return;
+    }
+    if (a === 'restore-save' || a === 'remove-save') {
+      e.preventDefault();
+      const id = String(t.dataset.id || '');
+      if (!id) { toast('这一条没有 id。'); return; }
+      const g = (WA.playerSavesPage && typeof WA.playerSavesPage.gate === 'function')
+        ? WA.playerSavesPage.gate(a, t.dataset.armed === '1')
+        : 'arm';
+      if (g !== 'run') {
+        // 只上膛：把按钮改成「确认…」，并说清再点一次会发生什么。
+        t.dataset.armed = '1';
+        t.textContent = (a === 'restore-save' ? '确认恢复？' : '确认删掉？');
+        toast(a === 'restore-save'
+          ? '再点一次就回到这一档 —— 当前世界会被换掉。'
+          : '再点一次就删掉这一份 —— 删了回不来。');
+        return;
+      }
+      if (t.disabled) { return; }
+      t.disabled = true;
+      if (a === 'restore-save') {
+        const r = (WA.checkpoints && typeof WA.checkpoints.restore === 'function')
+          ? WA.checkpoints.restore(id, {})
+          : { ok: false, reason: 'engine-absent' };
+        render();
+        toast(r && r.ok ? '已回到那一档。' : ('没恢复：' + String((r && r.reason) || 'unknown')));
+      } else {
+        const r = (WA.checkpoints && typeof WA.checkpoints.remove === 'function')
+          ? WA.checkpoints.remove(id)
+          : { ok: false, reason: 'engine-absent' };
+        render();
+        if (r && r.ok) {
+          const orph = Array.isArray(r.orphans) ? r.orphans.length : 0;
+          toast('已删掉「' + String(r.name || id) + '」' + (orph > 0 ? ('；' + String(orph) + ' 份后代成了悬空父链（引擎不替你补）') : '') + '。');
+        } else { toast('没删掉：' + String((r && r.reason) || 'unknown')); }
+      }
+      return;
+    }
     if (a === 'do-action') {
       e.preventDefault();
       const actionId = String(t.dataset.action || '');

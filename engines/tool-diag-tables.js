@@ -645,6 +645,9 @@
     // v2.627.0（R312）：手札「待办」页签（ui/pages/player-todo-page.js）。
     //   真调 WA.playerTodoPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-todo-page.js': 'playerTodoPage',
+    // v2.628.0（R313）：手札「存档」页签（ui/pages/player-saves-page.js）。
+    //   真调 WA.playerSavesPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
+    'ui/pages/player-saves-page.js': 'playerSavesPage',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',
@@ -1104,6 +1107,7 @@
       // v2.626.0（R311）：手札「行动」页签渲染段同款（无头环境不装载 → optionalMissing）。
       'playerActionPage',
       'playerTodoPage',
+      'playerSavesPage',
     ];
 
   const UI_BINDINGS = [
@@ -2153,7 +2157,12 @@
     //   textContent），绑定断了就只剩「点了没反应」。排除 = 让判据闭嘴。
     //   故按既有口径登记，并把渲染采集面从 wa- 扩到 wa-|wj-：采集面只认前缀，缺了 wj-
     //   就看不见它们渲染过，登记之后必被「僵尸条目」判据当场报出。
-    { page: 'journal', ids: ['wj-out', 'wj-people'] }
+    // v2.628.0（R313）：手札「存档」页的命名输入框（#wj-sv-name）—— 存一档的唯一入口。
+    //   分层依据是**渲染条件**而不是想当然：它只在「存档」页签在场时由
+    //   ui/pages/player-saves-page.js 拼出，切到别的页签就不在场上。塞进 ids（无条件渲染）
+    //   会让 secUi 在其余九页报「缺失」—— 而那是**正确的缺席**。
+    //   为什么不能豁免掉：这是本页唯一的写口取数处，绑定断了就只剩「点了没反应」。
+    { page: 'journal', ids: ['wj-out', 'wj-people'], cond: ['wj-sv-name'] }
   ];
 
   /* ── v2.230.0（拓展 N12 接线面）：26 枚新引擎的端口表与只读采集节 ────────

@@ -137,6 +137,9 @@ const TIMEOUT_ARMED = {
   // v2.627.0（R312）：待办页专锁。同一套预算：真跑 6 组 + 4 次负控制（负控制要重跑渲染），
   //   1344000ms 是实际耗时的 400 倍以上，与上两把专锁同档。
   'player-todo-v2627': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
+  // v2.628.0（R313）：存档页专锁。同一套预算：真跑 6 组 + 5 次负控制（每次都要重跑渲染），
+  //   1344000ms 是实际耗时的 400 倍以上，与上三把专锁同档。
+  'player-saves-v2628': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'scene-intent-v2542': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'inject-tier-v2543': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'arc-phase-v2544': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
@@ -553,6 +556,8 @@ const ARMED_SITES = [
     anchor: "const rPX2626 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-action-v2626.js')]," },
   { key: 'player-todo-v2627', mode: 'spawn', kill: true,
     anchor: "const rPT2627 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-todo-v2627.js')]," },
+  { key: 'player-saves-v2628', mode: 'spawn', kill: true,
+    anchor: "const rPS2628 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-saves-v2628.js')]," },
   { key: 'scene-intent-v2542', mode: 'spawn', kill: true,
     anchor: "const rSI2542 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/scene-intent-v2542.js')]," },
   { key: 'inject-tier-v2543', mode: 'spawn', kill: true,
@@ -680,6 +685,9 @@ const GATES = [
   // v2.627.0（R312）：待办页专锁（七源聚合 / 三态不塌 / 名单不吞 / 入口不编）。
   //   raw 取实测：本锁 69 项、含 4 次负控制重跑渲染，比上两把略重。
   { key: 'player-todo-v2627', rel: 'tests/player-todo-v2627.js', argv: ['tests/player-todo-v2627.js'], kind: 'spawn', raw: 900, why: 'R312 玩家待办面专锁（七源聚合 / 三态不塌 / 名单不吞 / 入口不编）' },
+  // v2.628.0（R313）：存档页专锁（读不出≠没存过 / 三态不塌 / 不可逆要两步 / 可撤销不拦）。
+  //   raw 取实测：本锁 90 项、含 5 次负控制重跑渲染，比待办页略重。
+  { key: 'player-saves-v2628', rel: 'tests/player-saves-v2628.js', argv: ['tests/player-saves-v2628.js'], kind: 'spawn', raw: 950, why: 'R313 玩家存档面专锁（读不出≠没存过 / 三态不塌 / 不可逆要两步 / 可撤销不拦）' },
   { key: 'scene-intent-v2542', rel: 'tests/scene-intent-v2542.js', argv: ['tests/scene-intent-v2542.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L1 专锁 48 项（纯内存）' },
   { key: 'inject-tier-v2543', rel: 'tests/inject-tier-v2543.js', argv: ['tests/inject-tier-v2543.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L2 专锁 41 项（影子只读）' },
   { key: 'arc-phase-v2544', rel: 'tests/arc-phase-v2544.js', argv: ['tests/arc-phase-v2544.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L3 专锁 46 项（含环形挤出）' },

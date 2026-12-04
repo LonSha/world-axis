@@ -10865,3 +10865,94 @@ ui-binding-coverage / readme-slim 73 / member-surface / version-surface 14 / ite
 ④ 只验证到装载面 + 假 DOM 渲染面。真宿主 `127.0.0.1:8000` 仍不可达 ——
    七源在真长局里的条目形态、state 分布、以及「指路块会不会被玩家误读成可点」**都未在真宿主上验证**；
 ⑤ 本批**未跑全量回归**（用户已明确要求延后到 18 项全部完成后统一跑）：上面列的是定向面，不构成「整轮 0 红」。
+
+## R313 · v2.628.0 · 18 项清欠批 · 第 4 项：玩家存档管理员（checkpoints 的槽位第一次接到玩家手上）
+### 缺口还是量出来的，且与前四项同型
+`engines/checkpoints.js`（748 行）是「存档 ≠ 保存过 = 分支」这一面的唯一实现：
+具名槽位 / 父链 / 三档范围（global / module / scene）/ 版本迁移 / 导出导入 / 分支计划，
+导出面 28 个成员。**但 `ui/journal.js` 里搜「存档」零命中**：消费者只有 `ui/panel.js` 的开发者控件，
+而 `panel.js` 的 `#wa-par-*` 那一组是 playerArchive 的**作品归档**，不是这台槽位。
+于是「我存过三档」与「一档没存」在玩家眼里长得一样，恢复与删除更是只有开发者能点。
+与 R310（身家页）、R311（行动页）、R312（待办页）完全同型：引擎建好了、开发者面能看、玩家面零入口。
+### 这台引擎的四条承重设计（本页每一处写法都是照着它们定的）
+1. **库落在独立 localStorage 键**（`worldaxis_ckpt_v1_<chatId>`）：快照库不在世界状态里，
+   故「恢复世界」不会连带把快照清单抹掉 —— 玩家换档之后仍然看得见自己存过的每一份。
+2. `GUARDED = ['schemaVersion']` **永不被快照覆盖**：世界是哪一版由代码说了算，不由存档说了算。
+   存档载入一份旧世界的 schemaVersion 不算数 —— 这条是「存档不能改代码」的边界。
+3. 手动档满**拒收 `slots-full`**，而不是静默挤出最旧的那一份（v2.196.0 前的旧口径会让
+   「我存过了」与「那一份还在」被同一个 ok 混过去）。本页把拒收码**原样念**：`slots-full` ≠
+   `disabled` ≠ `write-failed`，三种「没存下」是三种不同的话。
+4. `remove` 是唯一合法删除口，删后如实报 `orphans`：后代档成为悬空父链时**不静默修补**，
+   由玩家自己决定。
+### 本页做三件事，其中两件必须两步
+新建 `ui/pages/player-saves-page.js`（179 行）+ `ui/journal.js` 第 10 个页签「存档」。
+- **看**：`stat()` 的水位三件事分开报（手动 X / 上限 Y / 还能存 Z），`manualOver > 0` 与
+  `libErr` 各自单独一行 —— 「满了」「还剩几格」「表可能不是真相」是三句不同的话。
+  `list()` 的槽位表带名字 / 范围中文 / 时间 / 自动标 / 父链 / 原档名 / 备注。
+- **存**：`save(name)`。名字**本层不校验空名**（引擎的 `missing-fields` 更准，还带 `need:'name'`）。
+- **回到 / 删掉**：`restore` / `remove`。这两件**必须两步**：前者把当前世界换掉（`store.transact` 覆盖顶层），
+  后者把一份档从库里删掉，两者都不可逆；手札是触屏、按钮挨着按钮，点错一格的代价是一整个世界或一份存档。
+  故第一次点**只上膛**（按钮变红、toast 说清再点一次会发生什么），第二次才真调引擎。
+**两步确认的唯一判据由页面导出**（`WA.playerSavesPage.gate(kind, armed)`），接线层照它走 ——
+逻辑只许有一份，UI 层与接线层各写一个「要不要确认」必然长出两个答案。
+**上膛状态挂在 DOM 的 `data-armed` 上，不挂在闭包**：本页是纯函数，重绘即重置；
+挂闭包会出现「刚才点过一次删除，现在点另一格也直接删」。
+### 刻意不做的四口（写进文件头如实登记，不是漏做）
+`branchPlan`（要回答「另开键还是覆盖当前世界」，那是选择题）/ `compare`（两张表并列，手札窄屏放不下）/
+`exportOne`·`importOne`（真宿主里要落文件或读剪贴板，本仓尚无「UI 拿文件」的既有通道）/
+`migrate`（版本面的事，玩家不该手动触发）。这四口在 `ui/panel.js` 已有开发者面控件，
+本页不重复、也不假装做了 —— 页面末尾直接告诉玩家「分支 / 两档对比 / 导出导入 / 版本迁移在完整面板」。
+### 首跑咬出的三个真缺陷（全部是它要治的那族病）
+1. **`index.js` 的装载行没落盘**：接线脚本报了 `wired ok`，但 `git status` 里没有 `index.js` ——
+   页面在盘上、journal 也接好了，`WA.playerSavesPage` 却是 `undefined` ⇒ 首屏永远走「接线缺口」降级行。
+   专锁 A1/A2 当场抓出。教训：**接线脚本的「成功」不等于「改了那个文件」**，改动必须由门禁读盘复核。
+2. **空表把「读不出来」挤成「还没有存档」**（C10）：`ls.ok === false && ls.err` 且 `slots` 为空时，
+   首版落进 `!slots.length` 分支说「还没有存档（库读得出来，是空的）」。这不是措辞问题 ——
+   玩家会因此以为自己没存过，去重存一份**把唯一的证据盖掉**。修法：空表分两种，
+   读得出来才说「还没有存档」，读不出来必须说「存档表读不出来（err）—— 这不是你没有存过档」。
+3. **`save-now` 也被拦去上膛**（F5）：首版 `gate()` 对所有 kind 都要求先上膛。
+   存一档不覆盖任何既有东西（满了引擎拒收 `slots-full`，不挤掉最旧），多按一次只是多一份重复档、删掉即可。
+   为一件可撤销的事加确认，玩家会去学「乱点也一样」——**确认一旦被滥用就失效**。
+   修法：`gate()` 只对 restore / remove 上膛，其余直接 `run`。
+### 专锁（tests/player-saves-v2628.js，90 项）
+A 接线面 27 / B 渲染面 14 / C 缺口面 12 / D 零写面 5 / E 注入面 3 / F 两向面 14 / N 负控制 5 条两向。
+N 组的五条：删引擎缺席守卫 ⇒ C1 现形；`gate()` 改恒返 `run` ⇒ F1/F2 现形；
+删「库读不出来」那段 ⇒ C8 现形；关掉超额手动档提示 ⇒ F11 现形；
+把「读不出来」的空表守卫关掉 ⇒ C10 现形（就是上面第 2 条缺陷，修完立刻把它锁上）。
+**每条负控制都两向**：先断言破坏锚点恰中 1 次，再断言判据变红 —— R242 N2 与 R312 N4 都栽过
+「破坏点被更靠前的分支遮住、判据照样绿」，这里不重蹈。
+### 账面回填（全部现场实测，不按「改了几处」推）
+- `readings-v2106`：`tools/sync-hardcoded.js --write`（refs 14996→15011、命名空间 705→706、
+  成员 7110→7113、dataOnly 933→934），同批 `dead-export-gate --update`（dead 2339→2339、
+  证据复核写入 2345 条）—— 硬顺序不变：不同批则 `ledgerDrift` 非空。**61 项全过**。
+- `module-cycle-gate-v2107` 七处：B1 731/731/727→**732/732/728**；B2 649+4788=5437→
+  **649+4791=5440**；B3 orderLen 667→**668**；B5 774/709/732→**775/709/733**；B6 差 65→**66**；
+  B10 47/54→**48/55**；B11 33→**34**。B2 的求法照旧不猜：`git worktree add --detach` 建干净树，
+  两侧各 `M.audit()` 取 `graph.edges` 做 `from|to|ns` 集合差 —— 实测**新增 3 条、消失 0 条**：
+  `ui/journal.js→ui/pages/player-saves-page.js [playerSavesPage]`、
+  `ui/pages/player-saves-page.js→engines/checkpoints.js [checkpoints]`、
+  `ui/journal.js→engines/checkpoints.js [checkpoints]`。三条全在调用期 ⇒ 装载期 649 不动。**65 项全过**。
+- `segment-extract-v2400` 四处：BASE_SECTION_CC 479→**480**、BASE_ASSERT_CC 5301→**5302**、
+  BASE_TEST_FILES 748→**749**、A11 阈值 1974→**1956**（上限 24045 = run.js 实测行数）。
+  A11 仍按判据公式 `26001 - runLines` 算，不按「本批加了几行」推（R312 那次踩过）。
+- `gate-timeout` 三表：新开的 spawn 调用点必须入表 —— TIMEOUT_ARMED / ARMED_SITES / GATES 各 +1，
+  现场 101→**102 处武装**（`armed 102 · sites 102 · budgetSites 102`，自洽）。
+- `ui-binding-coverage`：`#wj-sv-name` 登记进 `UI_BINDINGS` 的 journal 组 **cond 层**
+  （它只在「存档」页签在场时渲染，塞进 ids 会让 secUi 在其余九页报缺失 —— 而那是正确的缺席）。
+  100.0% · missing 0。
+### 回归读数（全是本批现场跑的）
+专锁 **90/0** · gate-timeout rc=0（102 处武装）· module-cycle-v2107 65 · segment-extract 128 ·
+readings-v2106 61 · export-contract / inventory（产品文件 732 · 命名空间 706 · 成员 7113）/
+test-surface（749 文件 / 674 锁）· reject-code / module-registry / dead-export 全 rc=0 ·
+ui-gate 60/0 · ui-a11y（1852 控件 100%）· journal-v2940 40 项 · ui-binding-coverage 100% ·
+readme-slim 73 · member-surface / version-surface / iteration-log 全 rc=0。
+### 如实边界
+① 本批**未抬版**（页面自述 v2.628.0，而 `manifest.json` 与 `index.js` 的 VERSION 仍停在 `2.624.0`）；
+   抬版必须单独成批；
+② 18 项里完成**第 4 项**（前 3 项：`afb8c167` / `5ec4dec6` / `472dbf56`），其余 14 项未开始；
+③ 四个口（分支 / 对比 / 导出导入 / 迁移）**刻意不做**，理由逐条写进文件头，这不是漏做；
+④ 只验证到装载面 + 假 DOM 渲染面。真宿主 `127.0.0.1:8000` 仍不可达 ——
+   真 localStorage 里 `worldaxis_ckpt_v1_*` 的形态、跨设备/跨会话的手感、以及「上膛后世界在后台转了」
+   （`data-armed` 挂在 DOM 上，重绘即重置，这是设计而不是 bug）**都未在真宿主上验证**；
+⑤ 本批**未跑全量回归**（用户已明确要求延后到 18 项全部完成后统一跑）：上面列的是定向面，
+   不构成「整轮 0 红」。

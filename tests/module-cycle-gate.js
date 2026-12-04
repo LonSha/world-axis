@@ -279,6 +279,11 @@ const UI_NS = {
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageTodo（真调 page(s, JCTX)）⇒ 不是 static-only。
   playerTodoPage: 'UI 手札「待办」页签(ui/pages/player-todo-page.js)',
+  // v2.628.0（R313）：手札「存档」页签（ui/pages/player-saves-page.js）。
+  //   与 tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /
+  //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+  //   读者是 ui/journal.js 的 pageSaves（真调 page(s, JCTX)）⇒ 不是 static-only。
+  playerSavesPage: 'UI 手札「存档」页签(ui/pages/player-saves-page.js)',
 };
 
 /**
