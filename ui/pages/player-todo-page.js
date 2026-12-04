@@ -1,0 +1,240 @@
+/**
+ * WorldAxis ui/pages/player-todo-page.js — 玩家待办面（v2.627.0，R312）
+ *
+ * ── 它治什么（现场量法）────────────────────────────────────────────
+ *   `core/unified-pending.js` 是全仓统一待办中心：七台引擎各出一个 `pending()` 口
+ *   （storyChoice / commission / investigation / aftermath / operations / farfield /
+ *   diplomacy），聚合成一份 `{state, hands, skipped, faults, total, items[]}`。
+ *   它的设计纪律写得很清楚（第 6–20 行）：三态可分辨、三张名单无论什么态都全量给出、
+ *   缺席必须点名而不是静默归零。
+ *   **但 `ui/` 下搜「待办」零命中** —— 这份聚合器只有两个消费者：
+ *   `engines/pending-recon.js`（两账对读器）与 `ui/panel.js` 的开发者面按钮。
+ *   玩家面一次都够不到。于是「世界有七件事等你决策」与「世界什么也没发生」
+ *   在玩家眼里长得一模一样。
+ *   这与 R310（身家页）、R311（行动页）是同一型缺口：引擎建好了、开发者面能看、
+ *   玩家面零入口。
+ *
+ * ── 本页只做一件事：把「世界在等你什么」摆出来，并如实说清哪条路通不通 ──
+ *   读：`WA.unifiedPending.collect()`（纯读，零世界写、零落盘）
+ *   指路：每条待办的 owner 引擎的写口叫什么，逐条点名（ENTRY 表）
+ *   不指路的地方，**当场说「没有」**：本页不给「去做」按钮。
+ *
+ * ── 为什么这一版不给写口（这是本轮最要紧的一条边界，不是偷懒）────────────
+ *   七源的写口形态互不相同，参数各要各的：
+ *     · `storyChoice.confirm(id, option)` —— option 必须是**选项 label 之一**
+ *       （engines/story-choice.js:167 用 `rec.options.filter(o => o.label === opt)` 匹配，
+ *        传 index 或 id 都会 `bad-value`）；
+ *     · `commission.advance/settle(id, …)` —— 还要看当前阶段；
+ *     · `investigation.reveal(id, …)` / `aftermath.repair(id, …)`；
+ *     · `operations.disburse/settle/handover(id, …)`；
+ *     · `farfield.deliver(id, …)`；
+ *     · `diplomacy.reply(id, …)` —— 提案有 proposed/countered 两态，回法不同。
+ *   把这七种语义压成一个「处理」按钮，等于**替玩家猜他选了哪个选项、拨了多少钱、
+ *   同不同意哪条条款**。那不是接线，那是伪造决策。
+ *   所以本页的交付边界是：**看见 + 指路**，写口留给后续各引擎自己的表单页
+ *   （每台引擎一张，参数按各自真源给）。这一点写进 ITERATION_LOG 的如实边界。
+ *
+ * ── 五条硬契约（与 player-assets-page / player-action-page 同规）─────────
+ *   ① 渲染零写世界：page() 只调 collect()（纯读）。本页**没有任何 data-wj 写控件**。
+ *   ② 缺席即报缺口：unifiedPending 不在场 ⇒ 显式写 core/unified-pending.js 的名字，
+ *      绝不渲染成「暂无待办」。「没装载」与「真没事」必须长得不一样。
+ *   ③ esc/sec/empty 由 ui/journal.js 注入，不自带兜底（转义单一真源）。
+ *   ④ 不猜语义：urgency 只认引擎给的三档，集合外原样回显（不吞、不翻译）；
+ *      模组名不认识就显 module 原名，不编中文名。
+ *   ⑤ 字面形态 `WA.unifiedPending.collect()` —— module-cycle-gate 的读面只认字面。
+ *
+ * ── 三态为什么必须分得开（照抄引擎自己的口径，不另立一套）───────────────
+ *   engine 的判法：faults 非空 ⇒ 'fault'；否则 list 非空 ⇒ 'ok'；否则 'empty'。
+ *   本页**不重算状态**，只透 `r.state`；若引擎给了个本页不认识的 state 值，
+ *   原样显示出来（`state=<值>`）而不是硬归到三档里 —— 引擎日后加第四态时，
+ *   这里要现形，不能被静默吞进 'ok'。
+ *   名单同理：hands / skipped / faults **四条分支全部渲染**，不是只在 fault 时给。
+ *   只报「共 0 项」而把「有 3 个模块没接上」吞掉，正是 unified-pending v2.298.0
+ *   当场修掉的那个病 —— 本页不能把它在 UI 层重新长出来。
+ */
+(function () {
+  'use strict';
+  const WA = window.WorldAxis = window.WorldAxis || {};
+
+  // 七个数据源的中文名。只做**显示**映射；集合外的 module 原样回显原名。
+  const MOD_LABEL = {
+    storyChoice: '故事分支',
+    commission: '委托履约',
+    investigation: '线索调查',
+    aftermath: '地点后果',
+    operations: '运营项目',
+    farfield: '远方在途',
+    diplomacy: '外交提案'
+  };
+  // 每源的写口（**只点名，不代拨号**）。这里列出的每一个函数名都会被专锁
+  // `tests/player-todo-v2627.js` 拿去核对「该引擎的导出面上真的存在这个函数」——
+  // 哪天某个入口被改名/删掉，本页会立刻变成一句谎话，故必须两向钉住。
+  const ENTRY = {
+    storyChoice: { verb: '选择走向', fns: ['confirm'] },
+    commission: { verb: '推进 / 结算 / 取消', fns: ['advance', 'settle', 'cancel'] },
+    investigation: { verb: '深入 / 定案揭示', fns: ['investigate', 'reveal'] },
+    aftermath: { verb: '查看 / 复访修复', fns: ['inspect', 'repair'] },
+    operations: { verb: '拨款 / 结项 / 交接', fns: ['disburse', 'settle', 'handover'] },
+    farfield: { verb: '送达 / 已闻', fns: ['deliver', 'heard'] },
+    diplomacy: { verb: '答复 / 签署', fns: ['reply', 'sign'] }
+  };
+  const URG = {
+    high: { order: 0, label: '要紧' },
+    medium: { order: 1, label: '该办' },
+    low: { order: 2, label: '不急' }
+  };
+  function modName(m) {
+    const k = String(m == null ? '' : m);
+    return MOD_LABEL[k] || k || '（未知来源）';
+  }
+  function page(s, ctx) {
+    ctx = ctx || {};
+    // ③ 注入契约：缺注入必须当场说缺了什么 —— 静默抛 TypeError 会让整页白屏，
+    //   而白屏与「这一页没内容」在玩家眼里一样。
+    if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
+      return '<div class="wj-empty">待办这一页缺注入符号（esc / sec / empty 由 ui/journal.js 提供）'
+        + ' —— 这是接线缺口，不是没有事要办。</div>';
+    }
+    const esc = ctx.esc, sec = ctx.sec, empty = ctx.empty;
+    // ② 聚合器缺席 ⇒ 点名。绝不能渲染成「暂无待办」。
+    if (!WA.unifiedPending || typeof WA.unifiedPending.collect !== 'function') {
+      return empty('待办这一页缺席（core/unified-pending.js 未装载）—— 这不是世界上没有事等你，是接线缺口。');
+    }
+    // ① 纯读。抛错也不能被吞成「没事」：读面坏了要看得见。
+    let r = null;
+    try { r = WA.unifiedPending.collect(); } catch (e) {
+      return empty('待办中心读取时抛错（' + esc(String((e && (e.message || e)) || 'unknown'))
+        + '）—— 这是读不出来，不是没有事要办。');
+    }
+    if (!r || typeof r !== 'object') {
+      return empty('待办中心没有返回值 —— 这是读不出来，不是没有事要办。');
+    }
+    const items = Array.isArray(r.items) ? r.items : [];
+    const hands = Array.isArray(r.hands) ? r.hands : [];
+    const skipped = Array.isArray(r.skipped) ? r.skipped : [];
+    const faults = Array.isArray(r.faults) ? r.faults : [];
+    const st = String(r.state == null ? '' : r.state);
+    const known = st === 'ok' || st === 'empty' || st === 'fault';
+
+    let html = '';
+    // 状态横幅：三态各自一句话。fault 排在**最前面**（引擎的优先级也是 fault 优先），
+    //   因为「有模块坏了」这件事不能被随后正常列表的观感盖过去。
+    if (st === 'fault') {
+      html += '<p class="wj-hint wj-hint-hot">待办读取有故障：'
+        + esc(String(faults.length)) + ' 个模块报错。下面列出来的只是**还能读到的**部分，'
+        + '不完整 —— 这不是「世界没事」，是读面坏了。</p>';
+    } else if (st === 'empty') {
+      html += '<p class="wj-hint">世界此刻没有待办：' + esc(String(hands.length))
+        + ' 个模块都接通且正常读回，只是都没产出。</p>';
+    } else if (st === 'ok') {
+      html += '<p class="wj-hint">世界在等你 ' + esc(String(items.length)) + ' 件事'
+        + (Number(r.highCount) > 0 ? '（其中要紧 ' + esc(String(r.highCount)) + ' 件）' : '') + '。</p>';
+    } else {
+      // ⑤ 本页不认识的 state 原样回显 —— 引擎加第四态时这里必须现形。
+      html += '<p class="wj-hint wj-hint-hot">待办中心给了本页不认识的 state='
+        + esc(st || '（空）') + '，下面按原始字段照排。</p>';
+    }
+
+    // ── 主体：按来源分组，组内按 urgency 排序 ──
+    //   `order` 必须在 if 外面声明：指路块（entryBlock）在 items 为空时也要工作
+    //   —— 首版把它写在 `if (items.length)` 块里，空表分支当场 ReferenceError，
+    //   而抛错发生在渲染中途 ⇒ 整页白屏（专锁 B 组现场咬出）。空表也要能指路。
+    const order = [];
+    const groups = {};
+    if (items.length) {
+      items.forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        const m = String(it.module || '');
+        if (!groups[m]) { groups[m] = []; order.push(m); }
+        groups[m].push(it);
+      });
+      // 组序：引擎给的数组顺序就是源顺序（PROBES 顺序），照它排，不另立顺序。
+      order.forEach(function (m) {
+        const list = groups[m].slice().sort(function (a, b) {
+          const oa = URG[a.urgency] ? URG[a.urgency].order : 3;
+          const ob = URG[b.urgency] ? URG[b.urgency].order : 3;
+          return oa - ob;
+        });
+        const rows = list.map(function (it) {
+          const title = it.title ? String(it.title) : (it.id ? String(it.id) : '（无标题）');
+          const sum = it.summary ? String(it.summary) : '';
+          const u = URG[it.urgency];
+          // 集合外的 urgency 原样回显（不吞、不猜成「不急」）。
+          const tag = u ? u.label : ('urgency=' + String(it.urgency == null ? '' : it.urgency));
+          const id = it.id ? String(it.id) : '';
+          return '<li><b>' + esc(title) + '</b>'
+            + '<span>' + esc(tag) + (sum ? ' · ' + esc(sum) : '') + '</span>'
+            + (id ? '<em>' + esc(id) + '</em>' : '') + '</li>';
+        }).join('');
+        html += sec(modName(m) + '（' + list.length + '）', '<ul class="wj-list">' + rows + '</ul>');
+      });
+      // 截断提示：引擎若按上限截过，total > items.length 要如实说。
+      const total = Number(r.total || 0);
+      if (total > items.length) {
+        html += '<p class="wj-hint">还有 ' + esc(String(total - items.length)) + ' 项没列出（引擎按上限截断）。</p>';
+      }
+    }
+
+    // ── 指路块：每源的写口在哪（只点名，不代拨号）──
+    html += entryBlock(esc, sec, order.length ? order : hands);
+
+    // ── 三张名单：无论什么态都全量给出 ──
+    if (hands.length) {
+      html += sec('已接通（' + hands.length + '）', '<ul class="wj-list">' + hands.map(function (m) {
+        return '<li><b>' + esc(modName(m)) + '</b></li>';
+      }).join('') + '</ul>');
+    }
+    if (skipped.length) {
+      html += sec('没接上（' + skipped.length + '）', '<ul class="wj-list">' + skipped.map(function (x) {
+        const m = x && x.module;
+        const why = x && x.reason ? String(x.reason) : 'unknown';
+        const detail = x && x.detail ? String(x.detail) : '';
+        // reason 原样念（absent ≠ no-entry），detail 是引擎给的人话 —— 都不翻译。
+        return '<li><b>' + esc(modName(m)) + '</b><span>' + esc(why) + (detail ? ' · ' + esc(detail) : '')
+          + '</span></li>';
+      }).join('') + '</ul>');
+    }
+    if (faults.length) {
+      html += sec('读坏了（' + faults.length + '）', '<ul class="wj-list">' + faults.map(function (x) {
+        const m = x && x.module;
+        const msg = x && x.msg ? String(x.msg) : 'unknown';
+        return '<li><b>' + esc(modName(m)) + '</b><span>' + esc(msg) + '</span></li>';
+      }).join('') + '</ul>');
+    }
+    if (!known) html += '<p class="wj-hint">state 不认识，本页不替它归类。</p>';
+    return html;
+  }
+
+  /**
+   * 指路块。它只对**本页真的看见过的源**点名（`mods` 来自本次 collect 的 groups /
+   * hands），不把 ENTRY 表整张铺出来 —— 否则「这一局根本没开外交」也会被念一句
+   * 「外交的写口在哪」，等于把未启用的机制说成待办。
+   */
+  function entryBlock(esc, sec, mods) {
+    const seen = [];
+    (Array.isArray(mods) ? mods : []).forEach(function (m) {
+      const k = String(m || '');
+      if (!k || seen.indexOf(k) >= 0) return;
+      seen.push(k);
+    });
+    const rows = [];
+    seen.forEach(function (m) {
+      const e = ENTRY[m];
+      if (!e) return;   // 表里没有的源，宁可不指路，也不编一个入口
+      const owner = WA[m];
+      const alive = e.fns.filter(function (fn) {
+        return owner && typeof owner[fn] === 'function';
+      });
+      const dead = e.fns.filter(function (fn) { return alive.indexOf(fn) < 0; });
+      rows.push('<li><b>' + esc(modName(m)) + '</b><span>' + esc(e.verb) + '</span>'
+        + '<em>' + esc(alive.length ? alive.join(' / ') : '（写口一个都不在）') + '</em>'
+        + (dead.length ? '<i>' + esc('缺 ' + dead.join(' / ')) + '</i>' : '') + '</li>');
+    });
+    if (!rows.length) return '';
+    return sec('这些事怎么动（入口在引擎里，手札暂无表单）',
+      '<ul class="wj-list">' + rows.join('') + '</ul>'
+      + '<p class="wj-hint">本条只做点名：七源的写口参数各不相同（选项 label / 阶段 / '
+      + '金额 / 条款），本页不代玩家猜选项。</p>');
+  }
+  WA.playerTodoPage = { VERSION: '2.627.0', page: page };
+})();

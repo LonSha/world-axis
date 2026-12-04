@@ -134,6 +134,9 @@ const TIMEOUT_ARMED = {
   'story-continuity-v2625': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'player-assets-v2625': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'player-action-v2626': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
+  // v2.627.0（R312）：待办页专锁。同一套预算：真跑 6 组 + 4 次负控制（负控制要重跑渲染），
+  //   1344000ms 是实际耗时的 400 倍以上，与上两把专锁同档。
+  'player-todo-v2627': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'scene-intent-v2542': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'inject-tier-v2543': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'arc-phase-v2544': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
@@ -548,6 +551,8 @@ const ARMED_SITES = [
     anchor: "const rPA2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-assets-v2625.js')]," },
   { key: 'player-action-v2626', mode: 'spawn', kill: true,
     anchor: "const rPX2626 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-action-v2626.js')]," },
+  { key: 'player-todo-v2627', mode: 'spawn', kill: true,
+    anchor: "const rPT2627 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-todo-v2627.js')]," },
   { key: 'scene-intent-v2542', mode: 'spawn', kill: true,
     anchor: "const rSI2542 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/scene-intent-v2542.js')]," },
   { key: 'inject-tier-v2543', mode: 'spawn', kill: true,
@@ -672,6 +677,9 @@ const GATES = [
   { key: 'story-continuity-v2625', rel: 'tests/story-continuity-v2625.js', argv: ['tests/story-continuity-v2625.js'], kind: 'spawn', raw: 1200, why: 'R305–R306 叙事闭环三件专锁（失约回声 / 推进留痕 / 玩家视图）' },
   { key: 'player-assets-v2625', rel: 'tests/player-assets-v2625.js', argv: ['tests/player-assets-v2625.js'], kind: 'spawn', raw: 1200, why: 'R310 身家页专锁（六台聚合 / 缺席报缺口 / 零写世界 / 五处登记）' },
   { key: 'player-action-v2626', rel: 'tests/player-action-v2626.js', argv: ['tests/player-action-v2626.js'], kind: 'spawn', raw: 1200, why: 'R311 玩家动作面专锁（三档分组 / 缺席点名 / 零写 / 幂等键稳定）' },
+  // v2.627.0（R312）：待办页专锁（七源聚合 / 三态不塌 / 名单不吞 / 入口不编）。
+  //   raw 取实测：本锁 69 项、含 4 次负控制重跑渲染，比上两把略重。
+  { key: 'player-todo-v2627', rel: 'tests/player-todo-v2627.js', argv: ['tests/player-todo-v2627.js'], kind: 'spawn', raw: 900, why: 'R312 玩家待办面专锁（七源聚合 / 三态不塌 / 名单不吞 / 入口不编）' },
   { key: 'scene-intent-v2542', rel: 'tests/scene-intent-v2542.js', argv: ['tests/scene-intent-v2542.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L1 专锁 48 项（纯内存）' },
   { key: 'inject-tier-v2543', rel: 'tests/inject-tier-v2543.js', argv: ['tests/inject-tier-v2543.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L2 专锁 41 项（影子只读）' },
   { key: 'arc-phase-v2544', rel: 'tests/arc-phase-v2544.js', argv: ['tests/arc-phase-v2544.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L3 专锁 46 项（含环形挤出）' },

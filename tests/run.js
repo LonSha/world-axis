@@ -8430,6 +8430,12 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   无头环境里 ui/pages/*.js 不装载 ⇒ 合法缺席。读者是 ui/journal.js 的 pageAct
       //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报 ns 面漂移。
       'playerActionPage',
+      // v2.627.0（R312）：手札「待办」页签渲染段（ui/pages/player-todo-page.js）——
+      //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
+      //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+      //   无头环境里 ui/pages/*.js 不装载 ⇒ 合法缺席。读者是 ui/journal.js 的 pageTodo
+      //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报 ns 面漂移。
+      'playerTodoPage',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',
@@ -23874,6 +23880,20 @@ await runScript('./story-window-evidence-v2518.js');
     const rPX2626 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-action-v2626.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPX2626.status === 0, 'player-action 专锁 exit 0（实 ' + rPX2626.status + '）'
       + (rPX2626.status === 0 ? '' : ' :: ' + String(rPX2626.stdout || '').slice(-600)));
+  }
+  // v2.627.0（R312）：手札第 9 页签「待办」—— 七源待办聚合第一次接到玩家手上。
+  //   为什么单独成节：本页的失败形态**全部是静默的**，且与上两节又不同族 ——
+  //   ① 七件事等你决策 与 什么也没发生 在玩家眼里同形（页面没接进 TABS）；
+  //   ② 三态塌成一态：fault 被渲染成「世界没事」，那个坏掉的模块就永远沉默
+  //      （正是 core/unified-pending.js v2.298.0 修掉的病，不能在 UI 层长回来）；
+  //   ③ 名单被吞：只报「共 N 项」而把「有 3 个源没接上 / 2 个读坏了」藏起来；
+  //   ④ 指路块编造入口：点名的写口若在导出面上不存在，玩家按指引去做就是空的。
+  //   四者都不报错、都不影响开局，必须单独锁。
+  section('v2.627.0（R312）：玩家待办面 —— 七源聚合 / 三态不塌 / 名单不吞 / 入口不编');
+  {
+    const rPT2627 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-todo-v2627.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rPT2627.status === 0, 'player-todo 专锁 exit 0（实 ' + rPT2627.status + '）'
+      + (rPT2627.status === 0 ? '' : ' :: ' + String(rPT2627.stdout || '').slice(-600)));
   }
   // v2.542.2（叙事脊柱 L1）：注入面第一次有「这一场戏」，而不是 165 份并列事实。
   //   为什么单独成节：本模块的失败形态是**静默的** —— 开关关、无排期、张力算不出，

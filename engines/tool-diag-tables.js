@@ -642,6 +642,9 @@
     //   真调 WA.playerActionPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     //   不登记会被「诊断清单覆盖全部磁盘模块」当场报缺这个文件。
     'ui/pages/player-action-page.js': 'playerActionPage',
+    // v2.627.0（R312）：手札「待办」页签（ui/pages/player-todo-page.js）。
+    //   真调 WA.playerTodoPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
+    'ui/pages/player-todo-page.js': 'playerTodoPage',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',
@@ -1100,6 +1103,7 @@
       'playerAssetsPage',
       // v2.626.0（R311）：手札「行动」页签渲染段同款（无头环境不装载 → optionalMissing）。
       'playerActionPage',
+      'playerTodoPage',
     ];
 
   const UI_BINDINGS = [

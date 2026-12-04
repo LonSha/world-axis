@@ -75,6 +75,15 @@
     //   为什么放在「身家」之后、「设置」之前：前七页是读（读世界 / 读自己记的 /
     //   读自己的身家），本页是**动**（把手伸进世界）；动完再往后才是配置。
     { id: 'act', label: '行动' },
+    // v2.627.0（R312）：第 9 个页签「待办」。
+    //   为什么要有它：core/unified-pending.js 把七台引擎的 pending() 聚合成一份
+    //   三态读数（state / hands / skipped / faults / items），设计纪律写得很清楚
+    //   —— 但消费者只有 engines/pending-recon.js（两账对读器）与 ui/panel.js 的
+    //   开发者按钮。玩家面搜「待办」零命中，于是「七件事等你决策」与「什么也没发生」
+    //   在玩家眼里同形。本页把聚合读数端到玩家眼前，并把「哪一源没接上/读坏了」单列。
+    //   为什么放在「行动」之后、「设置」之前：前八页读世界 / 读自己记的 / 读身家 /
+    //   动手；本页读**世界在等你什么**（决策队列），正接在「动手」之后，再往后才是配置。
+    { id: 'todo', label: '待办' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -95,7 +104,10 @@
       //   表现为「点身家 → 重开手札又回到此刻」且零报错。这正是本文件头注释里
       //   警告过的同款病（旧版本删掉某档后磁盘留一个永远切不过去的值）。
       //   首版漏了这一处，专锁也没咬到 —— 现已补判据（A11）。
-      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'settings'],
+      // v2.627.0（R312）：'todo' 必须同批进枚举 —— 闭合集合，页签加了这里没加，
+      //   settingsBus.normalize 会把 'todo' 归一回缺省 'now'，表现为「点待办 →
+      //   重开手札又回到此刻」且零报错（R310 漏过一次，专锁 A11 已钉）。
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -189,6 +201,8 @@
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
     // v2.625.0（EA-1）：「身家」—— 一只钱袋（扎口 + 袋身 + 袋底弧线）。读的是手头/欠账/当票/成色。
     assets: '<path d="M9 3h6l-1 3h-4z"/><path d="M8 6h8l4 8c.8 1.6-.2 4-2 4.6H6c-1.8-.6-2.8-3-2-4.6z"/><path d="M9.5 13.5c1.8 1.2 3.2 1.2 5 0"/>',
+    // v2.627.0（R312）：「待办」—— 三行清单 + 三个勾。读的是「世界在等你什么」。
+    todo: '<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4.4 5l1.2 1.2L8 3.9"/><path d="M4.4 12l1.2 1.2L8 10.9"/><path d="M4.4 19l1.2 1.2L8 17.9"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
@@ -429,7 +443,19 @@
     }
     return WA.playerActionPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, settings: pageSettings };
+  // v2.627.0（R312）：第 9 页「待办」。与 pageAssets / pageAct 同一契约：
+  //   页面体在 ui/pages/player-todo-page.js，只拼 HTML（只调 unifiedPending.collect()
+  //   这个纯读口），排版原语由本层注入。本页**零写控件** —— 七源的写口参数各不相同
+  //   （选项 label / 阶段 / 金额 / 条款），压成一个「处理」按钮等于替玩家伪造决策，
+  //   故本版只做「看见 + 指路」，写口留给各引擎自己的表单页。
+  function pageTodo(s) {
+    // ⚠ 字面形态：module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面。
+    if (!WA.playerTodoPage || typeof WA.playerTodoPage.page !== 'function') {
+      return empty('待办这一页缺席（ui/pages/player-todo-page.js 未装载）—— 这不是世界上没有事等你，是接线缺口。');
+    }
+    return WA.playerTodoPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';

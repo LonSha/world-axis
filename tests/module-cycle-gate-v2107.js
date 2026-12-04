@@ -362,7 +362,12 @@ function runAll(A) {
   //   +1 = 新建的 ui/pages/player-action-page.js：它进产品面（ui/ 在 DIRS 里）、
   //   别名形态与既有两个页一致（`const WA = window.WorldAxis = window.WorldAxis || {};`）、
   //   且真读 WA.actionDesk / WA.world ⇒ 「有引用」同步 +1。口径一字未改。
-  A(a.files === 730 && a.aliasFiles === 730 && a.refFiles === 726,
+  // v2.627.0（R312 待办页）跟位：730/730/726 → 731/731/727（三数同步 +1）。
+  //   +1 = 新建的 ui/pages/player-todo-page.js：它进产品面（ui/ 在 DIRS 里）、
+  //   别名形态与既有两个页逐字一致、且真读 WA.unifiedPending ⇒ 「有引用」同步 +1。口径一字未改。
+  //   ⚠ 首版曾写成 typeof 三元形态，现场报 730/729/726（文件面认它、ALIAS_RE 不认它）——
+  //   那是让静态图瞎一只眼，不是判据放宽；改成标准形态后三数归位。
+  A(a.files === 731 && a.aliasFiles === 731 && a.refFiles === 727,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -714,7 +719,14 @@ function runAll(A) {
   //     ui/pages/player-action-page.js → index.js [mainWin]             （同上，读玩家身份）
   //     ui/pages/player-action-page.js → engines/world.js [world]       （where 取地点）
   //   恒等式 649 + 4786 = 5435 当场成立。
-  A(a.edgesLoad === 649 && a.edgesCall === 4786 && a.edgesAll === 5435 && a.identityOk,
+  // v2.627.0（R312 待办页）跟位：649 / 4786 / 5435 → 649 / 4788 / 5437（调用期 +2、装载期不动）。
+  //   装载期不动的理由与 R311 同款：新页面在装载期一个 ns 都不读，也不调 WA.registerModule。
+  //   调用期 +2 的构成（**用 git worktree 把 HEAD 与工作区各跑一遍 audit() 求边集差**，
+  //   实测新增 2 条、消失 0 条）：
+  //     ui/journal.js → ui/pages/player-todo-page.js [playerTodoPage]（pageTodo 真调 page(s, JCTX)）
+  //     ui/pages/player-todo-page.js → core/unified-pending.js [unifiedPending]（collect() 纯读）
+  //   恒等式 649 + 4788 = 5437 当场成立。
+  A(a.edgesLoad === 649 && a.edgesCall === 4788 && a.edgesAll === 5437 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -829,7 +841,10 @@ function runAll(A) {
 // v2.626.0（R311）：LOAD_ORDER 665 → 666（index.js 的装载清单多一行
   //   'ui/pages/player-action-page.js'）。order-violation 仍 0：新页面排在 ui/journal.js 之前，
   //   而它只读早已在前的 action-desk 与 core/world ⇒ 无逆序。
-  A(a.edgesLoad >= 20 && a.orderLen === 666,
+  // v2.627.0（R312）：LOAD_ORDER 666 → 667（index.js 的装载清单多一行
+  //   'ui/pages/player-todo-page.js'）。order-violation 仍 0：新页面排在 ui/journal.js 之前，
+  //   而它只读早已在前的 core/unified-pending ⇒ 无逆序。
+  A(a.edgesLoad >= 20 && a.orderLen === 667,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -953,7 +968,12 @@ function runAll(A) {
   //   账本 709 不动 —— ui 层新 ns 按既有口径不进 module-registry-ledger.json，
   //     它登记在 UI_NS（四处副本），已同批补齐；
   //   读面 +1 = pageAct 在 ui/journal.js 里真调它（其余两处登记面不新增 (file,ns) 对）。
-  A(a.nsProvided === 773 && a.nsLedger === 709 && a.nsRead === 731,
+  // v2.627.0（R312）跟位：773/709/731 → 774/709/732。
+  //   提供方 +1 = 新页面提供 WA.playerTodoPage；
+  //   账本 709 不动 —— ui 层新 ns 按既有口径不进 module-registry-ledger.json，
+  //     它登记在 UI_NS（四处副本），已同批补齐；
+  //   读面 +1 = pageTodo 在 ui/journal.js 里真调它（其余登记面不新增 (file,ns) 对）。
+  A(a.nsProvided === 774 && a.nsLedger === 709 && a.nsRead === 732,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽
@@ -981,7 +1001,11 @@ function runAll(A) {
 // v2.626.0（R311）跟位：差 63 → 64（提供方 +1、账本不动 ⇒ 差 +1）。
   //   与 renderPerf / playerEntryForms / playerAssetsPage 三条完全同型：ui 层 ns 刻意不进账本，
   //   只在 UI_NS（四处副本）登记 ⇒ 差值天然 +1。强约束未动：nsFaceDrift 仍必须为 0。
-  A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 64,
+  // v2.627.0（R312）跟位：差 64 → 65（提供方 +1、账本不动 ⇒ 差 +1）。
+  //   与 renderPerf / playerEntryForms / playerAssetsPage / playerActionPage 四条完全同型：
+  //   ui 层 ns 刻意不进账本，只在 UI_NS（四处副本）登记 ⇒ 差值天然 +1。
+  //   强约束未动：nsFaceDrift 仍必须为 0。
+  A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 65,
     'B6 ns 面差 ' + (a.nsProvided - a.nsLedger) + ' 个全部有登记理由（入口/UI/内部前缀），零未登记漂移');
   // v2.153.0（RX5+RX6）：零读 ns 22 → 21（plotGauge 与 branchTree 都被 tool-diag 与面板真读，
   //   从零读名单里离场）。
@@ -1048,7 +1072,9 @@ A(a.deadNs.length === 46, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
 //   且它有真读者（ui/journal.js 的 pageAssets）⇒ 计入「在用」而非零读。
 // v2.626.0（R311）跟位：45/52 → 46/53。登记表 +1 项 = playerActionPage（由 UI_NS 四处副本登记），
   //   且它有真读者（ui/journal.js 的 pageAct）⇒ 计入「在用」而非零读。
-  A(a.registeredUsed === 46 && a.registeredTotal === 53,
+  // v2.627.0（R312）跟位：46/53 → 47/54。登记表 +1 项 = playerTodoPage（由 UI_NS 四处副本登记），
+  //   且它有真读者（ui/journal.js 的 pageTodo）⇒ 计入「在用」而非零读。
+  A(a.registeredUsed === 47 && a.registeredTotal === 54,
     'B10 登记面在用 ' + a.registeredUsed + '/' + a.registeredTotal
     + '（v2.600.0 实测：未在用的 7 个均属取数型入口 ns，只在 index.js 内部自用；v2.181.0：UI 主题层 9 个 ns 全部接上真读者）');
   // v2.153.0（RX5+RX6）：两个新引擎进账本 ⇒ 账本缺项文件面收缩，缺项 5 不变（UI 层仍 4 文件）。
@@ -1069,7 +1095,10 @@ A(a.deadNs.length === 46, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
 // v2.626.0（R311）跟位：31 → 32。缺项 = index.js + 32 个 ui 文件里不进账本的那一本；
   //   新增的正是 ui/pages/player-action-page.js（ui 层有意不进 module-registry 账本，
   //   与 B5「账本 709 不动」同源）。
-  A(a.runtimeMissing === 32 && a.ledgerAvailable,
+  // v2.627.0（R312）跟位：32 → 33。缺项 = index.js + 33 个 ui 文件里不进账本的那一本；
+  //   新增的正是 ui/pages/player-todo-page.js（ui 层有意不进 module-registry 账本，
+  //   与 B5「账本 709 不动」同源）。
+  A(a.runtimeMissing === 33 && a.ledgerAvailable,
     'B11 账本缺项文件 ' + a.runtimeMissing + ' 个（入口 + 十二个 ui 文件，如实报出）');
   // 次序判据方向的两向自证（用假产品面，不碰真文件）
   const fakeOk = M.audit({

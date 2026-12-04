@@ -10792,3 +10792,76 @@ member-surface / version-surface 14 全 rc=0。
 ③ 只验证到装载面 + 假 DOM 渲染面。真宿主 `127.0.0.1:8000` 仍不可达 ——
    三档在真长局里的排版、点「去做」之后世界的实际变化，**都未在真宿主上验证过**；
 ④ 本批**未跑全量回归**：上面列的是定向面，不构成「整轮 0 红」。
+## R312 · v2.627.0 · 18 项清欠批 · 第 3 项：玩家待办面（七源待办聚合第一次接到玩家手上）
+### 缺口还是量出来的，且与前两项同型
+`core/unified-pending.js`（298 行）把七台引擎的 `pending()` 聚合成一份三态读数：
+`{state, hands, skipped, faults, total, highCount, items[]}`，源是 storyChoice / commission /
+investigation / aftermath / operations / farfield / diplomacy。它的设计纪律写在文件头第 6–20 行，
+而且 v2.298.0 已经为「静默吞掉」这件事专门修过一轮（三态 + 三条名单，缺一不可）。
+**但 `ui/` 下搜「待办」零命中** —— 消费者只有 `engines/pending-recon.js`（两账对读器）与
+`ui/panel.js` 的开发者按钮。于是「世界有七件事等你决策」与「什么也没发生」在玩家眼里长得一样。
+与 R310（身家页）、R311（行动页）完全同型：引擎建好了、开发者面能看、玩家面零入口。
+### 本项只接面，且**刻意不给写按钮**（本批最要紧的一条边界）
+新建 `ui/pages/player-todo-page.js`（238 行）+ `ui/journal.js` 第 9 个页签「待办」。
+五条硬契约与前两页同规：渲染零写世界 / 缺席即报缺口 / esc·sec·empty 由 journal 注入 /
+不猜语义 / 字面形态 `WA.unifiedPending.collect()`。
+三态照抄引擎判法（faults 非空 ⇒ fault > list 非空 ⇒ ok > empty），本页**不重算**，
+只透 `r.state`；遇到不认识的 state 原样回显（`state=<值>`）而不是硬归三档 —— 引擎日后加第四态时要现形。
+hands / skipped / faults **四条分支全部渲染**，不分态按需给。
+关键裁决：**本版不给「处理」按钮**。七源的写口参数各要各的，且语义不同 ——
+`storyChoice.confirm(id, option)` 的 option 必须是**选项 label 之一**（`story-choice.js:167` 用
+`options.filter(o => o.label === opt)` 匹配，传 index/id 都 `bad-value`）；commission 要阶段、
+operations 要金额、diplomacy 要条款、farfield 要送达口。把这七种语义压成一个「处理」按钮，
+等于替玩家猜他选了哪个选项、拨了多少钱、同不同意哪条。那不是接线，是伪造决策。
+故本页做的是**看见 + 指路**：ENTRY 表逐源点名写口（只点名、不代拨号），
+且专锁 F5/F6/F7 拿这张表去核对**真引擎的导出对象字面** —— 哪天某个入口被改名/删掉，本页会当场变成一句谎话。
+### 锁过程中咬出的两个真缺陷
+1. **`order` 声明在 `if (items.length)` 块里**（页面首版）：指路块在 items 为空时也要工作，
+   而空表分支拿不到 `order` ⇒ `ReferenceError: order is not defined`，抛错发生在渲染中途 ⇒ **整页白屏**。
+   「白屏」与「这一页没内容」在玩家眼里一样。修法：`order` / `groups` 提到 if 外面声明。
+   这条是专锁 B 组真调 `page()` 当场咬出来的（只读源码看不出来）。
+2. **N4 负控制第一版是空转**：我原打算把 `} else if (st === 'empty') {` 改成
+   `} else if (st === 'empty' || st === 'fault') {`，但 `if (st === 'fault')` 排在前面、仍先命中，
+   破坏点等于没破，判据照样绿。改成把 `if (st === 'fault') {` 整段关掉（fault 态于是落进 empty 分支）后才真咬住。
+   **「负控制通过了」也可能是在空集上通过** —— 这条与 R242 记的 N2 是同一个坑，本轮第二次踩到。
+### 专锁 `tests/player-todo-v2627.js`（69 项，六组 + 负控制）
+A 接线面 16 条（含 README 页名与 TABS 逐字逐序、enums.tab 归属、页面零 data-wj 写控件、标准别名形态）·
+B 渲染面 12 条（分组 / 组内 urgency 排序 / 三态横幅 / 三张名单 / 截断如实说）·
+C 缺口面 12 条（缺席点名 / collect 抛错带原文 / 非对象返回 / fault 不得读成 empty / fault 态照列已读到的条目）·
+D 零写面 4 条（collect 恰好 1 次 / 零写控件 / 未碰 store / 同输入逐字同输出）·
+E 注入面 3 条 · F 边界面 10 条（集合外 state/urgency/module 原样回显 / items 含 null 不崩 / ENTRY 覆盖七源 / 入口真在导出面上 / 未出现的源不进指路块 / 写口缺席如实报缺）·
+N 负控制 8 条（四条真源码破坏 + 每条自证 sha256 还原 + 每条先断言锚点命中）。
+负控制四条：ENTRY 塞假函数 ⇒ F7 现形；删缺席守卫 ⇒ C1 现形；关掉 faults 分区 ⇒ C10 现形；
+关掉 fault 横幅 ⇒ C8/C9 现形。
+### 挂载与账面（按实测跟位，不预支）
+- `tests/run.js` 新 section（紧跟 player-action 节），`spawnSync` + `assert(status === 0)`；run.js 24007 → 24027 行。
+- `tests/gate-timeout.js` 三表同批（`TIMEOUT_ARMED` / `ARMED_SITES` / `GATES`）⇒
+  武装调用点 100 → **101**，`coherence="自洽（一套预算）"`，形态分档 spawn 99 / spawn+shell 1 / spawn-only 1。
+- `module-cycle-gate-v2107` 七处常量按**现场 audit() + git worktree 边集差**回填：
+  B1 730/730/726 → 731/731/727；B2 649+4786=5435 → 649+4788=5437
+  （实测**新增 2 条、消失 0 条**：`ui/journal.js→ui/pages/player-todo-page.js [playerTodoPage]` 与
+  `ui/pages/player-todo-page.js→core/unified-pending.js [unifiedPending]`；装载期 649 不动 ——
+  新页在装载期一个 ns 都不读、也不调 `registerModule`）；
+  B3 LOAD_ORDER 666 → 667；B5 773/709/731 → 774/709/732（ui 层新 ns 按既有口径不进 module-registry 账本）；
+  B6 差 64 → 65；B10 46/53 → 47/54；B11 32 → 33。回填后 **65 项全过**。
+- `segment-extract-v2400` 四处：BASE_SECTION_CC 478→479、BASE_ASSERT_CC 5300→5301、BASE_TEST_FILES 747→748、
+  A11 阈值 1994→1974 / 上限 24007→24027（run.js 实测 24027 行）。**128 项全过**。
+  （此处记一笔算法教训：我第一次按「本批 +13 行」把阈值写成 1981，而现场的 A11 是
+   `26001 - runLines`，runLines 已到 24027 ⇒ 26001-24027=1974。判据公式没读就按行数增量推，必错。）
+- `readings-v2106`：`tools/sync-hardcoded.js --write` 回填（refs 14992→14996、命名空间 704→705、
+  成员 7108→7110、dataOnly 932→933），同批 `dead-export-gate --update`（dead 2340→2339，
+  证据复核写入 2345 条）—— 这是硬顺序：readings 与 dead-export 账本必须同批，否则 `ledgerDrift` 非空。
+  跑完 `snapshotDrift()` 与 `ledgerDrift` 双双为空。**61 项全过**。
+### 回归读数（全是本批现场跑的）
+专锁 69/0 · gate-timeout rc=0（101 处武装）· module-cycle-v2107 65 · segment-extract 128 · readings-v2106 61 ·
+export-contract / inventory（产品文件 731 · 命名空间 705 · 成员 7110）/ test-surface / reject-code /
+module-registry / dead-export 全 rc=0 · ui-gate 60/0 · ui-a11y / journal-v2940 40 项 /
+ui-binding-coverage / readme-slim 73 / member-surface / version-surface 14 / iteration-log 全 rc=0。
+### 如实边界
+① 本批**未抬版**（页面自述 v2.627.0，而 `manifest.json` 与 `index.js` 的 VERSION 仍停在 `2.624.0`）；抬版必须单独成批；
+② 18 项里只完成**第 3 项**（第 1 项 `afb8c167`、第 2 项 `5ec4dec6`）。第 4 项（存档管理员）未开始；
+③ 本页**只读**：七源各自的写口仍是「只有引擎能叫、玩家点不到」。这是本轮刻意留的边界
+   （理由见上「刻意不给写按钮」），不是漏做 —— 每条写口已在页面与专锁里点名，谁来做表单页都有据可依；
+④ 只验证到装载面 + 假 DOM 渲染面。真宿主 `127.0.0.1:8000` 仍不可达 ——
+   七源在真长局里的条目形态、state 分布、以及「指路块会不会被玩家误读成可点」**都未在真宿主上验证**；
+⑤ 本批**未跑全量回归**（用户已明确要求延后到 18 项全部完成后统一跑）：上面列的是定向面，不构成「整轮 0 红」。
