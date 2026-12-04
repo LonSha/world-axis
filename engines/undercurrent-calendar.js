@@ -117,7 +117,19 @@
     '成形': { etaDays: 2, turns: '2-4轮', urgency: 'medium', name: '态势成形', windowText: '观察·已有形状' },
     '收束': { etaDays: 1, turns: '1轮', urgency: 'low', name: '正在收束', windowText: '收束·接近落定' },
     '淡出': { etaDays: 0, turns: '0轮', urgency: 'low', name: '正在淡出', windowText: '已过峰值·余温' }
+
   };
+  // v2.626.0（R306 债③）：「推进」这件事两套口径必须落在同一张表上。
+  //   现场：undercurrent-calendar 的写口用三段旧名（latent → developing → active），
+  //   backstage 的托管调度用五段正式名（起线/延展/成形/收束/淡出）。两套本来就是同一件事的
+  //   两种说法，但表里只有 developing（=发展）登记了，**latent 与 active 两个拼写一个都没登记** ——
+  //   它们落进 mapWindow 末尾那条「持续推演 / etaDays 2 / 态势未定」通用兜底：
+  //   潜伏期的暗流被报成「2 天后撞上」，全面爆发的暗流也被报成「2 天后撞上」。
+  //   补法：按中文同义档显式登记（latent = 潜伏，active = 激化），**不另立一档**。
+  //   为什么不是把它们改成五段名：那是数据迁移（老存档里就是这三个词），不是一次代码编辑；
+  //   写口的语义由 scenario-v42/v45 锁着，静默改词会让「密谋通信推进一步」变成另一句话。
+  STAGE_WINDOWS['latent'] = STAGE_WINDOWS['潜伏'];
+  STAGE_WINDOWS['active'] = STAGE_WINDOWS['激化'];
 
   const CLOSED_STAGES = new Set(['已结束', 'closed', '已结案', '终局', 'recycled', 'dropped']);
 

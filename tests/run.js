@@ -23833,8 +23833,8 @@ await runScript('./story-window-evidence-v2518.js');
   // v2.624.0（R305）：叙事闭环三件 —— 失约回声（EX-8）/ 推进留痕（EX-1→EX-3）/ 玩家视图（OP-8·OP-9）。
   //   三件都在既有 owner 里做，没有新引擎：失约记到 appointment 的 echoMissed + human-realism 记恨，
   //   推进留痕走 storyline-advance 的 emitTraces + tracePost，玩家视图走 storyWindow.playerEvidence
-  //   并真接进「我的」手札页。锁必须同时咬「接没接」与「该不该出」（hidden 不留痕、owner 缺席不伪造）。
-  section('v2.624.0（R305 叙事闭环）：失约回声 / 推进留痕 / 玩家视图 —— 三面一锁');
+  //   并真接进「我的」手札页。锁必须同时咬「接没接」与「该不该出」（hidden 不留痕、owner 缺席不伪造）。R306 把三笔欠账（D1–D7）并进同一把锁：账上的「你」改成身份 owner 的真名 / 绕过调度器的直改也要留痕 / 两套阶段口径显式映射。
+  section('v2.624.0（R305–R306）：失约回声 / 推进留痕 / 玩家视图 + 三笔欠账 —— 一锁到底');
   {
     const rSC2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/story-continuity-v2625.js')], { cwd: BASE, encoding: 'utf8', timeout: 600000, killSignal: 'SIGKILL' });
     assert(rSC2625.status === 0, 'story-continuity 专锁 exit 0（实 ' + rSC2625.status + '）'

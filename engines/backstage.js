@@ -32,6 +32,33 @@
   // v1.2.0: 终态容器回收——带终态语义的容器此前只做「按数组位置的环形截断」，
   // 已终结条目永驻占位、把长期活跃条目挤出（与 events/worldTrends 的 v0.6.0 终态回收同构缺失）。
   const CURRENT_TERMINAL_STAGES = ['已结束', 'closed'];   // 与快照过滤口径同源（buildSimulationPrompt）
+  // v2.626.0（R306 债③）：托管调度的**阶段口令只有一个来源**，就是下面这条五段梯子。
+  //   现场：store.currents[].stage 上同时住着两套说法 ——
+  //     · 托管调度写：起线 → 延展 → 成形 → 收束 → 淡出（本文件两处字面量）；
+  //     · undercurrent-calendar 的两个显式写口（alignWithFestival / triggerByMessage）写：
+  //       latent → developing → active（三段旧口径，语义被 scenario-v42/v45 锁着）。
+  //   同一个字段两套说法，后果不是「不好看」，是**可执行性断开**：一条已经登记的托管暗流
+  //   被旧口径写口改过 stage 之后，`steps.indexOf(c.stage)` 返回 -1，调度器此后永远跳过它 ——
+  //   暗流还在场上，但再也不会推进，而且不报错。
+  //   怎么还：不把旧名硬塞进梯子（那会把「三步」说成「五步」），也不放宽 setCurrentAdvance
+  //   的严格判据（v9-storyline-advance-2295 第 18 行锁着「猜不出就不托管」）；
+  //   只加一层**单向显式映射**：旧名 → 它在梯子上对应的那一级，推进时写回的一定是正式名。
+  //   于是同一件事在两处说的是同一句话：**位置由梯子定义，名字由正式名收口**。
+  const STAGE_LADDER = ['起线', '延展', '成形', '收束', '淡出'];
+  const STAGE_ALIAS = {
+    'latent': 0, '潜伏': 0, '萌芽': 0, 'seed': 0, 'emerging': 0,
+    'developing': 1, '发展': 1, '蔓延': 1, '推进': 1, 'spreading': 1,
+    'active': 2, '激化': 2, '逼近': 2, 'escalating': 2, 'urgent': 2
+  };
+  /** 阶段 → 梯子第几级；认不出给 -1（**不猜**）。 */
+  function stageIndexOf(stage) {
+    const v = String(stage == null ? '' : stage).trim();
+    if (!v) return -1;
+    const ix = STAGE_LADDER.indexOf(v);
+    if (ix >= 0) return ix;
+    const alias = STAGE_ALIAS[v.toLowerCase()];
+    return typeof alias === 'number' ? alias : -1;
+  }
   const FS_TERMINAL_STATUSES = ['recycled', 'dropped'];   // 伏笔终态（已回收/已放弃）
   const FS_CAP = 30;                                       // 与 __BOUNDED_CAPS['memory.foreshadows'] 登记同源
 
@@ -782,17 +809,17 @@
       if(!Number.isSafeInteger(round)||round<0)return {ok:false,reason:'bad-round'};
       const interval=Math.max(1,Math.min(30,Math.floor(Number(o.turnsPerStage)||3)));
       let moved=0,skipped=0;
-      const eligible=(WA.store.get().currents||[]).some(c=>c&&c.autoAdvance===true&&steps.indexOf(c.stage)>=0&&steps.indexOf(c.stage)<steps.length-1&&Number.isSafeInteger(c.advanceAtRound)&&c.advanceAtRound>=0&&round>c.advanceAtRound&&round-c.advanceAtRound>=interval);
+      const eligible=(WA.store.get().currents||[]).some(c=>c&&c.autoAdvance===true&&stageIndexOf(c.stage)>=0&&steps.indexOf(c.stage)<steps.length-1&&Number.isSafeInteger(c.advanceAtRound)&&c.advanceAtRound>=0&&round>c.advanceAtRound&&round-c.advanceAtRound>=interval);
       if(!eligible)return {ok:true,moved:0,skipped:(WA.store.get().currents||[]).filter(c=>c&&c.autoAdvance===true).length};
       const tx=WA.store.transact(d=>{
         (d.currents||[]).forEach(c=>{
           if(!c||c.autoAdvance!==true)return;
-          const ix=steps.indexOf(c.stage);
+          const ix=stageIndexOf(c.stage);
           if(ix<0||ix===steps.length-1){skipped++;return;}
           if(!Number.isSafeInteger(c.advanceAtRound)||c.advanceAtRound<0){c.advanceAtRound=round;skipped++;return;}
           // Re-answer/duplicate calls and clock rollback cannot advance stages.
           if(round<=c.advanceAtRound||round-c.advanceAtRound<interval){skipped++;return;}
-          const from=c.stage;c.stage=steps[ix+1];c.advanceAtRound=round;
+          const from=steps[ix];c.stage=steps[ix+1];c.advanceAtRound=round;
           c.advanceLast={from:from,to:c.stage,round:round};c.updatedAt=clockNow('backstage');moved++;
         });
         return moved>0;

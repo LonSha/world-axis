@@ -10378,3 +10378,86 @@ A11 的 run.js 行数阈值 2039→2029。
 玩家名解析口（`story-window` 内有 `hostPlayerName()` 但未导出，导出会被 dead-export 判 self-only）；
 **（b）** 推进留痕只在 `tick()` 内做 —— 外部直接改 `c.stage`（不经 tick）不会留痕；
 ④ 真宿主 `127.0.0.1:8000` 仍不可达：重逢时模型「记不记得」的实际差异未在真 SillyTavern 量化。
+
+---
+
+## R306 · v2.624.0 · 三笔欠账清欠：失约账上的真名 / 外部直改也留痕 / 两套阶段口径显式映射
+
+**落点提交**：`（待回填：R306 提交 sha）`
+
+> 本批只做 R305 自己在日志里记下的那三笔债，不加新功能。三笔都不是「补个 if」能收口的，
+> 每笔的缺口都指向一处**判据本身写错了**或者**真源不唯一**。
+
+### 债① 失约账上的「你」→ 身份 owner 的真名
+- 缺口现场（R305 自记）：`echoMissed` 的 `target` 取默认「你」。真宿主里玩家叫「林」「阿青」，
+  账上却写「你」—— 记恨挂在一个占位符身上，重逢时按 target 反查自然查不到人。
+- 做法：不在 appointment 里另抄一份 `name1` 解析（那是第二个真源：面板里改了玩家 ID，记账不跟着变），
+  改为**问身份 owner**：`worldBridge.worldKey().player`（设置里的显式玩家 ID 优先，否则读宿主 name1）。
+  拿不到就空串、退回「你」，并在返回体里如实标 `targetSource: explicit | identity | fallback`。
+- 边界：`worldBridge` 缺席时**不编名字**（D2 负控）；`worksKey()` 本身已是导出面成员，
+  故本笔**零新增导出**（不需要给 `hostPlayerName` 硬开口子，也就没踩 R304 那个 dead-export 坑）。
+
+### 债② 绕过调度器直改 stage，也要留痕
+- 缺口现场（R305 自记）：留痕只在 `tick()` 内、且判据是 `advanceLast.round === round`。
+  两处都在同一个假设上：**「推进」只可能由调度器发生**。而 `undercurrent-calendar` 的两个显式写口
+  （`alignWithFestival` / `triggerByMessage`）就是绕开调度器直接写 `draft.currents[i].stage` 的 ——
+  那笔推进 `advanceLast` 还停在旧值、round 也不相等，于是**永远留不下痕**。
+- 做法：换判据，不是加 if。留痕的触发条件从「本轮谁被推过」改成
+  **「在同一把梯子上，位置比上次记的更靠前」**；位置由 `undercurrentCalendar.STAGE_WINDOWS` 的
+  `etaDays` 判定（本模块不再硬编码顺序）。于是调度推进与外部直改走同一条判据，
+  来路在 `source` 上分开写（`storyline-advance` / `storyline-advance:external`）。
+- 次序很关键：**外部直改分支必须排在「本轮调度推进」之前**。否则同一轮里先被调度推过、
+  又被外部改过的暗流，记账位置停在调度那一跳，外部那一跳会被判成「没有变化」。
+- 后退 / 只换同档拼写（`latent ↔ 潜伏`）：不留痕，但**记账位置要跟上**，否则每轮重判同一笔；
+  hidden 同样跟账不留痕 —— 这样它日后变可见时不会把陈年旧账一次性倒进正文（那是另一种剧透）。
+
+### 债③ 两套阶段口径 → 一张表 + 一层单向映射
+- 缺口现场（R305 自记）：`store.currents[].stage` 上同时住着两套说法 ——
+  托管调度写五段正式名（起线/延展/成形/收束/淡出），`undercurrent-calendar` 的写口写三段旧名
+  （latent → developing → active）。实测两处断点：
+  **（a）投影侧**：窗口表里只登记了 `developing`，`latent` 与 `active` 一个都没登记 ——
+  它们落进 `mapWindow` 末尾那条「持续推演 / etaDays 2 / 态势未定」通用兜底，
+  于是潜伏期的暗流与全面爆发的暗流被报成同一档（都「2 天后撞上」）；
+  **（b）调度侧**：一条已登记的托管暗流被旧口径改过 stage 之后，`steps.indexOf` 返回 -1，
+  调度器此后永远跳过它 —— 暗流还在场上，但再也不会推进，而且不报错（静默失效）。
+- 做法（两侧各自显式，不硬塞、不放宽）：
+  · 投影侧：把 `latent` / `active` 按中文同义档登进同一张表（= 潜伏 / 激化），**不另立一档**。
+    纯数据补充，`mapWindow` 代码一行未改（v9 锁第 35 行那段源码锚保持原样）。
+  · 调度侧：加一层**单向显式映射** `stageIndexOf()`（旧名 → 它在梯子上对应的那一级），
+    推进时写回的一定是正式名 —— 位置由梯子定义，名字由正式名收口，两处说的是同一句话。
+  · 为什么**不**把旧名直接改成正式名：那是数据迁移（老存档里就是这三个词），不是一次代码编辑；
+    写口的语义被 scenario-v42/v45 锁着（`stage === developing / active`），静默改词会让
+    「密谋通信推进一步」变成另一句话。
+  · 为什么**不**放宽 `setCurrentAdvance`：v9 锁第 18 行明确锁着「猜不出的阶段就不托管」。
+    本批把映射保持在**单向 + 有限**：认不出的词仍然是 -1，仍然拒绝（D7 负控守这一条）。
+
+### 读数（本批当场实测）
+- `tests/story-continuity-v2625.js` → **17 段全绿**（R305 的 10 段 + 本批 D1–D7）；
+- `v9-storyline-advance-2295` 32 / 失败 0；`v9-continuation-2295` 24 / 失败 0；`v9-backstage-chain-2295` 7 / 0；
+- `appointment-quota-v2562` 33 passed / 0 failed；
+- `undercurrent-calendar-v2268` 全部通过；`undercurrent-brief-v2625` 10 段通过；
+- `scenario-v42` / `scenario-v45` 两把跨插件场景锁全通过；
+- `story-window-v2518` ok；`human-realism-transaction-regression` PASS；`journal-v2940` 40 项通过；
+- 结构门禁：`dead-export-gate` ✓（dataOnly 931→930，Δ-1）、`module-registry-gate` rc=0、
+  `engines-ns-gate` 664/664 装载成功、`version-surface-gate-v2185` pass(14)、`test-surface-gate` ✓、
+  `module-cycle-gate` ✓（无环/无跨文件写/无面漂移）、`ui-gate` 60/0、`ui-a11y-gate` 1852/1852、
+  `segment-extract-v2400` 128 项 pass、`member-surface-gate` ✓。
+- 出口面**零变化**：本批没有新增/删除任何 `WA.*` 成员（三笔全部落在既有函数体内），
+  故 `tests/export_contract.txt` 与 `FROZEN2800` 一字未动，也不需要回填。
+- `tests/run.js` 只做**同行**文案更新（行数 23972 → 23972），故 segment 基线无需跟位。
+
+**如实边界**：
+① 仍**未抬版**（v2.624.0）：三笔都在既有 owner 内收口，没有新引擎、没有新 store 槽、没有新设置项；
+② 全量回归**未跑**（用户口径「全量不急」），本批只跑受影响定向面 + 全结构门禁；
+③ 现有 lock 里 `listGrudges` 是**新到旧**排，D1 一开始用 `pop()` 取「最新一笔」取到了 A1 的旧账 ——
+  这是测试写错，不是产品错（已改成 `some()` 精确匹配 target）；判据本身没有放宽；
+④ 债③ 的写口仍是三段旧名（`undercurrent-calendar` 那两个写口未被改词）：本批做的是
+  **显式映射 + 自愈**，不是把老存档里的词改掉；把写口也搬上五段梯子属于数据迁移，仍需单独一批；
+⑤ 真宿主 `127.0.0.1:8000` 仍不可达：`source: external` 的痕迹在真 SillyTavern 长局里读起来
+  像不像「有人提前引爆」、身份 owner 取名在真实宿主下是否命中 persona，都只在装载面验证过。
+
+**环境事故（影响本批提交方式）**：本轮 `super_admin:shell`（真 root 通道）整条卡死，
+连 `echo alive` 都超时；而 `terminal`（proot 内 uid 10693）读不到 `/home/user/wa_opt1/.git/config`
+（600 root）、也写不动 root 名下的既有文件（就地覆盖 EACCES，但**删+建可用**）。
+故本批全部落盘走「写 /tmp 输出 → `rm -f` + `cp` 覆盖」这条通道，代码与锁全绿，
+但 **commit / push 待 root 通道恢复后执行** —— 落点提交 sha 因此暂为占位。

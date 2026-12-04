@@ -118,4 +118,78 @@ ok('C3 「我的」页真渲染出这一段（不是只在引擎里）', functio
   assert.ok(String(html).indexOf('叙事现场') >= 0, '页面没有渲染这一段：' + String(html).slice(0, 200));
 });
 
+// ── D R306 债清（①失约账上的「你」 / ②外部直改不留痕 / ③两套阶段口径）──
+// D1 账上的人名来自身份 owner，不再是写死的「你」
+ok('D1 失约记账的 target 取真实宿主玩家名（身份 owner 口）', function () {
+  W.worldBridge.setSettings({ playerName: '阿川' });
+  mkAppt('ap3', '码头', 4);
+  const r = W.appointment.echoMissed({});
+  assert.strictEqual(r.target, '阿川', 'target=​' + r.target + ' source=' + r.targetSource);
+  assert.strictEqual(r.targetSource, 'identity', '来源不对：' + r.targetSource);
+  const g = W.humanRealism.listGrudges('阿福');
+  // 注意：listGrudges 新到旧排，且 A1 那笔「你」的旧账还在 —— 不能用 pop() 取「最新一笔」。
+  assert.ok(g.some(function (x) { return x && x.kind === 'breach_trust' && x.target === '阿川'; }),
+    '记恨里没有一条指向真名阿川：' + JSON.stringify(g.map(function (x) { return x.target; })));
+});
+ok('D2 拿不到身份就退回「你」，不编名字（负控）', function () {
+  const saved = W.worldBridge;
+  W.worldBridge = null;
+  mkAppt('ap4', '徽馆', 6);
+  let r;
+  try { r = W.appointment.echoMissed({}); } finally { W.worldBridge = saved; }
+  assert.strictEqual(r.target, '你', '拿不到身份就不得编名字：' + r.target);
+  assert.strictEqual(r.targetSource, 'fallback', '来源：' + r.targetSource);
+});
+// D3 外部直改 stage （绕过调度器）也要留痕
+function tracesOf() {
+  return (store.get().chronicle || []).filter(function (x) { return x && x.kind === 'trace'; });
+}
+ok('D3 绕过调度器直接改 stage → 下一轮结算留痕（来源区分）', function () {
+  setCurrents([{ id: 'cur-ext', title: '港口走私', visibility: 'public', stage: '延展',
+    autoAdvance: true, advanceAtRound: 99, advanceLast: { from: '起线', to: '延展', round: 30, tracedKey: '起线>延展' } }], 30);
+  store.transact(function (d) { d.currents[0].stage = '成形'; }, 'test:external-stage');   // 绕过调度器直接改
+  const before = tracesOf().length;
+  const r = W.storylineAdvance.tick();
+  assert.strictEqual(r.moved, 0, '调度器本轮不应推进：' + r.moved);
+  assert.strictEqual(r.traced, 1, '外部直改应留一条痕：' + r.traced);
+  const added = tracesOf().slice(before);
+  assert.ok(added.some(function (x) { return String(x.source || '').indexOf('external') >= 0; }),
+    '痕迹来源没区分外部改写：' + JSON.stringify(added.map(function (x) { return x.source; })));
+});
+ok('D4 隐藏暗流被外部推进不留痕，但记账位置跟上（避免后来倒账）', function () {
+  setCurrents([{ id: 'cur-hid', title: '密室换人', visibility: 'hidden', stage: '延展',
+    autoAdvance: true, advanceAtRound: 99, advanceLast: { from: '起线', to: '延展', round: 30, tracedKey: '起线>延展' } }], 30);
+  store.transact(function (d) { d.currents[0].stage = '成形'; }, 'test:external-hidden');
+  const before = tracesOf().length;
+  const r = W.storylineAdvance.tick();
+  assert.strictEqual(r.traced, 0, '隐藏暗流不得留痕：' + r.traced);
+  assert.strictEqual(tracesOf().length, before, '隐藏暗流留了痕');
+  const c = store.get().currents[0];
+  assert.strictEqual(c.advanceLast.to, '成形', '记账位置没跟上：' + JSON.stringify(c.advanceLast));
+});
+// D5 两套阶段口径落到同一张表：旧拼写不再落入通用兜底
+ok('D5 latent / active 不再落入「持续推演」通用兜底', function () {
+  const T = W.undercurrentCalendar.STAGE_WINDOWS;
+  assert.ok(T['latent'], 'latent 未登记');
+  assert.ok(T['active'], 'active 未登记');
+  assert.strictEqual(T['latent'].etaDays, T['潜伏'].etaDays, 'latent 不应落入通用兜底：' + T['latent'].etaDays);
+  assert.strictEqual(T['active'].etaDays, T['激化'].etaDays, 'active 不应落入通用兜底：' + T['active'].etaDays);
+  assert.notStrictEqual(T['latent'].name, '持续推演', '潜伏期暗流被报成「持续推演」');
+});
+// D6 托管暗流被旧口径改过 stage 之后仍能推进，且写回正式名
+ok('D6 被旧口径改过 stage 的托管暗流仍能推进（自愈）', function () {
+  setCurrents([{ id: 'cur-legacy', title: '旧口径暗流', visibility: 'public', stage: '延展',
+    autoAdvance: true, advanceAtRound: 0, advanceLast: { from: '起线', to: '延展', round: 1, tracedKey: '起线>延展' } }], 3);
+  store.transact(function (d) { d.currents[0].stage = 'developing'; }, 'test:legacy-stage');
+  const r = W.storylineAdvance.tick();
+  assert.strictEqual(r.moved, 1, '被旧口径改过 stage 的托管暗流应该能推进：' + r.moved);
+  const c = store.get().currents[0];
+  assert.strictEqual(c.stage, '成形', '推进后应写回正式名：' + c.stage);
+  assert.strictEqual(c.advanceLast.from, '延展', 'advanceLast.from 应落正式名：' + c.advanceLast.from);
+});
+ok('D7 映射不得变成通配符：认不出的阶段仍然拒绝托管', function () {
+  setCurrents([{ id: 'cur-odd', title: '不知阶段', visibility: 'public', stage: '奇奇叠口', autoAdvance: false }], 3);
+  const r = W.backstage.setCurrentAdvance('cur-odd', true);
+  assert.strictEqual(r.ok, false, '拿不出的阶段不得被托管：' + JSON.stringify(r));
+});
 console.log('\nstory-continuity-2625: pass (' + pass + ' 段：失约回声 / 推进留痕 / 玩家视图)');

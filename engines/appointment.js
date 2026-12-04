@@ -246,11 +246,33 @@
    *
    * 边界：不替玩家道歉、不写和解；owner 缺席时如实 refused，不伪造记恨。
    */
+  /**
+   * v2.626.0（R306 债①）：被放约的人到底叫什么。
+   *
+   *   缺口现场：echoMissed 的 target 取默认「你」—— appointment 没有宿主玩家名解析口
+   *   （story-window 里有 hostPlayerName 但没导出，硬导出会被 dead-export 判 self-only）。
+   *   于是「记到谁头上」这件事一直是占位符：真宿主里玩家叫「林」「阿青」，账上却写「你」。
+   *   不为什么不自己在引擎里读 name1：身份解析在本仓**已经有 owner**（world-bridge 的 playerOf：
+   *   设置里的显式玩家 ID 优先，否则读宿主 name1），并且已经把结果作为 worldKey().player 暂露出去。
+   *   再抄一份 name1 解析就是第二个真源：面板里改了玩家 ID、记账却不跟着变。
+   *   所以这里只「问 owner」：拿不到就空串，绝不编一个名字填上去。
+   */
+  function hostPlayer() {
+    try {
+      const wb = WA.worldBridge;
+      if (!wb || typeof wb.worldKey !== 'function') return '';
+      const wk = wb.worldKey();
+      return clean(wk && wk.player, 40);
+    } catch (e) { return ''; }
+  }
   function echoMissed(spec) {
     const s = spec && typeof spec === 'object' ? spec : {};
-    const player = clean(s.player, 40) || '你';
+    const explicit = clean(s.player, 40);
+    const hosted = explicit ? '' : hostPlayer();
+    const player = explicit || hosted || '你';
     const limit = Math.max(1, Math.min(12, Number(s.limit) || 6));
-    const out = { ok: true, echoed: 0, skipped: 0, refused: 0, items: [] };
+    const out = { ok: true, echoed: 0, skipped: 0, refused: 0, items: [], target: player,
+      targetSource: explicit ? 'explicit' : (hosted ? 'identity' : 'fallback') };
     if (!settings().enabled) return { ok: false, reason: 'disabled' };
     let d = {};
     try { d = WA.store && WA.store.get ? (WA.store.get() || {}) : {}; } catch (e) { return { ok: false, reason: 'store-unavailable' }; }
