@@ -163,9 +163,9 @@ function parseArgs(argv) {
   return o;
 }
 /** 真实改动面：`git status --porcelain -uall`。含未跟踪文件 —— 「未跟踪」不等于「不在改动面」。*/
-function collectChanged() {
+function collectChanged(base) {
   const r = cp.spawnSync('git', ['-c', 'core.quotepath=false', 'status', '--porcelain=v1', '--untracked-files=all'],
-    { cwd: ROOT, encoding: 'utf8' });
+    { cwd: base || ROOT, encoding: 'utf8' });
   if (r.error || r.status !== 0) return { ok: false, why: 'git-status-failed:' + (r.error ? r.error.code : r.status), files: [] };
   const files = [];
   String(r.stdout || '').split('\n').filter(Boolean).forEach(function (line) {

@@ -94,8 +94,19 @@ function runAll(assertFn) {
     'A11 未知参数进 unknown（不静默忽略：拼错开关不许被当成默认路径）');
   a(SR.parseArgs(['--tier', '2']).tier === '2', 'A12 `--tier 2` 空格形态被认');
   // 改动面 / 分档
+  // v2.624.0（R303）跟位：原判据要求「现场改动面非空」。提交之后工作树是干净的，
+  //   于是它把「如实读到 0 条」误判成「没读 git」。判据要证的是「读的是真 git」，
+  //   故改成在一次性仓库里真造一处改动当场点名（干净树上也成立），
+  //   真仓那一侧只断言读得到且与 git status 同源（干净时如实为 0）。
+  const srTmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'wa-sr-'));
+  cp.execFileSync('git', ['init', '-q'], { cwd: srTmp });
+  fs.writeFileSync(path.join(srTmp, 'engines-marker.js'), '// probe\n');
+  const chTmp = SR.collectChanged(srTmp);
+  a(chTmp.ok === true && chTmp.files.length === 1 && chTmp.files[0].path === 'engines-marker.js',
+    'A13 改动面读的是真 git（一次性仓库造一处改动 ⇒ 当场点名，不靠现场恰好是脏树）',
+    JSON.stringify(chTmp.files));
   const ch = SR.collectChanged();
-  a(ch.ok === true && ch.files.length > 0, 'A13 改动面是真 git 读数（现场实测非空）');
+  a(ch.ok === true, 'A13b 真仓改动面读得到（工作树干净时如实为空，不抛、不编）');
   const PF = require(path.join(BASE, 'tests/product-files.js'));
   const sp = SR.classify(ch.files, PF.SKIP_DIRS);
   // A14 v2.412.0 跟位：不再依赖现场 diff 恰好含 tools/ 改动 —— 用合成输入判定分类行为本身
