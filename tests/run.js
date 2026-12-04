@@ -23819,6 +23819,17 @@ await runScript('./story-window-evidence-v2518.js');
     const rSWE2518 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/story-window-evidence-v2518.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rSWE2518.status === 0, 'story-window evidence lock exit 0');
   }
+  // v2.624.0（R304 SNS-1）：暗流口径四条 —— 上游 prompt.js 的四句硬约束折进推演前缀。
+  //   这条缝最典型的两种失败在读数上都看不出来：①「写了但没接」——常量在、注释在，
+  //   buildPrompt 却没引用它；②「接了但每轮都出」——无暗流时白烧 ~200 字。故锁必须同时咬
+  //   三态纯函数与真跑 buildPrompt 的接线，并把「块内不带暗流数据」也当判据（否则口径块
+  //   会把隐藏暗流的标题带进推演前缀）。
+  section('v2.624.0（R304 SNS-1）：暗流口径面 —— 四条硬约束 / 无暗流零 token / 真接线');
+  {
+    const rUB2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/undercurrent-brief-v2625.js')], { cwd: BASE, encoding: 'utf8', timeout: 600000, killSignal: 'SIGKILL' });
+    assert(rUB2625.status === 0, 'undercurrent-brief 专锁 exit 0（实 ' + rUB2625.status + '）'
+      + (rUB2625.status === 0 ? '' : ' :: ' + String(rUB2625.stdout || '').slice(-600)));
+  }
   // v2.542.2（叙事脊柱 L1）：注入面第一次有「这一场戏」，而不是 165 份并列事实。
   //   为什么单独成节：本模块的失败形态是**静默的** —— 开关关、无排期、张力算不出，
   //   三者都表现为「注入里没有本幕这一项」，而注入链本身完全正常。没有这把锁，

@@ -66,6 +66,29 @@
 
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG_B]);
   function loadSettings() { return WA.settingsBus.read(__REG_B); }
+
+  // v2.625.0（SNS-1 暗流口径面）：上游 prompt.js 的四句硬约束，折进推演前缀。
+  //   为什么必须在这里说一遍：`currents` 的字段名（title/desc/stage）读起来像「已经发生的事」，
+  //   模型于是把「打算绑架」写成「已经绑了」—— 暗流一旦被当成既成事实，正文就会先于结算
+  //   演出结果，之后的 events_update 反倒成了补票。四条写死在这里，不散到各分支。
+  //   纪律：本块只在**存在可见暗流**时输出（无暗流 ⇒ 零 token），不留注入空壳。
+  // 刻意不导出到 WA.backstage：本块只由 buildPrompt 内部消费，导出即死导出（self-only）。
+  const CURRENTS_RULES = [
+    { key: 'direction', text: '①暗流的标题与摘要写的是「待发生的方向」，不是已经发生的事实；不得把暗流写成既成结果。' },
+    { key: 'desc', text: '②旧摘要只能证明「打算这么做」，不能证明「已经做了」；没有新证据就沿用原阶段，不要替它升级。' },
+    { key: 'agency', text: '③人物有自己的目标与节奏：镜头外的推进取决于在场者的处境，不必等玩家推动，也不要凭空替他们完成复杂结果。' },
+    { key: 'recheck', text: '④输出前逐条复核：未结算的暗流不得被写成已兑现；写了兑现就必须有点名的事件或痕迹支撑。' }
+  ];
+  function currentsRulesBlock(s) {
+    try {
+      // 口径对**所有**暗流成立（含 hidden/private）：推演引擎看得到隐藏暗流，正因如此才最需要
+      //   这句约束；而本块只有规则文本、不带任何暗流数据，所以不构成剧透。
+      const cs = (s && Array.isArray(s.currents) ? s.currents : [])
+        .filter(c => c && (c.id || c.title));
+      if (!cs.length) return ''; // 无可见暗流 ⇒ 零 token，不留空壳
+      return '【暗流口径】' + CURRENTS_RULES.map(r => r.text).join('');
+    } catch (e) { return ''; }
+  }
   // v2.6.0: 走 saveOrThrow 以便回传失败原因（save() 的布尔不足以说明「为什么没落盘」）
   function saveSettings(s) { return WA.settingsBus.saveOrThrow(__REG_B, s); }
 
@@ -660,7 +683,8 @@
         //   病灶：玩家在分支面板确认的选择，推演模型看不见 ⇒ 选择永远推不出后果（分支/后果/暗线三空）。
         '选择结算义务：世界快照的 choices_recent 列出了玩家最近的分支选择。st=chosen 的条目是你必须结算的输入：本回合必须用 events_update 推进该选择引发的事件链（或 events_create 新建由该选择直接触发的事件），并用 currents 为该选择起线至少1条暗流（causes 引用该选择的 id）。st=open 的条目是悬挂的选择点，不要替玩家做决定，但可以在 currents 里为各选项预埋可见的伏笔（visibility 用 trace）。已兑现（applied=true）的选择照常推进其后续。绝不代写玩家言行。绝不剧透suppress列内容。'
         + '\n宁缺毋滥：空数组只许用于「结算后确无变化」。若当前暗流为空而近期正文存在玩家行动或人物互动，你必须在 currents 里从正文事实起线至少1条暗流（causes 引用正文楼层），这是义务而非可选——正文本身就是因果源，与规则5一致。绝不代写玩家言行。绝不剧透suppress列内容。'
-        + (snap.peer_meetings ? '\n镜头外的 peer_meetings 是已结算的配角交集，不是玩家见闻。结合参与者目标、资源和处境判断后续：普通照面可以没有后果；若一人的行动改变了另一人的处境，可自行起线、续线或收线，不必等待玩家。起线用原交集 id 作 causes，列实际 participants；已有同一条线沿用原题。未经传播保持 hidden/private，不编造公开痕迹。' : '')
+        + (snap.peer_meetings ? '\n镜头外的 peer_meetings 是已结算的配角交集，不是玩家见闻。结合参与者目标、资源和处境判断后续：普通照面可以没有后果；若一人的行动改变了另一人的处境，可自行起线、续线或收线，不必等待玩家。起线用原交集 id 作 causes，列实际 participants；已有同一条线沿用原题。未经传播保持 hidden/private，不编造公开痕迹。' : ''),
+        (function () { const b = currentsRulesBlock(s); return b ? '\n' + b : ''; })()
       ].filter(Boolean).join('\n');
       const user = [
         '【世界快照】' + JSON.stringify(snap),

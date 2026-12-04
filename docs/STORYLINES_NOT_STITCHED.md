@@ -163,7 +163,7 @@ $ grep -rn 'MESSAGE_RENDERED\|CHARACTER_MESSAGE_RENDERED\|messageTemplate\|inser
 
 | 优先级 | 取什么 | 落到哪 | 为什么值得 |
 |---|---|---|---|
-| 高 | `prompt.js` 的四条硬口径 | 折进 `engines/backstage.js` 的暗流注入前缀 | 纯文本约束，零渲染面依赖，能立刻提升暗流质量 |
+| 高 | `prompt.js` 的四条硬口径 | **已落地（R304 / v2.624.0）**：折进 `engines/backstage.js` 的推演前缀（`CURRENTS_RULES` + `currentsRulesBlock`），专锁 `tests/undercurrent-brief-v2625.js` | 纯文本约束，零渲染面依赖 |
 | 高 | `schema.js` 的 31 条别名归一 | 扩 `undercurrent-calendar.js` 的 `STAGE_WINDOWS`（补 起线/延展/成形/收束/淡出 五键） | 消除「四段走兜底」这个真缺陷 |
 | 中 | `strategy.js` 的 `createAdvanceStrategy` | 新 `engines/storyline-advance.js`（按轮/按日推进） | 本仓暗流目前**无推进器**，全被动等推演写；这是真实缺口 |
 
