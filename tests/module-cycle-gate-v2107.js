@@ -669,12 +669,22 @@ function runAll(A) {
 //   后者是已有 (ui/pages/overview-blocks.js, playerKnowledge) 对上的**新增引用点**，
 //   集合去重后不动；这一条是新的一对，故边数与恒等式一起 +1。
 // panel.js now reads scheduleLoop and journal; now-page already read appointment.
+// v2.625.0 补账（R308 收尾；先回填漂移、再记本轮新增）：2.624.0 之后多轮功能提交未回填本常量，
+//   实测基线已为 649 / 4769 / 5418（恒等式本身成立，只是常量还停在 4759）。用 worktree 各引一份
+//   2.624.0（12574c1d）与 HEAD 各跑一次 audit，按 (from, to, ns) 三元组集合差分：+56 / −1，净 +55，
+//   5363 → 5418（+56 里有 21 条是 engines/player-ledger.js 尾部串接 21 台玩家簿，每台一条（file,ns）对；
+//   另有 char-forge / journal-ledger-page / player-ledger 三处 registerModule 自登记（记到装载期，故 649 不动）与
+//   ui/pages、ui/panel.js 上的接线读点；消失的 1 条是 inject-collector → offstage-life。
+//   口径仍是「边是 (file,ns) 对，不是站点数」。
+// 本轮（R308 键修）再加 3 条，且逐条可核（差分实验）：649 / 4769 / 5418 → 649 / 4772 / 5421。
+//   +3 = engines/aftermath.js / commission.js / operations.js 各多一条读 WA.journal.refresh（pokeJournal），
+//   三份文件各一个新的 (file,ns) 对；把三处 pokeJournal 全摘掉就回到 4769。装载期边 649 不动。
 // v2.624.0 跟位：647 / 4719 / 5366 → 649 / 4759 / 5408
 //   （装载期 +2、调用期 +40、合计 +42；恒等式 649 + 4759 = 5408 当场成立）。
 //   装载期 +2 = 两个新引擎尾部各调一次 WA.registerModule（registerModule 由 store 提供 ⇒ 各多 1 条装载期边）。
 //   调用期 +40 = 两批接线的真读点按 (file, ns) 对去重后的净增（CF-1 的角色建档页与面板接线、
 //   MY-1 的投手与「我的」页读口）；口径仍是「边是 (file,ns) 对，不是站点数」，故 40 与改动行数无关。
-A(a.edgesLoad === 649 && a.edgesCall === 4759 && a.edgesAll === 5408 && a.identityOk,
+A(a.edgesLoad === 649 && a.edgesCall === 4772 && a.edgesAll === 5421 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'

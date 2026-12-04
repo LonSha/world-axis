@@ -183,6 +183,17 @@
   }
 
   // ── 2. repair：投入材料/工期修复 ──
+
+  /** v2.625.0：旁路写口写完叫一声手札重绘。
+   *  为什么不是发事件：新事件无人监听就是死信号（store 的 bus.dead 口径会扣健康分），
+   *  而且引擎不该知道 UI 装没装。拉到 WA.journal.refresh 就自己决定（关着就返回 false）。
+   *  任何异常都吞掉：重绘失败不得影响已经落库的世界写。 */
+  function pokeJournal() {
+    try {
+      if (WA.journal && typeof WA.journal.refresh === 'function') return WA.journal.refresh();
+    } catch (e) {}
+    return false;
+  }
   function repair(id, opts) {
     var cfg = getSettings();
     if (!cfg.enabled) { noteFault('disabled'); return { ok: false, reason: 'disabled' }; }
@@ -228,12 +239,14 @@
       if (_inf) return markInflight(_out, { onChain: true });
       if (nestedTx(_txr)) return markInflight(_out, { nestedHere: true });
       _out.chain = false; _out.persisted = true;
+      pokeJournal();
       return _out;
     }
     var _mid = { ok: true, id: rec.id, progress: nextProgress, target: rec.repairTime || 1 };
     if (_inf) return markInflight(_mid, { onChain: true });
     if (nestedTx(_txr)) return markInflight(_mid, { nestedHere: true });
     _mid.chain = false; _mid.persisted = true;
+    pokeJournal();
     return _mid;
   }
 

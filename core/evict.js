@@ -732,6 +732,11 @@
     bySite: {},         // site -> { evicts, dropped, lastAt, lastDropped }
     lastDropped: [],    // 最近被挤出的元素摘要（最多 12 条）——「丢的是什么」
     lastFail: null,     // { site, reason, at }
+    // v2.625.0：站点在 NON_EVICT 里已声明「不走 evict」，却仍被调用方调用的次数。
+    //   与 evictFailed **分域**：那不是实现缺陷，是「登记了不裁、调用方还在裁」的漂移痕迹；
+    //   计进 failedBy 会让健康分永久挂红（实测 7 次全是这一类）。
+    nonEvictSkips: 0,
+    lastNonEvictSkip: null, // { site, at }
     floorRaised: 0,     // v2.216.0（Q7）：幂等站点下限抬升次数（保护生效，**不是**失败）
     lastFloorRaise: null // { site, from, to, at }
   };
@@ -813,6 +818,34 @@
     return '{' + Object.keys(x).length + '\u952e}';
   }
 
+  /** 站点是否在 NON_EVICT 里声明「按设计不走 evict」。
+   *  v2.625.0：此前 array()/object()/note() **只读 SITES**，而这个仓有两张互斥表 ——
+   *   站点一旦登记进 NON_EVICT（「满则写入口拒写，不走 evict」），调用方再调 evict 就必然
+   *   noteFail('unknown-site')。实测现场：commission.contracts / operations.projects 都在
+   *   NON_EVICT（第 701/705 行），而 engines/commission.js 与 engines/operations.js 仍在调
+   *   evict.array()，且用空 catch 包住 ⇒ 失败账长期挂着 evictFailed 7 / failedBy{unknown-site:7}，
+   *   而 evicts 是 0 —— 一条永远不可能成功的「实现缺陷」假信号。
+   *   现在先认登记表：登记过就如实跳过并单独计数（**不进** failedBy，那不是缺陷）。
+   *   匹配支持登记表里的 `*` 通配段（如 commodityCirculation.stockpiles.*）。 */
+  function nonEvictWhy(site) {
+    if (!site) return null;
+    if (Object.prototype.hasOwnProperty.call(NON_EVICT, site)) return NON_EVICT[site];
+    const parts = String(site).split('.');
+    const keys = Object.keys(NON_EVICT);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (k.indexOf('*') < 0) continue;
+      const kp = k.split('.');
+      if (kp.length !== parts.length) continue;
+      let hit = true;
+      for (let j = 0; j < kp.length; j++) {
+        if (kp[j] === '*') continue;
+        if (kp[j] !== parts[j]) { hit = false; break; }
+      }
+      if (hit) return NON_EVICT[k];
+    }
+    return null;
+  }
   function noteFail(site, reason) {
     stats.evictFailed++;
     stats.failedBy[reason] = (stats.failedBy[reason] || 0) + 1;
@@ -874,7 +907,14 @@
     if (!Array.isArray(arr)) { noteFail(site, 'not-array'); return { ok: false, reason: 'not-array', dropped: 0, before: 0, after: 0 }; }
     const decl = SITES[site];
     let cap;
-    if (!decl) { noteFail(site, 'unknown-site'); return { ok: false, reason: 'unknown-site', dropped: 0, before: arr.length, after: arr.length }; }
+    if (!decl) {
+      const nx = nonEvictWhy(site);
+      if (nx) {
+        stats.nonEvictSkips++; stats.lastNonEvictSkip = { site: site, at: now() };
+        return { ok: true, reason: 'non-evict-site', skipped: true, why: nx, dropped: 0, before: arr.length, after: arr.length };
+      }
+      noteFail(site, 'unknown-site'); return { ok: false, reason: 'unknown-site', dropped: 0, before: arr.length, after: arr.length };
+    }
     if (decl.cap === 'per-call') {
       // per-call 站点：上限逐次不同（如人物档案各节 15/10/10/25/15），必须由调用方给出。
       // 传漏即 bad-cap 归因——「悄悄回落到一个默认值」正是登记表与执行漂移的起点。
@@ -926,7 +966,14 @@
   function object(obj, site, orderedKeys, limit) {
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) { noteFail(site, 'not-object'); return { ok: false, reason: 'not-object', dropped: 0, before: 0, after: 0 }; }
     const decl = SITES[site];
-    if (!decl) { noteFail(site, 'unknown-site'); return { ok: false, reason: 'unknown-site', dropped: 0, before: Object.keys(obj).length, after: Object.keys(obj).length }; }
+    if (!decl) {
+      const nx = nonEvictWhy(site);
+      if (nx) {
+        stats.nonEvictSkips++; stats.lastNonEvictSkip = { site: site, at: now() };
+        return { ok: true, reason: 'non-evict-site', skipped: true, why: nx, dropped: 0, before: Object.keys(obj).length, after: Object.keys(obj).length };
+      }
+      noteFail(site, 'unknown-site'); return { ok: false, reason: 'unknown-site', dropped: 0, before: Object.keys(obj).length, after: Object.keys(obj).length };
+    }
     let cap;
     if (decl.cap === 'per-call') {
       // per-call 与 array()/note() 同规：上限必须由调用方显式给出（漏传 = bad-cap）。
@@ -960,7 +1007,14 @@
    */
    function note(site, droppedItems, limit) {
      const decl = SITES[site];
-     if (!decl) { noteFail(site, 'unknown-site'); return { ok: false, reason: 'unknown-site', dropped: 0 }; }
+     if (!decl) {
+       const nx = nonEvictWhy(site);
+       if (nx) {
+         stats.nonEvictSkips++; stats.lastNonEvictSkip = { site: site, at: now() };
+         return { ok: true, reason: 'non-evict-site', skipped: true, why: nx, dropped: 0 };
+       }
+       noteFail(site, 'unknown-site'); return { ok: false, reason: 'unknown-site', dropped: 0 };
+     }
      let cap;
      if (decl.cap === 'per-call') {
        // per-call 站点（上限逐次不同，如人物档案各节）：调用方必须显式给出本次上限。
@@ -1009,6 +1063,8 @@
       evicted: stats.evicted,
       evictNoops: stats.evictNoops,
       evictFailed: stats.evictFailed,
+      nonEvictSkips: stats.nonEvictSkips,
+      lastNonEvictSkip: stats.lastNonEvictSkip ? Object.assign({}, stats.lastNonEvictSkip) : null,
       failedBy: Object.assign({}, stats.failedBy),
       lastEvict: stats.lastEvict ? Object.assign({}, stats.lastEvict) : null,
       lastFail: stats.lastFail ? Object.assign({}, stats.lastFail) : null,
@@ -1030,6 +1086,7 @@
   function resetEvictStat() {
     stats.evicts = 0; stats.evicted = 0; stats.evictNoops = 0; stats.evictFailed = 0;
     stats.failedBy = {}; stats.lastEvict = null; stats.lastFail = null;
+    stats.nonEvictSkips = 0; stats.lastNonEvictSkip = null;   // v2.625.0
     stats.bySite = {}; stats.lastDropped = [];
     stats.floorRaised = 0; stats.lastFloorRaise = null;   // v2.216.0（Q7）
   }

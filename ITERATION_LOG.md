@@ -10581,3 +10581,61 @@ A11 的 run.js 行数阈值 2039→2029。
   ① **console 行尾的文件名不等于消息产生处** —— `log-gate` 这类转发层会把归属指向错误的仓；判据应是「这句格式化字符串在哪个仓里出现」。
   ② **「长得像环境问题」的告警要先用一次全仓 grep 排除归属** —— 本次三条里有整整一条（`saveChat` / `processMofoTags`）与本仓毫无关系，零命中也是一条有效结论。
   ③ **「没留失败记录」不等于「确实取到了」** —— `failed` 为空只说明没人登记失败；证明容灾真生效必须读 `loaderStatus().loaded` 里那一条的 `src` 是否已指向回退源。本版正是靠这一条把②从「猜测」变成「有正向读数」。
+
+## R309 · v2.625.0 · 双表漂移与旁路重绘缺口（R308 遗留的两个真缺陷）
+> **落点**：本轮先修代码、后补账；正文里的读数全部现场跑出来。
+- **缺陷①（本仓真实残留）：`unknown-site` 挤出失败是「双表互斥而 `array()` 只读一张」。**
+  `core/evict.js` 的 `SITES`（可挤出，带 `path`/`cap`/`why`）与 `NON_EVICT`（写入侧硬上界，119 条）互不相交；
+  `commission.contracts` 与 `operations.projects` 都在 `NON_EVICT` 里，但 `engines/commission.js` 与
+  `engines/operations.js` 仍在调 `WA.evict.array(...)`，且都用空 `catch` 包住 ⇒ 每次必记 `unknown-site`。
+  真机旧读数：`evicts:0 / evicted:0 / evictNoops:4 / evictFailed:7 / failedBy:{unknown-site:7}` —— 7 次挤出一次都没成功。
+  **修法**：给 `array()/object()/note()` 三处 `!decl` 分支加 `nonEvictWhy(site)` 短路（精确匹配 + `*` 通配段，
+  兼容 `commodityCirculation.stockpiles.*` 这类键），返回 `{ok:true, reason:'non-evict-site', skipped:true, why}`，
+  **不调 `noteFail`**，只计 `stats.nonEvictSkips`。为什么分域而不是并进 `failedBy`：前者是「登记表与调用点漂移的痕迹」，
+  后者是「参数非法/站点未登记的实现缺陷」；计进 `failedBy` 会让健康分永久挂红（本仓既有做法：`liveStat` 的在途保护、
+  `floorRaised` 的幂等下限抬升都不进 `failedBy`）。危害边界如实记：**不截断、不丢数据**，容量约束本就在写入入口
+  （`contracts-full` / `projects-full`），这笔只污染失败账与健康信号。
+  真宿主正反向读数（隔离实例 `/tmp/wa308-live.8NUNLF`，投递后硬刷新）：直接探针 `commission.contracts` 与
+  `operations.projects` 均 `{ok:true, reason:'non-evict-site', skipped:true}`；`nonEvictSkips 0→2`、`evictFailed` 不增；
+  伪站点 `no.such.site` 仍如实归因 `unknown-site`（`evictFailed 0→1`）—— **短路由内到外都只吃登记站点**。
+- **缺陷②（R308 已如实登记为「未修」的那一笔）：引擎写口不发事件 ⇒ 手札不重绘。**
+  `ui/journal.js` 的 `render()` 只由 `listen()` 订阅的八类事件驱动，而三个引擎写口一个事件都不发；
+  实测页外 `commission.create` 后 `pendingCenter.items().rows` 已是 1 条，手札 DOM 里仍是 0 枚按钮，
+  只能切页或关掉重开才看得见。
+  **修法**：`ui/journal.js` 暴露 `refresh()`（`if (!root || root.classList.contains('wj-hidden')) return false; badge(); render(); return true;`），
+  三个引擎各加 `pokeJournal()` 在**全部成功写口**后拉一下（commission 6 处：create/advance/settle×2/cancel×2；
+  operations 5 处：enact/disbursed×2/settled/handedOver/cancelled；aftermath 2 处：done/mid）。
+  为什么不是给写口发新事件：新事件若无人监听就是**死信号**，`core/store.js` 的 `bus.dead` 口径会扣健康分
+  （`score -= Math.min(6, busDead*2)`），而 `core/interceptor.js:610` 的 `WA.emit` 在无监听时直接 `st.dead++` 返回 0；
+  且引擎不该知道 UI 装没装。改投**拉式**入口：写口只管叫一声，手札自己决定要不要重绘。
+  真宿主读数：启动时钟后 `pendingHtmlLen 0→181`；旁路调 `commission.create` 成功后 `.wa-now-list` 子项 `1→2`
+  （自动出现「R308f 第二笔旁路探针」），全程无手动刷新、无发事件，同时 `nonEvictSkips 3→4`、`evictFailed` 保持 1。
+- **两条验收前置（本轮新发现，后续任何手札类真机验证都必须先满足）**：① `pendingSection(started)` 要求
+  `s.clock.label` 非空（时钟未启动整段返回空串）；② `pendingButtons(row, chat)` 要求 `chat !== 'wa_default'`
+  （默认会话不渲染按钮）。两条不满足会被误判成「修复未生效」—— 本轮前两次 `pendingHtmlLen:0` 就是这个原因。
+- **顺带补齐的账面漂移（都先证明与本轮改动无关，再按仓内既有工具回填）**：
+  - `tests/module-cycle-gate-v2107.js` 的 B2 边恒等式：常量停在 649/4759/5408，而实测基线已是 649/4769/5418。
+    用 worktree 各引一份 2.624.0（`12574c1d`）与 HEAD 跑 audit，按 (from,to,ns) 三元组集合差分：**+56 / −1、净 +55**，
+    逐条列清（21 条是 `engines/player-ledger.js` 尾部串接 21 台玩家簿，三处 registerModule 记在装载期故 649 不动，
+    消失的 1 条是 inject-collector → offstage-life）。本轮自己再 +3（三个引擎各多一条读 `WA.journal.refresh`），
+    三份文件各一个新的 (file,ns) 对；把三处 `pokeJournal` 全摘掉就回到 4769。回填后 **65 项全过**。
+  - `tests/inventory.js` 报 `journal.refresh [成员不存在] ×6` —— 无头壳 `if (__noDom) { WA.journal = {open(){}, ownsOrb:false} }`
+    里没有这个键。按 v2.624.0 补 `ownsOrb` 的同一理由补 `refresh(){return false}`（读点真实存在，缺的是无头壳的对称性），
+    语义上「没装载 UI 就没有可重绘的手札」正是 false。补后**悬空引用 0**。
+  - `reject-code-gate` 报 `non-evict-site` 未分类。按门禁纪律**不入基线、不入死表**，改写成可执行见证：
+    同时验两面（① 登记站点 ⇒ 跑出该码且 `evictFailed` 不动、`nonEvictSkips` 增；② 未登记站点 ⇒ 仍报 `unknown-site`）。
+    只验①不验②就是「修好一半」也能绿的门禁。见证后 `见证 1066 / 死表 54 / 基线 948`，三面全绿。
+  - `tests/inventory-readings.json` 快照过期（refs 14931 / members 7100 / dataOnly 931）。**不手改**，走 `tools/sync-hardcoded.js --write`；
+    `tests/dead-export-ledger.json` 的 advisory 账走 `dead-export-gate.js --update`。两处对账后 `ledgerDrift: []`。
+  - `FROZEN2800` 与产物差 40 字符（42294 → 42334），走仓内 `tools/opv23_backfill_frozen2800.js` 逐字回填。
+  - `gate-timeout` 的 98 vs 96：`undercurrent-brief-v2625` 与 `story-continuity-v2625` 两个调用点开了却没入表
+    （基线 2.624.0 就已如此）。**三张表同批落**（`ARMED_SITES` / `TIMEOUT_ARMED` / `GATES`），锚点截到 options 之前
+    （不含它要守卫的预算值，否则自我指涉），位置受 A10 约束（行号严格递增）故排在 `scene-intent-v2542`（23849）之前；
+    同时把这两处现场预算从 600000 抬到统一真源 1344000。补后 `blocks=98 armed=98 unarmed=0`、`coherence=[]`、**54 项全过**。
+- **门禁读数（现场）**：`export-contract` 0 / `inventory` 0（悬空 0）/ `test-surface-gate` 0 / `reject-code-gate` 0 /
+  `module-registry-gate` 0 / `module-cycle-gate` 0 / `dead-export-gate` 0 / `readings-v2106` 0（61 项）。
+  `readings-v2106` 此前**长期红**（基线同样红），本轮靠刷新快照把它转绿 —— 这一条不是本轮代码带来的。
+  全仓语法门禁 1643 文件 `bad=0`。
+- 未新增设置、存档字段或公开 API（`WA.journal.refresh` 是既有壳的对称补位，`nonEvictSkips`/`lastNonEvictSkip` 进的是 `evictStat()` 读数面）。
+- 遗留（如实记，不在本轮范围）：`tests/run.js` 里 `gate-timeout` 之外仍有 2 处历史漂移项已修，但 `dataOnly` 的释义注释与
+  历史叙述里的旧数字（931 一类）仍散落在多处文案中 —— 它们不是判据，不参与比对，本轮未动。

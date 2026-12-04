@@ -128,6 +128,10 @@ const TIMEOUT_ARMED = {
   'story-window-integration-lock': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'story-window-people-lock': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
     // v2.542.6：与 ARMED_SITES 同批入表（两张表各说一套时，逐站点核对与「入表了却没人核」会同时发生）。
+  // v2.625.0（R308 收尾补账）：与 ARMED_SITES 同批入表（两张表各说一套时，coherence 会报
+  //   site-not-armed / armed-without-site）。两处调用点现场都带 killSignal，故同样入 killSignal 面。
+  'undercurrent-brief-v2625': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
+  'story-continuity-v2625': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'scene-intent-v2542': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'inject-tier-v2543': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'arc-phase-v2544': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
@@ -529,6 +533,15 @@ const ARMED_SITES = [
   // v2.542.6：叙事脊柱四把专锁（L1–L4）的调用点，与 ARMED_SITES 同批入表。
   //   它们在 v2.542.2~v2.542.5 落地时只挂了 section + spawnSync，没入武装表 ⇒
   //   全量回归里 A6/A13b 报「4次调用点 92 vs 武装表 88」（新开调用点不入表即红）。
+  // v2.625.0（R308 收尾补账）：两个 R304/R305 专锁的调用点开了却没入表 ——
+  //   现场读数 98 个调用块 vs 两张表 96 条（A13b 与 v2105 都报 98 vs 96）。
+  //   实测基线 2.624.0 就已漂着（本轮没改 tests/run.js 这两块）。
+  //   锚点截到 options 之前，**不含它要守卫的预算值**（含了就自我指涉）；
+  //   位置受 A10 约束：站点行号必须严格递增，故排在 scene-intent-v2542（23849）之前。
+  { key: 'undercurrent-brief-v2625', mode: 'spawn', kill: true,
+    anchor: "const rUB2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/undercurrent-brief-v2625.js')]," },
+  { key: 'story-continuity-v2625', mode: 'spawn', kill: true,
+    anchor: "const rSC2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/story-continuity-v2625.js')]," },
   { key: 'scene-intent-v2542', mode: 'spawn', kill: true,
     anchor: "const rSI2542 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/scene-intent-v2542.js')]," },
   { key: 'inject-tier-v2543', mode: 'spawn', kill: true,
@@ -649,6 +662,8 @@ const GATES = [
   //   —— 成为本仓新的最重门禁。按口径一重算统一预算 = 168000 × 8 = 1344000（全表统一，
   //   不逐道紧贴；O9 实机层 103s 同批够用）。
   { key: 'ui-live-2137-e2e', rel: 'tests/ui-live-v2137.js', argv: ['tests/ui-live-v2137.js'], kind: 'spawn', raw: 168000, why: 'UI 实机通道端到端（真 Chromium 冷启动 + 9 轮原版/破坏对照，V9 隔离环境实测）' },
+  { key: 'undercurrent-brief-v2625', rel: 'tests/undercurrent-brief-v2625.js', argv: ['tests/undercurrent-brief-v2625.js'], kind: 'spawn', raw: 1200, why: 'R304 SNS-1 暗流口径面专锁（四条硬约束 / 无暗流零 token / 真接线）' },
+  { key: 'story-continuity-v2625', rel: 'tests/story-continuity-v2625.js', argv: ['tests/story-continuity-v2625.js'], kind: 'spawn', raw: 1200, why: 'R305–R306 叙事闭环三件专锁（失约回声 / 推进留痕 / 玩家视图）' },
   { key: 'scene-intent-v2542', rel: 'tests/scene-intent-v2542.js', argv: ['tests/scene-intent-v2542.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L1 专锁 48 项（纯内存）' },
   { key: 'inject-tier-v2543', rel: 'tests/inject-tier-v2543.js', argv: ['tests/inject-tier-v2543.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L2 专锁 41 项（影子只读）' },
   { key: 'arc-phase-v2544', rel: 'tests/arc-phase-v2544.js', argv: ['tests/arc-phase-v2544.js'], kind: 'spawn', raw: 168000, why: '叙事脊柱 L3 专锁 46 项（含环形挤出）' },

@@ -168,6 +168,17 @@
     } catch (e) { return false; }
   }
 
+
+  /** v2.625.0：旁路写口写完叫一声手札重绘。
+   *  为什么不是发事件：新事件无人监听就是死信号（store 的 bus.dead 口径会扣健康分），
+   *  而且引擎不该知道 UI 装没装。拉到 WA.journal.refresh 就自己决定（关着就返回 false）。
+   *  任何异常都吞掉：重绘失败不得影响已经落库的世界写。 */
+  function pokeJournal() {
+    try {
+      if (WA.journal && typeof WA.journal.refresh === 'function') return WA.journal.refresh();
+    } catch (e) {}
+    return false;
+  }
   function create(spec) {
     var cfg = getSettings();
     if (!cfg.enabled) { noteFault('disabled'); return { ok: false, reason: 'disabled' }; }
@@ -241,6 +252,7 @@
     if (WA.evict && typeof WA.evict.array === 'function') {
       try { WA.evict.array(bucket().contracts, 'commission.contracts'); } catch (e) {}
     }
+    pokeJournal();
     _stat.created++;
     return { ok: true, id: rec.id, title: title, stages: stageList.length, chain: false, persisted: true };
   }
@@ -275,6 +287,7 @@
       return true;
     });
     if (cwA.failed) { noteFault(cwA.failed); return { ok: false, reason: cwA.failed, chain: !!cwA.chain }; }
+    pokeJournal();
     _stat.advanced++;
     return { ok: true, id: rec.id, stage: rec.currentStage, receiptId: rid,
       chain: !!cwA.chain, nested: !!cwA.nested, persisted: !!cwA.persisted,
@@ -330,6 +343,7 @@
           totalReward: totalReward, prepaid: paid, due: due,
           note: '结算未成（本笔未执行）⇒ 合约状态不因本笔改变 —— 转账与记账要么都在、要么都不在' };
       }
+      pokeJournal();
       _stat.settled++;
       return { ok: true, id: rec.id, totalReward: totalReward, prepaid: paid, due: due, paid: true,
         chain: false, persisted: true, projected: false, atomic: true, opId: ch.opId, item: _item };
@@ -343,6 +357,7 @@
     }
     const cwS = chainWrite('settle', function (d) { return markSettledOnDraft(d, rec.id); });
     if (cwS.failed) { noteFault(cwS.failed); return { ok: false, reason: cwS.failed, chain: !!cwS.chain }; }
+    pokeJournal();
     _stat.settled++;
     return { ok: true, id: rec.id, totalReward: totalReward, prepaid: paid, due: due, paid: paid_ok,
       chain: !!cwS.chain, nested: !!cwS.nested, persisted: !!cwS.persisted, projected: !cwS.persisted };
@@ -390,6 +405,7 @@
           earned: earned, refund: refund,
           note: '取消失败（本笔未执行）⇒ 合约状态不因本笔改变 —— 退款与记账要么都在、要么都不在' };
       }
+      pokeJournal();
       _stat.cancelled++;
       return { ok: true, id: rec.id, reason: rsn, earned: earned, refund: refund,
         chain: false, persisted: true, projected: false, atomic: true, opId: ch.opId };
@@ -400,6 +416,7 @@
     }
     const cwC = chainWrite('cancel', function (d) { return markCancelledOnDraft(d, rec.id, rsn); });
     if (cwC.failed) { noteFault(cwC.failed); return { ok: false, reason: cwC.failed, chain: !!cwC.chain }; }
+    pokeJournal();
     _stat.cancelled++;
     return { ok: true, id: rec.id, reason: rsn, earned: earned, refund: refund,
       chain: !!cwC.chain, nested: !!cwC.nested, persisted: !!cwC.persisted, projected: !cwC.persisted };

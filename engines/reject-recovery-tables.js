@@ -1258,6 +1258,12 @@
     // v2.518.0：story-window 的 `wait` 入口在没有 act 写口可委托时，返回 ok:true 并把窗口挂在
     //   deferred 上（不产生任何完成事实）—— 它是成功面，不是拒收面。
     'waiting-window-held',
+    // v2.625.0（R308 双表漂移修）：core/evict.js 的 `non-evict-site` 是**成功面** ——
+    //   它出现在 `{ ok:true, reason:'non-evict-site', skipped:true }` 里：站点在 NON_EVICT 声明
+    //   「不走 evict」，写入侧硬上界本来就不该截，如实回报跳过即可。给「不用挤出」编恢复动作
+    //   就是造数据（本表头注第 ② 条同理）。它与 `unknown-site` 不可同形：后者是拒收面，
+    //   意思不同（参数非法 / 站点漏登记），故两条分别落在两面。
+    'non-evict-site',
     'anonymous', 'applied', 'attenuated', 'checked', 'clean', 'first', 'first-baseline',
     'halted', 'interior-blocked', 'module-disabled', 'needs-real-device', 'no-elapsed', 'no-far',
     'not-in-table', 'ok', 'omniscient', 'out-of-lens', 'pass',

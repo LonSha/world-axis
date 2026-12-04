@@ -183,6 +183,17 @@
   }
 
   // ── 1. enact：以 inst 批准回执创建运营项目 ──
+
+  /** v2.625.0：旁路写口写完叫一声手札重绘。
+   *  为什么不是发事件：新事件无人监听就是死信号（store 的 bus.dead 口径会扣健康分），
+   *  而且引擎不该知道 UI 装没装。拉到 WA.journal.refresh 就自己决定（关着就返回 false）。
+   *  任何异常都吞掉：重绘失败不得影响已经落库的世界写。 */
+  function pokeJournal() {
+    try {
+      if (WA.journal && typeof WA.journal.refresh === 'function') return WA.journal.refresh();
+    } catch (e) {}
+    return false;
+  }
   function enact(decisionId, spec) {
     var cfg = getSettings();
     if (!cfg.enabled) { noteFault('disabled'); return { ok: false, reason: 'disabled' }; }
@@ -242,6 +253,7 @@
     if (WA.evict && typeof WA.evict.array === 'function') {
       try { WA.evict.array(bucket().projects, 'operations.projects'); } catch (e) {}
     }
+    pokeJournal();
     _stat.enacted++;
     return { ok: true, id: rec.id, name: rec.name, owner: rec.owner, budget: budget, chain: false, persisted: true };
   }
@@ -308,6 +320,7 @@
         // 链已提交：`find` 读的是提交后的内存（含本链写入），**不再自己加一次 amount**
         //   —— 早先那版成功分支重复计数（`Number(find().spent) + amount`）会虚报一倍支出。
         var upd2 = find(rec.id) || rec;
+        pokeJournal();
         _stat.disbursed++;
         return { ok: true, id: upd2.id, spent: Number(upd2.spent) || 0, budget: upd2.budget, purpose: purpose,
           chain: false, persisted: true, projected: false, atomic: true, opId: ch.opId };
@@ -331,6 +344,7 @@
         note: cwD.chain ? '已写进链的草稿，尚未提交；spent 是推算值' : '已写进调用方自己的事务（nested）；spent 是推算值' };
     }
     var upd = find(rec.id) || rec;
+    pokeJournal();
     _stat.disbursed++;
     return { ok: true, id: upd.id, spent: upd.spent, budget: upd.budget, purpose: purpose,
       chain: false, persisted: true, projected: false };
@@ -380,6 +394,7 @@
         note: cwS.chain ? '已写进链的草稿，尚未提交；里程碑与状态为推算值' : '已写进调用方自己的事务（nested）；里程碑与状态为推算值' };
     }
     var updated = find(rec.id) || rec;
+    pokeJournal();
     _stat.settled++;
     return { ok: true, id: updated.id, cycleTag: cycleTag, milestoneDone: milestoneDone,
       completedMilestones: updated.completedMilestones, totalMilestones: updated.milestones.length,
@@ -408,6 +423,7 @@
       return { ok: true, id: rec.id, from: from, to: to, chain: !!cwH.chain, nested: !!cwH.nested, persisted: false, projected: true,
         note: cwH.chain ? '已写进链的草稿，尚未提交（交接未生效）' : '已写进调用方自己的事务（nested）；交接未由本模块提交' };
     }
+    pokeJournal();
     _stat.handedOver++;
     return { ok: true, id: rec.id, from: from, to: to, chain: false, persisted: true };
   }
@@ -464,6 +480,7 @@
         note: cwC.chain ? '已写进链的草稿，尚未提交（取消未生效）' : '已写进调用方自己的事务（nested）；取消未由本模块提交' };
     }
     _stat.cancelled++;
+    pokeJournal();
     return { ok: true, id: rec.id, reason: rsn, chain: false, persisted: true };
   }
 

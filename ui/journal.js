@@ -36,7 +36,12 @@
   // v2.624.0（R303 跟位）：无头壳补 ownsOrb:false —— 面板的读点 `WA.journal && WA.journal.ownsOrb`
   //   在无头环境下原本查不到这个成员（inventory 判「成员不存在」= 真悬空），但语义上「没装载 UI
   //   就没有谁接管球」正是 false。补成员面而不是改判据：读点真实存在，缺的是无头壳的对称性。
-  if (__noDom) { WA.journal = { open() {}, ownsOrb: false }; return; }   // 无头装载（测试）
+  // v2.625.0：无头壳再补 refresh() —— v2.624.0 补 ownsOrb 是同一个理由（读点真实存在，
+  //   缺的是无头壳的对称性）。engines/commission.js / operations.js / aftermath.js 三处的
+  //   pokeJournal() 守卫是 `typeof WA.journal.refresh === 'function'`，静态引用面照样记
+  //   `WA.journal.refresh` 六处 ⇒ 壳里没有这个键，inventory 就判「成员不存在」#6（真悬空）。
+  //   语义上「没装载 UI 就没有可重绘的手札」正是返回 false，与 noDom 下 badge() 不跑同源。
+  if (__noDom) { WA.journal = { open() {}, refresh() { return false; }, ownsOrb: false }; return; }   // 无头装载（测试）
   const KEY = 'worldaxis_journal_v1';
 
   const TABS = [
@@ -716,5 +721,18 @@
   } catch (e) { /* 观察器不可用不阻断轮询那一道 */ }
   (function wait() { if (tryHook()) return; if (++tries < 600) setTimeout(wait, 500); })();
 
-  WA.journal = { open: open, ownsOrb: true };
+  // v2.625.0：旁路写口也要求的重绘入口。
+  //   现场：手札 DOM 里的按钮只在 badge()/render() 被调过之后才存在，而 render() 只由
+  //   listen() 订阅的八类事件驱动。正常回合结算发 reply:world-updated，已被覆盖；
+  //   但 engines/commission.js / operations.js / aftermath.js 三个写口**一个事件都不发**
+  //   ⇒ 页外直接调 commission.create() 后 items().rows 已是 1，手札仍是 0 枚按钮，
+  //   玩家只能切页或关掉重开才能看见。
+  //   为什么不是给写口发新事件：新事件若无人监听就是**死信号**，store 的健康分会扣分
+  //   （bus.dead 口径），而引擎层也不知道 UI 装没装。改投一个**拉式**入口：写口只管叫一声，
+  //   手札在这里自己决定要不要重绘（关着就什么都不做）。
+  function refresh() {
+    try { if (!root || root.classList.contains('wj-hidden')) return false; badge(); render(); return true; }
+    catch (e) { return false; }
+  }
+  WA.journal = { open: open, refresh: refresh, ownsOrb: true };
 })();

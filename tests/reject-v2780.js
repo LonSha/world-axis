@@ -5096,6 +5096,39 @@ function runWitness(WA, opts) {
     }
   }
 
+  // ── v2.625.0（R308 双表漂移修）：完整见证 non-evict-site ──
+  //   这个码是本轮修复新增的，不进基线、不进死表：它在真实人工调用下确实会跑出来。
+  //   征服点：core/evict.js 的 SITES（可挤出）与 NON_EVICT（写入侧硬上界，119 条）互不相交，而
+  //   array()/object()/note() 以前只读 SITES；commission.contracts 与 operations.projects 都在
+  //   NON_EVICT 里却仍被引擎调 WA.evict.array（且用空 catch 包住），于是每次都记 unknown-site。
+  //   修法是给三个入口加 NON_EVICT 短路：登记站点返回 {ok:true, reason:'non-evict-site', skipped:true}，
+  //   不调 noteFail（不进 failedBy），只计 stats.nonEvictSkips。见证必须同时验两面：
+  //     ① 登记站点（真存在于 nonEvictDecls）⇒ 跑出 non-evict-site，且 evictFailed 不动；
+  //     ② 未登记站点⇒ 仍如实归因 unknown-site（短路不能把真缺陷也吞掉）。
+  //   只验①不验②，就是「修好一半」也能绿的门禁。
+  if (WA.evict && typeof WA.evict.array === 'function' && typeof WA.evict.nonEvictDecls === 'function') {
+    want('non-evict-site', 'core/evict 双表漂移：站点已在 NON_EVICT 声明「不走 evict」，写入清单又真的把它交来；'
+      + '这时应如实回报跳过（而不是报 unknown-site —— 那个码的意思是「参数错了 / 漏登记」，不是「表与调用点漂移」）。');
+    trip('non-evict-site', function () {
+      var codes = [];
+      var map = WA.evict.nonEvictDecls();
+      var sites = Object.keys(map || {});
+      if (!sites.length) return ['no-non-evict-decls'];
+      for (var i = 0; i < sites.length && i < 3; i++) {
+        var before = WA.evict.evictStat().evictFailed;
+        var r = WA.evict.array([{ probe: i }], sites[i], 1);
+        if (r && r.reason) codes.push(r.reason);
+        // 反向自证：跳过不得计进失败账（否则健康分会永久挂红）
+        if (WA.evict.evictStat().evictFailed !== before) codes.push('failed-account-moved');
+        // 一对一可校：每跳一次就 nonEvictSkips +1
+        if (!(WA.evict.evictStat().nonEvictSkips > 0)) codes.push('skip-not-counted');
+      }
+      // 反向：未登记站点必须仍说真话（短路不能把真缺陷吞掉）
+      var bad = WA.evict.array([], 'no.such.site', 1);
+      codes.push(bad && bad.reason);
+      return codes;
+    });
+  }
   // ── v2.162.0（TP7）：在途义务的容量裁决 ──
   //   这个码与前面那些的形态不同：它在**两个执行点**共享同一个名字 ——
   //     ① 写入侧闸（engines/world.js 的 depart / deliverGoods / sendMessage）：
