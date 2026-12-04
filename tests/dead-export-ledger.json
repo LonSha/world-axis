@@ -66,14 +66,6 @@
       "tref": 0,
       "own": 6
     },
-    "actionDesk.sources": {
-      "reason": "self-only",
-      "detail": "engines/action-desk.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/action-desk.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 5
-    },
     "actionDesk.stat": {
       "reason": "self-only",
       "detail": "engines/action-desk.js 内部自用、外部零引用（过度导出）",
@@ -18774,6 +18766,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 931
+    "dataOnly": 932
   }
 }

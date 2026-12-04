@@ -638,6 +638,10 @@
     //   真调 WA.playerAssetsPage.page(s, JCTX)；缺席时这一页签会显示「接线缺口」降级行
     //   （不是整页空白）。不登记会被「诊断清单覆盖全部磁盘模块」当场报缺这个文件。
     'ui/pages/player-assets-page.js': 'playerAssetsPage',
+    // v2.626.0（R311）：手札「行动」页签渲染段。登记为**必载** —— ui/journal.js 的 pageAct
+    //   真调 WA.playerActionPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
+    //   不登记会被「诊断清单覆盖全部磁盘模块」当场报缺这个文件。
+    'ui/pages/player-action-page.js': 'playerActionPage',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',
@@ -1094,6 +1098,8 @@
       'journalLedgerPage',
       // v2.625.0（EA-1）：手札「身家」页签渲染段同款（无头环境不装载 → optionalMissing）。
       'playerAssetsPage',
+      // v2.626.0（R311）：手札「行动」页签渲染段同款（无头环境不装载 → optionalMissing）。
+      'playerActionPage',
     ];
 
   const UI_BINDINGS = [

@@ -66,6 +66,15 @@
     //   ⚠ 加页签必须同批改 README 的「界面」节（tests/readme-slim-v2256.js 的 D3b/D3c
     //     拿本表做真源逐字比对页名与顺序）。
     { id: 'assets', label: '身家' },
+    // v2.626.0（R311）：第 8 个页签「行动」。
+    //   为什么要有它：actionDesk 有 20 条具名路由（board / workbench / preview /
+    //   actFromScene / lifecycle / recoverAction …），能做的事横跨六大族；但 ui/ 里
+    //   引用它的只有 ui/panel.js 那块开发者控制台 —— 玩家面一次都够不到。
+    //   全仓玩家能真正动世界的控件此前只有 people-page 的 meet / letter 两个。
+    //   本页把「此刻能做什么」摆出来，并让 ready 档的行直接点得动。
+    //   为什么放在「身家」之后、「设置」之前：前七页是读（读世界 / 读自己记的 /
+    //   读自己的身家），本页是**动**（把手伸进世界）；动完再往后才是配置。
+    { id: 'act', label: '行动' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -81,7 +90,12 @@
     // 三个枚举都是闭合集合：旧版本删掉某档后磁盘里会留一个永远切不过去的值，
     //   表现为「点了没反应」且零报错（与 ui/theme-switch.js 的 theme 同款理由）。
     enums: {
-      tab: ['now', 'away', 'people', 'threads', 'mine', 'settings'],
+      // v2.625.0（R310 补正）：assets 必须同批进枚举 —— 三个枚举都是**闭合集合**，
+      //   页签加了而这里没加，settingsBus.normalize 会把 'assets' 归一回缺省 'now'，
+      //   表现为「点身家 → 重开手札又回到此刻」且零报错。这正是本文件头注释里
+      //   警告过的同款病（旧版本删掉某档后磁盘留一个永远切不过去的值）。
+      //   首版漏了这一处，专锁也没咬到 —— 现已补判据（A11）。
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -170,6 +184,8 @@
     threads: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
     // v2.624.0（MY-1）：「我的」—— 合着的簿子压着一支笔（读的是自己记下的东西）。
     mine: '<path d="M5 5h9a2 2 0 0 1 2 2v12H7a2 2 0 0 1-2-2z"/><path d="M16 9h3v12H9"/><path d="M8 9h5M8 13h5"/>',
+    // v2.626.0（R311）：「行动」—— 一只伸出去的手（指尖 + 指节 + 腕）。读的是「能做到什么」。
+    act: '<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V7.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 13v-1.5a1.5 1.5 0 0 1 3 0V16a5 5 0 0 1-5 5h-2a6 6 0 0 1-4.6-2.2L5 14.5a1.6 1.6 0 0 1 2.4-2.1L9 14"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
     // v2.625.0（EA-1）：「身家」—— 一只钱袋（扎口 + 袋身 + 袋底弧线）。读的是手头/欠账/当票/成色。
     assets: '<path d="M9 3h6l-1 3h-4z"/><path d="M8 6h8l4 8c.8 1.6-.2 4-2 4.6H6c-1.8-.6-2.8-3-2-4.6z"/><path d="M9.5 13.5c1.8 1.2 3.2 1.2 5 0"/>',
@@ -402,7 +418,18 @@
     }
     return WA.playerAssetsPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, settings: pageSettings };
+  // v2.626.0（R311）：第 8 页「行动」。与 pageAssets 同一契约：
+  //   页面体在 ui/pages/player-action-page.js，只拼 HTML（只调 board 这个纯读口）；
+  //   排版原语由本层注入。真正的写发生在下面 onClick 的 do-action 分支里 ——
+  //   页面模块自己不写，接线层显式调 workbench（幂等键也在接线层生成）。
+  function pageAct(s) {
+    // ⚠ 字面形态：module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面。
+    if (!WA.playerActionPage || typeof WA.playerActionPage.page !== 'function') {
+      return empty('行动这一页缺席（ui/pages/player-action-page.js 未装载）—— 这不是你没有事可做，是接线缺口。');
+    }
+    return WA.playerActionPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';
@@ -577,6 +604,86 @@
       const ack = WA.letterPost.reply({ id: row.id, text });
       if (!ack?.ok) { toast(ack?.reason === 'too-many-open' ? '在途信件已满，回信尚未寄出。' : '回信尚未寄出。'); return; }
       render(); toast('回信已寄出，尚未送达。'); return;
+    }
+    // v2.626.0（R311）：「行动」页的「去做」。
+    //   这是全仓第一次让玩家**直接驱动 actionDesk 的写口**。四条纪律：
+    //   ① 幂等键在点击这一刻生成，并且**同一次点击只生成一次**（重绘后不复用旧键、
+    //      也不重新生成新键 —— 后者会让「点了两次」变成「做了两件事」）；
+    //   ② 先按当前行重查一次 board：颜色/档位可能已变（世界在你不看时也在转），
+    //      在语料里查到 ready 才动手，别的档位一律不当场执行；
+    //   ③ 任何拒收都把 reason 原样念出来（不翻译成「失败了」）；
+    //   ④ 成功后重绘 —— 但把状态回执留在 toast 上，不让「刚做完」这件事随重绘消失。
+    if (a === 'do-action') {
+      e.preventDefault();
+      const actionId = String(t.dataset.action || '');
+      if (!actionId) { toast('这条行动没有 id。'); return; }
+      const host = WA.mainWin || window;
+      let who = '';
+      try {
+        const c = host.SillyTavern && typeof host.SillyTavern.getContext === 'function'
+          ? host.SillyTavern.getContext() : null;
+        who = c && c.name1 ? String(c.name1).trim() : '';
+      } catch (err) { who = ''; }
+      if (!who) { toast('读不到玩家身份，先不动手。'); return; }
+      // 地点与页面同源（WA.world.where）。读不到就带空串让引擎自己报缺 ——
+      //   这一层**不猜地点**：猜错地点等于把这件事路由到别的场景上做。
+      let place = '';
+      try {
+        const pos = WA.world && typeof WA.world.where === 'function' ? WA.world.where(who) : null;
+        place = pos && pos.place ? String(pos.place) : '';
+      } catch (err) { place = ''; }
+      if (t.disabled) { return; }
+      t.disabled = true;
+      // ② 重查：只认此刻仍是 ready 的同一行。
+      const fresh = (function () {
+        try { return WA.actionDesk.board({ person: who }); } catch (err) { return null; }
+      })();
+      if (!fresh || fresh.ok !== true) {
+        t.disabled = false;
+        toast('行动桌读不出来（' + ((fresh && fresh.reason) || 'no-return') + '），先不动手。');
+        return;
+      }
+      const row = (Array.isArray(fresh.rows) ? fresh.rows : []).find(function (x) {
+        return x && String(x.id) === actionId;
+      });
+      if (!row) { t.disabled = false; render(); toast('这件事已经不在了。'); return; }
+      if (row.state !== 'ready') {
+        t.disabled = false; render();
+        toast('这件事现在还不能做（' + String(row.state || 'unknown') + '）。');
+        return;
+      }
+      // ① 幂等键：同一次点击只算一次。用 世界刻度 + actionId 的稳定拼法，
+      //   而不是随机数 —— 随机数在重绘后拿不到同一个值，重试就会变成第二笔世界写。
+      const stamp = (function () {
+        try { const c = WA.store && typeof WA.store.get === 'function' ? WA.store.get() : null;
+          return String((c && c.clock && c.clock.round) || 0); } catch (err) { return '0'; }
+      })();
+      const key = 'wj:' + stamp + ':' + who + ':' + actionId;
+      // 写口缺席单独一条：这里**不自造一个新的拒收码**（拒收码表按「新码必须有可执行见证」
+      //   管理，而这句只在 actionDesk 半边装载这种结构异常下才走得到）。故直接在接线层
+      //   说出来，不往世界回执面上多塞一个没人见证过的 reason。
+      //   ⚠ 写入口必须是**导出面**上的那一个：`actFromScene`（它把 mode/who/place/
+      //   idempotencyKey 原样转给内部的 workbench）。`workbench` 本身**不在导出面上** ——
+      //   它是 action-desk-routes.js 工厂的入参，调 `WA.actionDesk.workbench` 会当场 undefined。
+      if (!WA.actionDesk || typeof WA.actionDesk.actFromScene !== 'function') {
+        t.disabled = false;
+        toast('这一版没有能干活的行动桌（actFromScene 未装载）—— 接线缺口，不是世界拒绝了你。');
+        return;
+      }
+      const r = WA.actionDesk.actFromScene({ actionId: actionId, mode: 'execute', who: who, place: place, idempotencyKey: key });
+      t.disabled = false;
+      // ③ 拒收原样念码。
+      if (!r || r.ok !== true) {
+        const code = (r && (r.reason || r.refusal)) || 'no-return';
+        const phrase = r && r.phrase ? (' —— ' + String(r.phrase)) : '';
+        toast('没做成（' + String(code) + '）' + phrase);
+        return;
+      }
+      // ④ 成功：重绘让列表反映新状态，回执留在 toast 上。
+      const dup = r.duplicated === true ? '（重复提交，已返回原回执）' : '';
+      render();
+      toast('已办：' + (row.label ? String(row.label) : actionId) + dup);
+      return;
     }
     if (a === 'draft-letter') {
       const chat = WA.store?.chatId?.();

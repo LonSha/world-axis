@@ -8424,6 +8424,12 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   无头环境里 ui/pages/*.js 不装载 ⇒ 合法缺席。读者是 ui/journal.js 的 pageAssets
       //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报 ns 面漂移。
       'playerAssetsPage',
+      // v2.626.0（R311）：手札「行动」页签渲染段（ui/pages/player-action-page.js）——
+      //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
+      //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+      //   无头环境里 ui/pages/*.js 不装载 ⇒ 合法缺席。读者是 ui/journal.js 的 pageAct
+      //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报 ns 面漂移。
+      'playerActionPage',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',
@@ -23856,6 +23862,18 @@ await runScript('./story-window-evidence-v2518.js');
     const rPA2625 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-assets-v2625.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPA2625.status === 0, 'player-assets 专锁 exit 0（实 ' + rPA2625.status + '）'
       + (rPA2625.status === 0 ? '' : ' :: ' + String(rPA2625.stdout || '').slice(-600)));
+  }
+  // v2.626.0（R311）：手札第 8 页签「行动」—— actionDesk 的 20 条路由第一次接到玩家手上。
+  //   为什么单独成节：本页的失败形态**全部是静默的**，且与上一节不是同一族。
+  //   ① 「有一百多件事能做」与「你什么都做不了」在玩家眼里长得一样（页面没接进 TABS）；
+  //   ② 族级静默：某个 owner 关着时 board() 不报错、那一族只是空着 —— 与「真的没事」同形；
+  //   ③ 点一次写两次：幂等键若用随机数，重绘后拿不到同值，重试就是第二笔世界写。
+  //   三者都不报错、都不影响开局，必须单独锁。
+  section('v2.626.0（R311）：玩家动作面 —— 三档分组 / 缺席点名 / 零写世界 / 幂等键稳定');
+  {
+    const rPX2626 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-action-v2626.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rPX2626.status === 0, 'player-action 专锁 exit 0（实 ' + rPX2626.status + '）'
+      + (rPX2626.status === 0 ? '' : ' :: ' + String(rPX2626.stdout || '').slice(-600)));
   }
   // v2.542.2（叙事脊柱 L1）：注入面第一次有「这一场戏」，而不是 165 份并列事实。
   //   为什么单独成节：本模块的失败形态是**静默的** —— 开关关、无排期、张力算不出，

@@ -10723,3 +10723,72 @@ C 组是最要紧的一组：逐台拔掉引擎后断言页面**出现引擎名*
 ③ 本页只验证到装载面 + 假 DOM 渲染面这一层。真宿主 `127.0.0.1:8000` 仍不可达，
    七页签在真长局里的排版、可读性、会不会被正文淹掉，**都未验证**；
 ④ 全量回归**未重跑**（上一趟在 175/462 节被 OOM 杀掉），故「整轮 0 红」不成立 —— 本批的绿只是上面这些定向面的绿。
+## R311 · v2.626.0 · 18 项清欠批 · 第 2 项：玩家动作面（actionDesk 的 20 条路由第一次接到玩家手上）
+### 缺口是量出来的，不是猜的
+`engines/action-desk.js`（1643 行）有 20 条具名路由、六大族动作（研究 / 家事 / 生产 / 训练 / 装备 / 出行），
+`sceneNarrative.situation()` 还会把它投影成「此刻这个地点能干什么」。
+但 `ui/` 里对它的引用**只有 `ui/panel.js`（开发者控制台）那一处** —— 玩家面一次都够不到。
+全仓玩家能真正**动世界**的控件此前只有 people-page 的 meet / letter 两个。
+于是「有一百多件事能做」与「你什么都做不了」在玩家眼里长得一样。
+### 本项只接面，不改引擎
+新建 `ui/pages/player-action-page.js`（约 180 行）+ `ui/journal.js` 第 8 个页签「行动」。五条硬契约与身家页同规：
+渲染零写世界 / 缺席即报缺口 / esc·sec·empty 由 journal 注入（转义单一真源）/ 不猜语义 / 字面形态 `WA.actionDesk.xxx()`。
+三档按「现在能做 → 要准备 → 做不了」重排（引擎给的顺序是族顺序，玩家第一眼要看能干什么），
+**只有 ready 档给按钮**：prepare/blocked 点了也只会拿到拒收，而「点了才知道不行」比「先告诉我不行」更伤。
+集合外的 `state` 单列「档位不认识」原样回显 —— 引擎哪天加了第四档而本页没跟上，要当场看得见。
+### 接线里踩到的四个真缺陷（全是门禁/自查咬出来的，不是想到的）
+1. **写入口调错了（最要紧的一条）**：首版走 `WA.actionDesk.workbench({mode:'execute', idempotencyKey})` ——
+   `workbench` 只是 `engines/action-desk-routes.js` 工厂的**入参**，不在导出面上（导出面 17 个成员里没有它）。
+   后果是玩家点「去做」当场 `TypeError`：页面不报错、只是永远没反应。
+   `inventory` 门禁当场报 `actionDesk.workbench [成员不存在] ×2 ui/journal.js`。
+   正解：走导出面上的 `actFromScene`（它把 mode/who/place/idempotencyKey 原样转给内部 workbench）。
+   已把这条写进专锁两向判据：A22 分支里必须是 `actFromScene(`、A23 **不得**出现 `actionDesk.workbench(`、
+   A26/A27 直接核对导出对象字面（有 actFromScene、没有 workbench —— 哪天导出了会红，逼人重读这条边界）。
+2. **`place` 未定义**：改调 `actFromScene` 时带了 `place`，而分支里根本没算过它 ⇒ ReferenceError。
+   补成与页面同源（`WA.world.where`），读不到就空串交给引擎报缺 —— **这一层不猜地点**（猜错等于把事路由到别的场景上做）。
+3. **族级静默（页面首版就带着的洞）**：`sources()` 里 `ok` 表示「模块在不在场」、`on` 表示「owner 开没开」、
+   `travel` 这一族**只有 ok 没有 on**。首版过滤写成 `x.ok && x.on !== true` ⇒ 一是把 `module-missing` 的族整个丢掉，
+   二是若改成 `x.on !== true` 又会把「出行可用」误报成「门没开」。正解是 `x.ok !== true || x.on === false`。
+   专锁 F9/F10 两向钉住（travel 可行时不得出现在关门清单里，只数真关着的）。
+4. **别名形态决定了静态图看不看得见**：页面首版写 `const WA = (typeof window !== 'undefined' ? window : global).WorldAxis || …`
+   —— 本仓 `ALIAS_RE` 只认 `const WA = window.WorldAxis = window.WorldAxis || {};` 这一种自举形态，
+   于是文件面 730 而「解析出别名」729、B1 三数不同步。改成标准形态后 730/730/726。
+   （判据口径不动 —— 这是让页面被静态图看见，不是放宽正则。）
+5. **不自造拒收码**：写口缺席那句首版写成 `{ok:false, reason:'workbench-missing'}`，`reject-code-gate` 如实报「未分类」。
+   按台账纪律「新码必须有可执行见证」，这句话走不到可执行的见证路径（只有半边装载才走得到），
+   故改成接线层直接 `toast` 说清，**不往世界回执面上多塞一个没人见证过的 reason**。
+### 专锁 `tests/player-action-v2626.js`（84 项，七组 + 负控制）
+A 接线面 27 条（含上述写入口两向）· B 渲染面 15 条 · C 缺口面 13 条 · D 零写面 4 条 · E 注入面 3 条 · F 边界面 10 条 · N 负控制 8 条（四条真源码破坏 + 每条都自证 sha256 还原）。
+负控制四条：让 prepare/blocked 也给按钮 ⇒ B6 现形；删引擎缺席守卫 ⇒ C1 现形；不调 `srcBlock` ⇒ B9 现形；
+把幂等键改成 `Math.random()` ⇒ A17/A18 现形。**每条破坏都先断言锚点恰中 1 次**（避免在空集上通过）。
+### 幂等键为什么是稳定拼法
+`'wj:' + 世界刻度 round + ':' + who + ':' + actionId`。用随机数的话，重绘后拿不到同一个值，
+重试就会变成**第二笔世界写**；而 `actFromScene` 的回执表 `receipts[key]` 本来就是现成的，
+`duplicated:true` 时页面如实告诉玩家「重复提交，已返回原回执」。
+### 挂载与账面（三表同批）
+- `tests/run.js` 新 section（紧跟 player-assets 节），`spawnSync` + `assert(status === 0)`；
+- `tests/gate-timeout.js` 三张表同批落（`TIMEOUT_ARMED` / `ARMED_SITES` / `GATES`）⇒
+  `armed/sites/budgetSites = 99 → 100`、`54 项全过`、`coherence="自洽（一套预算）"`；
+- `module-cycle-gate-v2107` 七处常量按**现场 audit() + git worktree 边集差**回填：
+  B1 729/729/725 → 730/730/726；B2 649+4780=5429 → 649+4786=5435（**实测新增 6 条边、消失 0 条**，
+  六条逐条写进注释：journal→actionDesk / journal→mainWin / journal→playerActionPage /
+  page→actionDesk / page→mainWin / page→world —— 不是按「改了几处代码」猜）；
+  B3 LOAD_ORDER 665 → 666；B5 772/709/730 → 773/709/731（ui 层新 ns 按既有口径不进 module-registry 账本）；
+  B6 差 63 → 64；B10 45/52 → 46/53；B11 31 → 32。回填后 **65 项全过**。
+- `segment-extract-v2400` 四处：BASE_SECTION_CC 477→478、BASE_ASSERT_CC 5299→5300、BASE_TEST_FILES 746→747、
+  A11 阈值 2012→1994 / 上限 23989→24007（run.js 实测 24007 行）。**128 项全过**。
+- `readings-v2106` 两轮：先 `tools/sync-hardcoded.js --write` 回填 refs/namespaces/members/dead/dataOnly，
+  改完导出面之后现场又 +2（14990 → 14992，页面读 `sources` 与写口改动带来），再回填一次。**61 项全过**。
+- `dead-export-gate --update`：dead 2340 → 2339（一个新页导出从死子面落到 advisory `dataOnly` 932），
+  跑完后 `snapshotDrift()` 与 `ledgerDrift` 双双为空（两本账同源，不是手改对齐）。
+### 回归读数（全是本批现场跑的）
+专锁 84/0 · gate-timeout 54 · module-cycle-v2107 65 · segment-extract 128 · readings-v2106 61 ·
+export-contract / inventory / test-surface / reject-code / module-registry / dead-export 全 rc=0 ·
+ui-gate 60/0（PULSE 26/0）· ui-a11y / journal-v2940 40 项 / ui-binding-coverage / readme-slim 73 /
+member-surface / version-surface 14 全 rc=0。
+### 如实边界
+① 本批**未抬版**（仍是 v2.625.0；`manifest.json` 停在 `2.624.0`）。抬版必须单独成批；
+② 18 项里只完成**第 2 项**（第 1 项已在 `afb8c167`）。第 3 项（待办动作覆盖面）、第 4 项（存档管理员）未开始；
+③ 只验证到装载面 + 假 DOM 渲染面。真宿主 `127.0.0.1:8000` 仍不可达 ——
+   三档在真长局里的排版、点「去做」之后世界的实际变化，**都未在真宿主上验证过**；
+④ 本批**未跑全量回归**：上面列的是定向面，不构成「整轮 0 红」。

@@ -10,6 +10,8 @@
  *
  * ── 本锁钉七组 ────────────────────────────────────────────────────
  *   A 接线面：页面文件在 index.js 的 LOAD 里且排在 ui/journal.js 之前；
+ *     A11c/d（R310 补正）：TABS 的每个 id 都必须在 journalReg.enums.tab 里 —— 枚举是闭合集合，
+ *     页签加了枚举没加 ⇒ 切过去被归一回缺省（点了没反应，零报错）。
  *     journal.js 的 TABS 与 PAGES 都有 assets；README「界面」节的页名与顺序与 TABS 逐字一致。
  *   B 渲染面（真调 page()）：六源齐备时六段读数都在，且**金额取真值**。
  *   C 缺口面（最要紧的一组）：任一台引擎缺席 ⇒ 页面**显式写出它的名字**，
@@ -146,6 +148,25 @@ console.log('A 接线面');
       a(JSON.stringify(rl) === JSON.stringify(labels),
         'A10 README 页名与顺序 == TABS 逐字（README ' + JSON.stringify(rl) + ' vs TABS ' + JSON.stringify(labels) + '）');
     }
+  }
+
+  // A11（R310 补正，本锁首版漏咬的一条）：TABS 里的每个 id 都必须在 journalReg.enums.tab 里。
+  //   为什么这条必须存在：三个枚举是**闭合集合**，settingsBus.normalize 会把集合外的值
+  //   归一回缺省。页签加了、枚举没加 ⇒ 玩家点「身家」，重开手札又回到「此刻」且零报错
+  //   —— 与文件头注释警告的「旧版本删掉某档」同款病，只是方向相反（新加的那档切不过去）。
+  //   首版真的漏了这一处（enums.tab 停在 six-tab 时代），是本轮补正时人工发现的；
+  //   一条判据的价值就在于「下次同样的漏法不必靠人眼」。
+  const tabIds = Array.from(tabsM ? tabsM[1].matchAll(/\{ id: '([^']+)'/g) : []).map(m => m[1]);
+  a(tabIds.length >= 7, 'A11a TABS 解析出至少 7 个页签 id（实 ' + tabIds.length + '）');
+  const enumsM = jr.match(/tab:\s*\[([^\]]*)\]/);
+  a(!!enumsM, 'A11b 取到 journalReg.enums.tab');
+  if (enumsM) {
+    const enumIds = Array.from(enumsM[1].matchAll(/'([^']+)'/g)).map(m => m[1]);
+    const missing = tabIds.filter(id => enumIds.indexOf(id) < 0);
+    a(missing.length === 0,
+      'A11c TABS 的每个 id 都在 enums.tab 里（缺 ' + JSON.stringify(missing) + ' ⇒ 该页签切过去会被归一回缺省）');
+    a(JSON.stringify(enumIds.filter(id => tabIds.indexOf(id) >= 0)) === JSON.stringify(tabIds),
+      'A11d enums.tab 的页签 id 子序列顺序 == TABS（枚举漏项或乱序都现形）');
   }
 }
 

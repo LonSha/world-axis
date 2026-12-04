@@ -1789,6 +1789,10 @@
     //   只调六台管钱引擎的**读口**（ledgerView / list / stat / view），不新建任何账本。
     //   esc / sec / empty 三个排版原语同样由 journal.js 在调用时注入。
     'ui/pages/player-assets-page.js',
+    // v2.626.0（R311）：玩家动作面页面（手札「行动」页签的页面体）。
+    //   必须在 ui/journal.js 之前 —— journal 的 pageAct 装载期就要读 WA.playerActionPage，
+    //   排在后面会让首次渲染走到「接线缺口」降级行。
+    'ui/pages/player-action-page.js',
     // v2.413.0（OPV24-1）：世界脉搏聚合块。**必须排在 ui/panel.js 之后、overview-main.js 之前**：
     //   panel.js 的 worldPulseBlock 转发在运行期惰性读 WA.panelWorldPulse，overview-main 的段体
     //   经 bind 注入消费它。先装/后装都成立（首次渲染前 bind 到即可），但排这里最稳。
