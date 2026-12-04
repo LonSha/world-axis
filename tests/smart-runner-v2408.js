@@ -56,6 +56,14 @@ function runAll(assertFn) {
     return { rc: r.status, ev: ev, out: out };
   };
   const SR = require(path.join(BASE, 'tools/smart-runner.js'));
+  // v2.624.0（R303）跟位：选区不再钉死某个历史节名。
+  //   原判据写 `--only-v-section=v2.408.0 (V23 超级史诗)`，而那节在后续版本里已被
+  //   改名/合并（现状 457 节里搜不到），于是 B3b 与 D1 双双掉进 selection-empty 的假红。
+  //   改法不是放宽判据，而是把锚点换到**现状真源**：取归属表当前第一个可独跑节。
+  //   判据语义一字未动 —— B3b 仍要求 targeted 且只含被点名的那一节；D1 仍要求
+  //   委托入口缺席时必须 failed/runner-absent 且非零。
+  const SEL0 = require(path.join(BASE, 'tools/test-layers.js')).analyze().selectable[0];
+  const SECT = SEL0 ? (typeof SEL0 === 'string' ? SEL0 : SEL0.name) : null;
 
   // ── [A] 结构判据 ─────────────────────────────────────────────────────
   a(!!SR.TIERS && ['0', '1', '2', '3'].every(function (k) { return !!SR.TIERS[k]; }),
@@ -143,7 +151,7 @@ const b3ok = rp.ev && (rp.ev.verdict === 'plan'
 a(b3ok, 'B3 `--tier=2 --plan` 的结论 ∈ {计划, no-executable-change（空增量）, wide-impact/uncovered-change 拒收} 三档之一，且**永不许**是 passed'
   + '（现场实测：' + (rp.ev ? (rp.ev.verdict + (rp.ev.refusal ? '/' + rp.ev.refusal : '')) : '无读数') + '）');
 // B3b 定向计划：与工作树无关（点名一个必然存在的节），必须是干净的计划读数。
-const rpT = run(['--tier=2', '--plan', '--only-v-section=v2.408.0 (V23 超级史诗)']);
+const rpT = run(['--tier=2', '--plan', '--only-v-section=' + SECT]);
 a(rpT.rc === 0 && rpT.ev && rpT.ev.verdict === 'plan' && rpT.ev.kind === 'targeted'
   && rpT.ev.sections.length === 1, 'B3b 定向 `--plan` 给出 targeted 计划且只含被点名的节（与改动面无关）');
   const r3p = run(['--tier=3', '--plan']);
@@ -167,14 +175,14 @@ a(rpT.rc === 0 && rpT.ev && rpT.ev.verdict === 'plan' && rpT.ev.kind === 'target
     'C1 L0 真跑两道静态门禁并全绿（真 spawn，退出码即结论）');
 
   // ── [D] 负控制：委托入口缺席 ⇒ 必须非零（「跑不了」不许等于「通过」）────────
-  const rAbsent = run(['--tier=2', '--only-v-section=v2.408.0 (V23 超级史诗)', '--runner=tools/__不存在的入口__.js']);
+  const rAbsent = run(['--tier=2', '--only-v-section=' + SECT, '--runner=tools/__不存在的入口__.js']);
   a(rAbsent.rc === 1 && rAbsent.ev && rAbsent.ev.verdict === 'failed' && rAbsent.ev.refusal === 'runner-absent',
     'D1 负控制：委托入口缺席时**非零**（runner-absent）—— 这正是占位实现最缺的那一条');
 
   // ── [E] 可选：真跑隔离器（分钟级，默认不跑）─────────────────────────
   if (process.argv.indexOf('--with-isolated') >= 0) {
     a(fs.existsSync(LOCK), 'E1 隔离入口在磁盘上');
-    const rIso = cp.spawnSync(process.execPath, [LOCK, '--only-v-section', 'v2.408.0 (V23 超级史诗)'], {
+    const rIso = cp.spawnSync(process.execPath, [LOCK, '--only-v-section', SECT], {
       cwd: BASE, encoding: 'utf8', timeout: 1800000, killSignal: 'SIGKILL'
     });
     const oIso = String((rIso.stdout || '') + (rIso.stderr || ''));

@@ -3,13 +3,13 @@
 > 台账 version：`2.624.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2012** 个内联拒收码：见证 1010 / 死表 54 / 基线 948
+共 **2021** 个内联拒收码：见证 1019 / 死表 54 / 基线 948
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
 **基线**=存量未分类（新增未分类码即红灯）。
 
-## 见证（可执行）（1010）
+## 见证（可执行）（1019）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -162,6 +162,7 @@
 | `bad-reason` | engines/inst.js | inst.vacate：离任理由不在表里 ⇒ 不给一个编不出的理由（拓展④） |
 | `bad-ref` | engines/kaleidoscope.js | formula 写 $+1（$ 后无名字） |
 | `bad-resource` | engines/org.js | grant/transfer 空资源名或非正数量 |
+| `bad-return` | engines/player-ledger.js | 簿子 remove 返回非对象 ⇒ 不伪装成「删成功」 |
 | `bad-roll` | engines/success-grade.js | successGrade：骰点非 1..100 整数 ⇒ bad-roll |
 | `bad-round` | engines/backstage.js, engines/beat-ledger.js, engines/gen-gate.js, engines/rule-pack.js | E7：轮次不是有限数 ⇒ 拒收（NaN 不得被当成某一轮） |
 | `bad-scope` | engines/checkpoints.js, engines/coordinate.js | checkpoints.resolveScope 传不在白名单里的范围 |
@@ -450,7 +451,7 @@
 | `missing-holder` | engines/org.js | grant 持有方不存在 |
 | `missing-hook` | engines/thread-sprout.js | V28 EXV28-11：支线没有「钩子」（读者为什么想跟）⇒ missing-hook |
 | `missing-hurt` | engines/mend.js | mend.mark：没说伤的是什么事 ⇒ 记一条「为什么受伤」都答不出的账（拓展②） |
-| `missing-id` | engines/act-step.js, engines/appointment.js, engines/consequence-schedule.js, engines/dormant-ladder.js, engines/eccentric-threads.js, engines/hearsay-ledger.js, engines/interlude.js, engines/letter-post.js, engines/misbelief.js, engines/offstage-queue.js, engines/one-shot-mod.js, engines/opportunity.js, engines/spatial-topology.js, engines/story-window.js, engines/tech-lineage.js, engines/thread-sprout.js, engines/world-graph.js | opportunity.respond：没给机会 id ⇒ 拒收（B6） |
+| `missing-id` | engines/act-step.js, engines/appointment.js, engines/consequence-schedule.js, engines/dormant-ladder.js, engines/eccentric-threads.js, engines/hearsay-ledger.js, engines/interlude.js, engines/letter-post.js, engines/misbelief.js, engines/offstage-queue.js, engines/one-shot-mod.js, engines/opportunity.js, engines/player-ledger.js, engines/spatial-topology.js, engines/story-window.js, engines/tech-lineage.js, engines/thread-sprout.js, engines/world-graph.js | opportunity.respond：没给机会 id ⇒ 拒收（B6） |
 | `missing-item` | engines/appearance.js, engines/followup-gate.js | R585 appearance：给了名单但该级必盖项没盖全 ⇒ missing-item（带中文名，人能读懂缺哪处） |
 | `missing-keys` | engines/checkpoints.js | checkpoints 取 module/scene 范围却不给键 |
 | `missing-kind` | engines/pending-center.js | pendingCenter.describe：没填类型 ⇒ 拒收（缺参数与查不到必须不同因） |
@@ -502,6 +503,7 @@
 | `module-disabled` | engines/outcome-dice.js, engines/perspective-lock.js | perspective.outletAllowed：视角锁关闭时不设闸（如实报「为什么放行」） |
 | `mourning-prohibited` | engines/mortuary-rites.js | mortuary-rites：服丧期内婚娶被禁且可告发（EXV22-4；违禁≠做不到，是可告发的社会后果） |
 | `multi-anchor` | engines/body-anatomy.js | 同场同人换锚点却不给 move ⇒ multi-anchor |
+| `name-as-key` | engines/char-forge.js | 姓名不许当归档关键词 —— 姓名提及 ≠ 在场 |
 | `name-taken` | engines/session.js, actors/registry.js | registry.bindAlias：一个旧名只能有一个主人（两个主人 ⇒ 同一行解析出两种身份，v2.97.0 O9） |
 | `narrative-only` | engines/org.js | org.projectView：只记了档位词 ⇒ 叙事档读数（B5） |
 | `need-2-points` | engines/map-editor.js | 地图编辑：单点画不出路 |
@@ -521,6 +523,7 @@
 | `no-action` | engines/opportunity.js | opportunity.respond：行动侧缺席 ⇒ 把它的归因如实带进 actReason（B6） |
 | `no-active-goal` | engines/agency.js | agency：无目标人物返回 no-active-goal（TX2） |
 | `no-actor` | engines/opportunity.js | opportunity.respond：take 必须点名谁来接（接了却没人做 = 悬空行）（B6） |
+| `no-adapter` | engines/player-ledger.js | 台面报了一本本模块没有适配器的簿 ⇒ 逐本如实失败，不整体崩 |
 | `no-advance` | engines/metabolism-clock.js | metabolismClock.worldTick：世界钟没前进 ⇒ 拒收 no-advance（不把零时长当推进） |
 | `no-aftermath` | engines/gen-gate.js | B1：上一章还没有收尾时刻 ⇒ 拒收（不把「没有那一刻」当成「已经等了很久」，那会让它当场放行） |
 | `no-agenda` | engines/director-redline.js, engines/scene-intent.js | 本幕：排期 / 延后 / 超编三档都空 ⇒ 如实报没有议程（不编一条出来） |
@@ -553,6 +556,7 @@
 | `no-entry` | core/unified-pending.js, engines/chrono.js | chrono.undo：记录 id 不在图里 ⇒ no-entry（读面同样要如实归因，不返回空计划，v2.112.0） |
 | `no-established-state` | engines/branch-continuity.js | 分支恢复：无既有状态时拒绝猜测 |
 | `no-evidence` | engines/act-step.js, engines/consequence-schedule.js, engines/elapsed-evidence.js, engines/misbelief.js | 时间证据：模型声称时长却没有给出证据原文 ⇒ 拒收（不是补默认值） |
+| `no-explicit-keys` | engines/char-forge.js | 归档条目的关键词必须由调用方按触发条件显式给出 |
 | `no-factions` | engines/faction-graph.js | factionGraph.buildGraph 世界无势力 ⇒ no-factions（v2.139.0 E9 新增） |
 | `no-far` | engines/farfield.js | farfield.tick：没有登记远方地区时不虚构脉搏（v2.151.0 RX3） |
 | `no-field` | engines/character-drive.js | 人物驱动力：画像没有 intent / 边界 ⇒ 逐项点名 no-field（fear 更没有） |
@@ -592,6 +596,7 @@
 | `no-plant-round` | engines/reward-lag.js | reward-lag.note：plant 轮号取不到 ⇒ no-plant-round（没有埋入点的「延迟」无从算起，不当 0） |
 | `no-preview` | engines/world-blueprint.js, engines/world-seed.js | worldSeed.initConfirm：没预览过就直接确认 ⇒ 拒收 no-preview（带 hint）—— 「没预览过」与「装过了」（already，ok:true）绝不可同形：前者要补 initPreview()，后者是幂等成功 |
 | `no-proposal` | engines/coop.js | coop：这份提议不存在（也没在归档里）⇒ 不凭一个 id 编出一次裁决（确认/拒绝/重试同一道闸）（拓展⑨） |
+| `no-public-facts` | engines/char-forge.js | 除姓名外没有任何公开事实 ⇒ 不生成条目（不拿空档案占关键词位） |
 | `no-reader` | engines/narrow-consumers.js | V27 OPV27-5：模块在、但既无 view 也无 stat ⇒ no-reader（不编一个读数） |
 | `no-reading` | engines/inject-delta.js, engines/inject-value.js, engines/plot-gauge.js, engines/round-cost.js | injectValue.settle：没有待结算的观察 ⇒ 如实拒答（不拿别的轮次凑数）（v2.150.0 RP4） |
 | `no-readings` | engines/world-brief.js | V28 EXV28-34：一条记录都没有还想说「世界近况」⇒ no-readings（不许空话） |
@@ -606,6 +611,7 @@
 | `no-rotation` | render/inject.js | 未注入过时照实拒答（不编一份空解释当答案，v2.90.0 O3） |
 | `no-round` | engines/reader-confusion.js, engines/reader-memory.js, engines/reward-lag.js, engines/rule-pack.js | reader-confusion.switchTo：轮次取不到 ⇒ no-round（不拿墙钟充叙事时间——那会让「离开几轮」变成「离开几毫秒」） |
 | `no-sample` | engines/model-fingerprint.js, engines/rx-craft-brief.js | 上一轮正文为空 ⇒ 不出块也不假装干净（空样本与“写得没问题”不是一回事） |
+| `no-samples` | engines/char-forge.js | 素材为空 ⇒ 不生成字段格式（不拿零样本编一个模板） |
 | `no-scene` | engines/campaign.js, engines/perspective-lock.js, engines/recipe.js | campaign.advance：还没开局时的推进 |
 | `no-schedule` | engines/offstage-queue.js | V28 EXV28-03：人物在册但没有作息表 ⇒ 如实 no-schedule（place 取现位置，不猜他在做什么） |
 | `no-seat` | engines/observation-projection.js | observationProjection：既无持版者又无观众 ⇒ no-seat（不产空投影） |
@@ -895,16 +901,18 @@
 | `theme-refused` | engines/recipe.js | recipe.apply：题材被真源拒收 ⇒ 不留半截配方名（B6） |
 | `theme-throw` | engines/recipe.js | recipe.apply：题材侧抛错 ⇒ 归因带进 themeReason，不冒充「题材不支持」（B6） |
 | `threshold-unmet` | engines/stage.js | stage.transit：门槛未达 ⇒ 带出还差多少，不硬换阶段（拓展⑦） |
-| `threw` | engines/director-plan-log.js, engines/director-redline.js, engines/kaleidoscope.js, engines/posthumous.js, engines/rule-pack.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/tool-diag.js, engines/world-graph.js, engines/world-lab.js, engines/write-desk.js, ui/panel.js | setDerive 内部抛出 |
+| `threw` | engines/director-plan-log.js, engines/director-redline.js, engines/kaleidoscope.js, engines/player-ledger.js, engines/posthumous.js, engines/rule-pack.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/tool-diag.js, engines/world-graph.js, engines/world-lab.js, engines/write-desk.js, ui/panel.js | setDerive 内部抛出 |
 | `time-conflict` | engines/life.js | addSchedule 与已有活动重叠 |
 | `too-deep` | engines/chrono.js, actors/registry.js | registry.bindAlias：链深超过 8 跳当场拒收（往表里放一条永远解析不出来的登记 = 在账上打个死结，v2.97.0 O9） |
 | `too-early` | engines/freight.js, engines/letter-post.js, engines/region.js, engines/thread-sprout.js | V28 EXV28-23：没到期就去催 ⇒ too-early（提前打招呼不算催收） |
 | `too-few` | engines/collab.js, engines/identity-match.js | OPV28-35：三个选项后果差集为空 ⇒ too-few（这其实是一个选项） |
+| `too-few-fields` | engines/char-forge.js | 认出的规范字段 < 3 ⇒ 那是片段不是格式 |
 | `too-few-hypotheses` | engines/probe.js | probe.open：单一假说（或空表）不是调查，是通知（拓展⑤） |
 | `too-few-points` | engines/map-editor.js | 地图编辑：删到画不成面 |
 | `too-few-samples` | engines/save-curve.js | V27 OPV27-3：少于两个采样点 ⇒ too-few-samples（不拿单点编出增长曲线） |
 | `too-many` | engines/farfield.js, engines/kaleidoscope.js, engines/world-blueprint.js | farfield.transferPack：一次转述包超过容量 ⇒ 整批拒收 too-many（不做部分交付） |
 | `too-many-candidates` | engines/thread-sprout.js | V28 EXV28-11：同时在跑的候选线到上限 ⇒ too-many-candidates（不许满世界撒线） |
+| `too-many-keys` | engines/char-forge.js | 关键词超过 8 个上限 |
 | `too-many-listings` | engines/stall.js | stall：一户挂满 maxListings 项 ⇒ too-many-listings（上限可配，下限 1） |
 | `too-many-ops` | engines/coop.js | coop.propose：一次改太多条（超上限）⇒ 不许一次动整个世界（拓展⑨） |
 | `too-many-points` | engines/map-editor.js | 地图编辑：顶点数超过上限 |
@@ -942,6 +950,7 @@
 | `unknown-actor` | engines/coop.js | coop.propose：提议涉及的角色世界不认得 ⇒ 不凭空建人（拓展⑨） |
 | `unknown-anchor` | engines/coordinate.js, engines/offline-tick.js | offlineTick.release：释放不存在的记忆锚明确拒收（v2.151.0 RX2） |
 | `unknown-blueprint` | engines/world-blueprint.js | worldBlueprint.get/drop：蓝图 id 不在库内 ⇒ 拒收（不替世界编一张不存在的蓝图） |
+| `unknown-book` | engines/player-ledger.js | 不在 32 本清单里的簿名 ⇒ 点名报错，不静默当成空簿 |
 | `unknown-breach` | engines/inst.js | inst.settle：违约记录 id 不在册 ⇒ 不猜一条没登记的账（拓展④） |
 | `unknown-case` | engines/probe.js | probe：案子不存在 ⇒ 不凭一个 id 猜出一张卷宗（举证/对质/误指同一道闸）（拓展⑤） |
 | `unknown-cause` | engines/causal.js, engines/intel.js, engines/story-loop.js, engines/world-lab.js | addLink 传不存在的因 |
@@ -1308,7 +1317,7 @@
 | `economy-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `ecosystemPredation-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `emotion-word` | engines/affect.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `empty` | engines/chatcache.js, engines/director-plan-log.js, engines/economy.js, engines/ephemeral-scrub.js, engines/stall.js, engines/storyclock.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `empty` | engines/chatcache.js, engines/director-plan-log.js, engines/director-redline.js, engines/economy.js, engines/ephemeral-scrub.js, engines/stall.js, engines/storyclock.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `empty-applicants` | engines/sanctuary-scramble.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `empty-candidates` | engines/motive-arbitration.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `empty-content` | engines/courier-dispatch.js, engines/whisper-backchannel.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -1336,7 +1345,7 @@
 | `empty-target` | ui/panel-nav.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `empty-text` | engines/calendar-custom.js, engines/canon.js, engines/gen-gate.js, engines/history-search.js, engines/one-shot-mod.js, engines/player-lesson.js, engines/polish.js, engines/preset-world.js, engines/purify-scope.js, engines/reasoning.js, engines/request-viewer.js, engines/rewriter.js, engines/storyclock.js, engines/wb-search.js, engines/word-budget.js, render/theater.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `empty-transition` | engines/dream.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `engine-absent` | engines/hazard.js, engines/org.js, engines/rule-pack.js, engines/world.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `engine-absent` | engines/hazard.js, engines/org.js, engines/player-index.js, engines/player-ledger.js, engines/rule-pack.js, engines/world.js, ui/journal.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `engine-missing` | engines/write-desk.js, ui/panel.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `entry-miss` | engines/modelink.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `entry-not-found` | engines/worldbook.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -1663,7 +1672,7 @@
 | `no-knowledge-or-skill` | engines/tech-lineage.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-merit` | engines/karma.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-message` | engines/choice-board.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `no-name` | engines/beat-mask.js, engines/motif.js, engines/parallel-world.js, engines/power-anchor.js, engines/userlock.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `no-name` | engines/beat-mask.js, engines/char-forge.js, engines/motif.js, engines/parallel-world.js, engines/power-anchor.js, engines/userlock.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-offstage-record` | engines/stage-presence.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-outbreak` | engines/epidemic-contagion.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-page` | ui/panel-nav.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |

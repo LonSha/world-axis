@@ -90,7 +90,12 @@ const A_SETBIND = '      if (devCb) devCb.onchange = function () {';
 const A_GUARD = "'wa-set-devmode',";
 // ── PAGES 冻结清单（业务页签；分类条不属于页签）──
 // boot / drive 是真实开局与运行工具页，保留在 DOM 并仅由开发者模式显示。
-const PAGES_FROZEN = ["overview","world","people","memory","enemies","parallel","inject","sediment","offline","net","health","beat","chapter","todo","port","find","graph","map","travel","supply","evidence","branchdiff","storyloop","retrieval","actiondesk","events","director","settings","faces","connect","desk","boot","drive","assistant","tools","logs"];
+// v2.624.0 跟位（CF-1 角色建档页）：36 → 37，在 "faces" 之后插入 "charforge"。
+//   为什么插在这里而不是别处：A9b 的锚位是 pages[3..6]（memory / enemies / parallel / inject），
+//   把一个新页插进前段会让那四个硬读数集体右移一格 —— 那不是「跟位」而是「抖动」。
+//   插在 faces（已有同族页：脸面 → 角色建档）之后，前段与玩家六页动线（overview/world/people/
+//   events/connect/settings）都不动；B1/B1b（玩家恰好 6 页）与 D5（玩家面是 PAGES 子集）照旧成立。
+const PAGES_FROZEN = ["overview","world","people","memory","enemies","parallel","inject","sediment","offline","net","health","beat","chapter","todo","port","find","graph","map","travel","supply","evidence","branchdiff","storyloop","retrieval","actiondesk","events","director","settings","faces","charforge","connect","desk","boot","drive","assistant","tools","logs"];
 // ── 环境：真实 UI 渲染路径 ───────────────────────────────────────────
 let gate = null;
 function envWith(ov) {
@@ -189,7 +194,7 @@ function runB(a) {
     'B1b: 可见页即动线六页（实 ' + JSON.stringify(vis) + '）—— 填 API → 看世界 → 看人物 → 看事件 → 设设置');
   // B2 全量页签仍在 DOM（可见性层过滤，不是删节点）
   const all = allPages(env);
-  a(all.length === PAGES_FROZEN.length, 'B2: 36 个业务页签全部仍在 DOM（可见性过滤而非删除，实 ' + all.length + '）');
+  a(all.length === PAGES_FROZEN.length, 'B2: ' + PAGES_FROZEN.length + ' 个业务页签全部仍在 DOM（可见性过滤而非删除，实 ' + all.length + '）');
   // B3 分类条对玩家隐藏
   a(catbarVisible(env) === false, 'B3: 分类条对玩家隐藏（核心/世界/工坊/系统是另一套要学的黑话）');
   // B4 打开开发者模式：32 页可见、分类条显示
@@ -345,7 +350,7 @@ function runNegative(a) {
       '        const __vis = true && __catOK;', 'N1');
     const env = envWith({ [PANEL]: P1 });
     const n = visiblePages(env).length;
-    a(n === PAGES_FROZEN.length, 'N1: 摘掉模式过滤后 36 个业务页全可见（实 ' + n + '）⇒ B1 的「恰好 6 页」不是恒真');
+    a(n === PAGES_FROZEN.length, 'N1: 摘掉模式过滤后 ' + PAGES_FROZEN.length + ' 个业务页全可见（实 ' + n + '）⇒ B1 的「恰好 6 页」不是恒真');
   }
   // N2 摘掉分类旁路 ⇒ **玩家模式**判据现形（旁路摘掉后玩家只剩 core 类 2 页）
   //   注：不能在破坏副本上走 setDevMode(true)——syncTabs 开头「currentCat = pageCat」会顺着

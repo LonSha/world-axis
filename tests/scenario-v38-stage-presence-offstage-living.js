@@ -42,7 +42,7 @@ function createEnv() {
   return W;
 }
 
-function runStagePresenceOffstageLivingTest() {
+async function runStagePresenceOffstageLivingTest() {
   console.log('[Scenario 38] 开始执行正文聊天驱动退场角色自动幕后生活专锁测试...');
   const W = createEnv();
 
@@ -99,9 +99,45 @@ function runStagePresenceOffstageLivingTest() {
 
   // ── 环节 5：结构化 Prompt 注入层校验 ──
   const injectBlock = W.stagePresence.buildPresenceBlock();
-  assert.ok(injectBlock.includes('【幕后世界动态·退场人物生活参考】'), '应包含幕后动态标题');
-  assert.ok(injectBlock.includes('沈掌柜'), '注入文本中应包含退场角色沈掌柜');
-  assert.ok(injectBlock.includes('青玄小道童'), '注入文本中应包含青玄小道童');
+  assert.strictEqual(injectBlock, '', '无人重逢时不展示后台人物');
+  const chat = global.SillyTavern.getContext().chat;
+  const nodes = W.workflow.list('after').filter(n => ['calendar.autoAdvance','livingWorld.autonomousTick','stagePresence.advanceOffstage'].includes(n.id));
+  assert.strictEqual(nodes.length, 3);
+  async function settle(text, append = true) {
+    if (append) chat.push({name:'林捕头', mes:text});
+    else chat[chat.length-1].mes = text;
+    const ctx = {chat};
+    for (const node of nodes) await node.run(ctx);
+    return ctx.routineSteps;
+  }
+  W.store.transact(d => { d.clock.iso = ''; delete d.clock.relative; });
+  W.elsewhere.setSettings({enabled:true});
+  W.elsewhere.open('沈掌柜', { via: 'story' });
+  assert.ok(W.elsewhere.update('沈掌柜', {doing:'私下换班标记Q38',place:'客栈',status:'轮班'}).ok);
+  const tick = () => W.store.get().livingWorld?.tick || 0;
+  const baseTick = tick();
+  for (let i=0; i<10; i++) assert.strictEqual(await settle('饭桌上众人继续闲聊。'), 0);
+  for (const text of ['他说：「半个月后再来。」','如果半个月后才回来。','打算半个月后离开。']) assert.strictEqual(await settle(text),0);
+  assert.deepStrictEqual(W.offstageLife.getOffstageCard('沈掌柜'), cardShenAfter);
+  assert.strictEqual(tick(), baseTick);
+  chat.push({name:'林捕头',mes:'半个月后，城门开了。'});
+  const journal = W.floorSettle.beginRound();
+  assert.ok(journal.ok);
+  assert.strictEqual(await settle(chat.at(-1).mes, false), 75);
+  assert.strictEqual(tick(), baseTick+75);
+  assert.strictEqual(W.store.get().clock.relative.minutes,21600);
+  assert.strictEqual(W.offstageLife.getOffstageCard('沈掌柜').roundsAway, cardShenAfter.roundsAway+75);
+  assert.ok(W.floorSettle.endRound().ok);
+  assert.strictEqual(await settle('十五天后，城门再开。', false),0);
+  assert.strictEqual(tick(),baseTick+75);
+  assert.ok(W.floorSettle.rollback(journal.floor).ok);
+  assert.strictEqual(tick(),baseTick);
+  assert.deepStrictEqual(W.offstageLife.getOffstageCard('沈掌柜'), cardShenAfter);
+  assert.strictEqual(await settle('半个月后，城门开了。',false),75);
+  assert.strictEqual(W.store.get().clock.relative.minutes,21600);
+  const mention = W.stagePresence.sensePresence({chat:[{is_user:true,mes:'沈掌柜最近怎么样？'}]});
+  assert.ok(mention.data.offstage.includes('沈掌柜'));
+  assert.ok(W.offstageLife.getOffstageCard('沈掌柜').roundsAway>0);
 
   // ── 环节 6：角色重回镜头（林捕头带沈掌柜重新出场） ──
   const chatRound2 = [
@@ -115,6 +151,16 @@ function runStagePresenceOffstageLivingTest() {
 
   const cardShenRejoin = W.offstageLife.getOffstageCard('沈掌柜');
   assert.strictEqual(cardShenRejoin.roundsAway, 0, '角色重新登场在场后，离场轮数 roundsAway 应归零');
+  W.store.transact(d => { d.offstageLife.characters['沈掌柜'].reunionGossip='私下换班标记Q38'; });
+  const visible = W.stagePresence.buildPresenceBlock();
+  assert.match(visible,/沈掌柜：.*色/);
+  const scene = {chat:chatRound2,injections:[]};
+  await W.workflow.list('before').find(n => n.id==='stagePresence.scan').run(scene);
+  W.render.applyInjections(scene);
+  const sent = global.__lastExtensionPrompt?.text || '';
+  assert.ok(sent.includes('沈掌柜'));
+  assert.ok(!sent.includes('私下换班标记Q38'));
+  assert.ok(W.elsewhere.buildBlock().includes('私下换班标记Q38'));
 
   // ── 环节 7：破坏性真负控制门禁测试 ──
   console.log('[Scenario 38] 验证 4 项真实破坏性负控制门禁...');

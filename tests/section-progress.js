@@ -36,6 +36,12 @@ function completed(task) {
   });
 }
 
+function interruptionProgress(text, rows) {
+  const titles = text.match(/^■ .*$/gm) || [];
+  const last = titles.length ? titles[titles.length - 1].slice(2) : '(尚未进入任何 section)';
+  return '跑到「' + last + '」· 已完成节 ' + rows.length + ' · 日志可见标题 ' + titles.length;
+}
+
 // Only audited read-only checks may be replayed. Shared suite state is rebuilt normally.
 const REPLAYABLE = './readings-v2106.js:runAll';
 function readReplay(task) {
@@ -54,4 +60,4 @@ function saveReplay(task, rows) {
   fs.writeFileSync(file + '.tmp', JSON.stringify({key: REPLAYABLE, rows}), {flag:'wx', mode:0o600});
   fs.renameSync(file + '.tmp', file);
 }
-module.exports = { recorder, completed, readReplay, saveReplay, REPLAYABLE };
+module.exports = { recorder, completed, interruptionProgress, readReplay, saveReplay, REPLAYABLE };

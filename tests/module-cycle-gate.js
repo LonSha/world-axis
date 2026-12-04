@@ -234,6 +234,13 @@ const UI_NS = {
   // v2.589.0（R264 / CFG-2）：设置面总账页命名空间（同型：提供方 ui/pages/faces-page.js，
   //   读者 ui/panel.js 的 renderFacesDesk 与 bindBody 分派）。
   panelFacesPage: 'UI 设置面总账页(ui/pages/faces-page.js)',
+  // v2.624.0（CF-1）：角色建档台页命名空间。与前一条**完全同型**：提供方在 ui/pages/ 子目录、
+  //   读者在 ui/panel.js（renderCharForgeDesk 的渲染期惰性读 + bindBody 分派）。
+  //   本仓 UI ns 名单有**四处副本**（本表 / tests/run.js 的 UI_NS2800 / tests/export-contract.js 的
+  //   OPTIONAL / engines/tool-diag-tables.js 的 OPTIONAL_EXPORTS），必须同批 —— 漏在本表的后果
+  //   是现场报「ns 面漂移（未登记的一对一差）：panelCharForgePage（static-only）」，
+  //   读数上像接线断了，实际只是登记表少一行。
+  panelCharForgePage: 'UI 角色建档台页(ui/pages/char-forge.js)',
   // v2.539.7（账本工程）：第 17 个 UI 层命名空间。
   //   v2.535.0 新增 ui/schema-view.js（声明式视图层），读者在 ui/panel.js 的事件页
   //   （`WA.schemaView` 的运行期惰性读）。与前 6 条**完全同型**：提供方是 ui/ 下的文件，
@@ -252,6 +259,11 @@ const UI_NS = {
   //   与 ui/panel.js（真调 bind(panelEl)），静态图看不见提供方 ⇒ 落地时现场报
   //   「ns 面漂移（未登记的一对一差）：playerEntryForms（static-only）」。本表是四处副本的第四处。
   playerEntryForms: 'UI 玩家面逐本写入控件(ui/pages/player-entry-forms.js)',
+  // v2.624.0（MY-1）：第 21 个 UI 层命名空间（ui/pages/journal-ledger-page.js）。
+  //   与前一条同型：提供方在 ui/pages/ 子目录，读者是 ui/journal.js 的 pageMine
+  //   （真调 page(s, JCTX)），静态图看不见提供方 ⇒ 不登记会报
+  //   「ns 面漂移（未登记的一对一差）：journalLedgerPage（static-only）」。四处副本的第四处。
+  journalLedgerPage: 'UI 手札「我的」页签(ui/pages/journal-ledger-page.js)',
 };
 
 /**

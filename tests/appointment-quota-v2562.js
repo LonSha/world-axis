@@ -442,7 +442,7 @@ ok('此刻页实点：守约、救助后赶到、留在渡口失约和中止', f
   let round = 4;
   W.evolution.roundOf = function () { return round; };
   const page = W.panelNowPage;
-  function draw() { root.innerHTML = page.render(); page.bindFerry(root); }
+  function draw() { root.innerHTML = page.render(); page.bindFerry(root, draw); }
   function button(key) { return Array.from(root.querySelectorAll('[data-ferry]')).find(function (e) { return e.dataset.ferry === key; }); }
   function click(key) { const b = button(key); assert.ok(b, key + ': ' + root.textContent); b.click(); }
   function row() { return W.appointment.view({ who: '渡口的阿舟' }).appointments[0]; }
@@ -458,7 +458,15 @@ ok('此刻页实点：守约、救助后赶到、留在渡口失约和中止', f
   }
   start(); click('market'); assert.strictEqual(W.world.where('你').left, 30);
   click('arrive'); assert.ok(!button('meet')); assert.strictEqual(row().result, '未到');
-  W.world.advance(30); draw(); click('meet'); assert.strictEqual(row().result, '未到');
+  for (const left of [20, 10, 0]) {
+    click('walk');
+    const schedule = root.querySelector('.wa-schedule').textContent;
+    const note = root.querySelector('#wa-ferry-status').textContent;
+    assert.ok(note.includes(left ? '还剩 ' + left + ' 分钟' : '你已抵达东市'));
+    assert.ok(schedule.includes(left ? '还剩 ' + left + ' 分钟' : '你在东市'));
+    if (!left) assert.ok(!schedule.includes('在路上'));
+  }
+  click('meet'); assert.strictEqual(row().result, '未到');
   round = 5; click('meet'); assert.strictEqual(row().result, '到场');
   function revisit(trust, expected) {
     assert.ok(!button('reunion'));

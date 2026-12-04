@@ -27,6 +27,14 @@ function fixture(overrides){
   {id:'v9-expired',source:'life',sourceLabel:'承诺',from:'失约邀约',actors:['阿澄'],stage:'lapsed',windowBasis:'recorded',deadlineAt:1,firstAt:1,lastAt:1,windowMs:1,lapsedAt:2},
   {id:'v9-pending',source:'life',sourceLabel:'承诺',from:'等待作答的邀约',actors:['林溪'],stage:'open',windowBasis:'recorded',deadlineAt:9007199254740000,firstAt:1,lastAt:1,windowMs:9007199254740000}
  ]};});
+ // v2.624.0 跟位：注入链自 v2.5xx 起按视角收口 —— 没有任何场景时 current() 报 no-scene，
+ //   reach 就判不出 omniscient，privateViewer 退化成 ''，于是 research.buildBlock('') 把
+ //   私密项目全过滤掉（块变空）。本用例验的正是「作者全知视角下：私密细节不出、公开成果要进」，
+ //   所以要先把那个视角**真建起来**（不是放宽判据：两个方向的断言一字未改）。
+ // v2.624.0 跟位：assign 要求「除 camera 外必须有至少一个视角人物」（无主摄像机不是视角），
+ //   故带上本 fixture 的研究者本人；omniscient 档下 persons 不参与私密过滤（reach.omniscient 为真），
+ //   所以 buildBlock 拿到的是 undefined（全知）而不是 ''（不明视角）。
+ ok(W.perspective.assign('v9-owner-inject','omniscient',['阿澄']),'real omniscient lens');
  Object.keys(W.render.getVisibility()).forEach(k=>W.render.setVisibility(k,false));
  ['family','research','opportunity','beatLedger'].forEach(k=>W.render.setVisibility(k,true));
  return {W,u,p};

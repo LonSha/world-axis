@@ -151,7 +151,7 @@ try {
 
   // ── G：按钮真绑 ──
   const nowSrc = fs.readFileSync(path.join(__dirname, '..', 'ui/pages/now-page.js'), 'utf8');
-  ok(/function bindFerry\(root, onPromise\) \{\s*bindLens\(root\);/.test(nowSrc), 'G1 面板绑此刻页时连带绑镜头按钮');
+  ok(/function bindFerry\(root, \w+\) \{\s*bindLens\(root\);/.test(nowSrc), 'G1 面板绑此刻页时连带绑镜头按钮');
   ok(/WA\.perspective\.assign\(/.test(nowSrc) && !/d\.perspective|draft\.perspective/.test(nowSrc), 'G2 切换只走 perspective.assign');
 
   // ── H：转义与关闭 ──

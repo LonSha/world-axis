@@ -10900,6 +10900,48 @@ function runWitness(WA, opts) {
     }
   } catch (e) { /* 引擎缺席 ⇒ 七条如实落 missing，由门禁红灯 */ }
 
+  // ── v2.624.0（CF-1 / MY-1）：两个新模块的 9 个拒收码，一律走真 API ─────────
+  //   纪律同前：新增码必须配可执行见证，**不进 base**（`base` 只减不增，那是存量欠条）。
+  //   为什么用 tripDeep 而不是 trip：这九条都返回 {ok:false, reason:'<code>'} 对象，
+  //   顶层是对象不是字符串；trip 的严格比较拿不到码。tripDeep 按 JSON 字面检索，
+  //   仍然只在**真的被构造出来**时命中（不是把 expect 当答案抄回去）。
+  if (WA.charForge) {
+    want('no-samples', '素材为空 ⇒ 不生成字段格式（不拿零样本编一个模板）');
+    tripDeep('no-samples', function () { return WA.charForge.extractFormat([]); });
+    want('too-few-fields', '认出的规范字段 < 3 ⇒ 那是片段不是格式');
+    tripDeep('too-few-fields', function () { return WA.charForge.extractFormat(['随手一段没有任何字段标签的素材']); });
+    want('no-explicit-keys', '归档条目的关键词必须由调用方按触发条件显式给出');
+    tripDeep('no-explicit-keys', function () { return WA.charForge.toArchiveEntry({ public: { name: '见证人甲', occupation: '米铺掌柜' } }); });
+    want('name-as-key', '姓名不许当归档关键词 —— 姓名提及 ≠ 在场');
+    tripDeep('name-as-key', function () { return WA.charForge.toArchiveEntry({ public: { name: '见证人甲', occupation: '米铺掌柜' } }, { keys: ['见证人甲'] }); });
+    want('too-many-keys', '关键词超过 8 个上限');
+    tripDeep('too-many-keys', function () { return WA.charForge.toArchiveEntry({ public: { name: '见证人甲', occupation: '米铺掌柜' } }, { keys: ['k1','k2','k3','k4','k5','k6','k7','k8','k9'] }); });
+    want('no-public-facts', '除姓名外没有任何公开事实 ⇒ 不生成条目（不拿空档案占关键词位）');
+    tripDeep('no-public-facts', function () { return WA.charForge.toArchiveEntry({ public: { name: '见证人甲' } }, { keys: ['城西米铺'] }); });
+  }
+  if (WA.playerLedger) {
+    want('unknown-book', '不在 32 本清单里的簿名 ⇒ 点名报错，不静默当成空簿');
+    tripDeep('unknown-book', function () { return WA.playerLedger.remove('见证-不存在的簿', 'w1'); });
+    want('bad-return', '簿子 remove 返回非对象 ⇒ 不伪装成「删成功」');
+    tripDeep('bad-return', function () {
+      const keep = WA.playerTodo && WA.playerTodo.remove;
+      try {
+        if (WA.playerTodo) WA.playerTodo.remove = function () { return null; };
+        return WA.playerLedger.remove('playerTodo', 'w1');
+      } finally { if (WA.playerTodo && keep) WA.playerTodo.remove = keep; }
+    });
+    want('no-adapter', '台面报了一本本模块没有适配器的簿 ⇒ 逐本如实失败，不整体崩');
+    tripDeep('no-adapter', function () {
+      const deck = WA.playerDeck, keep = deck && deck.books;
+      try {
+        if (deck) deck.books = function () { return [{ key: 'witness-no-adapter', label: '见证', batch: 'V35' }]; };
+        const r = WA.playerLedger.stats();
+        const row = (r.rows || []).filter(function (x) { return x.reason === 'no-adapter'; })[0];
+        return row ? { ok: false, reason: row.reason } : r;
+      } finally { if (deck && keep) deck.books = keep; }
+    });
+  }
+
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 

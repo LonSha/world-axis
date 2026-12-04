@@ -13,6 +13,14 @@ function runAll(a) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wa-isolation-lock-'));
   const lockDir = path.join(root, 'lock');
   try {
+    const progress = require('./section-progress');
+    const rec = progress.recorder(root);
+    rec.start('A', 0, 0, []);
+    rec.start('B', 1, 0, []);
+    fs.appendFileSync(path.join(root, 'completed-sections.jsonl'), '{"ordinal":2');
+    const interrupted = progress.interruptionProgress('■ A\n■ nested\n■ B\n⏱ 154.62s', progress.completed(root));
+    a(interrupted === '跑到「B」· 已完成节 1 · 日志可见标题 3',
+      'isolation: extra log headings, timing and a partial journal row do not advance completed count');
     const lock = runner.acquireLock(lockDir);
     a(runner.inspectLock(lockDir).state === 'active', 'isolation: owned lock has live process identity');
     let rejected = false;

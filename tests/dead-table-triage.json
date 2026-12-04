@@ -1,7 +1,7 @@
 {
  "_note": "死表逐条定性台账（OPV29-14）。action：keep=结构不可达前提仍成立故留着 / del=码已从产品源码消失故从死表删 / wire=接上见证（须真能 trip）。why ≥24 字且不许占位。工具：tools/dead-table-triage.js --write 重建。",
  "_debt": "死表数本轮未下降（52 -> 52）：52 条码在产品源码里仍然每条都有 2-16 处字面量，说明码还在、只是结构不可达；真要下降就得删掉产品源码里的这些码（行为改动），不在优化线授权范围内。故本轮 0 删 0 接、52 条全部定性为 keep 并各带 why。本欠账由 T7 强制：只要 del=0 就必须有这段说明，否则红。",
- "version": "2.569.0",
+ "version": "2.624.0",
  "entries": [
   {
    "key": "act-unavailable",
@@ -70,7 +70,7 @@
    "key": "bad-state",
    "action": "keep",
    "why": "freight.arrive/cancel/reroute: shipment not in transit state. Needs prior dispatch + state change.｜现场复算：产品源码出现 16 处、锚点仍在",
-   "sourceHits": 16,
+   "sourceHits": 18,
    "anchorOk": true
   },
   {
@@ -252,7 +252,7 @@
    "key": "no-result",
    "action": "keep",
    "why": "storyChoice.confirm: branchTree.choose returned null/undefined (not ok:false). Cannot trigger in standard boot.｜现场复算：产品源码出现 11 处、锚点仍在",
-   "sourceHits": 11,
+   "sourceHits": 12,
    "anchorOk": true
   },
   {
@@ -266,21 +266,21 @@
    "key": "no-step",
    "action": "keep",
    "why": "agency.checkPrereqs: plan has ok but step is null. Needs plan.current to return ok with empty step field.｜现场复算：产品源码出现 15 处、锚点仍在",
-   "sourceHits": 15,
+   "sourceHits": 16,
    "anchorOk": true
   },
   {
    "key": "not-approved",
    "action": "keep",
    "why": "operations.enact: decision not in approved state. Needs pending/rejected decision.｜现场复算：产品源码出现 6 处、锚点仍在",
-   "sourceHits": 6,
+   "sourceHits": 8,
    "anchorOk": true
   },
   {
    "key": "not-in-text",
    "action": "keep",
    "why": "locate() 的内部定位码；autoMinutes 出口把它拼成 evidence-not-in-text，故产品面不可达｜现场复算：产品源码出现 6 处、锚点仍在",
-   "sourceHits": 6,
+   "sourceHits": 7,
    "anchorOk": true
   },
   {
@@ -364,7 +364,21 @@
    "key": "unknown-source",
    "action": "keep",
    "why": "freight.dispatch: source goods not found. Needs place/resource not in economy.goods.｜现场复算：产品源码出现 3 处、锚点仍在",
-   "sourceHits": 3,
+   "sourceHits": 7,
+   "anchorOk": true
+  },
+  {
+   "key": "world-absent",
+   "action": "keep",
+   "why": "schedule-loop.where()/whereabouts.where() 在世界面缺席时构造它，但两者都不透传：schedule-loop 只拿 pos.ok 做动身决策（reason 不上 notes、不进 today()），whereabouts 把它折叠成 text() 的「位置读不到」。产品面无可观测出口 ⇒ 不可见证。｜现场复算：产品源码出现 5 处、锚点仍在",
+   "sourceHits": 5,
+   "anchorOk": true
+  },
+  {
+   "key": "world-failed",
+   "action": "keep",
+   "why": "同上：world.where 抛错时由 catch 构造（schedule-loop:48），或由 whereabouts 的 safe() 兜底（engines/whereabouts.js:39）。两条路的返回值都不把 reason 交给调用方 —— schedule-loop 只看 pos.ok，whereabouts 只出「位置读不到」这句人话。｜现场复算：产品源码出现 4 处、锚点仍在",
+   "sourceHits": 4,
    "anchorOk": true
   }
  ]

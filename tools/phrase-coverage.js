@@ -45,7 +45,13 @@ const LEDGER = path.join(ROOT, 'tests/phrase-coverage-ledger.json');
 //   抬线的理由不是「想让它绿」：本版给三个语义极清楚、却一直在甩裸码的家族补了簇命中
 //   —— `already-*`（53 条）/ `*-unavailable`（168 条）/ `*-threw`（48 条）。
 //   按本仓纪律「线只许升不许降」，覆盖面上来后不抬线等于把涨出来的部分又让回去。
-const BASELINE_PERCENT = 86;
+// v2.624.0（R303）第三次抬线：86 -> 86.4。现场 1498 / 1733 = 86.4%。
+//   本版没有放宽任何判据，而是补了一族语义极清楚、却一直在甩裸码的形态：`*-refused` /
+//   `*-rejected`（action-refused / chronicle-refused / steps-refused / all-steps-refused /
+//   all-rejected / claim-rejected）—— 它们对玩家说的是「换做法」，与 failed（重试）不同。
+//   同轮死表 52 -> 54（world-absent / world-failed），分母随之 1967、非拒收面仍 234。
+//   按本仓纪律「线只许升不许降」，覆盖面上来后不抬线等于把涨出来的部分又让回去。
+const BASELINE_PERCENT = 86.4;
 
 function readJson(root, rel) {
   try { return { ok: true, value: JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')) }; }

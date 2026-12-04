@@ -59,10 +59,13 @@ const GOODWAY = '沙箱夹具的定性理由：该码在产品面结构不可达
 
 // ── A. 现场 ───────────────────────────────────────────────
 const live = T.check(ROOT);
-a(live.scan.deadCount === 52, 'A1 现场死表 52 条（实测 ' + live.scan.deadCount + '）', live.scan.deadCount);
+// v2.624.0 跟位：52 → 54。死表在 v2.610.0 之后新增两条（world-absent / world-failed，
+//   都是 v2.620.0 批 schedule-loop/whereabouts 的世界面缺席与抛错兜底码，产品面无可观测出口）。
+//   两条都已在 tools/dead-table-triage.js 的台账里定性为 keep（锚点现场仍在、why ≥24 字）。
+a(live.scan.deadCount === 54, 'A1 现场死表 54 条（实测 ' + live.scan.deadCount + '）', live.scan.deadCount);
 const liveKeep = (live.ledger.entries || []).filter(function (e) { return e.action === 'keep'; }).length;
-a(liveKeep === 52 && live.ledger.entries.length === 52,
-  'A2 52 条逐条定性且全为 keep（台账 ' + live.ledger.entries.length + ' 条）', live.ledger.entries.length);
+a(liveKeep === 54 && live.ledger.entries.length === 54,
+  'A2 54 条逐条定性且全为 keep（台账 ' + live.ledger.entries.length + ' 条）', live.ledger.entries.length);
 a(String(live.ledger._debt || '').length >= 40, 'A3 del=0 已声明欠账（' + String(live.ledger._debt || '').length + ' 字）');
 a(live.ok === true, 'A4 现场 --check 一致（ok=' + live.ok + '）', live.problems);
 const drift = Object.keys(live.scan.per).filter(function (k) { return !live.scan.per[k].anchorOk; });

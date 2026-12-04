@@ -144,7 +144,7 @@ console.log('=== 开始 V10 OPV10-1~6 注入全链路定向专项测试 ===');
   global.__lastExtensionPrompt = null;
   WA.render.applyInjections({ injections: [] });
   const promptText = (global.__lastExtensionPrompt && global.__lastExtensionPrompt.text) || '';
-  assert(promptText.includes('薇薇安') && promptText.includes('调配秘药'), 'OPV10-4: 彼方档案成功注入正文');
+  assert(!promptText.includes('调配秘药'), 'OPV10-4: 彼方档案不向正文披露异地活动');
   console.log('✓ OPV10-4 异地远方注入链路 PASS');
 }
 

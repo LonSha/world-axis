@@ -129,7 +129,11 @@ function loadBroken(code) {
   assert.ok(stage && bus && stage.order < bus.order);
   W.store.transact(d => { d.offstageLife = { characters: { A: { name: 'A', roundsAway: 0, misadventures: [] } } }; }, 'test:offstage');
   // Both node bodies are synchronous until their returned promise resolves.
-  stage.run({}); bus.run({});
+  // v2.624.0 跟位：节点口径已改 —— `advanceOffstage.run(actx)` 只在 `actx.routineSteps > 0`
+//   时才推进幕后作息（v36 收口：谁都不许无凭据地推进时间）。原用例传空对象 ⇒ 什么都不发生，
+//   于是 E1 恒得 0、E2 反而恒真。这里把前提**真建起来**（一次 routineSteps=1），不是放宽判据：
+//   E1 仍要求恰好 +1，E2 仍要求「跳过 owner 节点就不许推进」。
+stage.run({ routineSteps: 1 }); bus.run({});
   const away = () => W.store.get().offstageLife.characters.A.roundsAway;
   a(away() === 1, 'E1: one after chain advances offstage life once; got ' + away());
   bus.run({});

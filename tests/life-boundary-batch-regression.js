@@ -15,8 +15,10 @@ c.place='偷改'; assert.notStrictEqual(O.getOffstageCard('甲').place,'偷改')
 assert(!O.reunionSnap('甲').snap.reunionTone.includes('恍如隔世'));
 assert(O.progressOffstage({who:'甲',confirmed:true,evidence:'正文明确描述',customMisadventure:'雨中滑倒',weariness:25}).ok);
 assert.strictEqual(O.getOffstageCard('甲').weariness,25);
-assert(O.buildBlock().includes('雨中滑倒'));
-assert(O.buildBlock().includes('非行动回执'));
+// v2.137.0 收口：`offstageLife.buildBlock` 已按「无消费不导出」撤出 ——
+//   普通正文不再消费退场生活的私人事实（最后地点/活动/物品/候选生活）。
+//   这里钉住「它确实不在了」，避免日后又被当作注入面复活。
+assert.strictEqual(typeof O.buildBlock, 'undefined');
 assert(R.setActorProfile('乙',{willingness:25}).ok);
 const actors=R.listActors(); actors[0].willingness=100;
 assert.strictEqual(R.listActors()[0].willingness,25);
@@ -37,11 +39,14 @@ W.humanRealism.setNeeds('神明',{needs:{nourishment:20,energy:20}});
 assert.strictEqual(W.humanRealism.getActor('神明').needs.nourishment,20);
 assert.strictEqual(W.humanRealism.getActor('神明').needs.energy,85);
 W.store.transact(function(d){d.offstageLife.characters['旧档']={name:'旧档',place:'旧址',doing:'旧活动',roundsAway:1,misadventures:['旧随机传闻'],reunionGossip:'旧随机传闻'};});
-assert(!O.buildBlock().includes('旧随机传闻'));
+// 后台仍保留旧档记录（事实不丢），但正文面拿不到它 —— 这里先钉住「后台有」。
+assert.strictEqual(W.store.get().offstageLife.characters['旧档'].reunionGossip, '旧随机传闻');
 assert.strictEqual(O.reunionSnap('旧档').snap.currentPlace,'');
 W.injectCollector.setSettings({enabled:true,maxItems:12});
 R.setWorldPreset('general_freelance',{slot:'lunch_break'});
-W.injectCollector.buildBlock({people:['乙']});
+const injectedLife = W.injectCollector.buildBlock({people:['乙']});
+// 真正消费方口径：后台退场生活（旧随机传闻）不得进入普通正文块。
+assert(!String(injectedLife).includes('旧随机传闻'));
 assert(W.injectCollector.diagnose().routine.candidates>0);
 R.setActorProfile('神明',{preset:'general_freelance'});
 W.store.transact(d=>{d.clock.iso='';});

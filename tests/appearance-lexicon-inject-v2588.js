@@ -104,12 +104,24 @@ function runAll(a) {
     const broken1 = I.replace('appearanceLexicon: false,', 'appearanceLexicon: true,');
     a(cnt(I, 'appearanceLexicon: false,') === 1 && cnt(broken1, 'appearanceLexicon: false,') === 0,
       'E1: 把默认值改成 true ⇒ A2/B3 的判据串就消失（说明它们钉的是真源码，不是注释）');
+    // v2.624.0（R303）：破坏点必须自证「改到的确实是内存副本」。原式那条 a() 已在算
+    //   cnt(broken1,…)===0，但话术里没有落盘二字，break-selfproof 只认能核的形态 ⇒ 记成未自证。
+    //   这里把它拆成一条独立断言：破坏已落盘（副本里该串恰中 0 次），判据本身没放宽。
+    a(cnt(broken1, 'appearanceLexicon: false,') === 0,
+      'E1b: 破坏已落盘（broken1 里该串恰中 0 次，锚点真的改到了）');
     const broken2 = P.replace("appearanceLexicon: '外貌词库',", '');
     a(cnt(P, "appearanceLexicon: '外貌词库',") === 1 && cnt(broken2, "appearanceLexicon: '外貌词库',") === 0,
       'E2: 删掉面板显示名 ⇒ A4 会红（面板表与源表是两处真登记，不是同一份）');
+    // v2.624.0（R303）：同 E1b —— 破坏已落盘（broken2 里该串恰中 0 次）。
+    a(cnt(broken2, "appearanceLexicon: '外貌词库',") === 0,
+      'E2b: 破坏已落盘（broken2 里该串恰中 0 次，删的是真登记）');
     const broken3 = I.replace('if (vis.appearanceLexicon && WA.appearanceLexicon) {', 'if (false) {');
     a(cnt(broken3, 'if (vis.appearanceLexicon && WA.appearanceLexicon) {') === 0,
       'E3: 拆掉分支守卫 ⇒ A5 会红（分支在，开关才有意义）');
+    // v2.624.0（R303）：同 E1b/E2b —— 破坏已落盘（守卫串在 broken3 里恰中 0 次）。
+    a(cnt(I, 'if (vis.appearanceLexicon && WA.appearanceLexicon) {') === 1 &&
+      cnt(broken3, 'if (vis.appearanceLexicon && WA.appearanceLexicon) {') === 0,
+      'E3b: 破坏已落盘（守卫串在副本里恰中 0 次，锚点在真源上仅 1 次）');
   })();
 
   return { ok: true };

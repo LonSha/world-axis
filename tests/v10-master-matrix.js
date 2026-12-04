@@ -147,7 +147,7 @@ try {
   global.__lastExtensionPrompt = null;
   WA.render.applyInjections({ injections: [] });
   const promptText = (global.__lastExtensionPrompt && global.__lastExtensionPrompt.text) || '';
-  assert(promptText.includes('碧瑶') && promptText.includes('沉睡于寒冰床'), '异地远方未注入正文');
+  assert(!promptText.includes('沉睡于寒冰床'), '远方私下活动不进正文');
   results['OPV10-4'] = { ok: true, name: '异地远方羁绊与脉动注入打通' };
 } catch (e) {
   results['OPV10-4'] = { ok: false, err: e.message };

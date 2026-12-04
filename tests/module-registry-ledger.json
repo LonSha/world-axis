@@ -1,14 +1,14 @@
 {
  "version": "2.624.0",
- "loadOrderCount": 660,
+ "loadOrderCount": 664,
  "lazyCount": 63,
- "loadedCount": 696,
- "uiCount": 27,
- "nsCount": 707,
+ "loadedCount": 698,
+ "uiCount": 29,
+ "nsCount": 709,
  "totals": {
-  "loadEdges": 647,
+  "loadEdges": 649,
   "hardEdges": 0,
-  "callRefs": 1033,
+  "callRefs": 1037,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -97,6 +97,7 @@
     "engines/celestial-omens.js",
     "engines/channel-probe.js",
     "engines/chapters.js",
+    "engines/char-forge.js",
     "engines/character-drive.js",
     "engines/chat-guard.js",
     "engines/chat-recycle.js",
@@ -299,6 +300,7 @@
     "engines/player-keepsake.js",
     "engines/player-knowledge.js",
     "engines/player-leak-map.js",
+    "engines/player-ledger.js",
     "engines/player-lesson.js",
     "engines/player-map-note.js",
     "engines/player-mood.js",
@@ -861,6 +863,7 @@
     "engines/cataclysm-hazard.js",
     "engines/celestial-omens.js",
     "engines/channel-probe.js",
+    "engines/char-forge.js",
     "engines/character-drive.js",
     "engines/chat-guard.js",
     "engines/chat-recycle.js",
@@ -1051,6 +1054,7 @@
     "engines/player-keepsake.js",
     "engines/player-knowledge.js",
     "engines/player-leak-map.js",
+    "engines/player-ledger.js",
     "engines/player-lesson.js",
     "engines/player-map-note.js",
     "engines/player-mood.js",
@@ -13174,6 +13178,44 @@
    "stateKeys": [
     "worldaxis_degrade_audit_settings_v1"
    ],
+   "consumedBy": []
+  },
+  "engines/char-forge.js": {
+   "ns": [
+    "charForge"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/player-ledger.js": {
+   "ns": [
+    "playerLedger"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
    "consumedBy": []
   },
   "engines/polish-bridge.js": {

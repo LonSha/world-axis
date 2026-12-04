@@ -310,10 +310,10 @@ async function launch(root, options) {
       save();
       try {
         const t = fs.readFileSync(logFile, 'utf8');
-        const secs = t.match(/^■ .*$/gm) || [];
-        const last = secs.length ? secs[secs.length - 1].replace(/^■ /, '') : '(尚未进入任何 section)';
-        fs.appendFileSync(logFile, String.fromCharCode(10) + '（失去外壳·由退出钩子补写）跑到「' + last + '」· 已完成节 '
-          + Math.max(0, secs.length - 1) + ' / ' + secs.length + ' 可见 · 结束原因 ' + why + String.fromCharCode(10));
+        const progress = require('./section-progress');
+        const location = progress.interruptionProgress(t, progress.completed(task));
+        fs.appendFileSync(logFile, String.fromCharCode(10) + '（失去外壳·由退出钩子补写）'
+          + location + ' · 结束原因 ' + why + String.fromCharCode(10));
       } catch (e) { /* 日志不可读时只落 result.json */ }
     } catch (e) { /* 钩子里不许再抛 */ }
   };
@@ -542,12 +542,10 @@ async function launch(root, options) {
     //   某些**子门禁**自己也会打印一行 `通过 49 / 失败 0`，用「有无该行」当判据会误判成
     //   「已经跑完」，于是中断摘要不补写、跑不完的整趟又变回一句 `Status: interrupted`。
     if (stopping) {
-      const secs = text.match(/^■ .*$/gm) || [];
       const times = text.match(/⏱ ([\d.]+)s/g) || [];
-      const last = secs.length ? secs[secs.length - 1].replace(/^■ /, '') : '(尚未进入任何 section)';
       const slow = (text.match(/超 60s/g) || []).length;
-      const line = '（中断摘要·由运行器依日志尾补写）跑到「' + last + '」· 已完成节 '
-        + Math.max(0, secs.length - 1) + ' / ' + secs.length + ' 可见 · 本节耗时 ' + (times.length ? times[times.length - 1] : '?')
+      const line = '（中断摘要·由运行器补写）' + require('./section-progress').interruptionProgress(text, completed)
+        + ' · 最近记录耗时 ' + (times.length ? times[times.length - 1] : '?')
         + ' · 超 60s 节 ' + slow + ' 个 · 结束原因 ' + stopping;
       fs.appendFileSync(logFile, '\n' + line + '\n');
       result.interruptedSummary = line;

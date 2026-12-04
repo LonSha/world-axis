@@ -124,8 +124,13 @@ function extractNote(body) {
 //   为什么不用 %s / %b：本仓的提交信息里 **subject 与正文之间只有单个换行、没有空行**，
 //   于是 git 把整段都算成 subject（`%s` 会把换行折成空格 ⇒ 一行几千字），`%b` 恒为空。
 //   踩过一次：bodyLen 0、四项交付全被判「无复算读数」。改用 `%B` 拿原始消息，自己切第一行。
+//   v2.624.0 跟位：`%h` 的位数由 git 按「当前仓库最小唯一前缀」自动决定，提交数涨过阈值
+//   （本轮 937 条）就从 7 位变 8 位 ⇒ 台账里 36 条 commit 全部逐字不等、源摘要也变，
+//   `--check` 报 36 条 edited + source-digest-mismatch（**不是台账被手改，是口径漂移**）。
+//   改为固定 `--abbrev=12`：长度不再随仓库增长而漂移，判据才可以逐字比。
+const ABBREV = 12;
 function readGitLog(root) {
-  return cp.execFileSync('git', ['-C', root, 'log', '--format=%h%x1f%B%x1e'], {
+  return cp.execFileSync('git', ['-C', root, 'log', '--abbrev=' + ABBREV, '--format=%h%x1f%B%x1e'], {
     encoding: 'utf8', maxBuffer: 64 * 1024 * 1024
   });
 }

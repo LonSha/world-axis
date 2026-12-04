@@ -53,6 +53,10 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   //   而 tests/run.js 本块永远不会收这两项 ⇒ 「产物与 FROZEN2800 逐字一致」恒假。
   'panelNowPage',
   'panelPeoplePage', 'panelFacesPage', 'panelMapPage',
+      // v2.624.0（CF-1）：角色建档台页（ui/pages/char-forge.js）。与上面几条同批 ——
+      //   本名单四处副本（tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /
+      //   engines/tool-diag-tables.js OPTIONAL_EXPORTS / tests/module-cycle-gate.js UI_NS）。
+      'panelCharForgePage',
   // v2.542.0：ui/journal.js / ui/console.js —— 与 tests/run.js 的 UI_NS2800 成对（两处同批）。
   //   无头环境里 ui/*.js 不装载，故属可选缺席（与 panelNowPage 同款）。
   'journal',
@@ -60,6 +64,10 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   // v2.623.0（R295 收尾）：玩家面逐本写入控件页模块 —— 与 tests/run.js 的 UI_NS2800 成对（两处同批）。
   //   无头环境里 ui/pages/*.js 不装载，故属可选缺席；不登记会被写进契约串，而冻结值不收它。
   'playerEntryForms',
+  // v2.624.0（MY-1）：手札「我的」页签渲染段（ui/pages/journal-ledger-page.js）—— 与
+  //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席；
+  //   不登记会被写进契约串，而冻结值不收它。
+  'journalLedgerPage',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

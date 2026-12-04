@@ -4058,6 +4058,14 @@
       "reviewAfter": "2.529.0",
       "disposition": "keep"
     },
+    "panelCharForgePage.VERSION": {
+      "shape": "data-const",
+      "why": "数据常量/枚举：供程序化与测试消费（非调用型接口）",
+      "purpose": "data-const",
+      "nextConsumer": "面板或诊断按需取用（常量表）",
+      "reviewAfter": "2.630.0",
+      "disposition": "keep"
+    },
     "panelFacesPage.VERSION": {
       "shape": "data-const",
       "why": "数据常量/枚举：供程序化与测试消费（非调用型接口）〔复查 v2.623.0：产品面与测试面仍零引用（classify 的 hits 仅 programmatic），按窗各续一条至 2.629.0〕",

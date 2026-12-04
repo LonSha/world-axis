@@ -103,13 +103,17 @@ function runA() {
   //   1905 → 1915、在用码 1853 → 1863；同时本版给「场上没有」家族补了簇命中，
   //   有玩家话 837 → 845、裸码 1016 → 1018、覆盖率 45.2 → 45.4。
   //   判据形态（五个数互相咬合：在用 = 扫描面 − 死表；covered + uncovered = total）未动。
-  a(base.json.scanned === 1935, 'A2 扫描面 = 1925（reject-code-gate.scan 命中数；v2.569.0 跟位 1915 → 1925）', String(base.json.scanned));
-  a(base.json.dead === 52, 'A3 死表 = 52（reject-v2780.DEAD 键数）', String(base.json.dead));
-  a(base.json.total === 1883, 'A4 在用码 = 1873 = 扫描面 − 死表（v2.569.0 跟位）', String(base.json.total));
-  a(base.json.base === 940, 'A5 基线表 = 940 条（ledger.base 数组长度；v2.569.0 跟位）', String(base.json.base));
-  a(base.json.covered === 1428, 'A6 有玩家话 = 1422 条（v2.569.0 二批：八簇再补面 1115 → 1422）', String(base.json.covered));
-  a(base.json.uncovered === 233, 'A7 裸码 = 231 条（必须点名，不许只报百分比；v2.569.0 二批：分母剔非拒收面 220 后的真裸码）', String(base.json.uncovered));
-  a(base.json.percent === 86, 'A8 覆盖率 = 86%（v2.569.0 二批：口径修正剔非拒收面 220 + 八簇补面，1422/1653）', String(base.json.percent));
+  // v2.624.0（R303）整段跟位到现场（`node tools/phrase-coverage.js --json` 逐字抄）：
+  //   扫描面 2021（= ERROR_CODES 的 见证 1019 + 死表 54 + 基线 948）、死表 54、
+  //   在用 1967、基线表 948、有玩家话 1498、裸码 235、覆盖率 86.4%（1498/1733）。
+  //   判据形态未动：在用 = 扫描面 − 死表；covered + uncovered = total；达标线 ≡ 实测。
+  a(base.json.scanned === 2021, 'A2 扫描面 = 2021（reject-code-gate.scan 命中数；v2.624.0 跟位）', String(base.json.scanned));
+  a(base.json.dead === 54, 'A3 死表 = 54（reject-v2780.DEAD 键数；v2.624.0 跟位 52 → 54）', String(base.json.dead));
+  a(base.json.total === 1967, 'A4 在用码 = 1967 = 扫描面 − 死表（v2.624.0 跟位）', String(base.json.total));
+  a(base.json.base === 948, 'A5 基线表 = 948 条（ledger.base 数组长度；v2.624.0 跟位）', String(base.json.base));
+  a(base.json.covered === 1498, 'A6 有玩家话 = 1498 条（v2.624.0 跟位：新增 `*-refused` / `*-rejected` 一族）', String(base.json.covered));
+  a(base.json.uncovered === 235, 'A7 裸码 = 235 条（必须点名，不许只报百分比；v2.624.0 跟位）', String(base.json.uncovered));
+  a(base.json.percent === 86.4, 'A8 覆盖率 = 86.4%（v2.624.0 跟位：1498 / 1733，抬线不降线）', String(base.json.percent));
   a(base.json.baselinePercent === base.json.percent, 'A9 达标线 ≡ 实测覆盖率（冻结基线与现场同值）',
     String(base.json.baselinePercent) + ' vs ' + String(base.json.percent));
   a(Array.isArray(base.json.crossBad) && base.json.crossBad.length === 0, 'A10 交叉核对零失配', JSON.stringify(base.json.crossBad));
@@ -178,9 +182,9 @@ function runC() {
   // C4 文档计数与现场不符（改了码表没重生成文档）⇒ doc-drift
   const c4 = makeCopy('c4');
   const okC4 = edit(c4, 'docs/ERROR_CODES.md', function (s) {
-    return s.replace(/基线\s*940/, '基线 939');   // v2.569.0 跟位：基线随见证增长 937 -> 940
+    return s.replace(/基线\s*948/, '基线 947');   // v2.624.0 跟位：基线随重生跟到 948（原 940）
   });
-  a(okC4, 'C4a 破坏已落盘（文档基线 940→939）', okC4 ? 'ok' : 'anchor-miss');
+  a(okC4, 'C4a 破坏已落盘（文档基线 948→947）', okC4 ? 'ok' : 'anchor-miss');
   const c4j = runJson(c4);
   const c4c = runCheck(c4);
   a(!!(c4j.json && Array.isArray(c4j.json.crossBad) && c4j.json.crossBad.some(function (x) { return x.indexOf('doc-live') >= 0; })),

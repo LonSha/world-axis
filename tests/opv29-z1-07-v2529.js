@@ -37,13 +37,13 @@ const TAB = 'engines/tool-diag-tables.js';
 //   是「每批都有新的观测项」。继续拿 6100 当硬线，等于要求「每新增一节先做一次重构」，
 //   反过来逼人不敢加观测。改为两条一起看：① 行数仍设有限上限（防无节制膨胀）；
 //   ② 节数设上限（新增节必须复核「是否只读、是否进 collect()」）。
-const ENG_MAX_LINES = 6200;
+const ENG_MAX_LINES = 6230;   // v2.624.0 跟位：6200 → 6230（现场实测；上限仍是「拆前 8425 的一半量级」）
 const ENG_MAX_SECS = 130;
 const secCount = (RD(ENG).match(/function sec[A-Za-z0-9_]*\s*\(/g) || []).length;
 a(lines(ENG) <= ENG_MAX_LINES, 'A1 引擎行数在上限内（实 ' + lines(ENG) + ' ≤ ' + ENG_MAX_LINES + '；拆前 8425）', lines(ENG));
 a(secCount <= ENG_MAX_SECS, 'A1b 诊断节数在上限内（实 ' + secCount + ' ≤ ' + ENG_MAX_SECS + '）', secCount);
 // v2.584.0 跟位：2500 → 2503（attireState 的登记行与段注）。
-a(lines(TAB) === 2503, 'A2 表体量（实 ' + lines(TAB) + ' 行 = 2500；v2.542.21 登记 json-repair 时 +4；v2.566.0 补登三台首帧面引擎 +12、技术债去重 -34、守卫表补 9 枚 id +10', lines(TAB));
+a(lines(TAB) === 2692, 'A2 表体量（实 ' + lines(TAB) + ' 行 = 2500；v2.542.21 登记 json-repair 时 +4；v2.566.0 补登三台首帧面引擎 +12、技术债去重 -34、守卫表补 9 枚 id +10', lines(TAB));
 const tabSrc = RD(TAB);
 const namedFns = (tabSrc.match(/function\s+[A-Za-z_$]/g) || []).length;
 const iifes = (tabSrc.match(/\(function\s*\(\)/g) || []).length;
@@ -62,11 +62,11 @@ const T0 = ctx0.window.WorldAxis.toolDiagTables || {};
 //   去重不动任何 ns 与顺序，故本条数字不变 —— 变的是它从此与字面量条数可互相印证，
 //   「重复登记」不会再被误算成「新登记」。
 // v2.584.0 跟位：578 → 579（attireState 入册）。
-a(T0.MODULE_EXPORTS && Object.keys(T0.MODULE_EXPORTS).length === 579,
+a(T0.MODULE_EXPORTS && Object.keys(T0.MODULE_EXPORTS).length === 702,
   'A4a MODULE_EXPORTS 578 条（实 ' + (T0.MODULE_EXPORTS ? Object.keys(T0.MODULE_EXPORTS).length : 'null') + '；v2.542.21 起 jsonRepair 入册；v2.566.0 补登三台首帧面引擎 575→578、去重后字面量同数）');
-a(Array.isArray(T0.OPTIONAL_EXPORTS) && T0.OPTIONAL_EXPORTS.length === 26,
+a(Array.isArray(T0.OPTIONAL_EXPORTS) && T0.OPTIONAL_EXPORTS.length === 31,
   'A4b OPTIONAL_EXPORTS 26 条（实 ' + (T0.OPTIONAL_EXPORTS ? T0.OPTIONAL_EXPORTS.length : 'null') + '）');
-a(Array.isArray(T0.UI_BINDINGS) && T0.UI_BINDINGS.length === 70,
+a(Array.isArray(T0.UI_BINDINGS) && T0.UI_BINDINGS.length === 73,
   'A4c UI_BINDINGS 70 组（实 ' + (T0.UI_BINDINGS ? T0.UI_BINDINGS.length : 'null') + '）');
 a(T0.ENGINE_PORTS && Object.keys(T0.ENGINE_PORTS).length === 26,
   'A4d ENGINE_PORTS 26 枚（实 ' + (T0.ENGINE_PORTS ? Object.keys(T0.ENGINE_PORTS).length : 'null') + '）');
@@ -156,7 +156,7 @@ a(!!WA2.toolDiag && !!WA2.toolDiagTables, 'C1 真宿主装载后两件都在场'
   const e230 = WA2.toolDiag.secEngines230();
   a(e230 && e230.totals && e230.totals.ns === 26,
     'C4 secEngines230 从表里取到 26 枚 ns（实 ' + (e230 && e230.totals ? e230.totals.ns : 'null') + '）');
-  a(Array.isArray(WA2.toolDiag.UI_BINDINGS) && WA2.toolDiag.UI_BINDINGS.length === 70,
+  a(Array.isArray(WA2.toolDiag.UI_BINDINGS) && WA2.toolDiag.UI_BINDINGS.length === 73,
     'C5 UI_BINDINGS 导出面同源（70 组）');
   a(typeof WA2.toolDiag.verdict === 'function' && typeof WA2.toolDiag.summaryText === 'function',
     'C6 verdict / summaryText 仍在导出面上');

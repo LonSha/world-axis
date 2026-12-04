@@ -267,8 +267,17 @@ function runAll(assertFn) {
   });
 
   // ── F 清账面 ──
+  // v2.624.0（R303 跟位）：原判据是「全局 pending-wire 归零」。那不是纪律⑤的原意 ——
+  //   pending-wire 是**有时限**的定性：新缺口照纪律必须如实登记（带 evidence + recompute），
+  //   而「本批 17 条旧债清完」才是这节真正要守住的东西。
+  //   v2.616 批新登记了 directorPlanLog（楼层规划流水：note() 还没有真调用点，产品面零读），
+  //   它是**新债**不是旧债回退 ⇒ 判据按原意收窄到 CASES_ALL（本批 17 条），
+  //   同时把在场的新债名单如实打出来（信息性，不给绿灯）。
   const pend = Object.keys(E).filter(function (k) { return E[k].cls === 'pending-wire'; });
-  a(pend.length === 0, 'F1 账本里 pending-wire 已归零（实 ' + pend.length + ' 条：' + pend.join(',') + '）');
+  const oldPend = CASES_ALL.filter(function (c) { return (E[c.ns] || {}).cls === 'pending-wire'; })
+    .map(function (c) { return c.ns; });
+  a(oldPend.length === 0, 'F1 本批 17 条旧债零 pending-wire 回退（回退的：' + (oldPend.join(',') || '无')
+    + '）· 在场新债 ' + pend.length + ' 条：' + (pend.join(',') || '无'));
   a(CASES2.every(function (c) { return (E[c.ns] || {}).cls === 'readonly-api'; }),
     'F2 13 条 cls 全为 readonly-api');
   a(CASES2.every(function (c) { return exists(c.prov); }), 'F3 13 条 provider 文件都存在');

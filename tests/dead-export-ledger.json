@@ -11122,22 +11122,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerClue.list": {
-      "reason": "self-only",
-      "detail": "engines/player-clue.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-clue.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerClue.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-clue.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-clue.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerClue.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -11210,28 +11194,12 @@
       "tref": 0,
       "own": 1
     },
-    "playerDeadline.list": {
-      "reason": "self-only",
-      "detail": "engines/player-deadline.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-deadline.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
     "playerDeadline.overdue": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
       "src": "engines/player-deadline.js",
       "refs": 0,
       "tref": 1,
-      "own": 3
-    },
-    "playerDeadline.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-deadline.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-deadline.js",
-      "refs": 0,
-      "tref": 0,
       "own": 3
     },
     "playerDeadline.setSettings": {
@@ -11265,22 +11233,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerDebt.list": {
-      "reason": "self-only",
-      "detail": "engines/player-debt.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-debt.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerDebt.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-debt.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-debt.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerDebt.setSettings": {
       "reason": "unwired",
@@ -11346,22 +11298,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerEcho.list": {
-      "reason": "self-only",
-      "detail": "engines/player-echo.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-echo.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerEcho.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-echo.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-echo.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerEcho.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -11426,22 +11362,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerGift.list": {
-      "reason": "self-only",
-      "detail": "engines/player-gift.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-gift.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerGift.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-gift.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-gift.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerGift.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -11473,22 +11393,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerGoal.list": {
-      "reason": "self-only",
-      "detail": "engines/player-goal.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-goal.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerGoal.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-goal.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-goal.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerGoal.setSettings": {
       "reason": "unwired",
@@ -11522,22 +11426,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerGrudge.list": {
-      "reason": "self-only",
-      "detail": "engines/player-grudge.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-grudge.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerGrudge.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-grudge.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-grudge.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerGrudge.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -11569,22 +11457,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerHypo.list": {
-      "reason": "self-only",
-      "detail": "engines/player-hypo.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-hypo.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerHypo.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-hypo.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-hypo.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerHypo.setSettings": {
       "reason": "unwired",
@@ -11658,22 +11530,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerKeepsake.list": {
-      "reason": "self-only",
-      "detail": "engines/player-keepsake.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-keepsake.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerKeepsake.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-keepsake.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-keepsake.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerKeepsake.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -11738,22 +11594,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerLeakMap.list": {
-      "reason": "self-only",
-      "detail": "engines/player-leak-map.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-leak-map.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerLeakMap.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-leak-map.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-leak-map.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerLeakMap.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -11794,22 +11634,6 @@
       "tref": 1,
       "own": 6
     },
-    "playerLesson.list": {
-      "reason": "self-only",
-      "detail": "engines/player-lesson.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-lesson.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerLesson.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-lesson.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-lesson.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerLesson.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -11841,22 +11665,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerMapNote.list": {
-      "reason": "self-only",
-      "detail": "engines/player-map-note.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-map-note.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerMapNote.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-map-note.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-map-note.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerMapNote.setSettings": {
       "reason": "unwired",
@@ -11890,22 +11698,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerMood.list": {
-      "reason": "self-only",
-      "detail": "engines/player-mood.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-mood.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerMood.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-mood.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-mood.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerMood.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -11937,22 +11729,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerNote.list": {
-      "reason": "self-only",
-      "detail": "engines/player-note.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-note.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerNote.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-note.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-note.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerNote.setSettings": {
       "reason": "unwired",
@@ -11986,22 +11762,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerOath.list": {
-      "reason": "self-only",
-      "detail": "engines/player-oath.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-oath.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerOath.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-oath.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-oath.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerOath.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12033,22 +11793,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerPraise.list": {
-      "reason": "self-only",
-      "detail": "engines/player-praise.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-praise.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerPraise.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-praise.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-praise.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerPraise.setSettings": {
       "reason": "unwired",
@@ -12090,22 +11834,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerProvenance.list": {
-      "reason": "self-only",
-      "detail": "engines/player-provenance.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-provenance.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerProvenance.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-provenance.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-provenance.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerProvenance.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12137,22 +11865,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerQuestion.list": {
-      "reason": "self-only",
-      "detail": "engines/player-question.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-question.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerQuestion.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-question.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-question.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerQuestion.setSettings": {
       "reason": "unwired",
@@ -12218,22 +11930,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerRumorHeard.list": {
-      "reason": "self-only",
-      "detail": "engines/player-rumor-heard.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-rumor-heard.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerRumorHeard.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-rumor-heard.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-rumor-heard.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerRumorHeard.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12265,22 +11961,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerSecret.list": {
-      "reason": "self-only",
-      "detail": "engines/player-secret.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-secret.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerSecret.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-secret.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-secret.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerSecret.setSettings": {
       "reason": "unwired",
@@ -12314,22 +11994,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerSelfView.list": {
-      "reason": "self-only",
-      "detail": "engines/player-self-view.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-self-view.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerSelfView.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-self-view.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-self-view.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerSelfView.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12361,22 +12025,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerSilence.list": {
-      "reason": "self-only",
-      "detail": "engines/player-silence.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-silence.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerSilence.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-silence.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-silence.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerSilence.setSettings": {
       "reason": "unwired",
@@ -12426,22 +12074,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerStake.list": {
-      "reason": "self-only",
-      "detail": "engines/player-stake.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-stake.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerStake.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-stake.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-stake.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerStake.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12473,22 +12105,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerSupply.list": {
-      "reason": "self-only",
-      "detail": "engines/player-supply.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-supply.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerSupply.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-supply.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-supply.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerSupply.setSettings": {
       "reason": "unwired",
@@ -12522,22 +12138,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerTaboo.list": {
-      "reason": "self-only",
-      "detail": "engines/player-taboo.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-taboo.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerTaboo.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-taboo.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-taboo.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerTaboo.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12569,22 +12169,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerTodo.list": {
-      "reason": "self-only",
-      "detail": "engines/player-todo.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-todo.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerTodo.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-todo.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-todo.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerTodo.setSettings": {
       "reason": "unwired",
@@ -12618,22 +12202,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerTwoTell.list": {
-      "reason": "self-only",
-      "detail": "engines/player-two-tell.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-two-tell.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerTwoTell.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-two-tell.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-two-tell.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerTwoTell.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12665,22 +12233,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerUnknowns.list": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "engines/player-unknowns.js",
-      "refs": 0,
-      "tref": 1,
-      "own": 4
-    },
-    "playerUnknowns.remove": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "engines/player-unknowns.js",
-      "refs": 0,
-      "tref": 1,
-      "own": 3
     },
     "playerUnknowns.setSettings": {
       "reason": "unwired",
@@ -12714,22 +12266,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerUnspoken.list": {
-      "reason": "self-only",
-      "detail": "engines/player-unspoken.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-unspoken.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerUnspoken.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-unspoken.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-unspoken.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerUnspoken.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12762,22 +12298,6 @@
       "tref": 0,
       "own": 1
     },
-    "playerWindow.list": {
-      "reason": "self-only",
-      "detail": "engines/player-window.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-window.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerWindow.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-window.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-window.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "playerWindow.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12809,22 +12329,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "playerWish.list": {
-      "reason": "self-only",
-      "detail": "engines/player-wish.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-wish.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
-    "playerWish.remove": {
-      "reason": "self-only",
-      "detail": "engines/player-wish.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/player-wish.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "playerWish.setSettings": {
       "reason": "unwired",
@@ -19310,6 +18814,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 928
+    "dataOnly": 931
   }
 }

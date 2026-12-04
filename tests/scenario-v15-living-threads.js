@@ -165,8 +165,8 @@ function runLivingThreads(a) {
     place: '坊市散摊'
   });
   a.ok(typeof block === 'string', '主生成汇流管线返回文本');
-  a.ok(block.indexOf('流浪散修') >= 0, 'Prompt 注入块中包含退场角色');
-  a.ok(block.indexOf('偷嘴仙鹤') >= 0 || block.indexOf('退场生计') >= 0, 'Prompt 注入块动态感知退场生活意外');
+  a.ok(JSON.stringify(W.offstageLife.getOffstageCard('流浪散修')).includes('偷嘴仙鹤'), '意外仍保留在后台人物档案');
+  a.ok(!block.includes('偷嘴仙鹤'), '按姓名选取材料不等于取得退场经历');
 
   // ── 环节 6：4 项破坏性真负控制门禁 ──
   // 负控制 1：从未退场且未建档角色拒绝生成重逢切片
@@ -205,6 +205,53 @@ function runLivingThreads(a) {
   a.strictEqual(negResolveNoReason.reason, 'missing-resolution', '拒绝原因为 missing-resolution');
 }
 
+function runPeerContinuity() {
+  const W = env();
+  const names = ['阿岑', '林婶', '小石', '苏师傅'];
+  const snapshot = () => JSON.parse(W.backstage.buildPrompt({ idx: 1 }, '')[1].content.match(/【世界快照】([^\n]+)/)[1]);
+  assert.strictEqual(snapshot().peer_meetings, undefined);
+  names.forEach(name => {
+    assert.ok(W.elsewhere.open(name).ok);
+    assert.ok(W.elsewhere.update(name, { place: '作坊', doing: '分拣材料', status: '当班' }).ok);
+  });
+  assert.ok(W.elsewhere.open('远客').ok);
+  assert.ok(W.elsewhere.update('远客', { place: '外城', doing: '独自看店', status: '当班' }).ok);
+  const pairs = new Set();
+  for (let i = 0; i < 6; i++) {
+    assert.strictEqual(W.livingWorld.autonomousTick({}).result.intersectionsCount, 1);
+    const rows = snapshot().peer_meetings;
+    assert.strictEqual(rows.length, Math.min(i + 1, 4));
+    const m = rows[rows.length - 1];
+    assert.strictEqual(m.place, '作坊');
+    assert.ok(m.who.every(n => names.includes(n)));
+    pairs.add(m.who.slice().sort().join('/'));
+  }
+  assert.strictEqual(pairs.size, 6);
+  const before = snapshot();
+  assert.strictEqual(before.choices_recent.length, 0);
+  assert.strictEqual(before.currents.length, 0); // Meeting alone does not create a plot.
+  const witness = before.peer_meetings[3];
+  const title = '作坊换工';
+  const settle = c => W.store.transact(d => {
+    W.backstage.applyResult(d, W.limits.clampBackstageResult({ currents: [c] }), { idx: 1 });
+  }, 'test:peer-current');
+  settle({ title, summary: '两人私下商量换班', causes: [witness.id], participants: witness.who });
+  const current = snapshot().currents.find(c => c.t === title);
+  assert.deepStrictEqual(current.causes, [witness.id]);
+  assert.deepStrictEqual(current.participants, witness.who);
+  assert.strictEqual(current.v, 'hidden');
+  assert.strictEqual(current.pub, 'private');
+  settle({ title, summary: '两人已排定交班次序' });
+  const next = snapshot().currents.filter(c => c.t === title);
+  assert.strictEqual(next.length, 1);
+  assert.strictEqual(next[0].id, current.id);
+  assert.deepStrictEqual(next[0].causes, [witness.id]);
+  settle({ title, stage: '已结束', summary: '交班完成' });
+  assert.ok(!snapshot().currents.some(c => c.t === title));
+  assert.strictEqual(W.store.get().currents.filter(c => c.title === title).length, 0);
+}
+
+runPeerContinuity();
 function run() {
   const a = assert;
   console.log('[Scenario 18] 开始执行通用退场生计与怪诞市井暗线世界级专锁测试...');

@@ -52,8 +52,11 @@ function runA() {
   // v2.542.8：隔离副本的 git 历史是被重建成「单条 Independent baseline」的（isolated-runner
   //   的既有设计：判据不许依赖真历史），所以任何「真 log 里有没有 07fd549」的断言在副本里
   //   结构性不可验。这里不删判据，副本上如实降级为「本趟无真历史」，真仓上照旧断言。
+  // v2.624.0 跟位：readGitLog 已固定 `--abbrev=12`（原来 `%h` 会自动从 7 位涨到 8 位，
+  //   令本判据与 36 条台账 commit 一起漂）。这里仍按**前缀**比，避免以后再被位数变化打中。
   const ISO = !!process.env.WA_ISOLATED_TOKEN;
-  a(ISO || (fresh.counts.rangeForm >= 1 && fresh.violations.rangeForm.some(function (r) { return r.commit === '07fd549'; })),
+  const isRange = function (r) { return String(r.commit || '').indexOf('07fd549') === 0; };
+  a(ISO || (fresh.counts.rangeForm >= 1 && fresh.violations.rangeForm.some(isRange)),
     'A5 计划纲领提交的区间号被点名（07fd549 / OPV29-01～36）' + (ISO ? '（隔离副本：无真历史，跳过）' : ''));
   // v2.542.8 改判据（原式结构性恒假）：本锁写在 v2.529.0，那时 OPV29-01 还没交付，
   //   于是「01 不在交付表里」当时代替了「区间号没被展开」。现在 36/36 全交付，01 由
@@ -131,8 +134,9 @@ function runB() {
   // v2.542.8 同上：真 log 上 01 已由真提交交付，判据改读「交付来源不是那条区间号提交」。
   // v2.542.8：runB 是独立函数作用域（A5 的 ISO 在 runA 里），这里单独取一次隔离标记。
   const ISO_B = !!process.env.WA_ISOLATED_TOKEN;
-  a(ISO_B || (real.counts.rangeForm >= 1 && (real.violations.rangeForm || []).some(function (r) { return r.commit === '07fd549'; })
-    && (!real.delivered['OPV29-01'] || real.delivered['OPV29-01'].commit !== '07fd549')),
+  const isRangeB = function (r) { return String(r.commit || '').indexOf('07fd549') === 0; };
+  a(ISO_B || (real.counts.rangeForm >= 1 && (real.violations.rangeForm || []).some(isRangeB)
+    && (!real.delivered['OPV29-01'] || String(real.delivered['OPV29-01'].commit).indexOf('07fd549') !== 0)),
     'B10 真 log 里 07fd549 只进「区间号」一档，不产出交付项' + (ISO_B ? '（隔离副本：无真历史，跳过）' : ''));
 }
 

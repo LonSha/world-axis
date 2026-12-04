@@ -9874,7 +9874,9 @@ q9-evidence-ledger-v2226(69/0)。
 2. `digestOf` 的 `cap` 缺省 6，超过 6 面时只给前 6 —— 面板上看不见「第 7 面」。
    要全量得自己调 `view({ cap: 20 })`；这条限制没在 UI 上写出来（UI 不传参）。
 3. 213 条死面的处置仍是未决项（见第一节），本批只给了结论与两条出路，没动账本。
-4. 全量回归仍未跑。## R299 · v2.624.0 拓深批二：台面按批次拆读数
+4. 全量回归仍未跑。
+
+## R299 · v2.624.0 拓深批二：台面按批次拆读数
 
 承接 R298（了解账的「一面 × 人头」）。本批仍是**零涟漪**取向：不加导出、不加跨模块读点，
 只把「32 本里 4 本活着」这一个合成数拆成三批分别读。
@@ -10085,3 +10087,194 @@ B4 只动测试；两处都不可能在产品代码面新增 36 条跨文件引�
 到本条目落笔，全量**未跑完**（195/461）。慢在性能基准与 spawn 型门禁（单节 3–10 分钟），
 不是卡死。这不影响已有结论的口径：**「定点门禁全绿」已被 195 节的现场读数支持，
 但「全量绿」这句话现在还说不出口** —— 剩余 266 节跑完之前，本批发布线的验收仍缺一环。
+
+### 配角之间的幕后交集（2026-12-03）
+
+固定同地名单每步轮换一对配角；最近四条交集供后台推演选择是否续线，不直接添加玩家见闻。暗流回传已有来源与参与者。场景 15、38 和冷启动、选择回流专项通过；未验真实宿主或整套回归。轮数与剧情时间、既有正文注入可见性已由下面两项专项补验。
+
+### 退场生活按剧情时间推进（2026-12-03）
+
+日历仍是唯一剧情时间所有者：`calendar.autoAdvance()` 在本次 `after` 上下文交付 `routineSteps`，生活世界与退场自主节点只在该值大于零时推进。显式单步调用保留给工具，但不作为宿主自动路径。正文明确写“半个月后/半月后/十五天后/15天后”时按 21,600 分钟落账；五个作息时段下，十五天为 75 步。场景 38 验证了饭桌连聊十轮不推进、引用/假设中的“半个月后”不触发、同楼层去重，以及回滚后从恢复的世界钟重算同样 75 步。证据见 [工程笔记](.agents/notes/implemented/feature/2026-12-03-narrative-time-and-stage-knowledge.md)。
+
+### 幕后事实不自动成为正文见闻（2026-12-03）
+
+姓名被提及不再等于在场；普通视角只有在明确相遇句式下才把人物识别为在场，模型发言者也不能由用户或系统末条误加。人物在场只授权外在神态，不授权其生活目标、计划或私人情报；`elsewhere` 档案与退场排程只在显式全知镜头出现，普通场景改用 `livingWorld` 的可见疲态投影。隐藏暗流必须有与当前地点一致的公开地点和非空公开痕迹才可感知，隐约回声不再附内部标题。场景 38 的重逢用例同时断言后台确有“私下换班”记录、正文扩展提示确有沈掌柜神态且不含该标记。V10 注入链与 18/18 矩阵复跑通过；这些仍是本地专项，不是真宿主长局或整库全量结论。
+
+### 正文入口与实机点击面的收口（2026-12-03）
+
+**一、读数面回填。** 撤掉旧退场生活 fallback 后，`offstageLife.buildBlock` 变成 self-only 死导出；删掉该函数与导出后，现场读数从 `refs 14839 / members 7085` 落到 `refs 14837 / members 7084`。用 `tests/readings.js` 的 `backfillPlan/backfill` 三面同源回填（比较值 / 消息副本 / `inventory-readings.json`），`PLAN []` 表示无待回填项，冻结快照为 `refs 14837 · namespaces 698 · members 7084 · deadInTestsOnly 638 · dead 2407 · uiDead 6 · dataOnly 928`；`readings-v2106` 61 项、`dead-export-gate` 均复跑通过。
+
+**二、实机点击面的 6 处未捕获 TypeError。** `UI-LIVE-V2137` 的反向控制先报「原版零抛出」失败，实测原版在真浏览器 36 页 / 1801 控件里有 6 条抛出，全部集中在控件处理器**直接读取本页依赖节点**：`#wa-fr-enabled`、`#wa-ef-add`、`#wa-ee-add`、`#wa-inspect-run`、`#wa-ch-start`、`#wa-de-create`。根因不是测试瑕疵：逐页扫描时页内导航控件先被点击，`renderBody()` 切页重渲染，随后点到的是已脱树的旧控件，而处理器仍按「本页字段还在」读取。修法是沿仓库既有的空值口径显式防御——读不到字段就不落库（`frOut('未记录：控件已离场')` / 直接 return），**不拿空串伪造一条势力、事件或章节**。复跑 `UI-LIVE-V2137` 54 项全绿；`ui-gate` 60/60、`ui-a11y-gate` 缺口 0。并发多个浏览器实例时曾出现 C6 读数面抖动（`readings=0`），干净环境下同一进程连跑 3 次原版、C6 的「破坏副本→原版」顺序及整把专锁都稳定复现 236 条读数，故记作环境争用而非产品回归。
+
+**三、`director-redline` 的在场权威收口。** 该模块进正文的是写作边界（「禁止…｜改为…」），不是已发生事实；但 `linePairs` 此前在 `stagePresence.activeCast` 存在时仍用导演排期条目兜底补人，而人物底线来自 `people[id].drive.line`（私人事实）——排期不等于在场，后台档案不能因为「排上了」就变成正文可见信息。现改为：`activeCast` 是数组即视为权威面，只用它取人；排期兜底仅在权威面**根本不存在**（舞台面未启用 / 无该字段）时启用，并在 `skipped` 里如实点名 `absent` / `empty`。`director-redline-v2616` 82 项通过。
+
+**四、全量回归的时序边界。** 早前启动的隔离全量以 `source-changed` 结束（通过 28226 / 失败 57，digest `7c1b2705…`）：它在运行中被本轮源码修改打断，且快照不含上述修复，**不能**作为当前树的裁决。已按当前工作树重启新的隔离全量，结论以新任务的 `result.json` 与 `WA-ISOLATED-RESULT` 为准。真实 SillyTavern 宿主仍为环境缺席（`127.0.0.1:8000` 连接被拒），未执行。
+
+## R302 · v2.624.0 缝合批 CF-1：角色建档工作台（引擎 + 页面 + 专锁三件齐做）
+
+日期：2026-12-03　来源：用户提供的 SillyTavern 脚本「众生相 v1.1 角色建档工作台」（`type=script`，206,625 字符）
+
+### 一、缝什么、不缝什么（先裁定，再动手）
+
+逐段读过那 11 段脚本后，口径分三张表：**可缝 4 项**（格式提炼 / 建档约束库 / 需求单→档案两段式 / 归档条目草稿）、
+**不缝 4 项**（206KB 浮窗 UI、自建世界书写入口、独立 localStorage 存档、角色卡本身——它全库零命中 `first_mes` / `mes_character_book`）、
+**必须先解 3 个冲突**（姓名做键违反「姓名提及 ≠ 在场」、静态条目没有在场/知情概念、源模板 `profile` 五节没有可见性标记）。
+三张表写进了 `engines/char-forge.js` 的文件头——下一个人读代码不用再去翻这段对话。
+
+### 二、三个文件（引擎 / 页面 / 专锁）
+
+`engines/char-forge.js`（584 行，**纯函数面**）：`extractFormat` / `buildBlueprint` / `parseDossier` / `toPeopleDraft` /
+`toArchiveEntry` / `auditDossier` / `describe` 七口。零 store 写、零落盘、零时钟读数、零上游读——不登记容量、不入 evict SITES。
+关键裁定落在代码里，不靠注释：`toPeopleDraft` 把住所/经历/癖好软肋/未挑明暗线收进 `vault`（**不进** `profileSafe`），
+性格三条**逐条**判（带「癖好/软肋/执念/怕/忌讳/暗」字样的进 vault，其余才进 personality）；
+`toArchiveEntry` 在没显式 keys 时拒发 `no-explicit-keys`、关键词里出现姓名拒发 `name-as-key`——
+「姓名提及 ≠ 在场」这条刚收口的边界，现在是**代码拒绝**，不是写入约定。
+
+`ui/pages/char-forge.js`（242 行）：三段式（提炼格式 / 出需求单 / 解析档案+出草稿）。纪律与 faces-page 同六条：
+零业务逻辑、缺席即报读数缺口、每个数取 `describe()`、拒绝带理由、结果留痕、公开面与私域面**分两块显示**。
+四个处理器**逐处先取节点再判空**——这正是上一轮修掉的 6 处 TypeError 的病灶（页内重绘后旧节点脱树）。
+
+`tests/char-forge-v2624.js`（268 行，53 项）：A 导出面 / B 行为面 34 条 / C 不变式（去注释后扫 `localStorage`/`WA.store`/`Date`/`Math.random` 全零）/ N 三条真源码破坏。
+负控不靠嘴：N1/N2/N3 分别把「<3 栏不是格式」「姓名键拒发」「性格逐条分流」的判据就地置假，破坏后必须放行——三条都放行了。
+
+### 三、接线位（少一处就是「文件在、没人执行」）
+
+引擎：`index.js` LOAD_ORDER · `tests/run.js` LOAD · `engines/tool-diag-tables.js` MODULE_EXPORTS。
+页面：`ui/panel.js` 的 PAGES / PAGE_CAT(workshop) / RENDERERS+转发器 / bindBody 分派 · `index.js` 的 ui/pages 段 ·
+`tool-diag-tables.js` 的 MODULE_EXPORTS+OPTIONAL_EXPORTS+UI_BINDINGS · 四处 UI ns 副本（`tests/run.js` UI_NS2800 /
+`tests/export-contract.js` OPTIONAL / `tool-diag-tables` OPTIONAL_EXPORTS / `tests/module-cycle-gate.js` UI_NS）。
+页 id 用 `charforge`（纯小写）；**不加入 `PLAYER_PAGES`**——与 faces/desk/tools 同档，默认收进开发者模式。
+
+### 四、门禁跟位（四处读数 + 一处回填，逐笔写清）
+
+1. `opv29-z1-05-v2529`：页 51→52、静态控件 1849→1887（**本轮 +9 / 既存欠债 +29**）、冷开 45/4303→50/4557、
+   D1 36→37、D2 1732→1802（+9 本轮 / +61 既存）、D3 46/25230→50/33712。按项拆开记，不混为一谈。
+2. `v11-source-contract` T1：运行时 buildBlock 197→**196**——不是本批新增，是上一阶段撤掉 `offstageLife.buildBlock` 后没跟位。
+3. `tests/inventory-readings.json`：七元组回填为 `refs 14857 · namespaces 700 · members 7094 · deadInTestsOnly 638 · dead 2407 · uiDead 6 · dataOnly 929`。
+4. `tests/export_contract.txt` → `FROZEN2800`：差集用机器算，**新增恰 1 项**（`charForge:auditDossier buildBlueprint describe extractFormat parseDossier toArchiveEntry toPeopleDraft`），回填后逐字节相等（41,888）。
+
+### 五、复跑证据（全部现场）
+
+`CHAR-FORGE-V2624: pass（53）` · `ui-gate 60/0`（且七个 ask 页清单自动多出 charforge 后仍全绿）·
+`ui-a11y-gate 控件 1852 有名 1852（100%）` · `ui-binding-coverage ok=true（覆盖 1703/1827，100%）` ·
+`opv29 21 项` · `readings-v2106 61 项` · `dead-export-gate dead 2407 · uiDead 6` · `module-cycle-gate ns 面漂移 0` ·
+`ns-consumer-ledger 72 项` · `test-surface-gate 全部通过` · `orphan-v2750 pass`。
+
+### 六、如实边界
+
+真实 SillyTavern 宿主仍不可达（`127.0.0.1:8000` 连接被拒），所以「建档 → 写入 → 正文里真读到」这条端到端**没有在真宿主上验过**；
+本批只管到「注入块不含私域文本」这一层可本地判据。另：本轮又改了 `ui/panel.js` / `tests/run.js` / `tests/export-contract.txt` 等，
+早前那个隔离全量必然再次判 `source-changed`——最终裁决必须在**停止改动之后**重跑一次，现在还不能说「全绿」。
+
+## R303 · v2.624.0 玩法批 MY-1：玩家簿子跨簿翻阅器（32 本笔记能逐条翻、逐条删）
+日期：2026-12-03　来源：用户「再思考一下，我们目前最缺的引擎模块和玩家面是什么？把它给做了」——先量缺口，再做掉
+### 一、缺口是量出来的，不是想出来的
+三处现场读数把缺口指到同一个地方：
+（1）`engines/player-*.js` 38 个文件 / 9,003 行，V35+V36 共 32 本玩家簿子（真源是 `engines/player-deck.js` 的 `BOOKS`：31 本批 V35/V36 + 1 本 `playerKnowledge` 属 OLD），
+数据面（`list`/`view`）、持久面（`LRU`）、写入面（`player-entry-forms.js` 31 台 slot）全齐；但**产品面读不到第 4 条之后**——
+`overview-blocks.js` 的 `v35PlayerBlock`/`v36PlayerBlock` 只对每本调 `view()`，而 `view()` 的设计就是「最多回三条」。同理 `ui/journal.js` 对这 32 个 ns **零引用**。
+（2）32 本簿子的 `remove(id)` 在全仓**零调用**——`dead-export-gate` 里那批 `playerXxx:*` 一直挂在死子面上，不是忘了登记，是**真没人用**。
+（3）玩家面 6 页（`PLAYER_PAGES`：overview / world / people / events / connect / settings）没有一页能回答「我记下的东西在哪、能不能删」。
+结论：缺的不是第 33 本簿子，是**一个跨簿翻阅器 + 一个「我的」页**。
+### 二、判定「加在哪」，不动产品形态
+32 本簿子是**玩家私有记录**，不是作者工具，所以不进开发者模式的 panel（`ui/panel.js` 的 `PAGES`/`PAGE_CAT`/`RENDERERS` 本批零改动，页数仍是 37）。
+加进玩家入口「夜读手札」的第 6 个页签，位置在线索与设置之间，与既有 5 页同档。
+### 三、三个文件
+- `engines/player-ledger.js`（229 行）：导出面收窄到 `{VERSION, stats, entries, remove}` 四项。`ACCESS` 表 32 行**逐本字面**写 `WA.<ns>.list()/remove(id)`——
+  这不是风格选择：`module-cycle-gate` 的读面只认 `WA.<ns>.<mem>` 字面形态，写成 `WA[key].list()` 那 32 本 `remove` 就仍被判「假消费点」，这一批等于白改。
+  `entries()` 按 `at` 倒序、支持 `book`/`batch`/`limit`/`offset`；`PER_BOOK=200`、`MAX_ROWS=120`；正文取 `text/content/what/note/body` 五键，副信息取 `who/about/source/due/done/solved/pinned` 七键。
+  `remove()` **转发**给各簿自己的 `remove`，回执**原样**带出——`no-such-todo` / `unknown-entry` 不许被翻成「删除失败」。`stats()` 用 `list({limit:1})` 只取 `total`，不为统计读全量。
+- `ui/pages/journal-ledger-page.js`（119 行）：导出 `{VERSION, page}`。缺 `esc`/`sec` 注入时**不自带转义副本**，而是返回一行可见的「接线缺口」降级文本——
+  本仓「转义单一真源」的纪律：宁可当场看见缺口，也不养第二个 `esc`。删除按钮用 `data-pl="簿|id"` 承载，回执按原样上屏。
+- `tests/player-ledger-v2624.js`（364 行，62 项）：A 导出面 / B 行为面 / C 不变式 / D 页面面 / N 三条真源码破坏。
+### 四、接线位（少一处就是「文件在、没人执行」）
+`ui/journal.js` 四处同批：`TABS` 加 `{id:'mine', label:'我的'}`、`journalReg.enums.tab` 同步（闭合集合，旧档不会留「永远切不过去的值」）、
+`IC.mine` 图标、`JCTX={esc,sec,empty}` + `pageMine(s)` + `PAGES.mine`，`onClick` 加 `[data-pl]` 分支（按 `|` 切分 → `WA.playerLedger.remove` → 成功重绘 + toast）。
+`index.js` 两处：ui/pages 段在 `player-entry-forms.js` 之后、引擎段在 `player-deck.js` 之后。
+四处 UI ns 副本同批：`tests/run.js` UI_NS2800 / `tests/export-contract.js` OPTIONAL / `engines/tool-diag-tables.js` OPTIONAL_EXPORTS / `tests/module-cycle-gate.js` UI_NS。
+`tests/run.js` LOAD 加 `engines/player-ledger.js`；`tool-diag-tables` MODULE_EXPORTS 加 `'engines/player-ledger.js': 'playerLedger'`；
+`README.md` 界面节改为「此刻 / 远方 / 人物 / 线索 / **我的** / 设置」并补一句逐条翻阅与删除的说明（`readme-slim-v2256` 的 D3b/D3c 与 `TABS` 逐字同源，必须同批改）。
+专锁挂载：`await runLock('./player-ledger-v2624.js','runBoth')`，紧接 CF-1 那条——孤儿门禁只认「run.js 里真有一条可达边」。
+### 五、门禁跟位（三个红灯，每个都改了「我以为」）
+1. `module-cycle-gate` 报 `ns 面漂移（未登记的一对一差）：playerLedger（static-only）`。第一反应是「评估只看 UI」，把局部别名改成字面调用——**没用**。
+   读门禁源码才确认 `static-only` 的真意思是「这个 ns 不在 `module-registry-ledger.json` 里」，修法不是改代码形态而是跑 `module-registry-gate --update`。重写后：version 2.624.0 / 文件 698 / 命名空间 709 / 装载期边 649 / 硬边 0 / 调用期引用 1037。
+   但同轮另有一条独立的坑：读面只认 `WA.<ns>.<mem>` 字面，所以 `ui/journal-ledger-page.js` 三个读口与 `ui/journal.js` 的 `pageMine`/`[data-pl]` 都必须写成字面。
+2. `dead-export-gate` 报 `+ playerLedger.books [self-only]` 与 `已登记的死导出消失 62 项`。删掉 `books()` 及其导出，复跑无新增；`--update` 后 `dead 2407 → 2345`（正好 -62，即那批入口开始被真读），证据复核写入 2351 条。
+3. `readings-v2106` FAIL 3/35（B5 站点过时 6 处 / B10 待回填 6 族 / N1 破坏未生效），用现场 `LIVE` 回填 `tests/inventory-readings.json` 七元组。
+### 六、复跑证据（全部本轮现场）
+`PLAYER-LEDGER-V2624: pass（62）` · `module-registry-gate: pass（文件 698 / 命名空间 709 / 装载期边 649 / 硬边 0 / 调用期引用 1037 / 结构问题 32）` ·
+`module-cycle-gate: 边 5408 / ns 面漂移 0 / 环 无 / 恒等式 平` · `dead-export-gate: dead 2345 · uiDead 6 · dataOnly 931` ·
+`READINGS-V2106: pass（61 项）`（现场 refs 14931 / 命名空间 702 / 成员 7100）· `ui-gate 60/0` · `readme-slim-v2256: pass（73）` ·
+`export-contract: 42,294 字符，FROZEN2800 相等（drift 0）` · `ui-binding-coverage RC=0` · `ORPHAN-V2750: pass` ·
+`test-surface-gate: 全部通过（测试面 743 / 锁 674 / 可达 740 / 孤儿 3 已豁免）`。
+### 七、如实边界
+（1）真实 SillyTavern 宿主仍不可达（`127.0.0.1:8000` 连接被拒），所以「玩家记一条 → 手札『我的』翻到它 → 删掉 → 条数变小」这条端到端**没有在真宿主上验过**；本批只管到「引擎表与页面读口在 Node 侧真跑通、删除回执原样上屏、缺注入如实降级」这一层。
+（2）`stats.total`（簿内条数，含无正文记录）≠ `entries.total`（能上屏的行数），这个口径差被专锁 B18 专门钉住，避免日后有人「统一」成同一个数。
+（3）本轮又改了 `tests/run.js` 与门禁账本，早前那个隔离全量跑的是**改动前的树**，`fail: 0` 不能当本轮证据——最终裁决必须在停止改动之后重跑一次。
+（4）`iteration-log-v2595` 的「裸跑假绿」：这把锁只导出 `runAll`、**没有 `require.main` 自跑**，直接 `node tests/iteration-log-v2595.js` 退出码恒 0、一个字都不输出——此前记过的「RC=0」就是这种假绿。改成 `runAll(a)` 真跑后才看见 A2 报「缺 299」：R299 的标题被粘在 R298 正文末尾（`4. 全量回归仍未跑。## R299 · …`），解析器看不见这个节头；把它拆成独立行后 A2/B2/D6 转绿，真跑 **18/19**。
+剩 1 项是 B3（反向：日志每一节都要有提交提到），红在 291、292、293、294、302、303——`git log --all` 里 **291–294 一个带 R 号的提交都没有**（历史欠账），302（CF-1）与本轮 303 尚未提交。这一条只能靠真提交转绿，**不靠改判据**；本批如实留红，不拿「裸跑退出码 0」冒充通过。
+（5）`segment-extract-v2400` 4 项红全是跟位欠账，逐笔回填：C1a 测试文件面 741 → **743**（CF-1 的 `char-forge-v2624.js` +1、MY-1 的 `player-ledger-v2624.js` +1，两笔此前都漏了跟位）；A11 `run.js` 上限 23949 → **23951**、阈值 2052 → **2050**（MY-1 挂了 1 行 `runLock` + 5 行注释）；D3a 19883 → **19925**、D3f 17216 → **17258**（+42 全是 CF-1 在 `ui/panel.js` 的角色建档页接线，段体 D1d/D2a 一字未动）。跟位后 `SEGMENT-EXTRACT-V2400: pass（128 项）`。
+（6）补充复跑：`ui-a11y-gate 控件 1852 / 有名 1852（100%）` · `opv29-z1-05 pass（21；37 页 / 1802 控件 / 首屏 50 控件 33,712B）` · `ns-consumer-ledger pass（72）` · `v11-source-contract pass（30）` · `ui-binding-coverage RC=0`。
+（7）全量回归（改动后的树）首轮曝出 3 个红节，没有一个是 MY-1 的逻辑问题，逐条修掉：
+· 节54「v2.2.0 块8」`逐页无缺失` 报 charforge 9 个 `wa-cf-*` 缺失 —— 根因是 H4 的 vm 装载串里没有 `ui/pages/char-forge.js`，该页在 vm 里只能渲染成「模块未加载」占位（守卫表里那组是齐的）。修：同串加该文件，**同一行内插入**（不改 `run.js` 行数，A11 上限仍 23951）。
+· 节123「v2.43.0」`探针 id 在两份采集面的差集里` 报 14 个 `wa-cf-*` 未登记 —— 修：`tests/outside-hard-controls.json` 登记这 14 个（31 → 45）。
+· 节135「v2.58.0 inject visibility」`[C] 开关开时每个源的产出都真的进了产物` 缺 people,currents —— **不是开关失效**：v36 在场收口后 `buildWorldSnapshot` 的【人物此刻】只列 `stagePresence.activeCast` 里的人，【可感知暗流】只认 `known/direct/public`（trace 另需公开地点+痕迹），而旧用例只写 `people.{name,location,action}` 与 `visibility:'open'`。判据在判一个产品早已否掉的口径，修法是**把前提真建起来**（activeCast 放人、可见性改 known），不是放宽判据。
+定向复跑证据：`--only-v-section 'UI 绑定守卫全覆盖' --only-v-section '文件面单一真源'` ⇒ 通过 52 / 失败 0（其中 `✓ 逐页无缺失（未通过：[]）`、`✓ v2430: 成类静态锁 …`）；`INJECT-VIS: pass 6/0`。
+（8）第二轮全量又曝 3 个红节，全是「读数 / 归属没跟位」，没有一条靠改判据过关：
+· 节160「v2.78.0 拒收码可达性」：新增 9 个未分类码（char-forge 6 条 + player-ledger 3 条）。**不进 `base`**（台账纪律：base 只减不增，那是存量欠条），改为在 `tests/reject-v2780.js` 写 **9 条可执行见证**；九条都返回 `{ok:false, reason}` 对象（不是字符串），故用 `tripDeep` 而不是 `trip`。`REJECT-LOCK-V2780: pass（55）`，unclassified / missing / unexpected 三项全空。
+· 节168「v2.82.0」：账本四个读数陈旧。用仓库自己的核对器 `node tools/loose-readings.js` 一次报出 **11 处字面量**（含 `settle-v2830` 4 处、`opv29-z1-04` 7 处），逐处回填为真源值（647/1033 → **649/1037**；707/696 → **709/698**；63/660/696/27 → **63/664/698/29**），工具复跑「全绿（exit 0）」。
+· 节169「v2.109.0 a11y 名源两侧同宽」背后是**真归属错误**：`engines/player-ledger.js` 我原先放在 `LAZY_ORDER`，而 `ui/journal.js` 是首帧面且真读它 —— `opv29-z1-04` 的 D1（惰性 ns 在 ui/ 首帧面零读取）当场点名 `ui/journal.js 读 WA.playerLedger`。修法不是改判据，而是把它**移进 `LOAD_ORDER`**（与 v2.616 三件导演引擎同一条口径：产品首帧面真读的东西不能懒）；随之 `LOAD_ORDER` 660 → **664**、`lazyCount` 回 **63**、`loadOrderCount` **664**，等式 `698 = 664 − 29 + 63` 成立。
+· 同一节另一笔：新增的「删掉这条」按钮渲染在 journal 的**自挂载覆盖层**内、不进 `#wa-panel`，把它登记为第三份 `SELF_MOUNTED` 面（`run.js` 的「自挂载文件面 === 2」同批改 3）。修后 DOM 归一名 **201 = 源面 201**。
+复跑：`OPV29-Z1-04: 46 / 46` · `REJECT-LOCK-V2780: pass（55）` · `SETTLE-V2830: pass（55）` · `module-cycle-gate ns 面漂移 0（LOAD_ORDER 664）` · `readings-v2106 pass（61）` · `segment-extract pass（128）` · `ui-gate 60/0` · `ui-a11y-gate 1852/1852` · `PLAYER-LEDGER-V2624: pass（62）` · `loose-readings 全绿`。
+
+
+
+
+## R303 · 补充（9）全量第一次跑到 460 节：盲区欠账与逐项落定（v2.624.0）
+
+**环境侧先说清**：proot 会话两次出现 `fork: Function not implemented`（echo 能过、任何起子进程的命令都失败）。
+根因两条：① 终端会话被回收重建时旧 proot 实例连同 nohup 后台进程一起消失（第 5 轮全量停在 235 节就是这个）；
+② 外部审计任务 `node tests/run.mjs --audit --jobs 3` 与 lonsha 测试占进程槽。对策：`exit` 重建会话即恢复；
+长跑用 `setsid nohup` 启动并每 3~4 分钟发一次轻量命令保活。另有一条操作纪律：**终端里别传中文参数**
+（会被插入空格，`--only-v-section 存储救援` 实测变成 `存储救 援`，永远命中不了）—— 定向跑一律走 ASCII 的 `WA_ONLY_SECTION`。
+
+**三跑全量的结论**：第 5 轮（YBjolh）停在 235 节（fork 故障）；第 6 轮（6CrIYa）跑到 425 节但 `status=source-changed`
+（我在跑动中改了源码，运行器判定这趟**不作数** —— 这是正确设计，不是 bug）；第 7 轮（uEP5Mt）完整跑到 460 节，
+`unchanged=true`，**通过 28402 / 失败 21**。
+
+**21 项分布在 6 节，全部是盲区欠账**（此前全量最远只到 235 节，426 节之后从未被跑到）：
+
+| 节 | 病 | 修法 | 复跑 |
+| --- | --- | --- | --- |
+| 416 v2.295 V9 owner injection | research 块被视角收口过滤成空串（无场景 ⇒ reach 判不出 omniscient ⇒ privateViewer=''） | fixture 把全知视角**真建起来**：`W.perspective.assign('v9-owner-inject','omniscient',['阿澄'])`；suite 期望 59→62 | v9-owner-inject 62/0 · v9 suite 16/0 |
+| 426 v2.380 | ① docs/gates.md 读数表过期 8 行 ② advanceOffstage 节点要求 `actx.routineSteps>0`（v36 收口后） | ① `gen-gates-doc --write` ② 前提建成 `stage.run({routineSteps:1})` | gates-doc 35 pass · cascade 26/0 |
+| 439 v2.610 WRA-1 | field-writers COVERAGE.topKeys 停在 239 | 现场真源 286（+47 = v2.610 以来各批新顶层键） | write-authority 10/0 |
+| 453 v2.518 | story-window-people 的 mock querySelectorAll 无视 selector，把按钮当联系人盒 ⇒ TypeError | 按 selector 分流（6 处，统一走 `only(arr)`） | story-window-people ok |
+| 459 v2.568 | ns-adjudication 的 F1 把「本批 17 条旧债清完」写成了「全局 pending-wire 归零」，撞上 v2.616 新债 directorPlanLog | 判据按原意收窄到 CASES_ALL，并把在场新债名单如实打出（不给绿灯） | ns-adjudication 150 pass |
+| 434 v2.408（15 个子门禁） | 见下 | 见下 | 9/15 已绿 |
+
+**434 已修的 9 个**：opv29-z1-07（引擎行数 6200→6230、表体量 2503→2692、MODULE_EXPORTS 579→702、OPTIONAL 26→31、
+UI_BINDINGS 70→73、C5 同源 70→73）、z1-08（2607→2640、172→179、975→985）、z1-09（三面 1697/145/93→1771/150/100、
+例外表 138→142、判不出面 93→100、词法碎片 2→3）、z1-10（PRIORITY/科目行 166→174）、z1-11（backstage 1150→1177、
+world 1400→1452）、z1-14（死表 52→54，并跑 `tools/dead-table-triage.js --write` 给 world-absent / world-failed 定性）、
+opv32-r1（G1 从「全场 ask 总数 ===6」改为「玩家六页各一句」）、story-window-people。
+
+**434 未修的 6 个（如实登记，非 MY-1 引入）**：opv29-z5-26（A6 有 14 条 CAPS 登记未点名执行者 + A9 site-untagged）、
+opv29-z3-18（16 条可复算读数里 11 条 stale）、opv29-z4（B10 依赖 z3-18 输出逐字节稳定，随之）、
+opv29-z6-13（文档「见证+基线」1967→2021、reject-code-ledger.deadCount 52→54、达标线 86 需与实测覆盖率对齐）、
+opv31-b1-break-selfproof（tests/appearance-lexicon-inject-v2588.js 超额 3 行）、smart-runner-v2408（D1 负控制 runner-absent）。
+
+**本轮"判据前提"类的两处必须单独记**（它们不是改读数，是把前提真建起来）：416 的全知视角、426 的 routineSteps。
+两处都是**产品口径先变、用例没跟**：v2.5xx 的视角收口与 v36 的时间推进收口上线后，旧 fixture 传空对象就再也走不到
+被测分支——那时判据在空串上恒真/恒假，红与绿都不代表任何事。修法方向与 inject-vis 那次一致：把前提建起来，判据一字不放宽。
+
+**复跑证据（本轮收尾实测）**：MODULE-CYCLE-V2107 pass(65) · sync-e2e-readings 全绿 · SEGMENT-EXTRACT pass(128) ·
+PLAYER-LEDGER-V2624 pass(62) · SETTLE-V2830 pass · OPV29-Z1-04 46/46 · UI-GATE 60/0 · UI-A11Y 1852/1852 ·
+O18 消费者类型门禁 38/0 · REJECT-RECOVERY pass(222) · simplify-nav 63/0 · inventory rc=0 · gates-doc-gen pass(35) ·
+cascade-six-layer 26/0 · write-authority 10/0 · v9 suite 16/0 · opv29-z1-07/08/09/10/11/14 全 pass · opv32-r1 31/31。
+
+**如实边界**：① 上面 6 个子门禁仍未绿，首因已逐条写清，都是读数/文档/额度类维护欠账，不是 MY-1 引入，也不是功能缺口；
+② 最后一次**整轮**全量裁决是在这些修复之前（uEP5Mt：28402/21）。修复后未再跑整轮——单节定向已逐项复跑通过，但「整轮 0 红」
+这句话现在还**不能**说；③ 真宿主 `127.0.0.1:8000` 仍不可达，MY-1 的「记一条 → 手札『我的』翻到它 → 删掉 → 条数变小」
+端到端仍未在真 SillyTavern 验证；本批只管到「引擎表与页面读口在 Node 侧真跑通、删除回执原样上屏、缺注入如实降级」这一层。
+④ iteration-log 的 B3（每节都要有带 R 号的提交）仍红：291–294 在 git 历史里零提交，302/303 尚未提交 —— 只能靠真提交转绿。

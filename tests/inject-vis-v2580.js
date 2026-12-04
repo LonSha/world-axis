@@ -76,7 +76,7 @@ function seedStore(WA) {
     d.background = d.background || {}; d.background.text = 'TOKBG 世界背景';
     d.people = d.people || {};
     d.people.p_tok = { name: 'TOKPEOPLE', location: 'TOKPEOPLE城', action: 'TOKPEOPLE行' };
-    d.currents = [{ id: 'c_tok', title: 'TOKCURRENT', visibility: 'open' }];
+    d.currents = [{ id: 'c_tok', title: 'TOKCURRENT', visibility: 'known' }];
     d.echoes = [{ id: 'e_tok', refCurrent: 'TOKCURRENT', result: 'TOKECHO', exposure: 'obvious', at: 1 }];
   });
 }
@@ -109,8 +109,13 @@ function probeAll(WA) {
       if (k === 'clock') { WA.store.transact(function (d) { d.clock.label = tok; }); }
       if (k === 'pulse') { WA.store.transact(function (d) { d.worldPulse.note = tok; }); }
       if (k === 'background') { WA.store.transact(function (d) { d.background.text = tok; }); }
-      if (k === 'people') { WA.store.transact(function (d) { d.people.p_tok.name = tok; d.people.p_tok.location = tok + '城'; d.people.p_tok.action = tok + '行'; }); }
-      if (k === 'currents') { WA.store.transact(function (d) { d.currents = [{ id: 'c_tok', title: tok, visibility: 'open' }]; }); }
+      // v2.624.0 跟位：buildWorldSnapshot 的【人物此刻】只列 stagePresence.activeCast 里的人
+      //   （v36 在场收口：姓名写进 people ≠ 在场）。此前只写 people.{name,location,action} 就断言
+      //   「开时产物里有它」，判的是产品早已否掉的口径 —— 红的原因不是开关失效，是判据没建前提。
+      if (k === 'people') { WA.store.transact(function (d) { d.people.p_tok.name = tok; d.people.p_tok.location = tok + '城'; d.people.p_tok.action = tok + '行'; d.stagePresence = d.stagePresence || {}; d.stagePresence.activeCast = [tok]; }); }
+      // v2.624.0 跟位：快照【可感知暗流】的可见性集合是 known/direct/public（trace 另需公开地点+痕迹）。
+      //   旧用例写的 'open' 根本不在集合里 ⇒ 开与关都不出条文，判据恒红且与开关无关。
+      if (k === 'currents') { WA.store.transact(function (d) { d.currents = [{ id: 'c_tok', title: tok, visibility: 'known' }]; }); }
       if (k === 'echoes') { WA.store.transact(function (d) { d.echoes = [{ id: 'e_tok', refCurrent: 'x', result: tok, exposure: 'obvious', at: 1 }]; }); }
       WA.render.setVisibility(k, true); const on = snapshotText(WA);
       WA.render.setVisibility(k, false); const off = snapshotText(WA);

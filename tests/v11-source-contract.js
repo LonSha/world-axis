@@ -92,7 +92,8 @@ function stripCommentsKeepStrings(src) {
 // 白名单 A：有 buildBlock、但**不是** SOURCES 源。V11 立项实测差集 8 台，逐台裁决。
 //   顺序即裁决顺序：子源（3） / 走别的注入通道（2） / 编辑面（2） / 真死面（1）。
 //   v2.382.0（幽灵引用治理批次⑦）：现场差集已由 8 变 11 —— v2.360.0 之后新增的三台
-//   （eccentricThreads / offstageLife / routinePacing）走 inject-collector 第三通道，见下方补登记。
+//   里有两台（eccentricThreads / routinePacing）走 inject-collector 第三通道，见下方补登记；
+//   offstageLife 的 buildBlock 已按「无消费不导出」撤出（正文不再消费退场生活私人事实）。
 // ─────────────────────────────────────────────────────────────────────────────
 const NON_SOURCE_BUILDBLOCK = {
   memorySampler: { verify: 'subsource', reason: '记忆采样器：由 memory 源统管、不单独设可见性开关（v2560 SUBSOURCES 已声明），块随记忆源一并进出正文' },
@@ -113,7 +114,6 @@ const NON_SOURCE_BUILDBLOCK = {
   //   裁决用 reasoning（judge 里 = 产品侧确有 WA.<ns>.buildBlock 调用点），现场证据即
   //   inject-collector.js 的 185 / 261 / 283 三处真实调用；不是死面、不是拿白名单遮羞。
   eccentricThreads: { verify: 'reasoning', reason: '市井奇闻：engines/inject-collector.js 直接调 buildBlock 折叠入正文，产品侧真调用点，非死面' },
-  offstageLife: { verify: 'reasoning', reason: '台下生活：engines/inject-collector.js 直接调 buildBlock 折叠入正文，产品侧真调用点，非死面' },
   routinePacing: { verify: 'reasoning', reason: '时序节律：engines/inject-collector.js 直接调 buildBlock 折叠入正文，产品侧真调用点，非死面' },
   // v2.402.0（V10）补登记：小剧场会话的 buildBlock 是过度导出（dead-export-ledger 归因
   //   self-only、refs 0），正文侧零消费者；本锁 T6 的 dead 档逐字核账本归因，不凭空放行。
@@ -475,7 +475,13 @@ function runAll(a) {
   // v2.611.0：191 → 192 **纯既存补位** —— HEAD(97dcf5d) 实测就是 192，与本轮改动无关。
   //   本项扫的是运行时全量 ns 的 buildBlock，不是 SOURCES 子集，所以进不进源表不影响它。
   // v2.620.0 HEAD 对照与当前树均为 196 台；本批没有新增 buildBlock 命名空间。
-  a(j.runtimeKeys.length === 197, 'v11src: [T1] 运行时 buildBlock 命名空间 ' + j.runtimeKeys.length + ' 台（既有 196 + 真实引擎 1）');
+  // v2.624.0 跟位：197 → 196。原因不是本批新增了什么，而是**上一阶段撤掉了一台**：
+  //   `offstageLife.buildBlock` 按「无消费不导出」撤出（正文不再消费退场生活的私人事实，
+  //   现场证据见 life-boundary-batch-regression 后台有事实 / 正文拿不到 那三条）。
+  //   撤一个导出就在本面减一台 —— 这是本判据正确的方向（表跟位，不是放宽）。
+  //   同时白名单 A 的 offstageLife 条目已删（见 NON_SOURCE_BUILDBLOCK 段注释），
+  //   故 T7 的两条闭合等式在 196 上仍然成立。
+  a(j.runtimeKeys.length === 196, 'v11src: [T1] 运行时 buildBlock 命名空间 ' + j.runtimeKeys.length + ' 台（既有 196，v2.624.0 撤出 offstageLife 后跟位）');
   a(j.missingDef.length === 0, 'v11src: [T2] 源表每项在 def 有默认值（缺: ' + (j.missingDef.join(',') || '无') + '）');
   a(j.missingName.length === 0, 'v11src: [T3] 源表每项有面板显示名（缺: ' + (j.missingName.join(',') || '无') + '）');
   a(j.missingVis.length === 0, 'v11src: [T4] 源表每项有 vis 读取点（缺: ' + (j.missingVis.join(',') || '无') + '）');

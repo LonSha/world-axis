@@ -157,9 +157,13 @@ function audit(env) {
     const tab = panel.querySelectorAll('.wa-tab').filter(function (t) { return t.dataset.page === page; })[0];
     if (!tab) continue;
     tab.click();
-    // The persistent header control is outside page bodies; audit it once alongside all page controls.
+    // Audit controls outside the page body and the external launcher once.
     if (i === 0) {
-      const headControls = panel.querySelectorAll('.wa-head ' + CONTROL_SEL);
+      const pageBody = panel.querySelector('.wa-body');
+      const pageControls = new Set(pageBody ? pageBody.querySelectorAll(CONTROL_SEL) : []);
+      const headControls = Array.from(panel.querySelectorAll(CONTROL_SEL)).filter(c => pageControls.has(c) === false);
+      const launcher = dom.getElementById('wa-orb');
+      if (launcher) headControls.push(launcher);
       for (let h = 0; h < headControls.length; h++) {
         const c = headControls[h], tag = String(c.tagName || '').toLowerCase();
         const type = normType(c) || tag;
@@ -171,7 +175,7 @@ function audit(env) {
           if (hasFoldSuffix(name.name)) composedHits += 1; else staticHits += 1;
         }
         if (name.how) out.named++;
-        else { out.gaps.push({ page: '(面板头部)', kind: tag + '/' + type, id: c.id || '', tag: tag, type: type }); out.byPage['(面板头部)'] = (out.byPage['(面板头部)'] || 0) + 1; }
+        else { out.gaps.push({ page: '(常驻控件)', kind: tag + '/' + type, id: c.id || '', tag: tag, type: type }); out.byPage['(常驻控件)'] = (out.byPage['(常驻控件)'] || 0) + 1; }
       }
     }
     const body = panel.querySelector('.wa-body');
@@ -286,7 +290,11 @@ function headAt(src, lt, from) {
 //   「排除」与「没扫到」在读数上仍可分辨。真机可访问性由 HANDOFF 清单里的人工项覆盖。
 const SELF_MOUNTED = {
   'ui/journal.js': '自挂载覆盖层 #wa-journal（不在 #wa-panel 内；无头走空壳）',
-  'ui/console.js': '只给 #wa-panel 挂类；自有名在页头/命令面板，取树面不含'
+  'ui/console.js': '只给 #wa-panel 挂类；自有名在页头/命令面板，取树面不含',
+  // v2.624.0（MY-1）：手札新增的第 6 个页签「我的」。它和 ui/journal.js 同住那个自挂载
+  //   覆盖层（#wa-journal），**不进 #wa-panel**；不登记的话，「删掉这条」会进源面同宽
+  //   集合而 DOM 侧永远数不到它 —— 实测正是它把「名源两侧同宽」顶成 201 vs 202。
+  'ui/pages/journal-ledger-page.js': '手札「我的」页：渲染进 journal 的自挂载覆盖层 #wa-journal，不在 #wa-panel 内'
 };
 function srcLabelNames(root) {
   const base = root || BASE;

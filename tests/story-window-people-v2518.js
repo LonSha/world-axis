@@ -17,7 +17,14 @@ const buttons = ['ask', 'follow', 'wait'].map(kind => ({
   setAttribute(k,v) { this.attrs[k] = v; },
   addEventListener(event, fn) { this.handlers.push(fn); }
 }));
-const root = { querySelectorAll: () => buttons };
+// v2.624.0 跟位：bind() 现在还会调 bindContacts(root)，它按 '[data-contact]' 查另一类节点。
+//   mock 的 querySelectorAll 原先无视 selector 一律返回 buttons，于是 bindContacts 拿到的
+//   「联系人盒」其实是那枚按钮（它没有 dataset）⇒ TypeError。
+//   按 selector 分流：本用例没有联系人盒，返回空数组；其余 selector 仍返回那枚按钮（本用例要验的就是它）。
+const root = { querySelectorAll: (sel) => (sel === '[data-contact]' ? [] : buttons) };
+// 同一个「先把节点当联系人盒」的坑在本文件后五段也各踩一次（它们各自 new 了个只管返回本段按钮的
+// 假 root）。统一走这个 helper：只有 '[data-contact]' 以外的选择器才返回本段按钮。
+const only = (arr) => ({ querySelectorAll: (sel) => (sel === '[data-contact]' ? [] : arr) });
 WA.panelPeoplePage.bind(root);
 WA.panelPeoplePage.bind(root);
 buttons.forEach(b => { assert.strictEqual(b.handlers.length, 1); b.handlers[0](); });
@@ -32,7 +39,7 @@ const clueButton = { handlers: [], attrs: { 'data-wa-sw-act': 'verify', 'data-wa
   getAttribute(k) { return this.attrs[k]; }, setAttribute(k,v) { this.attrs[k]=v; },
   addEventListener(e,fn) { this.handlers.push(fn); } };
 let returned = 0;
-WA.panelPeoplePage.bind({ querySelectorAll: () => [clueButton] }, () => returned++);
+WA.panelPeoplePage.bind(only([clueButton]), () => returned++);
 clueButton.handlers[0]();
 assert.strictEqual(calls[3][2].to, '老张');
 assert.strictEqual(calls[3][2].from, '玩家');
@@ -42,7 +49,7 @@ WA.mainWin.SillyTavern.getContext = () => ({});
 const retryButton = { handlers: [], attrs: { 'data-wa-sw-act': 'ask', 'data-wa-sw-person': '同伴' },
   getAttribute(k) { return this.attrs[k]; }, setAttribute(k,v) { this.attrs[k]=v; },
   addEventListener(e,fn) { this.handlers.push(fn); } };
-WA.panelPeoplePage.bind({ querySelectorAll: () => [retryButton] });
+WA.panelPeoplePage.bind(only([retryButton]));
 retryButton.handlers[0]();
 assert.strictEqual(calls.length, 4, 'unknown player must not dispatch');
 assert.strictEqual(retryButton.disabled, false, 'failed action remains retryable');
@@ -53,7 +60,7 @@ const before = attempts.length;
 const failBtn = { handlers: [], attrs: { 'data-wa-sw-act': 'ask', 'data-wa-sw-person': '同伴' },
   getAttribute(k) { return this.attrs[k]; }, setAttribute(k,v) { this.attrs[k]=v; },
   addEventListener(e,fn) { this.handlers.push(fn); } };
-WA.panelPeoplePage.bind({ querySelectorAll: () => [failBtn] });
+WA.panelPeoplePage.bind(only([failBtn]));
 failBtn.handlers[0]();
 assert.strictEqual(attempts.length, before + 1, '页面失败必须留下尝试记录');
 assert.strictEqual(attempts[attempts.length - 1].info.reason, 'player-unknown');
@@ -67,7 +74,7 @@ const staleBtn = { handlers: [], attrs: { 'data-wa-sw-act': 'find', 'data-wa-sw-
   addEventListener(e,fn) { this.handlers.push(fn); } };
 const callsBefore = calls.length;
 const seenBefore = attempts.length;
-WA.panelPeoplePage.bind({ querySelectorAll: () => [staleBtn] });
+WA.panelPeoplePage.bind(only([staleBtn]));
 staleBtn.handlers[0]();
 assert.strictEqual(calls.length, callsBefore, '不可见线索不得提交给窗口');
 assert.strictEqual(attempts.length, seenBefore + 1, '线索不可见也必须留账');
@@ -80,7 +87,7 @@ const throwBtn = { handlers: [], attrs: { 'data-wa-sw-act': 'find', 'data-wa-sw-
   getAttribute(k) { return this.attrs[k]; }, setAttribute(k,v) { this.attrs[k]=v; },
   addEventListener(e,fn) { this.handlers.push(fn); } };
 const seen3 = attempts.length;
-WA.panelPeoplePage.bind({ querySelectorAll: () => [throwBtn] });
+WA.panelPeoplePage.bind(only([throwBtn]));
 throwBtn.handlers[0]();
 assert.strictEqual(attempts.length, seen3 + 1, '窗口抛错时页面必须补记一次尝试');
 assert.strictEqual(attempts[attempts.length - 1].info.reason, 'owner-threw');
@@ -91,7 +98,7 @@ const dupBtn = { handlers: [], attrs: { 'data-wa-sw-act': 'find', 'data-wa-sw-cl
   getAttribute(k) { return this.attrs[k]; }, setAttribute(k,v) { this.attrs[k]=v; },
   addEventListener(e,fn) { this.handlers.push(fn); } };
 const seen4 = attempts.length;
-WA.panelPeoplePage.bind({ querySelectorAll: () => [dupBtn] });
+WA.panelPeoplePage.bind(only([dupBtn]));
 dupBtn.handlers[0]();
 assert.strictEqual(attempts.length, seen4, '窗口已记过账时页面不得重复记');
 

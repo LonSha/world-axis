@@ -97,6 +97,7 @@ function installMiniDom(WA) {
     el.addEventListener = function (t, fn) { (el._listeners[t] = el._listeners[t] || []).push(fn); };
     el.dispatchEvent = function (ev) { var arr = (el._listeners[(ev && ev.type) || ''] || []).slice(); for (var i = 0; i < arr.length; i++) { try { arr[i](ev); } catch (e) {} } return true; };
     el.click = function () { var ev = { type: 'click', target: el }; if (typeof el.onclick === 'function') el.onclick(ev); el.dispatchEvent(ev); };
+    el.focus = function () { if (el._tag === 'button' || el.tabIndex >= 0) doc.activeElement = el; };
     el.setPointerCapture = function () {};
     el.getBoundingClientRect = function () { return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }; };
     el.contains = function (n) { var p = n; while (p) { if (p === el) return true; p = p.parentNode; } return false; };

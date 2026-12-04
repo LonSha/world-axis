@@ -63,7 +63,8 @@ function seedStore(WA) {
     d.background = d.background || {}; d.background.text = 'TOKBG 世界背景';
     d.people = d.people || {};
     d.people.p_tok = { name: 'TOKPEOPLE', location: 'TOKPEOPLE城', action: 'TOKPEOPLE行' };
-    d.currents = [{ id: 'c_tok', title: 'TOKCURRENT', visibility: 'open' }];
+    // v2.624.0 跟位：快照【可感知暗流】只认 known/direct/public（trace 另需公开地点+痕迹）。
+    d.currents = [{ id: 'c_tok', title: 'TOKCURRENT', visibility: 'known' }];
     d.echoes = [{ id: 'e_tok', refCurrent: 'TOKCURRENT', result: 'TOKECHO', exposure: 'obvious', at: 1 }];
   });
 }
@@ -80,8 +81,11 @@ function armAll(WA) {
       if (k === 'clock') WA.store.transact(function (d) { d.clock.label = tok; });
       if (k === 'pulse') WA.store.transact(function (d) { d.worldPulse.note = tok; });
       if (k === 'background') WA.store.transact(function (d) { d.background.text = tok; });
-      if (k === 'people') WA.store.transact(function (d) { d.people.p_tok.name = tok; d.people.p_tok.location = tok + '城'; d.people.p_tok.action = tok + '行'; });
-      if (k === 'currents') WA.store.transact(function (d) { d.currents = [{ id: 'c_tok', title: tok, visibility: 'open' }]; });
+      // v2.624.0 跟位：【人物此刻】只列 stagePresence.activeCast 里的人（v36 在场收口：
+      //   姓名写进 people ≠ 在场）。此前只写 people 三个字段就断言「开时在场」，判的是
+      //   产品早已否掉的口径 —— 红的原因不是开关失效，是判据没建前提。
+      if (k === 'people') WA.store.transact(function (d) { d.people.p_tok.name = tok; d.people.p_tok.location = tok + '城'; d.people.p_tok.action = tok + '行'; d.stagePresence = d.stagePresence || {}; d.stagePresence.activeCast = [tok]; });
+      if (k === 'currents') WA.store.transact(function (d) { d.currents = [{ id: 'c_tok', title: tok, visibility: 'known' }]; });
       if (k === 'echoes') WA.store.transact(function (d) { d.echoes = [{ id: 'e_tok', refCurrent: 'x', result: tok, exposure: 'obvious', at: 1 }]; });
       // 快照类源的哨兵就是 TOKxxx 本身
       tags[k] = tok;

@@ -125,7 +125,19 @@ a(pAll.split('WA.ui.goPage(hits[0].id)').join('void 0').indexOf('WA.ui.goPage(hi
 
 console.log('\n■ G 面：玩家端语言（v2.539.2）');
 const askCount = (pAll.match(/ask: "/g) || []).length;
-a(askCount === 6, 'G1 玩家六页各有一句「这页回答什么」（实 ' + askCount + ' 句，判据 ===6）', askCount);
+// v2.624.0 跟位：原判据数的是全场 `ask: "` 的总出现次数（===6）—— 那只是「当时刚好只有玩家六页
+//   带抬头」的巧合，不是判据意图（v2.539.2 的意图是「玩家六页各有一句」）。现在 faces 与 charforge
+//   两个开发者页也各自带抬头（它们同样是给人看的面）⇒ 总数 8。改为直接钉那六个玩家页各一句，
+//   总数退化为下限（≥6）：空话仍不放过，但不再把「多一个页面替自己解释」当成缺陷。
+const PLAYER_SIX = ['overview', 'world', 'people', 'events', 'settings', 'connect'];
+const missAsk = PLAYER_SIX.filter(function (id) {
+  return !pAll.split('\n').some(function (l) {
+    return l.indexOf("id: '" + id + "'") >= 0 && l.indexOf('ask: "') >= 0;
+  });
+});
+a(askCount >= 6 && missAsk.length === 0,
+  'G1 玩家六页各有一句「这页回答什么」（实 ' + askCount + ' 句抬头；玩家六页缺：'
+  + (missAsk.join(',') || '无') + '）', askCount);
 a(pAll.indexOf('function __askLine(id)') >= 0, 'G2 抬头由 __askLine 单一入口渲染（缺 ask 则不渲染，不编空话）');
 a(pAll.indexOf("(__devMode ? '' : __askLine(currentPage))") >= 0,
   'G3 只有玩家模式加抬头（开发者模式要密度，不要解释）');

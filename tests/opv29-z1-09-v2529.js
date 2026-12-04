@@ -110,11 +110,17 @@ a(!!WA.rejectRecoveryTables && Object.keys(WA.rejectRecoveryTables).length === 7
 // v2.584.0 跟位：拒收 1689 → 1697（R254 的七条 attire-state 码 + R256 的 cause-scope）、
 //   成功 143 → 145（allowed / first-establish）、例外表 136 → 138（continuity-lock / downgrade-coverage）。
 //   判据形态不动（三面逐项相等），跟的是现场真值。
-a(R.REJECT_FACE.length === 1697 && R.SUCCESS_FACE.length === 145 && R.NEUTRAL_FACE.length === 93,
+// v2.624.0 跟位（全量第一次跑到本节）：1697/145/93 → 1771/150/100。
+//   拒收 +74、成功 +5、判不出 +7 全部来自 v2.584 之后各批次的真实码面增长
+//   （本批 R303 只占其中 9 条：CF-1/MY-1 的 8 条拒收面 + 1 条判不出面 no-adapter）。
+//   判据形态一字未改：仍是「三面逐项相等」。
+a(R.REJECT_FACE.length === 1771 && R.SUCCESS_FACE.length === 150 && R.NEUTRAL_FACE.length === 100,
   'A6 三面快照条目数与拆段前逐项相等（拒收 ' + R.REJECT_FACE.length
   + ' / 成功 ' + R.SUCCESS_FACE.length + ' / 判不出 ' + R.NEUTRAL_FACE.length + '）');
-a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 138
-  && Object.keys(R.NEUTRAL_REVIEW).length === 93 && Object.keys(R.ARTIFACTS).length === 2,  // v2.569.0 跟位：判不出面登记 89→93、词法碎片 1→2
+// v2.624.0 跟位：例外表 138 → 142、判不出面登记 93 → 100（与 A6 的 NEUTRAL_FACE 同源，
+//   两处必须一起动：A7 钉的正是「判不出面快照与登记表键集逐字相同」）；词法碎片 2 → 3。
+a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 142
+  && Object.keys(R.NEUTRAL_REVIEW).length === 100 && Object.keys(R.ARTIFACTS).length === 3,
   'A7 规则表 / 例外表 / 判不出面登记 / 词法碎片条目不变（'
   + R.RULES.length + ' / ' + Object.keys(R.OVERRIDES).length + ' / '
   + Object.keys(R.NEUTRAL_REVIEW).length + ' / ' + Object.keys(R.ARTIFACTS).length + '）');

@@ -19,7 +19,10 @@ async function runAll(assert) {
     assert(ok, 'V9 ' + file + ': executed ' + expected + ' assertions, zero failures, exit 0');
   }
   runChild('./v9-inject-newline-2295.js', 11);
-  runChild('./v9-owner-inject-2295.js', 59);
+  // v2.624.0 跟位：59 → 62。+1 = fixture 里新增的「全知视角真建起来」那条断言；
+  //   +2 = 研究块不再为空后，`content(rows,'研究进程')` 的非空分支把两条原本空跑的断言走实
+  //   （它们本来就该数——此前块被过滤成空串，断言在空串上恒真/恒假，计数与语义都不对）。
+  runChild('./v9-owner-inject-2295.js', 62);
   runChild('./v9-storyline-advance-2295.js', 32);
   runChild('./v9-backstage-chain-2295.js', 7);
   runChild('./v9-selection-changes-2295.js', 20);

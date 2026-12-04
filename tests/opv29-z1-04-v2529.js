@@ -145,7 +145,7 @@ const tick = function () { return new Promise(function (r) { setImmediate(r); })
   //   `bind(panelEl)` 没有对象可绑 —— 惰性档补装时首帧早就渲染过了）。现场实测 LOAD_ORDER 660 条、
   //   账本 loadOrderCount 也是 660（同文件里的 B10 一直按 660 核），只有这条判据停在 659。
   //   这正是「判据读数必须等于现场实测」这条纪律要咬的形态：不是现场多了，是判据少算了。
-  a(!!eager && eager.length === 660, 'B1 首帧清单 LOAD_ORDER 解析出 660 条（v2.623.0 跟位：610 → 659 = 首帧面在 v2.61x–v2.623.0 之间各批引擎进场累积 +49 条，本批 V35/V36 三十六台全在惰性档、首帧面零新增；描述串里的旧读数 599 也一并跟到实测值，两者必须同值：判据读数 = 现场实测 = 账本 loadOrderCount）（v2.616.0：三件导演引擎 redline/review/plan-log 入首帧——panel 的审稿台真读 directorReview，惰性档首帧不装会静默少功能）（v2.594.0 跟位：595 → 596 = engines/projection-bridge.js 入首帧，排在 observation-projection 之后）（v2.592.0 跟位：594 → 595 = engines/refine-bridge.js 入首帧）（v2.591.0 跟位：592 → 594 = engines/arc-guide-bridge.js 与 v2.590.0 的 engines/pending-recon.js 各入一条首帧，两步合一补记）（v2.589.0 跟位：588 → 592 = engines/settings-desk.js + ui/pages/faces-page.js 两表各 +2）（v2.585.0 跟位：586 → 587 = appearance-lexicon（data-only 词表）入首帧）（v2.583.0 跟位：585 → 586 = attire-state 归位首帧）（v2.542.24：583 → 584 = api-vault 归位）（v2.542.21 跟位：575 → 581 → 582 = 叙事脊柱 L1–L4 四台引擎 + ui/* 首帧条目 + json-repair 归位；v2.542.23 → 583 = story-export 归位）（v2.623.0 补录二再跟位：659 → 660 = ui/pages/player-entry-forms.js 入首帧档）', eager && eager.length);
+  a(!!eager && eager.length === 664, 'B1 首帧清单 LOAD_ORDER 解析出 664 条（跟位：与本条同值的账本 loadOrderCount 也是 664，等式 698 = 664 − 29 + 63 成立）（v2.624.0 跟位（MY-1）：660 → 661 = engines/player-ledger.js 从惰性档移到首帧档——ui/journal.js 的「我的」页是首帧面且真读它，惰性档 ns 出现在 ui/ 首帧面就是「按钮点了什么都不发生」（D1 判据）；它与账本 loadOrderCount 664 的 3 条差就是 ui/* 三项（账本含 ui、解析面不含）。旧读数 660 → 661，口径未改。（v2.623.0 跟位：610 → 659 = 首帧面在 v2.61x–v2.623.0 之间各批引擎进场累积 +49 条，本批 V35/V36 三十六台全在惰性档、首帧面零新增；描述串里的旧读数 599 也一并跟到实测值，两者必须同值：判据读数 = 现场实测 = 账本 loadOrderCount）（v2.616.0：三件导演引擎 redline/review/plan-log 入首帧——panel 的审稿台真读 directorReview，惰性档首帧不装会静默少功能）（v2.594.0 跟位：595 → 596 = engines/projection-bridge.js 入首帧，排在 observation-projection 之后）（v2.592.0 跟位：594 → 595 = engines/refine-bridge.js 入首帧）（v2.591.0 跟位：592 → 594 = engines/arc-guide-bridge.js 与 v2.590.0 的 engines/pending-recon.js 各入一条首帧，两步合一补记）（v2.589.0 跟位：588 → 592 = engines/settings-desk.js + ui/pages/faces-page.js 两表各 +2）（v2.585.0 跟位：586 → 587 = appearance-lexicon（data-only 词表）入首帧）（v2.583.0 跟位：585 → 586 = attire-state 归位首帧）（v2.542.24：583 → 584 = api-vault 归位）（v2.542.21 跟位：575 → 581 → 582 = 叙事脊柱 L1–L4 四台引擎 + ui/* 首帧条目 + json-repair 归位；v2.542.23 → 583 = story-export 归位）（v2.623.0 补录二再跟位：659 → 660 = ui/pages/player-entry-forms.js 入首帧档）', eager && eager.length);
   // A0b / A0e：惰性档非空 ——防「删空档换下降」
   a(!!lazy && lazy.length >= 10, 'B2 惰性档**非空**且成规模（≥10 条；删空换下降会在这里红）', lazy && lazy.length);
   // v2.542.23 跟位：21 → 20（story-export 同病：产品面真读，不能再懒）。
@@ -160,7 +160,10 @@ const tick = function () { return new Promise(function (r) { setImmediate(r); })
   const led = JSON.parse(RD('tests/module-registry-ledger.json'));
   const notInLedger = (lazy || []).filter(function (x) { return !led.modules[x]; });
   a(notInLedger.length === 0, 'B8 惰性档每条仍在 registry 账本里（门禁眼里没有「消失的模块」）', notInLedger);
-  a(led.lazyCount === 63, 'B9 账本记录 lazyCount=63（v2.623.0 跟位：27 → 63 = V35 十八台 + V36 十八台各 18 条惰性档，实测 LAZY_ORDER 解析 63 条与账本同值——B3 判清单、本条判账本，两处必须同步；只跟一处就是「门禁眼里的惰性档」与「真清单」分裂）（v2.604.0 跟位：26 → 27 = time-axis-bridge 入惰性档）（v2.603.0 跟位：25 → 26 = calendar-custom-bridge 入惰性档）（v2.602.0 跟位：24 → 25 = purify-scope-bridge 入惰性档）（v2.601.0 跟位：23 → 24 = polish-bridge 入惰性档）（v2.600.0 跟位：22 → 23 = binding-bridge 入惰性档）（v2.599.0 跟位：21 → 22 = contrast-bridge 入惰性档）（v2.598.0 跟位：20 → 21 = byte-budget-bridge 入惰性档）（v2.597.0 跟位：19 → 20 = ensemble-bridge 入惰性档）（v2.596.0 跟位：18 → 19 = fact-age-bridge 入惰性档）（v2.569.0 跟位）（registry 报告的惰性面读数；v2.542.23 跟位）', led.lazyCount);
+  // v2.624.0 跟位（CF-1 + MY-1）：真源仍是 tests/module-registry-ledger.json，本处只核它在场。
+//   CF-1 新增 engines/char-forge.js + 页面 ui/pages/char-forge.js；MY-1 新增 engines/player-ledger.js +
+//   页面 ui/pages/journal-ledger-page.js；两笔都在同一版本内，故读数一次追平（不拆两次改）。
+a(led.lazyCount === 63, 'B9 账本记录 lazyCount=63（v2.623.0 跟位：27 → 63 = V35 十八台 + V36 十八台各 18 条惰性档，实测 LAZY_ORDER 解析 63 条与账本同值——B3 判清单、本条判账本，两处必须同步；只跟一处就是「门禁眼里的惰性档」与「真清单」分裂）（v2.604.0 跟位：26 → 27 = time-axis-bridge 入惰性档）（v2.603.0 跟位：25 → 26 = calendar-custom-bridge 入惰性档）（v2.602.0 跟位：24 → 25 = purify-scope-bridge 入惰性档）（v2.601.0 跟位：23 → 24 = polish-bridge 入惰性档）（v2.600.0 跟位：22 → 23 = binding-bridge 入惰性档）（v2.599.0 跟位：21 → 22 = contrast-bridge 入惰性档）（v2.598.0 跟位：20 → 21 = byte-budget-bridge 入惰性档）（v2.597.0 跟位：19 → 20 = ensemble-bridge 入惰性档）（v2.596.0 跟位：18 → 19 = fact-age-bridge 入惰性档）（v2.569.0 跟位）（registry 报告的惰性面读数；v2.542.23 跟位）', led.lazyCount);
   // v2.542.8：原判据「loadedCount === loadOrderCount」是 v2.529 之前的巧合 —— 那时
   //   LOAD 只等于 LOAD_ORDER、且首帧表里没有 ui/*，两数自然相等。v2.529.0（OPV29-04）把
   //   契约面改成 `LOAD_ORDER ∪ LAZY_ORDER` 并剔掉 ui/* 之后，这两个数**各有定义**：
@@ -195,7 +198,10 @@ const tick = function () { return new Promise(function (r) { setImmediate(r); })
   //   schedule-loop / trust-repair / whereabouts / world-checkup / world-brief /
   //   request-attrib / model-fingerprint / entry-forms，八个文件全在首帧档；惰性 27 与 ui 26 不动，
   //   即 660 = 659 − 26 + 27 仍成立）—— 真源是 tests/module-registry-ledger.json，本锁只核它在场。
-  a(led.loadedCount === 696 && led.loadOrderCount === 660 && led.lazyCount === 63 && led.uiCount === 27,
+  // v2.624.0 跟位（CF-1 + MY-1）：真源仍是 tests/module-registry-ledger.json，本处只核它在场。
+//   CF-1 新增 engines/char-forge.js + 页面 ui/pages/char-forge.js；MY-1 新增 engines/player-ledger.js +
+//   页面 ui/pages/journal-ledger-page.js；两笔都在同一版本内，故读数一次追平（不拆两次改）。
+a(led.loadedCount === 698 && led.loadOrderCount === 664 && led.lazyCount === 63 && led.uiCount === 29,
     'B10 契约面 696 = 首帧 660 − ui 27 + 惰性 63（v2.623.0 控件跟位：ui/pages/player-entry-forms.js 进首帧档 ⇒ 首帧 659 → 660、ui 26 → 27，等式 696 = 660 − 27 + 63 仍成立，契约面 696 与惰性 63 一增一减正好抵消；v2.623.0 跟位：契约面 660 → 696、首帧 659 不动、ui 26 不动、惰性 27 → 63 ⇒ 696 = 659 − 26 + 63；V35/V36 三十六台全部落在惰性档，所以只推惰性项、不推首帧项）（v2.616.0：三件导演引擎入首帧档）（v2.604.0（TLX-1）：time-axis-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.603.0（CAL-1）：calendar-custom-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.602.0（PSC-1）：purify-scope-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.601.0（PLS-1）：polish-bridge 入惰性档 ⇒ 契约面 +1、惰性 +1；首帧不动）（v2.600.0：binding-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.599.0：contrast-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.598.0：byte-budget-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.597.0：ensemble-bridge 入惰性档 ⇒ 契约面 +1；首帧不动）（v2.596.0：fact-age-bridge 入惰性档 ⇒ 契约面 +1）（v2.594.0：projection-bridge 入首帧与契约面各 +1）（契约面 = 首帧非 ui ∪ 惰性；实测 '
       + [led.loadedCount, led.loadOrderCount, led.lazyCount, led.uiCount].join(' / ') + '）',
     [led.loadedCount, led.loadOrderCount, led.lazyCount, led.uiCount]);
