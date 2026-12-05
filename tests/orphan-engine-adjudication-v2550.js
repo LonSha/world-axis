@@ -51,8 +51,17 @@ const TARGETS = [
   { ns: 'preflight', file: 'engines/rehearse.js', zh: '写前预演与检查存档' },
   // v2.601.0（PLS-1）改判出列：polish 已被 engines/polish-bridge.js 真读（见 WIRED_WAVE）。
   // v2.597.0（ENS-1）改判出列：ensemble 已被 engines/ensemble-bridge.js 真读（见 WIRED_WAVE）。
-  { ns: 'archiveHide', file: 'engines/archive-hide.js', zh: '归档楼层隐藏' },
-  { ns: 'autoHide', file: 'engines/auto-hide.js', zh: '自动隐去' }
+  // readoutOk（v2.645.0 R330 收口）：v2.641.0（R326）「读感」页把 archiveHide 的
+  //   getSettings()/stat() 读出来画成一行读数（「这台是关着的 / 计划过 N 次」）。
+  //   它只读读数面，不调 plan/shouldHide ⇒ 故事面零读的裁决不变。
+  //   登记是逐台的，不是整页白名单：同一个页面若调了别的方法，双向自证那一关会红。
+  //   autoHide 的读数面读点不在同一页：v2.634.0（R319）「家务」页也读它的
+  //   getSettings()/stat()（`player-housekeep-page.js`）。两台登记的页面不同 ——
+  //   这正是「逐台按实测登记」与「整页白名单」的区别：白名单会把没读过的也算放行。
+  { ns: 'archiveHide', file: 'engines/archive-hide.js', zh: '归档楼层隐藏',
+    readoutOk: ['ui/pages/player-readfeel-page.js'] },
+  { ns: 'autoHide', file: 'engines/auto-hide.js', zh: '自动隐去',
+    readoutOk: ['ui/pages/player-housekeep-page.js'] }
 ];
 
 // ── 第二批（v2.588.0 / R264）：又七台「定义面完整、故事面零读」的引擎 ──
@@ -77,10 +86,22 @@ const SECOND_WAVE = [
 //   ② 本锁把「零读」改成更强的一条：**故事面読点恰等于各自的落地面**（不是又长出一堆读点）。
 const WIRED_WAVE = [
   { ns: 'refine', file: 'engines/refine.js', ver: 'v2.592.0', readers: ['engines/refine-bridge.js'] },
-  { ns: 'observationProjection', file: 'engines/observation-projection.js', ver: 'v2.594.0', readers: ['engines/projection-bridge.js'] },
+  // v2.645.0 R330 收口：v2.636.0（R321）「排练」页也会 `WA.observationProjection` 了，
+  //   读的是 `settings()` / `stat()` 两条**读数面读口**（见 READOUT_METHODS）。
+  //   `readers` 仍是注入路径上的那一个（桥）；读数面读点单独登记在 readoutOk，
+  //   G1 要求「现场读点 = readers ∪ readoutOk」且 readoutOk 里的文件必须真是 readout-only。
+  { ns: 'observationProjection', file: 'engines/observation-projection.js', ver: 'v2.594.0',
+    readers: ['engines/projection-bridge.js'],
+    readoutOk: ['ui/pages/player-rehearse-page.js'] },
   // 这两台的读点比另两台早（v2.590.0 / v2.593.0 就接了），本锁 v2.594.0 一并出列 ——
   //   当时只改了产品与账本、没改裁决，导致锁红了 4 轮没人看见。**接线三件套缺一件就是潜伏红。**
-  { ns: 'unifiedPending', file: 'core/unified-pending.js', ver: 'v2.590.0', readers: ['engines/pending-recon.js', 'ui/panel.js'] },
+  // v2.645.0 R330 收口（第七次改判）：v2.627.0（R311）「待办」页终于**照本文的改判触发器**
+  //   做成了：`ui/pages/player-todo-page.js` 改读 `collect()` 一次成表，读点因此 +1。
+  //   这不是「补个最小读点销账」——`collect()` 正是本文第四节写下的那条触发器原话：
+  //   「`ui/pages` 的待办页（todo）改读 `collect()` 一次成表；这条改动可以现在做」。
+  //   页只有一处调用、纯读、零世界写零落盘；既有的两个读点一个不少。
+  { ns: 'unifiedPending', file: 'core/unified-pending.js', ver: 'v2.590.0',
+    readers: ['engines/pending-recon.js', 'ui/panel.js', 'ui/pages/player-todo-page.js'] },
   { ns: 'fieldWriters', file: 'engines/field-writers.js', ver: 'v2.593.0', readers: ['ui/pages/tools-page.js'] },
   // 这两台是本锁第二次改判（第一次四台见上）：裁决被推翻的理由不是「补了个最小读点销账」，
   //   而是它们的读数面本身成了产品 —— ensemble 的「两套三档表漂移」与 binding 的「谁遮住了谁」
@@ -133,6 +154,17 @@ const FACES = {
 const SRC_DIRS = ['engines', 'core', 'render', 'ui', 'actors', 'direction'];
 // 非故事面的三个已知出口：工具表、窄消费者台账、行动台路由表（手动面）。
 const EXCLUDE_BASENAME = /(^tool-diag|^narrow-consumers|^action-desk-routes)/;
+// 第四个出口（v2.645.0 R330 收口补的口径）：**读数面读口**。
+//   v2.641.0（R326）的 `ui/pages/player-readfeel-page.js` 把八台引擎的 `getSettings()` /
+//   `stat()` 读出来画成一行读数（「这台是关着的 / 计划过 N 次」）。它是读数面，不是故事面：
+//   读到的数不进注入装配、不改正文一个字。
+//   口径刻意**收窄到三条读口名**，不是整页白名单 —— 同一个文件里若出现这三条以外的
+//   `WA.<ns>` 引用（例如 `WA.archiveHide.plan(...)`），C 段照样红。这样「接进故事面」
+//   与「多画一行读数」在判据上仍然分得开。
+//   三条 = `getSettings` / `settings` / `stat`：本仓两台引擎的设置读口不同名
+//   （archiveHide 用 getSettings()，observationProjection 用 settings()），只认一个名字
+//   就会在另一台上静默漏判 —— 这正是 v2.641.0 那批页上线后 G1 红的原因。
+const READOUT_METHODS = '(getSettings|settings|stat)';
 
 function walk(dir, out) {
   let ents;
@@ -161,6 +193,28 @@ function readsOf(list, ns) {
     if (re.test(src)) hits.push(rel);
   });
   return hits;
+}
+/** 读数面读口（v2.645.0 R330 收口）：返回「只通过读数面读口读它」的文件与读数点数。
+ *  为什么不直接在 readsOf 里剥：那会连带改掉 G1 早已裁决过的读点（`ui/panel.js` 读
+ *  unifiedPending 的本就是面板面，当年就是这么裁的），一剥就把一张旧账改成新账。
+ *  所以剥离只在**逐台显式登记**的地方生效（target.readoutOk），并且双向自证：
+ *  登记的文件必须真是 readout-only，现场 readout-only 的文件也必须在登记里。 */
+function readoutOnlyOf(list, ns) {
+  const re = new RegExp('WA\\.' + ns + '\\b');
+  const roRe = new RegExp('WA\\.' + ns + '\\.' + READOUT_METHODS + '\\b', 'g');
+  const out = [];
+  let sites = 0;
+  list.forEach(function (rel) {
+    const base = rel.split('/').pop().replace(/\.js$/, '');
+    if (EXCLUDE_BASENAME.test(base)) return;
+    if (ALL_TARGETS.some(function (t) { return t.file === rel; })) return;
+    const src = fs.readFileSync(path.join(BASE, rel), 'utf8');
+    if (!re.test(src)) return;
+    sites += (src.match(roRe) || []).length;
+    const after = src.replace(roRe, 'WA.<ns>.readout');
+    if (!new RegExp('WA\\.' + ns + '\\b').test(after)) out.push(rel);
+  });
+  return { files: out.sort(), sites: sites };
 }
 /** 行首计数：只数「整行 strip 后以 needle 开头」的行 —— 注释里提到 `WA.x = {...}` 不算。 */
 function countLineStart(rel, needle) {
@@ -249,8 +303,15 @@ ok('C0 前置：扫描面非空（故事面源码文件数 ≥ 400）', function
   assert.ok(FILES.indexOf('render/inject.js') >= 0, 'render/inject.js 应在扫描面里（负控锚点）');
 });
 TARGETS.forEach(function (t) {
-  ok('C·' + t.ns + ' 故事面零读：除自身/工具表/窄台账/行动台外，全仓无 `WA.' + t.ns + '`', function () {
-    const hits = readsOf(FILES, t.ns);
+  ok('C·' + t.ns + ' 故事面零读：除自身/工具表/窄台账/行动台/已登记读数面外，全仓无 `WA.' + t.ns + '`', function () {
+    const ro = readoutOnlyOf(FILES, t.ns);
+    const allowed = (t.readoutOk || []).slice().sort();
+    // 双向自证①：登记的文件必须真是 readout-only（表面登了、里面调了真方法 ⇒ 红）
+    assert.deepStrictEqual(ro.files, allowed, 'WA.' + t.ns + ' 的读数面登记与现场不符：现场 readout-only = '
+      + JSON.stringify(ro.files) + ' / 登记 = ' + JSON.stringify(allowed));
+    console.log('    （读数面读口 ' + ro.sites + ' 处 / readout-only 文件 ' + ro.files.length + ' 个，已扣掉并如实报数）');
+    // 双向自证②：扣掉登记项后必须一个读点都不剩
+    const hits = readsOf(FILES, t.ns).filter(function (x) { return allowed.indexOf(x) < 0; });
     assert.strictEqual(hits.length, 0, 'WA.' + t.ns + ' 出现了故事面读点：' + JSON.stringify(hits)
       + ' —— 若是有意接线，请先改 docs/ORPHAN_ENGINES_ADJUDICATION.md 的裁决与改判触发器，再改本锁');
   });
@@ -373,7 +434,12 @@ ok('G0 已接线的各台不在第二批名单里（出列不是漏写）', func
 ok('G1 故事面読点恰等于各自的落地面（接线不是又长出一堆读点）', function () {
   WIRED_WAVE.forEach(function (t) {
     const hits = readsOf(FILES, t.ns).slice().sort();
-    const want = t.readers.slice().sort();
+    const ro = readoutOnlyOf(FILES, t.ns);
+    const roOk = (t.readoutOk || []).slice().sort();
+    // 双向自证：登记成「读数面」的文件必须真的一次真方法都没调
+    assert.deepStrictEqual(ro.files, roOk, 'WA.' + t.ns + ' 的读数面登记与现场不符：现场 readout-only = '
+      + JSON.stringify(ro.files) + ' / 登记 = ' + JSON.stringify(roOk));
+    const want = t.readers.concat(roOk).sort();
     assert.deepStrictEqual(hits, want, 'WA.' + t.ns + ' 的故事面読点应为 ' + JSON.stringify(want)
       + '（实 ' + JSON.stringify(hits) + '）—— 多一处/少一处都要重新裁决');
   });

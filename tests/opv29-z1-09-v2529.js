@@ -114,7 +114,10 @@ a(!!WA.rejectRecoveryTables && Object.keys(WA.rejectRecoveryTables).length === 7
 //   拒收 +74、成功 +5、判不出 +7 全部来自 v2.584 之后各批次的真实码面增长
 //   （本批 R303 只占其中 9 条：CF-1/MY-1 的 8 条拒收面 + 1 条判不出面 no-adapter）。
 //   判据形态一字未改：仍是「三面逐项相等」。
-a(R.REJECT_FACE.length === 1771 && R.SUCCESS_FACE.length === 150 && R.NEUTRAL_FACE.length === 100,
+// v2.645.0 R330 收口跟位：成功面 150 → 151（现场）。拒收 1771 / 判不出 100 两项未动 ——
+//   说明本轮长出来的只有成功面一条（`refused` 簇那批里被证明「跑得通」的那一码），
+//   不是三面一起涨。判据形态仍是「三面逐项相等」。
+a(R.REJECT_FACE.length === 1771 && R.SUCCESS_FACE.length === 151 && R.NEUTRAL_FACE.length === 100,
   'A6 三面快照条目数与拆段前逐项相等（拒收 ' + R.REJECT_FACE.length
   + ' / 成功 ' + R.SUCCESS_FACE.length + ' / 判不出 ' + R.NEUTRAL_FACE.length + '）');
 // v2.624.0 跟位：例外表 138 → 142、判不出面登记 93 → 100（与 A6 的 NEUTRAL_FACE 同源，

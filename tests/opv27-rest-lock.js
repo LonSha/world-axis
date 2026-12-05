@@ -95,11 +95,19 @@ console.log('\n【OPV27-7】拒收码五簇话术与覆盖率');
   ok(cov.percent < 100, '覆盖率**不是** 100%（943 条里还有没归簇的，不硬凑）');
   const cov2 = rp.coverage(ledger.base);
   eq(cov2.covered, cov.covered, '同输入两次覆盖率逐字相同（读数可复跑）');
-  // 十七簇逐簇给命中数。v2.584.0 前是十六簇（五簇 + already/unavailable/threw + failed/
-  //   conflict/closed/off-target/switched-off/unconfigured/absent/unmet 八簇）；本轮新增 `attire`
-  //   一簇（穿着状态的两个新码 cause-scope / downgrade-coverage），故 +1。簇表是判据，不是数字：
-  //   这里只跟位数，簇的语义边界（为什么必须逐名登记、不按词根猜）见 engines/reject-phrase.js 原注释。
-  ok(cov.byCluster && Object.keys(cov.byCluster).length === 17, '十七簇逐簇给出命中数（v2.584.0 三批：五簇 + 上述八簇 + attire 一簇）');
+  // 逐簇给命中数。簇表是判据，不是数字，所以这里钉两层：
+  //   ① 同源：读数里的簇数 = 引擎自述的簇表条数（`clusters()`），不再写死外部数字——
+  //      写死的外部数字在 v2.600+ 就过期过一次（见下），过期后会变成「锁红而真源无罪」的假红。
+  //   ② 记录：本批簇表为**十八簇**（2026-12 现场）。v2.584.0 是十七簇（五簇 + already/
+  //      unavailable/threw + failed/conflict/closed/off-target/switched-off/unconfigured/absent/
+  //      unmet 八簇 + attire 一簇）；v36 R291–R294 新增 `refused` 一簇（「这一步被系统拒了」，
+  //      tests/reject-code-ledger.json 实测命中 7 条），故 +1。簇的语义边界（为什么必须逐名登记、
+  //      不按词根猜）见 engines/reject-phrase.js 原注释。
+  //   ③ 守卫：簇表必须解析出非空 —— 否则「空集 = 空集」会以「同源」形态一路绿到底。
+  const clusterTable = rp.clusters();
+  ok(clusterTable.length > 0, '簇表解析出非空（守卫：防空集相等假绿，实 ' + clusterTable.length + ' 簇）');
+  eq(Object.keys(cov.byCluster).length, clusterTable.length, '逐簇给出命中数（读数簇数 = 簇表条数，同源）');
+  eq(clusterTable.length, 18, '本批簇表为十八簇（v2.584.0 十七簇 + v36 R291–R294 新增 refused 一簇）');
 
   // 负控制②：未命中簇也返回 ok ⇒ 943 条全「覆盖」
   const src = rd('engines/reject-phrase.js');

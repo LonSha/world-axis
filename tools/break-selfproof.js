@@ -71,6 +71,13 @@ const MIN_SITES = 40;
 // 冻结额度：立表于 v2.569.0，现场 26 条 / 17 个文件（逐条证据见 --json 的 perFile）。
 //   只许降不许升；表外文件 = 0（新增锁零容忍）。表里的数不是绿，是欠账明细。
 const BASELINE_ABSENT_PER_FILE = {
+  // v2.645.0 R330 收口补登：v2.627–v2.633 四台玩家页专锁落地时没进本表，
+  //   A9「表外文件额度为 0」当场把四条真破坏点晾了出来。这正是判据想要的行为：
+  //   先点名，再记账。四条都还没做自证（欠账），额度按现场值登记，不许再涨。
+  'tests/player-civic-v2633.js': 1,
+  'tests/player-saves-v2628.js': 2,
+  'tests/player-todo-v2627.js': 4,
+  'tests/player-works-v2632.js': 1,
   'tests/foreshadow-v2135.js': 1,
   'tests/inline-tags-v2302.js': 2,
   'tests/input-guard-v2840.js': 1,

@@ -43,7 +43,11 @@ const secCount = (RD(ENG).match(/function sec[A-Za-z0-9_]*\s*\(/g) || []).length
 a(lines(ENG) <= ENG_MAX_LINES, 'A1 引擎行数在上限内（实 ' + lines(ENG) + ' ≤ ' + ENG_MAX_LINES + '；拆前 8425）', lines(ENG));
 a(secCount <= ENG_MAX_SECS, 'A1b 诊断节数在上限内（实 ' + secCount + ' ≤ ' + ENG_MAX_SECS + '）', secCount);
 // v2.584.0 跟位：2500 → 2503（attireState 的登记行与段注）。
-a(lines(TAB) === 2692, 'A2 表体量（实 ' + lines(TAB) + ' 行 = 2500；v2.542.21 登记 json-repair 时 +4；v2.566.0 补登三台首帧面引擎 +12、技术债去重 -34、守卫表补 9 枚 id +10', lines(TAB));
+// v2.645.0 R330 收口跟位：2503 → 2692 → **2769**（现场）。这两跳都不是本轮的改动：
+//   2692 是 v2.59x–v2.624 之间各批把新引擎登记进来时长出来的，2769 是 v2.625–v2.645
+//   又长出来的 77 行（MODULE_EXPORTS / OPTIONAL_EXPORTS / UI_BINDINGS 三张表一起长）。
+//   本条只钉「表体量 = 现场值」这一件事：数变了就红，逼人重算并写清为什么变。
+a(lines(TAB) === 2769, 'A2 表体量（实 ' + lines(TAB) + ' 行 = 2769（v2.645.0 收口跟位）；v2.542.21 登记 json-repair 时 +4；v2.566.0 补登三台首帧面引擎 +12、技术债去重 -34、守卫表补 9 枚 id +10', lines(TAB));
 const tabSrc = RD(TAB);
 const namedFns = (tabSrc.match(/function\s+[A-Za-z_$]/g) || []).length;
 const iifes = (tabSrc.match(/\(function\s*\(\)/g) || []).length;
@@ -62,10 +66,12 @@ const T0 = ctx0.window.WorldAxis.toolDiagTables || {};
 //   去重不动任何 ns 与顺序，故本条数字不变 —— 变的是它从此与字面量条数可互相印证，
 //   「重复登记」不会再被误算成「新登记」。
 // v2.584.0 跟位：578 → 579（attireState 入册）。
-a(T0.MODULE_EXPORTS && Object.keys(T0.MODULE_EXPORTS).length === 702,
-  'A4a MODULE_EXPORTS 578 条（实 ' + (T0.MODULE_EXPORTS ? Object.keys(T0.MODULE_EXPORTS).length : 'null') + '；v2.542.21 起 jsonRepair 入册；v2.566.0 补登三台首帧面引擎 575→578、去重后字面量同数）');
-a(Array.isArray(T0.OPTIONAL_EXPORTS) && T0.OPTIONAL_EXPORTS.length === 31,
-  'A4b OPTIONAL_EXPORTS 26 条（实 ' + (T0.OPTIONAL_EXPORTS ? T0.OPTIONAL_EXPORTS.length : 'null') + '）');
+// v2.645.0 收口跟位：702 → 724（现场）。同一条病的第二跳：v2.584 之后逐批登记，
+//   每登一批引擎就多几条；本条钉的是「生效键条数 = 现场值」，不是「永远 578」。
+a(T0.MODULE_EXPORTS && Object.keys(T0.MODULE_EXPORTS).length === 724,
+  'A4a MODULE_EXPORTS 724 条（v2.645.0 收口跟位 702 → 724；v2.542.21 起 jsonRepair 入册，实 ' + (T0.MODULE_EXPORTS ? Object.keys(T0.MODULE_EXPORTS).length : 'null') + '；v2.542.21 起 jsonRepair 入册；v2.566.0 补登三台首帧面引擎 575→578、去重后字面量同数）');
+a(Array.isArray(T0.OPTIONAL_EXPORTS) && T0.OPTIONAL_EXPORTS.length === 38,
+  'A4b OPTIONAL_EXPORTS 38 条（v2.645.0 收口跟位 31 → 38；实 ' + (T0.OPTIONAL_EXPORTS ? T0.OPTIONAL_EXPORTS.length : 'null') + '）');
 a(Array.isArray(T0.UI_BINDINGS) && T0.UI_BINDINGS.length === 73,
   'A4c UI_BINDINGS 70 组（实 ' + (T0.UI_BINDINGS ? T0.UI_BINDINGS.length : 'null') + '）');
 a(T0.ENGINE_PORTS && Object.keys(T0.ENGINE_PORTS).length === 26,

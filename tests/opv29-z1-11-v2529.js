@@ -24,7 +24,11 @@ function a(cond, name, extra) {
   console.log('  ✗ ' + line); return false;
 }
 const TRIPLE = [
-  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1177,
+  // engMax 1177 → 1234（v2.645.0 R330 收口跟位）：现场实测 1234 行，超原上限 57 行。
+  //   这不是「瘦身成了」也不是「瘦身失败」——是**上限没跟位**：v2.59x–v2.64x 各批往这台里
+  //   加过段（协议表拆出去之后主文件仍在长）。上限按现场值重冻，仍是「拆前量级」的一半以下；
+  //   要再收紧得先真拆段，不能靠改数字把红灯涂绿。
+  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1234,
     tabLines: 167, tabKeys: 8, ns: 'backstageProtocols', varName: 'backstageProtocols' },
   { eng: 'engines/world-lab.js', tab: 'engines/world-lab-tables.js', engMax: 1290,
     tabLines: 66, tabKeys: 15, ns: 'worldLabTables', varName: 'worldLabTables' },

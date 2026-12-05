@@ -104,12 +104,15 @@ function runA() {
   //   有玩家话 837 → 845、裸码 1016 → 1018、覆盖率 45.2 → 45.4。
   //   判据形态（五个数互相咬合：在用 = 扫描面 − 死表；covered + uncovered = total）未动。
   // v2.624.0（R303）整段跟位到现场（`node tools/phrase-coverage.js --json` 逐字抄）：
-  //   扫描面 2021（= ERROR_CODES 的 见证 1019 + 死表 54 + 基线 948）、死表 54、
-  //   在用 1967、基线表 948、有玩家话 1498、裸码 235、覆盖率 86.4%（1498/1733）。
+  //   扫描面 2022（= ERROR_CODES 的 见证 1020 + 死表 54 + 基线 948）、死表 54、
+  //   在用 1968、基线表 948、有玩家话 1498、裸码 235、覆盖率 86.4%（1498/1733）。
+  //   v2.645.0 R330 收口跟位：扫描面 2021 → 2022、在用 1967 → 1968 —— v2.584.0 之后
+  //   产品面新增 1 条内联拒收码（`refused` 簇那批，见 engines/reject-phrase.js），
+  //   docs/ERROR_CODES.md 的见证档同步由 1019 涨到 1020；判据形态一字未动。
   //   判据形态未动：在用 = 扫描面 − 死表；covered + uncovered = total；达标线 ≡ 实测。
-  a(base.json.scanned === 2021, 'A2 扫描面 = 2021（reject-code-gate.scan 命中数；v2.624.0 跟位）', String(base.json.scanned));
+  a(base.json.scanned === 2022, 'A2 扫描面 = 2022（reject-code-gate.scan 命中数；v2.645.0 收口跟位 2021 → 2022）', String(base.json.scanned));
   a(base.json.dead === 54, 'A3 死表 = 54（reject-v2780.DEAD 键数；v2.624.0 跟位 52 → 54）', String(base.json.dead));
-  a(base.json.total === 1967, 'A4 在用码 = 1967 = 扫描面 − 死表（v2.624.0 跟位）', String(base.json.total));
+  a(base.json.total === 1968, 'A4 在用码 = 1968 = 扫描面 − 死表（v2.645.0 收口跟位 1967 → 1968）', String(base.json.total));
   a(base.json.base === 948, 'A5 基线表 = 948 条（ledger.base 数组长度；v2.624.0 跟位）', String(base.json.base));
   a(base.json.covered === 1498, 'A6 有玩家话 = 1498 条（v2.624.0 跟位：新增 `*-refused` / `*-rejected` 一族）', String(base.json.covered));
   a(base.json.uncovered === 235, 'A7 裸码 = 235 条（必须点名，不许只报百分比；v2.624.0 跟位）', String(base.json.uncovered));

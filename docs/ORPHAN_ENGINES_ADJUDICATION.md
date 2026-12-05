@@ -430,6 +430,33 @@ grep -rln "WA\.calendarPlan\b" --include=*.js engines core render ui actors dire
 复算命令现在应打印**两行**；少一行就是读点丢了，多一行就是有第三个读者没登记。
 
 
+## 五点十、改判记录（v2.645.0 / R330 收口）
+
+本期两件事，都不是「补个最小读点销账」：
+
+**① `unifiedPending` 读点 +1（第七次改判）。** v2.627.0（R311）的「待办」页
+（`ui/pages/player-todo-page.js`）改读 `collect()` 一次成表 —— 这正是第四节给我自己写下的
+那条改判触发器原话（「`ui/pages` 的待办页（todo）改读 `collect()` 一次成表；这条改动**可以
+现在做**」）。页里只有一处调用、纯读、零世界写零落盘，既有两个读点一个不少。
+登记：`engines/pending-recon.js` · `ui/panel.js` · `ui/pages/player-todo-page.js`。
+
+**② 「读数面读口」成为第四个非故事面出口（口径新增）。** v2.634.0（R319）「家务」页与
+v2.641.0（R326）「读感」页、v2.636.0（R321）「排练」页把几台引擎的 `getSettings()` /
+`settings()` / `stat()` 读出来画成一行读数。这类读点进不了注入装配、不改正文一个字，
+判据里分得开「多画一行读数」与「接进故事面」。
+
+口径刻意写成**逐台登记 + 双向自证**，不是整页白名单：
+
+- 每个 target 用 `readoutOk: [文件]` 逐台登记 —— 同一页读了别的引擎不算放行别的引擎；
+- 双向自证①：登记的文件必须真是 readout-only（剥掉三条读口名后不再出现 `WA.<ns>`）；
+- 双向自证②：扣掉登记项之后，故事面必须一个读点都不剩；
+- 登记表里写了谁、现场就只准有谁，多一个少一个都红。
+
+本期登记：`archiveHide` ← `ui/pages/player-readfeel-page.js`；
+`autoHide` ← `ui/pages/player-housekeep-page.js`；
+`observationProjection` ← `ui/pages/player-rehearse-page.js`（`readers` 仍是桥那一个）。
+**`preflight` 什么都没登记** —— 实测没有页面读它，按实测登记，不按「同批页面顺手都放行」。
+
 ## 六、与 `ns-consumer-ledger` 的关系
 
 仍在本锁名下的这几台（TARGETS 3 + 第二批 0，第二批已全部出列）都在零读账本的 `entries` 里，分类不变；已出列的九台里 `polish` / `purifyScope` / `binding` / `calendarPlan` 已同批销行（销的是「零读」，不是「功能已完成」），`ensemble` 未在账本内，另四台的读点形态见上几节。本文不注销任何条目——
