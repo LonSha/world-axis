@@ -129,7 +129,7 @@ console.log('A 接线面');
   a(posPage > 0 && posJournal > 0 && posPage < posJournal, 'A2 页面排在 ui/journal.js 之前');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'ledger', label: '底账' \}/.test(jr), 'A3 TABS 里有「底账」页签');
-  a(/'world', 'works', 'civic', 'ledger', 'aftermath', 'settings'\]/.test(jr), 'A4 enums.tab 里落在世道与设置之间（闭合集合，漏了归一回 now 且零报错）');
+  a(/'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'settings'\]/.test(jr), 'A4 enums.tab 里落在世道与设置之间（闭合集合，漏了归一回 now 且零报错）');
   a(/ledger: pageLedger/.test(jr), 'A5 PAGES 表里 ledger -> pageLedger');
   a(/function pageLedger\s*\(/.test(jr), 'A6 pageLedger 函数在位');
   a(/ledger: '<path/.test(jr), 'A7 IC 表有 ledger 图标（缺 key 会渲染 undefined）');
@@ -138,7 +138,7 @@ console.log('A 接线面');
   const tabsIdx = jr.indexOf('const TABS');
   const labels = (jr.slice(tabsIdx, jr.indexOf('];', tabsIdx)).match(/label: '([^']+)'/g) || [])
     .map(function (x) { return x.replace(/label: '/, '').replace(/'$/, ''); });
-  a(labels.length === 16 && rd.indexOf(labels.join(' / ')) >= 0,
+  a(labels.length === 17 && rd.indexOf(labels.join(' / ')) >= 0,
     'A9 README 页名与 TABS 逐字逐序（实 ' + labels.length + ' 个：' + labels.join('/') + '）');
   const copies = [
     ['tests/run.js', /'playerLedgerPage'/],

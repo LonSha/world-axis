@@ -11506,3 +11506,74 @@ version-consistency 24 · export-contract / reject-code / dead-export 全 rc=0�
 ④ 本页只读**叙事账**，不读世界状态；八台全部只调 `stat()` / `list()` / `residue()` / `remembrance()` 四个只读口；
 ⑤ `reputationAfter` / `floorOrder` 本可入本页，但它们唯一的读口都要入参（`deadAt(subject)` / `rank(o)`），
    裸调拿不到读数 ⇒ 本批**不做**，留给需要带参渲染的页面；这不是漏接，是口径不合。
+
+## R321 · v2.636.0 · 18 项清欠批 · 第 11 项：玩家「文面」页（模型写的话到玩家眼前这段路，第一次有账）
+> **落点**：一页八块，八条读口；代码、专锁、接线、抬版四处同轮，读数全部现场跑出来。
+### 本批干了什么
+延续 R316–R320 的聚合页策略：手札第 17 个页签「文面」，插在「余绪」与「设置」之间。
+当前页签秩序：此刻 / 远方 / 人物 / 线索 / 我的 / 身家 / 行动 / 待办 / 存档 / 所知 / 世间 / 运转 / 世道 / 底账 / 余绪 / 文面 / 设置。
+前五页接的是「世界长什么样」与「故事还剩什么」；这一页接的是**模型写的话到玩家眼前这段路**：
+思考段被剥离了几次、范围标签解出了几段、前置筛选挡下了谁、观察切片给了几条、
+独角戏里有没有漏设定、篇幅策略落到哪档、遮蔽层盖了几个秘密、注入增量的重复率多大。
+八台引擎：`reasoningStrip` / `scopeTag` / `prefilterGate` / `observeSlice` / `soloVoice` / `lengthPolicy` / `redactLayer` / `injectDelta`
+（页面 `ui/pages/player-surface-page.js`，202 行；八块 `blockThink` / `blockScope` / `blockPrefilter` / `blockSlice` /
+`blockSolo` / `blockLength` / `blockRedact` / `blockDelta`；专锁 `tests/player-surface-v2636.js`，308 行 75 项）。
+
+### 这一族与上一页正好互为反例（本批最值得记的一条）
+- **R320 八台都没有总开关**（`grep getSettings` 全为 0）⇒ 那一页刻意无「被关掉了」分支；
+- **R321 八台都有总开关**（各文件 `DEF = { enabled: true, ... }`）⇒ 这一页**必须**有；
+- 两边都不能照抄对方。专锁 D4 直接把这条钉成读数：`if (set && set.enabled === false)` 必须恰好 **8 处**，
+  少一处就是漏一整个分支；而 R320 锁的 D4 反向钉「一处都没有」。同一批里两条反向判据并存，是刻意的。
+### 读口形状（写页面与写专锁都按此，改引擎会同时红两边）
+- 七台**完全同族**：`{ <各自计数器>, refused, blocked, lastReason, faults: { <故障码>: <次数> } }`；
+  **不带 `ok`**（套 `v.ok !== true` 会把全部七块判成拒收），且带 `faults` 分布；
+- `injectDelta` **不同族**：`{ measures, lastAt, lastDupRate, lastSources, off }`，无 `refused` / 无 `faults`；
+  它的开关叫 `settings()` 而不是 `getSettings()`（八台里唯一），专锁 C14 专门钉这一处。
+- 由此新引入两个复用件：`faultsLine(ctx, st)`（把故障码按 `码×次数` 摊开、**不求和、不翻译**）与
+  重写后的 `refusedLine(ctx, st)`（从 R319/R320 的单值版改成「拒收 n 次 + 挡下 b 次」双值版）。
+  `faults` 求和的危害是具体的：`{no-close:2, bad-tag:3}` 求和成 `5` 会掩掉是哪个码在刷；专锁 N2b 把
+  摊开逻辑改成求和后，判据必须变红（不是把标签文本改掉——那样判据照样绿，等于没咬住）。
+
+### 三个真坑（如实记下，都是判据自己写错，不是页面错）
+1. **D4 数错对象**：首版数 `/enabled === false/g` 得 **16 处**，因为每块那串在「if 条件」与「提示文本」
+   里各出现一次。判据要数的是**真分支**：`if (set && set.enabled === false)`，恰 8。
+2. **C13 跨块拿证词**：首版断「整页不得出现『这一局还没拒收过』」，可是只关掉 prefilter 一块时，
+   其余七块本来就会念这句。改为 `segOf(html, '前置筛选')` 切出**该块自己那一段**再断。
+   这是本仓第五次同源教训：**负断言若不限定作用域，就会在别人的块里通过/失败**。
+3. **N2b / N5b 破坏的是文本不是逻辑**：首版 N2b 把 `故障码：` 改成 `归一：`、N5b 把
+   `getSettings()` 改成 `getSettingsX()`。前者摊开逻辑没动（判据仍绿），后者阈值判断根本没读那串
+   （判据仍绿）。改法是**破坏行为**：N2b 把 map 换成 reduce 求和；N5b 把
+   `if (set && ...)` 改成 `if (false && set && ...)`。**「破坏后必须红」若没红，先怀疑破坏没打中逻辑**。
+### 接线与跟位（读数全部现场跑出来）
+- 四处 ns 副本同批：`tests/run.js` 的 UI_NS2800（`'playerSurfacePage'`）、`tests/export-contract.js` 的 OPTIONAL、
+  `tests/module-cycle-gate.js` 的 UI_NS（带「读者是 ui/journal.js 的 pageSurface」注释）、
+  `engines/tool-diag-tables.js` 的映射表；`ui/journal.js` 装载点 + 页签五处（TABS / `enums.tab` / IC /
+  `pageSurface` / PAGES）+ `index.js` LOAD（排在 `ui/journal.js` 之前）+ README 页名行。
+- `tests/run.js`：新增一节 `shell` 头 + `spawnSync` 断言；`tests/gate-timeout.js` **三张表各 +1** ——
+  `TIMEOUT_ARMED`（1344000 / spawn / timeout / killSignal）、站点锚点表（`anchor: "const rPSV2636 = …`）、
+  ratios 表（`raw: 900`）。三表齐了才 113/113/113 三数相等；只填前两张会剩 `site-not-armed` 一条。
+- `module-cycle-gate` 回 65：文件 742 → **743**、边 5505 → **5514**（装载期 653 不动，调用期 4852 → 4861，
+  九条新边 = 八台各一条 + journal 一条）、read 面 750 → **751**、LOAD_ORDER 678 → **679**。
+- `segment-extract-v2400` 四处跟位：`BASE_SECTION_CC` 486 → **487**、`BASE_ASSERT_CC` 5312 → **5313**、
+  `BASE_TEST_FILES` 759 → **760**、A11 阈值 1828 → **1813**（run.js 24173 → 24188 行，+15 行全是接线与注释，
+  段体一行未动）。
+- 六把老锁跟位：ledger / civic / works / world / aftermath 的 A4 `enums.tab` 整段重写为
+  `'…', 'aftermath', 'surface', 'settings']`，A9 `labels.length` 16 → 17；know 的 A4 同改，A10 六个下标
+  整段后移一位（`-7` → `-8` 起）并新增 `labels[len-2] === '文面'`。**A4 是整段字面串，不能只改数字。**
+- 抬版：`grep -rl '2.635.0'` 命中 85，排除 `ITERATION_LOG.md`（历史叙述一字不改）、`docs/gates.md`
+  （生成器回填）、`ui/pages/player-aftermath-page.js` 与 `tests/player-aftermath-v2635.js`（上一轮本批文件，
+  自述版本与专锁 E3 钉着旧版），实改 **81**。随后 9 把 `s3-*` 的 alternation 补 `|636`（`|635)` → `|635|636)`，
+  共 13 处）：b1-e3 / b2-e2 / b2-e5 / b2-o3 / b4-n11 / tx4 / tx6 / tx7 / tx9。
+### 门禁读数（现场）
+`player-surface-v2636` **75/0**（首跑 71/4，四处判据修正后全绿）· player-aftermath 70 · player-ledger 66 ·
+player-civic 61 · player-works 72 · player-world 67 · player-know 84 · module-cycle 65 · segment-extract 128 ·
+readings **61** · gates-doc 35 · q9 **69/0** · contract-scan 55 · gate-timeout 54（112 → **113** 处武装）·
+o7-plan-tree 69 · readme-slim 73 · version-surface 14 · ns-consumer 72 · dead-export / export-contract rc=0。
+readings 现场：refs **15115** / 命名空间 **713** / 成员 **7144** / 死子面 **2296 / 6 / 951** / 仅测试 633 / 站点 25。
+### 如实边界
+① 本批只做第 11 项，**不声称全量回归跑过**（全量仍排在 18 项全部完成之后，与本仓一贯顺序一致）；
+② 八台引擎本就不在零读面内，本批只声称「玩家读面新增八块」，不声称「零读面下降」；
+③ 本页只读**文面账**，不碰 `strip` / `parse` / `redact` / `measure` 这些处理器，也不读世界状态；
+④ `observeSlice.view()` / `soloVoice.view()` 等可入本页，但它们的读口要入参或返回整块结构，
+   裸调拿不到计数 ⇒ 本批不做，留给需要带参渲染的页面；这是口径不合，不是漏接；
+⑤ 「文面」一词在页面里指「模型输出到玩家眼前这段处理链路」，不是排版/字体义 —— 页签命名沿用项目既有说法。

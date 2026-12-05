@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/tension-wakeup.js (v2.635.0) — 张力/停滞驱动的编排唤醒判定
+ * WorldAxis engines/tension-wakeup.js (v2.636.0) — 张力/停滞驱动的编排唤醒判定
  *
  * 【缝合来源】NDE-V5 的 evaluateBrainWakeup + checkCircuitBreaker：
  *   只取"什么条件下该唤醒后台编排、何时熔断"的纯判定纪律，不搬双模型 API/state 形状/UI。
@@ -27,7 +27,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = root.WorldAxis = root.WorldAxis || {};
-  const VERSION = '2.635.0';
+  const VERSION = '2.636.0';
   const WINDOW_MS = 60000;
   const FERMENTATION_LOCK = 3;
   const BLUEPRINT_MAX_LIFESPAN = 8;
