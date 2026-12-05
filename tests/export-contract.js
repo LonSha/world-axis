@@ -92,12 +92,15 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   // v2.632.0（R317）：手札「运转」页签渲染段（ui/pages/player-works-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerWorksPage',
-  // v2.634.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）—— 与
+  // v2.635.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerCivicPage',
-  // v2.634.0（R319）：手札「底账」页签渲染段（ui/pages/player-ledger-page.js）—— 与
+  // v2.635.0（R319）：手札「底账」页签渲染段（ui/pages/player-ledger-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerLedgerPage',
+  // v2.635.0（R320）：手札「余绪」页签渲染段（ui/pages/player-aftermath-page.js）—— 与
+  //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
+  'playerAftermathPage',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

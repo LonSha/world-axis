@@ -11415,3 +11415,94 @@ version-consistency 24。
 ③ 八台引擎本就不在零读面内，本批不声称「零读面下降」，只声称「玩家读面新增八块」；
 ④ 本页读的是**管道自身的运行账**（批读计划、节流脏键、戳记、回执、钉住、时间线、降级、来源），不是世界状态，
    页面文件头、页签标签、专锁标题都按这个口径命名；写读不混——页面只调 `stat()` 与 `getSettings()` 两个只读口。
+
+## R320 · v2.635.0 · 18 项清欠批 · 第 10 项：玩家「余绪」页（八台叙事收束引擎的读口第一次接到玩家手上）
+> **落点**：一页八块，八条读口；代码、专锁、接线、抬版四处同轮，读数全部现场跑出来。
+
+### 本批干了什么
+延续 R316–R319 的聚合页策略：手札第 16 个页签「余绪」，插在「底账」与「设置」之间。
+当前页签秩序：此刻 / 远方 / 人物 / 线索 / 我的 / 身家 / 行动 / 待办 / 存档 / 所知 / 世间 / 运转 / 世道 / 底账 / 余绪 / 设置。
+前四页接的是「世界现在长什么样」；这一页接的是**故事的余绪**：埋下的伏笔、没交代的线头、能不能收、
+静默的第几轮、打断留下了多少账、已经退场的人、前世带来的东西、身后还记着谁。
+八台引擎：`foreshadowTree` / `looseEnds` / `finale` / `quietRound` / `interruptCost` / `exitRite` / `pastLife` / `posthumous`
+（页面 `ui/pages/player-aftermath-page.js`，229 行；八块 `blockForeshadow` / `blockLoose` / `blockFinale` / `blockQuiet` /
+`blockInterrupt` / `blockExit` / `blockPast` / `blockPosthumous`，每块一个函数、函数体是**字面调用**）。
+
+### 本批的量法（前进了两步，不再靠 grep 猜）
+第一步 `/tmp/scan4.js` 重扫 ⇒ `ui/` 零引用 **127** 台（R319 是 135，本轮销掉 8）。
+第二步新写了 `/tmp/scan6.js`：拿 127 台逐个定位它自己的 `WA.<ns> = { ... }` 导出块，把**成员名清单与是否带 stat**
+一次性打出来（`ns | stat | keys | file`）。这一步把「有干净读口」从人眼判断变成了可枚举的表。
+按表筛掉三类：① 只有 `diagnose()` 的开发者自检面（R318/R319 已踩过）；② 需要入参才有读值的口
+（`reputationAfter.deadAt(subject)` / `floorOrder.rank(o)` / `reputationAfter.view(spec)` 全是这种，裸调拿不到读数）；
+③ `NO-BLOCK`（导出不走 `WA.<ns> = {` 形态的）。剩下命中「叙事收束」八台。
+
+### 八条读口形状（四次聚合页里**第一次不是同一族**）
+- 五块读 `stat()`：返回 `Object.assign({}, 计数器)`，**不带 ok**，带 refused 与 lastReason；
+- 三块读行集口：`exitRite.list()` / `pastLife.residue()` / `posthumous.remembrance()`，
+  三者返回体**以 `ok: true` 开头**，带 count/rows/items。
+⇒ 两个方向都不能通用：前五块套 `v.ok !== true` 会把它们全判成拒收；
+后三块不套就看不出拒收（`{ok:false}` 会被当空态默默渲染成「还没人退场」）。
+专锁的 C10 与 N2 就专门钉后一半：行集口不以 ok 回报必须说「未以 ok 回报」，**不许当空态**。
+真字段（改引擎会导致本页与专锁同时红）：`foreshadowTree`（totalTrees / activeDormant / harvested / decayed /
+planted / fermented / distorted / harvestedTrue / harvestedDistorted）；`looseEnds`（added / closed / rejected / badInput，CAP 32）；
+`finale`（checked / ready / notReady / gated，state() 带 judged 与 last{ready / main / debts / left}）；
+`quietRound`（judged / quiet / longest / badInput，HIST_CAP 12）；`interruptCost`（cuts / forgiven / blocked / badInput，CAP 24 / ROW_CAP 8）；
+`exitRite`（rites / handoffs；list() 的 rows 带 id / causeCN / where / witnesses）；`pastLife`（offered / chosen / declined；
+residue() 带 count / from.label / items[].text）；`posthumous`（wills / breached / overturned；remembrance() 带
+remembered / forgotten / rows[].who / rows[].keepers）。
+
+### 与 R319「底账」页的实质反差（如实登记）
+八台引擎**都没有总开关**（`grep getSettings` 全为 0）⇒ 本页**刻意没有**「被关掉了」分支；
+照抄「底账」页就是一段永不进入的死码。专锁 D4 反向钉住这件事：页面源码里不许出现 `enabled === false`
+与 `.getSettings(`。
+
+### 读数（现场）
+- `tests/player-aftermath-v2635.js`：**pass 70 项**（A 接线 11 / B 渲染 20 / C 缺口 14 / D 零写 4 / E 注入 4 / N 负控制两向）。
+  **首跑 70 项 0 红**，这是五页里第一次（R316 首版因动态取返工、R317 补 22 项、R318 首跑 1 红、R319 首跑 17 红）。
+  原因是把前四页踩过的四类坑写成了第一版判据：字面调用、空态与缺席不同形、拒收两向、负控制两向。
+  B 组里唯一写到一半又改掉的是 B14：首版拿「不存在串」当反判据（`!/紧主线还开着/`），那是**空集上的通过**；
+  改成正向断三笔真字段（`主线还开着 2` / `账没清 1`）。此族与 R307 D14 / R316 N2 / R318 D2 / R319 C10 同源。
+- `tests/module-cycle-gate-v2107.js`：pass 65 项。B1 742/742/738 · B2 653 + 4852 = 5505（装载期不动，调用期 +9：
+  八台各一条边 + journal → playerAftermathPage 一条；同一 ns 的 stat() 与行集口多次调用只算一条边，故不是 +16）·
+  B3 orderLen 678 · B5 785/713/750 · B6 差 72 · B10 54/61 · B11 40。
+- `tests/segment-extract-v2400.js`：pass 128 项。BASE_SECTION_CC 485 → 486 · BASE_ASSERT_CC 5311 → 5312 ·
+  BASE_TEST_FILES 758 → 759 · A11 上限 24157 → 24173（阈值 1844 → 1828，实测 run.js 24173 行）。
+- `tests/gate-timeout-v2105.js`：三表各 +1 ⇒ 112 处武装（形态分档 spawn 110），pass 54。
+
+### 五把老锁跟位（页签位移，不是放宽）
+新增页签插在「底账」与「设置」之间 ⇒ `player-ledger-v2634` 的 A4/A9（15 → 16）、`player-civic-v2633` 的 A4/A9、
+`player-works-v2632` 的 A4/A9、`player-world-v2631` 的 A4/A9、`player-know-v2629` 的 A4/A10（后半段四页 → 五页，
+`labels.length-6` → `-7`）。修后 **66/0 · 61/0 · 72/0 · 67/0 · 84/0**。
+注意一个容易误判的现象：这五把锁的 A4 用的是**整段字面串**（`'world', 'works', 'civic', 'ledger', 'settings']`），
+所以新页签一插就必须整段重写 —— 不能只把 `labels.length` 改数字。
+
+### 本批的抬版（2.634.0 → 2.635.0，同批）
+先用 `grep -rl` 列出 85 个命中文件，再排除四个：`ITERATION_LOG.md`（历史叙述，一字不改）、
+`docs/gates.md`（生成器回填）、`tests/player-ledger-v2634.js` 与 `ui/pages/player-ledger-page.js`
+（R319 本批文件，其自述版本与专锁 E3 钉着 2.634.0，保留为历史）。其余 81 个按字面替换。
+抬版后 `version-consistency` 首跑 9 红，全是 s3-* 老锁的版本正则 alternation 不含 `|635`；
+按 `|634|` → `|634|635|`、`|634)` → `|634|635)` 逐文件补后回 **24/0**；
+`version-surface-gate` 的 25 条白名单同步「全部跟上当前版本」并 pass (14)。
+
+### 两处不是代码病的坑（如实登记）
+- `module-cycle-gate-v2107` 的 B11：首版用 python 的 `str.replace` 把断言行**连同行尾一起换掉**，
+  结果 `A(a.runtimeMissing === ...)` 那一行被吃掉，留下孤立的错误消息行 ⇒ `Unexpected token ')'`。
+  先用 `sed -n` 打真实现场才看出来。修法不是补全表达式，而是**按行插入**（读成 lines、找锚行、`insert`）——
+  批量文本改写里「整行替换」比「子串替换」安全，因为子串会吃掉行尾之外的上下文。
+- `sed` 不认 `\u` 转义（GNU sed 没有 `\uXXXX` 语义）⇒ 拿它改中文标签会静默无改。
+  本批所有中文标签的改写都走 python，`sed` 只用于 ASCII 的版本交替段。
+
+### 回归读数（本批现场跑的，仍是器件门禁不是全量）
+player-aftermath 70 · player-ledger 66 · player-civic 61 · player-works 72 · player-world 67 · player-know 84 ·
+module-cycle 65 · segment-extract 128 · readings 61 · gates-doc 35 · q9 69 · contract-scan 55 ·
+gate-timeout-v2105 54 · o7-plan-tree 69 · readme-slim 73 · version-surface 14 · ns-consumer 72 ·
+version-consistency 24 · export-contract / reject-code / dead-export 全 rc=0。
+（readings 读数随之更新为 refs 15097 / 命名空间 712 / 成员 7139 / 死子面 2298/6/947）
+
+### 如实边界
+① 本批**未跑全量回归**（全量仍排在 18 项全部完成后）；
+② 这是 18 项里**第 10 项**，剩余 8 项仍未成文立档，后续只能按同一套量法继续找缺口，不能从文档查到；
+③ 八台引擎本就不在零读面内，本批不声称「零读面下降」，只声称「玩家读面新增八块」；
+④ 本页只读**叙事账**，不读世界状态；八台全部只调 `stat()` / `list()` / `residue()` / `remembrance()` 四个只读口；
+⑤ `reputationAfter` / `floorOrder` 本可入本页，但它们唯一的读口都要入参（`deadAt(subject)` / `rank(o)`），
+   裸调拿不到读数 ⇒ 本批**不做**，留给需要带参渲染的页面；这不是漏接，是口径不合。
