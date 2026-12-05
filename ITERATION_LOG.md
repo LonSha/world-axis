@@ -11175,3 +11175,58 @@ R310–R314 五项都是「一台引擎 / 一个页面」的形态，但剩下�
 ② 18 项清单无成文列表，本批是「按同一套量法继续找缺口」，不是照单执行 —— 后续问「第 7 项是什么」
    只能从缺口量法复现，不能从文档查到；
 ③ `cityFolklore` 那一处的 `store` 只读快照是**如实登记的例外**，不是把「只调引擎读口」的契约放宽。
+## R317 · v2.632.0 · 18 项清欠批 · 第 7 项：玩家「运转」页（十二台引擎的读口第一次接到玩家手上）
+> **落点**：一页十二块，一块一条读口；本批代码、专锁、账本、抬版四处同轮，读数全部现场跑出来。
+### 本批干了什么
+延续 R316 的聚合页策略：手札第 13 个页签「运转」，插在「世间」与「设置」之间。
+**方向决定仍是一句话**：看一眼的都在前（此刻…所知 / 世间 / 运转），能动世界的都在后（设置）。
+十二台引擎：`worldClock` / `portal` / `liaison` / `arcPhase` / `factContinuity` / `branchContinuity` /
+`settingsIndex` / `saveCurve` / `worldSingularity` / `worldLoopLog` / `narrativePreset` / `costGuard`。
+### 三种读口形状（决定不能写「通用 stdBlock」）
+- **八台配置型 `view()`**：`worldClock` / `portal` / `worldLoopLog` / `narrativePreset` / `costGuard`
+  等返回体**不以 `ok` 开头**，直接是 `{enabled, …设置字段}` ⇒ 一律 `v.ok !== true` 会把「在场」全判成「拒收」。
+- **三台过程型**：`liaison.view({limit})` 带 `recent[]`、`arcPhase.view()` 带 `records[]`、`saveCurve.report()` 带 `samples[]`。
+- **一台 ownerCall 型**：`worldSingularity.getSingularityState()` 走 `ownerCall(…, readOnly=true)`，
+  宿主没接 `withOwnerState` 时返回 `{ok:false, refusal:'owner-store-unavailable'}` ——
+  页面专门写了 `v.ok === false` 分支把 refusal **原样念**，而不是渲染成「没有纪元」。
+故十二块各一个 `blockXxx(ctx)` 函数，**不是**一个通用渲染器配十二个描述符。
+### 一条从 R316 借来的纪律（直接落进第一版）
+R316 首版用 `WA[cfg.ns].view()` 动态取，功能正常但静态扫描器看不见，读面只 +1、账本记不进、返工一次。
+本批从第一版就写 `WA.worldClock.view()` 这样的**字面调用**，十二个读口无一动态取。
+### 读数（现场）
+- `tests/player-works-v2632.js`：**pass 72 项**（A 11 / B 20 / C 17 / D 3 / E 4 / N 7 两向）。
+  首跑 68 项里 4 红，全部是判据书写问题，页面本体没病：
+  ① A9：改 TABS 时把「世间」那行整行替换掉了（页签从 13 变 12）—— 已补回 `{ id: 'world', label: '世间' }`；
+  ② B14：`hint()` 过 `esc`，`host > os` 上屏为 `host &gt; os` —— 判据改按转义形比对（转义没错，判据错了）；
+  ③ N2：拒收句在三个块里同形，锚点不唯一 —— 改用带「不是没人牵线」的整句作锚；
+  ④ N4：本页源码里**根本没有 `store.transact`**（D2 已钉零写面），破无可破 —— 换成破「在场但空」空态句，
+  与 C14 同源两向自证（缺席与空态不同形）。
+- `tests/module-cycle-gate-v2107.js`：pass 65 项。B1 739/739/735 · B2 653 + 4827 = 5480 · B3 orderLen 675 ·
+  B5 782/713/747 · B6 差 69 · B7 零读 39（**不动**）· B10 51/58 · B11 37。
+- `tests/gate-timeout.js`：三表各 +1 ⇒ 108 处武装，pass。
+### 一条与预期不同的实测（如实登记）
+原计划写的是「12 台引擎真接线 ⇒ 零读面 39 → 27」。**实测是 39 不动**：这十二台在静态读面里早已有产品读者
+（`engines/action-desk-routes.js` 的路由表、`engines/tool-diag-tables.js` 的诊断表），本来就不在零读名单上。
+故 `tests/ns-consumer-ledger.json` **一条也不用销**（实跑 pass 72），`BASE_DEAD_NS` 仍 39。
+本批的增量是「玩家手上第一次有读口」，不是「静态面新读者」—— 两者不是一个读数，不能互相代替。
+### 账本收敛
+- `dead-export-ledger`：`--update` 后 dead **2328 → 2320**，销掉的八条正是本页真读的成员
+  （`arcPhase.view` / `branchContinuity.view` / `costGuard.view` / `factContinuity.view` / `liaison.view` /
+  `narrativePreset.view` / `settingsIndex.groups` / `worldLoopLog.view`）—— 「过度导出」这个死法本身就是「没人读」。
+- `segment-extract`：BASE_SECTION_CC 482 → 483 · BASE_ASSERT_CC 5308 → 5309 · BASE_TEST_FILES 755 → 756 ·
+  A11 上限 24108 → 24126（阈值 26001 - 24126 = 1875，只读公式算）。
+- `readings` / `q9-evidence` / `gates-doc-gen` / `dead-export` / `ns-consumer-ledger` / `reject-code-gate` /
+  `o7-plan-tree` / `version-surface` 均 pass。
+### 两把老锁跟着改（页签位移，不是放宽）
+新增页签插在「世间」与「设置」之间 ⇒ `player-world-v2631` 的 A4/A9 与 `player-know-v2629` 的 A4/A10
+（都写着「世间紧接设置」「所知只隔世间一页」）按新秩序回填：`know → world → works → settings`，
+页签数 12 → 13；`player-know` 的 A10 改成正向钉住后半段四页顺序，判据强度不减。修后 67/0 与 84/0。
+### 抬版（2.631.0 → 2.632.0，同批）
+`index.js` VERSION、`manifest.json` version、六本台账 version + `plans/V29_LEDGER.json`、
+`run.js` 的 `__wantPin293`、四把 NDE 专锁 `WANT_VER`、25 处历史白名单末项 / 正则 alternation 补 `632`、
+43 台 `const VERSION`（`index.js` + 39 台 `engines/player-*.js` + 4 台 NDE 引擎）+ 四台 NDE 引擎文件头自述。
+历史叙述（`v2.631.0（R316…）` 这类）**一处未改**：抬版只抬活锚点。
+### 如实边界
+① 本批**未跑全量回归**（全量仍排在 18 项全部完成后）；
+② 这是 18 项里**第 7 项**，剩余的 11 项仍未成文立档，后续只能按同一套量法继续找缺口，不能从文档查到；
+③ 十二台引擎本就不在零读面内，本批不声称「零读面下降」，只声称「玩家读面新增十二块」。

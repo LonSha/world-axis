@@ -89,6 +89,9 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   // v2.631.0（R316）：手札「世间」页签渲染段（ui/pages/player-world-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerWorldPage',
+  // v2.632.0（R317）：手札「运转」页签渲染段（ui/pages/player-works-page.js）—— 与
+  //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
+  'playerWorksPage',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

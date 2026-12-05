@@ -169,8 +169,9 @@ console.log('A 接线面');
     'A2 页面排在 ui/journal.js 之前（journal 的 pageKnow 渲染期才读得到）');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'know', label: '所知' \}/.test(jr), 'A3 TABS 里有「所知」页签');
-  a(/'saves', 'know', 'world', 'settings'\]/.test(jr),
-    'A4 enums.tab 里落在存档与设置之间（闭合集合，漏了三档归一会静默；R316 起世间夹在其间）');
+  // v2.632.0（R317）：新增「运转」页签夹在「世间」与「设置」之间。
+  a(/'saves', 'know', 'world', 'works', 'settings'\]/.test(jr),
+    'A4 enums.tab 里落在存档与设置之间（闭合集合，漏了三档归一会静默；R316 起世间夹在其间，R317 起运转再夹一层）');
   a(/know: pageKnow/.test(jr), 'A5 PAGES 表里 know → pageKnow');
   a(/function pageKnow\s*\(/.test(jr), 'A6 pageKnow 函数在位');
   a(/WA\.playerKnowPage\.page\(s, JCTX\)/.test(jr),
@@ -181,8 +182,10 @@ console.log('A 接线面');
   a(!!tabsM, 'A9 取到 TABS 表');
   if (tabsM) {
     const labels = Array.from(tabsM[1].matchAll(/label: '([^']+)'/g)).map(m => m[1]);
-    a(labels[labels.length - 3] === '所知' && labels[labels.length - 1] === '设置',
-      'A10 「所知」只隔「世间」一页就接「设置」（实 ' + labels.join(' / ') + '）');
+    // v2.632.0（R317）：后半段固定为 所知 / 世间 / 运转 / 设置（看一眼的三页连着，设置收尾）。
+    a(labels[labels.length - 4] === '所知' && labels[labels.length - 3] === '世间'
+      && labels[labels.length - 2] === '运转' && labels[labels.length - 1] === '设置',
+      'A10 「所知」之后连着「世间 / 运转」两页才接「设置」（实 ' + labels.join(' / ') + '）');
     const line = labels.join(' / ');
     a(rd.indexOf(line) > 0, 'A11 README 的页名行与 TABS 逐字一致');
   }

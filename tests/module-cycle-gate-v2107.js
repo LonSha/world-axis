@@ -382,7 +382,11 @@ function runAll(A) {
   //   +1 = 新建的 ui/pages/player-world-page.js：它进产品面（ui/ 在 DIRS 里）、
   //   别名形态与既有五个页逐字一致、且真读 WA.<ns>（十三个读口全是字面调用）⇒
   //   「有引用」同步 +1。口径一字未改。
-  A(a.files === 738 && a.aliasFiles === 738 && a.refFiles === 734,
+  // v2.632.0（R317 运转页）跟位：738/738/734 -> 739/739/735（三数同步 +1）。
+  //   +1 = 新建的 ui/pages/player-works-page.js：它进产品面（ui/ 在 DIRS 里）、
+  //   别名形态与既有六个页逐字一致、且真读 WA.<ns>（十二个读口全是字面调用）⇒
+  //   「有引用」同步 +1。口径一字未改。
+  A(a.files === 739 && a.aliasFiles === 739 && a.refFiles === 735,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -781,7 +785,19 @@ function runAll(A) {
   //     · ui/pages/player-world-page.js -> store 一条（cityFolklore 那块只能读只读快照，见 D 面）；
   //     · ui/journal.js -> playerWorldPage 一条（pageWorld 字面调 WA.playerWorldPage.page）。
   //   装载期 653 不变：新页面排 ui/journal.js 之前，尾部没有 registerModule（UI 层不登记）。
-  A(a.edgesLoad === 653 && a.edgesCall === 4814 && a.edgesAll === 5467 && a.identityOk,
+  // v2.632.0（R317 运转页）：653 + 4814 = 5467 -> 653 + 4827 = 5480（装载期一分不动，
+  //   调用期 +13）。+13 逐条可核，全部是新页带来的**新 (file, ns) 对**：
+  //     · ui/pages/player-works-page.js -> 十二台引擎各一条：worldClock / portal / liaison /
+  //       arcPhase / factContinuity / branchContinuity / settingsIndex / saveCurve /
+  //       worldSingularity / worldLoopLog / narrativePreset / costGuard —— 每块一个
+  //       blockXxx()，函数体是 WA.<ns>.view()（或 coverage/report/getSingularityState）字面调用
+  //       （**不是** WA[cfg.ns] 动态取：动态取任何静态扫描器都看不见 —— R316 首版即因此返工）；
+  //     · ui/journal.js -> playerWorksPage 一条（pageWorks 字面调 WA.playerWorksPage.page）。
+  //   装载期 653 不变：新页面排 ui/journal.js 之前，尾部没有 registerModule（UI 层不登记）。
+  //   ⚠ 本批 12 台引擎并没有「从零读面离场」：它们在静态读面里早已有产品读者
+  //   （engines/action-desk-routes.js 的路由表与 engines/tool-diag-tables.js 的诊断表），
+  //   故 B7 零读面 39 **不动**；本批的增量是「玩家手上第一次有读口」，不是「静态面新读者」。
+  A(a.edgesLoad === 653 && a.edgesCall === 4827 && a.edgesAll === 5480 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -911,7 +927,10 @@ function runAll(A) {
   // v2.631.0（R316）：LOAD_ORDER 673 -> 674（index.js 的装载清单多一行
   //   'ui/pages/player-world-page.js'）。order-violation 仍 0：新页面排在 ui/journal.js 之前，
   //   而它只读早已在前的 store 与十三个引擎 ⇒ 无逆序。
-  A(a.edgesLoad >= 20 && a.orderLen === 674,
+  // v2.632.0（R317）：LOAD_ORDER 674 -> 675（index.js 的装载清单多一行
+  //   'ui/pages/player-works-page.js'）。order-violation 仍 0：新页面排在 ui/journal.js 之前，
+  //   而它只读早已在前的十二台引擎 ⇒ 无逆序。
+  A(a.edgesLoad >= 20 && a.orderLen === 675,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -1066,7 +1085,12 @@ function runAll(A) {
   //     虽已在读面内但也是本页新读），加 playerWorldPage 自身进读面。
   //   七个旧的零读 ns 因此**不进** tests/ns-consumer-ledger.json（那里本批销掉七条），
   //   进了就是「账本说零读、现场已读」的过期登记（纪律④）。
-  A(a.nsProvided === 781 && a.nsLedger === 713 && a.nsRead === 746,
+  // v2.632.0（R317 运转页）跟位：781/713/746 -> 782/713/747。
+  //   提供方 +1 = 新页面提供 WA.playerWorksPage；
+  //   账本 713 不动 —— ui 层新 ns 按既有口径不进 module-registry-ledger.json；
+  //   读面 +1 = playerWorksPage 自身进读面；十二台引擎本就在读面内（action-desk-routes /
+  //   tool-diag-tables 早已读），故读面不再随块数 +12。
+  A(a.nsProvided === 782 && a.nsLedger === 713 && a.nsRead === 747,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽
@@ -1109,7 +1133,11 @@ function runAll(A) {
   //   与 renderPerf / playerEntryForms / playerAssetsPage / playerActionPage / playerTodoPage /
   //   playerSavesPage / playerKnowPage 七条完全同型：ui 层 ns 刻意不进账本 ⇒ 差值天然 +1。
   //   强约束未动：nsFaceDrift 为 0。
-  A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 68,
+  // v2.632.0（R317）跟位：差 68 -> 69（提供方 +1、账本不动 ⇒ 差 +1）。
+  //   与 renderPerf / playerEntryForms / playerAssetsPage / playerActionPage / playerTodoPage /
+  //   playerSavesPage / playerKnowPage / playerWorldPage 八条完全同型：ui 层 ns 刻意不进账本
+  //   ⇒ 差值天然 +1。强约束未动：nsFaceDrift 为 0。
+  A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 69,
     'B6 ns 面差 ' + (a.nsProvided - a.nsLedger) + ' 个全部有登记理由（入口/UI/内部前缀），零未登记漂移');
   // v2.153.0（RX5+RX6）：零读 ns 22 → 21（plotGauge 与 branchTree 都被 tool-diag 与面板真读，
   //   从零读名单里离场）。
@@ -1155,6 +1183,10 @@ function runAll(A) {
 //   零读名单与定性账本里离场（两处必须同批，否则账本有、门禁无 = expiredNs 红）。
 // v2.631.0（R316）：「世间」页七台真接线 ⇒ 零读 46 -> 39，与 tests/ns-consumer-ledger.json
 //   销掉的那七条逐条同名（两处必须同批，否则账本有、门禁无 = expiredNs 红）。
+// v2.632.0（R317）：「运转」页十二台引擎真接线，但零读面 **仍为 39**（不动也是结论）——
+//   这十二台在静态读面里早已有产品读者（engines/action-desk-routes.js 的路由表、
+//   engines/tool-diag-tables.js 的诊断表），本来就不在零读名单上；本批让玩家看见它们，
+//   不改变静态读面的记账。tests/ns-consumer-ledger.json 因此一条也不用销（实跑 pass 72）。
 A(a.deadNs.length === 39, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不红：消费者可能是 tests/宿主）');
   A(a.crossFileWrite.length === 0 && a.staleRegistration.length === 0
     && a.unreflected.length === 0 && a.ownerMismatch.length === 0,
@@ -1186,7 +1218,9 @@ A(a.deadNs.length === 39, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
   //   且它有真读者（ui/journal.js 的 pageKnow）⇒ 计入「在用」而非零读。
   // v2.631.0（R316）跟位：49/56 -> 50/57。登记表 +1 项 = playerWorldPage（由 UI_NS 四处副本登记），
   //   且它有真读者（ui/journal.js 的 pageWorld）⇒ 计入「在用」而非零读。
-  A(a.registeredUsed === 50 && a.registeredTotal === 57,
+  // v2.632.0（R317）跟位：50/57 -> 51/58。登记表 +1 项 = playerWorksPage（由 UI_NS 四处副本登记），
+  //   且它有真读者（ui/journal.js 的 pageWorks）⇒ 计入「在用」而非零读。
+  A(a.registeredUsed === 51 && a.registeredTotal === 58,
     'B10 登记面在用 ' + a.registeredUsed + '/' + a.registeredTotal
     + '（v2.600.0 实测：未在用的 7 个均属取数型入口 ns，只在 index.js 内部自用；v2.181.0：UI 主题层 9 个 ns 全部接上真读者）');
   // v2.153.0（RX5+RX6）：两个新引擎进账本 ⇒ 账本缺项文件面收缩，缺项 5 不变（UI 层仍 4 文件）。
@@ -1217,7 +1251,9 @@ A(a.deadNs.length === 39, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
   //   新增的正是 ui/pages/player-know-page.js（ui 层有意不进 module-registry 账本）。
   // v2.631.0（R316）跟位：35 -> 36。缺项 = index.js + 36 个 ui 文件里不进账本的那一本；
   //   新增的正是 ui/pages/player-world-page.js（ui 层有意不进 module-registry 账本）。
-  A(a.runtimeMissing === 36 && a.ledgerAvailable,
+  // v2.632.0（R317）跟位：36 -> 37。缺项 = index.js + 37 个 ui 文件里不进账本的那一本；
+  //   新增的正是 ui/pages/player-works-page.js（ui 层有意不进 module-registry 账本）。
+  A(a.runtimeMissing === 37 && a.ledgerAvailable,
     'B11 账本缺项文件 ' + a.runtimeMissing + ' 个（入口 + 十二个 ui 文件，如实报出）');
   // 次序判据方向的两向自证（用假产品面，不碰真文件）
   const fakeOk = M.audit({

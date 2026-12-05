@@ -108,7 +108,13 @@
     //   为什么放在「所知」之后：前十页读世界/自己/动手/看队列/管退路，「所知」读脑子里世界，
     //   本页读**城里正在发生的事**（同一侧：都是「看一眼」，不是「动一下」），再往后才是配置。
     //   ⚠ 加页签必须同批改 README 的「界面」节与 enums.tab（闭合集合，漏了会被归一回 'now' 且零报错）。
+    // v2.632.0（R317）：第十三个页签「运转」—— 一页装十二块（时辰 / 门径 / 牵线 / 章回 /
+    //   事实 / 分支 / 设置索引 / 存档曲线 / 纪元 / 循环 / 预设 / 成本）。
+    //   为什么仍在「设置」之前：它读的是「这城靠什么在转」，与「世间」同一侧（看一眼），
+    //   而「设置」是**动一下**的那一侧 —— 看一眼的都在前，能动世界的都在后。
+    //   ⚠ 加页签必须同批改 README 的「界面」节与 enums.tab（闭合集合，漏了会被归一回 'now' 且零报错）。
     { id: 'world', label: '世间' },
+    { id: 'works', label: '运转' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -134,7 +140,7 @@
       //   重开手札又回到此刻」且零报错（R310 漏过一次，专锁 A11 已钉）。
       // v2.628.0（R313）：'saves' 必须同批进枚举（闭合集合，漏了会被归一回缺省 'now' 且零报错）。
       // v2.629.0（R314）：'know' 同理（R310 漏过一次，专锁已钉）。
-      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'world', 'settings'],
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'world', 'works', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -235,6 +241,8 @@
     // v2.629.0（R314）：「所知」—— 一只睁开的眼 + 下方一条虚线（看见的 / 以为看见的）。
     know: '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12S18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M8 20h8" stroke-dasharray="2 2"/>',
     world: '<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/>',
+    // v2.632.0（R317）：「运转」—— 内外两圈 + 四个齿，表示「城里在转」。
+    works: '<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v2M12 18.2v2M3.8 12h2M18.2 12h2"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
@@ -517,7 +525,14 @@
     }
     return WA.playerWorldPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, world: pageWorld, settings: pageSettings };
+  /** v2.632.0（R317）：手札「运转」页 —— 十二台引擎一条读口一块。字面形态（module-cycle 的读面只认字面）。 */
+  function pageWorks(s) {
+    if (!WA.playerWorksPage || typeof WA.playerWorksPage.page !== 'function') {
+      return empty('「运转」这一页缺席（ui/pages/player-works-page.js 未装载）—— 这不是这城不转，是接线缺口。');
+    }
+    return WA.playerWorksPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, world: pageWorld, works: pageWorks, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';

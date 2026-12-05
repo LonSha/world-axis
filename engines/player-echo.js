@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.631.0';
+  const VERSION = '2.632.0';
   const LS_KEY = 'worldaxis_playerEcho_settings_v1';
   const DEF = { enabled: true, maxRows: 30, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerEcho', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

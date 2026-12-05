@@ -654,6 +654,9 @@
     // v2.631.0（R316）：手札「世间」页签（ui/pages/player-world-page.js）。
     //   真调 WA.playerWorldPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-world-page.js': 'playerWorldPage',
+    // v2.632.0（R317）：手札「运转」页签（ui/pages/player-works-page.js）。
+    //   真调 WA.playerWorksPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
+    'ui/pages/player-works-page.js': 'playerWorksPage',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',
@@ -1118,6 +1121,8 @@
       'playerKnowPage',
       // v2.631.0（R316）：手札「世间」页签渲染段同款（无头环境不装载 → optionalMissing）。
       'playerWorldPage',
+      // v2.632.0（R317）：手札「运转」页签渲染段同款（无头环境不装载 → optionalMissing）。
+      'playerWorksPage',
     ];
 
   const UI_BINDINGS = [
