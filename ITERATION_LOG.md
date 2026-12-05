@@ -12028,3 +12028,11 @@ test-surface-gate 全绿 · o7-plan-tree 69 · readme-slim 73 · dead-export · 
   ② `v2.109/a11y` 的「名源两侧同宽」仍红 1 条（DOM 归一名 201 / 源面 202）。`tests/ui-a11y-gate.js` 的 `srcLabelNames()` 返回的不是数组，探针没定位到那一个孤儿名；本轮按「不猜」原则留作遗留，下一轮先修探针再修差异。
   ③ **真宿主 A/B 未完成**。已确认的事实：软链 `WorldAxis -> /home/user/wa34-TQFBd7` 挂在 `third-party/`，SillyTavern 1.19.0 能枚举到它，前端 `window.WorldAxis` 是 object（顶层 22 键）、注入 `clock.js?v=2.644.0`、**console 错误 0 / 警告 0**。同时宿主的 node 进程会自己涨到 heap 上限（4 GB 上限 208 秒 OOM / 8 GB 上限 239 秒 OOM），两次都发生在浏览器访问过页面之后；「无 WorldAxis」对照组那次没 OOM 但 HTTP 挂死，样本被系统内存压力污染，**不足以下结论**。下一轮要在干净内存下重做 A/B。
   ④ 不碰任何写口；本批只改读面与判据面。
+
+### R329 补记 · 真宿主 A/B 已做完（推翻了上一段③的初步印象）
+
+- **干净对照（期间不跑任何重活）**：挂 `WorldAxis` 软链的宿主连续跑 **8 分钟** —— RSS 从 184 MB 回落到 **48 MB**、`rchar` 全程不变（45,900,413）、`oom=0`、HTTP **200 / 93 ms**；前端 `window.WorldAxis` 为 object（顶层 22 键）、注入 `clock.js?v=2.644.0`、**console 错误 0 / 警告 0**。
+- **此前两次 OOM 的真因**：不是扩展，是**本机内存不够**。11.3 GB 物理内存 + swap，宿主（4/8 GB heap 上限）与「20 把玩家页锁 / 全量回归」并行时，V8 的 mark-compact 反复失败并报 `Ineffective mark-compacts near heap limit`。单跑宿主时零增长。
+- **修正的判据**：`fd` / `maps` 里全程没有 WorldAxis 的文件 —— 服务端根本没打开它（它是纯前端扩展，node 侧不执行）。这条独立证据与 A/B 结论同向。
+- **结论**：扩展在真宿主里加载零错误、长时间运行稳定；**本机不能并行跑「宿主 + 重负载回归」**，这是设备约束，不是产品缺陷。
+- **仍然没做的**：真长局（多轮对话 + 注入 + 持久化）没有跑，因为需要配 API 通道；`v2.109/a11y` 那 1 项仍留。
