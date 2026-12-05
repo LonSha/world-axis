@@ -1989,7 +1989,7 @@
   //   同一构建标识下取到的模块与本地是同一次产物,这才谈得上「同版容灾」。
   //   纪律:升版时 BUILD_ID 与 VERSION 同批推进(判据见 tests/index-build-v2211.js),
   //   不允许只改其一 —— 只改 VERSION 会让回退源指向旧代码,只改 BUILD_ID 会让版本账对不上现场。
-  const BUILD_ID = '8f8303b442913f6ec8cab02e17f81c5a98e859af'; // v2.631.0：指向「引入 2.631.0 的那次提交」8f8303b4（提交无法写自己的 sha，故 BUILD_ID 只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
+  const BUILD_ID = 'f62b97ab9a502b22b285bf360aa951229f35c243'; // v2.631.0：指向「引入 2.631.0 的那次提交」8f8303b4（提交无法写自己的 sha，故 BUILD_ID 只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
