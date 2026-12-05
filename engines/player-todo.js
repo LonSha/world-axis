@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.630.0';
+  const VERSION = '2.631.0';
   const LS_KEY = 'worldaxis_playerTodo_settings_v1';
   const DEF = { enabled: true, maxRows: 60, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerTodo', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

@@ -11099,3 +11099,79 @@ ui-binding-coverage 100% · readme-slim 73 · member-surface / version-surface /
 ③ `engines/player-*.js` 里有 10 处 `v2.624.0` 是**历史叙述**（「v2.624.0 起：清单从 X 取」），本批不动 ——
    抬版本只抬活锚点（`const VERSION` 与文件头自述），叙述改了就是伪造历史；
 ④ 本批**未跑全量回归**（全量仍排在 18 项全部完成后）。
+
+## R316 · v2.631.0 · 18 项清欠批 · 第 6 项：玩家「世间」页（十三台城里引擎的读口第一次接到玩家手上）
+> **落点**：一页十三块，一块一条读口；本批代码、专锁、账本、抬版四处同轮，读数全部现场跑出来。
+
+### 本批干了什么
+上一轮的 18 项清单**没有成文列表**（`grep '18 件\|18 项清欠' docs/ plans/ README.md` 命中的全是别批次：
+V10/V11/V12 双九项、U_OPTIMIZATION 的 N 组、REGRESSION_TRIAGE_V34），所以本批不是「照单执行」，
+而是**沿用 R310–R314 的量法重新量缺口**：拿 `tests/inventory.js` 的 `MODULE_EXPORTS` 对 `ui/` 全目录
+做零引用扫描，得 engines **634** 台、`ui/` 零引用 **162** 台；再在此之上筛「有 `view` / `listXxx` /
+`statView` 读口形状」的候选（筛出 63 台），最后圈定十三台「玩家本来会关心、且有干净读口」的引擎，
+装成手札第 12 个页签「世间」。
+
+十三台：节庆集市（`festivalFair`）/ 夜间巡守（`nightWatch`）/ 火情（`fireWatch`）/ 中间人（`brokerHouse`）/
+问卦（`divinationCraft`）/ 街坊契约（`wardCompact`）/ 盐引（`saltFranchise`）/ 身份册（`identityLedger`）/
+伤亡善后（`aftermathImpact`）/ 城里忌讳（`cityFolklore`）/ 公议（`publicAgenda`）/ 惯例与承诺（`customLax`）/
+各人在做什么（`routinePacing`）。
+
+### 为什么不做成十三个页签
+R310–R314 五项都是「一台引擎 / 一个页面」的形态，但剩下十三台若各自成页，TABS 会从 12 涨到 24，
+手札彻底不可用。故本批是「一页多项」：一页十三块，每块一节。文件头写了三条硬契约：
+① 缺席即点名 `engines/*.js` 文件并明说「这不是X，是接线缺口」；② 零写世界；③ `esc/sec/empty` 由
+`ui/journal.js` 注入。降级句刻意做成「不是X，是接线缺口」的形态，避开「暂无 / 没有」这类空态句。
+
+### 十三个读口，三种形状（页面与专锁都按真返回体写）
+- 八台标准 `view()` → `{ok:true, 计数..., rows}`，走统一的 `stdBlock`；**每块一个 `read()`，函数体是
+  `WA.<ns>.view()` 字面调用**。这一条是本批返工过一次的地方：首版写的是 `WA[cfg.ns].view()`（按 ns 字串
+  动态取），功能上完全正常、专锁 67 项也全绿，但**任何静态扫描器都看不见它** —— `module-cycle-gate` 的读面
+  只 +1（只有新页面自身），七台引擎仍留在零读名单上，`ns-consumer-ledger` 也记不进去。改成逐台字面调用后
+  读面 +8、零读 46 → 39、死导出面 -10 条，账才对得上现场。
+- 五台形状不同，各写一个定制块：`aftermathImpact.listIncidents()` 返回**裸数组**；`publicAgenda.viewAgenda()`
+  返回 `{ok, visibleProposals, redactedCount}`（密议件数必须明说「看不全，不是没有」）；`customLax` 分
+  `listPrecedents()` / `listPromises()` 两口、两小节分开出；`routinePacing.listActors()` 返回裸数组。
+- **一处如实登记的例外**：`cityFolklore` 只有 `getTaboo(id)`，**没有「列全部禁忌」的导出**，页面对它只能在
+  `absenceOf` 通过后读 `WA.store.get()` 的**只读快照**取 tabooId，再逐条调 `getTaboo(id)`。这违反「只调引擎
+  读口」的一般形态，文件头与代码注释都写明了；专锁 D2 断的是「源码里没有 `store.transact` / `.set`」，
+  不冲突。
+
+### 读数（现场）
+- `tests/player-world-v2631.js`：**pass 67 项**。六组：A 接线面 11 / B 渲染面 18 / C 缺口面 15 /
+  D 零写面 3 / E 注入面 4 / N 负控制 5 条两向。首跑 61/64（三处红：多点锚点只允许恰中 1 次、「非空态」
+  正则撞上拒收句自带的话术、N4 破坏点落错位置 ⇒ 改了 `get()` 的类型判据却仍调 `get()`，渲染不会炸），
+  三处都是判据书写问题、页面本体没病；修完 67/67。
+  C 面咬的是本页最容易骗人的一条：**十三块逐个拔掉**，每块都必须点名自己的 `engines/*.js` 并说「接线缺口」；
+  全缺席时一句「引擎在场」都不许出现；在场但空必须是空态句且**不点名文件**。
+- `tests/module-cycle-gate-v2107.js`：**pass 65 项**。八处基线按实测回填：B1 **738/738/734**、
+  B2 **653 + 4814 = 5467**（装载期一分不动，调用期 +15）、B3 **orderLen 674**、B5 **781/713/746**
+  （读面 +8）、B6 差 **68**、B7 零读 **39**、B10 **50/57**、B11 **36**。
+- `tests/gate-timeout.js`：三表各 +1 ⇒ **108 处武装**，一套预算自洽。
+
+### 账本收敛
+- `tests/ns-consumer-ledger.json`：销掉七条（`festivalFair` / `nightWatch` / `fireWatch` / `brokerHouse` /
+  `divinationCraft` / `wardCompact` / `saltFranchise`），`_note` 里写明理由与收口证据；
+  `BASE_DEAD_NS` **46 → 39**，`module-cycle-gate` 的 B7 同批跟到 39（两处必须同批，否则账本有、门禁无 = `expiredNs` 红）。
+- `tests/dead-export-ledger.json`：`--update` 后 dead **2338 → 2328**，减掉的十条正是本页新读的成员
+  （`aftermathImpact.listIncidents`、`festivalFair.view`、`brokerHouse.view`、`divinationCraft.view` …）——
+  「过度导出」这个死法本身就是「没人读」，现在有人读了。这是本批「真接线」最硬的一条反证。
+- `tests/segment-extract-v2400.js`：`BASE_SECTION_CC` **481 → 482**、`BASE_ASSERT_CC` **5307 → 5308**、
+  `BASE_TEST_FILES` **754 → 755**、A11 上限 **24091 → 24108**（阈值按公式 `26001 - 24108 = 1893`，
+  只读公式算、不按「本批加了几行」推）。
+- `tests/readings-v2106.js`、`q9-evidence-ledger`、`o7-plan-tree-gate`、`gates-doc-gen` 全部走
+  `--write` 复算后 pass；`contract-scan` / `o8-consumer` / `reject-code-*` / `version-surface` 一次过。
+
+### 抬版（2.630.0 → 2.631.0，同批）
+- `index.js` VERSION、`manifest.json` version（BUILD_ID 与 buildId 单独一笔校正，沿用 R315 的两笔先例）
+- 六本台账 `version` + `plans/V29_LEDGER.json`：`ns-consumer` / `dead-export` / `dead-table-triage` /
+  `evidence` / `module-registry` / `reject-code`
+- `tests/run.js` 的 `__wantPin293`、四把 NDE 专锁的 `WANT_VER`
+- 十二处历史白名单末项 + 十三处正则 alternation 补 `631`（`version-surface` 25 条全部跟上）
+- 43 台 `const VERSION`（`index.js` + 39 台 `engines/player-*.js` + 4 台 NDE 引擎）⇒ `version-consistency` 24/0
+- 历史叙述（`v2.630.0（R315…）` 这类）**一处未改**：抬版只抬活锚点。
+
+### 如实边界
+① 本批**未跑全量回归**（全量仍排在 18 项全部完成后）；
+② 18 项清单无成文列表，本批是「按同一套量法继续找缺口」，不是照单执行 —— 后续问「第 7 项是什么」
+   只能从缺口量法复现，不能从文档查到；
+③ `cityFolklore` 那一处的 `store` 只读快照是**如实登记的例外**，不是把「只调引擎读口」的契约放宽。

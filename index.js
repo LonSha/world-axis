@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.630.0';
+  const VERSION = '2.631.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1819,6 +1819,10 @@
     //   渲染期零写：只调 dormantLadder.view() 与 misbelief.view({id})（两把只读），
     //   零控件、零 store 写、零落盘。
     'ui/pages/player-know-page.js',
+    // v2.631.0（R316）：手札「世间」页签（一页十三块）。必须排在 ui/journal.js **之前** ——
+    //   排在后面会让首屏走到「接线缺口」降级行。
+    //   渲染期零写：十三块各调一条读口（view / list* / getXxx），零控件、零 store 写、零落盘。
+    'ui/pages/player-world-page.js',
     // v2.413.0（OPV24-1）：世界脉搏聚合块。**必须排在 ui/panel.js 之后、overview-main.js 之前**：
     //   panel.js 的 worldPulseBlock 转发在运行期惰性读 WA.panelWorldPulse，overview-main 的段体
     //   经 bind 注入消费它。先装/后装都成立（首次渲染前 bind 到即可），但排这里最稳。

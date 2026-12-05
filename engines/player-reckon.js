@@ -26,7 +26,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.630.0';
+  const VERSION = '2.631.0';
   const LS_KEY = 'worldaxis_playerReckon_settings_v1';
   const DEF = { enabled: true, maxRows: 12 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerReckon', bounds: { maxRows: [4, 40] } };

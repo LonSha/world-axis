@@ -8444,6 +8444,10 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
       //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
       'playerKnowPage',
+      // v2.631.0（R316）：手札「世间」页签渲染段（ui/pages/player-world-page.js）——
+      //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
+      //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+      'playerWorldPage',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',
@@ -23817,7 +23821,7 @@ await runScript('./story-window-evidence-v2518.js');
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
     //   v2.623.0 跟位：2.620.0 → 2.623.0（本批 V35 十八台 + V36 十八台；升版只改这一处，
     //   漏改就是全量两红：本段严格相等断言 + U9 事实报告的「runPins 钉 0 处」。）
-    const __wantPin293 = '2.630.0';
+    const __wantPin293 = '2.631.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');
@@ -23930,6 +23934,19 @@ await runScript('./story-window-evidence-v2518.js');
     const rPK2629 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-know-v2629.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPK2629.status === 0, 'player-know 专锁 exit 0（实 ' + rPK2629.status + '）'
       + (rPK2629.status === 0 ? '' : ' :: ' + String(rPK2629.stdout || '').slice(-600)));
+  }
+  // v2.631.0（R316）：玩家「世间」页专锁 —— 十三台引擎一条读口一块，聚成一页。
+  //   为什么单独成节：本页的失败形态与「所知」页**同族但更隐蔽** ——
+  //   ① 十三块里任何一块的引擎缺席，都会被渲染成「这城里没有这件事」：玩家永远看不到自己缺的那一块；
+  //   ② 十三块的行明细全部来自引擎裸数组，少一次 esc 就是一次注入口；
+  //   ③ 唯一一处 store 只读快照（cityFolklore 无「列全部」导出）必须一路零写；
+  //   ④ 缺席与空态必须不同形：缺席点 engines 文件名 + 说「接线缺口」，在场但空只能说空态且不点名。
+  //   四者都不报错、都不影响开局，必须单独锁。
+  section('v2.631.0（R316）：玩家「世间」面 —— 十三块各一条读口 / 缺席≠空 / 拒收码不翻译 / 零写');
+  {
+    const rPW2631 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-world-v2631.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rPW2631.status === 0, 'player-world 专锁 exit 0（实 ' + rPW2631.status + '）'
+      + (rPW2631.status === 0 ? '' : ' :: ' + String(rPW2631.stdout || '').slice(-600)));
   }
   // v2.630.0（R315 NDE 缝合批）：NDE 规划基线漂移拦截专锁 —— 纯函数引擎，专锁用真源码破坏 + 破坏副本装载
   //   两向自证（原版必真、破坏必假）；不写盘、不改真文件。

@@ -103,6 +103,12 @@
     //   本页读**自己脑子里的世界**（知道什么、以为什么），仍在「读」这一侧，再往后才是配置。
     //   ⚠ 加页签必须同批改 README 的「界面」节与 enums.tab（闭合集合，漏了会被归一回 'now' 且零报错）。
     { id: 'know', label: '所知' },
+    // v2.631.0（R316）：第十二个页签「世间」—— 一页装十三块
+    //   （集市 / 夜巡 / 火情 / 中间人 / 问卦 / 街坊契 / 盐引 / 身份册 / 善后 / 忌讳 / 公议 / 惯例 / 作息）。
+    //   为什么放在「所知」之后：前十页读世界/自己/动手/看队列/管退路，「所知」读脑子里世界，
+    //   本页读**城里正在发生的事**（同一侧：都是「看一眼」，不是「动一下」），再往后才是配置。
+    //   ⚠ 加页签必须同批改 README 的「界面」节与 enums.tab（闭合集合，漏了会被归一回 'now' 且零报错）。
+    { id: 'world', label: '世间' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -128,7 +134,7 @@
       //   重开手札又回到此刻」且零报错（R310 漏过一次，专锁 A11 已钉）。
       // v2.628.0（R313）：'saves' 必须同批进枚举（闭合集合，漏了会被归一回缺省 'now' 且零报错）。
       // v2.629.0（R314）：'know' 同理（R310 漏过一次，专锁已钉）。
-      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'settings'],
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'world', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -228,6 +234,7 @@
     saves: '<path d="M4 8h16v11H4z"/><path d="M3 5h18v3H3z"/><path d="M9 12h6"/>',
     // v2.629.0（R314）：「所知」—— 一只睁开的眼 + 下方一条虚线（看见的 / 以为看见的）。
     know: '<path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12S18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M8 20h8" stroke-dasharray="2 2"/>',
+    world: '<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
@@ -501,7 +508,16 @@
     }
     return WA.playerKnowPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, settings: pageSettings };
+  // v2.631.0（R316）：一页装十三块（集市/夜巡/火情/中间人/问卦/街坊契/盐引/身份册/善后/忌讳/公议/惯例/作息）。
+  //   与「所知」同规：本层不含业务逻辑，只把排版原语（esc/sec/empty）注入给页面模块。
+  //   ⚠ 字面形态 `WA.playerWorldPage.page(s, JCTX)`：module-cycle-gate 的读面只认字面。
+  function pageWorld(s) {
+    if (!WA.playerWorldPage || typeof WA.playerWorldPage.page !== 'function') {
+      return empty('「世间」这一页缺席（ui/pages/player-world-page.js 未装载）—— 这不是城里没事，是接线缺口。');
+    }
+    return WA.playerWorldPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, world: pageWorld, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';

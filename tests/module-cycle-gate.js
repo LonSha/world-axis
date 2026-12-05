@@ -289,6 +289,11 @@ const UI_NS = {
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageKnow（真调 page(s, JCTX)）⇒ 不是 static-only。
   playerKnowPage: 'UI 手札「所知」页签(ui/pages/player-know-page.js)',
+  // v2.631.0（R316）：手札「世间」页签（ui/pages/player-world-page.js）。
+  //   与 tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /
+  //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+  //   读者是 ui/journal.js 的 pageWorld（真调 page(s, JCTX)）⇒ 不是 static-only。
+  playerWorldPage: 'UI 手札「世间」页签(ui/pages/player-world-page.js)',
 };
 
 /**

@@ -90,7 +90,13 @@ const CLASSES = ['wired', 'readonly-api', 'stale', 'derived-handle', 'gate-selfw
 //     statePollutionFilter → compat/mvu.js 的 stat_data 污染点数（进 compatMvu.status()）；
 //     slotCapEnforcer → engines/thread-sprout.js 的封顶判据（行为逐字不变，只换成引擎裁）。
 //   四个 ns 因此**不进**本账本（进了就是「账本说零读、现场已读」的过期登记，纪律④）。
-const BASE_DEAD_NS = 46;   // v2.630.0: 四个缝合引擎各接真读点，48 → 46。
+// v2.631.0（R316 玩家「世间」页）：零读 46 → 39。本轮**销掉七条**（festivalFair / nightWatch /
+//   fireWatch / brokerHouse / divinationCraft / wardCompact / saltFranchise）：它们原本登记为
+//   readonly-api，evidence 里写的收口条件正是「留到 OPV27-5 的窄消费面接线批」。本批就是那一批 ——
+//   ui/pages/player-world-page.js 对七台各写一条**字面**读口 WA.<ns>.view()（不是 WA[ns] 动态取，
+//   动态取任何扫描器都看不见，账本也就记不进去）⇒ 七台同时从零读名单与定性账本里离场
+//   （两处必须同批，否则账本有、门禁无 = expiredNs 红）。
+const BASE_DEAD_NS = 39;   // v2.631.0: 「世间」页七台真接线，46 → 39。
 // v2.603.0（CAL-1）：42 → 41 = calendarPlan 出表（calendar-custom-bridge 现读 getMonths / stat，
 //   读的是「注释承诺的三件事，实现做了几件」；销的是「零读」，不是「历法功能已完成」—— labelBack 依然不存在）。
 //   v2.602.0（PSC-1）：43 → 42 = purifyScope 出表。
