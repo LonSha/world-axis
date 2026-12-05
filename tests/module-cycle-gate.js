@@ -299,6 +299,11 @@ const UI_NS = {
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageWorks（真调 page(s, JCTX)）⇒ 不是 static-only。
   playerWorksPage: 'UI 手札「运转」页签(ui/pages/player-works-page.js)',
+  // v2.633.0（R318）：手札「世道」页签（ui/pages/player-civic-page.js）—— 与
+  //   tests/run.js 的 UI_NS2800 / export-contract 的 OPTIONAL /
+  //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+  //   读者是 ui/journal.js 的 pageCivic（真调 page(s, JCTX)）⇒ 不是 static-only。
+  playerCivicPage: 'UI 手札「世道」页签(ui/pages/player-civic-page.js)',
 };
 
 /**

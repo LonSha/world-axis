@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/slot-cap-enforcer.js (v2.632.0) — 有界槽位裁剪（纯函数）
+ * WorldAxis engines/slot-cap-enforcer.js (v2.633.0) — 有界槽位裁剪（纯函数）
  *
  * 【缝合来源】NDE-V5 的 enforceSlotCaps / SLOT_CAPS：
  *   只取"活/休眠/冷分层 + 上限截断 + 优先级排序"的有界纪律，不搬它的 macro 状态形状。
@@ -22,7 +22,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = root.WorldAxis = root.WorldAxis || {};
-  const VERSION = '2.632.0';
+  const VERSION = '2.633.0';
   const DEFAULT_CAPS = { threads: 12, seeds: 20, clocks: 12, sparks: 24, cold: 4 };
   const URGENCY_RANK = { ready: 3, brewing: 2, casual: 1 };
 

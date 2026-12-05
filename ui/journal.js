@@ -115,6 +115,9 @@
     //   ⚠ 加页签必须同批改 README 的「界面」节与 enums.tab（闭合集合，漏了会被归一回 'now' 且零报错）。
     { id: 'world', label: '世间' },
     { id: 'works', label: '运转' },
+    // v2.633.0（R318）：第十四个页签「世道」—— 一页六块（人口与劳力 / 公产与共管 / 手艺与凭证 /
+    //   互助与共担 / 一身两役 / 章程与交接）。仍是「看一眼」那一侧，故仍在「设置」之前。
+    { id: 'civic', label: '世道' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -140,7 +143,7 @@
       //   重开手札又回到此刻」且零报错（R310 漏过一次，专锁 A11 已钉）。
       // v2.628.0（R313）：'saves' 必须同批进枚举（闭合集合，漏了会被归一回缺省 'now' 且零报错）。
       // v2.629.0（R314）：'know' 同理（R310 漏过一次，专锁已钉）。
-      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'world', 'works', 'settings'],
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'world', 'works', 'civic', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -243,6 +246,8 @@
     world: '<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/>',
     // v2.632.0（R317）：「运转」—— 内外两圈 + 四个齿，表示「城里在转」。
     works: '<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v2M12 18.2v2M3.8 12h2M18.2 12h2"/>',
+    // v2.633.0（R318）：「世道」—— 三层横线（街 / 屋 / 人）加一条竖脊，表示「人怎么过日子」。
+    civic: '<path d="M3 7h18"/><path d="M3 12h18"/><path d="M3 17h18"/><path d="M8 7v10M16 7v10"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
@@ -532,7 +537,14 @@
     }
     return WA.playerWorksPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, world: pageWorld, works: pageWorks, settings: pageSettings };
+  /** v2.633.0（R318）：手札「世道」页 —— 六台社会层引擎的投影口。字面形态（只认字面）。 */
+  function pageCivic(s) {
+    if (!WA.playerCivicPage || typeof WA.playerCivicPage.page !== 'function') {
+      return empty('「世道」这一页缺席（ui/pages/player-civic-page.js 未装载）—— 这不是世道不存，是接线缺口。');
+    }
+    return WA.playerCivicPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, world: pageWorld, works: pageWorks, civic: pageCivic, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';

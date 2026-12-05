@@ -11230,3 +11230,81 @@ R316 首版用 `WA[cfg.ns].view()` 动态取，功能正常但静态扫描器看
 ① 本批**未跑全量回归**（全量仍排在 18 项全部完成后）；
 ② 这是 18 项里**第 7 项**，剩余的 11 项仍未成文立档，后续只能按同一套量法继续找缺口，不能从文档查到；
 ③ 十二台引擎本就不在零读面内，本批不声称「零读面下降」，只声称「玩家读面新增十二块」。
+
+## R318 · v2.633.0 · 18 项清欠批 · 第 8 项：玩家「世道」页（六台社会层引擎的纯读投影第一次接到玩家手上）
+> **落点**：一页六块，一块一条 `*Projection()` 投影口；代码、专锁、账本、抬版四处同轮，读数全部现场跑出来。
+
+### 本批干了什么
+延续 R316 / R317 的聚合页策略：手札第 14 个页签「世道」，插在「运转」与「设置」之间。
+当前页签秩序：此刻 / 远方 / 人物 / 线索 / 我的 / 身家 / 行动 / 待办 / 存档 / 所知 / 世间 / 运转 / 世道 / 设置。
+**方向决定与上两页同一条**：看一眼的都在前（此刻…所知 / 世间 / 运转 / 世道），能动世界的都在后（设置）。
+六台引擎：`demographicFlow` / `commonsGovernance` / `knowledgePractice` / `riskPooling` / `roleConflict` /
+`institutionalInertia`（页面 `ui/pages/player-civic-page.js`，六块 `blockPeople` / `blockCommons` /
+`blockCraft` / `blockMutual` / `blockSplit` / `blockCharter`，每块一个函数、函数体是**字面调用**）。
+
+### 本批的量法（从现场量，不靠记忆）
+`tools/inventory.js` 的 `MODULE_EXPORTS` 对 `ui/` 做词边界匹配 ⇒ `ui/` 零引用 141 台引擎。
+注意一件容易踩的事：那个映射是 **`file → ns 字符串`**，不是 `ns → 成员数组`；首版扫描器按后者写，
+`.filter is not a function` 直接崩。从中按「有干净投影口」筛出社会层六台。
+
+### 六条读口形状（比 R317 统一，但仍不是同一族）
+全部是 `*Projection()`、返回体统一**以 `ok: true` 开头**（R317 十二块里八台配置型 `view()` 不以 `ok` 开头，
+故那边写不了通用块）；字段各不同：`demographicProjection` 带 residentCount / totalWorkforce /
+dependencyRatio / capacityFactor / isCongested；`commonsProjection` 带 totalAssets / totalSlots /
+utilizationRatio / degradedCount / totalDuties / totalDisputes；`knowledgePracticeProjection` 带
+totalRuns / successCount / passRate / activeLicenses；`riskPoolingProjection` 带 `pools[]`；
+`roleConflictProjection` 带 totalAffiliations / pendingConflicts / breachRecords；
+`institutionalInertiaProjection` 带 `charters[]`。页面共享一个 `nums(ctx, pairs)` 把「标签 值 · 标签 值」
+拼成一行 hint —— 这是本批新引入的复用件（R317 十二块形状互不兼容，只能各写各的）。
+
+### 一处与 R317 实质不同（如实登记，不是漏写）
+六台都**没有总开关**（无 `enabled` 字段）⇒ 本页刻意**没有**「这一层被关掉」分支，文件头写明这件事。
+R317 十二块里八台是配置型、带动 `enabled`，那里的分支不能照抄 —— 抄过来就是一段永不进入的死码。
+
+### 读数（现场）
+- `tests/player-civic-v2633.js`：**pass 61 项**（A 接线面 / B 渲染面 / C 缺口面 / D 零写面 / E 注入面 /
+  N 负控制六组）。首跑 60 项 1 红：D2 断言 `!/store\.transact/.test(code)` 扫的是**整份源码含注释**，
+  而页面文件头为说明「六个引擎文件头都声明零写」恰好写了那个字样 ⇒ 被自己的断言咬住。
+  修法**不是放宽判据**，而是改写注释措辞（改成「纯读投影零副作用」）。
+  这与 R307 的 D14 算错数 / R316 的 N2 锚点不唯一同族：**「负控制通过了」也可能只是它在空集或错误面上通过**。
+- `tests/module-cycle-gate-v2107.js`：pass 65 项。B1 740/740/736 · B2 653 + 4834 = 5487（装载期不动，调用期 +7：
+  六台各一条 + journal → playerCivicPage 一条）· B3 orderLen 676 · B5 783/713/748 · B6 差 70 ·
+  B7 零读 39（**不动**）· B10 52/59 · B11 38。
+- `tests/segment-extract-v2400.js`：pass 128 项。BASE_SECTION_CC 483 → 484 · BASE_ASSERT_CC 5309 → 5310 ·
+  BASE_TEST_FILES 756 → 757 · A11 上限 24126 → 24142（阈值 24142 与 26001 的差 = 1859）。
+- `tests/gate-timeout.js`：三表各 +1 ⇒ 109 处武装，rc=0。
+
+### 零读面 39 不动（与 R317 同一条理由，本批复用而不是重踩）
+六台在静态面里早有产品读者（`engines/action-desk-routes.js` 的路由表、`engines/tool-diag-tables.js` 的诊断表）
+⇒ `tests/ns-consumer-ledger.json` **一条也不用销**。本批的增量是「玩家手上第一次有读口」，不是「静态面新读者」。
+
+### 三把老锁跟位（页签位移，不是放宽）
+新增页签插在「运转」与「设置」之间 ⇒ `player-works-v2632` 的 A4/A9、`player-world-v2631` 的 A4/A9（13 → 14）、
+`player-know-v2629` 的 A4/A10（后半段四页 → 五页）按新秩序回填。修后 **72/0 · 67/0 · 84/0**。
+
+### 本批三处红的真根因（都不是页面本体病）
+- `readings-v2106` FAIL 3（B7/B9/N10b）：两本带 `_note` 的台账（`tests/reject-code-ledger.json` /
+  `tests/dead-export-ledger.json`）的 `_note` **末次版本词**仍是 v2.632.0，而 `version` 字段已 2.633.0。
+  用 `node -e "require('./tests/readings.js').ledgerReport().problems"` 直接读出两条 `note-mismatch` 才动手。
+  修法是补一段 R318 沿革、让末次词落在 v2.633.0。**这是抬版的连带：抬 `version` 字段必须同批补 `_note` 的末次版本词。**
+- `gates-doc-gen-v2400` FAIL 5（B1/B3/B4/B5/N3）：`docs/gates.md` 差 1 行 —— 文档写
+  `node tests/dead-export-gate.js | 1 ✗`，现场是 `0 ✓`。根因：上一轮 `--write` 时 `dead-export-gate` 正处红态，
+  **把瞬时红态冻结进了文档**。门禁转绿后复跑 `--write` ⇒ `--check` 回 0、pass 35。
+  教训：`--write` 之前必须先确认参与比对的门禁全绿，否则回填的是「当时的现场」而不是「对的读数」。
+- `q9-evidence-ledger-v2226` FAIL 1（C6）：三把老锁跟位后 sha 变了 ⇒ `stale[sha-changed]` 3 条，
+  `tools/evidence-index.js --write` 后 **69/0**。
+
+### 抬版（2.632.0 → 2.633.0，同批）
+`index.js` VERSION、`manifest.json` version、六本台账 version + `plans/V29_LEDGER.json`、`run.js` 的 `__wantPin293`、
+四把 NDE 专锁 `WANT_VER`、25 处历史白名单末项 / 正则 alternation 补 `633`、61 个文件里的 `const VERSION`
+与文件头自述。历史叙述（`v2.632.0（R317…）` 这类）**一处未改**：抬版只抬活锚点。
+
+### 回归读数（本批现场跑的，仍是器件门禁不是全量）
+player-civic 61 · player-works 72 · player-world 67 · player-know 84 · module-cycle 65 · segment-extract 128 ·
+readings 61 · gates-doc 35 · q9 69 · contract-scan 55 · gate-timeout-v2105 54 · o7-plan-tree 69 · readme-slim 73 ·
+version-surface 14 · export-contract / reject-code / dead-export / ns-consumer / version-consistency 24 全 rc=0。
+
+### 如实边界
+① 本批**未跑全量回归**（全量仍排在 18 项全部完成后）；
+② 这是 18 项里**第 8 项**，剩余 10 项仍未成文立档，后续只能按同一套量法继续找缺口，不能从文档查到；
+③ 六台引擎本就不在零读面内，本批不声称「零读面下降」，只声称「玩家读面新增六块」。

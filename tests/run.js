@@ -8452,6 +8452,10 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
       //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
       'playerWorksPage',
+      // v2.633.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）——
+      //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
+      //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
+      'playerCivicPage',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',
@@ -23825,7 +23829,7 @@ await runScript('./story-window-evidence-v2518.js');
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
     //   v2.623.0 跟位：2.620.0 → 2.623.0（本批 V35 十八台 + V36 十八台；升版只改这一处，
     //   漏改就是全量两红：本段严格相等断言 + U9 事实报告的「runPins 钉 0 处」。）
-    const __wantPin293 = '2.632.0';
+    const __wantPin293 = '2.633.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');
@@ -23965,6 +23969,18 @@ await runScript('./story-window-evidence-v2518.js');
     const rPWR2632 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-works-v2632.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPWR2632.status === 0, 'player-works 专锁 exit 0（实 ' + rPWR2632.status + '）'
       + (rPWR2632.status === 0 ? '' : ' :: ' + String(rPWR2632.stdout || '').slice(-600)));
+  }
+  // v2.633.0（R318）：玩家「世道」页专锁 —— 六台社会层引擎的纯读投影口，聚成一页。
+  //   为什么单独成节：本页的失败形态与「运转」页不同族 ——
+  //   ① 六条读口全是 *Projection()（返回体统一以 ok:true 开头），一律「没有返回值」卡会把空账渲染成 0；
+  //   ② 互助会 / 章程两块带数组，行长来自引擎裸对象 ⇒ 少一次 esc 就是一次注入口；
+  //   ③ 六台引擎都是纯读投影（文件头写「零 store.transact」）⇒ 页面更该零写，D 面当场数。
+  //   三者都不报错、都不影响开局，必须单独锁。
+  section('v2.633.0（R318）：玩家「世道」面 —— 六块各一条投影口 / 缺席≠空 / 拒收码不翻译 / 零写');
+  {
+    const rPCV2633 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-civic-v2633.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rPCV2633.status === 0, 'player-civic 专锁 exit 0（实 ' + rPCV2633.status + '）'
+      + (rPCV2633.status === 0 ? '' : ' :: ' + String(rPCV2633.stdout || '').slice(-600)));
   }
   // v2.630.0（R315 NDE 缝合批）：NDE 规划基线漂移拦截专锁 —— 纯函数引擎，专锁用真源码破坏 + 破坏副本装载
   //   两向自证（原版必真、破坏必假）；不写盘、不改真文件。
