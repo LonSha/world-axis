@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-silence.js (v2.624.0) — V36 玩家面 EXV36-9：玩家沉默账
+ * WorldAxis engines/player-silence.js (v2.630.0) — V36 玩家面 EXV36-9：玩家沉默账
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   我几轮没回应那个人、他大概会怎么想 —— 沉默是有成本的，但没有任何地方记这笔账。
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerSilence_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerSilence', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

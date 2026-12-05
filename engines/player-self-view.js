@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-self-view.js (v2.624.0) — V35 玩家面 EXV35-17：玩家自视簿
+ * WorldAxis engines/player-self-view.js (v2.630.0) — V35 玩家面 EXV35-17：玩家自视簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家以为别人怎么看自己（「掌柜大概觉得我是个麻烦」）—— 这份判断没有落点：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerSelfView_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerSelfView', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

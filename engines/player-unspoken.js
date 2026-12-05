@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-unspoken.js (v2.624.0) — V36 玩家面 EXV36-2：玩家没说出口的话
+ * WorldAxis engines/player-unspoken.js (v2.630.0) — V36 玩家面 EXV36-2：玩家没说出口的话
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   被打断的那半句、咽回去的那句狠话、临到嘴边又改口的那个称呼 —— 说出口的话世界侧会记，
@@ -34,7 +34,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerUnspoken_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerUnspoken', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-leak-map.js (v2.624.0) — V36 玩家面 EXV36-4：玩家泄密推演
+ * WorldAxis engines/player-leak-map.js (v2.630.0) — V36 玩家面 EXV36-4：玩家泄密推演
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   秘密本身在 playerSecret 里有落点，但「它可能经谁漏出去、漏给谁、代价多大」没有。
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerLeakMap_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerLeakMap', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

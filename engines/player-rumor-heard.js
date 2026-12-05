@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-rumor-heard.js (v2.624.0) — V35 玩家面 EXV35-12：玩家耳报簿
+ * WorldAxis engines/player-rumor-heard.js (v2.630.0) — V35 玩家面 EXV35-12：玩家耳报簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家听过哪条传闻、是谁说的、自己信不信 —— 这份收条没有落点。
@@ -33,7 +33,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerRumorHeard_settings_v1';
   const DEF = { enabled: true, maxRows: 60, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerRumorHeard', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

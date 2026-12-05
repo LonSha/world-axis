@@ -216,6 +216,34 @@
     return { ok: true, needle: q, count: hits.length, hits: hits };
   }
 
+  /**
+   * 规划基线裁决（只读，v2.630.0）：拿相邻两条规划记录问 planBaselineGuard ——
+   * 「上一版规划放到今天这一楼还成立吗」。四个判据由引擎给（有/无转折、有/无理由、
+   * 越没越层），本函数只把裁决如实念出来：**不删记录、不改记录、不拦写入**。
+   * 没有相邻两条时返回 ok:false 且 reason 为 no-history —— 那是「还没两版规划可比」，
+   * 不是「没有基线漂移」，两者不合成一个数。
+   */
+  function baseline() {
+    const rows = readAll();
+    const list = Array.isArray(rows) ? rows : [];
+    if (list.length < 2) return { ok: false, reason: 'no-history', rows: list.length };
+    const cur = list[list.length - 1];
+    const prev = list[list.length - 2];
+    if (!WA.planBaselineGuard || typeof WA.planBaselineGuard.guard !== 'function') {
+      return { ok: false, reason: 'module-absent' };
+    }
+    let v;
+    try {
+      v = WA.planBaselineGuard.guard(
+        { baseFloor: prev.floor, sig: prev.sig },
+        { floor: cur.floor, pendingTopologyChange: cur.sig !== prev.sig,
+          changeReason: '规划重排（前后两条记录的选中项不同）' }
+      );
+    } catch (e) { return { ok: false, reason: 'action-throw', error: String((e && e.message) || e) }; }
+    return { ok: true, accepted: v.accepted, code: v.code, reason: v.reason,
+      baseFloor: v.baseFloor, currentFloor: v.currentFloor, from: prev.sig, to: cur.sig };
+  }
+
   /** 面板/诊断只读视图。**不写、不裁、不消耗。** */
   function view() {
     const rows = readAll();
@@ -231,6 +259,7 @@
       shapeNote: bad ? 'store 里的 directorPlanLog 不是数组（旧档污染或手改），读数已置空' : '',
       last: last ? JSON.parse(JSON.stringify(last)) : null,
       stat: Object.assign({}, __stat, { faults: Object.assign({}, __stat.faults) }),
+      baseline: baseline(),
       storeKey: STORE_KEY
     };
   }

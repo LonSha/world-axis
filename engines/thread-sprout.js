@@ -56,7 +56,14 @@
     const hook = clean(s.hook, 110);
     if (!title || !hook) { stat.refused++; stat.lastReason = 'missing-hook'; return { ok: false, reason: 'missing-hook' }; }
         const live = seeds().filter(function (c) { return c.stage === '候选'; });
-    if (live.length >= cfg.maxCandidates) { stat.refused++; stat.lastReason = 'too-many-candidates'; return { ok: false, reason: 'too-many-candidates', live: live.length }; }
+    // v2.630.0：封顶判据改由 slotCapEnforcer 裁（seeds 档）。行为逐字不变 ——
+    //   引擎按「更新楼层」排序后 kept = min(在途候选, 上限)，kept >= 上限当且仅当
+    //   旧判据 live.length >= 上限；超限仍拒收，只多把它的 report 带进返回值供面板复算。
+    const sc = (WA.slotCapEnforcer && typeof WA.slotCapEnforcer.enforce === 'function')
+      ? WA.slotCapEnforcer.enforce({ seeds: live }, { seeds: cfg.maxCandidates }) : null;
+    const full = sc ? (sc.report.seeds.kept >= cfg.maxCandidates) : (live.length >= cfg.maxCandidates);
+    if (full) { stat.refused++; stat.lastReason = 'too-many-candidates';
+      return { ok: false, reason: 'too-many-candidates', live: live.length, cap: cfg.maxCandidates }; }
     if (live.some(function (c) { return c.sourceType === type && c.sourceRef === ref; })) {
       stat.refused++; stat.lastReason = 'duplicate-source';
       return { ok: false, reason: 'duplicate-source' };

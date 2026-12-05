@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-ledger.js (v2.624.0) — 玩家簿子的跨簿翻阅器
+ * WorldAxis engines/player-ledger.js (v2.630.0) — 玩家簿子的跨簿翻阅器
  *
  * ── 它治什么（现场量出来的缺口）──────────────────────────────────
  *   V35/V36 两批共 32 本玩家簿子（engines/player-*.js，9003 行）的数据面、
@@ -41,7 +41,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
 
   /** 单簿最多取多少条（各簿 list() 自己把 limit 夹在 1..200）。 */
   const PER_BOOK = 200;

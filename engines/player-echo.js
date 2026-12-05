@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-echo.js (v2.624.0) — V36 玩家面 EXV36-14：玩家复读簿
+ * WorldAxis engines/player-echo.js (v2.630.0) — V36 玩家面 EXV36-14：玩家复读簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   有些话要过一阵子再回看：「他当时说那句话的样子」当场不觉得，事后才知道重要。
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerEcho_settings_v1';
   const DEF = { enabled: true, maxRows: 30, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerEcho', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

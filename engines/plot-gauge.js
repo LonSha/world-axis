@@ -220,6 +220,37 @@
   }
 
   /**
+   * 唤醒裁决（只读，v2.630.0）：把张力环的现场读数交给 tensionWakeup 判一次
+   * 「该不该叫醒编排」，并用 checkBreaker 看这一分钟是不是已经叫得太频。
+   * 本函数**只念结论、不触发任何唤醒**（唤醒动作归宿主/编排侧），也不改张力环。
+   */
+  function wakeOf(row, srcs) {
+    const tw = WA.tensionWakeup;
+    if (!tw || typeof tw.evaluate !== 'function') return { ok: false, reason: 'module-absent' };
+    const prev = pulses.length >= 2 ? pulses[pulses.length - 2] : null;
+    const state = {
+      enabled: true,
+      initialized: !!prev,
+      floor: row.round,
+      turnsSince: prev && prev.round ? Math.max(0, row.round - prev.round) : 0,
+      usableSparks: srcs.live,
+      engagedTurns: 0, proseLoopStreak: 0,
+      urgent: row.score >= 85,
+      urgentReason: '张力已达 ' + row.score + '（' + bandOf(row.score) + '）'
+    };
+    const cfg = { triggerMode: 'auto', cooldownTurns: Math.max(2, Math.floor(settings().maxPulses) || 5), singleModel: false };
+    let v;
+    try { v = tw.evaluate(state, cfg); } catch (e) { return { ok: false, reason: 'action-throw', error: String((e && e.message) || e) }; }
+    let br = { allowed: true, reason: 'ok' };
+    if (typeof tw.checkBreaker === 'function') {
+      try { br = tw.checkBreaker(pulses.map(function (p) { return p.at; }), 6, clockNow('plotGauge.breaker')); }
+      catch (e2) { br = { allowed: true, reason: 'action-throw' }; }
+    }
+    return { ok: true, shouldWake: !!v.shouldWake && br.allowed, kind: v.kind,
+      reason: br.allowed ? v.reason : br.reason, breaker: br };
+  }
+
+  /**
    * 张力指数（只读）。
    * @param {object} [opt] { push:false } 可关掉本次入环（专锁与诊断面用它做**无副作用**读数）。
    * @returns {object} { ok, score, band, components, ... } 或 { ok:false, reason }
@@ -253,7 +284,8 @@
       staled = !!last && row.at - last.at > cfg.staleMs;
     }
     _stat.gauges++;
-    return { ok: true, score: row.score, band: bandOf(row.score), at: row.at, round: row.round,
+    const wake = wakeOf(row, srcs);
+    return { ok: true, wake: wake, score: row.score, band: bandOf(row.score), at: row.at, round: row.round,
       samples: pulses.length, stale: staled,
       sources: { chains: srcs.chains, live: srcs.live, settled: srcs.settled,
         foreshadows: srcs.foreshadows, fsActive: srcs.fsActive,

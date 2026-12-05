@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-supply.js (v2.624.0) — V35 玩家面 EXV35-16：玩家补给簿
+ * WorldAxis engines/player-supply.js (v2.630.0) — V35 玩家面 EXV35-16：玩家补给簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家背包里那些「还剩多少」的事（干粮、灯油、伤药）如果只靠正文记，几轮之后必错：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerSupply_settings_v1';
   const DEF = { enabled: true, maxRows: 60, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerSupply', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

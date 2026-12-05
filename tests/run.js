@@ -23817,7 +23817,7 @@ await runScript('./story-window-evidence-v2518.js');
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
     //   v2.623.0 跟位：2.620.0 → 2.623.0（本批 V35 十八台 + V36 十八台；升版只改这一处，
     //   漏改就是全量两红：本段严格相等断言 + U9 事实报告的「runPins 钉 0 处」。）
-    const __wantPin293 = '2.624.0';
+    const __wantPin293 = '2.630.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');
@@ -23930,6 +23930,34 @@ await runScript('./story-window-evidence-v2518.js');
     const rPK2629 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-know-v2629.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPK2629.status === 0, 'player-know 专锁 exit 0（实 ' + rPK2629.status + '）'
       + (rPK2629.status === 0 ? '' : ' :: ' + String(rPK2629.stdout || '').slice(-600)));
+  }
+  // v2.630.0（R315 NDE 缝合批）：NDE 规划基线漂移拦截专锁 —— 纯函数引擎，专锁用真源码破坏 + 破坏副本装载
+  //   两向自证（原版必真、破坏必假）；不写盘、不改真文件。
+  {
+    const rnPBG2630 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/nde-plan-baseline-guard-v2630.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rnPBG2630.status === 0, 'nde-plan-baseline-guard-v2630 专锁 exit 0（实 ' + rnPBG2630.status + '）'
+      + (rnPBG2630.status === 0 ? '' : ' :: ' + String(rnPBG2630.stdout || '').slice(-600)));
+  }
+  // v2.630.0（R315 NDE 缝合批）：NDE 张力/停滞唤醒判定专锁 —— 纯函数引擎，专锁用真源码破坏 + 破坏副本装载
+  //   两向自证（原版必真、破坏必假）；不写盘、不改真文件。
+  {
+    const rnTW2630 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/nde-tension-wakeup-v2630.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rnTW2630.status === 0, 'nde-tension-wakeup-v2630 专锁 exit 0（实 ' + rnTW2630.status + '）'
+      + (rnTW2630.status === 0 ? '' : ' :: ' + String(rnTW2630.stdout || '').slice(-600)));
+  }
+  // v2.630.0（R315 NDE 缝合批）：NDE 世界变量污染清洗专锁 —— 纯函数引擎，专锁用真源码破坏 + 破坏副本装载
+  //   两向自证（原版必真、破坏必假）；不写盘、不改真文件。
+  {
+    const rnSPF2630 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/nde-state-pollution-filter-v2630.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rnSPF2630.status === 0, 'nde-state-pollution-filter-v2630 专锁 exit 0（实 ' + rnSPF2630.status + '）'
+      + (rnSPF2630.status === 0 ? '' : ' :: ' + String(rnSPF2630.stdout || '').slice(-600)));
+  }
+  // v2.630.0（R315 NDE 缝合批）：NDE 有界槽位裁剪专锁 —— 纯函数引擎，专锁用真源码破坏 + 破坏副本装载
+  //   两向自证（原版必真、破坏必假）；不写盘、不改真文件。
+  {
+    const rnSCE2630 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/nde-slot-cap-enforcer-v2630.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rnSCE2630.status === 0, 'nde-slot-cap-enforcer-v2630 专锁 exit 0（实 ' + rnSCE2630.status + '）'
+      + (rnSCE2630.status === 0 ? '' : ' :: ' + String(rnSCE2630.stdout || '').slice(-600)));
   }
   // v2.542.2（叙事脊柱 L1）：注入面第一次有「这一场戏」，而不是 165 份并列事实。
   //   为什么单独成节：本模块的失败形态是**静默的** —— 开关关、无排期、张力算不出，

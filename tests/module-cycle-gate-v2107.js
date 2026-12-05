@@ -374,7 +374,11 @@ function runAll(A) {
   // v2.629.0（R314 所知页）跟位：732/732/728 → 733/733/729（三数同步 +1）。
   //   +1 = 新建的 ui/pages/player-know-page.js：它进产品面（ui/ 在 DIRS 里）、
   //   别名形态与既有四个页逐字一致、且真读 WA.dormantLadder / WA.misbelief ⇒ 有引用同步 +1。
-  A(a.files === 733 && a.aliasFiles === 733 && a.refFiles === 729,
+  // v2.630.0（NDE 缝合批 · 四个纯函数引擎）：733/733/729 → 737/737/733（三数同步 +4）。
+  //   +4 = 新建的 engines/plan-baseline-guard.js / engines/tension-wakeup.js /
+  //   engines/state-pollution-filter.js / engines/slot-cap-enforcer.js：四者都在 DIRS 里（engines/）、
+  //   各自的别名形态与既有引擎逐字一致、尾部各调 WA.registerModule ⇒ 「有引用」同步 +4。口径一字未改。
+  A(a.files === 737 && a.aliasFiles === 737 && a.refFiles === 733,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -750,7 +754,19 @@ function runAll(A) {
   //     ui/pages/player-know-page.js → compat/host.js [compat]（读宿主上下文的 name1）
   //   四条全在调用期（装载期 649 不动：新页面不 require 任何模块、尾部也不调 registerModule）
   //   ⇒ 调用期 4791 → 4795、合计 5440 → 5444。
-  A(a.edgesLoad === 649 && a.edgesCall === 4795 && a.edgesAll === 5444 && a.identityOk,
+  // v2.630.0（NDE 缝合批）：649 + 4795 = 5444 → 653 + 4795 = 5448。
+  //   装载期 +4 = 四个新引擎尾部各调 WA.registerModule（registerModule 由 core/store.js 提供，
+  //   供者在装载清单前段、新引擎排在其后 ⇒ order-violation 仍 0）⇒ 各多 1 条装载期硬边。
+  //   调用期 +4（4795 → 4799，本批**真实接线**后的实测增量）：四个引擎各接一个真实产品读点 ——
+  //     · engines/director-plan-log.js → WA.planBaselineGuard.guard（baseline() 与 view().baseline）
+  //     · engines/plot-gauge.js → WA.tensionWakeup.evaluate / checkBreaker（wakeOf() 与 tension().wake）
+  //     · engines/thread-sprout.js → WA.slotCapEnforcer.enforce（封顶判据由引擎裁，行为逐字不变）
+  //     · compat/mvu.js → WA.statePollutionFilter.sanitize（stat_data 污染点数进 compatMvu.status()）
+  //   四台引擎自身仍是纯函数（零 store.transact / 零 store.patch / 零 settingsBus），
+  //   故装载期一分不动、调用期只多这四条 (file, ns) 对。
+  //   ⚠ 首版口径（已作废，留档）：先只建四文件、只出 readonly 裁决时实测 653 + 4795 = 5448；
+  //   本批把四个读点真接上后才是 4799 —— 按实测跟位，不按「改了四处」猜。
+  A(a.edgesLoad === 653 && a.edgesCall === 4799 && a.edgesAll === 5452 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -874,7 +890,10 @@ function runAll(A) {
   // v2.629.0（R314）：LOAD_ORDER 668 → 669（index.js 的装载清单多一行
   //   'ui/pages/player-know-page.js'）。order-violation 仍 0：新页面排在 ui/journal.js 之前，
   //   而它只读早已在前的 dormant-ladder / misbelief / compat ⇒ 无逆序。
-  A(a.edgesLoad >= 20 && a.orderLen === 669,
+  // v2.630.0（NDE 缝合批）：LOAD_ORDER 669 → 673（index.js 装载清单多四行，
+  //   紧跟 engines/director-plan-log.js 之后）。四个引擎只依赖 registerModule ⇒ 排在 store 之后
+  //   即无逆序，现场 order-violation 仍 0（B4 不动）。
+  A(a.edgesLoad >= 20 && a.orderLen === 673,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -1013,7 +1032,16 @@ function runAll(A) {
   //   提供方 +1 = 新页面提供 WA.playerKnowPage；
   //   账本 709 不动 —— ui 层新 ns 按既有口径不进 module-registry-ledger.json；
   //   读面 +1 = pageKnow 在 ui/journal.js 里真调它（dormantLadder / misbelief 早已在读面内）。
-  A(a.nsProvided === 776 && a.nsLedger === 709 && a.nsRead === 734,
+  // v2.630.0（NDE 缝合批）：776/709/734 → 780/713/734。
+  //   提供方 +4 = 四个新引擎各自提供 WA.planBaselineGuard / WA.tensionWakeup /
+  //     WA.statePollutionFilter / WA.slotCapEnforcer；
+  //   账本 709 → 713 = **引擎层** ns 按既有口径由 module-registry-gate --update 真落进
+  //     module-registry-ledger.json（R312–R314 那四个 ui 页面是 UI_NS 口径、不进账本，两者不同）；
+  //   读面 734 → 738 = 四个引擎各自被一个**产品源文件**真读（director-plan-log / plot-gauge /
+  //     thread-sprout / compat-mvu），零读 ns 50 → 46 是同一件事的两面（门禁现场读数）。
+  //   四个 ns 因此**不进** tests/ns-consumer-ledger.json 的零读账本 —— 进了就是「账本说零读、
+  //   现场已读」的过期登记（纪律④）。
+  A(a.nsProvided === 780 && a.nsLedger === 713 && a.nsRead === 738,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽

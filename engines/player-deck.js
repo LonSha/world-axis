@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-deck.js (v2.624.0) — V36 玩家面 EXV36-18：玩家台面总索引
+ * WorldAxis engines/player-deck.js (v2.630.0) — V36 玩家面 EXV36-18：玩家台面总索引
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   `player-index`（V35-18）只索引 V35 的十七本簿子；V36 又添了十四本。
@@ -29,7 +29,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerDeck_settings_v1';
   const DEF = { enabled: true, maxRows: 40 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerDeck', bounds: { maxRows: [8, 100] } };

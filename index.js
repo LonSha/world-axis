@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1622,6 +1622,14 @@
     //   默认关（enabled:false）：关闭时 note() 零写入，store 与本版之前逐字节一致。
     //   记录走 store 的 directorPlanLog 顶层键（按 chatId 自动隔离），**不碰 chat_metadata**。
     'engines/director-plan-log.js',
+    // ── NDE-V5 缝合四内核（纯函数、默认旁路、零写入/零模型调用）──
+    //   planBaselineGuard：过期规划作废（基线漂移拦截）；tensionWakeup：张力/停滞唤醒判定 + 熔断；
+    //   statePollutionFilter：世界变量污染清洗；slotCapEnforcer：叙事槽位有界裁剪。
+    //   四者都只在调用期被读、装载期零上游依赖，排在此处与 director 同层。
+    'engines/plan-baseline-guard.js',
+    'engines/tension-wakeup.js',
+    'engines/state-pollution-filter.js',
+    'engines/slot-cap-enforcer.js',
     // ══ v2.618.0（V30 建模读世界的人 · Reader Surface，EXV30-1~9）：九引擎 ══
     //   审计依据 plans/V30_MASTER_PLAN.md R0：九项真缺口成立（`forget`/`decay`/
     //   `recallCue`/`priming`/`comprehension`/`readerLag`/`skimScan`/`attentionBudget`/
@@ -1976,7 +1984,7 @@
   //   同一构建标识下取到的模块与本地是同一次产物,这才谈得上「同版容灾」。
   //   纪律:升版时 BUILD_ID 与 VERSION 同批推进(判据见 tests/index-build-v2211.js),
   //   不允许只改其一 —— 只改 VERSION 会让回退源指向旧代码,只改 BUILD_ID 会让版本账对不上现场。
-  const BUILD_ID = '12574c1d6d0e64d82dd685d36bee17a3d53d94a7'; // v2.624.0：指向「引入 2.624.0 的那次提交」12574c1d（提交无法写自己的 sha，故 BUILD_ID 只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
+  const BUILD_ID = '0fdb220b949325d3c5330c7b19f2be6573d4f689'; // v2.630.0：指向「引入 2.624.0 的那次提交」12574c1d（提交无法写自己的 sha，故 BUILD_ID 只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,

@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-keepsake.js (v2.624.0) — V36 玩家面 EXV36-8：玩家纪念物
+ * WorldAxis engines/player-keepsake.js (v2.630.0) — V36 玩家面 EXV36-8：玩家纪念物
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   物件的数值（重量 / 价码 / 磨损）在 supply / gear 里都有真源，
@@ -35,7 +35,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerKeepsake_settings_v1';
   const DEF = { enabled: true, maxRows: 30, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerKeepsake', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

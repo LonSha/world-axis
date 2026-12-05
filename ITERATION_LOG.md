@@ -11039,3 +11039,63 @@ ui-binding-coverage 100% · readme-slim 73 · member-surface / version-surface /
    以及「暗线正在爬」在真世界里读起来像不像人话，**都未在真宿主上验证**；
 ⑤ 本批**未跑全量回归**（用户已明确要求延后到 18 项全部完成后统一跑）：上面列的是定向面，
    不构成「整轮 0 红」。
+
+## R315 · v2.630.0 · NDE 缝合批收口：四个引擎从「纯函数但零读」改成真接线 + 四把专锁 + 抬版
+> **落点**：本批代码、判据、账本、抬版四处同轮；正文读数全部现场跑出来。
+### 本批干了什么
+把 v2.630.0 前沿的四台 NDE 缝合引擎从「文件在、门禁有、但产品面零读」改成**真有产品读点**，
+并各配一把专锁。四台：`engines/plan-baseline-guard.js`（`WA.planBaselineGuard`）、
+`engines/tension-wakeup.js`（`WA.tensionWakeup`）、`engines/state-pollution-filter.js`（`WA.statePollutionFilter`）、
+`engines/slot-cap-enforcer.js`（`WA.slotCapEnforcer`）。
+### 四处接线（只出读数，不改行为）
+- `engines/director-plan-log.js` 新增 `baseline()`，真调 `WA.planBaselineGuard.guard(prev, cur)`，
+  `view()` 返回体带 `baseline`；
+- `engines/plot-gauge.js` 新增 `wakeOf(row, srcs)`，真调 `WA.tensionWakeup.evaluate` 与 `checkBreaker`，
+  `tension()` 返回体带 `wake`（**只念结论、不触发任何唤醒**）；
+- `engines/thread-sprout.js` 封顶判据改由 `WA.slotCapEnforcer.enforce({seeds:live}, {seeds:maxCandidates})` 裁，
+  行为逐字不变；
+- `compat/mvu.js` 新增 `pollution` 读数，真调 `WA.statePollutionFilter.sanitize(ctx.chatMetadata.stat_data)`，
+  读数进 `compatMvu.status()`（**不删宿主变量、不改 stat_data**）。
+### 读数（现场）
+- `tests/module-cycle-gate-v2107.js`：**pass 65 项**，读面 **738** / 边 **5452（653 + 4799）** /
+  零读 ns **46** / 未定性 **0** / 过期 **0**。四处基线按实测回填：B1 **737/737/733**、B2 **653 + 4799 = 5452**、
+  B3 **orderLen 673**、B5 **780/713/738**。
+- 四把专锁全 0 失败：`nde-plan-baseline-guard-v2630` **40**、`nde-tension-wakeup-v2630` **60**、
+  `nde-state-pollution-filter-v2630` **47**、`nde-slot-cap-enforcer-v2630` **42**。
+  四面结构：A 装载 / B 判据 / C+D 纯函数与接线 / N 负控制（破坏副本 `vm.runInContext` 装载，不写盘）。
+- `tests/gate-timeout.js` 三表各 +4 ⇒ **107 处武装**（timeout / anchor / kind 三张表各四行）。
+### 账本收敛（本批最费劲的一段）
+- `tests/ns-consumer-ledger-v2400.js`：`BASE_DEAD_NS` **48 → 46**，四条归因写明；四台新 ns 不再登记成
+  `pending-wire`（那类有纪律：接线完成后必须删本行），而是**真接线**后进读面。
+- `tests/reject-code-ledger.json`：八个新字面量**复用已见证码**（`insufficient-history`→`no-history`、
+  `guard-absent`/`engine-absent`/`filter-absent`→`module-absent`、`guard-threw`/`evaluate-threw`/`breaker-threw`/`filter-threw`→`action-throw`），
+  不往 `base` 里塞（塞进去会同时算进 witnessed 与 base，破坏恒等式；v2.119.0 踩过并回滚）。
+- `tools/contract-scan.js`：**契约漂移 0**。codes 有归属 **2068 / 无归属 0**。修法是 `plan-baseline-guard.js`
+  的 `CODES` / `CODE_TEXT` 里 `no_reason:` 这种**不带引号的对象键**改成带引号 —— 扫描器的
+  `witnessDeclared()` 只认带引号的字面量，这是「判据的输入面比现场窄」的老坑第三次发作。
+### 抬版面（2.624.0 → 2.630.0，同轮）
+- `index.js` `const VERSION` + `BUILD_ID`（指向父提交 `0fdb220b`，提交写不了自己的 sha）；
+- `manifest.json` 的 `version` / `buildId`；
+- 六本台账 `version`：consumer / dead-export / dead-table-triage / evidence / module-registry / ns-consumer / reject-code，
+  另加 `plans/V29_LEDGER.json`；
+- `tests/run.js` 的 `__wantPin293`；`tests/version-surface-gate-v2185.js` 覆盖的 **25 条白名单**末项
+  （`s3-b1-e3-v2184` / `s3-b2-e2-v2182` / `s3-b2-e5-v2182` / `s3-b2-o3-v2182` / `s3-b4-n11-v2229` /
+  `s3-tx2-v2166` / `s3-tx3-v2167` / `s3-tx4-v2168` / `s3-tx6-v2169` / `s3-tx7-v2170` / `s3-tx9-v2172`）；
+- **39 台 `engines/player-*.js` 的 `const VERSION` 一并抬到 2.630.0** —— 不是「碰了才抬」的选择，
+  而是 `tools/version-consistency.js` 有一条真判据要求「player-* 的 VERSION 全等于 manifest」，
+  它不接受「本批没碰」这个理由；
+- 复算：`module-registry-gate --update` 写回（version 2.630.0 / 文件 702 / ns 713 / 装载期边 653 / 硬边 0 / 调用期 1045）、
+  `dead-export-gate --update` 写回（dead 2338 / uiDead 6 / 证据 2344 条 / version 2.630.0）。
+### 回归读数（本批现场）
+`version-consistency` **24/0** · `version-surface` 25 条全跟 `630` / pass 14 · `module-cycle-v2107` 65 ·
+`module-registry` pass · `dead-export` rc=0 · `ns-consumer-ledger-v2400` 72 · `reject-lock-v2780` rc=0 ·
+`contract-scan` 漂移 0 · 四专锁 40/60/47/42 · `iteration-log-v2595` C1 同轮转绿。
+### 如实边界
+① `iteration-log-v2595` 的 **B3 仍红一处，且是既存债、非本批引入**：日志有 `## R309` 节，
+   而 `git log --all --grep=R309` 零命中（R309 的改动实际落在 R308 的 `f19831f9` 一笔里），
+   所以 B3 点名 `309`。本批**不改历史节号、不补造提交**（补一个「R309」空提交等于伪造对账面），只如实登记；
+② `tools/version-consistency` 的「BUILD_ID 提交不早于 VERSION 提交」一条正则写的是**双引号**，
+   而 `index.js` 用单引号 ⇒ 该条一直静默跳过，本批**不改**（改了会连带改判据口径），只登记；
+③ `engines/player-*.js` 里有 10 处 `v2.624.0` 是**历史叙述**（「v2.624.0 起：清单从 X 取」），本批不动 ——
+   抬版本只抬活锚点（`const VERSION` 与文件头自述），叙述改了就是伪造历史；
+④ 本批**未跑全量回归**（全量仍排在 18 项全部完成后）。

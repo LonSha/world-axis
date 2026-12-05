@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-contra.js (v2.624.0) — V36 玩家面 EXV36-16：玩家的两处对冲
+ * WorldAxis engines/player-contra.js (v2.630.0) — V36 玩家面 EXV36-16：玩家的两处对冲
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   两件事，同一种形状：**同一个人/同一件事，在玩家的簿子里留下了两份彼此不合的记录**。
@@ -29,7 +29,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerContra_settings_v1';
   const DEF = { enabled: true, maxRows: 20 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerContra', bounds: { maxRows: [4, 60] } };

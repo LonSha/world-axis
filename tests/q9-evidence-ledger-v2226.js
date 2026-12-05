@@ -315,7 +315,13 @@ function runB(a) {
     'tests/v11-source-contract.js': { title: '2.297.0', log: '2.623.0',
       why: '交付 v2.297.0（V11 注入源五表契约锁）；此前日志只以简称 `v11-source-contract` 出现过，'
         + 'R295（v2.623.0）的「两笔如实记下的欠账」段第一次带 tests/ 全路径点名（该锁单跑 100s 超时、'
-        + '以全量回归实测为准），于是它从「从未被点名」变成「被点名的版本 2.623.0 ≠ 标题 2.297.0」' }
+        + '以全量回归实测为准），于是它从「从未被点名」变成「被点名的版本 2.623.0 ≠ 标题 2.297.0」' },
+    'tests/appearance-lexicon-inject-v2588.js': { title: '2.588.0', log: '2.624.0',
+      why: '交付 v2.588.0（外显词汇注入锁）；此前日志只以简称 `appearance-lexicon-inject` 出现，'
+        + 'R303 补充（9）（v2.624.0）的「段体超额」条第一次带 tests/ 全路径点名' },
+    'tests/readme-slim-v2256.js': { title: '2.256.0', log: '2.625.0',
+      why: '交付 v2.256.0（README-SLIM 71 项），当时日志以简称 `readme-slim` 点名（R213 段，版本对得上，'
+        + '但不带 tests/ 前缀，归属器不认）；R310（v2.625.0）的「D3b/D3c 以 TABS 为真源」条第一次带全路径点名' }
   };
   const unreg = crossBad.filter(function (r) { return !B10G_KNOWN[r.file]; });
   a(unreg.length === 0, 'B10g: 标题自述版落在 ITERATION_LOG 该文件被提及的段版本集里(未登记 '

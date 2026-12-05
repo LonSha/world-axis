@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-deadline.js (v2.624.0) — V36 玩家面 EXV36-13：玩家期限簿
+ * WorldAxis engines/player-deadline.js (v2.630.0) — V36 玩家面 EXV36-13：玩家期限簿
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家听到的「三日后」「下个雨天」是**相对**时间：世界侧的 clock / calendar 记绝对时刻，
@@ -36,7 +36,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerDeadline_settings_v1';
   const DEF = { enabled: true, maxRows: 40, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerDeadline', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

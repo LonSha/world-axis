@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-unknowns.js (v2.624.0) — V36 玩家面 EXV36-1：玩家已知的未知
+ * WorldAxis engines/player-unknowns.js (v2.630.0) — V36 玩家面 EXV36-1：玩家已知的未知
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家心里那句「这事我根本不懂」从来没有落点：世界侧的 epistemicStore 记的是
@@ -38,7 +38,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerUnknowns_settings_v1';
   const DEF = { enabled: true, maxRows: 60, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerUnknowns', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-todo.js (v2.624.0) — V35 玩家面 EXV35-2：玩家待办
+ * WorldAxis engines/player-todo.js (v2.630.0) — V35 玩家面 EXV35-2：玩家待办
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家脑子里那句「回程前要去一趟药铺」没有落点：塞进正文会被上下文挤掉，
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerTodo_settings_v1';
   const DEF = { enabled: true, maxRows: 60, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerTodo', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

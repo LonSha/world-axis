@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-note.js (v2.624.0) — V35 玩家面 EXV35-1：玩家手记
+ * WorldAxis engines/player-note.js (v2.630.0) — V35 玩家面 EXV35-1：玩家手记
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   世界侧有海量记账（事件 / 传闻 / 线索 / 关系），但**玩家自己写下的那一句**没有落点：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_player_note_settings_v1';
   const DEF = { enabled: true, maxRows: 80, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerNote', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

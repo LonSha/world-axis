@@ -83,7 +83,14 @@ const CLASSES = ['wired', 'readonly-api', 'stale', 'derived-handle', 'gate-selfw
 //   复算读口。这不是「设计上没人读」而是「仲裁者只有一个」：若将来面板要逐台展开，
 //   应按 _classes.pending-wire 改判并写明谁在什么时候读，不许静默留在 readonly-api。
 //   复算：node tests/module-cycle-gate.js 的「零读 ns 49/49」与本账本 entries 长度同源。
-const BASE_DEAD_NS = 48;   // V30: action-desk-routes now calls pacingFatigue.record.
+// v2.630.0（NDE 缝合批 · 四个纯函数引擎）：48 → 46。这不是「判据放宽」，是四个引擎各接了一个
+//   **真实产品读点**，零读面现场从 50 降到 46（module-cycle-gate 实测 deadNs 46 条）：
+//     planBaselineGuard → engines/director-plan-log.js 的 baseline() 与 view().baseline；
+//     tensionWakeup → engines/plot-gauge.js 的 wakeOf() 与 tension().wake；
+//     statePollutionFilter → compat/mvu.js 的 stat_data 污染点数（进 compatMvu.status()）；
+//     slotCapEnforcer → engines/thread-sprout.js 的封顶判据（行为逐字不变，只换成引擎裁）。
+//   四个 ns 因此**不进**本账本（进了就是「账本说零读、现场已读」的过期登记，纪律④）。
+const BASE_DEAD_NS = 46;   // v2.630.0: 四个缝合引擎各接真读点，48 → 46。
 // v2.603.0（CAL-1）：42 → 41 = calendarPlan 出表（calendar-custom-bridge 现读 getMonths / stat，
 //   读的是「注释承诺的三件事，实现做了几件」；销的是「零读」，不是「历法功能已完成」—— labelBack 依然不存在）。
 //   v2.602.0（PSC-1）：43 → 42 = purifyScope 出表。

@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-fade.js (v2.624.0) — V36 玩家面 EXV36-15：记忆褪色读数
+ * WorldAxis engines/player-fade.js (v2.630.0) — V36 玩家面 EXV36-15：记忆褪色读数
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   玩家面已有 32 本簿子（V35 十七本 + V36 十四本 + 旧账「了解」一本），但它们全都**一样新**：
@@ -30,7 +30,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerFade_settings_v1';
   const DEF = { enabled: true, maxRows: 40 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerFade', bounds: { maxRows: [4, 100] } };

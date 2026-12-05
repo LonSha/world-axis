@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-index.js (v2.624.0) — V35 玩家面 EXV35-18：玩家面总索引
+ * WorldAxis engines/player-index.js (v2.630.0) — V35 玩家面 EXV35-18：玩家面总索引
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   另外 17 台玩家簿记各写各的顶层键。玩家（以及面板）想知道「这一路我究竟记了多少东西、
@@ -41,7 +41,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_player_index_settings_v1';
   const DEF = { enabled: true, maxRows: 40 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerIndex', bounds: { maxRows: [4, 100] } };

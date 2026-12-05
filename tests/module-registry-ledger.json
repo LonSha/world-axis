@@ -1,14 +1,14 @@
 {
- "version": "2.624.0",
- "loadOrderCount": 664,
+ "version": "2.630.0",
+ "loadOrderCount": 673,
  "lazyCount": 63,
- "loadedCount": 698,
- "uiCount": 29,
- "nsCount": 709,
+ "loadedCount": 702,
+ "uiCount": 34,
+ "nsCount": 713,
  "totals": {
-  "loadEdges": 649,
+  "loadEdges": 653,
   "hardEdges": 0,
-  "callRefs": 1037,
+  "callRefs": 1045,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -280,6 +280,7 @@
     "engines/phase-transition.js",
     "engines/pilgrim-flow.js",
     "engines/plan-audit.js",
+    "engines/plan-baseline-guard.js",
     "engines/plan-roster.js",
     "engines/plan.js",
     "engines/playable-blueprint.js",
@@ -442,6 +443,7 @@
     "engines/siege-attrition.js",
     "engines/silver-assay.js",
     "engines/sim-rehearsal.js",
+    "engines/slot-cap-enforcer.js",
     "engines/slot-format.js",
     "engines/social-legacy.js",
     "engines/solo-voice.js",
@@ -454,6 +456,7 @@
     "engines/stage.js",
     "engines/stale-guard.js",
     "engines/stall.js",
+    "engines/state-pollution-filter.js",
     "engines/stealth-infiltration.js",
     "engines/storage-forecast.js",
     "engines/store-merge.js",
@@ -476,6 +479,7 @@
     "engines/tactical-combat.js",
     "engines/takeover-yield.js",
     "engines/tenancy-rent.js",
+    "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
     "engines/thread-sprout.js",
     "engines/thread-visibility.js",
@@ -1034,6 +1038,7 @@
     "engines/phase-transition.js",
     "engines/pilgrim-flow.js",
     "engines/plan-audit.js",
+    "engines/plan-baseline-guard.js",
     "engines/plan-roster.js",
     "engines/plan.js",
     "engines/playable-blueprint.js",
@@ -1193,6 +1198,7 @@
     "engines/siege-attrition.js",
     "engines/silver-assay.js",
     "engines/sim-rehearsal.js",
+    "engines/slot-cap-enforcer.js",
     "engines/slot-format.js",
     "engines/social-legacy.js",
     "engines/solo-voice.js",
@@ -1205,6 +1211,7 @@
     "engines/stage.js",
     "engines/stale-guard.js",
     "engines/stall.js",
+    "engines/state-pollution-filter.js",
     "engines/stealth-infiltration.js",
     "engines/storage-forecast.js",
     "engines/store-merge.js",
@@ -1226,6 +1233,7 @@
     "engines/tactical-combat.js",
     "engines/takeover-yield.js",
     "engines/tenancy-rent.js",
+    "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
     "engines/thread-sprout.js",
     "engines/thread-visibility.js",
@@ -11531,6 +11539,82 @@
    "stateKeys": [
     "worldaxis_director_plan_log_settings_v1"
    ],
+   "consumedBy": []
+  },
+  "engines/plan-baseline-guard.js": {
+   "ns": [
+    "planBaselineGuard"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/tension-wakeup.js": {
+   "ns": [
+    "tensionWakeup"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/state-pollution-filter.js": {
+   "ns": [
+    "statePollutionFilter"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/slot-cap-enforcer.js": {
+   "ns": [
+    "slotCapEnforcer"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
    "consumedBy": []
   },
   "engines/reader-memory.js": {

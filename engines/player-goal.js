@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/player-goal.js (v2.624.0) — V35 玩家面 EXV35-14：玩家长志
+ * WorldAxis engines/player-goal.js (v2.630.0) — V35 玩家面 EXV35-14：玩家长志
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   待办是一件事，长志是一个方向（「想把这间药铺盘下来」要走几十轮）：
@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.624.0';
+  const VERSION = '2.630.0';
   const LS_KEY = 'worldaxis_playerGoal_settings_v1';
   const DEF = { enabled: true, maxRows: 20, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerGoal', bounds: { maxRows: [8, 200], maxText: [40, 400] } };
