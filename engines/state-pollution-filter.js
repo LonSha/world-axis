@@ -22,7 +22,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = root.WorldAxis = root.WorldAxis || {};
-  const VERSION = '2.644.0';
+  const VERSION = '2.645.0';
   const MAX_DEPTH = 4;
   const MAX_ARRAY = 30;
   const LONG_TEXT = 600;

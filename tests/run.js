@@ -1193,6 +1193,20 @@ const LOAD = [
   //   关着时 buildBlock / stage / note 全返回空且零写入 ⇒ 装载本身不改任何既有读数。
   'engines/director-redline.js', 'engines/director-review.js',
   'engines/director-plan-log.js',
+  // v2.645.0（R330）：全量回归第 36 节 / 第 86 节同时红了，红的是同一件事 ——
+  //   这四台（NDE-V5 缝合四内核，v2.629.0 落地）在 index.js 的 LOAD_ORDER 里，
+  //   在这份 LOAD 里**没有**。后果不是「少跑几条判据」，而是**四台在无头环境根本不存在**：
+  //     compat/mvu.js:26,27 调 statePollutionFilter.sanitize、
+  //     engines/director-plan-log.js:232,237 调 planBaselineGuard.guard、
+  //     engines/thread-sprout.js:62,63 调 slotCapEnforcer.enforce
+  //   ⇒ 出口面契约报「悬空引用 6 处」；tool-diag 报「模块装载清单零缺失」红。
+  //   上一轮（v2.644.0 B 组）把它们补进了 MODULE_EXPORTS —— 那只是让**声明表**认识它们，
+  //   运行时仍不存在，于是声明表反过来把缺口说清了（改对了方向：红是真相，绿才是骗人）。
+  //   位置与 index.js LOAD_ORDER 同序：director-plan-log 之后（读它的 plan 与基线）。
+  'engines/plan-baseline-guard.js',
+  'engines/tension-wakeup.js',
+  'engines/state-pollution-filter.js',
+  'engines/slot-cap-enforcer.js',
   // v2.618.0（V30 建模读世界的人 · Reader Surface，EXV30-1~9 + OPV30-2/3）：十一台新引擎进
   //   无头装载面。与 index.js LOAD_ORDER 同序、同名（本文件是第二份装载清单，缺一处
   //   即「见证表写了、装载面没给模块 ⇒ 整段静默跳过」，见 act.js / chrono.js 处同规格注释）。
@@ -9002,6 +9016,67 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
     const nsMissing2800 = Object.keys(OWNER2800)
       .filter(function (ns) { return !SURF2800[ns] && UI_NS2800.indexOf(ns) < 0; });
     assert(nsMissing2800.length === 0, '出口面契约：声明表登记的非可选命名空间全部可解析（缺 ' + nsMissing2800.join('、') + '）');
+
+    // ── v2.645.0（R330）：装载面同源 ——「第二份清单」不许自己长 ──
+    //   病（本轮全量回归实测）：NDE-V5 四内核（v2.629.0 落地）在 index.js 的 LOAD_ORDER 里，
+    //   在**本文件的 LOAD 里没有**。后果不是「少跑几条判据」，而是那四台在无头环境**根本不存在**：
+    //     compat/mvu.js:26,27            → WA.statePollutionFilter.sanitize
+    //     engines/director-plan-log.js:232,237 → WA.planBaselineGuard.guard
+    //     engines/thread-sprout.js:62,63 → WA.slotCapEnforcer.enforce
+    //   于是本块报「悬空引用 6 处」，而**调用方一行都没写错**（四台的导出面完全正常，实测）。
+    //   这类漂移此前零判据看着，且它比红更难发现：LOAD 少一个模块 ⇒ 依赖它的专锁跑不起来就
+    //   「静默跳过」，跳过不会有人看，红才会。
+    //   口径：产品面 = LOAD_ORDER ∪ LAZY_ORDER − ui/*（UI 层由 ui-gate-sync 另装，不进无头装载），
+    //   与 LOAD **集合相等**。用集合而不是计数：计数相等可以是两个都数错了。
+    //   解析式与 tests/module-registry-gate.js 逐字同式（它算的是同一个面），并拿它写出的账本
+    //   loadOrderCount 做**第三种读法**的交叉核：两种读法不同值就红，防止本条自己解析错。
+    const pickList3300 = function (src, decl, tail) {
+      const m = src.match(new RegExp(decl + ' = \\[([\\s\\S]*?)\\n' + tail));
+      if (!m) return [];
+      return (m[1].match(/'([^']+\\.js)'/g) || []).map(function (x) { return x.slice(1, -1); });
+    };
+    const parity3300 = function (eager, lazy, load) {
+      const prod = [], seen = {};
+      eager.concat(lazy).forEach(function (f) {
+        if (f.indexOf('ui/') === 0 || seen[f]) return;
+        seen[f] = 1; prod.push(f);
+      });
+      const ps = {}, ls = {};
+      prod.forEach(function (f) { ps[f] = 1; });
+      load.forEach(function (f) { ls[f] = 1; });
+      return {
+        prod: prod.length, load: load.length,
+        miss: prod.filter(function (f) { return !ls[f]; }),
+        extra: load.filter(function (f) { return !ps[f]; })
+      };
+    };
+    const idxTxt3300 = fs.readFileSync(path.join(BASE, 'index.js'), 'utf8');
+    const runTxt3300 = fs.readFileSync(path.join(BASE, 'tests', 'run.js'), 'utf8');
+    const eager3300 = pickList3300(idxTxt3300, 'const LOAD_ORDER', '  \\];');
+    const lazy3300 = pickList3300(idxTxt3300, 'const LAZY_ORDER', '  \\];');
+    const load3300 = pickList3300(runTxt3300, 'const LOAD', '\\];');
+    assert(eager3300.length > 600 && lazy3300.length > 40 && load3300.length > 600,
+      '装载面同源（环境）：三份清单都真解析出来了（LOAD_ORDER ' + eager3300.length
+      + ' / LAZY_ORDER ' + lazy3300.length + ' / LOAD ' + load3300.length
+      + '）—— 解析失败会退化成「三个空集相等」的假绿，故先钉非空');
+    const led3300 = JSON.parse(fs.readFileSync(path.join(BASE, 'tests', 'module-registry-ledger.json'), 'utf8'));
+    assert(led3300.loadOrderCount === eager3300.length,
+      '装载面同源（交叉核）：本条解析的 LOAD_ORDER 条数与账本 loadOrderCount 同值（本条 '
+      + eager3300.length + ' / 账本 ' + led3300.loadOrderCount
+      + '）—— 两个读法不同值说明有一处解析口径错了，先修口径再谈漂移');
+    const par3300 = parity3300(eager3300, lazy3300, load3300);
+    assert(par3300.miss.length === 0 && par3300.extra.length === 0,
+      '装载面同源：LOAD_ORDER ∪ LAZY_ORDER − ui ≡ tests LOAD（缺 ' + par3300.miss.length
+      + ' / 多 ' + par3300.extra.length + '；产品面 ' + par3300.prod + ' / 装载面 ' + par3300.load + '）'
+      + (par3300.miss.length ? ' 缺：' + par3300.miss.slice(0, 6).join('、') : '')
+      + (par3300.extra.length ? ' 多：' + par3300.extra.slice(0, 6).join('、') : '')
+      + ' —— 缺一处即「见证表写了、装载面没给模块」，依赖它的调用点全成悬空引用');
+    const negMiss3300 = parity3300(eager3300, lazy3300, load3300.slice(1));
+    assert(negMiss3300.miss.length === 1 && negMiss3300.extra.length === 0,
+      '（负向）从装载面删掉一项 ⇒ 必报缺 1（实 ' + negMiss3300.miss.length + '）—— 绿不是因为判据不会红');
+    const negExtra3300 = parity3300(eager3300, lazy3300, load3300.concat(['engines/__absent_probe__.js']));
+    assert(negExtra3300.extra.length === 1 && negExtra3300.miss.length === 0,
+      '（负向）往装载面塞一项不存在的 ⇒ 必报多 1（实 ' + negExtra3300.extra.length + '）');
   }
   } // end v2.8.0 block
   section('v2.8.0 块2：本轮修掉的三处悬空引用（含各自的现场证据）');
@@ -17164,7 +17239,7 @@ const LEGAL_GHOST_2390 = "core/rx-kit.js:3,engines/anti-omniscience.js:1,engines
     // v2.542.0：自挂载 UI 文件（journal / console）的名不进上面的同宽集合（前提不成立：它们
     //   不渲染进 #wa-panel）。但「排除」必须可分辨于「没扫到」—— 故另立一条非空断言：
     //   两文件的名只允许走 selfMounted 这一组，且组内必须有名字。
-    assert(srcNames.selfMounted && Object.keys(srcNames.selfMounted.files).length === 3 /* v2.624.0（MY-1）：第三份自挂载面 = 手札「我的」页（journal 覆盖层内，不进 #wa-panel） */
+    assert(srcNames.selfMounted && Object.keys(srcNames.selfMounted.files).length === 4 /* v2.624.0（MY-1）：第三份 = 手札「我的」页；v2.645.0（R330）：第四份 = 手札「存档」页（同为 journal 覆盖层内，不进 #wa-panel） */
       && srcNames.selfMounted.sites >= 3 && Object.keys(srcNames.selfMounted.names).length >= 2,
       'v2109/a11y: 自挂载两文件的名单独成组、未被静默丢弃（实文件 '
       + Object.keys((srcNames.selfMounted || {}).files || {}).join(',')
@@ -23858,7 +23933,7 @@ await runScript('./story-window-evidence-v2518.js');
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
     //   v2.623.0 跟位：2.620.0 → 2.623.0（本批 V35 十八台 + V36 十八台；升版只改这一处，
     //   漏改就是全量两红：本段严格相等断言 + U9 事实报告的「runPins 钉 0 处」。）
-    const __wantPin293 = '2.644.0';
+    const __wantPin293 = '2.645.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');

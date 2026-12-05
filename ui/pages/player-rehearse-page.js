@@ -26,7 +26,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.644.0';
+  const VERSION = '2.645.0';
   function absenceOf(nsName, file) {
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';

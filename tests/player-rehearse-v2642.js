@@ -183,7 +183,7 @@ console.log('E 注入面');
   const html = WA.playerRehearsePage.page({}, {});
   a(/缺注入符号/.test(html), 'E1 降级行');
   a(html.indexOf('假如') < 0, 'E2 不半渲染');
-  a(WA.playerRehearsePage.VERSION === '2.644.0', 'E3 版本');
+  a(WA.playerRehearsePage.VERSION === '2.645.0', 'E3 版本');
   a(WA.playerRehearsePage.IDS.length === 8 && WA.playerRehearsePage.FILES.length === 8, 'E4 IDS/FILES');
   a(Array.isArray(WA.playerRehearsePage.NO_SWITCH) && WA.playerRehearsePage.NO_SWITCH.length === 3
     && WA.playerRehearsePage.NO_SWITCH.indexOf('bounds') >= 0, 'E5 NO_SWITCH 3 项（机器读数）');

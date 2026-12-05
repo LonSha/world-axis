@@ -27,7 +27,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = root.WorldAxis = root.WorldAxis || {};
-  const VERSION = '2.644.0';
+  const VERSION = '2.645.0';
   const WINDOW_MS = 60000;
   const FERMENTATION_LOCK = 3;
   const BLUEPRINT_MAX_LIFESPAN = 8;

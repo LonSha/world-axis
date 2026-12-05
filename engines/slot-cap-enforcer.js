@@ -22,7 +22,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = root.WorldAxis = root.WorldAxis || {};
-  const VERSION = '2.644.0';
+  const VERSION = '2.645.0';
   const DEFAULT_CAPS = { threads: 12, seeds: 20, clocks: 12, sparks: 24, cold: 4 };
   const URGENCY_RANK = { ready: 3, brewing: 2, casual: 1 };
 

@@ -294,7 +294,14 @@ const SELF_MOUNTED = {
   // v2.624.0（MY-1）：手札新增的第 6 个页签「我的」。它和 ui/journal.js 同住那个自挂载
   //   覆盖层（#wa-journal），**不进 #wa-panel**；不登记的话，「删掉这条」会进源面同宽
   //   集合而 DOM 侧永远数不到它 —— 实测正是它把「名源两侧同宽」顶成 201 vs 202。
-  'ui/pages/journal-ledger-page.js': '手札「我的」页：渲染进 journal 的自挂载覆盖层 #wa-journal，不在 #wa-panel 内'
+  'ui/pages/journal-ledger-page.js': '手札「我的」页：渲染进 journal 的自挂载覆盖层 #wa-journal，不在 #wa-panel 内',
+  // v2.645.0（R330）：同病第二次，且证据形态一模一样。手札「存档」页（v2.628.0 R313 落地）
+  //   也住在 #wa-journal 覆盖层（ui/journal.js 调 player-saves-page 的页面体），可它没登记在这张
+  //   清单里 —— 于是 `aria-label="存档名字"` 进了「源面同宽集合」，而 DOM 侧只走 #wa-panel，
+  //   永远数不到它，把「名源两侧同宽」顶成 201 vs 202（恒红）。
+  //   判据没写错：错的是「哪些名不进 #wa-panel」这张清单漏了一份。清单不会自己长 —— 这是本仓
+  //   第三次在同一处踩到「手写登记表 + 新增页面」的组合（v2.409.0 补登 world-reader 同病）。
+  'ui/pages/player-saves-page.js': '手札「存档」页签：渲染进 journal 的自挂载覆盖层 #wa-journal，不在 #wa-panel 内'
 };
 function srcLabelNames(root) {
   const base = root || BASE;

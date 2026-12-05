@@ -35,7 +35,7 @@ const ROOT = path.resolve(__dirname, '..');
 const REL = 'engines/plan-baseline-guard.js';
 const PLAN_LOG_REL = 'engines/director-plan-log.js';
 const INDEX_REL = 'index.js';
-const WANT_VER = '2.644.0';
+const WANT_VER = '2.645.0';
 let PASS = 0, FAIL = 0;
 const a = (ok, msg) => { if (ok) PASS++; else { FAIL += 1; console.log('  ✗ ' + msg); } };
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -94,9 +94,9 @@ a(String(stale.reason).indexOf('20') >= 0 && String(stale.reason).indexOf('26') 
   'B9 stale 文案带出基线楼层与当前楼层（诊断面能念人话）');
 a(String(stale.reason).indexOf('王城易主') >= 0, 'B10 stale 文案带出转折理由原文');
 a(stale.baseFloor === 20 && stale.currentFloor === 26, 'B11 返回体回显两个楼层（不是只回码）');
-a(G.describe('stale').indexOf('基线漂移') === 0,
+a(WA.planBaselineGuard.describe('stale').indexOf('基线漂移') === 0,
   'B12 describe(stale) 给出静态人话（现场理由在其上叠楼层与来由，两者不是同一份文本）');
-a(G.describe('不存在的码') === '不存在的码', 'B13 describe 未知码原样回显（不编造人话）');
+a(WA.planBaselineGuard.describe('不存在的码') === '不存在的码', 'B13 describe 未知码原样回显（不编造人话）');
 // 理由超长截断：200 字上限（防把整段正文塞进码面）
 const longReason = '甲'.repeat(300);
 const st2 = g({ baseFloor: 1 }, { floor: 2, pendingTopologyChange: true, changeReason: longReason });

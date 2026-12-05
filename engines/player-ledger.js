@@ -41,7 +41,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.644.0';
+  const VERSION = '2.645.0';
 
   /** 单簿最多取多少条（各簿 list() 自己把 limit 夹在 1..200）。 */
   const PER_BOOK = 200;
