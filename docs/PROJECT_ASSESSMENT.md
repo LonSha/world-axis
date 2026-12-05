@@ -19,7 +19,7 @@
 
 - 命名空间 **587** 个 `WA.*`；玩家手札 **24** 个页签；测试/产品行数比 **0.94**。
 - 依赖：**零依赖 / 无 `package.json` / 无 CI / 不发 Release**（内存全走 `localStorage`）。
-- 门禁现场（R329 收口那一趱）：readings **61**（refs **15,231** / 命名空间 720 / 成员 7,183 / 死子面 **2,216 / 6 / 983**）· module-cycle **65**（装载期 653 + 调用期 4,925 = 5,578）· dead-export **✓ ledgerDrift 空** · contract-scan **55** · ns-consumer **72** · gates-doc **35** · version-consistency **26** · version-surface **14** · q1-load-integrity 全绿。
+- 门禁现场（R330 收口那一趟）：readings **61**（refs **15,235** / 命名空间 724 / 成员 7,204 / 死子面 **2,217 / 6 / 997**；`plan-readings` 16 条可复算读数全等）· module-cycle **65**（装载期 653 + 调用期 4,925 = 5,578）· dead-export **✓ ledgerDrift 空** · contract-scan **55** · ns-consumer **72** · gates-doc **35** · version-consistency **26** · version-surface **14** · q1-load-integrity 全绿。
 - 死子面账本**首次三者同源**：冻结常量 2,216 = 账本 2,216 = 现场 2,216（R329 前是 2,216 / 2,320 / 2,218）。
 - **R330 新增结构判据「装载面同源」**：`LOAD_ORDER ∪ LAZY_ORDER − ui/*` 必须与 `tests/run.js` 的 `LOAD` **集合相等**（含两向自证）。现状 **702 = 702**、双向差集 0（686 + 63 − 47）。这条补的是本仓此前**零判据**的一面：第二份手写装载清单漏一个模块，依赖它的专锁跑不起来就「静默跳过」，跳过不会有人看。
 
