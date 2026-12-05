@@ -11887,3 +11887,56 @@ readings 现场：refs **15190** / 命名空间 **718** / 成员 **7170** / 死�
 ③ 不碰 score / note / compose / plan / hide 这些写口；不建 DOM；
 ④ 本页只读**读者侧账**，不读世界状态，也不改注入顺序；
 ⑤ 「读感」一词在页面里指「读者读到的体感」，不是阅读速度义。
+## R327 · v2.642.0 · 18 项清欠批 · 第 17 项：玩家「推演」页（要是那样呢，第一次有账）
+> **落点**：一页八块，八条读口；代码、专锁、接线、抬版四处同轮。本页**不动零读账本** —— 八台本就不在账本里。
+### 本批干了什么
+手札第 22 个页签「推演」，插在「读感」与「设置」之间。八台引擎：`counterfactualSandbox` / `simRehearsal` /
+`takeoverYield` / `observationProjection` / `successGrade` / `worldBounds` / `weightedDraw` / `proactive`
+（页面 `ui/pages/player-rehearse-page.js`，211 行；专锁 `tests/player-rehearse-v2642.js`，206 行 66 项）。
+前六页接的都是「现状」，这一页接的是**要是那样呢**：假想跑了几条、排练过几轮、接管/让位几回、
+观察投影投了几次、成败定了几级、世界边界推过几道、抽签抽了几把、主动拉取拉了几次。
+### 三个新东西
+1. **开关是第六种口径 2 + 3 + 3**：`getSettings()` 2（simRehearsal / takeoverYield）、
+   `settings()` 3（observationProjection / successGrade / weightedDraw）、**无开关读口** 3
+   （counterfactualSandbox / worldBounds / proactive）⇒「关着的」恰 **5 处**，不是 8 处。
+   专锁 D5 钉死「getSettings 恰 2 / settings 恰 3 / 开关行恰 5」，`NO_SWITCH: ['sandbox','bounds','proactive']`
+   作为机器读数直接暴露给专锁。**第六种口径与 R320–R326 的五种并存，谁照抄上一页谁当场红。**
+2. **拒收字段的第三个变体 `refusals`**：前两批用过 `refused`（R326）、`rejected` / `badInput`（R324）。
+   worldBounds 自己叫 `refusals` —— 名字不同不是笔误，是它自己的口径。逐块按真字段写，
+   合并成一个「异常数」会把归因（谁挡的、谁给的错）丢掉。专锁 E5 钉「按块写的是真字段名」。
+3. **时间戳不渲染的纪律延续**：`proactive.lastPullAt` 是时间戳 ⇒ 不渲染（同 R326：没有格式化器就不说，
+   0 不许说成「刚刚」）。专锁 N3 把 `lastPull` 换成 `lastPullAt` 后判据必红。
+### 两个真坑（都在判据侧）
+1. **E5 把块 id 写成 ns 名**：`NO_SWITCH` 里该写 `'bounds'`（块 id），首版写了 `'worldBounds'`（ns 名）⇒
+   三条无开关块的判据在**空集**上恒真。这不是「写错一个字符串」，是判据的输入面与页面的实际键名不同源。
+2. **N3 锚点写成了不存在的形状**：破坏锚点写成 `['拒绝过 ' + n + ' 次。'`（页面里没有这个拼接形态），
+   N0「破坏锚点恰中 1 次」当场打成 0 次拦下。改成真形状 `'拒绝过 ' + n + ' 次。'` 后零值断言才真被咬住。
+   **这是本仓第九次同源教训：锚点必须取自页面真形状，不能取自「我以为它会怎么写」。**
+### 顺手清偿一条跨七轮的欠债（本轮抓到的最值钱的一条）
+- **现场**：`node tests/module-cycle-gate-v2107.js` 报 **FAIL 8 / 65**，八条全是读数常量（文件面 / 边恒等式 /
+  LOAD_ORDER / 命名空间三面 / ns 面差 / 零读 / 登记面在用 / 账本缺项）。
+- **不是本轮引入的**：`git worktree add /tmp/wahead HEAD` 在上一提交上独立跑，同样 **FAIL 8 / 65**
+  （748/748/744 对常量 742）。差值是 6 —— 正好是 R321–R326 六页。
+- **根因**：这八条读数由 `tools/sync-e2e-readings.js` 以「单一真源」口径回填，而 R321–R326 六轮
+  **都没跑过它**。`--verify` 现场报 18 项与账本不同源（含 `tests/run.js` 的 `deadNsCount` 48 → 28 ——
+  这条自 R326 把零读面 36 降到 28 时**就该跟着走**，漏了）。
+- **修法**：`--write` 回填 18 项（写后复核通过、`.bak` 保留）→ `--verify` rc=0 → 门禁 **pass（65 项）**。
+  回填后的现场：文件面 749 / 有引用 745 / 装载期 653 + 调用期 4915 = 5568 / LOAD_ORDER 685 /
+  命名空间 792 · 713 · 768 / 零读 28 / 登记面 61·68 / 账本缺项 47。
+  **这是「读数跟位」与「版本抬升」两件事被混为一谈的代价：抬版机械跟随跑得很干净，读数回填没人提就断了六轮。**
+### 门禁读数（现场）
+`player-rehearse-v2642` **66/0**（首跑 63/3：E5 块 id 写成 ns 名 + N3 锚点形状不存在）· player-readfeel 69 ·
+player-gatekeep 77 · player-origin 76 · player-housekeep 72 · player-bearing 71 · player-surface 75 ·
+player-aftermath 70 · player-ledger 62 · player-civic 61 · player-works 72 · player-world 67 · player-know 84 ·
+module-cycle 65（读面 **768** / LOAD_ORDER **685**）· segment-extract 128 · readings **61**（refs **15205** /
+命名空间 **719** / 成员 **7176** / 死子面 **2233/6/977** / 仅测试 629 / 站点 25 / 台账 2.642.0）· gates-doc 35 ·
+q9 · contract-scan 55 · gate-timeout 54（**119** 处武装）· ns-consumer **72**（零读账本 **28 不动**）·
+version 锚点 24 / version-surface 14 · test-surface-gate 全绿 · o7-plan-tree · readme-slim · dead-export ·
+export-contract · sync-e2e-readings `--verify` rc=0。
+### 如实边界
+① 本批只做第 17 项，**不声称全量回归跑过**；
+② 八台**不在** `tests/ns-consumer-ledger.json` 里（V30 读者面那批留下的条目不含它们）⇒
+   `BASE_DEAD_NS` **28 不动**，本页是本批第一页「接上了但账本无需瘦身」；
+③ `dead-export` 的冻结面与现场有 87 条差（dead 2320 vs 2233 / dataOnly 946 vs 977），
+   **在上一提交上同样存在**（`sync-hardcoded --check` 两处读数一致复现）⇒ 属历史欠债，本轮不动；
+④ 无开关读口的三台，页面上**不出现**开关行（缺就是缺，不编）；不碰 fork / simulate / draw / pull 这些写口。
