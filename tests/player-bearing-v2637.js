@@ -139,7 +139,7 @@ console.log('A 接线面');
   a(posPage > 0 && posJournal > 0 && posPage < posJournal, 'A2 页面排在 ui/journal.js 之前');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'bearing', label: '\u573a\u9762' \}/.test(jr), 'A3 TABS 里有「场面」页签');
-  a(/'aftermath', 'surface', 'bearing', 'settings'\]/.test(jr), 'A4 enums.tab 里落在文面与设置之间（闭合集合，漏了归一回 now 且零报错）');
+  a(/'aftermath', 'surface', 'bearing', 'housekeep', 'settings'\]/.test(jr), 'A4 enums.tab 里落在文面与设置之间（闭合集合，漏了归一回 now 且零报错）');
   a(/bearing: pageBearing/.test(jr), 'A5 PAGES 表里 bearing -> pageBearing');
   a(/function pageBearing\s*\(/.test(jr), 'A6 pageBearing 函数在位');
   a(/bearing: '<path/.test(jr), 'A7 IC 表有 bearing 图标（缺 key 会渲染 undefined）');
@@ -148,7 +148,7 @@ console.log('A 接线面');
   const tabsIdx = jr.indexOf('const TABS');
   const labels = (jr.slice(tabsIdx, jr.indexOf('];', tabsIdx)).match(/label: '([^']+)'/g) || [])
     .map(function (x) { return x.replace(/label: '/, '').replace(/'$/, ''); });
-  a(labels.length === 18 && rd.indexOf(labels.join(' / ')) >= 0,
+  a(labels.length === 19 && rd.indexOf(labels.join(' / ')) >= 0,
     'A9 README 页名与 TABS 逐字逐序（实 ' + labels.length + ' 个：' + labels.join('/') + '）');
   const copies = [
     ['tests/run.js', /'playerBearingPage'/],

@@ -149,14 +149,16 @@ const TIMEOUT_ARMED = {
   // v2.632.0（R317）：「运转」页专锁。同一套预算：真跑 6 组 + 5 次负控制（每次都要重跑渲染），
   //   1344000ms 是实际耗时的数千倍以上，与上六把专锁同档。
   'player-works-v2632': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
-  // v2.637.0（R318）：「世道」页专锁。同一套预算：真跑 6 组 + 5 次负控制（每次都要重跑渲染）。
+  // v2.638.0（R318）：「世道」页专锁。同一套预算：真跑 6 组 + 5 次负控制（每次都要重跑渲染）。
   'player-civic-v2633': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'player-ledger-v2634': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'player-aftermath-v2635': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
-  // v2.637.0（R321）：「文面」页专锁。同一套预算：八块渲染 + 7 次负控制（每次都要重跑渲染）。
+  // v2.638.0（R321）：「文面」页专锁。同一套预算：八块渲染 + 7 次负控制（每次都要重跑渲染）。
   'player-surface-v2636': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
-  // v2.637.0（R322）：「场面」页专锁。同一套预算：八块渲染 + 7 次负控制（每次都要重跑渲染）。
+  // v2.638.0（R322）：「场面」页专锁。同一套预算：八块渲染 + 7 次负控制（每次都要重跑渲染）。
   'player-bearing-v2637': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
+  // v2.638.0（R323）：「内务」页专锁。同一套预算：八块渲染 + 12 次负控制（每次都要重跑渲染）。
+  'player-housekeep-v2638': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'nde-plan-baseline-guard-v2630': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'nde-tension-wakeup-v2630': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
   'nde-state-pollution-filter-v2630': { value: 1344000, mode: 'spawn', optionKey: 'timeout', killSignal: 'killSignal' },
@@ -595,6 +597,8 @@ const ARMED_SITES = [
     anchor: "const rPSV2636 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-surface-v2636.js')]," },
   { key: 'player-bearing-v2637', mode: 'spawn', kill: true,
     anchor: "const rPBV2637 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-bearing-v2637.js')]," },
+  { key: 'player-housekeep-v2638', mode: 'spawn', kill: true,
+    anchor: "const rPHV2638 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-housekeep-v2638.js')]," },
   { key: 'nde-plan-baseline-guard-v2630', mode: 'spawn', kill: true,
     anchor: "const rnPBG2630 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/nde-plan-baseline-guard-v2630.js')]," },
   { key: 'nde-tension-wakeup-v2630', mode: 'spawn', kill: true,
@@ -737,12 +741,13 @@ const GATES = [
   { key: 'player-world-v2631', rel: 'tests/player-world-v2631.js', argv: ['tests/player-world-v2631.js'], kind: 'spawn', raw: 900, why: 'R316 玩家「世间」面专锁（十三块一条读口 / 缺席≠空 / 拒收码不翻译 / 零写）' },
   // v2.632.0（R317）：「运转」页专锁（十二块一条读口 / 三种形状不塌 / 拒收码不翻译 / 零写）。
   { key: 'player-works-v2632', rel: 'tests/player-works-v2632.js', argv: ['tests/player-works-v2632.js'], kind: 'spawn', raw: 900, why: 'R317 玩家「运转」面专锁（十二块一条读口 / 缺席≠空 / 拒收码不翻译 / 零写）' },
-  // v2.637.0（R318）：「世道」页专锁（六块一条投影口 / 缺席≠空 / 拒收码不翻译 / 零写）。
+  // v2.638.0（R318）：「世道」页专锁（六块一条投影口 / 缺席≠空 / 拒收码不翻译 / 零写）。
   { key: 'player-civic-v2633', rel: 'tests/player-civic-v2633.js', argv: ['tests/player-civic-v2633.js'], kind: 'spawn', raw: 900, why: 'R318 玩家「世道」面专锁（六块一条投影口 / 缺席≠空 / 拒收码不翻译 / 零写）' },
   { key: 'player-ledger-v2634', rel: 'tests/player-ledger-v2634.js', argv: ['tests/player-ledger-v2634.js'], kind: 'spawn', raw: 900, why: 'R319 玩家「底账」面专锁（六块一条投影口 / 缺席≠空 / 拒收码不翻译 / 零写）' },
   { key: 'player-aftermath-v2635', rel: 'tests/player-aftermath-v2635.js', argv: ['tests/player-aftermath-v2635.js'], kind: 'spawn', raw: 900, why: 'R320 玩家「余绪」面专锁（五块 stat + 三块行集口 / 未以 ok 回报不当空态 / 零写）' },
   { key: 'player-surface-v2636', rel: 'tests/player-surface-v2636.js', argv: ['tests/player-surface-v2636.js'], kind: 'spawn', raw: 900, why: 'R321 玩家「文面」面专锁（七块 faults 摊开 + 八块总开关 / 不同族单写 / 零写）' },
   { key: 'player-bearing-v2637', rel: 'tests/player-bearing-v2637.js', argv: ['tests/player-bearing-v2637.js'], kind: 'spawn', raw: 900, why: 'R322 玩家「场面」面专锁（refused/badInput 分段受限 + 无开关读口 / 逐块切段 / 零写）' },
+  { key: 'player-housekeep-v2638', rel: 'tests/player-housekeep-v2638.js', argv: ['tests/player-housekeep-v2638.js'], kind: 'spawn', raw: 900, why: 'R323 玩家「内务」面专锁（两种开关读口各 4 / 关掉了分支恰 8 / faults 摊开 / 零写）' },
   { key: 'nde-plan-baseline-guard-v2630', rel: 'tests/nde-plan-baseline-guard-v2630.js', argv: ['tests/nde-plan-baseline-guard-v2630.js'], kind: 'spawn', raw: 900, why: 'R315 规划基线漂移拦截专锁（五码各一条真现场 / 发酵与越层两把尺 / 破坏副本两向）' },
   { key: 'nde-tension-wakeup-v2630', rel: 'tests/nde-tension-wakeup-v2630.js', argv: ['tests/nde-tension-wakeup-v2630.js'], kind: 'spawn', raw: 900, why: 'R315 张力唤醒判定专锁（十二条顺序判据 / 发酵锁顺序 / 熔断边界含等号）' },
   { key: 'nde-state-pollution-filter-v2630', rel: 'tests/nde-state-pollution-filter-v2630.js', argv: ['tests/nde-state-pollution-filter-v2630.js'], kind: 'spawn', raw: 900, why: 'R315 世界变量污染清洗专锁（两条正则两向 / 深度与数组上限 / stat_data 优先）' },

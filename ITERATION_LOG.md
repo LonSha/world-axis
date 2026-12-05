@@ -11662,3 +11662,73 @@ readings 现场：refs **15125** / 命名空间 **714** / 成员 **7149** / 死�
 ④ 四台带 `lastReason`（`factionChronicle` / `subtextTension` 有，其余没有）⇒ 页面只说「上一次：<原因>」，
    不把 `lastReason` 渲染成状态本身；这是口径，不是漏接；
 ⑤ 「场面」一词在页面里指「社交场面上的体面与失礼」，不是战斗/场景切分义 —— 页签命名沿用项目既有说法。
+
+## R323 · v2.638.0 · 18 项清欠批 · 第 13 项：玩家「内务」页（房子里那点卫生，第一次有账）
+> **落点**：一页八块，八条读口；代码、专锁、接线、抬版四处同轮，读数全部现场跑出来。
+### 本批干了什么
+延续 R316–R322 的聚合页策略：手札第 19 个页签「内务」，插在「场面」与「设置」之间。
+当前页签秩序：此刻 / 远方 / 人物 / 线索 / 我的 / 身家 / 行动 / 待办 / 存档 / 所知 / 世间 / 运转 / 世道 / 底账 / 余绪 / 文面 / 场面 / 内务 / 设置。
+前七页接的都是「外面的事」；这一页接的是**房子里的卫生**：历史文本被清过几遍、旧消息藏了多少、
+社群便签贴了几张、选项板挂过几次、长对话被折过几回、延迟令牌排队多深、睡前的梦打了几个标记、
+临时条目扫掉了几条。八台引擎：`deepClean` / `autoHide` / `communityNote` / `choiceBoard` /
+`compactTiming` / `deferToken` / `dreamSettle` / `ephemeralScrub`
+（页面 `ui/pages/player-housekeep-page.js`，243 行；八块 `blockDeep` / `blockHide` / `blockNote` /
+`blockBoard` / `blockCompact` / `blockDefer` / `blockDream` / `blockScrub`；
+专锁 `tests/player-housekeep-v2638.js`，316 行 72 项）。
+### 本页的结构难题：开关读口**分两种形态**（与前几页都不同）
+- 四台叫 `getSettings()`：deepClean / autoHide / communityNote / choiceBoard；
+- 四台叫 `settings()`：compactTiming / deferToken / dreamSettle / ephemeralScrub。
+- 八台**都真有** `DEF.enabled = true` 且入口处都有 `if (!cfg.enabled) return …`
+  ⇒ 「被关掉了」分支必须有且**恰 8 处**（与「文面」页同数，但读口名一半不一样）。
+推论（本页最关键的一条）：**既不能照抄「文面」页（那页七台 getSettings）、也不能照抄「场面」页
+（那页一个都不许有）**。专锁 D5 把这条钉成读数：`WA.x.getSettings()` 恰 4 处、`WA.x.settings()` 恰 4 处，
+多一处少一处都红。方向相反的判据在相邻两项里并存，是刻意的。
+### 另一个差异：refused / faults 也不齐
+- 前三台：`faults` 分布 + `refused` + `blocked`；
+- 第四台 `choiceBoard`：有 `faults`，但拒收字段叫 **`rejects`**（点错了，不是规矩挡下）；
+- `deferToken`：有 `refused`、无 `faults`；
+- `compactTiming` / `dreamSettle` / `ephemeralScrub`：拒收字段分别叫 `bad` / `badType`。
+因此 `faultsLine` 只被四块使用，拒收口径**每块按自己的真字段写**；把 `rejects` / `bad` / `badType`
+合并成一个「异常数」会丢掉归因（该改调用还是该改规矩，合并后就看不出来了）。
+### 两个真坑（如实记下，都在判据侧）
+1. **`<h3>` 自带数字**：`critOffBranch` 首版用「整段不得出现数字」证明「关掉了就不念数字」，
+   结果被标题标签 `<h3>` 里的 `3` 咬住。改法是只取 `</h3>` 之后的 body 再扫。
+   这是本仓第七次同源教训：**判据的扫描面必须缩到它真该看的那一段**。
+2. **N2a 首跑就红**：不是页面的错，就是上面那条把原版也判成假 —— 「原版为真」那一向先拦住了。
+   这说明负控制的 A 向（原版必真）不是形式，它真能拦住写错的判据。
+### 接线与跟位（读数全部现场跑出来）
+- 四处 ns 副本同批：`tests/run.js` 的 UI_NS2800（`'playerHousekeepPage'`）、`tests/export-contract.js` 的 OPTIONAL、
+  `tests/module-cycle-gate.js` 的 UI_NS（带「读者是 ui/journal.js 的 pageHousekeep」注释）、
+  `engines/tool-diag-tables.js` 的映射表；`ui/journal.js` 装载点 + 页签五处（TABS / `enums.tab` / IC /
+  `pageHousekeep` / PAGES）+ `index.js` LOAD（排在 `ui/journal.js` 之前）+ README 页名行。
+  这次**一次到位**：R322 踩过的「登记了但没挂载」在本批落地前就补上了（`test-surface-gate` 直接全绿）。
+- `tests/gate-timeout.js` **三张表各 +1**（`TIMEOUT_ARMED` / 站点锚点表 / ratios 表），**114 → 115** 处武装。
+- `module-cycle-gate` 回 65：文件 744 → **745**、边 5523 → **5532**（装载期 653 不动，调用期 4870 → 4879，
+  九条新边 = 八台各一条 + journal 一条）、读面 752 → **753**、LOAD_ORDER 680 → **681**。
+- `segment-extract-v2400` 四处跟位：`BASE_SECTION_CC` 488 → **489**、`BASE_ASSERT_CC` 5314 → **5315**、
+  `BASE_TEST_FILES` 761 → **762**、A11 阈值 1796 → **1781**（run.js 24205 → 24220 行，+14 行全是接线与注释，
+  段体一行未动）。阈值仍按公式 26001 - runLines 算，不按「本批加了几行」推。
+- 七把老锁跟位：ledger / civic / works / world / aftermath / surface / **bearing** 的 A4 `enums.tab` 整段重写为
+  `'…', 'bearing', 'housekeep', 'settings']`，A9 `labels.length` 18 → 19；know 的 A4 同改，A10 八个下标
+  整段后移一位（`-9` → `-10` 起）并新增 `labels[len-2] === '内务'`。**A4 是整段字面串，不能只改数字。**
+- 抬版：`grep -rl '2.637.0'` 命中 85（js/json + plans），排除 `ITERATION_LOG.md`（历史叙述一字不改）、
+  `docs/gates.md`（生成器回填）、`ui/pages/player-bearing-page.js` 与 `tests/player-bearing-v2637.js`
+  （上一轮本批文件，自述版本与专锁 E3 钉着旧版），实改 **81**。随后 **11 把** `s3-*` 的 alternation 补 `|638`
+  （`|637)` → `|637|638)`）。这次连 tx2 / tx3 也一并补了（上一轮它们没被这条判据覆盖，但补上不坏）。
+- 生成器严格顺序：`sync-hardcoded --write`（readings 回 61）→ `evidence-index --write`（q9 回 69/0）→
+  `gen-gates-doc --write`（gates-doc 回 35）。三步都回绿。
+### 门禁读数（现场）
+`player-housekeep-v2638` **72/0**（首跑 71/1，`<h3>` 数字误命中修正后全绿）· player-bearing 71 · player-surface 75 ·
+player-aftermath 70 · player-ledger 62 · player-civic 61 · player-works 72 · player-world 67 · player-know 84 ·
+module-cycle 65 · segment-extract 128 · readings **61** · gates-doc 35 · q9 **69/0** · contract-scan 55 ·
+gate-timeout 54（**115** 处武装）· o7-plan-tree 69 · readme-slim 73 · version-surface 14 · ns-consumer 72 ·
+version 锚点 24 · dead-export / export-contract / iteration-log rc=0 ·
+`test-surface-gate` 全绿（762 文件 / 可达 **759** / spawn **84** / spawn 行 **115**）。
+readings 现场：refs **15143** / 命名空间 **715** / 成员 **7154** / 死子面 **2282 / 6 / 959** / 仅测试 633 / 站点 25 / 台账 version 2.638.0。
+### 如实边界
+① 本批只做第 13 项，**不声称全量回归跑过**（全量仍排在 18 项全部完成之后）；
+② 八台引擎本就不在零读面内，本批只声称「玩家读面新增八块」，不声称「零读面下降」；
+③ 本页只读**卫生账**，不碰 apply / scan / mount / scrub / push / register 这些写口，也不建 DOM；
+④ `choiceBoard` 的 `rejects` / `compactTiming` 的 `bad` / 后两台的 `badType` **不合并**：
+   三者的归属方不同（点错了 / 算不出来 / 类型给错），合并后就无法归因；这是口径，不是漏接；
+⑤ 「内务」一词在页面里指「房子里的清扫与收纳」，不是行政内务义 —— 页签命名沿用项目既有说法。
