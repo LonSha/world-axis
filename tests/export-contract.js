@@ -92,33 +92,33 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   // v2.632.0（R317）：手札「运转」页签渲染段（ui/pages/player-works-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerWorksPage',
-  // v2.643.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）—— 与
+  // v2.644.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerCivicPage',
-  // v2.643.0（R319）：手札「底账」页签渲染段（ui/pages/player-ledger-page.js）—— 与
+  // v2.644.0（R319）：手札「底账」页签渲染段（ui/pages/player-ledger-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerLedgerPage',
-  // v2.643.0（R320）：手札「余绪」页签渲染段（ui/pages/player-aftermath-page.js）—— 与
+  // v2.644.0（R320）：手札「余绪」页签渲染段（ui/pages/player-aftermath-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerAftermathPage',
-  // v2.643.0（R321）：手札「文面」页签渲染段（ui/pages/player-surface-page.js）—— 与
+  // v2.644.0（R321）：手札「文面」页签渲染段（ui/pages/player-surface-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerSurfacePage',
-  // v2.643.0（R322）：手札「场面」页签渲染段（ui/pages/player-bearing-page.js）—— 与
+  // v2.644.0（R322）：手札「场面」页签渲染段（ui/pages/player-bearing-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerBearingPage',
-  // v2.643.0（R323）：手札「内务」页签渲染段（ui/pages/player-housekeep-page.js）—— 与
+  // v2.644.0（R323）：手札「内务」页签渲染段（ui/pages/player-housekeep-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerHousekeepPage',
-  // v2.643.0（R324）：手札「来路」页签渲染段（ui/pages/player-origin-page.js）—— 与
+  // v2.644.0（R324）：手札「来路」页签渲染段（ui/pages/player-origin-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerOriginPage',
-  // v2.643.0（R325）：手札「把关」页签渲染段（ui/pages/player-gatekeep-page.js）—— 与
+  // v2.644.0（R325）：手札「把关」页签渲染段（ui/pages/player-gatekeep-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerGatekeepPage',
-  // v2.643.0（R326）：手札「读感」页签渲染段（与 tests/run.js 的 UI_NS2800 成对）。
+  // v2.644.0（R326）：手札「读感」页签渲染段（与 tests/run.js 的 UI_NS2800 成对）。
   'playerReadfeelPage',
-  // v2.643.0（R327）：手札「推演」页签渲染段（与 run.js 的 UI_NS2800 成对）。
+  // v2.644.0（R327）：手札「推演」页签渲染段（与 run.js 的 UI_NS2800 成对）。
   'playerRehearsePage',
   'playerStitchPage',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。

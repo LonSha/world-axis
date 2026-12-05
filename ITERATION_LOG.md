@@ -11997,3 +11997,34 @@ test-surface-gate 全绿 · o7-plan-tree 69 · readme-slim 73 · dead-export · 
 ② 八台仍不在零读账本里，故账本条目数与 `BASE_DEAD_NS` 均不动；
 ③ `dead-export` 冻结面与现场的历史差（R327 已登记）本轮未处理，`sync-hardcoded --check` 读数与上一提交一致；
 ④ 不碰 pick / sprout / note / plan / record / board / check / shift 这些写口；不建 DOM；不读世界状态。
+## R329 · v2.644.0 · 全量回归第一次真跑：逐把绿 ≠ 整趟绿，21 项红逐个处理
+
+- **起点不是新功能，是一次欠了 57 个版本的验证**：`v2.586.0` 之后再没跑过整趟 `node tests/run.js`（R315–R328 十四节都写着「不声称全量回归跑过」）。本批真跑，目的只是把「逐把门禁绿」换成「整趟绿」或「整趟红项清单」——结果拿到的是后者。
+- **整趟在第 202 节 / `v2.117.0` 附近被打断**：不是断言失败，是 node 进程被系统 OOM killer 拿走（8 GB 堆 + 11.3 GB 物理内存 + swap 已用 3.4 GB）。隔离副本 `run.log` 停在装载日志、无汇总行。**结论：这台设备物理上跑不完完整回归**，后续只能按 `--only-v-section` 分段跑（`tools/test-layers.js` 已给出「节 → 能否独跑」的归属表，共享上下文的节会 refuse 而不是假绿）。
+- **红项 21 条（另有 3 条是把「✗ 保存失败」这句提示文案误计入）**，按根因分六组，全部处理：
+
+  **A. 「锁绿而功能死」——本批最值钱的一条**
+  `ui/pages/player-gatekeep-page.js` 的两块（来源对账 / 计划名册）调 `WA.<ns>.stat()`，而 `engines/source-reconcile.js` / `engines/plan-roster.js` 的真源导出是 **`stats()`**。更深一层：`absenceOf(nsName, file)` 对所有八台一律检查 `typeof ns.stat !== 'function'`，于是这两块**在存在性检查这一步**就被判成「装载面残缺」，永远走不到读数据。专锁 `tests/player-gatekeep-v2640.js` 的假引擎同样硬写 `stat:`，所以它 70 项全绿——判据测的是假引擎，假引擎照着「我以为它会怎么写」造。修：`absenceOf` 增加 `readName` 参数、`BLOCKS` 每块补 `read` 字段（六台 `stat` / 两台 `stats`）、八处调用传 `cf.read`、两处 `port` 与调用点改 `stats()`。专锁同批改假引擎，并**新增 C2「形态同源」段**：mock 的读口名必须在真源文件里以「名:」出现（8 台 × 2 条 = 16 项），这类病灶以后会在锁里现形，而不是等到真宿主里两块永远说「读不出来」。
+
+  **B. 四台引擎漏登记诊断表（5 条红）**
+  `plan-baseline-guard` / `slot-cap-enforcer` / `state-pollution-filter` / `tension-wakeup` 在 2.62x–2.64x 期间引入时没进 `engines/tool-diag-tables.js` 的 `MODULE_EXPORTS`，`secModules` 把它们报成 `missing`（「真缺席」），诊断页判语因此出现阻断项。与 v2.409.0 补登 `world-reader` 同病：**清单是手写的，新引擎不会自己进来**。
+
+  **C. 裸调 `Date.now()`（1 条红）**
+  `engines/tension-wakeup.js` 的 `checkBreaker` 用 `num(now, Date.now())`，绕过 `core/clock` 的冻结。改成仓库既有的**单行时钟守卫**（与 intel / life / coop / artifice-degradation 同款）：`function clockNow(site) { try { return WA.clock.now(site || 'tension-wakeup'); } catch (e) { return Date.now(); } }`，站点名 `tension-wakeup/breaker`。
+
+  **D. 死子面账本历史差（9 条红，跨七轮的欠债）**
+  `tests/dead-export-ledger.json` 记 `dead 2320 / dataOnly 946`，现场实测 `2216 / 983`（`stats` 被真消费后 dead 再 −2）。`dead-export-gate --update` 收敛到现场值（证据复核写入 2222 条），`sync-hardcoded --write` 把 `refs 15222 → 15231`、`dead 2218 → 2216` 回填。**收敛后 `ledgerDrift` 首次为空**（冻结常量 / 账本 / 现场三者同源）——这是本批唯一一处「历史欠债真正清零」而不是「再登记一次」。注意：`--update` 写回的是缩进 JSON（17787 行），没踩历史上「压成单行」的坑。
+
+  **E. 导出面冻结串过期（2 条红）**
+  生成器产物 43610 → **43690 字符**（`ns=650 / members=3714`），`tests/run.js` 的 `FROZEN2800` 逐字回填。回填后实测 `FROZEN2800 === tests/export_contract.txt` 逐字节相等。
+
+  **F. UI 幽灵引用（2 条红）**
+  `ui/journal.js` 的 `save-now` 分支自己 `root.querySelector('#wj-sv-name')` 去读**另一个文件**渲染的输入框。`tests/ui-wire-audit.js` 是单文件审计（引用面必须在本文件渲染面里出现），跨文件取 DOM 天然是幽灵。修法不是给审计开白名单，而是**把取数口收回渲染方**：`ui/pages/player-saves-page.js` 导出 `readName(root)`，`journal.js` 只调它。专锁 `player-saves-v2628` 的 A19 同批改判为「走渲染方取数口 **且** 本层不出现 `wj-sv-name`」——保留「不在本层造名字」的原意，同时把新纪律钉死。修后 47 个 ui 文件幽灵引用 **0**。
+
+- **版本面**：83 个文件 `2.643.0 → 2.644.0` 机械抬升；9 把 `s3-*` 的版本正则交替段补 `|644`（`version-consistency` 24 项）；`version-surface` 白名单 25 条自动跟上（14 项）。
+- **读数（现场跑的）**：readings **61**（refs **15231** / 命名空间 720 / 成员 7183 / 死子面 **2216/6/983** / 仅测试 627 / 站点 25 / 台账 2.644.0）· module-cycle **65**（装载期 653 + 调用期 **4925** = **5578**）· dead-export **✓**（`ledgerDrift` 空）· contract-scan **55** · q1-load-integrity 全绿 · version-consistency **24** · version-surface **14** · ns-consumer **72** · gates-doc **35** · player-gatekeep **93/0** · player-saves **90/0**。
+- **未做 / 如实边界**：
+  ① **全量回归没有重跑完**。整趟在本机被 OOM killer 打断（第 202 节），本批红项清单来自那一趟的不完整日志 + 逐条定点复验；下一次必须按 `--only-v-section` 分段跑，不能再用整趟。
+  ② `v2.109/a11y` 的「名源两侧同宽」仍红 1 条（DOM 归一名 201 / 源面 202）。`tests/ui-a11y-gate.js` 的 `srcLabelNames()` 返回的不是数组，探针没定位到那一个孤儿名；本轮按「不猜」原则留作遗留，下一轮先修探针再修差异。
+  ③ **真宿主 A/B 未完成**。已确认的事实：软链 `WorldAxis -> /home/user/wa34-TQFBd7` 挂在 `third-party/`，SillyTavern 1.19.0 能枚举到它，前端 `window.WorldAxis` 是 object（顶层 22 键）、注入 `clock.js?v=2.644.0`、**console 错误 0 / 警告 0**。同时宿主的 node 进程会自己涨到 heap 上限（4 GB 上限 208 秒 OOM / 8 GB 上限 239 秒 OOM），两次都发生在浏览器访问过页面之后；「无 WorldAxis」对照组那次没 OOM 但 HTTP 挂死，样本被系统内存压力污染，**不足以下结论**。下一轮要在干净内存下重做 A/B。
+  ④ 不碰任何写口；本批只改读面与判据面。

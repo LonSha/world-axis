@@ -5,7 +5,7 @@
  *   前面几页接的是「有什么」；这一页接的是**过不过得去**：
  *   推进被挡了几次、身份核不实几个、来源对不上几条、计划名册拒了几个、
  *   故障上下文捕了几次、令牌预算裁了几回、场面预算押了几次、跟进闸门拦了几道。
- *   八台引擎都有 stat() 读口，ui/ 对它们的引用是 0。
+ *   八台引擎都有读数口（六台 `stat()`，sourceReconcile / planRoster 是 `stats()`），ui/ 对它们的引用是 0。
  *
  * ── 本页两个独特之处（如实登记）──────────────────────────
  *   ① **开关是 2 + 5 + 1**：advanceIdem / tokenBudget 叫 `getSettings()`；
@@ -31,10 +31,14 @@
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
   const VERSION = '2.640.0';
-  function absenceOf(nsName, file) {
+  function absenceOf(nsName, file, readName) {
     const ns = WA[nsName];
+    const rn = readName || 'stat';
     if (!ns) return '`' + file + '` 未装载';
-    if (typeof ns.stat !== 'function') return '`' + file + '` 在场但缺少 stat（装载面残缺）';
+    // v2.644.0 教训：八台的读口名**不是同一个**——六台是 `stat`，sourceReconcile /
+    //   planRoster 是 `stats`。上一版这里硬写 `ns.stat`，那两块在「存在性检查」这一步就被
+    //   判成「装载面残缺」，永远走不到读数据；专锁的假引擎同样硬写 stat，于是 70 项全绿。
+    if (typeof ns[rn] !== 'function') return '`' + file + '` 在场但缺少 ' + rn + '（装载面残缺）';
     return null;
   }
   function paint(ctx, title, body) { return ctx.sec(title, body); }
@@ -64,18 +68,18 @@
     return hint(ctx, '可重试的两类：' + r.join(' / '));
   }
   const BLOCKS = [
-    { id: 'advance', ns: 'advanceIdem', file: 'engines/advance-idempotence.js', title: '推进幂等', port: 'advanceIdem.stat()', sw: 'getSettings' },
-    { id: 'identity', ns: 'identityMatch', file: 'engines/identity-match.js', title: '身份核实', port: 'identityMatch.stat()', sw: 'settings' },
-    { id: 'source', ns: 'sourceReconcile', file: 'engines/source-reconcile.js', title: '来源对账', port: 'sourceReconcile.stat()', sw: 'settings' },
-    { id: 'roster', ns: 'planRoster', file: 'engines/plan-roster.js', title: '计划名册', port: 'planRoster.stat()', sw: 'settings' },
-    { id: 'fault', ns: 'faultContext', file: 'core/fault-context.js', title: '故障上下文', port: 'faultContext.stat()', sw: '' },
-    { id: 'token', ns: 'tokenBudget', file: 'engines/token-budget.js', title: '令牌预算', port: 'tokenBudget.stat()', sw: 'getSettings' },
-    { id: 'scene', ns: 'sceneBudget', file: 'engines/scene-budget.js', title: '场面预算', port: 'sceneBudget.stat()', sw: 'settings' },
-    { id: 'followup', ns: 'followupGate', file: 'engines/followup-gate.js', title: '跟进闸', port: 'followupGate.stat()', sw: 'settings' }
+    { id: 'advance', ns: 'advanceIdem', file: 'engines/advance-idempotence.js', title: '推进幂等', port: 'advanceIdem.stat()', sw: 'getSettings', read: 'stat' },
+    { id: 'identity', ns: 'identityMatch', file: 'engines/identity-match.js', title: '身份核实', port: 'identityMatch.stat()', sw: 'settings', read: 'stat' },
+    { id: 'source', ns: 'sourceReconcile', file: 'engines/source-reconcile.js', title: '来源对账', port: 'sourceReconcile.stats()', sw: 'settings', read: 'stats' },
+    { id: 'roster', ns: 'planRoster', file: 'engines/plan-roster.js', title: '计划名册', port: 'planRoster.stats()', sw: 'settings', read: 'stats' },
+    { id: 'fault', ns: 'faultContext', file: 'core/fault-context.js', title: '故障上下文', port: 'faultContext.stat()', sw: '', read: 'stat' },
+    { id: 'token', ns: 'tokenBudget', file: 'engines/token-budget.js', title: '令牌预算', port: 'tokenBudget.stat()', sw: 'getSettings', read: 'stat' },
+    { id: 'scene', ns: 'sceneBudget', file: 'engines/scene-budget.js', title: '场面预算', port: 'sceneBudget.stat()', sw: 'settings', read: 'stat' },
+    { id: 'followup', ns: 'followupGate', file: 'engines/followup-gate.js', title: '跟进闸', port: 'followupGate.stat()', sw: 'settings', read: 'stat' }
   ];
   function blockAdvance(ctx) {
     const cf = BLOCKS[0];
-    const a = absenceOf(cf.ns, cf.file);
+    const a = absenceOf(cf.ns, cf.file, cf.read);
     if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
     let set = null;
     try { set = WA.advanceIdem.getSettings(); } catch (e) {
@@ -92,7 +96,7 @@
   }
   function blockIdentity(ctx) {
     const cf = BLOCKS[1];
-    const a = absenceOf(cf.ns, cf.file);
+    const a = absenceOf(cf.ns, cf.file, cf.read);
     if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
     let set = null;
     try { set = WA.identityMatch.settings(); } catch (e) {
@@ -110,7 +114,7 @@
   }
   function blockSource(ctx) {
     const cf = BLOCKS[2];
-    const a = absenceOf(cf.ns, cf.file);
+    const a = absenceOf(cf.ns, cf.file, cf.read);
     if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
     let set = null;
     try { set = WA.sourceReconcile.settings(); } catch (e) {
@@ -118,7 +122,7 @@
     }
     if (set && set.enabled === false) return paint(ctx, cf.title, ctx.empty('被关掉了（enabled = false）；关着不等于没跑过。'));
     let st = null, err = '';
-    try { st = WA.sourceReconcile.stat(); } catch (e) { err = errOf(e); }
+    try { st = WA.sourceReconcile.stats(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
@@ -128,7 +132,7 @@
   }
   function blockRoster(ctx) {
     const cf = BLOCKS[3];
-    const a = absenceOf(cf.ns, cf.file);
+    const a = absenceOf(cf.ns, cf.file, cf.read);
     if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
     let set = null;
     try { set = WA.planRoster.settings(); } catch (e) {
@@ -136,7 +140,7 @@
     }
     if (set && set.enabled === false) return paint(ctx, cf.title, ctx.empty('被关掉了（enabled = false）；关着不等于没跑过。'));
     let st = null, err = '';
-    try { st = WA.planRoster.stat(); } catch (e) { err = errOf(e); }
+    try { st = WA.planRoster.stats(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
@@ -147,7 +151,7 @@
   }
   function blockFault(ctx) {
     const cf = BLOCKS[4];
-    const a = absenceOf(cf.ns, cf.file);
+    const a = absenceOf(cf.ns, cf.file, cf.read);
     if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
     let st = null, err = '';
     try { st = WA.faultContext.stat(); } catch (e) { err = errOf(e); }
@@ -161,7 +165,7 @@
   }
   function blockToken(ctx) {
     const cf = BLOCKS[5];
-    const a = absenceOf(cf.ns, cf.file);
+    const a = absenceOf(cf.ns, cf.file, cf.read);
     if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
     let set = null;
     try { set = WA.tokenBudget.getSettings(); } catch (e) {
@@ -178,7 +182,7 @@
   }
   function blockScene(ctx) {
     const cf = BLOCKS[6];
-    const a = absenceOf(cf.ns, cf.file);
+    const a = absenceOf(cf.ns, cf.file, cf.read);
     if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
     let set = null;
     try { set = WA.sceneBudget.settings(); } catch (e) {
@@ -197,7 +201,7 @@
   }
   function blockFollowup(ctx) {
     const cf = BLOCKS[7];
-    const a = absenceOf(cf.ns, cf.file);
+    const a = absenceOf(cf.ns, cf.file, cf.read);
     if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
     let set = null;
     try { set = WA.followupGate.settings(); } catch (e) {

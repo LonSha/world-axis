@@ -177,7 +177,7 @@ console.log('A 接线面');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'world', label: '世间' \}/.test(jr), 'A3 TABS 里有「世间」页签');
   // v2.632.0（R317）：新增「运转」页签夹在「世间」与「设置」之间（看一眼的都在前）。
-  // v2.643.0（R318）：「世道」再夹一层 ⇒ know → world → works → civic → settings。
+  // v2.644.0（R318）：「世道」再夹一层 ⇒ know → world → works → civic → settings。
   a(/'know', 'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'bearing', 'housekeep', 'origin', 'gatekeep', 'readfeel', 'rehearse', 'stitch', 'settings'\]/.test(jr), 'A4 enums.tab 里落在所知与设置之间（R317 起运转、R318 起世道、R319 起底账夹在其间）');
   a(/world: pageWorld/.test(jr), 'A5 PAGES 表里 world → pageWorld');
   a(/function pageWorld\s*\(/.test(jr), 'A6 pageWorld 函数在位');
@@ -188,7 +188,7 @@ console.log('A 接线面');
   const labels = (jr.slice(tabsIdx, jr.indexOf('];', tabsIdx)).match(/label: '([^']+)'/g) || [])
     .map(x => x.replace(/label: '/, '').replace(/'$/, ''));
   // v2.632.0（R317）：页签数 12 -> 13（新增「运转」）。
-  // v2.643.0（R318）：页签数 13 -> 14。
+  // v2.644.0（R318）：页签数 13 -> 14。
   a(labels.length === 24 && rd.indexOf(labels.join(' / ')) >= 0,
     'A9 README 页名与 TABS 逐字逐序（实 ' + labels.length + ' 个：' + labels.join('/') + '）');
   const copies = [

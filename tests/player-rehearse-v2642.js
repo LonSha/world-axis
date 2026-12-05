@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * tests/player-rehearse-v2642.js — R327 玩家「推演」专锁（v2.643.0）
+ * tests/player-rehearse-v2642.js — R327 玩家「推演」专锁（v2.644.0）
  * 钉：① 八块逐个拔掉点名；② 开关 2+3+3 ⇒ 关断恰 5 处、getSettings 2、settings 3；
  *     ③ 三台无开关读口的块**不许**出现开关行（缺就是缺）；
  *     ④ 拒收三变体 refused / refusals / badInput / badWeights 逐块写、不合并；
@@ -183,7 +183,7 @@ console.log('E 注入面');
   const html = WA.playerRehearsePage.page({}, {});
   a(/缺注入符号/.test(html), 'E1 降级行');
   a(html.indexOf('假如') < 0, 'E2 不半渲染');
-  a(WA.playerRehearsePage.VERSION === '2.643.0', 'E3 版本');
+  a(WA.playerRehearsePage.VERSION === '2.644.0', 'E3 版本');
   a(WA.playerRehearsePage.IDS.length === 8 && WA.playerRehearsePage.FILES.length === 8, 'E4 IDS/FILES');
   a(Array.isArray(WA.playerRehearsePage.NO_SWITCH) && WA.playerRehearsePage.NO_SWITCH.length === 3
     && WA.playerRehearsePage.NO_SWITCH.indexOf('bounds') >= 0, 'E5 NO_SWITCH 3 项（机器读数）');

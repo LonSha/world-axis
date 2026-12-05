@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.643.0';
+  const VERSION = '2.644.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1824,25 +1824,25 @@
     //   渲染期零写：十三块各调一条读口（view / list* / getXxx），零控件、零 store 写、零落盘。
     'ui/pages/player-world-page.js',
     'ui/pages/player-works-page.js',
-    // v2.643.0（R318）：手札「世道」页签（六台社会层引擎的纯读投影口）。同样排在 ui/journal.js 之前。
+    // v2.644.0（R318）：手札「世道」页签（六台社会层引擎的纯读投影口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-civic-page.js',
-    // v2.643.0（R319）：手札「底账」页签（八条宿主管道的 stat() 读口）。同样排在 ui/journal.js 之前。
+    // v2.644.0（R319）：手札「底账」页签（八条宿主管道的 stat() 读口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-ledger-page.js',
-    // v2.643.0（R320）：手札「余绪」页签（八台叙事收束引擎的读口）。同样排在 ui/journal.js 之前。
+    // v2.644.0（R320）：手札「余绪」页签（八台叙事收束引擎的读口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-aftermath-page.js',
-    // v2.643.0（R321）：手札「文面」页签（八台文面流水线引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
+    // v2.644.0（R321）：手札「文面」页签（八台文面流水线引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-surface-page.js',
-    // v2.643.0（R322）：手札「场面」页签（八台「别人怎么待你」引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
+    // v2.644.0（R322）：手札「场面」页签（八台「别人怎么待你」引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-bearing-page.js',
-    // v2.643.0（R323）：手札「内务」页签（八台「房子里的卫生」引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
+    // v2.644.0（R323）：手札「内务」页签（八台「房子里的卫生」引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-housekeep-page.js',
-    // v2.643.0（R324）：手札「来路」页签（八台「时间沉下来的东西」引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
+    // v2.644.0（R324）：手札「来路」页签（八台「时间沉下来的东西」引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-origin-page.js',
-    // v2.643.0（R325）：手札「把关」页签（八台「过不过得去」引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
+    // v2.644.0（R325）：手札「把关」页签（八台「过不过得去」引擎的 stat() 读口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-gatekeep-page.js',
-    // v2.643.0（R326）：手札「读感」页签（八台读者侧引擎的 stat()/getSettings() 读口）。
+    // v2.644.0（R326）：手札「读感」页签（八台读者侧引擎的 stat()/getSettings() 读口）。
     'ui/pages/player-readfeel-page.js',
-    // v2.643.0（R327）：手札「推演」页签（八台推演/沙盘引擎的 stat() 读口）。
+    // v2.644.0（R327）：手札「推演」页签（八台推演/沙盘引擎的 stat() 读口）。
     'ui/pages/player-rehearse-page.js',
     'ui/pages/player-stitch-page.js',
     // v2.413.0（OPV24-1）：世界脉搏聚合块。**必须排在 ui/panel.js 之后、overview-main.js 之前**：
@@ -2010,7 +2010,7 @@
   //   同一构建标识下取到的模块与本地是同一次产物,这才谈得上「同版容灾」。
   //   纪律:升版时 BUILD_ID 与 VERSION 同批推进(判据见 tests/index-build-v2211.js),
   //   不允许只改其一 —— 只改 VERSION 会让回退源指向旧代码,只改 BUILD_ID 会让版本账对不上现场。
-  const BUILD_ID = '1d5281531d3b6c5d4f65f512aa15060d3305b2d9'; // v2.643.0：指向「引入 2.643.0 的那次提交」1d528153（提交无法写自己的 sha，故 BUILD_ID 只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
+  const BUILD_ID = '1d5281531d3b6c5d4f65f512aa15060d3305b2d9'; // v2.644.0：指向「引入 2.644.0 的那次提交」1d528153（提交无法写自己的 sha，故 BUILD_ID 只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,

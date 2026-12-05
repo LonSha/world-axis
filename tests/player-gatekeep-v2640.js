@@ -67,11 +67,11 @@ function makeAll() {
     },
     sourceReconcile: {
       settings: function () { return { enabled: true }; },
-      stat: function () { return { captures: 6, verdicts: 6, discards: 1, reconciles: 3, undos: 0, lastReason: '' }; }
+      stats: function () { return { captures: 6, verdicts: 6, discards: 1, reconciles: 3, undos: 0, lastReason: '' }; }
     },
     planRoster: {
       settings: function () { return { enabled: true }; },
-      stat: function () { return { admits: 4, rejected: 0, picks: 3, knownBys: 2, lastReason: '' }; }
+      stats: function () { return { admits: 4, rejected: 0, picks: 3, knownBys: 2, lastReason: '' }; }
     },
     faultContext: {
       stat: function () {
@@ -174,7 +174,7 @@ function critRefusedScoped(code) {
 function critRejectedScoped(code) {
   try {
     const all = makeAll();
-    all.planRoster.stat = function () { return { admits: 1, rejected: 4, picks: 0, knownBys: 0, lastReason: 'no-slot' }; };
+    all.planRoster.stats = function () { return { admits: 1, rejected: 4, picks: 0, knownBys: 0, lastReason: 'no-slot' }; };
     const r = render(code, { all: all });
     const hit = /名册拒过 4 次/.test(segOf(r.html, '计划名册'));
     const leak = /名册拒过/.test(segOf(r.html, '推进幂等')) || /名册拒过/.test(segOf(r.html, '跟进闸'));
@@ -312,6 +312,24 @@ console.log('D 零写面');
   a(critSwMix(code) === true, 'D5 开关是 2 + 5：getSettings() 恰 2 处、settings() 恰 5 处');
   const off = (code.match(/set\.enabled === false/g) || []).length;
   a(off === 7, 'D6 「被关掉了」分支恰 7 处（实 ' + off + '）—— faultContext 无开关读口，不许编第 8 处');
+}
+// ===== C2 形态同源 =====
+console.log('C2 mock 形态与真源同形');
+{
+  // v2.644.0 教训：上一版本锁把 sourceReconcile / planRoster 的读数口写成 `stat`，
+  //   而真源导出的是 `stats` —— 页面照 mock 写，专锁 70 项全绿，真宿主里那两块却永远
+  //   落进「读不出来（... is not a function）」。判据测的是假引擎，假引擎又是照着
+  //   「我以为它会怎么写」造的，于是锁绿而功能死。这条把假引擎钉回真源。
+  const mock2 = makeAll();
+  CELLS.forEach(function (c, i) {
+    const ns = c[0], rel = c[1];
+    const src = read(rel);
+    const keys = Object.keys(mock2[ns]).filter(function (k) { return k === 'stat' || k === 'stats'; });
+    a(keys.length === 1, 'C2.' + (i + 1) + 'a ' + ns + ' 假引擎恰有一个读数口（实 ' + JSON.stringify(keys) + '）');
+    if (keys.length !== 1) return;
+    a(src.indexOf(keys[0] + ':') >= 0,
+      'C2.' + (i + 1) + 'b ' + ns + ' 的读口名 ' + keys[0] + ' 在真源 ' + rel + ' 中存在（不许凭印象造接口）');
+  });
 }
 // ===== E 注入面 =====
 console.log('E 注入面');

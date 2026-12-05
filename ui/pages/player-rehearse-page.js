@@ -1,5 +1,5 @@
 /**
- * WorldAxis ui/pages/player-rehearse-page.js — 玩家「推演」页（v2.643.0，R327）
+ * WorldAxis ui/pages/player-rehearse-page.js — 玩家「推演」页（v2.644.0，R327）
  *
  * ── 它治什么 ──────────────────────────────────────────────
  *   前面几页接的是「现状」；这一页接的是**要是那样呢**：
@@ -26,7 +26,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.643.0';
+  const VERSION = '2.644.0';
   function absenceOf(nsName, file) {
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * tests/player-stitch-v2643.js — R328 玩家「铺陈」专锁（v2.643.0）
+ * tests/player-stitch-v2643.js — R328 玩家「铺陈」专锁（v2.644.0）
  * 钉：① 八块逐个拔掉点名；② 开关 7 + 1 ⇒ 关断恰 7 处、getSettings 7、settings 0；
  *     ③ 唯一无开关读口的块**不许**出现开关行、源码里也不许为它编 getSettings；
  *     ④ `faults` 结构化字典按「码 × 次数」摊开，**不许求和**；空字典不说「0 次」；
@@ -204,7 +204,7 @@ console.log('E 注入面');
   const html = WA.playerStitchPage.page({}, {});
   a(/缺注入符号/.test(html), 'E1 降级行');
   a(html.indexOf('场外排队') < 0, 'E2 不半渲染');
-  a(WA.playerStitchPage.VERSION === '2.643.0', 'E3 版本');
+  a(WA.playerStitchPage.VERSION === '2.644.0', 'E3 版本');
   a(WA.playerStitchPage.IDS.length === 8 && WA.playerStitchPage.FILES.length === 8, 'E4 IDS/FILES');
   a(Array.isArray(WA.playerStitchPage.NO_SWITCH) && WA.playerStitchPage.NO_SWITCH.length === 1
     && WA.playerStitchPage.NO_SWITCH[0] === 'scene', 'E5 NO_SWITCH 1 项且是块 id（机器读数）');

@@ -1,5 +1,5 @@
 /**
- * WorldAxis ui/pages/player-stitch-page.js — 玩家「铺陈」页（v2.643.0，R328）
+ * WorldAxis ui/pages/player-stitch-page.js — 玩家「铺陈」页（v2.644.0，R328）
  *
  * ── 它治什么 ──────────────────────────────────────────────
  *   前面几页接的是「发生了什么」（现状、来路、推演出来的可能）；
@@ -31,7 +31,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.643.0';
+  const VERSION = '2.644.0';
   function absenceOf(nsName, file) {
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';

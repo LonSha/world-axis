@@ -185,5 +185,13 @@
       + '分支 / 两档对比 / 导出导入 / 版本迁移不在这一页，在完整面板的存档区。</p>';
     return html;
   }
-  WA.playerSavesPage = { VERSION: '2.628.0', page: page, gate: gate };
+  // v2.644.0：把「哪一档」的取数口收回到**渲染方**。原先 ui/journal.js 自己
+  //   querySelector('#wj-sv-name') 去读本页渲染的输入框 —— 跨文件取 DOM 在
+  //   ui-wire-audit 眼里就是幽灵引用（引用面有、本文件渲染面没有）。谁渲染谁提供取数口，
+  //   两边的账才对得上。
+  function readName(root) {
+    const f = root && root.querySelector ? root.querySelector('#wj-sv-name') : null;
+    return f && typeof f.value === 'string' ? f.value.trim() : '';
+  }
+  WA.playerSavesPage = { VERSION: '2.628.0', page: page, gate: gate, readName: readName };
 })();

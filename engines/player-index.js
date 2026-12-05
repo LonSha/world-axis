@@ -41,7 +41,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.643.0';
+  const VERSION = '2.644.0';
   const LS_KEY = 'worldaxis_player_index_settings_v1';
   const DEF = { enabled: true, maxRows: 40 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerIndex', bounds: { maxRows: [4, 100] } };

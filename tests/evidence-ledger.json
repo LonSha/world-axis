@@ -1,6 +1,6 @@
 {
   "_note": "WorldAxis 证据索引(Q9,v2.226.0)。每行 = 一个证据文件,六栏全部**现场复算**(文件 / sha / version / commit / wired / env、runnable),本表不存第二真源。**version 只认文件自述**(标题行提到本文件名的那行 > 头部前六行首个版本词),并回带 versionSource(title / head / null)自证来源;取不到如实标 null,**不猜**。fileAnchor = 文件名 `-v2NNN` 后缀**原样**,仅备查 —— 该后缀有损且二义(2.117.0 写作 2117、2.97.0 写作 2970;`2100` 既可读成 2.10.0 也可读成 2.100.0),**不作判据、不填进 version**。acceptance 四档:verified(被 run.js 引用 **且** 另有真跑面:导出 runAll 一族**且**带真源码破坏锚点)/ wired(存在 + 被 run.js 引用)/ consumed(未被 run.js 直接引用,但被其它测试 require 当公共基建)/ unwired。计划 Q9 原文「现有计划顶部存在+引用不等于功能验收」落在 verified 与 wired 的分界上 —— wired 一律不许写成 verified。stale 只认三档可复算的硬事实:sha-changed / file-missing / wired-lost;**不**把「version 落后于当前版本」算 stale(历史证据本就停在它交付的那一版)。边界:输出摘要不进记录;只登记 tests/ 下的 .js(不含 run.js 与账本 json)。",
-  "version": "2.643.0",
+  "version": "2.644.0",
   "counts": {
     "total": 763,
     "verified": 28,
@@ -2876,7 +2876,7 @@
     },
     {
       "file": "tests/export-contract.js",
-      "sha": "0137cbfd0da2",
+      "sha": "a9ffa79fd230",
       "version": "2.8.0",
       "versionSource": "head",
       "fileAnchor": null,
@@ -3305,7 +3305,7 @@
     },
     {
       "file": "tests/gate-timeout.js",
-      "sha": "30c2243bf6e5",
+      "sha": "c0dd8291a041",
       "version": "2.105.0",
       "versionSource": "title",
       "fileAnchor": null,
@@ -4935,7 +4935,7 @@
     },
     {
       "file": "tests/module-cycle-gate-v2107.js",
-      "sha": "be4bfa2f4cdc",
+      "sha": "a59b36b55a16",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2107",
@@ -4957,7 +4957,7 @@
     },
     {
       "file": "tests/module-cycle-gate.js",
-      "sha": "0fda0b62b793",
+      "sha": "712cbff0505b",
       "version": "2.107.0",
       "versionSource": "head",
       "fileAnchor": null,
@@ -5115,7 +5115,7 @@
     },
     {
       "file": "tests/nde-plan-baseline-guard-v2630.js",
-      "sha": "606e1098c141",
+      "sha": "1d9dc9debfd2",
       "version": "2.630.0",
       "versionSource": "head",
       "fileAnchor": "2630",
@@ -5132,7 +5132,7 @@
     },
     {
       "file": "tests/nde-slot-cap-enforcer-v2630.js",
-      "sha": "891c40c74952",
+      "sha": "748bd0c36d37",
       "version": "2.630.0",
       "versionSource": "head",
       "fileAnchor": "2630",
@@ -5149,7 +5149,7 @@
     },
     {
       "file": "tests/nde-state-pollution-filter-v2630.js",
-      "sha": "99eb4ec7deeb",
+      "sha": "fc4571f16745",
       "version": "2.630.0",
       "versionSource": "head",
       "fileAnchor": "2630",
@@ -5166,7 +5166,7 @@
     },
     {
       "file": "tests/nde-tension-wakeup-v2630.js",
-      "sha": "e0a837b75899",
+      "sha": "78b57b5d9d9e",
       "version": "2.630.0",
       "versionSource": "head",
       "fileAnchor": "2630",
@@ -5285,7 +5285,7 @@
     },
     {
       "file": "tests/ns-consumer-ledger-v2400.js",
-      "sha": "fbe25fbe6512",
+      "sha": "b30bb40918d4",
       "version": "2.400.0",
       "versionSource": "title",
       "fileAnchor": "2400",
@@ -7069,7 +7069,7 @@
     },
     {
       "file": "tests/player-gatekeep-v2640.js",
-      "sha": "679554970dd2",
+      "sha": "2eedc30dbf55",
       "version": "2.640.0",
       "versionSource": "head",
       "fileAnchor": "2640",
@@ -7124,7 +7124,7 @@
     },
     {
       "file": "tests/player-know-v2629.js",
-      "sha": "2b2feea88133",
+      "sha": "6c261b5ecf33",
       "version": "2.629.0",
       "versionSource": "head",
       "fileAnchor": "2629",
@@ -7161,7 +7161,7 @@
     },
     {
       "file": "tests/player-ledger-v2634.js",
-      "sha": "07755cba7799",
+      "sha": "72b0ba374967",
       "version": "2.634.0",
       "versionSource": "head",
       "fileAnchor": "2634",
@@ -7214,8 +7214,8 @@
     },
     {
       "file": "tests/player-rehearse-v2642.js",
-      "sha": "007a264dec17",
-      "version": "2.643.0",
+      "sha": "d3d50e663ac5",
+      "version": "2.644.0",
       "versionSource": "head",
       "fileAnchor": "2642",
       "commit": "e97ba356",
@@ -7248,11 +7248,11 @@
     },
     {
       "file": "tests/player-stitch-v2643.js",
-      "sha": "ffad845dbc84",
-      "version": "2.643.0",
+      "sha": "5ba2fa99eef6",
+      "version": "2.644.0",
       "versionSource": "head",
       "fileAnchor": "2643",
-      "commit": null,
+      "commit": "1d528153",
       "wired": {
         "form": "path-literal",
         "line": 24123
@@ -7299,7 +7299,7 @@
     },
     {
       "file": "tests/player-works-v2632.js",
-      "sha": "345dc2ed6429",
+      "sha": "32f4f1e2fc4d",
       "version": "2.632.0",
       "versionSource": "head",
       "fileAnchor": "2632",
@@ -7316,7 +7316,7 @@
     },
     {
       "file": "tests/player-world-v2631.js",
-      "sha": "177d436a01f5",
+      "sha": "7bd17d6137ee",
       "version": "2.631.0",
       "versionSource": "head",
       "fileAnchor": "2631",
@@ -8474,7 +8474,7 @@
     },
     {
       "file": "tests/s3-b1-e3-v2184.js",
-      "sha": "8155e7e273ba",
+      "sha": "fa44161db43d",
       "version": "2.184.0",
       "versionSource": "title",
       "fileAnchor": "2184",
@@ -8512,7 +8512,7 @@
     },
     {
       "file": "tests/s3-b2-e2-v2182.js",
-      "sha": "f74b8dbcf382",
+      "sha": "ab95afae91d6",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -8529,7 +8529,7 @@
     },
     {
       "file": "tests/s3-b2-e5-v2182.js",
-      "sha": "771d49996a45",
+      "sha": "c10efd7ac4e3",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -8546,7 +8546,7 @@
     },
     {
       "file": "tests/s3-b2-o3-v2182.js",
-      "sha": "86578812ee07",
+      "sha": "1390e4fc0d09",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -8864,7 +8864,7 @@
     },
     {
       "file": "tests/s3-b4-n11-v2229.js",
-      "sha": "498f6b76f33d",
+      "sha": "9ee6c6266a05",
       "version": "2.229.0",
       "versionSource": "title",
       "fileAnchor": "2229",
@@ -9119,7 +9119,7 @@
     },
     {
       "file": "tests/s3-tx2-v2166.js",
-      "sha": "ab0619014580",
+      "sha": "728dcd54adf4",
       "version": "2.166.0",
       "versionSource": "head",
       "fileAnchor": "2166",
@@ -9139,7 +9139,7 @@
     },
     {
       "file": "tests/s3-tx3-v2167.js",
-      "sha": "c1fda4a8909c",
+      "sha": "5f4d2b1577d5",
       "version": "2.167.0",
       "versionSource": "head",
       "fileAnchor": "2167",
@@ -9156,7 +9156,7 @@
     },
     {
       "file": "tests/s3-tx4-v2168.js",
-      "sha": "70f475daa5f5",
+      "sha": "9791e3a3d655",
       "version": "2.168.0",
       "versionSource": "head",
       "fileAnchor": "2168",
@@ -9193,7 +9193,7 @@
     },
     {
       "file": "tests/s3-tx6-v2169.js",
-      "sha": "0dd0bb41c4c4",
+      "sha": "6abd07c5934d",
       "version": "2.169.0",
       "versionSource": "head",
       "fileAnchor": "2169",
@@ -9210,7 +9210,7 @@
     },
     {
       "file": "tests/s3-tx7-v2170.js",
-      "sha": "a0dd1175d5ea",
+      "sha": "6878b1af11b1",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2170",
@@ -9244,7 +9244,7 @@
     },
     {
       "file": "tests/s3-tx9-v2172.js",
-      "sha": "41b201098351",
+      "sha": "5550f6fda5b2",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2172",
@@ -10922,7 +10922,7 @@
     },
     {
       "file": "tests/segment-extract-v2400.js",
-      "sha": "22155f745bf9",
+      "sha": "d0108d893406",
       "version": "2.400.0",
       "versionSource": "title",
       "fileAnchor": "2400",

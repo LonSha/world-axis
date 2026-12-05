@@ -129,7 +129,7 @@ console.log('A 接线面');
   a(posPage > 0 && posJournal > 0 && posPage < posJournal, 'A2 页面排在 ui/journal.js 之前');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'ledger', label: '底账' \}/.test(jr), 'A3 TABS 里有「底账」页签');
-  a(/'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'bearing', 'housekeep', 'origin', 'gatekeep', 'readfeel', 'rehearse', 'stitch', 'settings'\]/.test(jr), 'A4 enums.tab 里落在世道与设置之间（闭合集合，漏了归一回 now 且零报错；v2.643.0 起含铺陈）');
+  a(/'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'bearing', 'housekeep', 'origin', 'gatekeep', 'readfeel', 'rehearse', 'stitch', 'settings'\]/.test(jr), 'A4 enums.tab 里落在世道与设置之间（闭合集合，漏了归一回 now 且零报错；v2.644.0 起含铺陈）');
   a(/ledger: pageLedger/.test(jr), 'A5 PAGES 表里 ledger -> pageLedger');
   a(/function pageLedger\s*\(/.test(jr), 'A6 pageLedger 函数在位');
   a(/ledger: '<path/.test(jr), 'A7 IC 表有 ledger 图标（缺 key 会渲染 undefined）');

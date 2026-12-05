@@ -207,8 +207,12 @@ console.log('A 接线面');
   a(!!sv, 'A17 onClick 有 save-now 分支');
   if (sv) {
     a(/WA\.checkpoints\.save\(nm, \{\}\)/.test(sv[0]), 'A18 save 走导出面（字面形态）');
-    a(/wj-sv-name/.test(sv[0]), 'A19 名字从输入框取（不在本层造名字）');
+    // v2.644.0：取数口收回渲染方（ui/pages/player-saves-page.js 的 readName）。
+    //   本层既不许自己造名字，也不许跨文件摸 DOM —— 那在 ui-wire-audit 里是幽灵引用。
+    a(/WA\.playerSavesPage\.readName\(root\)/.test(sv[0]) && !/wj-sv-name/.test(sv[0]),
+      'A19 名字从渲染方的取数口取（不在本层造名字，也不跨文件摸 DOM）');
   }
+
   const rs = jr.match(/if \(a === 'restore-save' \|\| a === 'remove-save'\) \{[\s\S]*?\n    \}\n/);
   a(!!rs, 'A20 onClick 有 restore-save / remove-save 分支');
   if (rs) {

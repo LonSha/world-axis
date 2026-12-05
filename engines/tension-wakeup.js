@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/tension-wakeup.js (v2.643.0) — 张力/停滞驱动的编排唤醒判定
+ * WorldAxis engines/tension-wakeup.js (v2.644.0) — 张力/停滞驱动的编排唤醒判定
  *
  * 【缝合来源】NDE-V5 的 evaluateBrainWakeup + checkCircuitBreaker：
  *   只取"什么条件下该唤醒后台编排、何时熔断"的纯判定纪律，不搬双模型 API/state 形状/UI。
@@ -27,7 +27,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = root.WorldAxis = root.WorldAxis || {};
-  const VERSION = '2.643.0';
+  const VERSION = '2.644.0';
   const WINDOW_MS = 60000;
   const FERMENTATION_LOCK = 3;
   const BLUEPRINT_MAX_LIFESPAN = 8;
@@ -104,10 +104,16 @@
     return { shouldWake: false, kind: 'none', reason: '当前戏势自然流动，暂不打扰' };
   }
 
+  /** v2.644.0：时钟守卫（**单行式**，与 intel / life / coop / artifice-degradation 同款）。
+   *  原先 `checkBreaker` 里 `num(now, Date.now())` 是裸调 —— 绕过 core/clock 的冻结，
+   *  回放对不上时只能全库通读（v2.22.0 的静态判据正是为此设的）。
+   *  站点名让「冻结之后时间还从哪漏」能定位到具体引擎。 */
+  function clockNow(site) { try { return WA.clock.now(site || 'tension-wakeup'); } catch (e) { return Date.now(); } }
+
   /** 一分钟滑动窗口熔断。timestamps 不改动。 */
   function checkBreaker(recentTimestamps, limit, now) {
     const lim = Math.max(1, positive(limit, 6));
-    const t = num(now, Date.now());
+    const t = num(now, clockNow('tension-wakeup/breaker'));
     const arr = Array.isArray(recentTimestamps) ? recentTimestamps : [];
     let recent = 0;
     for (let i = 0; i < arr.length; i++) {
