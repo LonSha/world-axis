@@ -9,8 +9,8 @@
     "unwired": 49,
     "browser": 0,
     "headlessGate": 30,
-    "headlessLock": 459,
-    "headlessScript": 274
+    "headlessLock": 460,
+    "headlessScript": 273
   },
   "rows": [
     {
@@ -22,7 +22,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18065
+        "line": 18151
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -42,7 +42,7 @@
       "commit": "ab7b5793",
       "wired": {
         "form": "runScript",
-        "line": 23117
+        "line": 23203
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -59,7 +59,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23638
+        "line": 23724
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -76,7 +76,7 @@
       "commit": "b14f04b1",
       "wired": {
         "form": "runScript",
-        "line": 22480
+        "line": 22566
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -93,7 +93,7 @@
       "commit": "8b48bd6a",
       "wired": {
         "form": "runScript",
-        "line": 23212
+        "line": 23298
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -110,7 +110,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23639
+        "line": 23725
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -127,7 +127,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23640
+        "line": 23726
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -175,7 +175,7 @@
       "commit": "4ea78380",
       "wired": {
         "form": "runLock",
-        "line": 18298
+        "line": 18384
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -197,7 +197,7 @@
       "commit": "175db4d8",
       "wired": {
         "form": "runLock",
-        "line": 18535
+        "line": 18621
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -218,7 +218,7 @@
       "commit": "5b4ad745",
       "wired": {
         "form": "runLock",
-        "line": 21826
+        "line": 21912
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -252,7 +252,7 @@
       "commit": "377f7731",
       "wired": {
         "form": "runLock",
-        "line": 16607
+        "line": 16693
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -271,7 +271,7 @@
       "commit": "7dd08423",
       "wired": {
         "form": "runLock",
-        "line": 21757
+        "line": 21843
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -291,7 +291,7 @@
       "commit": "70658499",
       "wired": {
         "form": "runScript",
-        "line": 23160
+        "line": 23246
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -308,7 +308,7 @@
       "commit": "40d95026",
       "wired": {
         "form": "runLock",
-        "line": 21772
+        "line": 21858
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -327,7 +327,7 @@
       "commit": "df857f8f",
       "wired": {
         "form": "path-literal",
-        "line": 24178
+        "line": 24264
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -344,7 +344,7 @@
       "commit": "5e6d4c47",
       "wired": {
         "form": "runScript",
-        "line": 16604
+        "line": 16690
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -363,7 +363,7 @@
       "commit": "f3b3ed1f",
       "wired": {
         "form": "require",
-        "line": 17896
+        "line": 17982
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -382,7 +382,7 @@
       "commit": "a223272b",
       "wired": {
         "form": "require",
-        "line": 17927
+        "line": 18013
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -401,7 +401,7 @@
       "commit": "5683e81b",
       "wired": {
         "form": "runLock",
-        "line": 18177
+        "line": 18263
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -422,7 +422,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18067
+        "line": 18153
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -442,7 +442,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18069
+        "line": 18155
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -462,7 +462,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18071
+        "line": 18157
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -482,7 +482,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18073
+        "line": 18159
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -502,7 +502,7 @@
       "commit": "40b6c049",
       "wired": {
         "form": "runLock",
-        "line": 16754
+        "line": 16840
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -522,7 +522,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18089
+        "line": 18175
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -542,7 +542,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18103
+        "line": 18189
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -562,7 +562,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18119
+        "line": 18205
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -582,7 +582,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "require",
-        "line": 18137
+        "line": 18223
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -602,7 +602,7 @@
       "commit": "261cdd3f",
       "wired": {
         "form": "require",
-        "line": 10163
+        "line": 10249
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -619,7 +619,7 @@
       "commit": "8ae0fee4",
       "wired": {
         "form": "runLock",
-        "line": 18451
+        "line": 18537
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -638,7 +638,7 @@
       "commit": "c4fbdcd2",
       "wired": {
         "form": "runLock",
-        "line": 20335
+        "line": 20421
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -660,7 +660,7 @@
       "commit": "aaa618c1",
       "wired": {
         "form": "runLock",
-        "line": 17238
+        "line": 17324
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -680,7 +680,7 @@
       "commit": "d5eee61a",
       "wired": {
         "form": "runScript",
-        "line": 23644
+        "line": 23730
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -697,7 +697,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19127
+        "line": 19213
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -717,7 +717,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 21972
+        "line": 22058
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -736,7 +736,7 @@
       "commit": "018ff8ec",
       "wired": {
         "form": "runScript",
-        "line": 23107
+        "line": 23193
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -772,7 +772,7 @@
       "commit": "8506f1a8",
       "wired": {
         "form": "runScript",
-        "line": 22481
+        "line": 22567
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -789,7 +789,7 @@
       "commit": "ea654c0d",
       "wired": {
         "form": "runLock",
-        "line": 17232
+        "line": 17318
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -810,7 +810,7 @@
       "commit": "4c78bdc9",
       "wired": {
         "form": "runScript",
-        "line": 17251
+        "line": 17337
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -829,7 +829,7 @@
       "commit": "b14f04b1",
       "wired": {
         "form": "runScript",
-        "line": 22479
+        "line": 22565
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -897,7 +897,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 21897
+        "line": 21983
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -918,7 +918,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 21906
+        "line": 21992
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -939,7 +939,7 @@
       "commit": "b14f04b1",
       "wired": {
         "form": "runScript",
-        "line": 22476
+        "line": 22562
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -956,7 +956,7 @@
       "commit": "93dea9f2",
       "wired": {
         "form": "runScript",
-        "line": 22475
+        "line": 22561
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -973,7 +973,7 @@
       "commit": "634d8411",
       "wired": {
         "form": "runLock",
-        "line": 18714
+        "line": 18800
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -993,7 +993,7 @@
       "commit": "69e2604b",
       "wired": {
         "form": "runLock",
-        "line": 18736
+        "line": 18822
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1013,7 +1013,7 @@
       "commit": "bdb5d798",
       "wired": {
         "form": "runLock",
-        "line": 16559
+        "line": 16645
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1050,7 +1050,7 @@
       "commit": "0d5bb4ef",
       "wired": {
         "form": "runScript",
-        "line": 23651
+        "line": 23737
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -1067,7 +1067,7 @@
       "commit": "c397a6f8",
       "wired": {
         "form": "runLock",
-        "line": 22620
+        "line": 22706
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1087,7 +1087,7 @@
       "commit": "df857f8f",
       "wired": {
         "form": "path-literal",
-        "line": 24187
+        "line": 24273
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -1104,7 +1104,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23641
+        "line": 23727
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -1121,7 +1121,7 @@
       "commit": "29284da6",
       "wired": {
         "form": "runScript",
-        "line": 22542
+        "line": 22628
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1140,7 +1140,7 @@
       "commit": "67945cc2",
       "wired": {
         "form": "runScript",
-        "line": 22535
+        "line": 22621
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1176,7 +1176,7 @@
       "commit": "c397a6f8",
       "wired": {
         "form": "require",
-        "line": 7201
+        "line": 7215
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1195,7 +1195,7 @@
       "commit": "12603591",
       "wired": {
         "form": "require",
-        "line": 1328
+        "line": 1342
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1214,7 +1214,7 @@
       "commit": "cf1400f4",
       "wired": {
         "form": "runLock",
-        "line": 18990
+        "line": 19076
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1235,7 +1235,7 @@
       "commit": "b9c9540c",
       "wired": {
         "form": "runLock",
-        "line": 17235
+        "line": 17321
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1289,7 +1289,7 @@
       "commit": "e1786ba7",
       "wired": {
         "form": "runScript",
-        "line": 23525
+        "line": 23611
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1308,7 +1308,7 @@
       "commit": "afa3724d",
       "wired": {
         "form": "runScript",
-        "line": 23586
+        "line": 23672
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1327,7 +1327,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22056
+        "line": 22142
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1346,7 +1346,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22052
+        "line": 22138
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1365,7 +1365,7 @@
       "commit": "d1157b1b",
       "wired": {
         "form": "require",
-        "line": 12554
+        "line": 12640
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -1382,7 +1382,7 @@
       "commit": "ccddf93e",
       "wired": {
         "form": "runScript",
-        "line": 17262
+        "line": 17348
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1402,7 +1402,7 @@
       "commit": "529f7813",
       "wired": {
         "form": "runLock",
-        "line": 18247
+        "line": 18333
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -1422,7 +1422,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19275
+        "line": 19361
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1444,7 +1444,7 @@
       "commit": "cf2614c7",
       "wired": {
         "form": "require",
-        "line": 17393
+        "line": 17479
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1463,7 +1463,7 @@
       "commit": "cf2614c7",
       "wired": {
         "form": "require",
-        "line": 17375
+        "line": 17461
       },
       "consumedBy": [
         "tests/dependency-guard-v2103.js",
@@ -1483,7 +1483,7 @@
       "commit": "3138c4cd",
       "wired": {
         "form": "require",
-        "line": 2846
+        "line": 2860
       },
       "consumedBy": [
         "tests/audit-vol-v2121.js",
@@ -1545,7 +1545,7 @@
       "commit": "d7756a42",
       "wired": {
         "form": "runScript",
-        "line": 22607
+        "line": 22693
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -1562,7 +1562,7 @@
       "commit": "dfd42977",
       "wired": {
         "form": "runLock",
-        "line": 22615
+        "line": 22701
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1582,7 +1582,7 @@
       "commit": "dfd42977",
       "wired": {
         "form": "runLock",
-        "line": 22612
+        "line": 22698
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1602,7 +1602,7 @@
       "commit": "dfd42977",
       "wired": {
         "form": "runLock",
-        "line": 22614
+        "line": 22700
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1623,7 +1623,7 @@
       "commit": "6dd2545e",
       "wired": {
         "form": "runScript",
-        "line": 23083
+        "line": 23169
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -1640,7 +1640,7 @@
       "commit": "0476176e",
       "wired": {
         "form": "runScript",
-        "line": 22884
+        "line": 22970
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -1675,7 +1675,7 @@
       "commit": "f869d750",
       "wired": {
         "form": "runLock",
-        "line": 16620
+        "line": 16706
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1713,7 +1713,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19206
+        "line": 19292
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1734,7 +1734,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "runLock",
-        "line": 18153
+        "line": 18239
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1754,7 +1754,7 @@
       "commit": "7a1bbdb2",
       "wired": {
         "form": "runLock",
-        "line": 16583
+        "line": 16669
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1774,7 +1774,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 23642
+        "line": 23728
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -1793,7 +1793,7 @@
       "commit": "03a9a5f8",
       "wired": {
         "form": "runLock",
-        "line": 17229
+        "line": 17315
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1813,7 +1813,7 @@
       "commit": "c7076a89",
       "wired": {
         "form": "runLock",
-        "line": 17225
+        "line": 17311
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1832,7 +1832,7 @@
       "commit": "dfe2017b",
       "wired": {
         "form": "runScript",
-        "line": 23194
+        "line": 23280
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -1849,7 +1849,7 @@
       "commit": "129ae75e",
       "wired": {
         "form": "path-literal",
-        "line": 20986
+        "line": 21072
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1868,7 +1868,7 @@
       "commit": "129ae75e",
       "wired": {
         "form": "path-literal",
-        "line": 20997
+        "line": 21083
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1887,7 +1887,7 @@
       "commit": "62f905d0",
       "wired": {
         "form": "require",
-        "line": 18042
+        "line": 18128
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1907,7 +1907,7 @@
       "commit": "a223272b",
       "wired": {
         "form": "require",
-        "line": 18022
+        "line": 18108
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1927,7 +1927,7 @@
       "commit": "d08dc157",
       "wired": {
         "form": "runLock",
-        "line": 16556
+        "line": 16642
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1947,7 +1947,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21327
+        "line": 21413
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1967,7 +1967,7 @@
       "commit": "bae7ed7e",
       "wired": {
         "form": "runLock",
-        "line": 21472
+        "line": 21558
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -1987,7 +1987,7 @@
       "commit": "05a096ea",
       "wired": {
         "form": "runLock",
-        "line": 21478
+        "line": 21564
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2007,7 +2007,7 @@
       "commit": "df853709",
       "wired": {
         "form": "runLock",
-        "line": 21484
+        "line": 21570
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2027,7 +2027,7 @@
       "commit": "a9e71cbf",
       "wired": {
         "form": "runLock",
-        "line": 21490
+        "line": 21576
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2047,7 +2047,7 @@
       "commit": "7062a9f6",
       "wired": {
         "form": "runLock",
-        "line": 21496
+        "line": 21582
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2067,7 +2067,7 @@
       "commit": "21e5de4e",
       "wired": {
         "form": "runLock",
-        "line": 21502
+        "line": 21588
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2087,7 +2087,7 @@
       "commit": "0874d524",
       "wired": {
         "form": "runLock",
-        "line": 21508
+        "line": 21594
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2107,7 +2107,7 @@
       "commit": "753d76ee",
       "wired": {
         "form": "runLock",
-        "line": 21514
+        "line": 21600
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2127,7 +2127,7 @@
       "commit": "50933255",
       "wired": {
         "form": "runLock",
-        "line": 21520
+        "line": 21606
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2147,7 +2147,7 @@
       "commit": "500c9fc9",
       "wired": {
         "form": "runLock",
-        "line": 21526
+        "line": 21612
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2167,7 +2167,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21344
+        "line": 21430
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2187,7 +2187,7 @@
       "commit": "2ea1b5b9",
       "wired": {
         "form": "runLock",
-        "line": 21532
+        "line": 21618
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2207,7 +2207,7 @@
       "commit": "a7bfbd27",
       "wired": {
         "form": "runLock",
-        "line": 21538
+        "line": 21624
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2227,7 +2227,7 @@
       "commit": "e13c619a",
       "wired": {
         "form": "runLock",
-        "line": 21544
+        "line": 21630
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2247,7 +2247,7 @@
       "commit": "20eb2da2",
       "wired": {
         "form": "runLock",
-        "line": 21550
+        "line": 21636
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2267,7 +2267,7 @@
       "commit": "96dcabe8",
       "wired": {
         "form": "runLock",
-        "line": 21556
+        "line": 21642
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2287,7 +2287,7 @@
       "commit": "05daa5a3",
       "wired": {
         "form": "runLock",
-        "line": 21562
+        "line": 21648
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2307,7 +2307,7 @@
       "commit": "8ded3eb8",
       "wired": {
         "form": "runLock",
-        "line": 21568
+        "line": 21654
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2327,7 +2327,7 @@
       "commit": "cf49db4f",
       "wired": {
         "form": "runLock",
-        "line": 21574
+        "line": 21660
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2347,7 +2347,7 @@
       "commit": "cd588195",
       "wired": {
         "form": "runLock",
-        "line": 21580
+        "line": 21666
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2367,7 +2367,7 @@
       "commit": "b5eb5da8",
       "wired": {
         "form": "runLock",
-        "line": 21586
+        "line": 21672
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2387,7 +2387,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21364
+        "line": 21450
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2407,7 +2407,7 @@
       "commit": "8f2832f9",
       "wired": {
         "form": "runLock",
-        "line": 21592
+        "line": 21678
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2427,7 +2427,7 @@
       "commit": "b4faa7a6",
       "wired": {
         "form": "runLock",
-        "line": 21598
+        "line": 21684
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2447,7 +2447,7 @@
       "commit": "94b2fdfe",
       "wired": {
         "form": "runLock",
-        "line": 21604
+        "line": 21690
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2467,7 +2467,7 @@
       "commit": "82b9b11c",
       "wired": {
         "form": "runLock",
-        "line": 21610
+        "line": 21696
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2487,7 +2487,7 @@
       "commit": "316de777",
       "wired": {
         "form": "runLock",
-        "line": 21616
+        "line": 21702
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2506,7 +2506,7 @@
       "commit": "fd3c2f2f",
       "wired": {
         "form": "runLock",
-        "line": 21621
+        "line": 21707
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2526,7 +2526,7 @@
       "commit": "f52aa6e5",
       "wired": {
         "form": "runLock",
-        "line": 21626
+        "line": 21712
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2546,7 +2546,7 @@
       "commit": "2f156afa",
       "wired": {
         "form": "runLock",
-        "line": 21631
+        "line": 21717
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2566,7 +2566,7 @@
       "commit": "9a2f577c",
       "wired": {
         "form": "runLock",
-        "line": 21636
+        "line": 21722
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2586,7 +2586,7 @@
       "commit": "fb1f56d8",
       "wired": {
         "form": "runLock",
-        "line": 21641
+        "line": 21727
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2606,7 +2606,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21383
+        "line": 21469
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2626,7 +2626,7 @@
       "commit": "58208ace",
       "wired": {
         "form": "runLock",
-        "line": 21646
+        "line": 21732
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2646,7 +2646,7 @@
       "commit": "11101ea1",
       "wired": {
         "form": "runLock",
-        "line": 21651
+        "line": 21737
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2666,7 +2666,7 @@
       "commit": "bb0f0018",
       "wired": {
         "form": "runLock",
-        "line": 21656
+        "line": 21742
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2686,7 +2686,7 @@
       "commit": "05b8a9b0",
       "wired": {
         "form": "runLock",
-        "line": 21661
+        "line": 21747
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2706,7 +2706,7 @@
       "commit": "46f42560",
       "wired": {
         "form": "runLock",
-        "line": 21666
+        "line": 21752
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2726,7 +2726,7 @@
       "commit": "e3b461e2",
       "wired": {
         "form": "runLock",
-        "line": 21671
+        "line": 21757
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2746,7 +2746,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21408
+        "line": 21494
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2766,7 +2766,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21428
+        "line": 21514
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2786,7 +2786,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21450
+        "line": 21536
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2806,7 +2806,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21455
+        "line": 21541
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2826,7 +2826,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21460
+        "line": 21546
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2846,7 +2846,7 @@
       "commit": "a7bf0de1",
       "wired": {
         "form": "runLock",
-        "line": 18202
+        "line": 18288
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2883,7 +2883,7 @@
       "commit": "f80b9dba",
       "wired": {
         "form": "path-literal",
-        "line": 9062
+        "line": 9148
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2900,7 +2900,7 @@
       "commit": "3d7812cc",
       "wired": {
         "form": "runScript",
-        "line": 23593
+        "line": 23679
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -2917,7 +2917,7 @@
       "commit": "abdfd297",
       "wired": {
         "form": "runScript",
-        "line": 22500
+        "line": 22586
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2936,7 +2936,7 @@
       "commit": "69ea5096",
       "wired": {
         "form": "runScript",
-        "line": 22502
+        "line": 22588
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2957,7 +2957,7 @@
       "commit": "96dcd72c",
       "wired": {
         "form": "runLock",
-        "line": 21795
+        "line": 21881
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -2994,7 +2994,7 @@
       "commit": "90ab1d87",
       "wired": {
         "form": "runLock",
-        "line": 21747
+        "line": 21833
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3013,7 +3013,7 @@
       "commit": "fe3438d8",
       "wired": {
         "form": "runScript",
-        "line": 23242
+        "line": 23328
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3030,7 +3030,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19024
+        "line": 19110
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3050,7 +3050,7 @@
       "commit": "3faa2ad3",
       "wired": {
         "form": "runLock",
-        "line": 16670
+        "line": 16756
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3070,7 +3070,7 @@
       "commit": "21832abc",
       "wired": {
         "form": "require",
-        "line": 17842
+        "line": 17928
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3089,7 +3089,7 @@
       "commit": "3faa2ad3",
       "wired": {
         "form": "runLock",
-        "line": 16663
+        "line": 16749
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3126,7 +3126,7 @@
       "commit": "da5e307d",
       "wired": {
         "form": "path-literal",
-        "line": 14518
+        "line": 14604
       },
       "consumedBy": [
         "tests/world-state-materialization-regression.js"
@@ -3145,7 +3145,7 @@
       "commit": "a436eab1",
       "wired": {
         "form": "runLock",
-        "line": 21782
+        "line": 21868
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3164,7 +3164,7 @@
       "commit": "7235e852",
       "wired": {
         "form": "runScript",
-        "line": 22629
+        "line": 22715
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3181,7 +3181,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22096
+        "line": 22182
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3200,7 +3200,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22009
+        "line": 22095
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3220,7 +3220,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22092
+        "line": 22178
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3239,7 +3239,7 @@
       "commit": "7235e852",
       "wired": {
         "form": "runScript",
-        "line": 22628
+        "line": 22714
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3256,7 +3256,7 @@
       "commit": "3b12cd59",
       "wired": {
         "form": "runScript",
-        "line": 23072
+        "line": 23158
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3273,7 +3273,7 @@
       "commit": "92c0e3bb",
       "wired": {
         "form": "runLock",
-        "line": 17223
+        "line": 17309
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3292,7 +3292,7 @@
       "commit": "eb4c93a8",
       "wired": {
         "form": "runLock",
-        "line": 17526
+        "line": 17612
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -3312,7 +3312,7 @@
       "commit": "eb4c93a8",
       "wired": {
         "form": "require",
-        "line": 17438
+        "line": 17524
       },
       "consumedBy": [
         "tests/gate-timeout-v2105.js"
@@ -3333,7 +3333,7 @@
       "commit": "3dbf184f",
       "wired": {
         "form": "runScript",
-        "line": 22484
+        "line": 22570
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -3350,7 +3350,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 23643
+        "line": 23729
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -3367,7 +3367,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22112
+        "line": 22198
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3386,7 +3386,7 @@
       "commit": "e3b18f19",
       "wired": {
         "form": "runLock",
-        "line": 21731
+        "line": 21817
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3406,7 +3406,7 @@
       "commit": "251077c4",
       "wired": {
         "form": "runScript",
-        "line": 23167
+        "line": 23253
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3423,7 +3423,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22108
+        "line": 22194
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3442,7 +3442,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22104
+        "line": 22190
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3495,7 +3495,7 @@
       "commit": "7edb8955",
       "wired": {
         "form": "runScript",
-        "line": 23199
+        "line": 23285
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3512,7 +3512,7 @@
       "commit": "7a1bbdb2",
       "wired": {
         "form": "runLock",
-        "line": 16577
+        "line": 16663
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3554,7 +3554,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23645
+        "line": 23731
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3571,7 +3571,7 @@
       "commit": "7235e852",
       "wired": {
         "form": "runScript",
-        "line": 22627
+        "line": 22713
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3607,7 +3607,7 @@
       "commit": "843e4541",
       "wired": {
         "form": "runScript",
-        "line": 23292
+        "line": 23378
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3624,7 +3624,7 @@
       "commit": "d1c0f54a",
       "wired": {
         "form": "runScript",
-        "line": 23299
+        "line": 23385
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3641,7 +3641,7 @@
       "commit": "2eb573eb",
       "wired": {
         "form": "runScript",
-        "line": 23307
+        "line": 23393
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3658,7 +3658,7 @@
       "commit": "f73540c8",
       "wired": {
         "form": "runScript",
-        "line": 23247
+        "line": 23333
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3675,7 +3675,7 @@
       "commit": "6f4d1ac6",
       "wired": {
         "form": "runLock",
-        "line": 16541
+        "line": 16627
       },
       "consumedBy": [
         "tests/v11-source-contract.js"
@@ -3697,7 +3697,7 @@
       "commit": "59bef062",
       "wired": {
         "form": "runLock",
-        "line": 21752
+        "line": 21838
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3716,7 +3716,7 @@
       "commit": "7737e884",
       "wired": {
         "form": "path-literal",
-        "line": 24170
+        "line": 24256
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3733,7 +3733,7 @@
       "commit": "cf1400f4",
       "wired": {
         "form": "runLock",
-        "line": 18869
+        "line": 18955
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3753,7 +3753,7 @@
       "commit": "ee6790b9",
       "wired": {
         "form": "runLock",
-        "line": 16547
+        "line": 16633
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3773,7 +3773,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22329
+        "line": 22415
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3792,7 +3792,7 @@
       "commit": "3faa2ad3",
       "wired": {
         "form": "runLock",
-        "line": 16683
+        "line": 16769
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3813,7 +3813,7 @@
       "commit": "f6fe90e4",
       "wired": {
         "form": "runScript",
-        "line": 22511
+        "line": 22597
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3830,7 +3830,7 @@
       "commit": "d7f0184c",
       "wired": {
         "form": "runLock",
-        "line": 16650
+        "line": 16736
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3851,7 +3851,7 @@
       "commit": "12603591",
       "wired": {
         "form": "runLock",
-        "line": 16655
+        "line": 16741
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3872,7 +3872,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "runLock",
-        "line": 18154
+        "line": 18240
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3892,7 +3892,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23646
+        "line": 23732
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3909,7 +3909,7 @@
       "commit": "6a1ea22e",
       "wired": {
         "form": "runLock",
-        "line": 21698
+        "line": 21784
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3929,7 +3929,7 @@
       "commit": "401b24a5",
       "wired": {
         "form": "runScript",
-        "line": 23231
+        "line": 23317
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3946,7 +3946,7 @@
       "commit": "93692f35",
       "wired": {
         "form": "runLock",
-        "line": 17216
+        "line": 17302
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -3965,7 +3965,7 @@
       "commit": "9e3a0086",
       "wired": {
         "form": "runScript",
-        "line": 23095
+        "line": 23181
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -3999,7 +3999,7 @@
       "commit": "f80b9dba",
       "wired": {
         "form": "path-literal",
-        "line": 9048
+        "line": 9134
       },
       "consumedBy": [
         "tests/dead-export-gate.js",
@@ -4030,7 +4030,7 @@
       "commit": "12603591",
       "wired": {
         "form": "path-literal",
-        "line": 17275
+        "line": 17361
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4072,7 +4072,7 @@
       "commit": "c40f6644",
       "wired": {
         "form": "runLock",
-        "line": 21803
+        "line": 21889
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4109,7 +4109,7 @@
       "commit": "c175061d",
       "wired": {
         "form": "runScript",
-        "line": 23189
+        "line": 23275
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4126,7 +4126,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23647
+        "line": 23733
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4143,7 +4143,7 @@
       "commit": "a223272b",
       "wired": {
         "form": "require",
-        "line": 18026
+        "line": 18112
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4180,7 +4180,7 @@
       "commit": "9648734f",
       "wired": {
         "form": "require",
-        "line": 18472
+        "line": 18558
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4200,7 +4200,7 @@
       "commit": "8a0d6325",
       "wired": {
         "form": "runLock",
-        "line": 17217
+        "line": 17303
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4236,7 +4236,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 23648
+        "line": 23734
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4253,7 +4253,7 @@
       "commit": "7235e852",
       "wired": {
         "form": "runScript",
-        "line": 22631
+        "line": 22717
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4270,7 +4270,7 @@
       "commit": "7edb8955",
       "wired": {
         "form": "runScript",
-        "line": 23200
+        "line": 23286
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4287,7 +4287,7 @@
       "commit": "b973e512",
       "wired": {
         "form": "runScript",
-        "line": 21676
+        "line": 21762
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4306,7 +4306,7 @@
       "commit": "a41c8252",
       "wired": {
         "form": "runScript",
-        "line": 21681
+        "line": 21767
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4323,7 +4323,7 @@
       "commit": "b5bca004",
       "wired": {
         "form": "runScript",
-        "line": 21686
+        "line": 21772
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4340,7 +4340,7 @@
       "commit": "50a21044",
       "wired": {
         "form": "runScript",
-        "line": 21691
+        "line": 21777
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4357,7 +4357,7 @@
       "commit": "d91e326f",
       "wired": {
         "form": "runScript",
-        "line": 23044
+        "line": 23130
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4376,7 +4376,7 @@
       "commit": "2b102eac",
       "wired": {
         "form": "runScript",
-        "line": 22513
+        "line": 22599
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4393,7 +4393,7 @@
       "commit": "b14f04b1",
       "wired": {
         "form": "runScript",
-        "line": 22477
+        "line": 22563
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4508,7 +4508,7 @@
       "commit": "e93dc275",
       "wired": {
         "form": "runScript",
-        "line": 23220
+        "line": 23306
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4525,7 +4525,7 @@
       "commit": "4143407e",
       "wired": {
         "form": "runLock",
-        "line": 17218
+        "line": 17304
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4544,7 +4544,7 @@
       "commit": "d1dbfc77",
       "wired": {
         "form": "runScript",
-        "line": 23649
+        "line": 23735
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4561,7 +4561,7 @@
       "commit": "7f666182",
       "wired": {
         "form": "runLock",
-        "line": 21737
+        "line": 21823
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4580,7 +4580,7 @@
       "commit": "90ab1d87",
       "wired": {
         "form": "runLock",
-        "line": 21742
+        "line": 21828
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4600,7 +4600,7 @@
       "commit": "e3b18f19",
       "wired": {
         "form": "runLock",
-        "line": 21808
+        "line": 21894
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4620,7 +4620,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 23654
+        "line": 23740
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -4639,7 +4639,7 @@
       "commit": "3d7812cc",
       "wired": {
         "form": "runScript",
-        "line": 23601
+        "line": 23687
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4656,7 +4656,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "runLock",
-        "line": 18152
+        "line": 18238
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4676,7 +4676,7 @@
       "commit": "7edb8955",
       "wired": {
         "form": "runScript",
-        "line": 23163
+        "line": 23249
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4693,7 +4693,7 @@
       "commit": "7e87ac70",
       "wired": {
         "form": "path-literal",
-        "line": 24196
+        "line": 24282
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4925,7 +4925,7 @@
       "commit": "f8abeba1",
       "wired": {
         "form": "runScript",
-        "line": 23192
+        "line": 23278
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -4942,7 +4942,7 @@
       "commit": "9b7a1980",
       "wired": {
         "form": "runLock",
-        "line": 17820
+        "line": 17906
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -4986,7 +4986,7 @@
       "commit": "d5aa9e23",
       "wired": {
         "form": "path-literal",
-        "line": 17058
+        "line": 17144
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -5003,7 +5003,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23655
+        "line": 23741
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5020,7 +5020,7 @@
       "commit": "0476176e",
       "wired": {
         "form": "runScript",
-        "line": 22899
+        "line": 22985
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5037,7 +5037,7 @@
       "commit": "f1008bef",
       "wired": {
         "form": "runScript",
-        "line": 22907
+        "line": 22993
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5054,7 +5054,7 @@
       "commit": "8d24348f",
       "wired": {
         "form": "runScript",
-        "line": 22916
+        "line": 23002
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5071,7 +5071,7 @@
       "commit": "e4e2c9b6",
       "wired": {
         "form": "runScript",
-        "line": 22930
+        "line": 23016
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5088,7 +5088,7 @@
       "commit": "ffd94abb",
       "wired": {
         "form": "runScript",
-        "line": 22950
+        "line": 23036
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5105,7 +5105,7 @@
       "commit": "67e3a43c",
       "wired": {
         "form": "runScript",
-        "line": 22965
+        "line": 23051
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5115,14 +5115,14 @@
     },
     {
       "file": "tests/nde-plan-baseline-guard-v2630.js",
-      "sha": "1d9dc9debfd2",
+      "sha": "e43c990974f2",
       "version": "2.630.0",
       "versionSource": "head",
       "fileAnchor": "2630",
       "commit": "27410cb8",
       "wired": {
         "form": "path-literal",
-        "line": 24130
+        "line": 24216
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5132,14 +5132,14 @@
     },
     {
       "file": "tests/nde-slot-cap-enforcer-v2630.js",
-      "sha": "748bd0c36d37",
+      "sha": "672e9e3b51cf",
       "version": "2.630.0",
       "versionSource": "head",
       "fileAnchor": "2630",
       "commit": "27410cb8",
       "wired": {
         "form": "path-literal",
-        "line": 24151
+        "line": 24237
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5149,14 +5149,14 @@
     },
     {
       "file": "tests/nde-state-pollution-filter-v2630.js",
-      "sha": "fc4571f16745",
+      "sha": "83ab8e6b11d5",
       "version": "2.630.0",
       "versionSource": "head",
       "fileAnchor": "2630",
       "commit": "27410cb8",
       "wired": {
         "form": "path-literal",
-        "line": 24144
+        "line": 24230
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5166,14 +5166,14 @@
     },
     {
       "file": "tests/nde-tension-wakeup-v2630.js",
-      "sha": "78b57b5d9d9e",
+      "sha": "f86ab3561e6c",
       "version": "2.630.0",
       "versionSource": "head",
       "fileAnchor": "2630",
       "commit": "27410cb8",
       "wired": {
         "form": "path-literal",
-        "line": 24137
+        "line": 24223
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5190,7 +5190,7 @@
       "commit": "a7dc0ab7",
       "wired": {
         "form": "runLock",
-        "line": 17425
+        "line": 17511
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5211,7 +5211,7 @@
       "commit": "a7dc0ab7",
       "wired": {
         "form": "require",
-        "line": 17409
+        "line": 17495
       },
       "consumedBy": [
         "tests/anchor-scan-v2126.js",
@@ -5253,7 +5253,7 @@
       "commit": "e3b18f19",
       "wired": {
         "form": "runLock",
-        "line": 21820
+        "line": 21906
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5273,7 +5273,7 @@
       "commit": "adc15afc",
       "wired": {
         "form": "path-literal",
-        "line": 24207
+        "line": 24293
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5292,7 +5292,7 @@
       "commit": "81eec925",
       "wired": {
         "form": "runLock",
-        "line": 17825
+        "line": 17911
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5313,7 +5313,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19816
+        "line": 19902
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5330,7 +5330,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19856
+        "line": 19942
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -5349,7 +5349,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19837
+        "line": 19923
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -5370,7 +5370,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19871
+        "line": 19957
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -5387,7 +5387,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19810
+        "line": 19896
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -5407,7 +5407,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19359
+        "line": 19445
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5427,7 +5427,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19358
+        "line": 19444
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5447,7 +5447,7 @@
       "commit": "df1b1d5a",
       "wired": {
         "form": "runScript",
-        "line": 23252
+        "line": 23338
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5464,7 +5464,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19023
+        "line": 19109
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5484,7 +5484,7 @@
       "commit": "1d9d2643",
       "wired": {
         "form": "runScript",
-        "line": 23145
+        "line": 23231
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5501,7 +5501,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21196
+        "line": 21282
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5521,7 +5521,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21220
+        "line": 21306
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5541,7 +5541,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21209
+        "line": 21295
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5561,7 +5561,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21233
+        "line": 21319
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5581,7 +5581,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21270
+        "line": 21356
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5601,7 +5601,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21290
+        "line": 21376
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5621,7 +5621,7 @@
       "commit": "c6ff687a",
       "wired": {
         "form": "runLock",
-        "line": 21310
+        "line": 21396
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5642,7 +5642,7 @@
       "commit": "7235e852",
       "wired": {
         "form": "runScript",
-        "line": 22637
+        "line": 22723
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5659,7 +5659,7 @@
       "commit": "2fd1cb06",
       "wired": {
         "form": "runScript",
-        "line": 22595
+        "line": 22681
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5676,7 +5676,7 @@
       "commit": "2fd1cb06",
       "wired": {
         "form": "runScript",
-        "line": 22598
+        "line": 22684
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5693,7 +5693,7 @@
       "commit": "2fd1cb06",
       "wired": {
         "form": "runScript",
-        "line": 22603
+        "line": 22689
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5710,7 +5710,7 @@
       "commit": "a51e5641",
       "wired": {
         "form": "runScript",
-        "line": 23462
+        "line": 23548
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5727,7 +5727,7 @@
       "commit": "5c1a1867",
       "wired": {
         "form": "runScript",
-        "line": 23427
+        "line": 23513
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5744,7 +5744,7 @@
       "commit": "f7b2835e",
       "wired": {
         "form": "runScript",
-        "line": 23410
+        "line": 23496
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5754,14 +5754,14 @@
     },
     {
       "file": "tests/opv29-z1-04-v2529.js",
-      "sha": "4749fcc518ee",
+      "sha": "796f19af3a64",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
       "commit": "64a73aa6",
       "wired": {
         "form": "runScript",
-        "line": 23554
+        "line": 23640
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5778,7 +5778,7 @@
       "commit": "8d6a19e9",
       "wired": {
         "form": "runScript",
-        "line": 23493
+        "line": 23579
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5795,7 +5795,7 @@
       "commit": "ff62c3b2",
       "wired": {
         "form": "runScript",
-        "line": 23443
+        "line": 23529
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5812,7 +5812,7 @@
       "commit": "3138c4cd",
       "wired": {
         "form": "runScript",
-        "line": 23510
+        "line": 23596
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5829,7 +5829,7 @@
       "commit": "fac79ecd",
       "wired": {
         "form": "runScript",
-        "line": 23513
+        "line": 23599
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5846,7 +5846,7 @@
       "commit": "c5eb2de4",
       "wired": {
         "form": "runScript",
-        "line": 23518
+        "line": 23604
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5865,7 +5865,7 @@
       "commit": "83f3c5cc",
       "wired": {
         "form": "runScript",
-        "line": 23502
+        "line": 23588
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5882,7 +5882,7 @@
       "commit": "bc216ded",
       "wired": {
         "form": "runScript",
-        "line": 23506
+        "line": 23592
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5899,7 +5899,7 @@
       "commit": "896ee74c",
       "wired": {
         "form": "runScript",
-        "line": 23478
+        "line": 23564
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5918,7 +5918,7 @@
       "commit": "829986fb",
       "wired": {
         "form": "runScript",
-        "line": 22723
+        "line": 22809
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -5935,7 +5935,7 @@
       "commit": "30af0ae3",
       "wired": {
         "form": "runScript",
-        "line": 23330
+        "line": 23416
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5954,7 +5954,7 @@
       "commit": "faf5f828",
       "wired": {
         "form": "runScript",
-        "line": 22735
+        "line": 22821
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5973,7 +5973,7 @@
       "commit": "52bb590f",
       "wired": {
         "form": "runScript",
-        "line": 22785
+        "line": 22871
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -5993,7 +5993,7 @@
       "commit": "3ef3776c",
       "wired": {
         "form": "runScript",
-        "line": 22642
+        "line": 22728
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6010,7 +6010,7 @@
       "commit": "b9acf448",
       "wired": {
         "form": "runScript",
-        "line": 22748
+        "line": 22834
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6029,7 +6029,7 @@
       "commit": "0f7700e6",
       "wired": {
         "form": "runScript",
-        "line": 22844
+        "line": 22930
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6048,7 +6048,7 @@
       "commit": "695725d9",
       "wired": {
         "form": "runScript",
-        "line": 22820
+        "line": 22906
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6068,7 +6068,7 @@
       "commit": "695725d9",
       "wired": {
         "form": "runScript",
-        "line": 22801
+        "line": 22887
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6088,7 +6088,7 @@
       "commit": "ea9542b9",
       "wired": {
         "form": "runScript",
-        "line": 22709
+        "line": 22795
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6108,7 +6108,7 @@
       "commit": "3480ad51",
       "wired": {
         "form": "runScript",
-        "line": 22868
+        "line": 22954
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6127,7 +6127,7 @@
       "commit": "52bb590f",
       "wired": {
         "form": "runScript",
-        "line": 22772
+        "line": 22858
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6146,7 +6146,7 @@
       "commit": "5a176aae",
       "wired": {
         "form": "runScript",
-        "line": 23556
+        "line": 23642
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6163,7 +6163,7 @@
       "commit": "0e3f0f40",
       "wired": {
         "form": "runScript",
-        "line": 22698
+        "line": 22784
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6182,7 +6182,7 @@
       "commit": "e1daaa5d",
       "wired": {
         "form": "runScript",
-        "line": 22692
+        "line": 22778
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6199,7 +6199,7 @@
       "commit": "435d7fa3",
       "wired": {
         "form": "runScript",
-        "line": 23376
+        "line": 23462
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6218,7 +6218,7 @@
       "commit": "ea9542b9",
       "wired": {
         "form": "runScript",
-        "line": 22757
+        "line": 22843
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6238,7 +6238,7 @@
       "commit": "435d7fa3",
       "wired": {
         "form": "runScript",
-        "line": 23346
+        "line": 23432
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6257,7 +6257,7 @@
       "commit": "2d84b878",
       "wired": {
         "form": "runScript",
-        "line": 23558
+        "line": 23644
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6274,7 +6274,7 @@
       "commit": "b62742fc",
       "wired": {
         "form": "runScript",
-        "line": 22648
+        "line": 22734
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6291,7 +6291,7 @@
       "commit": "bc652c02",
       "wired": {
         "form": "runScript",
-        "line": 22671
+        "line": 22757
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6308,7 +6308,7 @@
       "commit": "38d2089f",
       "wired": {
         "form": "runScript",
-        "line": 22650
+        "line": 22736
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6325,7 +6325,7 @@
       "commit": "ea83f7a4",
       "wired": {
         "form": "runScript",
-        "line": 22652
+        "line": 22738
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6342,7 +6342,7 @@
       "commit": "af40824c",
       "wired": {
         "form": "runScript",
-        "line": 22654
+        "line": 22740
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6359,7 +6359,7 @@
       "commit": "31f987c5",
       "wired": {
         "form": "runScript",
-        "line": 22656
+        "line": 22742
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6376,7 +6376,7 @@
       "commit": "31f987c5",
       "wired": {
         "form": "runScript",
-        "line": 22658
+        "line": 22744
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6395,7 +6395,7 @@
       "commit": "ba77b0b0",
       "wired": {
         "form": "runScript",
-        "line": 23392
+        "line": 23478
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6415,7 +6415,7 @@
       "commit": "51c7ed41",
       "wired": {
         "form": "runScript",
-        "line": 22660
+        "line": 22746
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6432,7 +6432,7 @@
       "commit": "96a4bae2",
       "wired": {
         "form": "runScript",
-        "line": 22661
+        "line": 22747
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6449,7 +6449,7 @@
       "commit": "a89a60ff",
       "wired": {
         "form": "runScript",
-        "line": 23261
+        "line": 23347
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6483,7 +6483,7 @@
       "commit": "93bf00e3",
       "wired": {
         "form": "runLock",
-        "line": 17266
+        "line": 17352
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6502,7 +6502,7 @@
       "commit": "3b72cba1",
       "wired": {
         "form": "runScript",
-        "line": 22982
+        "line": 23068
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6519,7 +6519,7 @@
       "commit": "c1bc6aff",
       "wired": {
         "form": "runLock",
-        "line": 17267
+        "line": 17353
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6540,7 +6540,7 @@
       "commit": "cd57a238",
       "wired": {
         "form": "runScript",
-        "line": 22606
+        "line": 22692
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6559,7 +6559,7 @@
       "commit": "6142af88",
       "wired": {
         "form": "runLock",
-        "line": 21867
+        "line": 21953
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6579,7 +6579,7 @@
       "commit": "cf1400f4",
       "wired": {
         "form": "runLock",
-        "line": 18820
+        "line": 18906
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6599,7 +6599,7 @@
       "commit": "dac2f737",
       "wired": {
         "form": "runLock",
-        "line": 21087
+        "line": 21173
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6619,7 +6619,7 @@
       "commit": "81eec925",
       "wired": {
         "form": "require",
-        "line": 2461
+        "line": 2475
       },
       "consumedBy": [
         "tests/audit-vol-v2121.js",
@@ -6675,7 +6675,7 @@
       "commit": "7a1bbdb2",
       "wired": {
         "form": "runLock",
-        "line": 16580
+        "line": 16666
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6695,7 +6695,7 @@
       "commit": "f67a4d31",
       "wired": {
         "form": "runScript",
-        "line": 23062
+        "line": 23148
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6712,7 +6712,7 @@
       "commit": "e7913ed7",
       "wired": {
         "form": "runScript",
-        "line": 17265
+        "line": 17351
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6731,7 +6731,7 @@
       "commit": "8bba6991",
       "wired": {
         "form": "runLock",
-        "line": 21767
+        "line": 21853
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6750,7 +6750,7 @@
       "commit": "21832abc",
       "wired": {
         "form": "require",
-        "line": 17088
+        "line": 17174
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6770,7 +6770,7 @@
       "commit": "73be9de9",
       "wired": {
         "form": "runLock",
-        "line": 18224
+        "line": 18310
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6790,7 +6790,7 @@
       "commit": "21832abc",
       "wired": {
         "form": "require",
-        "line": 17093
+        "line": 17179
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -6807,7 +6807,7 @@
       "commit": "cf1400f4",
       "wired": {
         "form": "runLock",
-        "line": 18757
+        "line": 18843
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6844,7 +6844,7 @@
       "commit": "7d6d4c17",
       "wired": {
         "form": "runScript",
-        "line": 22512
+        "line": 22598
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -6861,7 +6861,7 @@
       "commit": "21832abc",
       "wired": {
         "form": "require",
-        "line": 17848
+        "line": 17934
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6880,7 +6880,7 @@
       "commit": "7ea350e9",
       "wired": {
         "form": "runScript",
-        "line": 21845
+        "line": 21931
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6900,7 +6900,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23656
+        "line": 23742
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6952,7 +6952,7 @@
       "commit": "fec56913",
       "wired": {
         "form": "runScript",
-        "line": 23278
+        "line": 23364
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6971,7 +6971,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "runLock",
-        "line": 18151
+        "line": 18237
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -6991,7 +6991,7 @@
       "commit": "5ec4dec6",
       "wired": {
         "form": "path-literal",
-        "line": 23929
+        "line": 24015
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7008,7 +7008,7 @@
       "commit": "691a1dcd",
       "wired": {
         "form": "path-literal",
-        "line": 24033
+        "line": 24119
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7025,7 +7025,7 @@
       "commit": "afb8c167",
       "wired": {
         "form": "path-literal",
-        "line": 23917
+        "line": 24003
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7042,7 +7042,7 @@
       "commit": "e1c1caa3",
       "wired": {
         "form": "path-literal",
-        "line": 24058
+        "line": 24144
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7059,7 +7059,7 @@
       "commit": "270706ad",
       "wired": {
         "form": "path-literal",
-        "line": 24010
+        "line": 24096
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7076,7 +7076,7 @@
       "commit": "a6dc80e7",
       "wired": {
         "form": "path-literal",
-        "line": 24094
+        "line": 24180
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -7093,7 +7093,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22100
+        "line": 22186
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7112,7 +7112,7 @@
       "commit": "ab35abc5",
       "wired": {
         "form": "path-literal",
-        "line": 24070
+        "line": 24156
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7131,7 +7131,7 @@
       "commit": "0fdb220b",
       "wired": {
         "form": "path-literal",
-        "line": 23971
+        "line": 24057
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7148,7 +7148,7 @@
       "commit": "c397a6f8",
       "wired": {
         "form": "runLock",
-        "line": 22626
+        "line": 22712
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7168,7 +7168,7 @@
       "commit": "90f03b53",
       "wired": {
         "form": "path-literal",
-        "line": 24021
+        "line": 24107
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7187,7 +7187,7 @@
       "commit": "bfa41fed",
       "wired": {
         "form": "path-literal",
-        "line": 24083
+        "line": 24169
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7204,7 +7204,7 @@
       "commit": "2892e240",
       "wired": {
         "form": "path-literal",
-        "line": 24104
+        "line": 24190
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7214,14 +7214,14 @@
     },
     {
       "file": "tests/player-rehearse-v2642.js",
-      "sha": "d3d50e663ac5",
-      "version": "2.645.0",
+      "sha": "07651f983092",
+      "version": "2.644.0",
       "versionSource": "head",
       "fileAnchor": "2642",
       "commit": "e97ba356",
       "wired": {
         "form": "path-literal",
-        "line": 24114
+        "line": 24200
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7231,31 +7231,33 @@
     },
     {
       "file": "tests/player-saves-v2628.js",
-      "sha": "92f2c20d3a0b",
+      "sha": "e1d8fe008b7f",
       "version": "2.628.0",
       "versionSource": "head",
       "fileAnchor": "2628",
       "commit": "a8a48038",
       "wired": {
         "form": "path-literal",
-        "line": 23957
+        "line": 24043
       },
       "consumedBy": [],
-      "env": "headless-script",
+      "env": "headless-lock",
       "runnable": false,
-      "runnableExports": [],
+      "runnableExports": [
+        "audit"
+      ],
       "acceptance": "wired"
     },
     {
       "file": "tests/player-stitch-v2643.js",
-      "sha": "5ba2fa99eef6",
-      "version": "2.645.0",
+      "sha": "d19f73dcce1f",
+      "version": "2.644.0",
       "versionSource": "head",
       "fileAnchor": "2643",
       "commit": "1d528153",
       "wired": {
         "form": "path-literal",
-        "line": 24123
+        "line": 24209
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7272,7 +7274,7 @@
       "commit": "c6f7feaa",
       "wired": {
         "form": "path-literal",
-        "line": 24044
+        "line": 24130
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7289,7 +7291,7 @@
       "commit": "472dbf56",
       "wired": {
         "form": "path-literal",
-        "line": 23943
+        "line": 24029
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7306,7 +7308,7 @@
       "commit": "f62b97ab",
       "wired": {
         "form": "path-literal",
-        "line": 23998
+        "line": 24084
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7323,7 +7325,7 @@
       "commit": "8f8303b4",
       "wired": {
         "form": "path-literal",
-        "line": 23984
+        "line": 24070
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7340,7 +7342,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19357
+        "line": 19443
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7361,7 +7363,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19126
+        "line": 19212
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7381,7 +7383,7 @@
       "commit": "a223272b",
       "wired": {
         "form": "require",
-        "line": 17972
+        "line": 18058
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7398,7 +7400,7 @@
       "commit": "66092172",
       "wired": {
         "form": "runLock",
-        "line": 17240
+        "line": 17326
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7418,7 +7420,7 @@
       "commit": "7235e852",
       "wired": {
         "form": "runScript",
-        "line": 22630
+        "line": 22716
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7435,7 +7437,7 @@
       "commit": "374ecc91",
       "wired": {
         "form": "runScript",
-        "line": 23131
+        "line": 23217
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -7452,7 +7454,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "runLock",
-        "line": 18155
+        "line": 18241
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7472,7 +7474,7 @@
       "commit": "3c7dd996",
       "wired": {
         "form": "require",
-        "line": 6459
+        "line": 6473
       },
       "consumedBy": [
         "tests/context-guard.js",
@@ -7516,7 +7518,7 @@
       "commit": "58deb4e5",
       "wired": {
         "form": "runLock",
-        "line": 21787
+        "line": 21873
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7536,7 +7538,7 @@
       "commit": "e510550d",
       "wired": {
         "form": "runScript",
-        "line": 17258
+        "line": 17344
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7555,7 +7557,7 @@
       "commit": "95f3aa9d",
       "wired": {
         "form": "runLock",
-        "line": 17242
+        "line": 17328
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7575,7 +7577,7 @@
       "commit": "b402ad4c",
       "wired": {
         "form": "runLock",
-        "line": 21050
+        "line": 21136
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7595,7 +7597,7 @@
       "commit": "b402ad4c",
       "wired": {
         "form": "runLock",
-        "line": 21061
+        "line": 21147
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7615,7 +7617,7 @@
       "commit": "b402ad4c",
       "wired": {
         "form": "runLock",
-        "line": 21072
+        "line": 21158
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7635,7 +7637,7 @@
       "commit": "30a4c73d",
       "wired": {
         "form": "runLock",
-        "line": 21101
+        "line": 21187
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7655,7 +7657,7 @@
       "commit": "07d3c2cc",
       "wired": {
         "form": "runLock",
-        "line": 21119
+        "line": 21205
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7676,7 +7678,7 @@
       "commit": "551030a7",
       "wired": {
         "form": "runLock",
-        "line": 21134
+        "line": 21220
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7696,7 +7698,7 @@
       "commit": "cd4765fc",
       "wired": {
         "form": "runLock",
-        "line": 21153
+        "line": 21239
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7716,7 +7718,7 @@
       "commit": "373cae6d",
       "wired": {
         "form": "runLock",
-        "line": 17546
+        "line": 17632
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7758,7 +7760,7 @@
       "commit": "75ab77c2",
       "wired": {
         "form": "runLock",
-        "line": 21888
+        "line": 21974
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7779,7 +7781,7 @@
       "commit": "01cbf5e8",
       "wired": {
         "form": "runScript",
-        "line": 22613
+        "line": 22699
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7798,7 +7800,7 @@
       "commit": "d7f0184c",
       "wired": {
         "form": "runLock",
-        "line": 16644
+        "line": 16730
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7819,7 +7821,7 @@
       "commit": "68b131a4",
       "wired": {
         "form": "runLock",
-        "line": 21777
+        "line": 21863
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7839,7 +7841,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "runLock",
-        "line": 18156
+        "line": 18242
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7859,7 +7861,7 @@
       "commit": "bdb5d798",
       "wired": {
         "form": "runLock",
-        "line": 16565
+        "line": 16651
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7879,7 +7881,7 @@
       "commit": "9b7a1980",
       "wired": {
         "form": "runLock",
-        "line": 17613
+        "line": 17699
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7921,7 +7923,7 @@
       "commit": "5dc69512",
       "wired": {
         "form": "require",
-        "line": 17597
+        "line": 17683
       },
       "consumedBy": [
         "tests/contract-scan-v2150.js",
@@ -7947,7 +7949,7 @@
       "commit": "16be7b43",
       "wired": {
         "form": "runScript",
-        "line": 22482
+        "line": 22568
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7966,7 +7968,7 @@
       "commit": "5dc69512",
       "wired": {
         "form": "runLock",
-        "line": 16631
+        "line": 16717
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -7988,7 +7990,7 @@
       "commit": "c58a6baf",
       "wired": {
         "form": "runLock",
-        "line": 20257
+        "line": 20343
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8009,7 +8011,7 @@
       "commit": "5dc69512",
       "wired": {
         "form": "require",
-        "line": 17035
+        "line": 17121
       },
       "consumedBy": [
         "tests/reject-code-coverage-v2107.js",
@@ -8036,7 +8038,7 @@
       "commit": "ce467bc4",
       "wired": {
         "form": "runLock",
-        "line": 16550
+        "line": 16636
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8056,7 +8058,7 @@
       "commit": "7070e19d",
       "wired": {
         "form": "runLock",
-        "line": 16553
+        "line": 16639
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8077,7 +8079,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22064
+        "line": 22150
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8096,7 +8098,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22060
+        "line": 22146
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8115,7 +8117,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19064
+        "line": 19150
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8135,7 +8137,7 @@
       "commit": "d9b74b26",
       "wired": {
         "form": "require",
-        "line": 16703
+        "line": 16789
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8172,7 +8174,7 @@
       "commit": "98b82a05",
       "wired": {
         "form": "runScript",
-        "line": 23180
+        "line": 23266
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8206,7 +8208,7 @@
       "commit": "7edb8955",
       "wired": {
         "form": "runScript",
-        "line": 23198
+        "line": 23284
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8223,7 +8225,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22080
+        "line": 22166
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8242,7 +8244,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22076
+        "line": 22162
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8261,7 +8263,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23657
+        "line": 23743
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8292,7 +8294,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22022
+        "line": 22108
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8311,7 +8313,7 @@
       "commit": "a223272b",
       "wired": {
         "form": "require",
-        "line": 18024
+        "line": 18110
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8348,7 +8350,7 @@
       "commit": "b3599833",
       "wired": {
         "form": "runScript",
-        "line": 22677
+        "line": 22763
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8369,7 +8371,7 @@
       "commit": "16270493",
       "wired": {
         "form": "runScript",
-        "line": 22685
+        "line": 22771
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8390,7 +8392,7 @@
       "commit": "3e7e05df",
       "wired": {
         "form": "runScript",
-        "line": 23193
+        "line": 23279
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8407,7 +8409,7 @@
       "commit": "16270493",
       "wired": {
         "form": "runScript",
-        "line": 22684
+        "line": 22770
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8428,7 +8430,7 @@
       "commit": "b61fd839",
       "wired": {
         "form": "path-literal",
-        "line": 19762
+        "line": 19848
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8445,7 +8447,7 @@
       "commit": "129ae75e",
       "wired": {
         "form": "path-literal",
-        "line": 20940
+        "line": 21026
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8462,7 +8464,7 @@
       "commit": "129ae75e",
       "wired": {
         "form": "path-literal",
-        "line": 20975
+        "line": 21061
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8474,14 +8476,14 @@
     },
     {
       "file": "tests/s3-b1-e3-v2184.js",
-      "sha": "fa44161db43d",
+      "sha": "0baf7ce66c50",
       "version": "2.184.0",
       "versionSource": "title",
       "fileAnchor": "2184",
       "commit": "e0d6ef12",
       "wired": {
         "form": "path-literal",
-        "line": 19774
+        "line": 19860
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8498,7 +8500,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "runLock",
-        "line": 19785
+        "line": 19871
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8512,14 +8514,14 @@
     },
     {
       "file": "tests/s3-b2-e2-v2182.js",
-      "sha": "ab95afae91d6",
+      "sha": "60510c015838",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
       "commit": "b61fd839",
       "wired": {
         "form": "path-literal",
-        "line": 19722
+        "line": 19808
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8529,14 +8531,14 @@
     },
     {
       "file": "tests/s3-b2-e5-v2182.js",
-      "sha": "c10efd7ac4e3",
+      "sha": "50bf0d321c25",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
       "commit": "b61fd839",
       "wired": {
         "form": "path-literal",
-        "line": 19729
+        "line": 19815
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8546,14 +8548,14 @@
     },
     {
       "file": "tests/s3-b2-o3-v2182.js",
-      "sha": "1390e4fc0d09",
+      "sha": "f9382072d888",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
       "commit": "b61fd839",
       "wired": {
         "form": "path-literal",
-        "line": 19743
+        "line": 19829
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8570,7 +8572,7 @@
       "commit": "b61fd839",
       "wired": {
         "form": "path-literal",
-        "line": 19736
+        "line": 19822
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8589,7 +8591,7 @@
       "commit": "b61fd839",
       "wired": {
         "form": "path-literal",
-        "line": 19750
+        "line": 19836
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8606,7 +8608,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19887
+        "line": 19973
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8623,7 +8625,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19902
+        "line": 19988
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8640,7 +8642,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19932
+        "line": 20018
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8657,7 +8659,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 19920
+        "line": 20006
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8674,7 +8676,7 @@
       "commit": "9a219ac8",
       "wired": {
         "form": "path-literal",
-        "line": 19942
+        "line": 20028
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8691,7 +8693,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "path-literal",
-        "line": 20066
+        "line": 20152
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8708,7 +8710,7 @@
       "commit": "481ed617",
       "wired": {
         "form": "path-literal",
-        "line": 19952
+        "line": 20038
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8725,7 +8727,7 @@
       "commit": "0c726f3e",
       "wired": {
         "form": "path-literal",
-        "line": 19974
+        "line": 20060
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8742,7 +8744,7 @@
       "commit": "568adff2",
       "wired": {
         "form": "path-literal",
-        "line": 19987
+        "line": 20073
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8759,7 +8761,7 @@
       "commit": "568adff2",
       "wired": {
         "form": "path-literal",
-        "line": 20003
+        "line": 20089
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8776,7 +8778,7 @@
       "commit": "d117ba77",
       "wired": {
         "form": "path-literal",
-        "line": 19963
+        "line": 20049
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8793,7 +8795,7 @@
       "commit": "e82ab63d",
       "wired": {
         "form": "path-literal",
-        "line": 20020
+        "line": 20106
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8812,7 +8814,7 @@
       "commit": "728a2a80",
       "wired": {
         "form": "path-literal",
-        "line": 20037
+        "line": 20123
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8831,7 +8833,7 @@
       "commit": "e2fde036",
       "wired": {
         "form": "path-literal",
-        "line": 20054
+        "line": 20140
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8851,7 +8853,7 @@
       "commit": "8fbe8a75",
       "wired": {
         "form": "path-literal",
-        "line": 21165
+        "line": 21251
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8864,14 +8866,14 @@
     },
     {
       "file": "tests/s3-b4-n11-v2229.js",
-      "sha": "9ee6c6266a05",
+      "sha": "9919ff9048b5",
       "version": "2.229.0",
       "versionSource": "title",
       "fileAnchor": "2229",
       "commit": "8fbe8a75",
       "wired": {
         "form": "path-literal",
-        "line": 21177
+        "line": 21263
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8890,7 +8892,7 @@
       "commit": "84f12705",
       "wired": {
         "form": "path-literal",
-        "line": 20077
+        "line": 20163
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8909,7 +8911,7 @@
       "commit": "b15894bc",
       "wired": {
         "form": "path-literal",
-        "line": 21005
+        "line": 21091
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -8926,7 +8928,7 @@
       "commit": "339f4b25",
       "wired": {
         "form": "runLock",
-        "line": 21036
+        "line": 21122
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8946,7 +8948,7 @@
       "commit": "129ae75e",
       "wired": {
         "form": "runLock",
-        "line": 20967
+        "line": 21053
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8966,7 +8968,7 @@
       "commit": "8e48d045",
       "wired": {
         "form": "runLock",
-        "line": 20931
+        "line": 21017
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -8986,7 +8988,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19409
+        "line": 19495
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9006,7 +9008,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19412
+        "line": 19498
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9026,7 +9028,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19413
+        "line": 19499
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9046,7 +9048,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19444
+        "line": 19530
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9066,7 +9068,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19418
+        "line": 19504
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9086,7 +9088,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "path-literal",
-        "line": 19454
+        "line": 19540
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9106,7 +9108,7 @@
       "commit": "52dd0a40",
       "wired": {
         "form": "runLock",
-        "line": 19629
+        "line": 19715
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9119,14 +9121,14 @@
     },
     {
       "file": "tests/s3-tx2-v2166.js",
-      "sha": "728dcd54adf4",
+      "sha": "307d734920ac",
       "version": "2.166.0",
       "versionSource": "head",
       "fileAnchor": "2166",
       "commit": "fec7270a",
       "wired": {
         "form": "runLock",
-        "line": 19639
+        "line": 19725
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9139,14 +9141,14 @@
     },
     {
       "file": "tests/s3-tx3-v2167.js",
-      "sha": "5f4d2b1577d5",
+      "sha": "dd1b2146088a",
       "version": "2.167.0",
       "versionSource": "head",
       "fileAnchor": "2167",
       "commit": "ee8ad34e",
       "wired": {
         "form": "path-literal",
-        "line": 19651
+        "line": 19737
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9156,14 +9158,14 @@
     },
     {
       "file": "tests/s3-tx4-v2168.js",
-      "sha": "9791e3a3d655",
+      "sha": "a1e4e585a8b3",
       "version": "2.168.0",
       "versionSource": "head",
       "fileAnchor": "2168",
       "commit": "104fac84",
       "wired": {
         "form": "path-literal",
-        "line": 19662
+        "line": 19748
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9180,7 +9182,7 @@
       "commit": "a26a8ab6",
       "wired": {
         "form": "path-literal",
-        "line": 19587
+        "line": 19673
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9193,14 +9195,14 @@
     },
     {
       "file": "tests/s3-tx6-v2169.js",
-      "sha": "6abd07c5934d",
+      "sha": "4b440f74561e",
       "version": "2.169.0",
       "versionSource": "head",
       "fileAnchor": "2169",
       "commit": "bf1f228d",
       "wired": {
         "form": "path-literal",
-        "line": 19673
+        "line": 19759
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9210,14 +9212,14 @@
     },
     {
       "file": "tests/s3-tx7-v2170.js",
-      "sha": "6878b1af11b1",
+      "sha": "4bbbb15c5d14",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2170",
       "commit": "183c970a",
       "wired": {
         "form": "path-literal",
-        "line": 19684
+        "line": 19770
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9234,7 +9236,7 @@
       "commit": "0f64bf48",
       "wired": {
         "form": "path-literal",
-        "line": 19695
+        "line": 19781
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9244,14 +9246,14 @@
     },
     {
       "file": "tests/s3-tx9-v2172.js",
-      "sha": "5550f6fda5b2",
+      "sha": "0f21a79112a1",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2172",
       "commit": "8bc5c5fd",
       "wired": {
         "form": "path-literal",
-        "line": 19706
+        "line": 19792
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9268,7 +9270,7 @@
       "commit": "b8daf8f0",
       "wired": {
         "form": "runLock",
-        "line": 20402
+        "line": 20488
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9287,7 +9289,7 @@
       "commit": "239069eb",
       "wired": {
         "form": "runLock",
-        "line": 20413
+        "line": 20499
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9306,7 +9308,7 @@
       "commit": "8479480a",
       "wired": {
         "form": "runLock",
-        "line": 20414
+        "line": 20500
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9325,7 +9327,7 @@
       "commit": "8479480a",
       "wired": {
         "form": "runLock",
-        "line": 20415
+        "line": 20501
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9344,7 +9346,7 @@
       "commit": "8479480a",
       "wired": {
         "form": "runLock",
-        "line": 20416
+        "line": 20502
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9363,7 +9365,7 @@
       "commit": "9a38cbe1",
       "wired": {
         "form": "runLock",
-        "line": 20503
+        "line": 20589
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9383,7 +9385,7 @@
       "commit": "9a38cbe1",
       "wired": {
         "form": "runLock",
-        "line": 20531
+        "line": 20617
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9403,7 +9405,7 @@
       "commit": "c3da9210",
       "wired": {
         "form": "runLock",
-        "line": 20454
+        "line": 20540
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9422,7 +9424,7 @@
       "commit": "9a38cbe1",
       "wired": {
         "form": "runLock",
-        "line": 20596
+        "line": 20682
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9441,7 +9443,7 @@
       "commit": "9a38cbe1",
       "wired": {
         "form": "runLock",
-        "line": 20660
+        "line": 20746
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9460,7 +9462,7 @@
       "commit": "9a38cbe1",
       "wired": {
         "form": "runLock",
-        "line": 20728
+        "line": 20814
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9479,7 +9481,7 @@
       "commit": "9a38cbe1",
       "wired": {
         "form": "runLock",
-        "line": 20800
+        "line": 20886
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9498,7 +9500,7 @@
       "commit": "9a38cbe1",
       "wired": {
         "form": "runLock",
-        "line": 20849
+        "line": 20935
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9517,7 +9519,7 @@
       "commit": "9a38cbe1",
       "wired": {
         "form": "runLock",
-        "line": 20910
+        "line": 20996
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9536,7 +9538,7 @@
       "commit": "882915b7",
       "wired": {
         "form": "runLock",
-        "line": 18276
+        "line": 18362
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9556,7 +9558,7 @@
       "commit": "f3b3ed1f",
       "wired": {
         "form": "require",
-        "line": 17898
+        "line": 17984
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9573,7 +9575,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22088
+        "line": 22174
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9592,7 +9594,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22084
+        "line": 22170
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -9612,7 +9614,7 @@
       "commit": "296c2588",
       "wired": {
         "form": "runScript",
-        "line": 23658
+        "line": 23744
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9629,7 +9631,7 @@
       "commit": "296c2588",
       "wired": {
         "form": "runScript",
-        "line": 23659
+        "line": 23745
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9646,7 +9648,7 @@
       "commit": "296c2588",
       "wired": {
         "form": "runScript",
-        "line": 23660
+        "line": 23746
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9663,7 +9665,7 @@
       "commit": "296c2588",
       "wired": {
         "form": "runScript",
-        "line": 23661
+        "line": 23747
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9680,7 +9682,7 @@
       "commit": "296c2588",
       "wired": {
         "form": "runScript",
-        "line": 23662
+        "line": 23748
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9697,7 +9699,7 @@
       "commit": "296c2588",
       "wired": {
         "form": "runScript",
-        "line": 23663
+        "line": 23749
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9714,7 +9716,7 @@
       "commit": "49749855",
       "wired": {
         "form": "runScript",
-        "line": 23664
+        "line": 23750
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9731,7 +9733,7 @@
       "commit": "a162c3bc",
       "wired": {
         "form": "runScript",
-        "line": 23665
+        "line": 23751
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9748,7 +9750,7 @@
       "commit": "bac17d53",
       "wired": {
         "form": "runScript",
-        "line": 23666
+        "line": 23752
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9765,7 +9767,7 @@
       "commit": "a162c3bc",
       "wired": {
         "form": "runScript",
-        "line": 23667
+        "line": 23753
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9782,7 +9784,7 @@
       "commit": "a162c3bc",
       "wired": {
         "form": "runScript",
-        "line": 23668
+        "line": 23754
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9799,7 +9801,7 @@
       "commit": "0c44ea66",
       "wired": {
         "form": "runScript",
-        "line": 23669
+        "line": 23755
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9816,7 +9818,7 @@
       "commit": "b128c507",
       "wired": {
         "form": "runScript",
-        "line": 23670
+        "line": 23756
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9833,7 +9835,7 @@
       "commit": "897fd39c",
       "wired": {
         "form": "runScript",
-        "line": 23671
+        "line": 23757
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9850,7 +9852,7 @@
       "commit": "ecb1b5b1",
       "wired": {
         "form": "runScript",
-        "line": 23672
+        "line": 23758
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9867,7 +9869,7 @@
       "commit": "8dffb42a",
       "wired": {
         "form": "runScript",
-        "line": 23673
+        "line": 23759
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9884,7 +9886,7 @@
       "commit": "21fef9f1",
       "wired": {
         "form": "runScript",
-        "line": 23674
+        "line": 23760
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9901,7 +9903,7 @@
       "commit": "4050cbe5",
       "wired": {
         "form": "runScript",
-        "line": 23675
+        "line": 23761
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9918,7 +9920,7 @@
       "commit": "f26ff6d3",
       "wired": {
         "form": "runScript",
-        "line": 23676
+        "line": 23762
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9935,7 +9937,7 @@
       "commit": "6a8755ac",
       "wired": {
         "form": "runScript",
-        "line": 23677
+        "line": 23763
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9952,7 +9954,7 @@
       "commit": "92017afd",
       "wired": {
         "form": "runScript",
-        "line": 23678
+        "line": 23764
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9969,7 +9971,7 @@
       "commit": "69800ec2",
       "wired": {
         "form": "runScript",
-        "line": 23679
+        "line": 23765
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -9986,7 +9988,7 @@
       "commit": "69800ec2",
       "wired": {
         "form": "runScript",
-        "line": 23680
+        "line": 23766
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -10003,7 +10005,7 @@
       "commit": "69800ec2",
       "wired": {
         "form": "runScript",
-        "line": 23681
+        "line": 23767
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10020,7 +10022,7 @@
       "commit": "9fa7be32",
       "wired": {
         "form": "runScript",
-        "line": 23682
+        "line": 23768
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10037,7 +10039,7 @@
       "commit": "69800ec2",
       "wired": {
         "form": "runScript",
-        "line": 23683
+        "line": 23769
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10054,7 +10056,7 @@
       "commit": "686150cb",
       "wired": {
         "form": "runScript",
-        "line": 23684
+        "line": 23770
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10071,7 +10073,7 @@
       "commit": "686150cb",
       "wired": {
         "form": "runScript",
-        "line": 23685
+        "line": 23771
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10088,7 +10090,7 @@
       "commit": "686150cb",
       "wired": {
         "form": "runScript",
-        "line": 23686
+        "line": 23772
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10105,7 +10107,7 @@
       "commit": "686150cb",
       "wired": {
         "form": "runScript",
-        "line": 23687
+        "line": 23773
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10122,7 +10124,7 @@
       "commit": "bf2c1f23",
       "wired": {
         "form": "runScript",
-        "line": 23688
+        "line": 23774
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10139,7 +10141,7 @@
       "commit": "58a91206",
       "wired": {
         "form": "runScript",
-        "line": 23689
+        "line": 23775
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10156,7 +10158,7 @@
       "commit": "58a91206",
       "wired": {
         "form": "runScript",
-        "line": 23690
+        "line": 23776
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10173,7 +10175,7 @@
       "commit": "58a91206",
       "wired": {
         "form": "runScript",
-        "line": 23691
+        "line": 23777
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10190,7 +10192,7 @@
       "commit": "58a91206",
       "wired": {
         "form": "runScript",
-        "line": 23692
+        "line": 23778
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10207,7 +10209,7 @@
       "commit": "58a91206",
       "wired": {
         "form": "runScript",
-        "line": 23693
+        "line": 23779
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10224,7 +10226,7 @@
       "commit": "b6c038a6",
       "wired": {
         "form": "runScript",
-        "line": 23694
+        "line": 23780
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10241,7 +10243,7 @@
       "commit": "c03969ec",
       "wired": {
         "form": "runScript",
-        "line": 23695
+        "line": 23781
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10258,7 +10260,7 @@
       "commit": "c03969ec",
       "wired": {
         "form": "runScript",
-        "line": 23696
+        "line": 23782
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10275,7 +10277,7 @@
       "commit": "c03969ec",
       "wired": {
         "form": "runScript",
-        "line": 23697
+        "line": 23783
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10292,7 +10294,7 @@
       "commit": "c03969ec",
       "wired": {
         "form": "runScript",
-        "line": 23698
+        "line": 23784
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10309,7 +10311,7 @@
       "commit": "c03969ec",
       "wired": {
         "form": "runScript",
-        "line": 23699
+        "line": 23785
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10326,7 +10328,7 @@
       "commit": "c03969ec",
       "wired": {
         "form": "runScript",
-        "line": 23700
+        "line": 23786
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10343,7 +10345,7 @@
       "commit": "b3524f05",
       "wired": {
         "form": "runScript",
-        "line": 23701
+        "line": 23787
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -10362,7 +10364,7 @@
       "commit": "cf9ed92f",
       "wired": {
         "form": "runScript",
-        "line": 23702
+        "line": 23788
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10379,7 +10381,7 @@
       "commit": "cf9ed92f",
       "wired": {
         "form": "runScript",
-        "line": 23703
+        "line": 23789
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10396,7 +10398,7 @@
       "commit": "3db20fb9",
       "wired": {
         "form": "runScript",
-        "line": 23704
+        "line": 23790
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10413,7 +10415,7 @@
       "commit": "3db20fb9",
       "wired": {
         "form": "runScript",
-        "line": 23705
+        "line": 23791
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10430,7 +10432,7 @@
       "commit": "3db20fb9",
       "wired": {
         "form": "runScript",
-        "line": 23706
+        "line": 23792
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10447,7 +10449,7 @@
       "commit": "30a1141e",
       "wired": {
         "form": "runScript",
-        "line": 23707
+        "line": 23793
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10464,7 +10466,7 @@
       "commit": "30a1141e",
       "wired": {
         "form": "runScript",
-        "line": 23708
+        "line": 23794
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10481,7 +10483,7 @@
       "commit": "30a1141e",
       "wired": {
         "form": "runScript",
-        "line": 23709
+        "line": 23795
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10498,7 +10500,7 @@
       "commit": "30a1141e",
       "wired": {
         "form": "runScript",
-        "line": 23710
+        "line": 23796
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10515,7 +10517,7 @@
       "commit": "30a1141e",
       "wired": {
         "form": "runScript",
-        "line": 23711
+        "line": 23797
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10532,7 +10534,7 @@
       "commit": "30a1141e",
       "wired": {
         "form": "runScript",
-        "line": 23712
+        "line": 23798
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10549,7 +10551,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 22455
+        "line": 22541
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10566,7 +10568,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 22456
+        "line": 22542
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10583,7 +10585,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 22457
+        "line": 22543
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10600,7 +10602,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 22458
+        "line": 22544
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10617,7 +10619,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 22459
+        "line": 22545
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10634,7 +10636,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 22460
+        "line": 22546
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10651,7 +10653,7 @@
       "commit": "abdfd297",
       "wired": {
         "form": "runScript",
-        "line": 22468
+        "line": 22554
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10668,7 +10670,7 @@
       "commit": "abdfd297",
       "wired": {
         "form": "runScript",
-        "line": 22469
+        "line": 22555
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10685,7 +10687,7 @@
       "commit": "abdfd297",
       "wired": {
         "form": "runScript",
-        "line": 22470
+        "line": 22556
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10702,7 +10704,7 @@
       "commit": "abdfd297",
       "wired": {
         "form": "runScript",
-        "line": 22471
+        "line": 22557
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10719,7 +10721,7 @@
       "commit": "abdfd297",
       "wired": {
         "form": "runScript",
-        "line": 22472
+        "line": 22558
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10736,7 +10738,7 @@
       "commit": "abdfd297",
       "wired": {
         "form": "runScript",
-        "line": 22473
+        "line": 22559
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10753,7 +10755,7 @@
       "commit": "46ce63de",
       "wired": {
         "form": "runScript",
-        "line": 22578
+        "line": 22664
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10770,7 +10772,7 @@
       "commit": "56f51991",
       "wired": {
         "form": "runScript",
-        "line": 22581
+        "line": 22667
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10787,7 +10789,7 @@
       "commit": "ae7ba1cb",
       "wired": {
         "form": "runScript",
-        "line": 22584
+        "line": 22670
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -10807,7 +10809,7 @@
       "commit": "ae7ba1cb",
       "wired": {
         "form": "runScript",
-        "line": 22588
+        "line": 22674
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -10826,7 +10828,7 @@
       "commit": "2fd1cb06",
       "wired": {
         "form": "runScript",
-        "line": 22591
+        "line": 22677
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10843,7 +10845,7 @@
       "commit": "4fae9b40",
       "wired": {
         "form": "path-literal",
-        "line": 24161
+        "line": 24247
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10860,7 +10862,7 @@
       "commit": "c587d039",
       "wired": {
         "form": "runScript",
-        "line": 23171
+        "line": 23257
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10877,7 +10879,7 @@
       "commit": "21832abc",
       "wired": {
         "form": "require",
-        "line": 17845
+        "line": 17931
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -10912,7 +10914,7 @@
       "commit": "705cfa60",
       "wired": {
         "form": "runScript",
-        "line": 23237
+        "line": 23323
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -10929,7 +10931,7 @@
       "commit": "81eec925",
       "wired": {
         "form": "runLock",
-        "line": 17831
+        "line": 17917
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -10951,7 +10953,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "runLock",
-        "line": 18158
+        "line": 18244
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -10971,7 +10973,7 @@
       "commit": "81eec925",
       "wired": {
         "form": "runScript",
-        "line": 22491
+        "line": 22577
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -10991,7 +10993,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 23713
+        "line": 23799
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -11010,7 +11012,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 23721
+        "line": 23807
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -11027,7 +11029,7 @@
       "commit": "5fd165c7",
       "wired": {
         "form": "runLock",
-        "line": 21762
+        "line": 21848
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11046,7 +11048,7 @@
       "commit": "256b51a0",
       "wired": {
         "form": "runScript",
-        "line": 23270
+        "line": 23356
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -11063,7 +11065,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 21990
+        "line": 22076
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11082,7 +11084,7 @@
       "commit": "ff234e83",
       "wired": {
         "form": "runLock",
-        "line": 16586
+        "line": 16672
       },
       "consumedBy": [
         "tests/product-files.js"
@@ -11104,7 +11106,7 @@
       "commit": "bcdc712e",
       "wired": {
         "form": "runLock",
-        "line": 16589
+        "line": 16675
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11124,7 +11126,7 @@
       "commit": "a8ec8dcf",
       "wired": {
         "form": "runLock",
-        "line": 16592
+        "line": 16678
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11144,7 +11146,7 @@
       "commit": "3f072c2a",
       "wired": {
         "form": "runLock",
-        "line": 16595
+        "line": 16681
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11164,7 +11166,7 @@
       "commit": "87f0d699",
       "wired": {
         "form": "runLock",
-        "line": 16598
+        "line": 16684
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11184,7 +11186,7 @@
       "commit": "f0cdf693",
       "wired": {
         "form": "runLock",
-        "line": 16610
+        "line": 16696
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11204,7 +11206,7 @@
       "commit": "c986d98e",
       "wired": {
         "form": "runLock",
-        "line": 16613
+        "line": 16699
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11224,7 +11226,7 @@
       "commit": "727d7ad4",
       "wired": {
         "form": "runLock",
-        "line": 16616
+        "line": 16702
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11244,7 +11246,7 @@
       "commit": "4e0459e0",
       "wired": {
         "form": "runLock",
-        "line": 16625
+        "line": 16711
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11264,7 +11266,7 @@
       "commit": "052c21fa",
       "wired": {
         "form": "runLock",
-        "line": 16690
+        "line": 16776
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11319,7 +11321,7 @@
       "commit": "825d20b4",
       "wired": {
         "form": "runLock",
-        "line": 16722
+        "line": 16808
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11373,7 +11375,7 @@
       "commit": "3cde185e",
       "wired": {
         "form": "runLock",
-        "line": 16571
+        "line": 16657
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11393,7 +11395,7 @@
       "commit": "fac79ecd",
       "wired": {
         "form": "require",
-        "line": 16708
+        "line": 16794
       },
       "consumedBy": [
         "tests/opv29-z1-01-v2529.js"
@@ -11412,7 +11414,7 @@
       "commit": "d7f0184c",
       "wired": {
         "form": "runLock",
-        "line": 16638
+        "line": 16724
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11434,7 +11436,7 @@
       "commit": "5c5611c2",
       "wired": {
         "form": "runLock",
-        "line": 21877
+        "line": 21963
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11454,7 +11456,7 @@
       "commit": "afa3724d",
       "wired": {
         "form": "runScript",
-        "line": 23566
+        "line": 23652
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11473,7 +11475,7 @@
       "commit": "b14f04b1",
       "wired": {
         "form": "runScript",
-        "line": 22478
+        "line": 22564
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -11490,7 +11492,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19364
+        "line": 19450
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11510,7 +11512,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19365
+        "line": 19451
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11530,7 +11532,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19386
+        "line": 19472
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11567,7 +11569,7 @@
       "commit": "996a2d38",
       "wired": {
         "form": "runLock",
-        "line": 18157
+        "line": 18243
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11587,7 +11589,7 @@
       "commit": "2a8bf947",
       "wired": {
         "form": "runLock",
-        "line": 21859
+        "line": 21945
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11607,7 +11609,7 @@
       "commit": "3c2d17e3",
       "wired": {
         "form": "runScript",
-        "line": 23183
+        "line": 23269
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11626,7 +11628,7 @@
       "commit": "d9b74b26",
       "wired": {
         "form": "runLock",
-        "line": 17079
+        "line": 17165
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11646,7 +11648,7 @@
       "commit": "81b80ed6",
       "wired": {
         "form": "runScript",
-        "line": 23024
+        "line": 23110
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11665,7 +11667,7 @@
       "commit": "30283290",
       "wired": {
         "form": "runScript",
-        "line": 23548
+        "line": 23634
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11684,7 +11686,7 @@
       "commit": "30283290",
       "wired": {
         "form": "runScript",
-        "line": 23549
+        "line": 23635
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11703,7 +11705,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19065
+        "line": 19151
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11723,7 +11725,7 @@
       "commit": "a223272b",
       "wired": {
         "form": "require",
-        "line": 17951
+        "line": 18037
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11743,7 +11745,7 @@
       "commit": "76ffc4c1",
       "wired": {
         "form": "path-literal",
-        "line": 23906
+        "line": 23992
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -11774,7 +11776,7 @@
       "commit": "98fd486f",
       "wired": {
         "form": "runScript",
-        "line": 23545
+        "line": 23631
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11793,7 +11795,7 @@
       "commit": "352e2520",
       "wired": {
         "form": "runScript",
-        "line": 23537
+        "line": 23623
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -11810,7 +11812,7 @@
       "commit": "352e2520",
       "wired": {
         "form": "runScript",
-        "line": 23541
+        "line": 23627
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -11827,7 +11829,7 @@
       "commit": "352e2520",
       "wired": {
         "form": "runScript",
-        "line": 23536
+        "line": 23622
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -11844,7 +11846,7 @@
       "commit": "bdb5d798",
       "wired": {
         "form": "runLock",
-        "line": 16562
+        "line": 16648
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11933,7 +11935,7 @@
       "commit": "e3b18f19",
       "wired": {
         "form": "runLock",
-        "line": 21814
+        "line": 21900
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11971,7 +11973,7 @@
       "commit": "b0f48e9c",
       "wired": {
         "form": "runScript",
-        "line": 23723
+        "line": 23809
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11988,7 +11990,7 @@
       "commit": "75ac9bc8",
       "wired": {
         "form": "runScript",
-        "line": 23724
+        "line": 23810
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12005,7 +12007,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19271
+        "line": 19357
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12027,7 +12029,7 @@
       "commit": "75ac9bc8",
       "wired": {
         "form": "runScript",
-        "line": 23725
+        "line": 23811
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12044,7 +12046,7 @@
       "commit": "2750ba34",
       "wired": {
         "form": "runScript",
-        "line": 23726
+        "line": 23812
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12095,7 +12097,7 @@
       "commit": "e675e0f2",
       "wired": {
         "form": "path-literal",
-        "line": 21725
+        "line": 21811
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12112,7 +12114,7 @@
       "commit": "9b0842b4",
       "wired": {
         "form": "path-literal",
-        "line": 21715
+        "line": 21801
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12129,7 +12131,7 @@
       "commit": "79b21322",
       "wired": {
         "form": "path-literal",
-        "line": 21717
+        "line": 21803
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12146,7 +12148,7 @@
       "commit": "e7a41d7f",
       "wired": {
         "form": "path-literal",
-        "line": 21719
+        "line": 21805
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12163,7 +12165,7 @@
       "commit": "bd09669c",
       "wired": {
         "form": "path-literal",
-        "line": 21723
+        "line": 21809
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12180,7 +12182,7 @@
       "commit": "6abaa30a",
       "wired": {
         "form": "path-literal",
-        "line": 21721
+        "line": 21807
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12197,7 +12199,7 @@
       "commit": "a455511a",
       "wired": {
         "form": "path-literal",
-        "line": 21703
+        "line": 21789
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12214,7 +12216,7 @@
       "commit": "8798d578",
       "wired": {
         "form": "path-literal",
-        "line": 21705
+        "line": 21791
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12231,7 +12233,7 @@
       "commit": "1ea7df5e",
       "wired": {
         "form": "path-literal",
-        "line": 21707
+        "line": 21793
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12248,7 +12250,7 @@
       "commit": "e2d1c3ba",
       "wired": {
         "form": "path-literal",
-        "line": 21709
+        "line": 21795
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12265,7 +12267,7 @@
       "commit": "d441fd69",
       "wired": {
         "form": "path-literal",
-        "line": 21711
+        "line": 21797
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12282,7 +12284,7 @@
       "commit": "a1432e35",
       "wired": {
         "form": "path-literal",
-        "line": 21713
+        "line": 21799
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12299,7 +12301,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 21923
+        "line": 22009
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12319,7 +12321,7 @@
       "commit": "3cde185e",
       "wired": {
         "form": "runLock",
-        "line": 16574
+        "line": 16660
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12339,7 +12341,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 21937
+        "line": 22023
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -12360,7 +12362,7 @@
       "commit": "5d31a966",
       "wired": {
         "form": "runScript",
-        "line": 22564
+        "line": 22650
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12379,7 +12381,7 @@
       "commit": "0b8a3c60",
       "wired": {
         "form": "runScript",
-        "line": 17254
+        "line": 17340
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12398,7 +12400,7 @@
       "commit": "21832abc",
       "wired": {
         "form": "require",
-        "line": 17853
+        "line": 17939
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12418,7 +12420,7 @@
       "commit": "a223272b",
       "wired": {
         "form": "require",
-        "line": 18000
+        "line": 18086
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12437,7 +12439,7 @@
       "commit": "17df50b0",
       "wired": {
         "form": "runScript",
-        "line": 22662
+        "line": 22748
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -12471,7 +12473,7 @@
       "commit": "eddda22d",
       "wired": {
         "form": "runScript",
-        "line": 23174
+        "line": 23260
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -12488,7 +12490,7 @@
       "commit": "6665f32d",
       "wired": {
         "form": "runLock",
-        "line": 20139
+        "line": 20225
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12508,7 +12510,7 @@
       "commit": "6665f32d",
       "wired": {
         "form": "runLock",
-        "line": 20140
+        "line": 20226
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12527,7 +12529,7 @@
       "commit": "c576fe5d",
       "wired": {
         "form": "runLock",
-        "line": 20099
+        "line": 20185
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12540,14 +12542,14 @@
     },
     {
       "file": "tests/ui-a11y-gate.js",
-      "sha": "3c0625fbdc4a",
+      "sha": "51ec5e5e0e83",
       "version": "2.109.0",
       "versionSource": "title",
       "fileAnchor": null,
       "commit": "21832abc",
       "wired": {
         "form": "require",
-        "line": 17115
+        "line": 17201
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -12566,7 +12568,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22338
+        "line": 22424
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12585,7 +12587,7 @@
       "commit": "21832abc",
       "wired": {
         "form": "require",
-        "line": 17212
+        "line": 17298
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -12606,7 +12608,7 @@
       "commit": "be2f7253",
       "wired": {
         "form": "require",
-        "line": 5863
+        "line": 5877
       },
       "consumedBy": [
         "tests/dependency-guard-v2103.js",
@@ -12981,7 +12983,7 @@
       "commit": "be2f7253",
       "wired": {
         "form": "spawn-argv",
-        "line": 18595
+        "line": 18681
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -12998,7 +13000,7 @@
       "commit": "bbcb6b7c",
       "wired": {
         "form": "path-literal",
-        "line": 18620
+        "line": 18706
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13019,7 +13021,7 @@
       "commit": "bbcb6b7c",
       "wired": {
         "form": "path-literal",
-        "line": 18659
+        "line": 18745
       },
       "consumedBy": [
         "tests/o1-host-matrix-v2186.js",
@@ -13042,7 +13044,7 @@
       "commit": "2c311e41",
       "wired": {
         "form": "runLock",
-        "line": 16544
+        "line": 16630
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13083,7 +13085,7 @@
       "commit": "b2259b81",
       "wired": {
         "form": "path-literal",
-        "line": 23896
+        "line": 23982
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -13100,7 +13102,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22072
+        "line": 22158
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13119,7 +13121,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22068
+        "line": 22154
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13138,7 +13140,7 @@
       "commit": "872226f2",
       "wired": {
         "form": "runScript",
-        "line": 22370
+        "line": 22456
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -13155,7 +13157,7 @@
       "commit": "5b7f991e",
       "wired": {
         "form": "runScript",
-        "line": 22358
+        "line": 22444
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -13172,7 +13174,7 @@
       "commit": "5b7f991e",
       "wired": {
         "form": "runScript",
-        "line": 22371
+        "line": 22457
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13191,7 +13193,7 @@
       "commit": "1115b36a",
       "wired": {
         "form": "runScript",
-        "line": 22365
+        "line": 22451
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -13208,7 +13210,7 @@
       "commit": "1115b36a",
       "wired": {
         "form": "runScript",
-        "line": 22372
+        "line": 22458
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -13225,7 +13227,7 @@
       "commit": "edc4c448",
       "wired": {
         "form": "runScript",
-        "line": 22364
+        "line": 22450
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -13242,7 +13244,7 @@
       "commit": "5b7f991e",
       "wired": {
         "form": "runScript",
-        "line": 22359
+        "line": 22445
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -13259,7 +13261,7 @@
       "commit": "92ea1f13",
       "wired": {
         "form": "runLock",
-        "line": 23613
+        "line": 23699
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13279,7 +13281,7 @@
       "commit": "382caf9b",
       "wired": {
         "form": "runScript",
-        "line": 22435
+        "line": 22521
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13299,7 +13301,7 @@
       "commit": "a3ca680f",
       "wired": {
         "form": "runLock",
-        "line": 22406
+        "line": 22492
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13319,7 +13321,7 @@
       "commit": "2eba92d7",
       "wired": {
         "form": "runLock",
-        "line": 22414
+        "line": 22500
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13339,7 +13341,7 @@
       "commit": "2e559c0a",
       "wired": {
         "form": "runScript",
-        "line": 22444
+        "line": 22530
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13359,7 +13361,7 @@
       "commit": "a171b761",
       "wired": {
         "form": "runScript",
-        "line": 22433
+        "line": 22519
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13379,7 +13381,7 @@
       "commit": "a3ca680f",
       "wired": {
         "form": "runLock",
-        "line": 22398
+        "line": 22484
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13399,7 +13401,7 @@
       "commit": "e37bc64c",
       "wired": {
         "form": "runScript",
-        "line": 22436
+        "line": 22522
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13419,7 +13421,7 @@
       "commit": "2eba92d7",
       "wired": {
         "form": "runLock",
-        "line": 22424
+        "line": 22510
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13439,7 +13441,7 @@
       "commit": "46be976d",
       "wired": {
         "form": "runScript",
-        "line": 22390
+        "line": 22476
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13459,7 +13461,7 @@
       "commit": "37077b76",
       "wired": {
         "form": "runScript",
-        "line": 22434
+        "line": 22520
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13479,7 +13481,7 @@
       "commit": "46be976d",
       "wired": {
         "form": "runScript",
-        "line": 22382
+        "line": 22468
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13499,7 +13501,7 @@
       "commit": "2e559c0a",
       "wired": {
         "form": "runScript",
-        "line": 22437
+        "line": 22523
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13519,7 +13521,7 @@
       "commit": "1cdf5c6f",
       "wired": {
         "form": "runLock",
-        "line": 21850
+        "line": 21936
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13540,7 +13542,7 @@
       "commit": "3e648818",
       "wired": {
         "form": "runScript",
-        "line": 22527
+        "line": 22613
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13559,7 +13561,7 @@
       "commit": "8388581d",
       "wired": {
         "form": "runScript",
-        "line": 23653
+        "line": 23739
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -13576,7 +13578,7 @@
       "commit": "0ad2519f",
       "wired": {
         "form": "runScript",
-        "line": 21835
+        "line": 21921
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13596,7 +13598,7 @@
       "commit": "af1b36fc",
       "wired": {
         "form": "runScript",
-        "line": 21836
+        "line": 21922
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13616,7 +13618,7 @@
       "commit": "853c368e",
       "wired": {
         "form": "runScript",
-        "line": 21837
+        "line": 21923
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13636,7 +13638,7 @@
       "commit": "f6d93a98",
       "wired": {
         "form": "runScript",
-        "line": 21838
+        "line": 21924
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13656,7 +13658,7 @@
       "commit": "ac3220ac",
       "wired": {
         "form": "runScript",
-        "line": 21839
+        "line": 21925
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13676,7 +13678,7 @@
       "commit": "1856919c",
       "wired": {
         "form": "runScript",
-        "line": 21840
+        "line": 21926
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13696,7 +13698,7 @@
       "commit": "193f500c",
       "wired": {
         "form": "runLock",
-        "line": 22247
+        "line": 22333
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13715,7 +13717,7 @@
       "commit": "44b117f6",
       "wired": {
         "form": "runLock",
-        "line": 22233
+        "line": 22319
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13735,7 +13737,7 @@
       "commit": "f20db627",
       "wired": {
         "form": "runLock",
-        "line": 22196
+        "line": 22282
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -13756,7 +13758,7 @@
       "commit": "f20db627",
       "wired": {
         "form": "runLock",
-        "line": 22149
+        "line": 22235
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13777,7 +13779,7 @@
       "commit": "8401413a",
       "wired": {
         "form": "runLock",
-        "line": 22286
+        "line": 22372
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13797,7 +13799,7 @@
       "commit": "af44f9f4",
       "wired": {
         "form": "runLock",
-        "line": 22269
+        "line": 22355
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13817,7 +13819,7 @@
       "commit": "5a7911b5",
       "wired": {
         "form": "runLock",
-        "line": 22257
+        "line": 22343
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13837,7 +13839,7 @@
       "commit": "19e3033a",
       "wired": {
         "form": "runLock",
-        "line": 22252
+        "line": 22338
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13857,7 +13859,7 @@
       "commit": "2314f237",
       "wired": {
         "form": "runLock",
-        "line": 22277
+        "line": 22363
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13877,7 +13879,7 @@
       "commit": "f20db627",
       "wired": {
         "form": "runLock",
-        "line": 22224
+        "line": 22310
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13897,7 +13899,7 @@
       "commit": "da4756d0",
       "wired": {
         "form": "runLock",
-        "line": 22309
+        "line": 22395
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13917,7 +13919,7 @@
       "commit": "9f7224d7",
       "wired": {
         "form": "runLock",
-        "line": 22263
+        "line": 22349
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13937,7 +13939,7 @@
       "commit": "e3537b48",
       "wired": {
         "form": "runLock",
-        "line": 22297
+        "line": 22383
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13957,7 +13959,7 @@
       "commit": "f20db627",
       "wired": {
         "form": "runLock",
-        "line": 22214
+        "line": 22300
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13978,7 +13980,7 @@
       "commit": "44b117f6",
       "wired": {
         "form": "runLock",
-        "line": 22242
+        "line": 22328
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -13998,7 +14000,7 @@
       "commit": "f20db627",
       "wired": {
         "form": "runLock",
-        "line": 22205
+        "line": 22291
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14018,7 +14020,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22339
+        "line": 22425
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14037,7 +14039,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22326
+        "line": 22412
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14057,7 +14059,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22321
+        "line": 22407
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14076,7 +14078,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22327
+        "line": 22413
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14096,7 +14098,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22332
+        "line": 22418
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14117,7 +14119,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22323
+        "line": 22409
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14164,7 +14166,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22328
+        "line": 22414
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14183,7 +14185,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22325
+        "line": 22411
       },
       "consumedBy": [
         "tests/v8-long-session-2294.js"
@@ -14205,7 +14207,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22324
+        "line": 22410
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14224,7 +14226,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22317
+        "line": 22403
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14244,7 +14246,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22330
+        "line": 22416
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14263,7 +14265,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22322
+        "line": 22408
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14282,7 +14284,7 @@
       "commit": "99b1e446",
       "wired": {
         "form": "runLock",
-        "line": 22319
+        "line": 22405
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14448,7 +14450,7 @@
       "commit": "2434588d",
       "wired": {
         "form": "runLock",
-        "line": 22344
+        "line": 22430
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14481,7 +14483,7 @@
       "commit": "2ab9b0e1",
       "wired": {
         "form": "runLock",
-        "line": 19790
+        "line": 19876
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -14502,7 +14504,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 21954
+        "line": 22040
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14522,7 +14524,7 @@
       "commit": "cdb0f324",
       "wired": {
         "form": "path-literal",
-        "line": 24227
+        "line": 24313
       },
       "consumedBy": [],
       "env": "headless-gate",
@@ -14539,7 +14541,7 @@
       "commit": "19d05544",
       "wired": {
         "form": "runScript",
-        "line": 23225
+        "line": 23311
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -14556,7 +14558,7 @@
       "commit": "13f03791",
       "wired": {
         "form": "runScript",
-        "line": 23177
+        "line": 23263
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -14573,7 +14575,7 @@
       "commit": "a2b78948",
       "wired": {
         "form": "runScript",
-        "line": 23286
+        "line": 23372
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -14590,7 +14592,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19205
+        "line": 19291
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14610,7 +14612,7 @@
       "commit": "99274cbc",
       "wired": {
         "form": "runScript",
-        "line": 22555
+        "line": 22641
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14629,7 +14631,7 @@
       "commit": "7208c707",
       "wired": {
         "form": "runScript",
-        "line": 23186
+        "line": 23272
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -14646,7 +14648,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22045
+        "line": 22131
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14665,7 +14667,7 @@
       "commit": "9a5f47b7",
       "wired": {
         "form": "runLock",
-        "line": 22041
+        "line": 22127
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14685,7 +14687,7 @@
       "commit": "0883ca94",
       "wired": {
         "form": "runScript",
-        "line": 22549
+        "line": 22635
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14704,7 +14706,7 @@
       "commit": "c1878995",
       "wired": {
         "form": "runLock",
-        "line": 19232
+        "line": 19318
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14724,7 +14726,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 23722
+        "line": 23808
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14741,7 +14743,7 @@
       "commit": "3cde185e",
       "wired": {
         "form": "runLock",
-        "line": 16568
+        "line": 16654
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14761,7 +14763,7 @@
       "commit": "67e2a452",
       "wired": {
         "form": "runScript",
-        "line": 23005
+        "line": 23091
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -14778,7 +14780,7 @@
       "commit": "7235e852",
       "wired": {
         "form": "runScript",
-        "line": 22632
+        "line": 22718
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -14795,7 +14797,7 @@
       "commit": "cdb0f324",
       "wired": {
         "form": "path-literal",
-        "line": 24217
+        "line": 24303
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -14812,7 +14814,7 @@
       "commit": "97dcf5dc",
       "wired": {
         "form": "runLock",
-        "line": 23623
+        "line": 23709
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14833,7 +14835,7 @@
       "commit": "7b4e5bde",
       "wired": {
         "form": "runLock",
-        "line": 18333
+        "line": 18419
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14853,7 +14855,7 @@
       "commit": "7b4e5bde",
       "wired": {
         "form": "runLock",
-        "line": 18335
+        "line": 18421
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14875,7 +14877,7 @@
       "commit": "7b4e5bde",
       "wired": {
         "form": "runLock",
-        "line": 18394
+        "line": 18480
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14895,7 +14897,7 @@
       "commit": "7b4e5bde",
       "wired": {
         "form": "runLock",
-        "line": 18396
+        "line": 18482
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14915,7 +14917,7 @@
       "commit": "7b4e5bde",
       "wired": {
         "form": "runLock",
-        "line": 18398
+        "line": 18484
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14935,7 +14937,7 @@
       "commit": "7b4e5bde",
       "wired": {
         "form": "runLock",
-        "line": 18400
+        "line": 18486
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14955,7 +14957,7 @@
       "commit": "7b4e5bde",
       "wired": {
         "form": "runLock",
-        "line": 18402
+        "line": 18488
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -14975,7 +14977,7 @@
       "commit": "7b4e5bde",
       "wired": {
         "form": "runLock",
-        "line": 18404
+        "line": 18490
       },
       "consumedBy": [],
       "env": "headless-lock",
