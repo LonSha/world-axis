@@ -167,7 +167,7 @@ console.log('A 接线面');
   a(posPage > 0 && posJournal > 0 && posPage < posJournal, 'A2 页面排在 ui/journal.js 之前');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'surface', label: '\u6587\u9762' \}/.test(jr), 'A3 TABS 里有「文面」页签');
-  a(/'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'bearing', 'housekeep', 'settings'\]/.test(jr), 'A4 enums.tab 里落在余绪与设置之间（闭合集合，漏了归一回 now 且零报错）');
+  a(/'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'bearing', 'housekeep', 'origin', 'settings'\]/.test(jr), 'A4 enums.tab 里落在余绪与设置之间（闭合集合，漏了归一回 now 且零报错）');
   a(/surface: pageSurface/.test(jr), 'A5 PAGES 表里 surface -> pageSurface');
   a(/function pageSurface\s*\(/.test(jr), 'A6 pageSurface 函数在位');
   a(/surface: '<path/.test(jr), 'A7 IC 表有 surface 图标（缺 key 会渲染 undefined）');
@@ -176,7 +176,7 @@ console.log('A 接线面');
   const tabsIdx = jr.indexOf('const TABS');
   const labels = (jr.slice(tabsIdx, jr.indexOf('];', tabsIdx)).match(/label: '([^']+)'/g) || [])
     .map(function (x) { return x.replace(/label: '/, '').replace(/'$/, ''); });
-  a(labels.length === 19 && rd.indexOf(labels.join(' / ')) >= 0,
+  a(labels.length === 20 && rd.indexOf(labels.join(' / ')) >= 0,
     'A9 README 页名与 TABS 逐字逐序（实 ' + labels.length + ' 个：' + labels.join('/') + '）');
   const copies = [
     ['tests/run.js', /'playerSurfacePage'/],

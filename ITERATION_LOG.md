@@ -11732,3 +11732,66 @@ readings 现场：refs **15143** / 命名空间 **715** / 成员 **7154** / 死�
 ④ `choiceBoard` 的 `rejects` / `compactTiming` 的 `bad` / 后两台的 `badType` **不合并**：
    三者的归属方不同（点错了 / 算不出来 / 类型给错），合并后就无法归因；这是口径，不是漏接；
 ⑤ 「内务」一词在页面里指「房子里的清扫与收纳」，不是行政内务义 —— 页签命名沿用项目既有说法。
+
+## R324 · v2.639.0 · 18 项清欠批 · 第 14 项：玩家「来路」页（时间沉下来的东西，第一次有账）
+> **落点**：一页八块，八条读口；代码、专锁、接线、抬版四处同轮，读数全部现场跑出来。
+### 本批干了什么
+延续 R316–R323 的聚合页策略：手札第 20 个页签「来路」，插在「内务」与「设置」之间。
+当前页签秩序：此刻 / 远方 / 人物 / 线索 / 我的 / 身家 / 行动 / 待办 / 存档 / 所知 / 世间 / 运转 / 世道 / 底账 / 余绪 / 文面 / 场面 / 内务 / 来路 / 设置。
+前八页接的都是「现在」；这一页接的是**时间沉下来的东西**：人长了几岁、遗誓绑了几条、
+自传里记了几次顿悟、地下扒出几件旧物、故事弧结了几条、时代思潮登过几篇、
+研究收束验过几遍、叙事推演跑过几轮。八台引擎：`aging` / `legacyOath` / `autobiographyEpiphany` /
+`civilizationRelic` / `arcSettle` / `periodicalIdeology` / `researchClosure` / `narrativeDeduction`
+（页面 `ui/pages/player-origin-page.js`，208 行；八块 `blockAging` / `blockOath` / `blockEpiphany` /
+`blockRelic` / `blockArc` / `blockIdeology` / `blockResearch` / `blockDeduction`；
+专锁 `tests/player-origin-v2639.js`，333 行 76 项）。
+### 开关语义的第四种口径：**四层**（本批最值得记的一条）
+- 有开关读口：`researchClosure` / `narrativeDeduction`（都叫 `getSettings()`）
+  ⇒ 只有这两块能写「被关掉了」，恰 **2 处**；
+- 有 enabled 语义但**读口未导出**：`legacyOath` / `autobiographyEpiphany` / `periodicalIdeology`
+  （三台都有 `DEF.enabled = true` 且入口处 `if (!cfg.enabled)`，导出块里却没有开关成员）
+  ⇒ 页面**只能不显示开关**；专锁 C14 反过来给它们硬塞一个 `getSettings()`，
+  验证页面照样念账 —— 这是「不许编」那一条的可执行形态；
+- 压根没有开关：`aging` / `civilizationRelic` / `arcSettle`。
+四种口径现在已经齐了：R320 全无（页面 0 处）、R321 全有（8 处）、R322 全无公开口（0 处）、
+R323 两种形态各半（4+4）、R324 四层（2 处）。**同一批里五条方向不同的判据并存，是刻意的。**
+### 另一个差异：拒收字段三套名字
+- `refused`：遗誓 / 顿悟 / 思潮；- `rejected`：故事弧 / 研究收束（验不过，不是被杀）；
+- `badInput`：年岁 / 故事弧（调用方给错）。
+专锁分别用三个作用域判据（N3/N6 + critRejectedScoped）逐块切段验证，且都带**零值断言**。
+### 一个真坑（如实记下）
+**N7 首版锚点写错**：我拿 `id: 'originX'` 当锚点，页面里根本没有这串 —— `broken()` 的 N0 断言
+（破坏锚点恰中 1 次）当场拦下，没让「恒等破坏装成绿」溜过去。改成真锚点 `id: 'aging'` 后
+改为「改块 id ⇒ IDS 立即跟变」，才真正钉住「清单不是手写第二真源」。
+### 接线与跟位（读数全部现场跑出来）
+- 四处 ns 副本同批（`'playerOriginPage'`）+ `ui/journal.js` 页签五处（TABS / `enums.tab` / IC /
+  `pageOrigin` / PAGES）+ `index.js` LOAD + README 页名行。`test-surface-gate` 直接全绿。
+- `tests/gate-timeout.js` 三张表各 +1，**115 → 116** 处武装。
+- `module-cycle-gate` 回 65：文件 745 → **746**、边 5532 → **5541**（调用期 4879 → 4888，九条新边）、
+  读面 753 → **754**、LOAD_ORDER 681 → **682**。
+- `segment-extract-v2400` 四处跟位：`BASE_SECTION_CC` 489 → **490**、`BASE_ASSERT_CC` 5315 → **5316**、
+  `BASE_TEST_FILES` 762 → **763**、A11 阈值 1781 → **1765**（run.js 24220 → 24236 行，+14 行）。
+- 八把老锁跟位：ledger / civic / works / world / aftermath / surface / bearing / **housekeep** 的 A4
+  整段重写为 `'…', 'housekeep', 'origin', 'settings']`，A9 `labels.length` 19 → 20；know 的 A4 同改，
+  A10 九个下标整段后移一位（`-10` → `-11` 起）并新增 `labels[len-2] === '来路'`。
+- 抬版：`grep -rl '2.638.0'` 命中 85，排除 `ITERATION_LOG.md` / `docs/gates.md` /
+  `ui/pages/player-housekeep-page.js` / `tests/player-housekeep-v2638.js`，实改 **81**。
+  随后 11 把 `s3-*` 的 alternation 补 `|639`。
+- 生成器严格顺序跑完：`sync-hardcoded --write`（readings 61）→ `evidence-index --write`（q9 69/0）→
+  `gen-gates-doc --write`（gates-doc 35；首次因超时未写完，重跑一次才回绿）。
+### 门禁读数（现场）
+`player-origin-v2639` **76/0**（首跑 75/1：N7 锚点写错，被 N0 自己拦下）· player-housekeep 72 ·
+player-bearing 71 · player-surface 75 · player-aftermath 70 · player-ledger 62 · player-civic 61 ·
+player-works 72 · player-world 67 · player-know 84 · module-cycle 65 · segment-extract 128 ·
+readings **61** · gates-doc 35 · q9 **69/0** · contract-scan 55 · gate-timeout 54（**116** 处武装）·
+o7-plan-tree 69 · readme-slim 73 · version-surface 14 · ns-consumer 72 · version 锚点 24 ·
+dead-export / export-contract / iteration-log rc=0 · `test-surface-gate` 全绿
+（763 文件 / 可达 **760** / spawn **85** / spawn 行 **116**）。
+readings 现场：refs **15155** / 命名空间 **716** / 成员 **7159** / 死子面 **2273 / 6 / 963** / 仅测试 633 / 站点 25 / 台账 version 2.639.0。
+### 如实边界
+① 本批只做第 14 项，**不声称全量回归跑过**（全量仍排在 18 项全部完成之后）；
+② 八台引擎本就不在零读面内，本批只声称「玩家读面新增八块」；
+③ 本页只读**岁月账**，不碰 advance / bindLegacyOath / open / close / verifyPrereq 这些写口；
+④ 三台「有 enabled 语义但读口未导出」的引擎，本批**不**为它们补导出 —— 那是引擎侧的接口变更，
+   不属于清欠批范围；页面按现状不显示开关，如实记下这个缺口；
+⑤ 「来路」一词在页面里指「时间沉淀下来的东西」，不是路线义 —— 页签命名沿用项目既有说法。

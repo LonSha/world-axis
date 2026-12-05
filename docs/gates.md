@@ -25,19 +25,19 @@ node tests/run.js          # 全量回归：通过数 / 失败数现场打印；
 ## 九道主门禁
 <!-- GATES-READINGS:BEGIN (由 tools/gen-gates-doc.js 生成，勿手改) -->
 > 本表由 `node tools/gen-gates-doc.js --write` **现场跑门禁回填**，不是手写。
-> 回填时点版本：2.638.0 · 生成器版本：2.400.0
+> 回填时点版本：2.639.0 · 生成器版本：2.400.0
 > 口径：门禁红的时候如实写红与退出码，不跳过、不美化。
 
 | 门禁 | 退出码 | 耗时 | 现场读数 |
 |---|---|---|---|
-| `node tests/export-contract.js` | 0 ✓ | 915ms | `635 / 3645 / 42931` |
-| `node tests/inventory.js` | 0 ✓ | 2183ms | `745` |
-| `node tests/test-surface-gate.js` | 0 ✓ | 2765ms | `762 / 674 / 759` |
-| `node tests/reject-code-gate.js` | 0 ✓ | 8032ms | `720 / 2022` |
-| `node tests/module-registry-gate.js` | 0 ✓ | 842ms | `702 / 713` |
-| `node tests/module-cycle-gate.js` | 0 ✓ | 1619ms | `745 / 5532` |
-| `node tests/dead-export-gate.js` | 0 ✓ | 5003ms | `2282 / 6` |
-| `node tests/readings-v2106.js` | 0 ✓ | 91169ms | `15143 / 715 / 7154` |
+| `node tests/export-contract.js` | 0 ✓ | 1034ms | `635 / 3654 / 42990` |
+| `node tests/inventory.js` | 0 ✓ | 2612ms | `746` |
+| `node tests/test-surface-gate.js` | 0 ✓ | 3091ms | `763 / 674 / 760` |
+| `node tests/reject-code-gate.js` | 0 ✓ | 8726ms | `720 / 2022` |
+| `node tests/module-registry-gate.js` | 0 ✓ | 888ms | `702 / 713` |
+| `node tests/module-cycle-gate.js` | 0 ✓ | 1649ms | `746 / 5541` |
+| `node tests/dead-export-gate.js` | 0 ✓ | 5700ms | `2273 / 6` |
+| `node tests/readings-v2106.js` | 0 ✓ | 93833ms | `15155 / 716 / 7159` |
 <!-- GATES-READINGS:END -->
 > **怎么读这张表**：下面那一块是 `node tools/gen-gates-doc.js --write`
 > **现场跑门禁回填**的，不是手写。修改产品面后若读数变了，
