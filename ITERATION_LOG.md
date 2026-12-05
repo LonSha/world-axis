@@ -11577,3 +11577,88 @@ readings 现场：refs **15115** / 命名空间 **713** / 成员 **7144** / 死�
 ④ `observeSlice.view()` / `soloVoice.view()` 等可入本页，但它们的读口要入参或返回整块结构，
    裸调拿不到计数 ⇒ 本批不做，留给需要带参渲染的页面；这是口径不合，不是漏接；
 ⑤ 「文面」一词在页面里指「模型输出到玩家眼前这段处理链路」，不是排版/字体义 —— 页签命名沿用项目既有说法。
+
+## R322 · v2.637.0 · 18 项清欠批 · 第 12 项：玩家「场面」页（场上那点体面与下不来台，第一次有账）
+> **落点**：一页八块，八条读口；代码、专锁、接线、抬版四处同轮，读数全部现场跑出来。
+### 本批干了什么
+延续 R316–R321 的聚合页策略：手札第 18 个页签「场面」，插在「文面」与「设置」之间。
+当前页签秩序：此刻 / 远方 / 人物 / 线索 / 我的 / 身家 / 行动 / 待办 / 存档 / 所知 / 世间 / 运转 / 世道 / 底账 / 余绪 / 文面 / 场面 / 设置。
+前六页接的是「世界长什么样」「故事还剩什么」「模型写的话到眼前这段路」；这一页接的是**场上的体面**：
+规矩破了没有、称呼叫对了没有、习惯性小动作漏了几次、隔墙有耳被分了几段、上座次序排了什么、
+事后名声被改了几笔、派系史里存了几条、话底下的张力测出几层。
+八台引擎：`etiquette` / `addressForm` / `habitTell` / `overhearSplit` / `floorOrder` / `reputationAfter` /
+`factionChronicle` / `subtextTension`（页面 `ui/pages/player-bearing-page.js`，183 行；
+八块 `blockEtiquette` / `blockAddress` / `blockHabit` / `blockOverhear` / `blockFloor` / `blockReputation` /
+`blockFaction` / `blockSubtext`；专锁 `tests/player-bearing-v2637.js`，274 行 71 项）。
+### 第三组反例：这一族连开关读口都没有，而且**自己内部就没有统一形状**
+三页连成一组，三条互斥的纪律（同一批里并存是刻意的，谁抄谁都会错）：
+- **R320「余绪」八台都没有总开关** ⇒ 页面无「被关掉了」分支；
+- **R321「文面」八台都有总开关** ⇒ 页面必须有，专锁 D4 钉「恰 8 处」；
+- **R322「场面」八台都没有公开的开关读口**（`subtextTension` / `factionChronicle` 内部确有 `DEF.enabled`，
+  但只经 `WA.settingsBus.read(__REG)` 内部消费、`__REG` 未导出）⇒ 页面**不许**出现任何 `getSettings()` / `settings()`
+  调用，专锁 D5 钉「一个都不许有」、C14 钉「页面上不出现『被关掉了』」。
+R322 还有一条独有的：**这一族没有统一形状**。三台有 `refused`（`reputationAfter` / `factionChronicle` / `subtextTension`），
+五台有 `badInput`（`etiquette` / `addressForm` / `habitTell` / `overhearSplit` / `floorOrder`）。
+所以本页**没有**同族复用件：不能像 R321 那样写一个全页通用的 `faultsLine` / `refusedLine`。
+改为两个**作用域受限**的行函数 `refusedLine` / `badInputLine`，各自只被该念的块调用；
+专锁用 `segOf(html, title)` 逐块切段，两个方向都钉（N2/N3 两向）：谁有念谁，谁没有**不许编**。
+### 读口形状（写页面与写专锁都按此，改引擎会同时红两边）
+- `etiquette` `{ breached, hit, missed, learned, badInput }`；
+- `addressForm` `{ set, checked, overFamiliar, overFormal, noRecord, badInput }`；
+- `habitTell` `{ registered, rolled, shown, hidden, identified, badInput }`；
+- `overhearSplit` `{ splits, listeners, badInput, empty }`；
+- `floorOrder` `{ ranked, empty, badInput, demoted }`；
+- `reputationAfter` `{ noted, revised, refused, badInput }`；
+- `factionChronicle` `{ archived, compared, exemptionsFound, refused, lastReason }`；
+- `subtextTension` `{ assessed, encoded, decoded, platitudesBlocked, refused, lastReason }`。
+全部**不带 `ok`**（套 `v.ok !== true` 会把八块全判成拒收——这是 R320 那五块 stat 的同一坑）；
+`empty` 只在 `overhearSplit` / `floorOrder` 出现 ⇒ 只有这两块许说空态句。
+### 三个真坑（如实记下，都在判据侧）
+1. **D5 被注释误命中**：首版用 `/getSettings|\.settings\s*\(/` 匹配，结果被**文件头注释里**
+   提到的「getSettings / settings」命中。改法：只匹配**调用形态** `/getSettings\s*\(|\.settings\s*\(/`。
+   这是本仓第六次同源教训：**判据的扫描面必须排除叙述面**。
+2. **N2b 只验了有值分支**：把 `refusedLine` 的零值分支改成 `if (false) return hint(ctx, 1)` 后判据仍绿 ——
+   因为 `critRefusedScoped` 只验证「有值时念了 3 次 + 别的块没漏」，**没有验证零值分支**。
+3. **N3b 同型**：`badInput` 那条一样只覆盖了有值路径。
+   两条的修法是给判据各加一条**零值断言**：`render(code, {})` 后该块必须念「这一局还没拒收过」/「还没有人给错过参数」。
+   **总结一句：「负控制通过了」也可能只是它在半个分支上通过 —— 破坏必须打在行为上，且正反两向都要覆盖。**
+### 接线与跟位（读数全部现场跑出来）
+- 四处 ns 副本同批：`tests/run.js` 的 UI_NS2800（`'playerBearingPage'`）、`tests/export-contract.js` 的 OPTIONAL、
+  `tests/module-cycle-gate.js` 的 UI_NS（带「读者是 ui/journal.js 的 pageBearing」注释）、
+  `engines/tool-diag-tables.js` 的映射表；`ui/journal.js` 装载点 + 页签五处（TABS / `enums.tab` / IC /
+  `pageBearing` / PAGES）+ `index.js` LOAD（排在 `ui/journal.js` 之前）+ README 页名行。
+- `tests/run.js`：新增一节 `shell` 头 + `spawnSync` 断言（**R322 首次漏了这一步**：UI_NS 登记做了、
+  专锁挂载节没做，`test-surface-gate` 当场报 `unregistered-orphan: tests/player-bearing-v2637.js`。
+  教训：**「登记」与「挂载」是两件事，四处 ns 副本全绿也不等于专锁会跑**）。
+- `tests/gate-timeout.js` **三张表各 +1** —— `TIMEOUT_ARMED`（1344000 / spawn / timeout / killSignal）、
+  站点锚点表（`anchor: "const rPBV2637 = …`）、ratios 表（`raw: 900`）。三表齐了才 114/114/114 三数相等；
+  只填前两张会剩 `site-not-armed` 一条（R321 已踩过一次，本批一次到位）。
+- `module-cycle-gate` 回 65：文件 743 → **744**、边 5514 → **5523**（装载期 653 不动，调用期 4861 → 4870，
+  九条新边 = 八台各一条 + journal 一条）、读面 751 → **752**、LOAD_ORDER 679 → **680**。
+- `segment-extract-v2400` 四处跟位：`BASE_SECTION_CC` 487 → **488**、`BASE_ASSERT_CC` 5313 → **5314**、
+  `BASE_TEST_FILES` 760 → **761**、A11 阈值 1813 → **1796**（run.js 24191 → 24205 行，+14 行全是接线与注释，
+  段体一行未动）。**阈值只能读公式算（26001 - runLines），按「本批加了几行」推会错。**
+- 六把老锁跟位：ledger / civic / works / world / aftermath / surface 的 A4 `enums.tab` 整段重写为
+  `'…', 'surface', 'bearing', 'settings']`，A9 `labels.length` 17 → 18；know 的 A4 同改，A10 七个下标
+  整段后移一位（`-8` → `-9` 起）并新增 `labels[len-2] === '场面'`。**A4 是整段字面串，不能只改数字。**
+- 抬版：`grep -rl '2.636.0'` 命中 79（js/json）+ plans 两份 md，排除 `ITERATION_LOG.md`（历史叙述一字不改）、
+  `docs/gates.md`（生成器回填）、`ui/pages/player-surface-page.js` 与 `tests/player-surface-v2636.js`
+  （上一轮本批文件，自述版本与专锁 E3 钉着旧版），实改 **81**。随后 **10 把** `s3-*` 的 alternation 补 `|637`
+  （`|636)` → `|636|637)`，共 17 处）：b1-e3 / b2-e2 / b2-e5 / b2-o3 / b4-n11 / tx4 / tx6 / tx7 / tx9；
+  tx2 / tx3 本来就绿（arr 面写法不同，不被这条判据覆盖）。
+- 生成器严格顺序：`sync-hardcoded --write`（readings 回 61）→ `evidence-index --write`（q9 回 69/0）→
+  `gen-gates-doc --write`（gates-doc 回 35）。抬版后重跑这三步一轮，三步都回绿。
+### 门禁读数（现场）
+`player-bearing-v2637` **71/0**（首跑 68/3，三处判据修正后全绿）· player-surface 75 · player-aftermath 70 ·
+player-ledger 62 · player-civic 61 · player-works 72 · player-world 67 · player-know 84 · module-cycle 65 ·
+segment-extract 128 · readings **61** · gates-doc 35 · q9 **69/0** · contract-scan 55 · gate-timeout 54（**114** 处武装）·
+o7-plan-tree 69 · readme-slim 73 · version-surface 14 · ns-consumer 72 · version 锚点 24 · dead-export / export-contract rc=0 ·
+`test-surface-gate` 全绿（757 → **758** 可达，spawn 82 → **83**，spawn 行 113 → **114**，孤儿只剩三例外部手动作业面）。
+readings 现场：refs **15125** / 命名空间 **714** / 成员 **7149** / 死子面 **2292 / 6 / 955** / 仅测试 633 / 站点 25 / 台账 version 2.637.0。
+### 如实边界
+① 本批只做第 12 项，**不声称全量回归跑过**（全量仍排在 18 项全部完成之后，与本仓一贯顺序一致）；
+② 八台引擎本就不在零读面内，本批只声称「玩家读面新增八块」，不声称「零读面下降」；
+③ 本页只读**场面账**，不碰 `judge` / `record` / `rank` 这些处理器，也不读世界状态；
+④ 四台带 `lastReason`（`factionChronicle` / `subtextTension` 有，其余没有）⇒ 页面只说「上一次：<原因>」，
+   不把 `lastReason` 渲染成状态本身；这是口径，不是漏接；
+⑤ 「场面」一词在页面里指「社交场面上的体面与失礼」，不是战斗/场景切分义 —— 页签命名沿用项目既有说法。

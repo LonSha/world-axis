@@ -92,18 +92,21 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   // v2.632.0（R317）：手札「运转」页签渲染段（ui/pages/player-works-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerWorksPage',
-  // v2.636.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）—— 与
+  // v2.637.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerCivicPage',
-  // v2.636.0（R319）：手札「底账」页签渲染段（ui/pages/player-ledger-page.js）—— 与
+  // v2.637.0（R319）：手札「底账」页签渲染段（ui/pages/player-ledger-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerLedgerPage',
-  // v2.636.0（R320）：手札「余绪」页签渲染段（ui/pages/player-aftermath-page.js）—— 与
+  // v2.637.0（R320）：手札「余绪」页签渲染段（ui/pages/player-aftermath-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerAftermathPage',
-  // v2.636.0（R321）：手札「文面」页签渲染段（ui/pages/player-surface-page.js）—— 与
+  // v2.637.0（R321）：手札「文面」页签渲染段（ui/pages/player-surface-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
   'playerSurfacePage',
+  // v2.637.0（R322）：手札「场面」页签渲染段（ui/pages/player-bearing-page.js）—— 与
+  //   tests/run.js 的 UI_NS2800 成对（两处同批）。无头环境不装载 ⇒ 可选缺席。
+  'playerBearingPage',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

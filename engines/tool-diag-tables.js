@@ -657,18 +657,21 @@
     // v2.632.0（R317）：手札「运转」页签（ui/pages/player-works-page.js）。
     //   真调 WA.playerWorksPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-works-page.js': 'playerWorksPage',
-    // v2.636.0（R318）：手札「世道」页签（ui/pages/player-civic-page.js）。
+    // v2.637.0（R318）：手札「世道」页签（ui/pages/player-civic-page.js）。
     //   真调 WA.playerCivicPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-civic-page.js': 'playerCivicPage',
-    // v2.636.0（R319）：手札「底账」页签（ui/pages/player-ledger-page.js）。
+    // v2.637.0（R319）：手札「底账」页签（ui/pages/player-ledger-page.js）。
     //   真调 WA.playerLedgerPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-ledger-page.js': 'playerLedgerPage',
-    // v2.636.0（R320）：手札「余绪」页签（ui/pages/player-aftermath-page.js）。
+    // v2.637.0（R320）：手札「余绪」页签（ui/pages/player-aftermath-page.js）。
     //   真调 WA.playerAftermathPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-aftermath-page.js': 'playerAftermathPage',
-    // v2.636.0（R321）：手札「文面」页签（ui/pages/player-surface-page.js）。
+    // v2.637.0（R321）：手札「文面」页签（ui/pages/player-surface-page.js）。
     //   真调 WA.playerSurfacePage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-surface-page.js': 'playerSurfacePage',
+    // v2.637.0（R322）：手札「场面」页签（ui/pages/player-bearing-page.js）。
+    //   真调 WA.playerBearingPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
+    'ui/pages/player-bearing-page.js': 'playerBearingPage',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',

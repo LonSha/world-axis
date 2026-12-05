@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/state-pollution-filter.js (v2.636.0) — 世界状态污染清洗（纯函数）
+ * WorldAxis engines/state-pollution-filter.js (v2.637.0) — 世界状态污染清洗（纯函数）
  *
  * 【缝合来源】NDE-V5 的 sanitizeMvuVariables / stripPollutedEntries / PRESET_* 正则：
  *   只取"把提示词 blob / 预设样式变量从世界变量里滤掉"的纪律，不搬它的 MVU 存储层。
@@ -22,7 +22,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = root.WorldAxis = root.WorldAxis || {};
-  const VERSION = '2.636.0';
+  const VERSION = '2.637.0';
   const MAX_DEPTH = 4;
   const MAX_ARRAY = 30;
   const LONG_TEXT = 600;
