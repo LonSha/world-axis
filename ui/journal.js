@@ -115,28 +115,31 @@
     //   ⚠ 加页签必须同批改 README 的「界面」节与 enums.tab（闭合集合，漏了会被归一回 'now' 且零报错）。
     { id: 'world', label: '世间' },
     { id: 'works', label: '运转' },
-    // v2.640.0（R318）：第十四个页签「世道」—— 一页六块（人口与劳力 / 公产与共管 / 手艺与凭证 /
+    // v2.641.0（R318）：第十四个页签「世道」—— 一页六块（人口与劳力 / 公产与共管 / 手艺与凭证 /
     //   互助与共担 / 一身两役 / 章程与交接）。仍是「看一眼」那一侧，故仍在「设置」之前。
     { id: 'civic', label: '世道' },
     { id: 'ledger', label: '底账' },
-    // v2.640.0（R320）：第十五个页签「余绪」—— 一页八块（伏笔 / 线头 / 能不能收 / 静默 / 打断 / 退场 / 前世 / 身后）。
+    // v2.641.0（R320）：第十五个页签「余绪」—— 一页八块（伏笔 / 线头 / 能不能收 / 静默 / 打断 / 退场 / 前世 / 身后）。
     //   仍是「看一眼」那一侧，故仍在「设置」之前。
     { id: 'aftermath', label: '余绪' },
-    // v2.640.0（R321）：第十六个页签「文面」—— 一页八块（思考段 / 范围标签 / 前置筛选 / 观察切片 /
+    // v2.641.0（R321）：第十六个页签「文面」—— 一页八块（思考段 / 范围标签 / 前置筛选 / 观察切片 /
     //   独角戏 / 篇幅策略 / 遮蔽层 / 注入增量）。仍是「看一眼」那一侧，故仍在「设置」之前。
     { id: 'surface', label: '文面' },
-    // v2.640.0（R322）：第十七个页签「场面」—— 一页八块（礼数 / 称呼 / 习惯小动作 /
+    // v2.641.0（R322）：第十七个页签「场面」—— 一页八块（礼数 / 称呼 / 习惯小动作 /
     //   隔墙听到的 / 座次 / 身后名声 / 派系记事 / 潜台词）。仍是「看一眼」那一侧，故仍在「设置」之前。
     { id: 'bearing', label: '场面' },
-    // v2.640.0（R323）：第十八个页签「内务」—— 一页八块（深度清扫 / 旧消息收纳 / 社群便签 /
+    // v2.641.0（R323）：第十八个页签「内务」—— 一页八块（深度清扫 / 旧消息收纳 / 社群便签 /
     //   选项板 / 折叠时机 / 延迟令牌 / 梦的标记 / 临时条目）。仍是「看一眼」那一侧，故仍在「设置」之前。
     { id: 'housekeep', label: '内务' },
-    // v2.640.0（R324）：第二十个页签「来路」—— 一页八块（年岁 / 遗誓 / 自传顿悟 / 旧物 /
+    // v2.641.0（R324）：第二十个页签「来路」—— 一页八块（年岁 / 遗誓 / 自传顿悟 / 旧物 /
     //   故事弧 / 时代思潮 / 研究收束 / 叙事推演）。时间沉下来的东西，仍在「设置」之前。
     { id: 'origin', label: '来路' },
-    // v2.640.0（R325）：第二十一个页签「把关」—— 一页八块（推进幂等 / 身份核实 / 来源对账 /
+    // v2.641.0（R325）：第二十一个页签「把关」—— 一页八块（推进幂等 / 身份核实 / 来源对账 /
     //   计划名册 / 故障上下文 / 令牌预算 / 场面预算 / 跟进闸）。过不过得去，仍在「设置」之前。
     { id: 'gatekeep', label: '把关' },
+    // v2.641.0（R326）：第二十二个页签「读感」—— 读者侧八块（注意力 / 读岔 / 召回提示 /
+    //   奖励延迟 / 线头可见度 / 行话欠账 / 导演日志 / 旧档收纳）。
+    { id: 'readfeel', label: '读感' },
     { id: 'settings', label: '设置' }
   ];
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
@@ -162,7 +165,7 @@
       //   重开手札又回到此刻」且零报错（R310 漏过一次，专锁 A11 已钉）。
       // v2.628.0（R313）：'saves' 必须同批进枚举（闭合集合，漏了会被归一回缺省 'now' 且零报错）。
       // v2.629.0（R314）：'know' 同理（R310 漏过一次，专锁已钉）。
-      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'bearing', 'housekeep', 'origin', 'gatekeep', 'settings'],
+      tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'bearing', 'housekeep', 'origin', 'gatekeep', 'readfeel', 'settings'],
       tone: ['ink', 'paper'],
       size: ['s', 'm', 'l']
     }
@@ -265,21 +268,23 @@
     world: '<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/>',
     // v2.632.0（R317）：「运转」—— 内外两圈 + 四个齿，表示「城里在转」。
     works: '<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v2M12 18.2v2M3.8 12h2M18.2 12h2"/>',
-    // v2.640.0（R318）：「世道」—— 三层横线（街 / 屋 / 人）加一条竖脊，表示「人怎么过日子」。
+    // v2.641.0（R318）：「世道」—— 三层横线（街 / 屋 / 人）加一条竖脊，表示「人怎么过日子」。
     civic: '<path d="M3 7h18"/><path d="M3 12h18"/><path d="M3 17h18"/><path d="M8 7v10M16 7v10"/>',
     ledger: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-    // v2.640.0（R320）：「余绪」—— 一个圈加一道虚线尾，表示「故事收了之后还在往外浪」。
+    // v2.641.0（R320）：「余绪」—— 一个圈加一道虚线尾，表示「故事收了之后还在往外浪」。
     aftermath: '<path d="M6 9a6 6 0 1 1 12 0c0 4-3 5-3 8H9c0-3-3-4-3-8z"/><path d="M10 20h4"/>',
-    // v2.640.0（R321）：「文面」—— 一组平行线（文面被剔 / 被解 / 被遮）。
+    // v2.641.0（R321）：「文面」—— 一组平行线（文面被剔 / 被解 / 被遮）。
     surface: '<path d="M4 6h16M4 12h10M4 18h16"/>',
-    // v2.640.0（R322）：「场面」—— 一群人围着一个圆桌（坐次与体面）。
+    // v2.641.0（R322）：「场面」—— 一群人围着一个圆桌（坐次与体面）。
     bearing: '<path d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
-    // v2.640.0（R323）：「内务」—— 扫帚（清扫与收纳）。
+    // v2.641.0（R323）：「内务」—— 扫帚（清扫与收纳）。
     housekeep: '<path d="M4 20l6-6"/><path d="M10 14l4-8 6 3-4 8z"/>',
-    // v2.640.0（R324）：「来路」—— 一条回望的弧线加一个点（时间沉下来的东西）。
+    // v2.641.0（R324）：「来路」—— 一条回望的弧线加一个点（时间沉下来的东西）。
     origin: '<path d="M4 18a14 14 0 0 1 16-12"/><circle cx="5" cy="19" r="1.6"/>',
-    // v2.640.0（R325）：「把关」—— 一道门框带一道横栅。
+    // v2.641.0（R325）：「把关」—— 一道门框带一道横栅。
     gatekeep: '<path d="M5 3v18M19 3v18M5 9h14M5 15h14"/>',
+    // v2.641.0（R326）：「读感」—— 一只眼睛。
+    readfeel: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
@@ -569,63 +574,70 @@
     }
     return WA.playerWorksPage.page(s, JCTX);
   }
-  /** v2.640.0（R318）：手札「世道」页 —— 六台社会层引擎的投影口。字面形态（只认字面）。 */
+  /** v2.641.0（R318）：手札「世道」页 —— 六台社会层引擎的投影口。字面形态（只认字面）。 */
   function pageCivic(s) {
     if (!WA.playerCivicPage || typeof WA.playerCivicPage.page !== 'function') {
       return empty('「世道」这一页缺席（ui/pages/player-civic-page.js 未装载）—— 这不是世道不存，是接线缺口。');
     }
     return WA.playerCivicPage.page(s, JCTX);
   }
-  /** v2.640.0（R319）：手札「底账」页 —— 八条宿主管道的 stat() 读口。字面形态（只认字面）。 */
+  /** v2.641.0（R319）：手札「底账」页 —— 八条宿主管道的 stat() 读口。字面形态（只认字面）。 */
   function pageLedger(s) {
     if (!WA.playerLedgerPage || typeof WA.playerLedgerPage.page !== 'function') {
       return empty('「底账」这一页缺席（ui/pages/player-ledger-page.js 未装载）—— 这不是底账不存，是接线缺口。');
     }
     return WA.playerLedgerPage.page(s, JCTX);
   }
-  /** v2.640.0（R320）：手扎「余绪」页 —— 八台叙事收束引擎的读口。字面形态（只认字面）。 */
+  /** v2.641.0（R320）：手扎「余绪」页 —— 八台叙事收束引擎的读口。字面形态（只认字面）。 */
   function pageAftermath(s) {
     if (!WA.playerAftermathPage || typeof WA.playerAftermathPage.page !== 'function') {
       return empty('「余绪」这一页缺席（ui/pages/player-aftermath-page.js 未装载）—— 这不是余绪不存，是接线缺口。');
     }
     return WA.playerAftermathPage.page(s, JCTX);
   }
-  /** v2.640.0（R321）：手札「文面」页 —— 八台文面流水线引擎的 stat() 读口。字面形态（只认字面）。 */
+  /** v2.641.0（R321）：手札「文面」页 —— 八台文面流水线引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageSurface(s) {
     if (!WA.playerSurfacePage || typeof WA.playerSurfacePage.page !== 'function') {
       return empty('「文面」这一页缺席（ui/pages/player-surface-page.js 未装载）—— 这不是文面不存，是接线缺口。');
     }
     return WA.playerSurfacePage.page(s, JCTX);
   }
-  /** v2.640.0（R322）：手札「场面」页 —— 八台「别人怎么待你」引擎的 stat() 读口。字面形态（只认字面）。 */
+  /** v2.641.0（R322）：手札「场面」页 —— 八台「别人怎么待你」引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageBearing(s) {
     if (!WA.playerBearingPage || typeof WA.playerBearingPage.page !== 'function') {
       return empty('「场面」这一页缺席（ui/pages/player-bearing-page.js 未装载）—— 这不是场面不存，是接线缺口。');
     }
     return WA.playerBearingPage.page(s, JCTX);
   }
-  /** v2.640.0（R323）：手札「内务」页 —— 八台「房子里的卫生」引擎的 stat() 读口。字面形态（只认字面）。 */
+  /** v2.641.0（R323）：手札「内务」页 —— 八台「房子里的卫生」引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageHousekeep(s) {
     if (!WA.playerHousekeepPage || typeof WA.playerHousekeepPage.page !== 'function') {
       return empty('「内务」这一页缺席（ui/pages/player-housekeep-page.js 未装载）—— 这不是内务不存在，是接线缺口。');
     }
     return WA.playerHousekeepPage.page(s, JCTX);
   }
-  /** v2.640.0（R324）：手札「来路」页 —— 八台「时间沉下来的东西」引擎的 stat() 读口。字面形态（只认字面）。 */
+  /** v2.641.0（R324）：手札「来路」页 —— 八台「时间沉下来的东西」引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageOrigin(s) {
     if (!WA.playerOriginPage || typeof WA.playerOriginPage.page !== 'function') {
       return empty('「来路」这一页缺席（ui/pages/player-origin-page.js 未装载）—— 这不是来路不存在，是接线缺口。');
     }
     return WA.playerOriginPage.page(s, JCTX);
   }
-  /** v2.640.0（R325）：手札「把关」页 —— 八台「过不过得去」引擎的 stat() 读口。字面形态（只认字面）。 */
+  /** v2.641.0（R325）：手札「把关」页 —— 八台「过不过得去」引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageGatekeep(s) {
     if (!WA.playerGatekeepPage || typeof WA.playerGatekeepPage.page !== 'function') {
       return empty('「把关」这一页缺席（ui/pages/player-gatekeep-page.js 未装载）—— 这不是把关不存在，是接线缺口。');
     }
     return WA.playerGatekeepPage.page(s, JCTX);
   }
-  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, world: pageWorld, works: pageWorks, civic: pageCivic, ledger: pageLedger, aftermath: pageAftermath, surface: pageSurface, bearing: pageBearing, housekeep: pageHousekeep, origin: pageOrigin, gatekeep: pageGatekeep, settings: pageSettings };
+  /** v2.641.0（R326）：手札「读感」页 —— 八台读者侧引擎的读口。字面形态（只认字面）。 */
+  function pageReadfeel(s) {
+    if (!WA.playerReadfeelPage || typeof WA.playerReadfeelPage.page !== 'function') {
+      return empty('「读感」这一页缺席（ui/pages/player-readfeel-page.js 未装载）—— 这不是读感不存在，是接线缺口。');
+    }
+    return WA.playerReadfeelPage.page(s, JCTX);
+  }
+  const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, world: pageWorld, works: pageWorks, civic: pageCivic, ledger: pageLedger, aftermath: pageAftermath, surface: pageSurface, bearing: pageBearing, housekeep: pageHousekeep, origin: pageOrigin, gatekeep: pageGatekeep, readfeel: pageReadfeel, settings: pageSettings };
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';

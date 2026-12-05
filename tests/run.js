@@ -8452,34 +8452,36 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
       //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
       'playerWorksPage',
-      // v2.640.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）——
+      // v2.641.0（R318）：手札「世道」页签渲染段（ui/pages/player-civic-page.js）——
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
       //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
       'playerCivicPage',
-      // v2.640.0（R319）：手札「底账」页签渲染段（ui/pages/player-ledger-page.js）——
+      // v2.641.0（R319）：手札「底账」页签渲染段（ui/pages/player-ledger-page.js）——
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
       //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
       'playerLedgerPage',
-      // v2.640.0（R320）：手札「余绪」页签渲染段（ui/pages/player-aftermath-page.js）——
+      // v2.641.0（R320）：手札「余绪」页签渲染段（ui/pages/player-aftermath-page.js）——
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
       //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
       'playerAftermathPage',
-      // v2.640.0（R321）：手札「文面」页签渲染段（ui/pages/player-surface-page.js）——
+      // v2.641.0（R321）：手札「文面」页签渲染段（ui/pages/player-surface-page.js）——
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS /
       //   tool-diag-tables 的 OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
       'playerSurfacePage',
-      // v2.640.0（R322）：手札「场面」页签渲染段（ui/pages/player-bearing-page.js）——
+      // v2.641.0（R322）：手札「场面」页签渲染段（ui/pages/player-bearing-page.js）——
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS 同批（四处副本口径必须一致）。
       'playerBearingPage',
-      // v2.640.0（R323）：手札「内务」页签渲染段（ui/pages/player-housekeep-page.js）——
+      // v2.641.0（R323）：手札「内务」页签渲染段（ui/pages/player-housekeep-page.js）——
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS 同批（四处副本口径必须一致）。
       'playerHousekeepPage',
-      // v2.640.0（R324）：手札「来路」页签渲染段（ui/pages/player-origin-page.js）——
+      // v2.641.0（R324）：手札「来路」页签渲染段（ui/pages/player-origin-page.js）——
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS 同批（四处副本口径必须一致）。
       'playerOriginPage',
-      // v2.640.0（R325）：手札「把关」页签渲染段（ui/pages/player-gatekeep-page.js）——
+      // v2.641.0（R325）：手札「把关」页签渲染段（ui/pages/player-gatekeep-page.js）——
       //   与 export-contract 的 OPTIONAL / module-cycle-gate 的 UI_NS 同批（四处副本口径必须一致）。
       'playerGatekeepPage',
+      // v2.641.0（R326）：手札「读感」页签渲染段（ui/pages/player-readfeel-page.js）。
+      'playerReadfeelPage',
       // v2.181.0：赛博朋克 UI 主题层 9 个 ns。本名单与 tests/export-contract.js 的 OPTIONAL
       //   有互相比较的判据（两处口径必须一致），故两边同批加同样 9 项。
       'cyberUI',
@@ -23853,7 +23855,7 @@ await runScript('./story-window-evidence-v2518.js');
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
     //   v2.623.0 跟位：2.620.0 → 2.623.0（本批 V35 十八台 + V36 十八台；升版只改这一处，
     //   漏改就是全量两红：本段严格相等断言 + U9 事实报告的「runPins 钉 0 处」。）
-    const __wantPin293 = '2.640.0';
+    const __wantPin293 = '2.641.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');
@@ -23994,53 +23996,53 @@ await runScript('./story-window-evidence-v2518.js');
     assert(rPWR2632.status === 0, 'player-works 专锁 exit 0（实 ' + rPWR2632.status + '）'
       + (rPWR2632.status === 0 ? '' : ' :: ' + String(rPWR2632.stdout || '').slice(-600)));
   }
-  // v2.640.0（R318）：玩家「世道」页专锁 —— 六台社会层引擎的纯读投影口，聚成一页。
+  // v2.641.0（R318）：玩家「世道」页专锁 —— 六台社会层引擎的纯读投影口，聚成一页。
   //   为什么单独成节：本页的失败形态与「运转」页不同族 ——
   //   ① 六条读口全是 *Projection()（返回体统一以 ok:true 开头），一律「没有返回值」卡会把空账渲染成 0；
   //   ② 互助会 / 章程两块带数组，行长来自引擎裸对象 ⇒ 少一次 esc 就是一次注入口；
   //   ③ 六台引擎都是纯读投影（文件头写「零 store.transact」）⇒ 页面更该零写，D 面当场数。
   //   三者都不报错、都不影响开局，必须单独锁。
-  section('v2.640.0（R318）：玩家「世道」面 —— 六块各一条投影口 / 缺席≠空 / 拒收码不翻译 / 零写');
+  section('v2.641.0（R318）：玩家「世道」面 —— 六块各一条投影口 / 缺席≠空 / 拒收码不翻译 / 零写');
   {
     const rPCV2633 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-civic-v2633.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPCV2633.status === 0, 'player-civic 专锁 exit 0（实 ' + rPCV2633.status + '）'
       + (rPCV2633.status === 0 ? '' : ' :: ' + String(rPCV2633.stdout || '').slice(-600)));
   }
-  // v2.640.0（R319）：玩家「底账」页专锁 —— 八条宿主管道的 stat() 读口，聚成一页。
+  // v2.641.0（R319）：玩家「底账」页专锁 —— 八条宿主管道的 stat() 读口，聚成一页。
   //   为什么单独成节：本页的失败形态与前两页都不同族 ——
   //   ① stat() 返回体**不带 ok 字段**，一律拿 `v.ok !== true` 判拒收会把八块全判成拒收；
   //   ② 八台都带总开关 ⇒「被关掉」与「没跑过」必须不同形（世道页正相反：六台都没有）；
   //   ③ 拒收面是计数器（refused / lastReason）⇒ 「没拒收过」也要明说，不默绿也不默红。
-  section('v2.640.0（R319）：玩家「底账」面 —— 八块各一条 stat() 读口 / 被关掉≠没跑过 / 拒收不翻译 / 零写');
+  section('v2.641.0（R319）：玩家「底账」面 —— 八块各一条 stat() 读口 / 被关掉≠没跑过 / 拒收不翻译 / 零写');
   {
     const rPLV2634 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-ledger-v2634.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPLV2634.status === 0, 'player-ledger 专锁 exit 0（实 ' + rPLV2634.status + '）'
       + (rPLV2634.status === 0 ? '' : ' :: ' + String(rPLV2634.stdout || '').slice(-600)));
   }
-  // v2.640.0（R320）：玩家「余绪」页专锁 —— 八台叙事收束引擎的读口，聚成一页。
+  // v2.641.0（R320）：玩家「余绪」页专锁 —— 八台叙事收束引擎的读口，聚成一页。
   //   为什么单独成节：本页的读口形状**不只一族**，这是与前三页最大的不同：
   //   ① 五块读 stat()（**不带 ok**，套 v.ok !== true 会全判拒收）；
   //   ② 三块读行集口（list / residue / remembrance，**以 ok: true 开头**）
   //      —— 不带 ok 就不能当空态，必须说「未以 ok 回报」；
   //   ③ 八台都**没有**总开关 ⇒ 本页没有「被关掉」分支（底账页正相反），日后把底账页的分支拄过来就是死码。
-  section('v2.640.0（R320）：玩家「余绪」面 —— 五块 stat / 三块行集口 / 未以 ok 回报不当空态 / 零写');
+  section('v2.641.0（R320）：玩家「余绪」面 —— 五块 stat / 三块行集口 / 未以 ok 回报不当空态 / 零写');
   {
     const rPAV2635 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-aftermath-v2635.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPAV2635.status === 0, 'player-aftermath 专锁 exit 0（实 ' + rPAV2635.status + '）'
       + (rPAV2635.status === 0 ? '' : ' :: ' + String(rPAV2635.stdout || '').slice(-600)));
   }
-  // v2.640.0（R321）：玩家「文面」页专锁 —— 八台文面流水线引擎的读口，聚成一页。
+  // v2.641.0（R321）：玩家「文面」页专锁 —— 八台文面流水线引擎的读口，聚成一页。
   //   为什么单独成节：这一族与「余绪」正好互为反例：
   //   ① 七块 stat() 不带 ok 但带 faults 分布 ⇒ faults 必须按「码×次数」摊开，不得求和；
   //   ② 八台都有总开关 ⇒ 本页必须有「被关掉」分支（余绪页正相反，照抄就少一整个分支）；
   //   ③ injectDelta 不同族（无 refused/faults，开关叫 settings() 而非 getSettings()）。
-  section('v2.640.0（R321）：玩家「文面」面 —— 七块 faults 摊开 / 八块总开关 / 不同族单写 / 零写');
+  section('v2.641.0（R321）：玩家「文面」面 —— 七块 faults 摊开 / 八块总开关 / 不同族单写 / 零写');
   {
     const rPSV2636 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-surface-v2636.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPSV2636.status === 0, 'player-surface 专锁 exit 0（实 ' + rPSV2636.status + '）'
       + (rPSV2636.status === 0 ? '' : ' :: ' + String(rPSV2636.stdout || '').slice(-600)));
   }
-  // v2.640.0（R322）：玩家「场面」页专锁 —— 八台场面/体面引擎的读口，聚成一页。
+  // v2.641.0（R322）：玩家「场面」页专锁 —— 八台场面/体面引擎的读口，聚成一页。
   //   为什么单独成节：这一族与「文面」又互为反例，且**自己内部也没有统一形状**：
   //   ① 三台有 refused（reputationAfter / factionChronicle / subtextTension）、五台有 badInput
   //      （etiquette / addressForm / habitTell / overhearSplit / floorOrder）⇒ 没有全页通用的行函数，
@@ -24048,47 +24050,57 @@ await runScript('./story-window-evidence-v2518.js');
   //   ② 八台**都没有公开的开关读口**（__REG 未导出）⇒ 本页不许出现任何开关调用，
   //      也不许出现「被关掉了」（文面页正相反，照抄就多出一整个假分支）；
   //   ③ 五台带 empty 标记（overhearSplit / floorOrder）—— 有 empty 才许说空态。
-  section('v2.640.0（R322）：玩家「场面」面 —— refused/badInput 分段受限 / 无开关读口 / 逐块切段 / 零写');
+  section('v2.641.0（R322）：玩家「场面」面 —— refused/badInput 分段受限 / 无开关读口 / 逐块切段 / 零写');
   {
     const rPBV2637 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-bearing-v2637.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPBV2637.status === 0, 'player-bearing 专锁 exit 0（实 ' + rPBV2637.status + '）'
       + (rPBV2637.status === 0 ? '' : ' :: ' + String(rPBV2637.stdout || '').slice(-600)));
   }
-  // v2.640.0（R323）：玩家「内务」页专锁 —— 八台「房子里的卫生」引擎的读口，聚成一页。
+  // v2.641.0（R323）：玩家「内务」页专锁 —— 八台「房子里的卫生」引擎的读口，聚成一页。
   //   为什么单独成节：这一族的开关读口**分两种形态**（四台 getSettings / 四台 settings），
   //   而八台都真有 DEF.enabled ⇒ 「被关掉了」分支必须有且恰 8 处；两边写反就是全页死码。
   //   ① 前三台带 faults + refused + blocked，第四台（choiceBoard）拒收字段叫 rejects；
   //   ② 后四台只有 refused 或 bad / badType —— 没有统一形状，逐块按真字段写；
   //   ③ 零写：只调 stat() 与 settings 读口，不碰 apply / scan / mount / scrub / push。
-  section('v2.640.0（R323）：玩家「内务」面 —— 两种开关读口各4 / 关掉了分支恰8 / faults 摊开 / 零写');
+  section('v2.641.0（R323）：玩家「内务」面 —— 两种开关读口各4 / 关掉了分支恰8 / faults 摊开 / 零写');
   {
     const rPHV2638 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-housekeep-v2638.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPHV2638.status === 0, 'player-housekeep 专锁 exit 0（实 ' + rPHV2638.status + '）'
       + (rPHV2638.status === 0 ? '' : ' :: ' + String(rPHV2638.stdout || '').slice(-600)));
   }
-  // v2.640.0（R324）：玩家「来路」页专锁 —— 八台「时间沉下来的东西」引擎的读口，聚成一页。
+  // v2.641.0（R324）：玩家「来路」页专锁 —— 八台「时间沉下来的东西」引擎的读口，聚成一页。
   //   这一族的开关语义**分四层**（本批第四种口径）：
   //   ① 只有 researchClosure / narrativeDeduction 有 getSettings() 读口 ⇒ 「被关掉了」恰 2 处；
   //   ② legacyOath / autobiographyEpiphany / periodicalIdeology 有 DEF.enabled 但读口未导出
   //      ⇒ 页面不许为它们编开关分支（专锁 C14 硬塞 getSettings 验证页面照样念账）；
   //   ③ aging / civilizationRelic / arcSettle 压根没有开关；
   //   ④ 拒收字段三套名字（refused / rejected / badInput），逐块按真字段写、不合并。
-  section('v2.640.0（R324）：玩家「来路」面 —— 开关四层口径 / 被关掉了恰2 / 三套拒收名 / 零写');
+  section('v2.641.0（R324）：玩家「来路」面 —— 开关四层口径 / 被关掉了恰2 / 三套拒收名 / 零写');
   {
     const rPOV2639 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-origin-v2639.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPOV2639.status === 0, 'player-origin 专锁 exit 0（实 ' + rPOV2639.status + '）'
       + (rPOV2639.status === 0 ? '' : ' :: ' + String(rPOV2639.stdout || '').slice(-600)));
   }
-  // v2.640.0（R325）：玩家「把关」页专锁 —— 八台「过不过得去」引擎的读口，聚成一页。
+  // v2.641.0（R325）：玩家「把关」页专锁 —— 八台「过不过得去」引擎的读口，聚成一页。
   //   ① 开关是 2 + 5 + 1（getSettings 2 / settings 5 / faultContext 无）⇒ 「被关掉了」恰 7 处；
   //   ② faultContext 是**结构化读口**（lastCtx 对象 / retriable 数组 / ring+cap）
   //      ⇒ 页面不许出 [object Object]，也不许把数组当数字（专锁 N3/N4 两向破坏）；
   //   ③ 拒收四套名字（refused / rejected / badInput / blocked）逐块写、不合并。
-  section('v2.640.0（R325）：玩家「把关」面 —— 开关 2+5+1 / 结构化读口 / 四套拒收名 / 零写');
+  section('v2.641.0（R325）：玩家「把关」面 —— 开关 2+5+1 / 结构化读口 / 四套拒收名 / 零写');
   {
     const rPGV2640 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-gatekeep-v2640.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
     assert(rPGV2640.status === 0, 'player-gatekeep 专锁 exit 0（实 ' + rPGV2640.status + '）'
       + (rPGV2640.status === 0 ? '' : ' :: ' + String(rPGV2640.stdout || '').slice(-600)));
+  }
+  // v2.641.0（R326）：玩家「读感」页专锁 —— 八台读者侧引擎的读口，聚成一页。
+  //   本页第一次把措辞当判据：七台 reader-* 的 DEF.enabled = false（默认关），
+  //   所以「关着」不能写成「被关掉」——专锁 D7 在源码面、C10 在渲染面双向钉；
+  //   lastAt 时间戳一律不渲染（0 不说成「刚刚」），N6 破坏后判据必红。
+  section('v2.641.0（R326）：玩家「读感」面 —— 默认关不等于被关掉 / 8 个 getSettings / 零写');
+  {
+    const rRFV2641 = require('child_process').spawnSync(process.execPath, [path.join(BASE, 'tests/player-readfeel-v2641.js')], { cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL' });
+    assert(rRFV2641.status === 0, 'player-readfeel 专锁 exit 0（实 ' + rRFV2641.status + '）'
+      + (rRFV2641.status === 0 ? '' : ' :: ' + String(rRFV2641.stdout || '').slice(-600)));
   }
   // v2.630.0（R315 NDE 缝合批）：NDE 规划基线漂移拦截专锁 —— 纯函数引擎，专锁用真源码破坏 + 破坏副本装载
   //   两向自证（原版必真、破坏必假）；不写盘、不改真文件。

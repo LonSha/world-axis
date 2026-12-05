@@ -187,7 +187,7 @@ console.log('A 接线面');
   a(posPage > 0 && posJournal > 0 && posPage < posJournal, 'A2 页面排在 ui/journal.js 之前');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'origin', label: '来路' \}/.test(jr), 'A3 TABS 里有「来路」页签');
-  a(/'bearing', 'housekeep', 'origin', 'gatekeep', 'settings'\]/.test(jr), 'A4 enums.tab 里落在内务与设置之间（闭合集合，漏了归一回 now 且零报错）');
+  a(/'bearing', 'housekeep', 'origin', 'gatekeep', 'readfeel', 'settings'\]/.test(jr), 'A4 enums.tab 里落在内务与设置之间（闭合集合，漏了归一回 now 且零报错）');
   a(/origin: pageOrigin/.test(jr), 'A5 PAGES 表里 origin -> pageOrigin');
   a(/function pageOrigin\s*\(/.test(jr), 'A6 pageOrigin 函数在位');
   a(/origin: '<path/.test(jr), 'A7 IC 表有 origin 图标（缺 key 会渲染 undefined）');
@@ -196,7 +196,7 @@ console.log('A 接线面');
   const tabsIdx = jr.indexOf('const TABS');
   const labels = (jr.slice(tabsIdx, jr.indexOf('];', tabsIdx)).match(/label: '([^']+)'/g) || [])
     .map(function (x) { return x.replace(/label: '/, '').replace(/'$/, ''); });
-  a(labels.length === 21 && rd.indexOf(labels.join(' / ')) >= 0,
+  a(labels.length === 22 && rd.indexOf(labels.join(' / ')) >= 0,
     'A9 README 页名与 TABS 逐字逐序（实 ' + labels.length + ' 个：' + labels.join('/') + '）');
   const copies = [
     ['tests/run.js', /'playerOriginPage'/],

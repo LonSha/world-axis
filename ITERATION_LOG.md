@@ -11845,3 +11845,45 @@ readings 现场：refs **15172** / 命名空间 **717** / 成员 **7164** / 死�
 ④ `faultContext` 在 core/ 下，路径前缀与其余七台不同 —— 专锁 C5 的点名判据按 `core/fault-context.js` 写，
    不把它当成 `engines/` 家族的例外去将就；
 ⑤ 「把关」一词在页面里指「这一步过不过得去」，不是守门人角色义。
+
+## R326 · v2.641.0 · 18 项清欠批 · 第 16 项：玩家「读感」页（读者这一侧，第一次有账）
+> **落点**：一页八块；**这一批里零读面下降最多的一页（36 → 28，一次注销八条）**。
+### 本批干了什么
+手札第 22 个页签「读感」，插在「把关」与「设置」之间。八台引擎：`readerAttention` /
+`readerConfusion` / `recallCue` / `rewardLag` / `threadVisibility` / `jargonDebt` /
+`directorPlanLog` / `archiveHide`（页面 220 行，专锁 `tests/player-readfeel-v2641.js` 69 项）。
+### 本批最要紧的一条：**「关着」≠「被关掉」**（措辞第一次成为判据）
+七台 reader-* 的 `DEF.enabled = **false**`（默认关闭，理由写在各文件头：关闭时 score() 全零 ⇒ 无注入变化）。
+只有 archiveHide 默认开。后果很具体：用户**什么都没改**，`getSettings().enabled` 也是 false。
+⇒ 页面若写「被关掉了」，就是把「默认关」误报成「你关的」。
+本页因此**全页不用因果措辞**，一律写「当前是关着的」，并对七台默认关的补一句「这台默认就关」。
+专锁两个方向都钉：**D7** 扫源码（连注释里都不许留那四个字）、**C10** 扫渲染结果（七台带那句、archiveHide 不带）。
+### 另两个新判据
+- **lastAt 时间戳一律不渲染**：渲染时间需要格式化器，本页没有 —— 宁可不说，也不把 0 说成「刚刚」。
+  专锁 N6 把 `lastBand` 换成 `lastAt` 后判据必红，证明这条真被咬住。
+- **标量快照不当计数**：`lastBand` / `lastGrade` / `lastDebt` / `lastCount` 是「最近一次是什么」，
+  不是「发生过几次」，故用「最近X」前缀单列，不与计数器混排。
+### 零读面：一次注销八条
+这八台**全在** `tests/ns-consumer-ledger.json` 里（V30 读者面九引擎那批留下的定性条目）。
+接上页面后 `ns-consumer-ledger` 报 B4「账本有、门禁无」8 条；处置：删八条 + `BASE_DEAD_NS` 36 → **28**。
+### 三个真坑（都在判据侧）
+1. **D7 被自己的注释咬住**：页面头注释里写了「全页不出现『被关掉了』」，而 D7 扫的是整个源码 ⇒
+   首跑红。改法不是放宽判据，而是**把注释也改成不含那四个字的说法**（「不用因果措辞」）。
+   这是本仓第八次同源教训：**判据的扫描面一旦包含叙述面，叙述面就必须遵守同一套纪律**。
+2. **N2 锚点 8 次**：`offLine(ctx, cf.defOff)` 在八块里各一次 ⇒ `broken()` 的「恰中 1 次」拦下。改 `brokenAll(…, 8)`。
+3. **N6 锚点 2 次**：`['最近档位', st.lastBand]` 在注意力与奖励延迟两块都出现 ⇒ 同样改多点破坏。
+   **教训：同一段代码在八个块里复用，锚点天然不唯一；要么选唯一锚点，要么一开始就用 brokenAll。**
+### 门禁读数（现场）
+`player-readfeel-v2641` **69/0**（首跑 66/3：D7 注释自咬 + N2/N6 锚点不唯一）· player-gatekeep 77 ·
+player-origin 76 · player-housekeep 72 · player-bearing 71 · player-surface 75 · player-aftermath 70 ·
+player-ledger 62 · player-civic 61 · player-works 72 · player-world 67 · player-know 84 · module-cycle 65
+（读面 **767** / LOAD_ORDER **684**）· segment-extract 128 · readings **61** · gates-doc 35 · q9 **69/0** ·
+contract-scan 55 · gate-timeout 54（**118** 处武装）· ns-consumer **72**（零读账本 36 → **28**）·
+version 锚点 24 · test-surface-gate 全绿（765 文件 / 可达 **762** / spawn **87**）。
+readings 现场：refs **15190** / 命名空间 **718** / 成员 **7170** / 死子面 **2245 / 6 / 972** / 仅测试 **629** / 站点 25 / 台账 version 2.641.0。
+### 如实边界
+① 本批只做第 16 项，**不声称全量回归跑过**；
+② 七台默认关的引擎，本批**不**改它们的默认值（那是产品决策，不是清欠）；只把「关着」说清楚；
+③ 不碰 score / note / compose / plan / hide 这些写口；不建 DOM；
+④ 本页只读**读者侧账**，不读世界状态，也不改注入顺序；
+⑤ 「读感」一词在页面里指「读者读到的体感」，不是阅读速度义。

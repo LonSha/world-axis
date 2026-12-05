@@ -15,7 +15,7 @@
     "④ 本账本的键集与门禁 deadNs 读数双向一致：门禁多一个 → 未定性；账本多一个 → 过期登记。",
     "⑤ pending-wire 是**有时限**的定性：只用于「缝合件已入库、接线是下一步」的中间态。若某条 pending-wire 超过一个版本周期仍无人读，必须改判 stale（进 dead-export-ledger）或补消费点，不许靠改 evidence 文字续命。"
   ],
-  "version": "2.640.0",
+  "version": "2.641.0",
   "entries": {
     "LEAK_THRESHOLD": {
       "cls": "gate-selfwitness",
@@ -58,12 +58,6 @@
       "provider": "core/input-guard.js",
       "evidence": "输入闸门的内部句柄，对外暴露仅为让 tests/input-guard-v2840.js 能直接驱动内部判定而不必走完整链路。产品面走公开入口。",
       "recompute": "grep -n '__inputGuardInternal' core/input-guard.js tests/input-guard-v2840.js"
-    },
-    "archiveHide": {
-      "cls": "stale",
-      "provider": "engines/archive-hide.js",
-      "evidence": "全引擎导出已在 dead-export-ledger 逐条冻结（archiveHide.getSettings / archiveHide.plan …）。产品面零读、tests 零读。",
-      "recompute": "node -e \"const L=require('./tests/dead-export-ledger.json');console.log(Object.keys(L.dead).filter(k=>k.startsWith('archiveHide.')).length)\""
     },
     "cardFile": {
       "cls": "readonly-api",
@@ -190,48 +184,6 @@
       "provider": "engines/ctx-boundary.js",
       "evidence": "上下文边界剔除（parseRule / scrub / blankLines / stat）。**本仓无此病**：它剥的是「写给人看的块」（后台推演 / 系统指令 / 幕后摘要）在**回卷正文**里的起止标记，而本仓注入一律走 setExtensionPrompt、不写进 chat 正文，render/inject.js 里没有任何【幕后】/<!-- wa 之类的起止标记⇒ 没有可剥的对象；DEFAULTS 只有 maxMarkLen，规则必须由调用方提供，全仓无产品级规则来源。消费者是 tests（opv30-r2 押住 unmatched / 行数守恒 / 幂等三条判据）。改判触发器：一旦本仓开始往聊天正文写带起止标记的块（例如把后台推演写回 chat），本条改判 wired。",
       "recompute": "grep -n 'ctxBoundary\\.' engines/ctx-boundary.js tests/opv30-r2-ctx-boundary-v2530.js"
-    },
-    "directorPlanLog": {
-      "cls": "pending-wire",
-      "provider": "engines/director-plan-log.js",
-      "evidence": "楼层规划流水（每轮一条的环形账：floor/round/picked/held/redline/blockChars/sources）。\n当前产品面零读：note() 尚未被 core/interceptor.js 的轮次装配点调用，故 store.directorPlanLog 恒空。\n这是本批**如实到账的缺口**，不是设计：预期读点 = ①interceptor 每轮装配后写一条；\n②ui/panel 的诊断节展示最近若干轮「排了/压了/红线拦了」。\n接线完成（note() 有真调用点）后必须删除本行 —— 类注释就是这条纪律。",
-      "recompute": "grep -rn \"WA.directorPlanLog\" --include=*.js core engines render ui index.js"
-    },
-    "jargonDebt": {
-      "cls": "readonly-api",
-      "provider": "engines/jargon-debt.js",
-      "evidence": "V30 读者面九引擎之一：术语债的读口。产品源面不直读它——十台的唯一玩家面仲裁者是 readerSurface.snapshot()（OPV30-3 已由 ui/pages/overview-world-pulse.js 接上面板），单台读口留给 tests 与诊断面复算。panel 侧确实引用了 readerSurface，不是本 ns。",
-      "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）；产品读点见 grep -n 'readerSurface' ui/pages/overview-world-pulse.js"
-    },
-    "readerAttention": {
-      "cls": "readonly-api",
-      "provider": "engines/reader-attention.js",
-      "evidence": "V30 读者面九引擎之一（读者注意力）：与 jargonDebt 同一条口径——产品源面只读 readerSurface.snapshot() 的聚合裁决（OPV30-3 面板读者面段），本 ns 的 view()/stat() 是 tests 与诊断面的复算读口，不单独接产品读点。接线完成后本条仍成立（readonly-api 不因有人读而失效）。",
-      "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）"
-    },
-    "readerConfusion": {
-      "cls": "readonly-api",
-      "provider": "engines/reader-confusion.js",
-      "evidence": "V30 读者面九引擎之一（换位混乱）：与 jargonDebt 同一条口径——产品源面只读 readerSurface.snapshot() 的聚合裁决（OPV30-3 面板读者面段），本 ns 的 view()/stat() 是 tests 与诊断面的复算读口，不单独接产品读点。接线完成后本条仍成立（readonly-api 不因有人读而失效）。",
-      "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）"
-    },
-    "recallCue": {
-      "cls": "readonly-api",
-      "provider": "engines/recall-cue.js",
-      "evidence": "V30 读者面九引擎之一（唤起线索）：与 jargonDebt 同一条口径——产品源面只读 readerSurface.snapshot() 的聚合裁决（OPV30-3 面板读者面段），本 ns 的 view()/stat() 是 tests 与诊断面的复算读口，不单独接产品读点。接线完成后本条仍成立（readonly-api 不因有人读而失效）。",
-      "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）"
-    },
-    "rewardLag": {
-      "cls": "readonly-api",
-      "provider": "engines/reward-lag.js",
-      "evidence": "V30 读者面九引擎之一（回报延迟）：与 jargonDebt 同一条口径——产品源面只读 readerSurface.snapshot() 的聚合裁决（OPV30-3 面板读者面段），本 ns 的 view()/stat() 是 tests 与诊断面的复算读口，不单独接产品读点。接线完成后本条仍成立（readonly-api 不因有人读而失效）。",
-      "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）"
-    },
-    "threadVisibility": {
-      "cls": "readonly-api",
-      "provider": "engines/thread-visibility.js",
-      "evidence": "V30 读者面九引擎之一（线的可见度）：与 jargonDebt 同一条口径——产品源面只读 readerSurface.snapshot() 的聚合裁决（OPV30-3 面板读者面段），本 ns 的 view()/stat() 是 tests 与诊断面的复算读口，不单独接产品读点。接线完成后本条仍成立（readonly-api 不因有人读而失效）。",
-      "recompute": "node tests/module-cycle-gate.js | grep '零读 ns 未定性'（应为空）"
     }
   },
   "_noteSuffix": " v2.619.0：版本面跟真源 index.js:VERSION 同升；V31 的 21 台（rx-scan/rx-kit/18 台/rx-craft-brief）都属于产品面与测试面**真读**的接口，故不入本表（本表只登记「产品面不读、为诊断复算而暴露」的成员）。"

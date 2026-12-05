@@ -33,7 +33,7 @@ const ROOT = path.resolve(__dirname, '..');
 const REL = 'engines/tension-wakeup.js';
 const PLOT_REL = 'engines/plot-gauge.js';
 const INDEX_REL = 'index.js';
-const WANT_VER = '2.640.0';
+const WANT_VER = '2.641.0';
 let PASS = 0, FAIL = 0;
 const a = (ok, msg) => { if (ok) PASS++; else { FAIL += 1; console.log('  ✗ ' + msg); } };
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
