@@ -9030,10 +9030,10 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
     //   与 LOAD **集合相等**。用集合而不是计数：计数相等可以是两个都数错了。
     //   解析式与 tests/module-registry-gate.js 逐字同式（它算的是同一个面），并拿它写出的账本
     //   loadOrderCount 做**第三种读法**的交叉核：两种读法不同值就红，防止本条自己解析错。
-    const pickList3300 = function (src, decl, tail) {
-      const m = src.match(new RegExp(decl + ' = \\[([\\s\\S]*?)\\n' + tail));
+    const pickList3300 = function (src, re) {
+      const m = src.match(re);
       if (!m) return [];
-      return (m[1].match(/'([^']+\\.js)'/g) || []).map(function (x) { return x.slice(1, -1); });
+      return (m[1].match(/'([^']+\.js)'/g) || []).map(function (x) { return x.slice(1, -1); });
     };
     const parity3300 = function (eager, lazy, load) {
       const prod = [], seen = {};
@@ -9052,9 +9052,9 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
     };
     const idxTxt3300 = fs.readFileSync(path.join(BASE, 'index.js'), 'utf8');
     const runTxt3300 = fs.readFileSync(path.join(BASE, 'tests', 'run.js'), 'utf8');
-    const eager3300 = pickList3300(idxTxt3300, 'const LOAD_ORDER', '  \\];');
-    const lazy3300 = pickList3300(idxTxt3300, 'const LAZY_ORDER', '  \\];');
-    const load3300 = pickList3300(runTxt3300, 'const LOAD', '\\];');
+    const eager3300 = pickList3300(idxTxt3300, /const LOAD_ORDER = \[([\s\S]*?)\n  \];/);
+    const lazy3300 = pickList3300(idxTxt3300, /const LAZY_ORDER = \[([\s\S]*?)\n  \];/);
+    const load3300 = pickList3300(runTxt3300, /const LOAD = \[([\s\S]*?)\n\];/);
     assert(eager3300.length > 600 && lazy3300.length > 40 && load3300.length > 600,
       '装载面同源（环境）：三份清单都真解析出来了（LOAD_ORDER ' + eager3300.length
       + ' / LAZY_ORDER ' + lazy3300.length + ' / LOAD ' + load3300.length
