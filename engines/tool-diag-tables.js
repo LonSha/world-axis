@@ -1160,6 +1160,15 @@
       'playerWorldPage',
       // v2.632.0（R317）：手札「运转」页签渲染段同款（无头环境不装载 → optionalMissing）。
       'playerWorksPage',
+      // v2.645.0 R331 收口：v2.633–v2.645 之间新增的 11 张玩家页渲染段同款 ——
+      //   **它们没有登记进本表**，于是无头回归（run.js 只装 702 个非 UI 模块）当场把
+      //   `dg.modules.missingCount` 打成 11，连带「模块装载清单零缺失 / 缺失清单为空数组 /
+      //   当前环境判语无阻断项 / 恢复模块后判语复原」四条一起红。
+      //   这正是本表存在的理由：**ui/*.js 在无头环境不装载是「可选缺席」，不是「真缺席」**；
+      //   不登记，判据就分不开这两种。新增 ui 页时必须同批登记，否则整趟必红。
+      'playerCivicPage', 'playerLedgerPage', 'playerAftermathPage', 'playerSurfacePage',
+      'playerBearingPage', 'playerHousekeepPage', 'playerOriginPage', 'playerGatekeepPage',
+      'playerReadfeelPage', 'playerRehearsePage', 'playerStitchPage',
     ];
 
   const UI_BINDINGS = [
