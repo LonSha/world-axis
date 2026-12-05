@@ -160,8 +160,8 @@ console.log('A 接线面');
   a(posPage > 0 && posJournal > 0 && posPage < posJournal, 'A2 页面排在 ui/journal.js 之前');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'works', label: '运转' \}/.test(jr), 'A3 TABS 里有「运转」页签');
-  // v2.633.0（R318）：新增「世道」页签夹在「运转」与「设置」之间。
-  a(/'world', 'works', 'civic', 'settings'\]/.test(jr), 'A4 enums.tab 里落在世间与设置之间（R318 起世道再夹一层）');
+  // v2.634.0（R318）：新增「世道」页签夹在「运转」与「设置」之间。
+  a(/'world', 'works', 'civic', 'ledger', 'settings'\]/.test(jr), 'A4 enums.tab 里落在世间与设置之间（R318 起世道、R319 起底账再夹一层）');
   a(/works: pageWorks/.test(jr), 'A5 PAGES 表里 works → pageWorks');
   a(/function pageWorks\s*\(/.test(jr), 'A6 pageWorks 函数在位');
   a(/works: '<circle/.test(jr), 'A7 IC 表有 works 图标（缺 key 会渲染 undefined）');
@@ -170,8 +170,8 @@ console.log('A 接线面');
   const tabsIdx = jr.indexOf('const TABS');
   const labels = (jr.slice(tabsIdx, jr.indexOf('];', tabsIdx)).match(/label: '([^']+)'/g) || [])
     .map(x => x.replace(/label: '/, '').replace(/'$/, ''));
-  // v2.633.0（R318）：页签数 13 -> 14（新增「世道」）。
-  a(labels.length === 14 && rd.indexOf(labels.join(' / ')) >= 0,
+  // v2.634.0（R318）：页签数 13 -> 14（新增「世道」）。
+  a(labels.length === 15 && rd.indexOf(labels.join(' / ')) >= 0,
     'A9 README 页名与 TABS 逐字逐序（实 ' + labels.length + ' 个：' + labels.join('/') + '）');
   const copies = [
     ['tests/run.js', /'playerWorksPage'/],

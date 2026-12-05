@@ -11313,3 +11313,105 @@ version-surface 14 · export-contract / reject-code / dead-export / ns-consumer 
 ① 本批**未跑全量回归**（全量仍排在 18 项全部完成后）；
 ② 这是 18 项里**第 8 项**，剩余 10 项仍未成文立档，后续只能按同一套量法继续找缺口，不能从文档查到；
 ③ 六台引擎本就不在零读面内，本批不声称「零读面下降」，只声称「玩家读面新增六块」。
+
+## R319 · v2.634.0 · 18 项清欠批 · 第 9 项：玩家「底账」页（八条宿主管道的 stat() 读数第一次接到玩家手上）
+> **落点**：一页八块，一块一条 `stat()` 读口；代码、专锁、接线、抬版四处同轮，读数全部现场跑出来。
+
+### 本批干了什么
+延续 R316 / R317 / R318 的聚合页策略：手札第 15 个页签「底账」，插在「世道」与「设置」之间。
+当前页签秩序：此刻 / 远方 / 人物 / 线索 / 我的 / 身家 / 行动 / 待办 / 存档 / 所知 / 世间 / 运转 / 世道 / 底账 / 设置。
+八台引擎是**宿主管道**，不是世界读数：`historyBatch`（历史批读）/ `saveThrottle`（存档节流）/
+`historyProv`（历史戳记）/ `modelReceipt`（模型回执）/ `modelPin`（模型钉住）/ `callTimeline`（调用时间线）/
+`degradeAudit`（降级审计）/ `sourceHints`（来源提示）。页面 `ui/pages/player-ledger-page.js`（191 行），
+八块 `blockBatch` / `blockThrottle` / `blockProv` / `blockReceipt` / `blockPin` / `blockTimeline` /
+`blockDegrade` / `blockHints`，每块一个函数、函数体是**字面调用**。
+
+### 本批的量法（从现场量，不靠记忆）
+`/tmp/scan4.js` 重扫 ⇒ `ui/` 零引用 **135** 台引擎（R318 是 141 台，本轮销掉 6 台）。
+先排掉社会层 / 战斗层那一批（`tactical-combat` / `siege-attrition` / `ruin-mechanism` / `spatial-conflict` 等）：
+它们只有 `diagnose()`，返回的是 `{ok, version, xxxCount, VALID_*}` 这类**开发者自检面**，不是玩家可读的世界读数，
+硬接就是给玩家看自检报告。转而按「`stat()` 形状同族」筛，命中八台宿主管道引擎，逐个 `awk` 读真返回体后按真字段写。
+
+### 八条读口形状（三次聚合页里最统一的一次）
+八台统一 `stat()` → `Object.assign({<容量读数>}, stat)`。与 R318 两处实质差异（如实登记）：
+① **不带 `ok` 字段**。R318 的读口以 `ok: true` 开头，判 `v.ok !== true` 即拒收；这里一律套那个判据会把八块全判成拒收。
+② **八台都有总开关**（各文件 `DEF = { enabled: true, ... }` 并注册 `__settingsRegs`）⇒ 本页**必须**有「这条管道被关掉了」
+分支，且绝不能与「没跑过」同形。R318 六台没有 `enabled`，那边的「无此分支」不能照抄 —— 抄过来就是一段死码。
+真字段（改引擎会导致本页与专锁同时红）：`historyBatch`（plans / reads / skippedSegs / skippedLayers，容量 `plans: PLANS.length`）；
+`saveThrottle`（noted / merged / flushes / flushedKeys / trailingFlushes，容量 `dirty: keyList().length`）；
+`historyProv`（stamped / verified / drifted / patched，容量 `stamps: STAMPS.length`）；
+`modelReceipt`（records / drifts / respModelAbsent，容量 `rows: ROWS.length`）；
+`modelPin`（pins / unpins / checks / matches / drifts / incomparable，容量 `pinned: pinList().length`）；
+`callTimeline`（rounds / spans / closed / trimmed，容量 `rounds: ROUNDS.length`）；
+`degradeAudit`（baselines / audits / tpsDrops / tokenDrops / modelDrifts / insufficient，容量 `baselines: Object.keys(BASE).length`）；
+`sourceHints`（scans / hits / rendered，容量无额外）。八台共有 `refused` 与 `lastReason`，故本批新引入复用件
+`refusedLine(ctx, st)`：拒收 0 时明说没拒收过（两向），拒收过则念次数与 lastReason。
+
+### 读数（现场）
+- `tests/player-ledger-v2634.js`：**pass 66 项**（A 接线面 / B 渲染面 / C 缺口面 / D 零写面 / E 注入面 / N 负控制六组）。
+  首跑 49 项 17 红：14 红是「还没接线」的预期红，另三处是**真判据问题**，都在同一族：
+  ① `critOffIsNotUnrun` 与 C10 用 `!/不是没跑过/` 作反向判据，而页面在 `enabled === false` 分支里为说明差异
+  **恰好写了那个字样**（与 R318 的 D2 同族：断言咬住自己的措辞）。修法不是放宽判据，而是改成两向下钉
+  「关掉了**且一个计数都不上屏**」（`!/在账的批读计划/`、`!/记过的脏键/`）。
+  ② N4b 的破坏锚点选的是 `refusedLine` 里那行 `hint(...)`，`cat -A` 验明源码里确实存在却 `split` 命不中（转义差异），
+  改破 `hint()` 的 `+ ctx.esc(t) +` → `+ String(t) +`，直接打注入口。
+  此族与 R307 的 D14（算错数）、R316 的 N2（锚点不唯一）、R318 的 D2（注释里写 `store.transact`）同源：
+  **「负控制通过了」也可能只是它在空集或错误面上通过**。
+- `tests/module-cycle-gate-v2107.js`：pass 65 项。B1 741/741/737 · B2 653 + 4843 = 5496（装载期不动，调用期 +9：
+  八台各一条 + journal → playerLedgerPage 一条；同一 ns 的 `stat()` 与 `getSettings()` 两次调用只算一条边，故不是 +16）·
+  B3 orderLen 677 · B5 784/713/749 · B6 差 71 · B10 53/60 · B11 39。
+- `tests/segment-extract-v2400.js`：pass 128 项。BASE_SECTION_CC 484 → 485 · BASE_ASSERT_CC 5310 → 5311 ·
+  BASE_TEST_FILES 757 → 758 · A11 上限 24142 → 24157（阈值 1844，实测 run.js 24157 行）。
+- `tests/gate-timeout-v2105.js`：三表各 +1 ⇒ 109 处武装（形态分档 spawn 109），pass 54。
+
+### 零写面与 UI 层 ns 副本（加页必改的五处）
+八台在静态面里早有产品读者 ⇒ `tests/ns-consumer-ledger.json` 一条也不用销；`NS-CONSUMER-LEDGER-V2400` 回 **pass 72 项**。
+UI 层 ns 副本有五处必须一致：`tests/run.js` 的 UI_NS2800、`tests/export-contract.js` 的 OPTIONAL、
+`tests/module-cycle-gate.js` 的 UI_NS、`engines/tool-diag-tables.js` 的映射表与 OPTIONAL_EXPORTS、
+`ui/journal.js` 的装载行。**UI 层 ns 不进 `module-registry-ledger.json`** —— 这正是 B5 账本 713 不动、
+B6 差 +1、B11 缺项 +1 的同源原因。
+
+### `ui/journal.js` 加页签的五个必改点（漏一个就静默坏）
+TABS（页签本身）、`enums.tab`（**闭合集合，漏了会被归一回 `'now'` 且零报错**）、IC（缺 key 渲染 `undefined`）、
+`pageLedger`（字面调 `WA.playerLedgerPage.page(s, JCTX)`）、PAGES（路由表）。另加 README 页名行
+（`readme-slim-v2256` 的 D3b/D3c 拿 TABS 逐字逐序比对）。
+踩到一处形态坑：`pageCivic` 的收尾 `}` 只有 2 个空格缩进（不是 0 空格），首版 patch 按「`return …` 换行 `}`」匹配失败，
+`awk NR==545/546` 打出真实两行后改按「`return …` 换行两个空格 `}`」才对上。
+
+### 四把老锁跟位（页签位移，不是放宽）
+新增页签插在「世道」与「设置」之间 ⇒ `player-civic-v2633` 的 A4/A9（14 → 15）、`player-works-v2632` 的 A4/A9、
+`player-world-v2631` 的 A4/A9、`player-know-v2629` 的 A4/A10（后半段四页 → 五页，`labels.length-5` → `-6`）。
+修后 **61/0 · 72/0 · 67/0 · 84/0**。
+
+### 本批三处红的真根因（都不是页面本体病）
+- `readings-v2106`：抬 `version` 字段后两本带 `_note` 的台账末次版本词滞后 ⇒ `tools/sync-hardcoded.js --write` 后 **pass 61**。
+  读数随之更新为 refs 15076 / 命名空间 711 / 成员 7134 / 死子面 2305/6/950。
+  这是抬版的连带：抬 `version` 字段必须同批补 `_note` 的末次版本词。
+- `gates-doc-gen-v2400`：`--write` 前 q9 正处红态，把瞬时红态冻进文档 ⇒ 先补 `evidence-index --write` 让 q9 回 69/0，
+  再 `gen-gates-doc --write` ⇒ `--check` 回 0、**pass 35**。与 R318 同一条教训：`--write` 之前必须先确认
+  参与比对的门禁全绿，否则回填的是「当时的现场」而不是「对的读数」。
+- `q9-evidence-ledger-v2226`：四把老锁跟位后 sha 变了 ⇒ `stale[sha-changed]` 4 条，
+  `tools/evidence-index.js --write` 后 **69/0**。
+
+### 抬版（2.633.0 → 2.634.0，同批）
+`index.js` VERSION、`manifest.json` version、六本台账 version + `plans/V29_LEDGER.json`、`run.js` 的 `__wantPin293`、
+四把 NDE 专锁 `WANT_VER`、25 处跟随型白名单（正则 alternation 补 `|634` 与数组补 2.634.0 字面）、
+9 把 s3-* 老锁的版本正则交替段补 `|634`、39 台 `engines/player-*.js` 的 `const VERSION` 与四台 NDE 引擎文件头自述，
+共 77 个文件。两把 R318 本批文件（`tests/player-civic-v2633.js` / `ui/pages/player-civic-page.js`）
+**刻意保留 2.633.0** 作为历史自述，专锁的 E3 断言也钉着 2.633.0。历史叙述一处未改：抬版只抬活锚点。
+抬版后 `version-consistency` 首跑 9 红，全部是 s3-* 老锁的版本正则 alternation 不含 `|634`，
+按 `|633|` → `|633|634|`、`|633)` → `|633|634)` 逐文件补后回 **24/0**；
+`version-surface-gate` 的 25 条白名单同步「全部跟上当前版本」并 pass (14)。
+
+### 回归读数（本批现场跑的，仍是器件门禁不是全量）
+player-ledger 66 · player-civic 61 · player-works 72 · player-world 67 · player-know 84 · module-cycle 65 ·
+segment-extract 128 · readings 61 · gates-doc 35 · q9 69 · contract-scan 55 · gate-timeout-v2105 54 · o7-plan-tree 69 ·
+readme-slim 73 · version-surface 14 · ns-consumer 72 · export-contract / reject-code / dead-export 全 rc=0 ·
+version-consistency 24。
+
+### 如实边界
+① 本批**未跑全量回归**（全量仍排在 18 项全部完成后）；
+② 这是 18 项里**第 9 项**，剩余 9 项仍未成文立档，后续只能按同一套量法继续找缺口，不能从文档查到；
+③ 八台引擎本就不在零读面内，本批不声称「零读面下降」，只声称「玩家读面新增八块」；
+④ 本页读的是**管道自身的运行账**（批读计划、节流脏键、戳记、回执、钉住、时间线、降级、来源），不是世界状态，
+   页面文件头、页签标签、专锁标题都按这个口径命名；写读不混——页面只调 `stat()` 与 `getSettings()` 两个只读口。

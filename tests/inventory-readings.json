@@ -1,9 +1,9 @@
 {
-  "refs": 15058,
-  "namespaces": 710,
-  "members": 7129,
+  "refs": 15076,
+  "namespaces": 711,
+  "members": 7134,
   "deadInTestsOnly": 633,
-  "dead": 2320,
+  "dead": 2305,
   "uiDead": 6,
-  "dataOnly": 946
+  "dataOnly": 950
 }

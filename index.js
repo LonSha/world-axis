@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.633.0';
+  const VERSION = '2.634.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1824,8 +1824,10 @@
     //   渲染期零写：十三块各调一条读口（view / list* / getXxx），零控件、零 store 写、零落盘。
     'ui/pages/player-world-page.js',
     'ui/pages/player-works-page.js',
-    // v2.633.0（R318）：手札「世道」页签（六台社会层引擎的纯读投影口）。同样排在 ui/journal.js 之前。
+    // v2.634.0（R318）：手札「世道」页签（六台社会层引擎的纯读投影口）。同样排在 ui/journal.js 之前。
     'ui/pages/player-civic-page.js',
+    // v2.634.0（R319）：手札「底账」页签（八条宿主管道的 stat() 读口）。同样排在 ui/journal.js 之前。
+    'ui/pages/player-ledger-page.js',
     // v2.413.0（OPV24-1）：世界脉搏聚合块。**必须排在 ui/panel.js 之后、overview-main.js 之前**：
     //   panel.js 的 worldPulseBlock 转发在运行期惰性读 WA.panelWorldPulse，overview-main 的段体
     //   经 bind 注入消费它。先装/后装都成立（首次渲染前 bind 到即可），但排这里最稳。
@@ -1991,7 +1993,7 @@
   //   同一构建标识下取到的模块与本地是同一次产物,这才谈得上「同版容灾」。
   //   纪律:升版时 BUILD_ID 与 VERSION 同批推进(判据见 tests/index-build-v2211.js),
   //   不允许只改其一 —— 只改 VERSION 会让回退源指向旧代码,只改 BUILD_ID 会让版本账对不上现场。
-  const BUILD_ID = '270706ad29defe879bdea5f4efe3a3f2f4a94f4c'; // v2.633.0：指向「引入 2.633.0 的那次提交」270706ad（提交无法写自己的 sha，故 BUILD_ID 只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
+  const BUILD_ID = '270706ad29defe879bdea5f4efe3a3f2f4a94f4c'; // v2.634.0：指向「引入 2.634.0 的那次提交」270706ad（提交无法写自己的 sha，故 BUILD_ID 只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,

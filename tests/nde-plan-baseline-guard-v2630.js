@@ -35,7 +35,7 @@ const ROOT = path.resolve(__dirname, '..');
 const REL = 'engines/plan-baseline-guard.js';
 const PLAN_LOG_REL = 'engines/director-plan-log.js';
 const INDEX_REL = 'index.js';
-const WANT_VER = '2.633.0';
+const WANT_VER = '2.634.0';
 let PASS = 0, FAIL = 0;
 const a = (ok, msg) => { if (ok) PASS++; else { FAIL += 1; console.log('  ✗ ' + msg); } };
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');

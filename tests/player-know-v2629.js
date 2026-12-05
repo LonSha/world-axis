@@ -170,8 +170,8 @@ console.log('A 接线面');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'know', label: '所知' \}/.test(jr), 'A3 TABS 里有「所知」页签');
   // v2.632.0（R317）：新增「运转」页签夹在「世间」与「设置」之间。
-  // v2.633.0（R318）：后半段又加「世道」。
-  a(/'saves', 'know', 'world', 'works', 'civic', 'settings'\]/.test(jr),
+  // v2.634.0（R318）：后半段又加「世道」。
+  a(/'saves', 'know', 'world', 'works', 'civic', 'ledger', 'settings'\]/.test(jr),
     'A4 enums.tab 里落在存档与设置之间（闭合集合，漏了三档归一会静默；R316 起世间夹在其间，R317 起运转再夹一层）');
   a(/know: pageKnow/.test(jr), 'A5 PAGES 表里 know → pageKnow');
   a(/function pageKnow\s*\(/.test(jr), 'A6 pageKnow 函数在位');
@@ -184,10 +184,10 @@ console.log('A 接线面');
   if (tabsM) {
     const labels = Array.from(tabsM[1].matchAll(/label: '([^']+)'/g)).map(m => m[1]);
     // v2.632.0（R317）：后半段固定为 所知 / 世间 / 运转 / 设置（看一眼的三页连着，设置收尾）。
-    a(labels[labels.length - 5] === '所知' && labels[labels.length - 4] === '世间'
-      && labels[labels.length - 3] === '运转' && labels[labels.length - 2] === '世道'
-      && labels[labels.length - 1] === '设置',
-      'A10 「所知」之后连着「世间 / 运转 / 世道」三页才接「设置」（实 ' + labels.join(' / ') + '）');
+    a(labels[labels.length - 6] === '所知' && labels[labels.length - 5] === '世间'
+      && labels[labels.length - 4] === '运转' && labels[labels.length - 3] === '世道'
+      && labels[labels.length - 2] === '底账' && labels[labels.length - 1] === '设置',
+      'A10 「所知」之后连着「世间 / 运转 / 世道 / 底账」四页才接「设置」（实 ' + labels.join(' / ') + '）');
     const line = labels.join(' / ');
     a(rd.indexOf(line) > 0, 'A11 README 的页名行与 TABS 逐字一致');
   }
