@@ -1,5 +1,5 @@
 /**
- * WorldAxis engines/plan-baseline-guard.js (v2.642.0) — 规划基线漂移拦截
+ * WorldAxis engines/plan-baseline-guard.js (v2.643.0) — 规划基线漂移拦截
  *
  * 【缝合来源】NDE-V5 Standalone Script 的 mergeBrainPayload 首段（"基线漂移拦截"）。
  *   只取"过期规划作废"这一条纯函数纪律，不搬它的双模型 API / state 形状 / UI。
@@ -27,7 +27,7 @@
   'use strict';
   const root = typeof window !== 'undefined' ? window : global;
   const WA = root.WorldAxis = root.WorldAxis || {};
-  const VERSION = '2.642.0';
+  const VERSION = '2.643.0';
 
   const CODES = {
     ok: 'ok',

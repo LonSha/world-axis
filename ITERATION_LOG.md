@@ -11940,3 +11940,60 @@ export-contract · sync-e2e-readings `--verify` rc=0。
 ③ `dead-export` 的冻结面与现场有 87 条差（dead 2320 vs 2233 / dataOnly 946 vs 977），
    **在上一提交上同样存在**（`sync-hardcoded --check` 两处读数一致复现）⇒ 属历史欠债，本轮不动；
 ④ 无开关读口的三台，页面上**不出现**开关行（缺就是缺，不编）；不碰 fork / simulate / draw / pull 这些写口。
+## R328 · v2.643.0 · 18 项清欠批 · 第 18 项：玩家「铺陈」页（故事是怎么被铺开的，第一次有账）
+> **落点**：一页八块，八条读口；代码、专锁、接线、抬版四处同轮。本批是清欠批的**最后一项**（第 18/18）。
+### 本批干了什么
+手札第 24 个页签「铺陈」，插在「推演」与「设置」之间。八台引擎：`offstageQueue` / `threadSprout` /
+`motif` / `beatMask` / `pacingFatigue` / `sceneNarrative` / `worldBrief` / `tempo`
+（页面 `ui/pages/player-stitch-page.js`，232 行；专锁 `tests/player-stitch-v2643.js`，229 行 **70 项**）。
+前七页接的是「发生了什么」，这一页接的是**它是怎么被铺开的**：场外还排着几场、支线发了几枝、母题重复了几回、
+节拍被遮住几次、节奏疲劳记了几笔、场面叙述落了几幕、世界简报出了几版、节奏校正动了几次。
+### 三个新东西
+1. **开关是第七种口径 7 + 1**：`getSettings()` 7（offstageQueue / threadSprout / motif / beatMask /
+   pacingFatigue / worldBrief / tempo）、**无开关读口** 1（sceneNarrative —— `engines/scene-narrative.js`
+   只导出读口，没有 settings）⇒「关着的」恰 **7 处**，不是 8 处。
+   与 R326 的「八台全 getSettings」只差一台，但差别是**判据**：那一页是同类八台，这一页是混着的，
+   专锁 D5 钉「getSettings 恰 7 / settings 恰 0」、C18 钉「源码里不许为 sceneNarrative 编 getSettings」——
+   **照抄上一页会在这里当场红**。
+2. **`faults` 是结构化字典，不是计数器**：五台（motif / beatMask / pacingFatigue / sceneNarrative / tempo）
+   带 `faults: { 码: 次数 }`。`faultsLine` 按「码 × 次数」逐条摊开，**一条不合并**；
+   空字典说「还没有异常记录」，**不说「0 次」**。专锁 C10 两向（`alpha×2`/`beta×1` 都在且不出现求和值 ×3）、
+   C11 钉空字典措辞、N3 把摊开改成只报次数 ⇒ 判据当场塌。
+   `FAULT_BLOCKS: ['motif','mask','fatigue','scene','tempo']` 作为机器读数直接暴露。
+3. **拒收三形态并存、逐块取真名**：`refused`（场内五台）/ `dropped`（支线自己灭了）/ `blocked`（遮罩与节奏挡下）。
+   `dropped` **不许冒充** `refused`：专锁 C13 让 dropped=2、refused=0，页面必须同时说「放弃过 2 枝」
+   与「这一局还没拒收过」——把两种消失混成一个「异常数」就会把归因丢掉。
+### 本页纪律（延续 + 新增）
+- `pacingFatigue.lastAt` 是时间戳 ⇒ **不渲染**（同 R326/R327）；`lastBand` 是标量快照 ⇒「最近档位」单列，不当计数。
+- 唯一无开关读口的块**不出现**开关行（缺就是缺，不编）。
+### 一个真坑（判据侧，第九次同源）
+**首版没踩坑，但两个「顺手」差点埋雷**：① 给 `NO_SWITCH` 暴露时想过用 ns 名（R327 的 E5 就是这块 id / ns 名
+混了）——本批从一开始就用**块 id**，E5 直接钉 `NO_SWITCH[0] === 'scene'`；② `faultsLine` 第一版想写
+「共 N 次」，那正是 R325 记过的「求和丢归因」，改成「码 × 次数」后 N3 才咬得住。
+### 跟位与连锁（本批一次到位）
+- 九把老锁的 A4 闭合集合补 `'stitch'`、`labels.length` 23 → **24**（11 把玩家页锁 + know 的 A10 十四个下标整段后移一位）。
+- `tests/player-ledger-v2634.js` 的两条**跨九轮的陈旧读数**顺手清偿：A4 闭合集合仍停在 `'world'…'surface','settings'`、
+  A9 `labels.length === 17` ⇒ 改成当前 24 项全序（改后 66/0；改前 FAIL 2/64）。
+- `tests/segment-extract-v2400.js` 四处跟位：`BASE_SECTION_CC` 493 → **494**、`BASE_ASSERT_CC` 5319 → **5320**、
+  `BASE_TEST_FILES` 766 → **767**、A11 阈值 1727 → **1717**（按公式 `26001 - runLines`，run.js 24284 行）。
+- `tests/gate-timeout.js` 三张表同时 +1 ⇒ **120** 处武装（spawn 118 / spawn+shell 1 / spawn-only 1）。
+- 版号 2.642.0 → 2.643.0（实改 **86** 个文件），11 把 `s3-*` 的 alternation 与名单各补 `643`，全部回绿。
+- 生成器四步按序跑完：`sync-hardcoded --write` → `evidence-index --write` → `gen-gates-doc --write` →
+  `sync-e2e-readings --write`（含 v2107 的 `cycleRuntimeMissing` 47 → 48）。
+### 零读账本
+八台**不在** `tests/ns-consumer-ledger.json` 里（V30 读者面那批条目不含它们）⇒ `BASE_DEAD_NS` **28 不动**。
+这是本批第二页「接上了但账本无需瘦身」。
+### 门禁读数（现场）
+`player-stitch-v2643` **70/0** · player-rehearse 66 · player-readfeel 69 · player-gatekeep 77 · player-origin 76 ·
+player-housekeep 72 · player-bearing 71 · player-surface 75 · player-aftermath 70 · player-ledger 66 ·
+player-civic 61 · player-works 72 · player-world 67 · player-know **84/0** · module-cycle 65（读面 **769** /
+LOAD_ORDER **686** / 零读 28）· module-cycle-v2107 **pass(65)** · segment-extract 128 · readings **61**
+（refs **15222** / 命名空间 **720** / 成员 **7183** / 死子面 **2218/6/983** / 仅测试 627 / 站点 25 / 台账 2.643.0）·
+gates-doc 35 · ns-consumer 72 · contract-scan 55 · gate-timeout 54（**120** 处武装）· version-surface 14 ·
+version-consistency 24 · q1-load-integrity 全绿 · ui-gate 60/0 · ui-a11y · simplify-nav 63/0 · first-run-ui 76/0 ·
+test-surface-gate 全绿 · o7-plan-tree 69 · readme-slim 73 · dead-export · export-contract · 11 把 s3-* 全绿。
+### 如实边界
+① 本批只做第 18 项，**不声称全量回归跑过**（逐把门禁 + 逐把玩家页锁已全绿）；
+② 八台仍不在零读账本里，故账本条目数与 `BASE_DEAD_NS` 均不动；
+③ `dead-export` 冻结面与现场的历史差（R327 已登记）本轮未处理，`sync-hardcoded --check` 读数与上一提交一致；
+④ 不碰 pick / sprout / note / plan / record / board / check / shift 这些写口；不建 DOM；不读世界状态。

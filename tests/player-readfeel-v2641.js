@@ -143,7 +143,7 @@ console.log('A 接线面');
   a(posPage > 0 && posJournal > 0 && posPage < posJournal, 'A1 页面在 index.js LOAD 里且排在 ui/journal.js 之前');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'readfeel', label: '读感' \}/.test(jr), 'A2 TABS 里有「读感」页签');
-  a(/'origin', 'gatekeep', 'readfeel', 'rehearse', 'settings'\]/.test(jr), 'A3 enums.tab 里落在把关与设置之间（闭合集合）');
+  a(/'origin', 'gatekeep', 'readfeel', 'rehearse', 'stitch', 'settings'\]/.test(jr), 'A3 enums.tab 里落在把关与设置之间（闭合集合）');
   a(/readfeel: pageReadfeel/.test(jr) && /function pageReadfeel\s*\(/.test(jr), 'A4 PAGES + 函数在位');
   a(/readfeel: '<path/.test(jr), 'A5 IC 表有 readfeel 图标');
   a(/WA\.playerReadfeelPage\.page\(s, JCTX\)/.test(jr), 'A6 字面形态真调页面');
@@ -151,7 +151,7 @@ console.log('A 接线面');
   const ti = jr.indexOf('const TABS');
   const labels = (jr.slice(ti, jr.indexOf('];', ti)).match(/label: '([^']+)'/g) || [])
     .map(function (x) { return x.replace(/label: '/, '').replace(/'$/, ''); });
-  a(labels.length === 23 && rd.indexOf(labels.join(' / ')) >= 0, 'A7 README 页名与 TABS 逐字逐序（实 ' + labels.length + '）');
+  a(labels.length === 24 && rd.indexOf(labels.join(' / ')) >= 0, 'A7 README 页名与 TABS 逐字逐序（实 ' + labels.length + '）');
   [['tests/run.js', /'playerReadfeelPage'/], ['tests/export-contract.js', /'playerReadfeelPage'/],
     ['tests/module-cycle-gate.js', /playerReadfeelPage: /],
     ['engines/tool-diag-tables.js', /'ui\/pages\/player-readfeel-page\.js': 'playerReadfeelPage'/]]

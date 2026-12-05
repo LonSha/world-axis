@@ -30,7 +30,7 @@
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
   // v2.417.0 交付；v2.623.0 本批给玩家面写入控件补一格写口（见文件尾的 slot 自登记）。
-  const VERSION = '2.642.0';
+  const VERSION = '2.643.0';
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return null; } };
   const LS_KEY = 'worldaxis_player_knowledge_settings_v1';
   const DEF = { enabled: true, maxRows: 256, perPerson: 24 };

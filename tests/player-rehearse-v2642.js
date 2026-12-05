@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * tests/player-rehearse-v2642.js — R327 玩家「推演」专锁（v2.642.0）
+ * tests/player-rehearse-v2642.js — R327 玩家「推演」专锁（v2.643.0）
  * 钉：① 八块逐个拔掉点名；② 开关 2+3+3 ⇒ 关断恰 5 处、getSettings 2、settings 3；
  *     ③ 三台无开关读口的块**不许**出现开关行（缺就是缺）；
  *     ④ 拒收三变体 refused / refusals / badInput / badWeights 逐块写、不合并；
@@ -111,13 +111,13 @@ console.log('A 接线面');
   const idx = read(INDEX_REL), jr = read(JOURNAL_REL), rd = read(README_REL);
   a(idx.indexOf("'ui/pages/player-rehearse-page.js'") > 0 && idx.indexOf("'ui/pages/player-rehearse-page.js'") < idx.indexOf("'ui/journal.js'"), 'A1 LOAD 在 journal 前');
   a(/\{ id: 'rehearse', label: '推演' \}/.test(jr), 'A2 TABS 有页签');
-  a(/'readfeel', 'rehearse', 'settings'\]/.test(jr), 'A3 enums.tab 闭合集合含 rehearse');
+  a(/'readfeel', 'rehearse', 'stitch', 'settings'\]/.test(jr), 'A3 enums.tab 闭合集合含 rehearse');
   a(/rehearse: pageRehearse/.test(jr) && /function pageRehearse\s*\(/.test(jr), 'A4 PAGES + 函数');
   a(/rehearse: '<path/.test(jr), 'A5 IC 图标');
   a(/WA\.playerRehearsePage\.page\(s, JCTX\)/.test(jr), 'A6 字面调用');
   const ti = jr.indexOf('const TABS');
   const labels = (jr.slice(ti, jr.indexOf('];', ti)).match(/label: '([^']+)'/g) || []).map(x => x.replace(/label: '/, '').replace(/'$/, ''));
-  a(labels.length === 23 && rd.indexOf(labels.join(' / ')) >= 0, 'A7 README 逐字逐序（实 ' + labels.length + '）');
+  a(labels.length === 24 && rd.indexOf(labels.join(' / ')) >= 0, 'A7 README 逐字逐序（实 ' + labels.length + '）');
   [['tests/run.js', /'playerRehearsePage'/], ['tests/export-contract.js', /'playerRehearsePage'/],
     ['tests/module-cycle-gate.js', /playerRehearsePage: /],
     ['engines/tool-diag-tables.js', /'ui\/pages\/player-rehearse-page\.js': 'playerRehearsePage'/]]
@@ -183,7 +183,7 @@ console.log('E 注入面');
   const html = WA.playerRehearsePage.page({}, {});
   a(/缺注入符号/.test(html), 'E1 降级行');
   a(html.indexOf('假如') < 0, 'E2 不半渲染');
-  a(WA.playerRehearsePage.VERSION === '2.642.0', 'E3 版本');
+  a(WA.playerRehearsePage.VERSION === '2.643.0', 'E3 版本');
   a(WA.playerRehearsePage.IDS.length === 8 && WA.playerRehearsePage.FILES.length === 8, 'E4 IDS/FILES');
   a(Array.isArray(WA.playerRehearsePage.NO_SWITCH) && WA.playerRehearsePage.NO_SWITCH.length === 3
     && WA.playerRehearsePage.NO_SWITCH.indexOf('bounds') >= 0, 'E5 NO_SWITCH 3 项（机器读数）');

@@ -222,7 +222,7 @@ console.log('A 接线面');
   a(posPage > 0 && posJournal > 0 && posPage < posJournal, 'A2 页面排在 ui/journal.js 之前');
   const jr = read(JOURNAL_REL);
   a(/\{ id: 'gatekeep', label: '把关' \}/.test(jr), 'A3 TABS 里有「把关」页签');
-  a(/'housekeep', 'origin', 'gatekeep', 'readfeel', 'rehearse', 'settings'\]/.test(jr), 'A4 enums.tab 里落得来路与设置之间（闭合集合，漏了归一回 now）');
+  a(/'housekeep', 'origin', 'gatekeep', 'readfeel', 'rehearse', 'stitch', 'settings'\]/.test(jr), 'A4 enums.tab 里落得来路与设置之间（闭合集合，漏了归一回 now）');
   a(/gatekeep: pageGatekeep/.test(jr), 'A5 PAGES 表里 gatekeep -> pageGatekeep');
   a(/function pageGatekeep\s*\(/.test(jr), 'A6 pageGatekeep 函数在位');
   a(/gatekeep: '<path/.test(jr), 'A7 IC 表有 gatekeep 图标（缺 key 会渲染 undefined）');
@@ -231,7 +231,7 @@ console.log('A 接线面');
   const tabsIdx = jr.indexOf('const TABS');
   const labels = (jr.slice(tabsIdx, jr.indexOf('];', tabsIdx)).match(/label: '([^']+)'/g) || [])
     .map(function (x) { return x.replace(/label: '/, '').replace(/'$/, ''); });
-  a(labels.length === 23 && rd.indexOf(labels.join(' / ')) >= 0,
+  a(labels.length === 24 && rd.indexOf(labels.join(' / ')) >= 0,
     'A9 README 页名与 TABS 逐字逐序（实 ' + labels.length + ' 个）');
   const copies = [
     ['tests/run.js', /'playerGatekeepPage'/],

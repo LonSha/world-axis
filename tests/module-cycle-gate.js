@@ -299,42 +299,43 @@ const UI_NS = {
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageWorks（真调 page(s, JCTX)）⇒ 不是 static-only。
   playerWorksPage: 'UI 手札「运转」页签(ui/pages/player-works-page.js)',
-  // v2.642.0（R318）：手札「世道」页签（ui/pages/player-civic-page.js）—— 与
+  // v2.643.0（R318）：手札「世道」页签（ui/pages/player-civic-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 / export-contract 的 OPTIONAL /
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageCivic（真调 page(s, JCTX)）⇒ 不是 static-only。
   playerCivicPage: 'UI 手札「世道」页签(ui/pages/player-civic-page.js)',
-  // v2.642.0（R319）：手札「底账」页签（ui/pages/player-ledger-page.js）—— 与
+  // v2.643.0（R319）：手札「底账」页签（ui/pages/player-ledger-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 / export-contract 的 OPTIONAL /
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageLedger（真调 page(s, JCTX)）⇒ 不是 static-only。
   playerLedgerPage: 'UI 手札「底账」页签(ui/pages/player-ledger-page.js)',
-  // v2.642.0（R320）：手札「余绪」页签（ui/pages/player-aftermath-page.js）—— 与
+  // v2.643.0（R320）：手札「余绪」页签（ui/pages/player-aftermath-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 / export-contract 的 OPTIONAL /
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageAftermath（真调 page(s, JCTX)）⇒ 不是 static-only。
   playerAftermathPage: 'UI 手札「余绪」页签(ui/pages/player-aftermath-page.js)',
-  // v2.642.0（R321）：手札「文面」页签（ui/pages/player-surface-page.js）—— 与
+  // v2.643.0（R321）：手札「文面」页签（ui/pages/player-surface-page.js）—— 与
   //   tests/run.js 的 UI_NS2800 / export-contract 的 OPTIONAL /
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageSurface（真调 page(s, JCTX)） ⇒ 不是 static-only。
   playerSurfacePage: 'UI 手札「文面」页签(ui/pages/player-surface-page.js)',
-  // v2.642.0（R322）：手札「场面」页签（ui/pages/player-bearing-page.js）——
+  // v2.643.0（R322）：手札「场面」页签（ui/pages/player-bearing-page.js）——
   //   读者是 ui/journal.js 的 pageBearing（真调 page(s, JCTX)）。
   playerBearingPage: 'UI 手札「场面」页签(ui/pages/player-bearing-page.js)',
-  // v2.642.0（R323）：手札「内务」页签（ui/pages/player-housekeep-page.js）——
+  // v2.643.0（R323）：手札「内务」页签（ui/pages/player-housekeep-page.js）——
   //   读者是 ui/journal.js 的 pageHousekeep（真调 page(s, JCTX)）。
   playerHousekeepPage: 'UI 手札「内务」页签(ui/pages/player-housekeep-page.js)',
-  // v2.642.0（R324）：手札「来路」页签（ui/pages/player-origin-page.js）——
+  // v2.643.0（R324）：手札「来路」页签（ui/pages/player-origin-page.js）——
   //   读者是 ui/journal.js 的 pageOrigin（真调 page(s, JCTX)）。
   playerOriginPage: 'UI 手札「来路」页签(ui/pages/player-origin-page.js)',
-  // v2.642.0（R325）：手札「把关」页签（ui/pages/player-gatekeep-page.js）——
+  // v2.643.0（R325）：手札「把关」页签（ui/pages/player-gatekeep-page.js）——
   //   读者是 ui/journal.js 的 pageGatekeep（真调 page(s, JCTX)）。
   playerGatekeepPage: 'UI 手札「把关」页签(ui/pages/player-gatekeep-page.js)',
-  // v2.642.0（R326）：手札「读感」页签，读者是 ui/journal.js 的 pageReadfeel。
+  // v2.643.0（R326）：手札「读感」页签，读者是 ui/journal.js 的 pageReadfeel。
   playerReadfeelPage: 'UI 手札「读感」页签(ui/pages/player-readfeel-page.js)',
-  // v2.642.0（R327）：手札「推演」页签，读者是 ui/journal.js 的 pageRehearse。
+  // v2.643.0（R327）：手札「推演」页签，读者是 ui/journal.js 的 pageRehearse。
   playerRehearsePage: 'UI 手札「推演」页签(ui/pages/player-rehearse-page.js)',
+  playerStitchPage: 'UI 手札「铺陈」页签(ui/pages/player-stitch-page.js)',
 };
 
 /**
