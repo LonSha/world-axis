@@ -15,7 +15,7 @@
     "④ 本账本的键集与门禁 deadNs 读数双向一致：门禁多一个 → 未定性；账本多一个 → 过期登记。",
     "⑤ pending-wire 是**有时限**的定性：只用于「缝合件已入库、接线是下一步」的中间态。若某条 pending-wire 超过一个版本周期仍无人读，必须改判 stale（进 dead-export-ledger）或补消费点，不许靠改 evidence 文字续命。"
   ],
-  "version": "2.639.0",
+  "version": "2.640.0",
   "entries": {
     "LEAK_THRESHOLD": {
       "cls": "gate-selfwitness",
@@ -83,12 +83,6 @@
       "evidence": "事件日志清空口，供玩家/宿主手动清理诊断环。产品代码不需要调它（那是用户动作，不是推演动作）；tests/mock.js 与 tests/run.js 用它做用例间隔离。",
       "recompute": "grep -n 'clearEventLog' index.js tests/mock.js tests/run.js"
     },
-    "faultContext": {
-      "cls": "readonly-api",
-      "provider": "core/fault-context.js",
-      "evidence": "故障上下文分类器（wrap / classify / isRetriable）：把『一次失败怎么被讲清楚』归因成码。产品主路径不读它 —— 只有出错时才用得上，这与 reject-recovery 的分工一致。**消费方只有 tests 面**：tests/reject-v2780.js:1771 取 WA.faultContext 并真调 Fc.wrap(...)、tests/fault-context-v2110.js 是它的专锁（B 段运行时探针 + A 段导出面配平）。注意 engines/tool-diag.js:3456 的 'core/fault-context.js': 'faultContext' 只是**模块名登记表的一行**，不是对 WA.faultContext 的读取 —— 不要把它当成产品消费点（同 loadRetry 的陷阱）。dead-export-ledger 已把 7 个成员冻结为 self-only（refs=0/tref=0），两份账不冲突：那份账说的是『成员级过度导出』，本账说的是『ns 级零产品读』。",
-      "recompute": "grep -n 'Fc.wrap' tests/reject-v2780.js; grep -n 'faultContext' engines/tool-diag.js"
-    },
     "floorCensus": {
       "cls": "readonly-api",
       "provider": "engines/floor-census.js",
@@ -149,12 +143,6 @@
       "evidence": "事件解绑口 WA.off(evt, fn)，与 WA.interceptor.on 成对。产品模块只在自己 install 时绑一次、生命周期内不解绑，故不读它；宿主/测试面用它做清理。注：core/settings-bus.js 与 engines/backstage.js 里的 'off' 是布尔字面量与选项名，与本 ns 无关（本账本已复核，不是读点）。",
       "recompute": "grep -n 'WA.off' core/interceptor.js"
     },
-    "planRoster": {
-      "cls": "readonly-api",
-      "provider": "engines/plan-roster.js",
-      "evidence": "v2.409.0 新增的计划准入器（同行闭包 / 角色游标 / 封闭动作）。产品面当前零读是**设计**：engines/plan.js 是计划本体的唯一写者，本批只提供**准入判据**，不接管它的写入链路 —— 接管需要改 plan.js 的调用面，而那属于「会改变世界推进结果」的改动，与本批「纯只读判据、零 store 写」的边界冲突。证据面：tests/cross-ref-stitch-v2409.js 的 PR-1~PR-28 真调 admit/pick/memberProblem/knownBy/completionEvent。",
-      "recompute": "grep -n 'PR-' tests/cross-ref-stitch-v2409.js | head -3"
-    },
     "preflight": {
       "cls": "stale",
       "provider": "engines/rehearse.js",
@@ -178,12 +166,6 @@
       "provider": "engines/scene-narrative.js",
       "evidence": "同一函数的第二句柄：WA.sceneNarrative.situation 已正式导出（sceneNarrative 是被产品面真实消费的 ns），WA.situation 是它的别名。产品面只用主句柄 ⇒ 本句柄零读是预期的。",
       "recompute": "grep -n 'WA.situation = situation' engines/scene-narrative.js"
-    },
-    "sourceReconcile": {
-      "cls": "readonly-api",
-      "provider": "engines/source-reconcile.js",
-      "evidence": "v2.409.0 新增的来源编辑撤销器。产品面当前零读是**设计**：engines/timeline.js 的 auditRefs 已有 valid/inherited/changed/missing 四态报告，而「报告之后要不要撤、撤到哪」属于调度决策，本仓尚未把该决策收进任何产品路径（撤回合会动 store，属于会改变现场的操作，需单独一批做并带自己的回滚判据）。证据面：tests/cross-ref-stitch-v2409.js 的 SR-1~SR-25 真调 reconcile/undoFrom/capture/current。",
-      "recompute": "grep -n 'SR-' tests/cross-ref-stitch-v2409.js | head -3"
     },
     "storeMerge": {
       "cls": "readonly-api",

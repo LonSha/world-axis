@@ -11795,3 +11795,53 @@ readings 现场：refs **15155** / 命名空间 **716** / 成员 **7159** / 死�
 ④ 三台「有 enabled 语义但读口未导出」的引擎，本批**不**为它们补导出 —— 那是引擎侧的接口变更，
    不属于清欠批范围；页面按现状不显示开关，如实记下这个缺口；
 ⑤ 「来路」一词在页面里指「时间沉淀下来的东西」，不是路线义 —— 页签命名沿用项目既有说法。
+
+## R325 · v2.640.0 · 18 项清欠批 · 第 15 项：玩家「把关」页（过不过得去，第一次有账）
+> **落点**：一页八块，八条读口；代码、专锁、接线、抬版、**零读面注销**四处半同轮。
+### 本批干了什么
+手札第 21 个页签「把关」，插在「来路」与「设置」之间。八台引擎：`advanceIdem` / `identityMatch` /
+`sourceReconcile` / `planRoster` / `faultContext` / `tokenBudget` / `sceneBudget` / `followupGate`
+（页面 `ui/pages/player-gatekeep-page.js`，231 行；专锁 `tests/player-gatekeep-v2640.js`，368 行 77 项）。
+### 三个新东西（本批最值得记的）
+1. **开关是 2 + 5 + 1**：getSettings 2（推进幂等 / 令牌预算）、settings 5（身份核实 / 来源对账 /
+   计划名册 / 场面预算 / 跟进闸）、faultContext（core/）**无开关读口** ⇒ 「被关掉了」恰 **7 处**。
+   五种开关口径到此全部出现（全无 / 全有 / 全无公开口 / 4+4 / 2+5+1）。
+2. **第一次在玩家页处理结构化读口**：faultContext 的 stat 带 `ring` / `cap`（环形缓冲）、
+   `retriable`（字符串数组）、`lastCtx`（对象或 null）。⇒ 两个专用行函数 `lastCtxLine` / `retriableLine`；
+   专锁 N3 把渲染改成 `String(c)`（必出 `[object Object]`）、N4 把数组改成 `String(r.length)`，两向都红。
+3. **第一次因为「接上了」而要注销零读登记**：faultContext / planRoster / sourceReconcile 三台
+   原先在 `tests/ns-consumer-ledger.json` 里各有一条「为什么它零产品读」的裁决。
+   本批它们被玩家页真读 ⇒ `ns-consumer-ledger` 当场报 B4「账本有、门禁无 ⇒ 过期登记」3 条。
+   处置：删三条登记 + `BASE_DEAD_NS` 39 → **36**（并在常量旁写明原因）。
+   **这是好事：清欠批本来就是要把「零读」这件事一条条消掉，账本必须跟着瘦。**
+### 一个真坑（如实记下，仍在判据侧）
+**N6 首版锚点形状写错**：跟进闸的零值分支是三元表达式的后一半（`: hint(ctx, '这一局还没被拦过。')`），
+不是 `if (!(n > 0)) return …` 那种形状。首版照抄了别的块的写法 ⇒ N0「破坏锚点恰中 1 次」打成 0 次，
+当场拦下（否则就是「恒等破坏装成绿」）。改成真形状后 critBlockedScoped 的零值断言才真被咬住。
+### 接线与跟位（读数全部现场跑出来）
+- 四处 ns 副本（`'playerGatekeepPage'`）+ journal 页签五处 + index.js LOAD + README 页名行。
+- `gate-timeout` 三张表各 +1，**116 → 117** 处武装；`test-surface-gate` 全绿（764 / 可到 761 / spawn 86）。
+- `module-cycle-gate` 回 65：文件 746 → **747**、边 5541 → **5550**、读面 754 → **758**、LOAD_ORDER 682 → **683**。
+- `segment-extract-v2400` 四处跟位：`BASE_SECTION_CC` 490 → **491**、`BASE_ASSERT_CC` 5316 → **5317**、
+  `BASE_TEST_FILES` 763 → **764**、A11 阈值 1765 → **1751**（run.js 24236 → 24250 行）。
+- 九把老锁跟位：civic / works / world / aftermath / surface / bearing / housekeep / **origin** 的 A4 重写为
+  `'…', 'origin', 'gatekeep', 'settings']`，A9 20 → 21；know 的 A10 十个下标后移一位（`-11` → `-12` 起）
+  并新增 `labels[len-2] === '把关'`。
+- 抬版：`grep -rl '2.639.0'` 命中 85，排除 4（`ITERATION_LOG.md` / `docs/gates.md` /
+  `ui/pages/player-origin-page.js` / `tests/player-origin-v2639.js`），实改 **81**；随后 11 把 `s3-*` 补 `|640`。
+- 生成器三步跑了两轮（第二轮因为改了 ns 账本）：readings 61 → q9 69/0 → gates-doc 35。
+### 门禁读数（现场）
+`player-gatekeep-v2640` **77/0**（首跑 75/2：N6 锚点形状错，N0 自己拦下）· player-origin 76 ·
+player-housekeep 72 · player-bearing 71 · player-surface 75 · player-aftermath 70 · player-ledger 62 ·
+player-civic 61 · player-works 72 · player-world 67 · player-know 84 · module-cycle 65 ·
+segment-extract 128 · readings **61** · gates-doc 35 · q9 **69/0** · contract-scan 55 ·
+gate-timeout 54（**117** 处武装）· o7-plan-tree 69 · readme-slim 73 · version-surface 14 ·
+ns-consumer **72**（零读账本 39 → **36**）· version 锚点 24 · dead-export / export-contract / iteration-log rc=0。
+readings 现场：refs **15172** / 命名空间 **717** / 成员 **7164** / 死子面 **2261 / 6 / 967** / 仅测试 633 / 站点 25 / 台账 version 2.640.0。
+### 如实边界
+① 本批只做第 15 项，**不声称全量回归跑过**；
+② 本批是这一批里**第一次真正减少了零读面**（39 → 36），其余页接的多是本来就不在零读名单里的引擎；
+③ 不碰 begin / commit / match / admit / note / fire / trim / wrap 这些写口，也不建 DOM；
+④ `faultContext` 在 core/ 下，路径前缀与其余七台不同 —— 专锁 C5 的点名判据按 `core/fault-context.js` 写，
+   不把它当成 `engines/` 家族的例外去将就；
+⑤ 「把关」一词在页面里指「这一步过不过得去」，不是守门人角色义。

@@ -96,7 +96,8 @@ const CLASSES = ['wired', 'readonly-api', 'stale', 'derived-handle', 'gate-selfw
 //   ui/pages/player-world-page.js 对七台各写一条**字面**读口 WA.<ns>.view()（不是 WA[ns] 动态取，
 //   动态取任何扫描器都看不见，账本也就记不进去）⇒ 七台同时从零读名单与定性账本里离场
 //   （两处必须同批，否则账本有、门禁无 = expiredNs 红）。
-const BASE_DEAD_NS = 39;   // v2.631.0: 「世间」页七台真接线，46 → 39。
+const BASE_DEAD_NS = 36;   // v2.640.0（R325）：「把关」页三台真接线（faultContext / planRoster / sourceReconcile
+//   从零读面移出，三张定性条目同步删除）39 → 36。  // v2.631.0: 「世间」页七台真接线，46 → 39。
 // v2.603.0（CAL-1）：42 → 41 = calendarPlan 出表（calendar-custom-bridge 现读 getMonths / stat，
 //   读的是「注释承诺的三件事，实现做了几件」；销的是「零读」，不是「历法功能已完成」—— labelBack 依然不存在）。
 //   v2.602.0（PSC-1）：43 → 42 = purifyScope 出表。
