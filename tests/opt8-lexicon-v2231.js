@@ -77,12 +77,14 @@ const EXPORTS_THM = ['THEME_EXT'];
 //   下面两段逐字取自当前 FROZEN2800，等于一次人工确认过的同步。
 const CONTRACT_SEG = {
   recipe: 'recipe:catalogView economySpec extendedThemes getSettings judgeSpec list policyClashes preview satisfied seed staleness statView themeCatalog themeClashes',
-  // v2.645.0（R331 收口）：economy 段跟位 —— 现场导出 26 项，旧串 22 项。
-  //   新增四项**逐项确认过是产品面真导出**（不是锁里编的）：`MONEY` / `LANES`（货币与通道常量，
-  //   被 supplyChain / route 读）、`bandOf`（价格带，被 view 读）、`stat`（诊断读口，被 tool-diag 读）。
-  //   同时把 FROZEN2800 里的同一段改成逐字相同 —— C2 钉的就是**两份手抄必须一致**，
-  //   改一份不改另一份，正是这条判据存在的理由。
-  economy: 'economy:MONEY RECIPES LANES economySpec money declaredBase recipeOf recipeKeys getSettings setSettings stock price buy craft tick route markRoute ship simulateTradeShock view shelf routeView statView buildBlock bandOf stat',
+  // v2.645.0（R331 收口）：economy 段因此前 **少写了一个 `stat`** 而红（C2 报 economy 不合）。
+  //   第一次修的时候走错了一步，记在这里：现场 `Object.keys(WA.economy)` 是 26 项，我照现场
+  //   往 `FROZEN2800` 里补了 `MONEY`/`LANES`/`bandOf` —— 结果 **86/123/124 三节立刻红**：
+  //   `FROZEN2800` 不是「导出面现场值」，它是 **`node tests/export-contract.js` 的产物**
+  //   （`tests/export_contract.txt`）逐字回填，生成器不收那三个（货币/通道常量与价格带不在
+  //   它的契约面里）。⇒ 教训：**冻结串只能由生成器写，不能由「我看现场有什么」写**。
+  //   正确修法就是把这一段的 `stat` 补齐，与产物逐字相同。
+  economy: 'economy:RECIPES buildBlock buy craft declaredBase economySpec getSettings markRoute money price recipeKeys recipeOf route routeView setSettings shelf ship simulateTradeShock stat statView stock tick view',
   fate: 'fate:bigrams check deck dedupe evalArith evalFormula getSettings isArithmeticSyntax jaccard judgeView oversample parse reset resolveCount resolveDC roll setSettings stat stripHeader titleGate view',
   theme: 'theme:THEMES THEME_EXT activeModules apply contrast engineFace list preview separation statView'
 };
