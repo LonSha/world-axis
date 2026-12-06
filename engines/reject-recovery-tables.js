@@ -66,6 +66,10 @@
    *  （已在 NEUTRAL_REVIEW）、其余四条不在扫描面，**全部移除** ——
    *  工具侧 `coverage()` 的 stale 判据就是为了让这类凭印象登记当场现形。 */
   const OVERRIDES = {
+    // v2.645.0（R338）：上一条同批的两条档位。规则表收不住它们（bad / impact / quiet
+    //   / blocked 都不在词族里，实测 via:'rule' 给不出 kind）⇒ 显式覆盖，why 写清处置方向。
+    'bad-impact': { kind: 'adjust-input', why: '震级越界是调用方给的输入错：改 impact 再提交，不是等一等' },
+    'quiet-blocked': { kind: 'retry-same-input', why: '静默期内不许再来一件大事：同一件事等静默过去再来 —— 原样重试会有变化' },
     // v2.275.0（D 类第 11 组）：上面补进拒收面的 3 条里，两条规则表判不出
     //   （`env-decides` 的 env/decides 与 `unusable` 都不在词表里），一条判得却**判错了档**：
     //     · unknown-step 会被 `unknown` 抢成 request-setup（「先把缺的前置补上」）——
@@ -595,6 +599,15 @@
    *   恢复档均不写 OVERRIDES:`unknown-*` 的分词本就被规则表收在 adjust-input 档。
    */
   const REJECT_FACE = [
+    // ── v2.645.0（R338）：缝合批次漏登记的两条 —— 全量回归 6 红里的那一红当场抓到的 ──
+    //   病根是**同一类**：新码只跟了生成物（docs/ERROR_CODES.md），没跟产品承诺表。
+    //   ① bad-impact（engines/events.js 的 plan()，震级越界）：核对器报「现场有、快照没有」。
+    //   ② quiet-blocked（engines/events.js 的 claim()，静默期拒收）：它**原本叫 quiet**，
+    //      撞了既有的成功面码（day-route 的「真的没人动」= 正常态）。同一符号两个相反意思，
+    //      整条码就从成功面跳到拒收面 —— `explain('quiet')` 会给「这一段没人动」配一句
+    //      「去修点什么」，正是 SUCCESS_FACE 注释里点名的那条错。⇒ 拆名，不是改面。
+    //   两条都落在 ok:false 字面量里，face 由 tools/reject-recovery.js 现场复算给出。
+    'bad-impact', 'quiet-blocked',
     // ── v2.620.0（V34 收口）：EX1/EX2/EX3 四台新引擎的 5 条拒收面码 ──
     //   全部出现在 `ok:false` 的对象字面量里（schedule-loop 的 where/depart 前置闸、
     //   trust-repair 的恩怨面缺席）。恢复档**一条都不写 OVERRIDES**：

@@ -462,6 +462,39 @@ function runWitness(WA, opts) {
       return EvQ.schedule({ id: 'wit-bad-impact', title: '越界震级', kind: 'once', impact: 99 }).reason;
     });
   }
+  // v2.645.0（R338）：静默期拒收的码。**它原本叫 `quiet`** —— 与成功面既有的 `quiet`
+  //   （`engines/day-route.js` 的「这一段真的没人动」= 正常态）**同名异义**。全量回归当场
+  //   把它从成功面拽到拒收面（同一符号有 falseSites 就整条算拒收），于是 `explain('quiet')`
+  //   会给「没人动」配一句「去修点什么」—— 正是 SUCCESS_FACE 注释里点名的那条错。
+  //   ⇒ 拆名，不是改面：两个不同的事实就该是两个码。本见证把拒收侧那条钉死。
+  //   夹具只动两个字段（events.quietUntilRound / evolution.round），跑完**逐字还原**，
+  //   不给后面的见证留残留 —— 残留会让下一条「本该拒收」的见证莫名其妙地绿。
+  {
+    const EvQ = WA.events, st = WA.store;
+    const before = (function () {
+      const d = st.get() || {}, e = d.events || {}, v = d.evolution || {};
+      return {
+        quietUntilRound: e.quietUntilRound, round: v.round,
+        hadQuiet: Object.prototype.hasOwnProperty.call(e, 'quietUntilRound'),
+        hadRound: Object.prototype.hasOwnProperty.call(v, 'round')
+      };
+    })();
+    st.transact(function (d) {
+      d.evolution = d.evolution || {}; d.events = d.events || {};
+      d.evolution.round = 5; d.events.quietUntilRound = 9;
+    });
+    try {
+      want('quiet-blocked',
+        'R333 静默轮：静默期内（until 9 > round 5）认领新事件 ⇒ 拒收 quiet-blocked（拒收即零变化）');
+      trip('quiet-blocked', function () { return EvQ.claim(Date.now()).reason; });
+    } finally {
+      st.transact(function (d) {
+        d.evolution = d.evolution || {}; d.events = d.events || {};
+        if (before.hadRound) d.evolution.round = before.round; else delete d.evolution.round;
+        if (before.hadQuiet) d.events.quietUntilRound = before.quietUntilRound; else delete d.events.quietUntilRound;
+      });
+    }
+  }
   // 单独的存档夹具，避免把路标、提案或到访留给其余见证。
   {
     const store = WA.store, oldGet = store.get, oldTx = store.transact;

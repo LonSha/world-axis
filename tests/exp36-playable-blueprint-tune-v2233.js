@@ -189,6 +189,14 @@ function runSuite() {
   sandbox.window = sandbox;
   const WAMock = {};
   sandbox.window.WorldAxis = WAMock;
+  // v2.645.0（R338）：产品面已收掉 `WA.inputGuard ? … : String(…)` 死回退（R332），
+  //   所以**任何装载面都必须提供 inputGuard** —— 包括这种手搭的最小沙箱。
+  //   R332 的证据是「全仓零测试**抹除** inputGuard」，那是按名字找的；真条件比它宽：
+  //   「没有任何装载面在缺 inputGuard 的情况下调用 clean」。本沙箱先前正是缺的那一个。
+  //   给真实现而不是桩：负控制只许变异 `inst.tuningHistory.push`，别的面必须与真环境同形。
+  WAMock.inputGuard = WA.inputGuard;
+  a(typeof WAMock.inputGuard === 'object' && typeof WAMock.inputGuard.text === 'function',
+    'OPV4-9/N0: 负控制沙箱提供 inputGuard（产品面已无死回退，缺了会 TypeError 而不是静默降级）');
   vm.runInNewContext(mutatedSrc, sandbox);
 
   // 在破坏版环境中执行调参验证，断言其调参留痕判断必败

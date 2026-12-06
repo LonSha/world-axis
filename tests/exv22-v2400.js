@@ -202,6 +202,19 @@ function makeHost() {
   const sandbox = { window: { WorldAxis: WA }, console: { log: function () {} } };
   sandbox.global = sandbox;
   const ctx = vm.createContext(sandbox);
+  // v2.645.0（R338）：产品面已收掉 `WA.inputGuard ? … : String(…)` 死回退（R332），
+  //   于是**任何装载面都必须提供 inputGuard** —— 包括这里手搭的 mock 沙箱。
+  //   R332 当初的证据是「全仓零测试**抹除** inputGuard」（按名字找），
+  //   而真条件比它宽：「没有任何装载面在缺 inputGuard 的情况下调用 clean」。
+  //   本沙箱与 exp36 的负控制沙箱是同型的第二处，全量回归各红一次。
+  //   给**真实现**（core/input-guard.js 零依赖、只挂 window.WorldAxis），不是桩：
+  //   桩会把「边界层真的生效」这件事换成「我写了个差不多能过的东西」。
+  vm.runInContext(fs.readFileSync(path.join(BASE, 'core/input-guard.js'), 'utf8'), ctx,
+    { filename: 'core/input-guard.js' });
+  if (!WA.inputGuard || typeof WA.inputGuard.text !== 'function') {
+    throw new Error('exv22 沙箱装载面不完整：core/input-guard.js 没挂上 WA.inputGuard —— '
+      + '产品面已无死回退，缺它时引擎的 clean() 会 TypeError 而不是降级');
+  }
   return {
     WA: WA,
     ctx: ctx,

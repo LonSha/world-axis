@@ -349,8 +349,8 @@
     //   **拒收 ⇒ 零变化**：不动任何行、不进 candidates、不记 claims（与 conditions 未满足同口径）。
     const q = quietLeft();
     if (q.left > 0) {
-      stat.quietBlocked++; noteFault('quiet');
-      return { ok: false, reason: 'quiet', left: q.left, until: q.until, round: roundNow() };
+      stat.quietBlocked++; noteFault('quiet-blocked');
+      return { ok: false, reason: 'quiet-blocked', left: q.left, until: q.until, round: roundNow() };
     }
     const t0 = finite(now);
     const t = isFinite(t0) ? t0 : clockNow('events');

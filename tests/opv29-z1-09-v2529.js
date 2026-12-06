@@ -117,12 +117,18 @@ a(!!WA.rejectRecoveryTables && Object.keys(WA.rejectRecoveryTables).length === 7
 // v2.645.0 R330 收口跟位：成功面 150 → 151（现场）。拒收 1771 / 判不出 100 两项未动 ——
 //   说明本轮长出来的只有成功面一条（`refused` 簇那批里被证明「跑得通」的那一码），
 //   不是三面一起涨。判据形态仍是「三面逐项相等」。
-a(R.REJECT_FACE.length === 1771 && R.SUCCESS_FACE.length === 151 && R.NEUTRAL_FACE.length === 100,
+// v2.645.0 R338 再跟位一次：拒收 1771 → **1773**。多出的两条是缝合批次漏登记、被全量回归
+//   抓出来的（`bad-impact` 震级越界 / `quiet-blocked` 静默期拒收）。注意其中一条**原本就叫
+//   `quiet`**，与成功面既有码同名异义 —— 把拒收侧拆成 `quiet-blocked` 之后，成功面那条
+//   （`day-route` 的「真的没人动」）才回到 151，否则它会整条跳到拒收面。
+a(R.REJECT_FACE.length === 1773 && R.SUCCESS_FACE.length === 151 && R.NEUTRAL_FACE.length === 100,
   'A6 三面快照条目数与拆段前逐项相等（拒收 ' + R.REJECT_FACE.length
   + ' / 成功 ' + R.SUCCESS_FACE.length + ' / 判不出 ' + R.NEUTRAL_FACE.length + '）');
 // v2.624.0 跟位：例外表 138 → 142、判不出面登记 93 → 100（与 A6 的 NEUTRAL_FACE 同源，
 //   两处必须一起动：A7 钉的正是「判不出面快照与登记表键集逐字相同」）；词法碎片 2 → 3。
-a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 142
+// v2.645.0 R338：例外表 142 → **144**（与 A6 的两条新码同批入档：规则表收不住
+//   bad / impact / quiet / blocked，只能逐条写 why）。
+a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 144
   && Object.keys(R.NEUTRAL_REVIEW).length === 100 && Object.keys(R.ARTIFACTS).length === 3,
   'A7 规则表 / 例外表 / 判不出面登记 / 词法碎片条目不变（'
   + R.RULES.length + ' / ' + Object.keys(R.OVERRIDES).length + ' / '

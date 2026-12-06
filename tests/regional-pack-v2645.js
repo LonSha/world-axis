@@ -152,10 +152,22 @@ function runAll(a) {
   //   占位归一分两半验：① [char] **永不残留**（无条件）；
   //   ② 当该条目原本含 [char] 时，{{char}} 必须出现（抽到这类条目为止，不抽到就不评）。
   //   旧写法要求任意样本都带 {{char}}，而 20 条里只有 11 条带 [char] —— 那是一条会随抽样票度变色的假判据。
-  const withCharIds = WA.regional.incidentPack()
-    .filter(function (x) { return x.t.indexOf('[char]') >= 0; }).map(function (x) { return x.id; });
+  // v2.645.0（R338）：占位归一的**位置**改了，判据跟着改，但守的事更硬了。
+  //   原判据是「含 [char] 的条目渲染后变成 {{char}}」—— 它守的是「渲染层做替换」。
+  //   而渲染层做替换会撞 `ns-adjudication-v2568` 的 C3（产品面零 `{{` 值替换实现）：
+  //   宏替换是宿主的事，产品面自己替换等于在替宿主猜名字。
+  //   改法：归一挪到**进仓那一刻**，语料直接写宿主宏 ⇒ 渲染层一个字符都不换。
+  //   于是判据变成两条更窄的：① 语料面本身就零 `[char]`；② 宿主宏渲染后**原样保留**。
+  const packsAll = WA.regional.incidentPack();
+  const rawChar = packsAll.filter(function (x) { return x.t.indexOf('[char]') >= 0; });
+  a(rawChar.length === 0,
+    'C2b0: 语料面零 [char]（归一发生在进仓那一刻，不在渲染期）实 ' + rawChar.length + ' 条');
   a(!!row1 && r1.prompt.indexOf('[char]') < 0,
     'C2b: 提示词里不残留 [char]（宿主不认这个记号）');
+  const withMacroIds = packsAll
+    .filter(function (x) { return x.t.indexOf('{{char}}') >= 0; }).map(function (x) { return x.id; });
+  a(withMacroIds.length > 0, 'C2b2: 语料里确实有条目写了宿主宏 {{char}}（否则下面那条是恒真）实 '
+    + withMacroIds.length + ' 条');
   const WA_C = fresh();
   idleIncident(WA_C);
   WA_C.regional.setSettings({ enabled: true, chancePercent: 100 });
@@ -163,10 +175,11 @@ function runAll(a) {
   for (let i = 0; i < 200 && !charProbe; i++) {
     WA_C.store.transact(function (d) { d.evolution.regionalIncident = null; d.evolution.regionalSeenAt = {}; });
     const rr = WA_C.regional.roll();
-    if (rr && withCharIds.indexOf(rr.packId) >= 0) charProbe = rr.prompt;
+    if (rr && withMacroIds.indexOf(rr.packId) >= 0) charProbe = rr.prompt;
   }
-  a(!!charProbe && charProbe.indexOf('{{char}}') >= 0 && charProbe.indexOf('[char]') < 0,
-    'C2c: 含 [char] 的条目渲染后变成 {{char}}（实 ' + (charProbe ? 'ok' : '未抽到') + '）');
+  a(!!charProbe && charProbe.indexOf('{{char}}') >= 0,
+    'C2c: 含宿主宏的条目渲染后 {{char}} 原样保留（我们读不到玩家名，替换掉就是自造名字）实 '
+    + (charProbe ? 'ok' : '未抽到'));
   a(!!row1 && r1.prompt.indexOf('【持续】约 ') > 0, 'C2d: 六段里有「持续」并写出具体轮数');
   a(!!row1 && r1.prompt.indexOf(row1.t.slice(0, 12)) > 0,
     'C3: 提示词里真有该条正文（不是只写类型）');

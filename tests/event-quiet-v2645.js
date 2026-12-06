@@ -90,7 +90,7 @@ function runAll(a) {
   const sch2 = WA.events.schedule({ id: 'next', title: '下一件', kind: 'once', at: 0 });
   a(sch2.ok === true, 'B5: 静默期**不阻止排期**（排期是待办，不是发生）');
   const cl2 = WA.events.claim(2);
-  a(cl2.ok === false && cl2.reason === 'quiet',
+  a(cl2.ok === false && cl2.reason === 'quiet-blocked',
     'B6: 静默期里 claim 拒收并点名 quiet（实 ' + cl2.reason + '）');
   a(typeof cl2.left === 'number' && cl2.left === 2, 'B7: 拒收回执带余量（left=' + cl2.left + '）');
   const stillPending = WA.events.active().filter(function (x) { return x.id === 'next'; })[0];
@@ -98,7 +98,7 @@ function runAll(a) {
     'B8: **拒收即零变化** —— next 仍是 pending（不因被挡而改状态）');
   roundTo(WA, 1);
   const cl3 = WA.events.claim(3);
-  a(cl3.ok === false && cl3.reason === 'quiet' && cl3.left === 1, 'B9: 推进 1 轮仍在静默（left=' + cl3.left + '）');
+  a(cl3.ok === false && cl3.reason === 'quiet-blocked' && cl3.left === 1, 'B9: 推进 1 轮仍在静默（left=' + cl3.left + '）');
   roundTo(WA, 2);
   const cl4 = WA.events.claim(4);
   a(cl4.ok === true && cl4.count === 1, 'B10: 满 2 轮后放行（实 count=' + cl4.count + '）');
