@@ -39,6 +39,7 @@
   function defaultWorldState() {
     return {
       schemaVersion: SCHEMA_VERSION,
+      memeContagion: { "memes": {} },   // 2.648.0（EXV37-11）：种子念头容器；上限 40 条（见 __BOUNDED_CAPS / evict.SITES）
       injuryState: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
       haulRisk: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
       insolvency: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
@@ -1883,6 +1884,7 @@
     return { state: target, filled: filled, conflicts: conflicts };
   }
   const __BOUNDED_CAPS = {
+    'memeContagion.memes': { cap: 40, kind: 'object', site: 'meme-contagion.js seed() 超限挤最旧' },   // 2.648.0（EXV37-11）
     'injuryState.items': { cap: 200, kind: 'object', site: 'injury-state.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'haulRisk.items': { cap: 200, kind: 'object', site: 'haul-risk.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'insolvency.items': { cap: 200, kind: 'object', site: 'insolvency.js trim()' },   // 2.524.0: OPV29-25 脚手架生成

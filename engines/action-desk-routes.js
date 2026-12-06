@@ -25,6 +25,23 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'memeContagion.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.memeContagion && typeof WA.memeContagion.stat === 'function') return WA.memeContagion.stat();
+      return { ok: false, refusal: 'meme-contagion-unavailable' };
+    },
+    // 2.648.0（EXV37-11）：三个写口 —— 种念头 / 推一层 / 凭证据纠偏（脚手架只给了 stat）。
+    'memeContagion.seed': function (args) {
+      if (WA.memeContagion && typeof WA.memeContagion.seed === 'function') return WA.memeContagion.seed(args);
+      return { ok: false, refusal: 'meme-contagion-unavailable' };
+    },
+    'memeContagion.spread': function (args) {
+      if (WA.memeContagion && typeof WA.memeContagion.spread === 'function') return WA.memeContagion.spread(args);
+      return { ok: false, refusal: 'meme-contagion-unavailable' };
+    },
+    'memeContagion.correct': function (args) {
+      if (WA.memeContagion && typeof WA.memeContagion.correct === 'function') return WA.memeContagion.correct(args);
+      return { ok: false, refusal: 'meme-contagion-unavailable' };
+    },
     'injuryState.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
       if (WA.injuryState && typeof WA.injuryState.stat === 'function') return WA.injuryState.stat();
       return { ok: false, refusal: 'injury-state-unavailable' };

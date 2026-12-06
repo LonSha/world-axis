@@ -11048,7 +11048,8 @@ function runWitness(WA, opts) {
   {
     const keep = {};
     ['institutionRepair', 'schismSeats', 'pursuitChain', 'bargainSession',
-      'haulRisk', 'insolvency', 'affectionDecay', 'inheritanceEvent'].forEach(function (k) {
+      'haulRisk', 'insolvency', 'affectionDecay', 'inheritanceEvent',
+      'injuryState', 'memeContagion'].forEach(function (k) {
       try { if (WA[k] && typeof WA[k].getSettings === 'function') keep[k] = WA[k].getSettings(); } catch (e) { /* 读不出的不还原 */ }
       try { if (WA[k] && typeof WA[k].setSettings === 'function') WA[k].setSettings({ enabled: true }); } catch (e) { /* 装不上的那台就不见证 */ }
     });
@@ -11100,6 +11101,43 @@ function runWitness(WA, opts) {
         return IS37.treat({ who: 'wit37-is', part: 'torso' }).reason;
       });
 
+      // ── ①c meme-contagion（EXV37-11）：念头传染与纠偏的十个拒收 ──
+      const MG = WA.memeContagion;
+      want('missing-claim', 'V37 B4：种念头不带内容 ⇒ 拒收 missing-claim');
+      want('missing-host', 'V37 B4：种念头不带宿主 ⇒ 拒收 missing-host');
+      want('already-seeded', 'V37 B4：同一宿主同一句念头再种一次 ⇒ 拒收 already-seeded（不是新念头）');
+      want('missing-corrector', 'V37 B4：纠偏不带人 ⇒ 拒收 missing-corrector');
+      want('missing-proof', 'V37 B4：纠偏不带证据 ⇒ 拒收 missing-proof（无证据的「纠正」只是另一种谣言）');
+      want('bad-proof-kind', 'V37 B4：证据形态自造（rumor）⇒ 拒收 bad-proof-kind 并报允许集');
+      want('empty-proof-ref', 'V37 B4：有形态没凭据（ref 空）⇒ 拒收 empty-proof-ref');
+      want('corrected', 'V37 B4：已纠偏的念头再 spread ⇒ 拒收 corrected（不死灰复燃）');
+      want('already-corrected', 'V37 B4：同一念头纠偏两次 ⇒ 拒收 already-corrected');
+      want('not-found', 'V37 B4：操作一个不存在的念头 id ⇒ 拒收 not-found');
+      trip('missing-claim', function () { return MG.seed({ from: 'wit37-mg' }).reason; });
+      trip('missing-host', function () { return MG.seed({ claim: 'wit37空宿主' }).reason; });
+      trip('already-seeded', function () {
+        MG.seed({ claim: 'wit37 同一句', from: 'wit37-mg' });
+        return MG.seed({ claim: 'wit37 同一句', from: 'wit37-mg' }).reason;
+      });
+      const MGID = MG.seed({ claim: 'wit37 要被纠偏的话', from: 'wit37-mg' }).id;
+      trip('missing-corrector', function () {
+        return MG.correct({ id: MGID, proof: { kind: 'witness', ref: 'x' } }).reason;
+      });
+      trip('missing-proof', function () { return MG.correct({ id: MGID, by: 'wit37-mg2' }).reason; });
+      trip('bad-proof-kind', function () {
+        return MG.correct({ id: MGID, by: 'wit37-mg2', proof: { kind: 'rumor', ref: '街谈' } }).reason;
+      });
+      trip('empty-proof-ref', function () {
+        return MG.correct({ id: MGID, by: 'wit37-mg2', proof: { kind: 'witness' } }).reason;
+      });
+      trip('corrected', function () {
+        MG.correct({ id: MGID, by: 'wit37-mg2', proof: { kind: 'witness', ref: '更夫' } });
+        return MG.spread({ id: MGID }).reason;
+      });
+      trip('already-corrected', function () {
+        return MG.correct({ id: MGID, by: 'wit37-mg2', proof: { kind: 'document', ref: 'a' } }).reason;
+      });
+      trip('not-found', function () { return MG.spread({ id: 'meme_wit37_nope' }).reason; });
       // ── ② schism-seats（EXV37-04）：分裂与合派的四个拒收 ──
       const SS = WA.schismSeats;
       const side = function (who, names) {

@@ -76,3 +76,17 @@ tools/gate_all_*.sh
 tools/smoke_mounted_*.js
 tools/r2*.md
 tests/*.bak
+# v2.647.1（V37-B4 开场）：提交信息稿与一次性探针的**形态**排除。
+#   实证：`git add -A` 把提交信息临时稿 `.cm.txt / .cm2.txt`（heredoc 写的 commit message）、
+#   探针残留 `.wtest`（内容 1 行 `test`）、工具草稿 `.fNN.py / .cm*.log` 一并带进索引 ——
+#   它们既不是产品文件、也不被任何代码引用，正是本文件反复挡过的同一类东西，
+#   只是此前只按 `tools/_*` 与 `tools/r2*` 挡、没按**顶层点文件**挡。
+#   为什么不写 `/.*`：`.gitignore` 自己与 `.agents/notes/`、`.github/` 都要入库，
+#   一刀切会把真交付物一起挡掉，于是按实测出现的四个形态分别挡（前导点 + 已知后缀/前缀）。
+.cm.txt
+.cm[0-9]*.txt
+.cm*.log
+.c[0-9]*.log
+.wtest
+.f[0-9]*.py
+.ff*.py

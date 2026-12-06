@@ -1,14 +1,14 @@
 {
  "version": "2.646.0",
- "loadOrderCount": 697,
+ "loadOrderCount": 698,
  "lazyCount": 63,
- "loadedCount": 713,
+ "loadedCount": 714,
  "uiCount": 47,
- "nsCount": 724,
+ "nsCount": 725,
  "totals": {
-  "loadEdges": 663,
+  "loadEdges": 664,
   "hardEdges": 0,
-  "callRefs": 1065,
+  "callRefs": 1067,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -241,6 +241,7 @@
     "engines/map-editor.js",
     "engines/map-generator.js",
     "engines/maritime-navigation.js",
+    "engines/meme-contagion.js",
     "engines/memory-relay.js",
     "engines/memory-tiers.js",
     "engines/memory.js",
@@ -1012,6 +1013,7 @@
     "engines/map-editor.js",
     "engines/map-generator.js",
     "engines/maritime-navigation.js",
+    "engines/meme-contagion.js",
     "engines/memory-relay.js",
     "engines/memory-tiers.js",
     "engines/mend.js",
@@ -9915,6 +9917,27 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_relation_graph_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/meme-contagion.js": {
+   "ns": [
+    "memeContagion"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_meme_contagion_settings_v1"
    ],
    "consumedBy": []
   },

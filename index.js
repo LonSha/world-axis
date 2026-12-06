@@ -1426,6 +1426,10 @@
     'engines/outline-inject.js',
     'engines/redact-layer.js',
     'engines/relation-graph.js',
+    // v2.648.0（EXV37-11）：认知污染传染 —— 读 stagePresence / relationGraph / serviceNetwork 三张既有表
+    //   （全是**调用期**读，装载期零上游读）；脚手架把它插在 LOAD_ORDER 首位（core/clock 之前），
+    //   而它读的三张表的提供方都排在后面 —— 移到关系图谱之后，与依赖提供方同序。
+    'engines/meme-contagion.js',
     'engines/solo-voice.js',
     'engines/observe-slice.js',
     // v2.257.0（V6 OPV6-1 / OPV6-2）：能力档位与启用面可见。

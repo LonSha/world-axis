@@ -420,7 +420,6 @@
     "missing-characterId",
     "missing-charter-id",
     "missing-chokepoint-id",
-    "missing-claim",
     "missing-claim-id",
     "missing-claimant",
     "missing-combatants",
@@ -987,6 +986,12 @@
       "deadCount": 52,
       "change": "+1 (ui/panel.js: decide-missing) / -7 回收（已被见证覆盖）",
       "note": "RVW 审稿台四态按钮的「引擎缺席」兜底码入基线；七条存量码转可执行见证后从基线回收"
+    },
+    {
+      "version": "2.646.0",
+      "deadCount": 54,
+      "change": "-1 回收（missing-claim 转可执行见证）",
+      "note": "EXV37-11 meme-contagion 的 10 条新码入见证表；missing-claim 原本在存量基线里，现已由真 API 跑出 ⇒ 从基线回收（基线只该装「既无见证也未列死」的码）"
     }
   ],
   "deadCount": 54,
