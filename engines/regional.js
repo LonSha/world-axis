@@ -21,13 +21,13 @@
     { type: 'sect', label: '教派/异闻', weight: 10, guide: '教派活动或异常传闻' },
     { type: 'infrastructure', label: '路桥中断', weight: 12, guide: '桥梁/道路/码头损毁' },
     { type: 'ominous', label: '凶兆/异象', weight: 11, guide: '不详征兆引发恐慌' },
-    // v2.646.0（R334）：新增 daily。理由是真缺口——语料的「侠义与人间烟火」（雨夜客栈 / 溪边分食 / 切磋试探）
+    // v2.645.0（R334）：新增 daily。理由是真缺口——语料的「侠义与人间烟火」（雨夜客栈 / 溪边分食 / 切磋试探）
     //   在原 8 类里**没有任何落点**：被迫归到 market（市集异动）会把「溪边烤食」写成物价异常。
     //   权重取 6（最低一档）：它是「不升温为冲突」的微澜，不该抢正事的槽位。
     { type: 'daily', label: '市井日常', weight: 6, guide: '人间烟火微澜（不升温为冲突，只留人情底色）' }
   ];
 
-  // v2.646.0（R334 · 缝合 GM 调度引擎第 3 项）：**具体事件语料**（试点 20 条 / 古风武侠）
+  // v2.645.0（R334 · 缝合 GM 调度引擎第 3 项）：**具体事件语料**（试点 20 条 / 古风武侠）
   //   来源：GM引擎事件包 v3 · 古风武侠（4 分类 6+5+5+4 = 20 条）。
   //   缝的是「具体事件」这一层：原引擎只有「类型 + guide」，具体发生什么全靠模型现编；
   //   语料条目给出「这一次发生什么」的梗概 + 尺度档 + 余韵，类型仍由加权抽签决定。
@@ -95,6 +95,92 @@
       t: '[char]兴起提出切磋几招，说是点到为止，拆招时却各自藏着几分试探与较劲。招式往来间衣袂翻飞，既摸清了彼此的虚实与破绽，也在收势一瞬的近距离停顿里，让原本紧绷的气氛悄然变了味。',
       after: '留下一句耐人寻味的余话或一次心照不宣的回望' },
   ];
+  // v2.645.0（R335 · 缝合 GM 调度引擎第 4 项）：**题材池三段**（来路 / 基调 / 落地）
+  //   同一份原件的 `池子简介` / `池子尾部` / `池子落地` 三张表。R334 当时只搬了尺度与余韵，
+  //   这三段留在仓外——于是每条语料都带着一个 `theme` 字段却**没有人读它的内容**。
+  //   读它的人就是本文件的 renderEventBlock（渲染层）；没有渲染层，theme 本就是死键。
+  //   `land`（落地轮数 3/3/2/1）是**语料自带的长度**：与用户设置的 durationRounds 组合成
+  //   「对外声明的轮数」（取两者较小）—— 单一真源在 durationOf()，渲染与落地同调它。
+  const INCIDENT_POOLS = {
+    '江湖暗流·名利与伪善': {
+      intro: '源自金庸武侠核心矛盾：伪君子、正邪倒置、门派权谋与旧案翻涌',
+      tone: '金庸式世情博弈基调：重在揭开“名门正派/江湖大义”表皮下的利益算计与人性伪善。切忌把反派写成脸谱化蠢货，要写出体面话术下的步步紧逼与正邪边界的翻转，把判断与应对权留给玩家。',
+      land: 3
+    },
+    '身世与宿命·立场撕裂': {
+      intro: '源自金庸武侠悲剧张力：身世暴雷、家国与私情两难、恩仇交织',
+      tone: '宿命感与两难拉择基调：核心动力在于“对立统一”——恩与仇、义与情、出身与本心无法两全。严禁廉价和解或天降机械降神，重点刻画角色在撕裂处境中的克制、动摇与真实取舍。',
+      land: 3
+    },
+    '江湖奇遇与试炼': {
+      intro: '绝境藏机缘、世外怪人考题、护镖悬案与密室试炼',
+      tone: '险中求变基调：绝境与机缘并存，荒诞表象下藏着真本事或真线索。写出江湖的奇诡、人情的古怪以及破局所需的胆识与代价，不白给外挂。',
+      land: 2
+    },
+    '侠义与人间烟火': {
+      intro: '雨夜客栈、路见不平、荒野分食与切磋试探的江湖日常',
+      tone: '江湖烟火与微澜基调：大侠也是凡人，在刀光剑影的缝隙里写出雨夜客栈、一壶浊酒、路见不平的温度与克制拉扯，为后续大风波攒足人情底色。',
+      land: 1
+    }
+  };
+
+  /**
+   * 占位归一：语料里的 `[char]` 是**该语料作者自造的记号**，宿主不认它；
+   *   `{{user}}` / `{{char}}` 是宿主宏，必须**原样留着**（我们读不到玩家名，替换掉就是自造名字）。
+   *   只做这一件事，不做模板引擎：该替代的一个不漏，不该替代的一个不碰。
+   */
+  function normPlaceholders(str) {
+    return String(str == null ? '' : str)
+      .replace(/\[char\]/gi, '{{char}}')
+      .replace(/\[user\]/gi, '{{user}}');
+  }
+
+  /**
+   * 持续轮数的**单一真源**：渲染层写进提示词的轮数与落地到存档的轮数
+   *   必须是同一个数——两处各算一遍就是「块里说 3 轮、实际跑 2 轮」这种默不做声的不一致。
+   *   三个输入各管一层：
+   *     · 尺度-low（微澜）⇒ 1 轮：它本就是「不升温为冲突」的一次相遇，拖三轮就把吃饭写成灾。
+   *     · 语料自带 落地 ⇒ 该题材的张力长度（暗流 3 / 宿命 3 / 奇遇 2 / 烟火 1）。
+   *     · 用户设置 durationRounds ⇒ **全局上限**（取两者较小）：这样这个旋钮仍然是活的，
+   *       而不是被语料载落后变成一个拨了没反应的装饰。
+   *   没有语料行（packRow 为 null）⇒ 完全按用户设置（与 R334 前行为一致）。
+   */
+  function durationOf(packRow, cfg) {
+    const cap = (cfg && isFinite(cfg.durationRounds)) ? cfg.durationRounds : REG_DEF.durationRounds;
+    if (!packRow) return cap;
+    if (packRow.scale === 'low') return 1;
+    const pool = INCIDENT_POOLS[packRow.theme];
+    const land = (pool && isFinite(pool.land) && pool.land > 0) ? pool.land : cap;
+    return Math.min(cap, land);
+  }
+
+  /**
+   * v2.645.0（R335）：六段式注入块——**语料的唯一渲染层**。
+   *   六段全部取自原件字段（没有一段是本文件现编的）：
+   *     【题材来路】池子简介 · 【写作基调】池子尾部 · 【尺度】池子尺度的中文标签
+   *     【本次梗概】条目 t · 【收束余韵】条目 after · 【持续】durationOf 算出的轮数
+   *   为什么要分段而不是拼一长串：模型对「基调」与「本次事件梗概」的处理完全不同，
+   *     前者是约束（写法禁忌），后者是内容（发生什么）；拼成一句两者都不显眼。
+   *   **只读**：不写存档、不推进轮数、不改设置。
+   */
+  function renderEventBlock(pack, cfg) {
+    if (!pack) return '';
+    const pool = INCIDENT_POOLS[pack.theme] || null;
+    const scaleLabel = SCALE_LABEL[pack.scale] || pack.scale;
+    const row = {
+      id: pack.id, type: pack.type, theme: pack.theme, scale: pack.scale, cd: pack.cd, t: pack.t, after: pack.after
+    };
+    const segs = [
+      pool ? '【题材来路】' + normPlaceholders(pool.intro) : '',
+      pool ? '【写作基调】' + normPlaceholders(pool.tone) : '',
+      '【尺度】' + scaleLabel,
+      '【本次梗概】' + normPlaceholders(pack.t),
+      '【收束余韵】' + normPlaceholders(pack.after),
+      '【持续】约 ' + durationOf(row, cfg) + ' 轮'
+    ];
+    return segs.filter(function (x) { return !!x; }).join('\n');
+  }
+
   // 尺度档标签（供提示词与读面使用；与条目上的 scale 字段同源）
   const SCALE_LABEL = { low: '微澜与插曲', mid: '位移与揭露', high: '越界与破局' };
 
@@ -214,7 +300,7 @@
     //   直接导出 INCIDENT_TYPES 会带上 label/weight/guide 三个字段，与契约做集合比对时
     //   每个元素都不相等 → 反而制造 8 条假漂移。ids 才是对外的枚举面，富表是内部实现。
     incidentTypes: INCIDENT_TYPES.map(function (t) { return t.type; }),
-    // v2.646.0（R334）：具体语料的**读面**（浅拷贝，防调用方改内部表）。
+    // v2.645.0（R334）：具体语料的**读面**（浅拷贝，防调用方改内部表）。
     //   判据与面板只能从这里读；INCIDENT_PACKS 仍是本文件内部实现。
     incidentPack() {
       return INCIDENT_PACKS.map(function (x) {
@@ -259,20 +345,20 @@
       //   `Math.random() >= chance` 在 chance=0 时仍需抽一次数，会平移随机序列。
       if (!WA.rand.chance(chance, 'regional.roll')) return null;
       const picked = weightedPick(INCIDENT_TYPES);
-      // v2.646.0（R334）：类型之后接一条**具体条目**（有语料的类型才有；本轮 9 类全有）。
+      // v2.645.0（R334）：类型之后接一条**具体条目**（有语料的类型才有；本轮 9 类全有）。
       //   round 只从存档读（与 events.js 的 roundNow 同口径：**不自建计数器**）。
       const rnd = (s && s.evolution && isFinite(s.evolution.round)) ? s.evolution.round : 0;
       const concrete = pickIncident(picked.type, rnd, s && s.evolution ? s.evolution.regionalSeenAt : null);
-      const packLine = concrete
-        ? '可用梗概（题材：' + concrete.theme + '｜尺度：' + (SCALE_LABEL[concrete.scale] || concrete.scale) + '）：'
-          + concrete.t + ' 收束余韵：' + concrete.after + '。'
-        : '';
+      // v2.645.0（R335）：五行串成的梗概换成**六段式块**（renderEventBlock）。
+      //   旧写法有两个真毛病：① 语料里的 `[char]` 记号原样进了提示词（宿主不认）；
+      //   ② 只有「梗概 + 余韵」两项，基调（写法禁忌）与持续轮数都没进去。
+      const packBlock = concrete ? renderEventBlock(concrete, st) : '';
       return {
         ongoing: false,
         picked,
         packId: concrete ? concrete.id : '',
         prompt: '【本地骰子强制指令：本轮必须生成区域突发事件】类型：' + picked.label + '（' + picked.type + '）——' + picked.guide + '。'
-          + packLine
+          + packBlock
           + '要求：影响一个明确区域；产生可传播的风声；造成至少一种外溢影响（经济/势力/治安/事件链）；与玩家当前行为无直接因果。返回JSON：{"regionalIncident":{"active":true,"title":"...","type":"' + picked.type + '","scope":"...","impact":"..."},"winds":[{...}]}'
       };
     },
@@ -287,7 +373,7 @@
         const prev = Array.isArray(draft.evolution.regionalSeen) ? draft.evolution.regionalSeen : [];
         draft.evolution.regionalSeen = prev.concat([found.type]).slice(-8);
       }
-      // v2.646.0（R334）：具体条目的冷却记录（只记条目 id，不记类型）。
+      // v2.645.0（R334）：具体条目的冷却记录（只记条目 id，不记类型）。
       //   与 regionalSeen 同口径：写在结算里，roll 仍是只读投影。有界（留最近 20 条 =一个 pack 的规模）。
       const pid = incident.packId || '';
       const packRow = pid ? (INCIDENT_PACKS.filter(function (x) { return x.id === pid; })[0] || null) : null;
@@ -303,9 +389,11 @@
         active: true, title: incident.title || '区域异动', type: incident.type || 'bandit', packId: pid,
         typeLabel: found ? found.label : incident.type,
         scope: incident.scope || '', impact: incident.impact || '',
-        // 尺度-低（微澜）只占 1 轮：它本就是「不升温为冲突」的一次相遇，
-        //   按 durationRounds （默认 3）延续会把一顿饭写成持续三轮的灾。
-        duration: (packRow && packRow.scale === 'low') ? 1 : effSettings().durationRounds, createdRound: draft.evolution.round
+        // v2.645.0（R335）：持续轮数改由 durationOf 单点算——**渲染层写进提示词的轮数
+        //   与这里落地的轮数必须是同一个数**（两处各算一遍 = 「块里说 3 轮、实际跑 2 轮」）。
+        //   旧规则（低尺度 1 轮 / 其余 durationRounds）已并入 durationOf：低尺度仍是 1，
+        //   但奇遇（落地 2）不再被拉到 3 轮 —— 那是语料自带的长度。
+        duration: durationOf(packRow, effSettings()), createdRound: draft.evolution.round
       };
       WA.log('info', '区域突发事件触发：' + incident.title);
     },

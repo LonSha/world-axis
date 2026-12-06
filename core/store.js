@@ -248,7 +248,7 @@
       evolution: {
         events: [], factions: [], winds: [], trends: [], enemies: [],
         blackbox: { secretActions: [], secretAssets: [] }, worldTrends: [], regionalIncident: null,
-        // v2.646.0（R334）：`regionalSeen` 自 v2.544.0 起就被写，但**从未在骨架声明**——
+        // v2.645.0（R334）：`regionalSeen` 自 v2.544.0 起就被写，但**从未在骨架声明**——
         //   冷启动审计看不见它（registryParity 只认骨架键），属「登记不等于物化」的残留。
         //   `regionalSeenAt` 是本轮新增的具体条目冷却记录（id -> 轮）。两者都有真写入方
         //   （regional.applyIncident），不是「凭空多出来的容器」。

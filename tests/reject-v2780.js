@@ -444,7 +444,7 @@ function runWitness(WA, opts) {
   const seen = {};
   const expect = {};
   function want(code, desc) { expect[code] = desc; }
-  // v2.646.0（R334）：事件排期新增的**震级域拒收码**。
+  // v2.645.0（R334）：事件排期新增的**震级域拒收码**。
   //   它是公开失败归因：`plan()` 对越界震级**拒收而非夹逼**——夹逼会把
   //   「你传错了」伪装成「已按上限处理」，调用方从此无法得知自己写错了。
   //   为何要专门立一条见证：新码若既不见证也不入死表 ⇒ reject-code 门禁报「无归属」，
