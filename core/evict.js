@@ -49,6 +49,7 @@
   //         kind: 'array'（默认）| 'object', why: 该容器为何必须有界 }
   // 站点名格式 模块.容器，与代码里的调用点字面量一一对应（门禁 G18 校验双向）。
   const SITES = {
+    'memoryWear.items': { path: 'memoryWear.items', cap: 200, kind: 'object', why: '可磨损记忆容器（EXV37-12）：remember() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
     'memeContagion.memes': { path: 'memeContagion.memes', cap: 40, kind: 'object', why: '念头容器（EXV37-11）：seed() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
     'injuryState.items': { path: 'injuryState.items', cap: 200, kind: 'object', why: 'injury-state 条目容器（OPV29-25 脚手架生成）' },
     'haulRisk.items': { path: 'haulRisk.items', cap: 200, kind: 'object', why: 'haul-risk 条目容器（OPV29-25 脚手架生成）' },

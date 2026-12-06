@@ -1,14 +1,14 @@
 {
  "version": "2.646.0",
- "loadOrderCount": 698,
+ "loadOrderCount": 699,
  "lazyCount": 63,
- "loadedCount": 714,
+ "loadedCount": 715,
  "uiCount": 47,
- "nsCount": 725,
+ "nsCount": 726,
  "totals": {
-  "loadEdges": 664,
+  "loadEdges": 665,
   "hardEdges": 0,
-  "callRefs": 1067,
+  "callRefs": 1069,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -244,6 +244,7 @@
     "engines/meme-contagion.js",
     "engines/memory-relay.js",
     "engines/memory-tiers.js",
+    "engines/memory-wear.js",
     "engines/memory.js",
     "engines/mend.js",
     "engines/military-levy.js",
@@ -1016,6 +1017,7 @@
     "engines/meme-contagion.js",
     "engines/memory-relay.js",
     "engines/memory-tiers.js",
+    "engines/memory-wear.js",
     "engines/mend.js",
     "engines/military-levy.js",
     "engines/misbelief.js",
@@ -9938,6 +9940,27 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_meme_contagion_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/memory-wear.js": {
+   "ns": [
+    "memoryWear"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_memory_wear_settings_v1"
    ],
    "consumedBy": []
   },

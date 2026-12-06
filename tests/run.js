@@ -1035,6 +1035,8 @@ const LOAD = [
   'engines/redact-layer.js', 'engines/relation-graph.js',
   // v2.648.0（EXV37-11）：认知污染传染（与 index.js LOAD_ORDER 同序：关系图谱之后）
   'engines/meme-contagion.js',
+  // v2.648.0（EXV37-12）：记忆磨损（与 index.js LOAD_ORDER 同序：传染引擎之后）
+  'engines/memory-wear.js',
   'engines/solo-voice.js', 'engines/observe-slice.js',
   // v2.257.0（V6 OPV6-1 / OPV6-2）：能力档位 + 启用面可见。
   //   必须进 LOAD —— 专锁的破坏副本与正负探针都在同一个 vm 里跑；
@@ -23816,6 +23818,7 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v37-op07-v2647.js');
     await runScript('./v37-ex10-v2647.js');
     await runScript('./v37-ex11-v2648.js');
+    await runScript('./v37-ex12-v2648.js');
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

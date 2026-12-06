@@ -1430,6 +1430,9 @@
     //   （全是**调用期**读，装载期零上游读）；脚手架把它插在 LOAD_ORDER 首位（core/clock 之前），
     //   而它读的三张表的提供方都排在后面 —— 移到关系图谱之后，与依赖提供方同序。
     'engines/meme-contagion.js',
+    // v2.648.0（EXV37-12）：记忆磨损 —— 纯函数算档位，零上游依赖（只读 store 自己的桶）；
+    //   脚手架同样把它插在 LOAD_ORDER 首位，移到传染引擎之后与同批引擎聚在一起。
+    'engines/memory-wear.js',
     'engines/solo-voice.js',
     'engines/observe-slice.js',
     // v2.257.0（V6 OPV6-1 / OPV6-2）：能力档位与启用面可见。

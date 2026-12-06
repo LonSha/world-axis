@@ -25,6 +25,23 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'memoryWear.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.memoryWear && typeof WA.memoryWear.stat === 'function') return WA.memoryWear.stat();
+      return { ok: false, refusal: 'memory-wear-unavailable' };
+    },
+    // 2.648.0（EXV37-12）：三个口 —— 登记 / 让时间走 / 回想（脚手架只给了 stat）。
+    'memoryWear.remember': function (args) {
+      if (WA.memoryWear && typeof WA.memoryWear.remember === 'function') return WA.memoryWear.remember(args);
+      return { ok: false, refusal: 'memory-wear-unavailable' };
+    },
+    'memoryWear.wear': function (args) {
+      if (WA.memoryWear && typeof WA.memoryWear.wear === 'function') return WA.memoryWear.wear(args);
+      return { ok: false, refusal: 'memory-wear-unavailable' };
+    },
+    'memoryWear.recall': function (args) {
+      if (WA.memoryWear && typeof WA.memoryWear.recall === 'function') return WA.memoryWear.recall(args);
+      return { ok: false, refusal: 'memory-wear-unavailable' };
+    },
     'memeContagion.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
       if (WA.memeContagion && typeof WA.memeContagion.stat === 'function') return WA.memeContagion.stat();
       return { ok: false, refusal: 'meme-contagion-unavailable' };

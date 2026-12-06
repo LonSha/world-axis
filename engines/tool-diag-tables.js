@@ -21,6 +21,7 @@
   const WA = G.WorldAxis = G.WorldAxis || {};
 
   const MODULE_EXPORTS = {
+    'engines/memory-wear.js': 'memoryWear',   // 2.524.0: OPV29-25 脚手架生成
     'engines/meme-contagion.js': 'memeContagion',   // 2.524.0: OPV29-25 脚手架生成
     'engines/injury-state.js': 'injuryState',   // 2.524.0: OPV29-25 脚手架生成
     'engines/haul-risk.js': 'haulRisk',   // 2.524.0: OPV29-25 脚手架生成
