@@ -9914,6 +9914,14 @@
       "tref": 0,
       "own": 3
     },
+    "panelMapPage.roadBoard": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "ui/pages/map-page.js",
+      "refs": 0,
+      "tref": 2,
+      "own": 3
+    },
     "panelMapPage.snapshot": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
@@ -9994,6 +10002,14 @@
       "tref": 0,
       "own": 4
     },
+    "panelTimelinePage.snapshot": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "ui/pages/timeline-page.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
+    },
     "panelToolsPage.requestAttribCard": {
       "reason": "self-only",
       "detail": "ui/pages/tools-page.js 内部自用、外部零引用（过度导出）",
@@ -10002,13 +10018,13 @@
       "tref": 0,
       "own": 4
     },
-    "parallelEvents.active": {
+    "panelWorldCollisionBlock.snapshot": {
       "reason": "test-only",
-      "detail": "engines/parallel-events.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/parallel-events.js",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "ui/pages/world-collision-block.js",
       "refs": 0,
       "tref": 1,
-      "own": 8
+      "own": 1
     },
     "parallelEvents.getSettings": {
       "reason": "unwired",
@@ -16354,14 +16370,6 @@
       "tref": 0,
       "own": 3
     },
-    "timeLedger.deadline": {
-      "reason": "self-only",
-      "detail": "engines/time-ledger.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/time-ledger.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
     "timeLedger.deviation": {
       "reason": "self-only",
       "detail": "engines/time-ledger.js 内部自用、外部零引用（过度导出）",
@@ -16379,22 +16387,6 @@
       "own": 1
     },
     "timeLedger.jump": {
-      "reason": "self-only",
-      "detail": "engines/time-ledger.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/time-ledger.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
-    "timeLedger.read": {
-      "reason": "test-only",
-      "detail": "engines/time-ledger.js 的读面出口。产品面目前只经 buildBlock() 消费对账结果（v2.542.18 起该块真读正文锚点）；read() 留供面板/诊断接，现仅 tests 引用（reject-v2780 见证 4 处）",
-      "src": "engines/time-ledger.js",
-      "refs": 0,
-      "tref": 4,
-      "own": 4
-    },
-    "timeLedger.season": {
       "reason": "self-only",
       "detail": "engines/time-ledger.js 内部自用、外部零引用（过度导出）",
       "src": "engines/time-ledger.js",
@@ -17990,6 +17982,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1044
+    "dataOnly": 1045
   }
 }

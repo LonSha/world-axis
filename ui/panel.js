@@ -349,6 +349,12 @@
     //   为什么此前没有这一页：v2.587.0 只缝了编辑模型（map-editor）与渲染分支（viewport），
     //   产品面唯一读点是 geo-tracker 的 locate —— 有引擎、有渲染，没有入口。
     { id: 'map', icon: '🗺', label: '地图' },
+    // v2.648.0（V37 OPV37-14）：时间轴页（三种时间同屏对照 + 纪元切换点标记）。
+    //   页 id 纯小写字母（tests/run.js 的 C11 按 id/icon 形态解析页清单）。
+    //   插在 map 之后：地图答「地方长什么样」，本页答「这一刻是哪一刻」——
+    //   同一族的「把已有的读数看成一张面」，且两者共享同一份世界坐标口径
+    //   （apply 的都是 store 里那一份世界，不另立第二份）。
+    { id: 'timeline', icon: '⏳', label: '时间轴' },
     // v2.210.0（拓展 8）：地图上的行动与行程工作台（engines/travel-desk.js）。
     //   页 id 纯小写字母（tests/run.js 的 C11 用 /\{ id: '([a-z]+)', icon:/ 解析）。
     //   插在 graph 之后：图谱答「关系长什么样」，本页答「这一趟到底走不走得成、要多久、
@@ -449,7 +455,7 @@
   ];
   const PAGE_CAT = {
     overview: 'core', actiondesk: 'core', todo: 'core',
-    world: 'world', people: 'world', enemies: 'world', graph: 'world', map: 'world', travel: 'world', supply: 'world',
+    world: 'world', people: 'world', enemies: 'world', graph: 'world', map: 'world', timeline: 'world', travel: 'world', supply: 'world',
     boot: 'story', events: 'story', director: 'story', beat: 'story', chapter: 'story', storyloop: 'story', drive: 'story',
     memory: 'history', sediment: 'history', find: 'history', evidence: 'history', retrieval: 'history', parallel: 'history', branchdiff: 'history',
     settings: 'meta', connect: 'meta', net: 'meta', offline: 'meta', inject: 'meta',
@@ -756,6 +762,18 @@
   // <<<OPV23-1 OVERVIEW-MAIN END>>>
 
   function renderWorld() {
+  /** v2.648.0（V37 OPV37-15）：世界页「这几天同时发生了什么」的转发。
+   *  块的正文在 ui/pages/world-collision-block.js（与 map/timeline 同一契约：页面模块只拼 HTML）。
+   *  缺席时**报读数缺口** —— 返回空串会让「没有裁决」与「这几天只有一条线」同形。
+   *  顺序一律取 eventCollision.order() 的裁决结果；裁决引擎缺席时块内自己明说「未裁决」。 */
+  function worldCollisionBlockHtml() {
+    if (!(WA.panelWorldCollisionBlock && typeof WA.panelWorldCollisionBlock.render === 'function')) {
+      return '<section class="wa-sec">这几天同时发生了什么</section>'
+        + '<div class="wa-dim" id="wa-wc-block-absent">同时事件块缺席（ui/pages/world-collision-block.js 未装载）'
+        + ' —— 这不是「这几天没同时发生什么」，是读数缺口</div>';
+    }
+    return WA.panelWorldCollisionBlock.render();
+  }
     const s = WA.store.get();
     // v2.301.0（EXV11-2）：世界真空诊断看板 —— 合成 snapshotState 五态 + yieldAttrib 逐台归因，
     //   纯只读（不写存档、不跑引擎），每态给出可执行下一步。
@@ -818,6 +836,7 @@
     return `
       ${__verdict}
       ${vacuum}
+      ${worldCollisionBlockHtml()}
       ${(function () {
         // v2.536.0：世界账本 —— 玩家端第一眼要答的问题不是「某台引擎算得对不对」，
         //   而是「我的世界现在有哪些账」。本块**枚举 store 的顶层键**（不硬编码清单）：
@@ -3822,9 +3841,21 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     }
     return WA.panelCharForgePage.render();
   }
+  /** v2.648.0（V37 OPV37-14）：时间轴页的渲染转发。
+   *  页面体在 ui/pages/timeline-page.js（与 map/faces/char-forge 同一契约：页面模块只拼 HTML，
+   *  按钮行为由面板 bindBody 调它的 bind）。缺席时**报读数缺口** ——
+   *  返回空串会让「三种时间对不上」长得像「世界本来就没时间」。 */
+  function renderTimelineDesk() {
+    if (!(WA.panelTimelinePage && typeof WA.panelTimelinePage.render === 'function')) {
+      return '<div class="wa-dim" id="wa-tl-page-absent">时间轴页模块缺席（ui/pages/timeline-page.js 未装载）—— 这不是「三种时间一致」，是读数缺口</div>';
+    }
+    return WA.panelTimelinePage.render();
+  }
   const RENDERERS = { actiondesk: renderActionDesk, overview: renderOverview, world: renderWorld, people: renderPeoplePlayerAware, memory: renderMemory, enemies: renderEnemies, parallel: renderParallelWorld, inject: renderInject, sediment: renderSediment, offline: renderOffline, net: renderNet, health: renderHealth, beat: renderBeatCenter, chapter: renderChapterWorkbench, todo: renderTodoCenter, port: renderPortCenter, find: renderFindCenter, graph: renderGraphCenter, travel: renderTravelDesk, supply: renderSupplyChain, evidence: renderEvidenceBoard, events: renderEvents, director: renderDirector, connect: renderConnect, tools: renderTools, branchdiff: renderBranchDiff, storyloop: renderStoryLoop, retrieval: renderRetrieval, logs: renderLogs, desk: renderWriteDesk, boot: renderBootDesk, drive: renderDriveDesk,
     // v2.588.0（R264 / MAP-5）：地图页。渲染体在 ui/pages/map-page.js，此处只转发（缺席即报缺口）。
     map: renderMapDesk,
+    // v2.648.0（V37 OPV37-14）：时间轴页（三钟同屏 + 纪元切换点）。同上：只转发，缺席即报缺口。
+    timeline: renderTimelineDesk,
     // v2.589.0（R264 / CFG-2）：设置面总账页。同上：只转发，缺席即报缺口。
     faces: renderFacesDesk,
     // v2.624.0（CF-1）：角色建档工作台页。同上：只转发，缺席即报缺口。
@@ -5249,6 +5280,12 @@ ${emptyDrill}
         //   重绘后旧节点已脱树 —— 这正是 v2.624.0 修掉的那 6 处 TypeError 的病灶。
         if (currentPage === 'charforge' && WA.panelCharForgePage && typeof WA.panelCharForgePage.bind === 'function') {
           WA.panelCharForgePage.bind(panelEl);
+        }
+        // v2.648.0（V37 OPV37-14）：时间轴页的两个按钮（刷新读数 / 只看缺口）在这里绑。
+        //   页模块自己保证幂等（已绑过就跳过），且每个处理器先取节点再判空 ——
+        //   本页有页内重绘（refresh 走 goPage），重绘后旧节点已脱树。
+        if (currentPage === 'timeline' && WA.panelTimelinePage && typeof WA.panelTimelinePage.bind === 'function') {
+          WA.panelTimelinePage.bind(panelEl);
         }
       } catch (e) { /* 页面缺席或宿主查询失败：如实不绑，不假装可用 */ }
     } catch (e) { /* 页面缺席或宿主查询失败：如实不绑，不假装可用 */ }

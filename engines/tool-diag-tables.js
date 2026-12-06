@@ -633,6 +633,11 @@
     // v2.624.0（CF-1）：角色建档台页。与上面两条同款：面板在运行期惰性读 WA.panelCharForgePage，
     //   缺席时整页降级 —— 不登记会被「诊断清单覆盖全部磁盘模块」当场报缺这个文件。
     'ui/pages/char-forge.js': 'panelCharForgePage',
+    // v2.648.0（V37 OPV37-14）：时间轴页。与上面几条同款：面板在运行期惰性读
+    //   WA.panelTimelinePage，缺席时整页降级 —— 不登记会被「诊断清单覆盖全部磁盘模块」当场报缺。
+    'ui/pages/timeline-page.js': 'panelTimelinePage',
+    // v2.648.0（V37 OPV37-15）：世界页同时事件块。同上：面板惰性读 WA.panelWorldCollisionBlock。
+    'ui/pages/world-collision-block.js': 'panelWorldCollisionBlock',
     // v2.542.0：玩家面手札 / 开发者面工作台外壳。登记为**必载**（都在 index.js 的 LOAD_ORDER
     //   里、且必须先于无头环境判定就能定义命名空间）—— 但它们的 ns 是**自执行入口型**：
     //   没有别的模块读 WA.journal / WA.console，缺席的表现是「◈ 还是老面板 / 面板还是老样子」，

@@ -150,7 +150,7 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 | B2 | EXV37-04/05/06 + OPV37-03/09 | 势力会分、会修、会追 | ✅ 已收口（5/5；专锁 ex04 38/38 · ex05 37/37 · ex06 42/42；player-action 141/141；世界页第十四块 + 打点动作） |
 | B3 | EXV37-07/08/09 + OPV37-04/07 | 钱有过程 | ✅ 已收口（5/5；专锁 ex07 47/47 · ex08 44/44 · ex09 40/40；op04 71/71 · op07 69/69；player-world 78/78；资产页「价与债」+ 动作页「还价」+ 世界页第十五块「制度与修复」） |
 | B4 | EXV37-10/11/12 + OPV37-05/06/08 | 身体与认知有状态 | ✅ 已收口（6/6；专锁 ex10 ✅ · ex11 65/65 · ex12 58/58 · op05 34/34 · op06 59/59 · op08 92/92） |
-| B5 | EXV37-13/14/15 + OPV37-14/15 | 时间走了世界跟着变 | ⏳ 未开工 |
+| B5 | EXV37-13/14/15 + OPV37-14/15 | 时间走了世界跟着变 | ✅ 已收口（5/5；专锁 ex13 30/30 · ex14 **41/41**（含 F1–F4 产品读面 + N6 负控制）· ex15 34/34 · op14 30/30 · op15 26/26；时间轴页 + 世界页同时事件块 + 地图页「路网与断点」块） |
 | B6 | EXV37-16/17/18 + OPV37-10/11/12/13/16/17/18 | 叙事会催收 + 找得到 | ⏳ 未开工 |
 
 > 状态列纪律：只有「专锁全绿 + 被牵动门禁全绿 + face-coverage 前后读数已取」三条同时成立才许打 ✅。
@@ -167,4 +167,52 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 > op08 专锁 92 条：A 10（装载面）· B 15（渲染面：没伤不摆块 / 念四个数 / 已愈不摆按钮 / 关着与缺席分开 / 钱囊读不出来就不写那一行 / 两处伤两个按钮 / 有行分支也挂 / 零写）· D 12（引擎行为：诊金与严重度同集、表外 null、不倒挂、charge 扣对与拒绝赊账、purse 同源、treat 前进且留疤、已愈不重复计）· E 8（四条拒收理由 + 两条缺口，且四道闸有次序：没医 → 太重 → 无价 → 扣款）· F 5（回执三态）· G 10（真引擎穿页面）· H 10（**把 do-heal 分支切出来真跑**：没医 / 分诊关着 / 断肢 / 没钱 / 正常 / 钱扣了没治成 / 已愈 / 伤不在了 / 没带部位）· N 12（顺序倒置两次 / 表外给 0 / 赊账 / 洗掉疤 / 已愈也列 / 诊金写死 / 拿掉无价闸 / 放行断肢 / 不检查收款结果）。
 > op08 的两个真缺口（都是**门禁先咬出来的**，不是我想到的）：① `economy.purse` 一开始只有页面代码在写、产品面零读 —— dead-export 把它判成「新增死导出」，于是补进求医块（念「你身上有 N」）并加 A10/B14/B15/G10 四条判据；② 测试用 `injuryState.setSettings` 关开关，被 o8 读成「已登记的设置口出现过期消费者」——改为注入 `settingsBus` 形态（生产里就是这条路），登记表零改动。
 > 被牵动门禁（全绿）：reject-code-gate ✓（产品 733 / 码 2067 / 见证 1110 / 死表 55 / 基线 947，**零新码**）· module-registry-gate pass（文件 715 / ns 726 / 装载期边 665 / 硬边 0 / 调用期引用 1069 / 结构问题 32）· module-cycle-gate ✓（文件 763 / 提供方 806 / 读面 782 / 边 5726 = 665 + 5061 / LOAD_ORDER 699 / 环 无 / 恒等式 平）· dead-export-gate ✓（dead **2242** / uiDead 6 / dataOnly 1044 / 证据 2248）· export-contract EXIT=0 · consumer-types 513 条（重建后核对通过）· o8-consumer-gate 38/38 · loose-readings 全绿。
+## 五、B5 落地读数（v2.648.0）
+
+> 三项引擎 + 两个页面件，**五项专锁全绿 + 被牵动门禁全绿 + face-coverage 前后读数已取**才打 ✅。
+
+### 5.1 产出
+
+| 项 | 文件 | 行数 | 专锁 | 读数 |
+| :--- | :--- | ---: | :--- | :--- |
+| EXV37-13 纪元切换后果 | `engines/era-shift.js` | 224 | `tests/v37-ex13-v2648.js` | **30/30**（A 7 · D 12 · E 3 · N 4 + 4 条 N0） |
+| EXV37-14 地貌重塑后路网重算 | `engines/route-recompute.js` | 189 | `tests/v37-ex14-v2648.js` | **41/41**（A 7 · D 15 · E 3 · F 4 · N 5 + 6 条 N0） |
+| EXV37-15 并行事件交汇裁决 | `engines/event-collision.js` | 252 | `tests/v37-ex15-v2648.js` | **34/34**（A 6 · D 14 · E 4 · N 5 + 5 条 N0） |
+| OPV37-14 时间轴页 | `ui/pages/timeline-page.js` | 239 | `tests/v37-op14-v2648.js` | **30/30**（A 9 · D 8 · E 5 · N 4 + 4 条 N0） |
+| OPV37-15 同时事件块 | `ui/pages/world-collision-block.js` | 138 | `tests/v37-op15-v2648.js` | **26/26**（A 8 · D 7 · E 3 · N 4 + 4 条 N0） |
+
+接线（六处 + 两处表）：`index.js` LOAD_ORDER（三引擎 + 两件，排在 `haul-risk` / `char-forge` 之后）·
+`tests/run.js` 的 `const LOAD`（三引擎）与调用清单（五把锁）· `ui/panel.js` RENDERERS/bindBody/renderWorld/PAGES/PAGE_CAT ·
+`engines/tool-diag-tables.js` OPTIONAL_EXPORTS · `tests/module-cycle-gate.js` UI_NS · `tests/export-contract.js` OPTIONAL ·
+`tests/run.js` UI_NS2800。
+
+### 5.2 face-coverage
+
+- 全量读数（本批收口）：**引擎 678 · 有自述 ns 596 · 玩家面可见 431 · 玩家面不可见 165**（可玩类 415 / 121 · 基础设施类 16 / 44）；**读面 35 个文件 / 544 个 ns**。
+- 上排（B4 收口）：引擎 675 / 593 / 426 / 167；读面 33 个文件 / 536 个 ns。
+- 逐台 `--grep` 全部 **0 台不可见**：`era-shift` · `route-recompute` · `event-collision`。
+
+### 5.3 被牵动门禁（全绿）
+
+`export-contract` EXIT=0 · `reject-code-gate` ✓ EXIT=0（产品 736 / 码 2082 / 见证 **1121** / 死表 **59** / 基线 947，**零新码、零未分类**）·
+`module-registry-gate` pass（文件 718 / ns 729 / 装载期边 668 / 硬边 0 / 调用期引用 1075 / 结构问题 32；账本按 `--update` 重生成，只增 5 条 + 计数跟位）·
+`module-cycle-gate` ✓（文件 768 / 提供方 811 / 读面 **787** / 边 5759 = 665 + 5094 / LOAD_ORDER 704 / 未提供 0 / 次序违规 0 / 跨文件写 0 / 过期登记 0 / 零读 ns 定性 **28/28** / ns 面漂移 0 / 不在装载序 0 / 环 无 / 恒等式 平）·
+`dead-export-gate` ✓（dead **2241** / uiDead 6 / dataOnly 1045 / test-only 628 / 证据 2247；账本 `--update` 后新增三项按 test-only 登记、消失四项收敛）·
+`readings-v2106` pass（61 项；`tests/inventory-readings.json` 跟位到现场：refs 15700 / ns 739 / 成员 7368 / 死 2241/6/1045 / 仅测试 628）·
+`loose-readings` 全绿（11 处字面量；`settle-v2830` 与 `opv29-z1-04` 两处散装读数跟位到 704 / 718 / 49）·
+`consumer-types` 通过 · `face-coverage` EXIT=0 · `o8-consumer-gate` 38/38 · `ns-consumer-ledger-v2400` 72 项 · `impact-select` EXIT=0。
+
+### 5.4 本批咬出来的四个坑（写下来给 B6 复用）
+
+1. **`count` 报过滤前条数会让两条判据同时假绿**。`roads()` 的 atlas 分支原来 `count: r.roads.length`，几何边（无 `from/to`）被 filter 掉但 count 仍算它 ⇒ D2「count===3」与 E1「count===1」同时假。**过滤与计数必须同一口径**（先 `kept` 再 `count: kept.length`）。
+2. **只比两次的幂等判据挡不住 50/50 随机**。ex15 的 N2 把末层改成掷骰后仍绿，因为 `idempotent()` 只裁两次；改**连裁 24 次逐字比对**后立刻变红。**负控制的强度要按被测随机的分母定**。
+3. **破坏锚点必须切在可编译的整行上**。op14 的 N1 切在 `gap(` 调用与参数串之间，切出来的半截源码直接 `SyntaxError`（红的是语法不是判据）。破坏点选**单行、可独立编译**的表达式。
+4. **新引擎不进 `tests/run.js` 的 `const LOAD` 就永远跑不出见证**。reject-code 先装载 run.js 的 LOAD 再跑见证，漏装一个引擎，它那 11 条码全报「见证缺失」。**新增引擎要同时进 LOAD_ORDER 与 LOAD**。
+
+### 5.5 一个判据形态（B6 沿用）
+
+`routeRecompute` 一度是「刀在、账本无」的零读 ns。**正确处置不是写一句「合法零读」，而是给它一个真读面** ——
+放进地图页的「路网与断点」块（`roadBoard()`），再在 ex14 锁里补 F1–F4（真挂进 render 返回体 / 导出存在 / 在网报真数 / 缺席报缺口）+ N6（不读引擎即变红）。
+登记 `UI_NS` 只让门禁看得见；**看得见的读边才是接线**：module-cycle 读面 786 → 787、边 5758 → 5759 就是这一条的实际增量。
+
 > B4 开工时的门禁基线（ex10 开工前，留着对照）：dead-export-gate ✓（dead 2232 / uiDead 6 / dataOnly 1022）· module-cycle-gate ✓（文件 760 / 提供方 803 / 账本 723 / 边 5692 · 装载期 662 / 调用期 5030 / ns 面漂移 0 / 环 无 / 恒等式 平）· module-registry-gate pass（文件 712 / ns 723 / 装载期边 662 / 硬边 0 / 调用期引用 1063 / 结构问题 32）· export-contract EXIT=0 · o8-consumer-gate 38/38 · ns-consumer-ledger-v2400 pass（72）。

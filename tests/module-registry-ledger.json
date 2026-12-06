@@ -1,14 +1,14 @@
 {
  "version": "2.646.0",
- "loadOrderCount": 699,
+ "loadOrderCount": 704,
  "lazyCount": 63,
- "loadedCount": 715,
- "uiCount": 47,
- "nsCount": 726,
+ "loadedCount": 718,
+ "uiCount": 49,
+ "nsCount": 729,
  "totals": {
-  "loadEdges": 665,
+  "loadEdges": 668,
   "hardEdges": 0,
-  "callRefs": 1069,
+  "callRefs": 1075,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -158,6 +158,8 @@
     "engines/epidemic-contagion.js",
     "engines/epoch-tide.js",
     "engines/epochal-transition.js",
+    "engines/era-shift.js",
+    "engines/event-collision.js",
     "engines/events.js",
     "engines/evidence-board.js",
     "engines/evolution.js",
@@ -391,6 +393,7 @@
     "engines/role-conflict.js",
     "engines/round-cost.js",
     "engines/round-drivers.js",
+    "engines/route-recompute.js",
     "engines/routine-pacing.js",
     "engines/ruin-mechanism.js",
     "engines/rule-pack.js",
@@ -936,6 +939,8 @@
     "engines/environmental-capacity.js",
     "engines/epidemic-contagion.js",
     "engines/epochal-transition.js",
+    "engines/era-shift.js",
+    "engines/event-collision.js",
     "engines/evidence-board.js",
     "engines/fact-age-bridge.js",
     "engines/fact-age.js",
@@ -1158,6 +1163,7 @@
     "engines/role-conflict.js",
     "engines/round-cost.js",
     "engines/round-drivers.js",
+    "engines/route-recompute.js",
     "engines/routine-pacing.js",
     "engines/ruin-mechanism.js",
     "engines/rule-pack.js",
@@ -13571,6 +13577,65 @@
    "stateKeys": [
     "worldaxis_haul_risk_settings_v1"
    ],
+   "consumedBy": []
+  },
+  "engines/era-shift.js": {
+   "ns": [
+    "eraShift"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_era_shift_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/route-recompute.js": {
+   "ns": [
+    "routeRecompute"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/event-collision.js": {
+   "ns": [
+    "eventCollision"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
    "consumedBy": []
   },
   "engines/player-ledger.js": {

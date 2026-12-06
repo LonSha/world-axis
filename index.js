@@ -1782,6 +1782,11 @@
     'engines/bargain-session.js',  // V37 B3 EXV37-07 讨价还价会话（open/offer/counter/settle）
     'engines/insolvency.js',       // V37 B3 EXV37-08 破产清算（assess/liquidate/visit）
     'engines/haul-risk.js',        // V37 B3 EXV37-09 运输风险与损耗（plan/travel）
+    // v2.648.0（V37 B5）：三个新引擎。**必须进 LOAD_ORDER** —— 不进装载序的引擎
+    //   在拦面读数上是「源码存在但从未被装载」，门禁会把它当悬空文件报出来。
+    'engines/era-shift.js',        // V37 B5 EXV37-13 纪元切换后果（价/称/技/忌四栏）
+    'engines/route-recompute.js',  // V37 B5 EXV37-14 地貌重塑后路网重算（断点/绕行/代价）
+    'engines/event-collision.js',  // V37 B5 EXV37-15 并行事件裁决（全序/被打断）
     'ui/panel.js',
     // v2.209.0（优化 6）：面板导航协议。**必须排在 ui/panel.js 之后**：协议调用期读
     //   `WA.ui.pages()`（页白名单的真源是 panel.js 的 PAGES 表）与 `WA.ui.goPage()`；
@@ -1907,6 +1912,14 @@
     //   panel.js 的 renderCharForgeDesk 在渲染期惰性读 WA.panelCharForgePage，先装会一直显示
     //   「页面缺席」降级行。零世界写、零落盘、零控件 id 冲突（wa-cf-* 前缀独占）。
     'ui/pages/char-forge.js',
+    // v2.648.0（V37 OPV37-14）：时间轴页（三钟同屏 + 纪元切换点）。**排在 ui/panel.js 之后**：
+    //   panel.js 的 renderTimelineDesk 在渲染期惰性读 WA.panelTimelinePage，先装会一直显示
+    //   「页面缺席」降级行。零世界写、零落盘、零控件 id 冲突（wa-tl-* 前缀独占）。
+    'ui/pages/timeline-page.js',
+    // v2.648.0（V37 OPV37-15）：世界页「这几天同时发生了什么」块（并行事裁决后的全序）。
+    //   同样排在 ui/panel.js **之后**：renderWorld 在渲染期惰性读 WA.panelWorldCollisionBlock。
+    //   零世界写（eventCollision.order 默认不落痕）、零控件、零落盘。
+    'ui/pages/world-collision-block.js',
     // v2.535.0：声明式视图层（schema → DOM）。必须排在 ui/panel.js **之后**：panel.js
     //   的事件页在渲染期惰性读 WA.schemaView，先装会让首帧拿到 undefined（降级行一直显示）。
     //   零世界读、零落盘、零控件绑定（只出结构，绑定归消费方）。

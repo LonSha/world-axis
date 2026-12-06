@@ -241,6 +241,19 @@ const UI_NS = {
   //   是现场报「ns 面漂移（未登记的一对一差）：panelCharForgePage（static-only）」，
   //   读数上像接线断了，实际只是登记表少一行。
   panelCharForgePage: 'UI 角色建档台页(ui/pages/char-forge.js)',
+  // v2.648.0（V37 OPV37-14）：时间轴页命名空间。与前一条**完全同型**：提供方在 ui/pages/ 子目录、
+  //   读者在 ui/panel.js（renderTimelineDesk 的渲染期惰性读 + bindBody 分派）。
+  panelTimelinePage: 'UI 时间轴页(ui/pages/timeline-page.js)',
+  // v2.648.0（V37 OPV37-15）：世界页同时事件块命名空间。同型：提供方 ui/pages/world-collision-block.js，
+  //   读者 ui/panel.js 的 renderWorld（经 worldCollisionBlockHtml 惰性读）。
+  panelWorldCollisionBlock: 'UI 世界页同时事件块(ui/pages/world-collision-block.js)',
+  // v2.648.0（V37 B5）：三个新引擎的命名空间。**为什么必须登记**：它们的提供方在 engines/，
+  //   而唯一的读面在 ui/pages/ 子目录（timeline-page / world-collision-block / map-page），
+  //   本门禁的静态读面只覆盖根级 UI 文件 ⇒ 不登记就被判「ns 面漂移（未登记的一对一差）：
+  //   eraShift / eventCollision / routeRecompute（static-only）」，读数上像接线断了。
+  eraShift: 'V37 B5 纪元切换后果(engines/era-shift.js)',
+  eventCollision: 'V37 B5 并行事件裁决(engines/event-collision.js)',
+  routeRecompute: 'V37 B5 地貌重塑后路网重算(engines/route-recompute.js)',
   // v2.539.7（账本工程）：第 17 个 UI 层命名空间。
   //   v2.535.0 新增 ui/schema-view.js（声明式视图层），读者在 ui/panel.js 的事件页
   //   （`WA.schemaView` 的运行期惰性读）。与前 6 条**完全同型**：提供方是 ui/ 下的文件，

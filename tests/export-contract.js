@@ -57,6 +57,10 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
       //   本名单四处副本（tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /
       //   engines/tool-diag-tables.js OPTIONAL_EXPORTS / tests/module-cycle-gate.js UI_NS）。
       'panelCharForgePage',
+      // v2.648.0（V37 OPV37-14）：时间轴页（ui/pages/timeline-page.js）。与上面几条同批 ——
+      //   不登记的话生成器会把 panelTimelinePage 写进契约串，而 run.js 本块永不收 ⇒ 恒假。
+      'panelTimelinePage',
+      'panelWorldCollisionBlock',
   // v2.542.0：ui/journal.js / ui/console.js —— 与 tests/run.js 的 UI_NS2800 成对（两处同批）。
   //   无头环境里 ui/*.js 不装载，故属可选缺席（与 panelNowPage 同款）。
   'journal',

@@ -502,6 +502,9 @@ const LOAD = [
   'engines/bargain-session.js',   // V37 B3 EXV37-07 讨价还价会话
   'engines/insolvency.js',   // V37 B3 EXV37-08 破产清算
   'engines/haul-risk.js',   // V37 B3 EXV37-09 运输风险与损耗
+  'engines/era-shift.js',   // V37 B5 EXV37-13 纪元切换后果（四栏）
+  'engines/route-recompute.js',   // V37 B5 EXV37-14 地貌重塑后路网重算
+  'engines/event-collision.js',   // V37 B5 EXV37-15 并行事件裁决
   'engines/lazy-load.js', 'engines/save-migrate.js',
   'engines/worldbook.js', 'engines/ledger.js', 'engines/timeline.js', 'engines/entities.js', 'engines/preset.js', 'engines/chatcache.js', 'engines/pmem.js', 'engines/rules.js', 'engines/theme.js', 'engines/summarizer.js',
   'engines/chapters.js', 'engines/opinion.js', 'engines/bridge.js', 'engines/lonsha-reader.js', 'engines/direct-event.js', 'engines/editor-faction.js', 'engines/editor-events.js', 'engines/inspector-state.js', 'engines/tool-snapshot.js', 'engines/tool-analyzer.js', 'engines/tool-import.js', 'engines/inject-inspector.js', 'engines/inject-budget-tables.js', 'engines/inject-budget.js', 'engines/tool-diag-tables.js', 'engines/tool-diag.js', 'engines/contract-audit.js', 'engines/memory-sampler.js', 'engines/sampler-check.js', 'engines/inject-channel.js', 'engines/inject-slot-audit.js', 'engines/proactive.js', 'engines/wb-inject.js', 'engines/entry-router.js', 'engines/kaleidoscope.js',
@@ -8438,6 +8441,11 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   本名单四处副本（tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /
       //   engines/tool-diag-tables.js OPTIONAL_EXPORTS / tests/module-cycle-gate.js UI_NS）。
       'panelCharForgePage',
+      // v2.648.0（V37 OPV37-14）：时间轴页（ui/pages/timeline-page.js）。与上面几条同批 ——
+      //   本名单四处副本（tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /
+      //   engines/tool-diag-tables.js OPTIONAL_EXPORTS / tests/module-cycle-gate.js UI_NS）。
+      'panelTimelinePage',
+      'panelWorldCollisionBlock',
       // v2.542.0：玩家面手札 / 开发者面工作台外壳（ui/journal.js / ui/console.js）。
       //   与前六条同型：无头环境不装载 ⇒ 合法缺席，必须进本名单与 export-contract 的 OPTIONAL
       //   （两处口径有互相比较的判据）。二者的 ns 目前**零读取方**——它们由 index.js 的装载
@@ -23822,6 +23830,13 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v37-op05-v2648.js');
     await runScript('./v37-op06-v2648.js');
     await runScript('./v37-op08-v2648.js');
+    // V37 B5（v2.648.0）：五项专锁 —— 三个引擎 + 两个页面/块。
+    //   必须进这里：不进调用清单的锁只在手跑时绿，全量回归看不到它（= 等于没锁）。
+    await runScript('./v37-ex13-v2648.js');
+    await runScript('./v37-ex14-v2648.js');
+    await runScript('./v37-ex15-v2648.js');
+    await runScript('./v37-op14-v2648.js');
+    await runScript('./v37-op15-v2648.js');
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

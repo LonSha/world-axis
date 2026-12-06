@@ -19,7 +19,8 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VER = '2.588.0';
+  // V37 B5：本页新增「路网与断点」块（routeRecompute 的唯一产品读面）。
+  const VER = '2.648.0';
 
   // 上一次操作的读数（模块级：面板重绘不丢，跨页切回来也还在，但**不进存档**——它是交互痕迹）
   const LAST = { kind: '', at: 0, ok: null, text: '' };
@@ -120,6 +121,44 @@
       + '</div>';
   }
 
+  // V37 B5（EXV37-14）：路网与断点 —— **routeRecompute 在产品源面的唯一读面**。
+  //   为什么放在这一页：地图页已经是「按文档画五层」的入口，路网就是其中一层。
+  //   为什么必须真读：引擎只在 ui/pages/ 子目录里有读者时，静态读面看不见 ⇒ 会被判「零读 ns」。
+  //   读数纪律：路条数取 roads().count（已滤掉缺 from/to 的几何边，不自己数）、
+  //   断点条数取 blocked().count；地貌引擎缺席时**判不了，不当作 0**。
+  function roadBoard() {
+    const rr = WA.routeRecompute;
+    if (!rr || typeof rr.roads !== 'function') {
+      return '<p class="wa-dim" data-wa-road="absent">路网读不到（engines/route-recompute.js 未装载）—— 这不是「没有路」，是读数缺口。</p>';
+    }
+    let rd = null, bl = null;
+    try { rd = rr.roads(); } catch (e) { rd = { ok: false, reason: 'threw' }; }
+    if (!rd || rd.ok !== true) {
+      return '<p class="wa-dim" data-wa-road="noreads">路网读不到：' + esc((rd && rd.reason) || '?')
+        + '（atlas 与地图文档里都没有带 from/to 的路）。</p>';
+    }
+    try { bl = (typeof rr.blocked === 'function') ? rr.blocked(rd.roads) : null; } catch (e) { bl = { ok: false, reason: 'threw' }; }
+    const st = (typeof rr.stat === 'function') ? rr.stat() : null;
+    const cuts = (bl && bl.ok === true) ? (bl.blocked || []) : null;
+    const line = '<div class="wa-dim" data-wa-road="board">路网 <b>' + n(rd.count) + '</b> 条（来源 ' + esc(rd.source || '?') + '）'
+      + (cuts === null
+        ? (' · 断点判不了：' + esc((bl && bl.reason) || 'blocked-absent') + '（没有地貌重塑就读不出哪条路被掐断，<b>不当作 0</b>）')
+        : (' · 断点 <b>' + cuts.length + '</b> 处'))
+      + (st ? (' · 重算 <b>' + n(st.recomputes) + '</b> 次' + (st.lastReason ? ('（最近一次：' + esc(st.lastReason) + '）') : '')) : '')
+      + '</div>';
+    const list = (cuts && cuts.length)
+      ? ('<details data-wa-road-cuts><summary>被掐断的路（' + cuts.length + '）</summary><ul>'
+        + cuts.slice(0, 12).map(function (x) {
+          const rup = x.rupture ? ('（' + esc(x.rupture.kind || '?') + '，严重度 ' + n(x.rupture.severity) + '）') : '';
+          return '<li data-wa-cut="' + esc(x.id) + '"><b>' + esc(x.from) + ' → ' + esc(x.to) + '</b>' + rup + '</li>';
+        }).join('')
+        + (cuts.length > 12 ? ('<li class="wa-dim">…另有 ' + (cuts.length - 12) + ' 处</li>') : '')
+        + '</ul></details>')
+      : '';
+    return line + list
+      + '<div class="wa-dim">读法：断点是从最短路里**摘掉**的边 —— 摘掉之后还能不能到、要多走几跳、代价多少，由重算按起终点现算；不预存第二套路网。</div>';
+  }
+
   function render() {
     const viewEditor = WA.mapEditor;
     const viewGenerator = WA.mapGenerator;
@@ -201,7 +240,8 @@
       + '</div>';
 
     return '<section><h3>人在哪</h3>' + peopleBoard() + '</section>'
-      + '<section><h3>地方图志</h3>' + localGazette() + '</section>' + head + bar + setBar + out + stat
+      + '<section><h3>地方图志</h3>' + localGazette() + '</section>'
+      + '<section><h3>路网与断点</h3>' + roadBoard() + '</section>' + head + bar + setBar + out + stat
       + '<div id="wa-map-canvas" class="wa-map-canvas" style="height:420px;overflow:auto;border:1px solid rgba(255,255,255,0.08);border-radius:6px;margin-top:8px">' + canvas + '</div>'
       + '<div class="wa-dim">读法：面（水/区/街区）在下、路（线）在中、点（POI）在上；每个面/点都带 data-name，可在控制台按名字查。</div>'
       + '<textarea id="wa-map-json" class="wa-input" title="生成结果原文（只读）—— 逐条 addPoly/addRect/addRoad/addPoi，点「导出」后可复制" style="display:none;width:100%;height:120px;margin-top:6px" readonly></textarea>';
@@ -327,7 +367,7 @@
   }
 
   WA.panelMapPage = {
-    localGazette, peopleBoard,
+    localGazette, peopleBoard, roadBoard,
     render: render,
     bind: bind,
     /** 只读快照（给锁与诊断用；不含 DOM）。 */
@@ -336,6 +376,8 @@
         last: { kind: LAST.kind, ok: LAST.ok, text: LAST.text, at: LAST.at },
         hasEditor: !!(WA.mapEditor && typeof WA.mapEditor.doc === 'function'),
         hasGenerator: !!(WA.mapGenerator && typeof WA.mapGenerator.generate === 'function'),
+        // V37 B5：路网读面是否在线（缺它就说明 routeRecompute 没装载，页面会自己报读数缺口）。
+        hasRoute: !!(WA.routeRecompute && typeof WA.routeRecompute.roads === 'function'),
         counts: (WA.mapEditor && typeof WA.mapEditor.counts === 'function') ? WA.mapEditor.counts() : null
       };
     },

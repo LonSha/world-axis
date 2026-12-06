@@ -11,6 +11,27 @@
 //   存在但跑不到的码，要么把它变可达，要么明记为不可达并钉住它为何不可达。
 //   不能静默留着——从未被观察过的码，下一次被改成别的意思也没人知道。
 const DEAD = {
+  // ── v2.648.0（V37 B5）：三个新引擎里**结构不可观测**的四个码 ─────────────
+  //   为什么不可观测、而不是「没写见证」：它们的 reason 只落在内部 key 里，
+  //   产品面从不把它透传出去 —— 调用方拿到的是 ok:false 或 null 分，读不到「为什么」。
+  //   按本表纪律：不删、只登记并钉住前提；哪天有人把它们接进返回体，anchor 就会失效，
+  //   门禁以 deadLeak 叫醒。
+  'no-taboo': {
+    anchor: "let landed = { ok: false, reason: 'no-taboo' };",
+    why: 'engines/era-shift.js tabooColumn 的兜底初值；EPOCHS 四个纪元的 taboo 全部有值，产品面无分支能产出它'
+  },
+  'lock-absent': {
+    anchor: "return { ok: false, reason: 'lock-absent', fit: 0 };",
+    why: 'engines/event-collision.js lockFit 的缺席分支；reason 只留在 keyOf 的内部 key 上，collide/order 的返回体从不透传'
+  },
+  'floor-absent': {
+    anchor: "return { ok: false, reason: 'floor-absent', score: null, top: null };",
+    why: 'engines/event-collision.js rankOf 的缺席分支；score 为 null 时只影响排序，reason 不进返回体'
+  },
+  'floor-refused': {
+    anchor: "return { ok: false, reason: 'floor-refused', score: null, top: null };",
+    why: 'engines/event-collision.js rankOf 的拒收回执；同 floor-absent，只影响排序不透传'
+  },
   // v2.647.0（V37 B2）：`livelihood-absent` —— **UI 分支的兜底初值，产品装载面不可达**。
   //   它出现在 ui/journal.js 的「打点」写成功之后：「世界写成功了，再记一笔账」。
   //   为什么不可达：`WA.livelihood.ledger` 在 engines/livelihood.js:266 的导出面上恒在
@@ -11318,6 +11339,105 @@ function runWitness(WA, opts) {
         try { WA[k].setSettings(keep[k]); } catch (e) { /* 还原失败不静默：下面的读数会当场露出来 */ }
       });
     }
+  }
+  // ── v2.648.0（V37 B5）：EXV37-13 / 14 / 15 三个新引擎的拒收码 ─────────────
+  //   为什么逐条见证：新码既不见证也不入死表 ⇒ 本门禁报「无归属」；
+  //   把新码丢进存量基线等于把新债记成旧债（台账不得比现实胖）。
+  //   每条都用**产品真 API** 跑出来；会写存档的（era-shift 切换 / collide 记日志）
+  //   跑完清回原态，不给后面的见证留残留。
+  {
+    const ES = WA.eraShift;
+    function __resetEra() {
+      try { WA.store.transact(function (d) { delete d.eraShift; return true; }); }
+      catch (e) { /* 清不掉就带着残留跑：见证只认「跑出的码」 */ }
+    }
+    want('bad-epoch', 'V37 EXV37-13：表外纪元整次拒收，并带出可选词表');
+    trip('bad-epoch', function () { __resetEra(); return ES.shift('no-such-epoch').reason; });
+
+    want('same-epoch', 'V37 EXV37-13：同纪元重复切换拒收（时间轴不许刷假标记）');
+    trip('same-epoch', function () {
+      __resetEra();
+      ES.shift('anarchy_fracture');
+      return ES.shift('anarchy_fracture').reason;
+    });
+
+    want('etiquette-absent', 'V37 EXV37-13：etiquette 缺席时忌栏如实报「没落地」');
+    trip('etiquette-absent', function () {
+      __resetEra();
+      const keep = WA.etiquette;
+      try {
+        WA.etiquette = null;
+        const r = ES.shift('warlord_collapse');
+        return (r && r.columns && r.columns.taboo && r.columns.taboo.landed) ? r.columns.taboo.landed.reason : '';
+      } finally { WA.etiquette = keep; __resetEra(); }
+    });
+
+    want('etiquette-threw', 'V37 EXV37-13：etiquette 抛错时忌栏如实报 threw（不静默当成功）');
+    trip('etiquette-threw', function () {
+      __resetEra();
+      const keep = WA.etiquette;
+      try {
+        WA.etiquette = { register: function () { throw new Error('wit-etiquette'); } };
+        const r = ES.shift('warlord_collapse');
+        return (r && r.columns && r.columns.taboo && r.columns.taboo.landed) ? r.columns.taboo.landed.reason : '';
+      } finally { WA.etiquette = keep; __resetEra(); }
+    });
+  }
+  {
+    const RR = WA.routeRecompute;
+    want('roads-absent', 'V37 EXV37-14：atlas 与地图文档都没有路网端点 ⇒ 报 roads-absent（不编路）');
+    trip('roads-absent', function () {
+      const a = WA.atlas, m = WA.mapEditor;
+      try { WA.atlas = null; WA.mapEditor = null; return RR.roads().reason; }
+      finally { WA.atlas = a; WA.mapEditor = m; }
+    });
+
+    want('geo-absent', 'V37 EXV37-14：地貌引擎缺席 ⇒ 断点清单报 geo-absent（不猜哪条断）');
+    trip('geo-absent', function () {
+      const g = WA.geophysicalReshaping;
+      try {
+        WA.geophysicalReshaping = null;
+        return RR.blocked([{ id: 'wit-r1', from: 'A', to: 'B' }]).reason;
+      } finally { WA.geophysicalReshaping = g; }
+    });
+
+    want('no-terrain', 'V37 EXV37-14：路径上没有任何可识别地形 ⇒ 代价报 no-terrain');
+    trip('no-terrain', function () {
+      const r = RR.recompute({ from: 'A', to: 'B', roads: [{ id: 'wit-rt', from: 'A', to: 'B', lane: 'zzz' }] });
+      return (r && r.cost) ? r.cost.reason : '';
+    });
+
+    want('haul-risk-absent', 'V37 EXV37-14：haul-risk 缺席 ⇒ 路照算、代价如实报 haul-risk-absent');
+    trip('haul-risk-absent', function () {
+      const h = WA.haulRisk;
+      try {
+        WA.haulRisk = null;
+        const r = RR.recompute({ from: 'A', to: 'B', roads: [{ id: 'wit-hr', from: 'A', to: 'B', lane: 'road' }] });
+        return (r && r.cost) ? r.cost.reason : '';
+      } finally { WA.haulRisk = h; }
+    });
+  }
+  {
+    const EC = WA.eventCollision;
+    want('interrupt-absent', 'V37 EXV37-15：抢话引擎缺席 ⇒ 留痕如实报 interrupt-absent（不假装记了）');
+    trip('interrupt-absent', function () {
+      const ic = WA.interruptCost;
+      try {
+        WA.interruptCost = null;
+        return EC.collide({ a: { id: 'wit-ia', persons: [{ who: '甲', status: 1 }] },
+          b: { id: 'wit-ib', persons: [{ who: '乙', status: 0 }] } }).landed.reason;
+      } finally { WA.interruptCost = ic; }
+    });
+
+    want('no-persons', 'V37 EXV37-15：两件都没有在场者 ⇒ 裁决成立、留痕说清没人可记');
+    trip('no-persons', function () {
+      return EC.collide({ a: { id: 'wit-np1' }, b: { id: 'wit-np2' } }).landed.reason;
+    });
+
+    want('same-event', 'V37 EXV37-15：同一件事跟自己裁 ⇒ same-event（不许自己挤自己）');
+    trip('same-event', function () {
+      return EC.collide({ a: { id: 'wit-same' }, b: { id: 'wit-same' } }).reason;
+    });
   }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
