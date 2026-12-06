@@ -149,7 +149,7 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 | B1 | EXV37-01/02/03 + OPV37-01/02 | 关系有走向（人最先被看见） | ✅ 已收口（5/5；专锁 ex01 44/44 · ex02 43/43 · ex03 35/35；player-world 69/69；people 页两块 + 世界页第十三块） |
 | B2 | EXV37-04/05/06 + OPV37-03/09 | 势力会分、会修、会追 | ✅ 已收口（5/5；专锁 ex04 38/38 · ex05 37/37 · ex06 42/42；player-action 141/141；世界页第十四块 + 打点动作） |
 | B3 | EXV37-07/08/09 + OPV37-04/07 | 钱有过程 | ✅ 已收口（5/5；专锁 ex07 47/47 · ex08 44/44 · ex09 40/40；op04 71/71 · op07 69/69；player-world 78/78；资产页「价与债」+ 动作页「还价」+ 世界页第十五块「制度与修复」） |
-| B4 | EXV37-10/11/12 + OPV37-05/06/08 | 身体与认知有状态 | ⏳ 进行中（5/6：ex10 ✅ · ex11 65/65 ✅ · ex12 58/58 ✅ · op05 34/34 ✅ · op06 59/59 ✅；剩 op08） |
+| B4 | EXV37-10/11/12 + OPV37-05/06/08 | 身体与认知有状态 | ✅ 已收口（6/6；专锁 ex10 ✅ · ex11 65/65 · ex12 58/58 · op05 34/34 · op06 59/59 · op08 92/92） |
 | B5 | EXV37-13/14/15 + OPV37-14/15 | 时间走了世界跟着变 | ⏳ 未开工 |
 | B6 | EXV37-16/17/18 + OPV37-10/11/12/13/16/17/18 | 叙事会催收 + 找得到 | ⏳ 未开工 |
 
@@ -162,4 +162,9 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 > `--grep injury-state` **0 台不可见**（op05 开工前 1 台）；`--grep meme-contagion` / `--grep memory-wear` 仍各 1 台，留待 op06 的「我知道什么」块接通。
 > B4 读数（op06 落地后，上排是 op05 收口值）：引擎 675 / 有 ns 593 / 玩家面可见 **425** / 不可见 168（可玩类 409 / 124；基础设施类 16 / 44）。
 > 逐台 `--grep` 归零：`injury-state` · `memory-tiers` · `memory-wear` · `meme-contagion` · `psyche-dissociation` 全部 **0 台不可见**（op06 开工前后三台各 1 台）。
-> 被牵动门禁（全绿）：dead-export-gate ✓（dead 2232 / uiDead 6 / dataOnly 1022）· module-cycle-gate ✓（文件 760 / 提供方 803 / 账本 723 / 边 5692 · 装载期 662 / 调用期 5030 / ns 面漂移 0 / 环 无 / 恒等式 平）· module-registry-gate pass（文件 712 / ns 723 / 装载期边 662 / 硬边 0 / 调用期引用 1063 / 结构问题 32）· export-contract EXIT=0 · o8-consumer-gate 38/38 · ns-consumer-ledger-v2400 pass（72）。
+> op08 落地读数（上排是同批 op06 收口值）：引擎 675 / 有 ns 593 / 玩家面可见 **426** / 不可见 **167**（可玩类 410 / 123；基础设施类 16 / 44）；读面 33 个文件 / 536 个 ns。
+> `--grep economy` 与 `--grep injury-state` **各 0 台不可见**（op08 开工前 economy 仍有 1 台：`purse`/`charge` 两个口子没有玩家面路径）。
+> op08 专锁 92 条：A 10（装载面）· B 15（渲染面：没伤不摆块 / 念四个数 / 已愈不摆按钮 / 关着与缺席分开 / 钱囊读不出来就不写那一行 / 两处伤两个按钮 / 有行分支也挂 / 零写）· D 12（引擎行为：诊金与严重度同集、表外 null、不倒挂、charge 扣对与拒绝赊账、purse 同源、treat 前进且留疤、已愈不重复计）· E 8（四条拒收理由 + 两条缺口，且四道闸有次序：没医 → 太重 → 无价 → 扣款）· F 5（回执三态）· G 10（真引擎穿页面）· H 10（**把 do-heal 分支切出来真跑**：没医 / 分诊关着 / 断肢 / 没钱 / 正常 / 钱扣了没治成 / 已愈 / 伤不在了 / 没带部位）· N 12（顺序倒置两次 / 表外给 0 / 赊账 / 洗掉疤 / 已愈也列 / 诊金写死 / 拿掉无价闸 / 放行断肢 / 不检查收款结果）。
+> op08 的两个真缺口（都是**门禁先咬出来的**，不是我想到的）：① `economy.purse` 一开始只有页面代码在写、产品面零读 —— dead-export 把它判成「新增死导出」，于是补进求医块（念「你身上有 N」）并加 A10/B14/B15/G10 四条判据；② 测试用 `injuryState.setSettings` 关开关，被 o8 读成「已登记的设置口出现过期消费者」——改为注入 `settingsBus` 形态（生产里就是这条路），登记表零改动。
+> 被牵动门禁（全绿）：reject-code-gate ✓（产品 733 / 码 2067 / 见证 1110 / 死表 55 / 基线 947，**零新码**）· module-registry-gate pass（文件 715 / ns 726 / 装载期边 665 / 硬边 0 / 调用期引用 1069 / 结构问题 32）· module-cycle-gate ✓（文件 763 / 提供方 806 / 读面 782 / 边 5726 = 665 + 5061 / LOAD_ORDER 699 / 环 无 / 恒等式 平）· dead-export-gate ✓（dead **2242** / uiDead 6 / dataOnly 1044 / 证据 2248）· export-contract EXIT=0 · consumer-types 513 条（重建后核对通过）· o8-consumer-gate 38/38 · loose-readings 全绿。
+> B4 开工时的门禁基线（ex10 开工前，留着对照）：dead-export-gate ✓（dead 2232 / uiDead 6 / dataOnly 1022）· module-cycle-gate ✓（文件 760 / 提供方 803 / 账本 723 / 边 5692 · 装载期 662 / 调用期 5030 / ns 面漂移 0 / 环 无 / 恒等式 平）· module-registry-gate pass（文件 712 / ns 723 / 装载期边 662 / 硬边 0 / 调用期引用 1063 / 结构问题 32）· export-contract EXIT=0 · o8-consumer-gate 38/38 · ns-consumer-ledger-v2400 pass（72）。

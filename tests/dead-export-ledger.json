@@ -15834,14 +15834,6 @@
       "tref": 4,
       "own": 1
     },
-    "surgicalTriage.view": {
-      "reason": "self-only",
-      "detail": "engines/surgical-triage.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/surgical-triage.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "survey.reload": {
       "reason": "self-only",
       "detail": "engines/survey.js 内部自用、外部零引用（过度导出）",
@@ -17998,6 +17990,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1043
+    "dataOnly": 1044
   }
 }

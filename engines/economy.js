@@ -651,6 +651,45 @@
     // v2.231.0（OPT-8）：当前世界的经济定义（读配方声明；未声明 ⇒ 沿用上面两个旧常量）
     //   消费方：面板（显示货币与配方）、诊断（读数）、供应链（未知配方带出的可选面）
     economySpec: spec, money: money, declaredBase: declaredBase, recipeOf: recipeOf, recipeKeys: recipeKeys,
+    /** 只读：某人的钱囊（复用内部 `purseOf`，不另开一张表）。
+     *   v2.648.0（OPV37-08）新增：`ui/journal.js` 的「求医」要判「钱够不够」，
+     *   而此前经济引擎只对外给货价、不给人的余额 —— 页面只能猜，猜出来的「付得起」比拒收更糟。
+     *   口径：只读不改（不调 transact）；没有这个人 ⇒ `unknown-person`（不是「他没钱」）。 */
+    /** 收款：从某人钱囊扣 `amount`（只扣够的，不赊账）。
+     *   v2.648.0（OPV37-08）新增：`ui/journal.js` 的「求医」要真收诊金 ——
+     *   没有收款口就只能「说收了但钱没动」，那比不收更糟（玩家会以为账已经结过）。
+     *   口径与 `buy` 同规：先读余额、不足返 `cannot-afford`；成功仅一条回执，不写订单。
+     *   为什么不复用 `livelihood.ledgerView().balance`：那是**记账结余**（进 − 出），不是钱囊；
+     *   `buy` 扣的是 `people[...].resources`。求医要真扣款，就必须与 `buy` 同一处 ——
+     *   两套数不同源，不合并（合并等于替两本账选一个主子，那是另一件事，需单独一轮）。 */
+    charge: function (who, amount, note) {
+      const name = clean(who, 60);
+      const n = num(amount);
+      if (!name) { noteFault('missing-who'); return { ok: false, reason: 'missing-who' }; }
+      if (n === null || n < 0) { noteFault('bad-amount'); return { ok: false, reason: 'bad-amount', got: amount }; }
+      let out = null;
+      WA.store.transact(function (draft) {
+        const p = personOf(name, draft);
+        if (!p) { out = { ok: false, reason: 'unknown-person', who: name }; return false; }
+        const pur = (p.resources && typeof p.resources === 'object') ? p.resources : (p.resources = {});
+        const unit = money();
+        const have = +((pur[unit] || 0)).toFixed(2);
+        if (have < n) { out = { ok: false, reason: 'cannot-afford', want: n, have: have }; return false; }
+        pur[unit] = +(have - n).toFixed(2);
+        out = { ok: true, who: name, paid: n, left: pur[unit], unit: unit, note: String(note || '') };
+        return true;
+      }, 'economy:charge');
+      return out || { ok: false, reason: 'store-unavailable' };
+    },
+    purse: function (who) {
+      const name = clean(who, 60);
+      if (!name) return { ok: false, reason: 'missing-who' };
+      const p = personOf(name);
+      if (!p) return { ok: false, reason: 'unknown-person', who: name };
+      const res = (p.resources && typeof p.resources === 'object') ? p.resources : {};
+      const unit = money();
+      return { ok: true, who: name, unit: unit, amount: Number(res[unit] || 0), all: Object.assign({}, res) };
+    },
     getSettings: settings, setSettings: function (patch) { return saveSettings(Object.assign(settings(), patch || {})); },
     stock: stock, price: price, buy: buy, craft: craft, tick: tick,
     route: route, markRoute: markRoute, ship: ship,

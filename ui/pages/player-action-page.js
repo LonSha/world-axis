@@ -55,6 +55,59 @@
     const s = String(state == null ? '' : state);
     return TIER[s] ? s : '';
   }
+  /**
+   * 求医（v2.648.0 · OPV37-08）。
+   *   它治的缺口：伤情在引擎里会从「伤」走到「感染」「残」，而玩家在行动面上
+   *   一个口子都没有 —— 只能看着剩回合往下掉。
+   *
+   *   三条纪律：
+   *     ① **只摆按钮、零写**：治不治、钱够不够、这地方下不下得了手，全在点击时重判
+   *        （`ui/journal.js` 的 do-heal）；页面不替玩家治、不替医者开价。
+   *     ② **诊金从引擎念**（`injuryState.feeOf(sev)`，与严重度同一张表），
+   *        页面不自己乘一个价 —— 两套价就是两个定价真源。
+   *     ③ **已「愈」的不列**：疤还在，但没东西可求医了（疤不该长出一个按钮）。
+   */
+  function healBlock(s, esc, sec, who) {
+    const r = (function () {
+      try {
+        return (WA.injuryState && typeof WA.injuryState.read === 'function')
+          ? WA.injuryState.read({ who: who }) : null;
+      } catch (e) { return null; }
+    })();
+    if (!r || r.ok !== true || !Array.isArray(r.rows)) return '';
+    if (r.reason === 'disabled') {
+      return sec('求医', '<p class="wj-hint">伤情记录关着（不是「你没伤」）—— 关着就没法求医，先去设置里打开。</p>');
+    }
+    const hurt = r.rows.filter(function (x) { return x && x.state !== 'healed'; });
+    if (!hurt.length) return '';
+    let unit = '';
+    try { unit = (WA.economy && typeof WA.economy.money === 'function') ? String(WA.economy.money() || '') : ''; } catch (e) { unit = ''; }
+    // 钱囊：只读（`economy.purse`，与 `charge` 同一张表）。
+    //   为什么摆出来：玩家要先知道「我付不付得起」才谈得上决定去不去求医；
+    //   读不出来（引擎不在 / 没这个人）就**不写这一行** —— 写个 0 等于替他断定「你没钱」。
+    let have = null;
+    try {
+      if (WA.economy && typeof WA.economy.purse === 'function') {
+        const pr = WA.economy.purse(who);
+        if (pr && pr.ok === true && typeof pr.amount === 'number') have = pr.amount;
+      }
+    } catch (e) { have = null; }
+    const items = hurt.map(function (x) {
+      const fee = (WA.injuryState && typeof WA.injuryState.feeOf === 'function') ? WA.injuryState.feeOf(x.sev) : null;
+      const feeText = (fee === null) ? '诊金读数不可用（这个档次不在价目表上）' : ('诊金 ' + fee + (unit ? ' ' + unit : ''));
+      const stay = (x.left != null && x.cap) ? ('（剩 ' + x.left + '/' + x.cap + ' 回合）') : '';
+      return '<li><b>' + esc(String(x.partLabel || x.part)) + '</b><span>'
+        + esc(String(x.stateLabel || x.state) + stay) + '</span>'
+        + ' <span class="wj-hint">' + esc(feeText) + '</span>'
+        + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-heal" data-part="' + esc(String(x.part)) + '"'
+        + ' aria-label="' + esc('求医：' + String(x.partLabel || x.part)) + '">求医</button></li>';
+    }).join('');
+    const purseLine = (have === null) ? '' : ('<p class="wj-hint">你身上有 '
+      + esc(String(have) + (unit ? ' ' + unit : '')) + ' —— 诊金按上面各处的价，点「求医」时才真收。</p>');
+    return sec('求医（' + hurt.length + ' 处伤）', '<ul class="wj-list">' + items + '</ul>' + purseLine
+      + '<p class="wj-hint">点「求医」只是开口：有没有医者、钱够不够、这伤重不重，点了才知道 ——'
+      + '治不治得住是世界里的事，不是按钮。</p>');
+  }
   function page(s, ctx) {
     ctx = ctx || {};
     // ③ 注入契约：esc/sec/empty 由 ui/journal.js 给，本页**不自带兜底**
@@ -112,10 +165,12 @@
       const pur = pursueBlock(s, esc, sec);
       // 还价块同理：行动桌 0 项不等于摊上没生意（摆摊不在行动桌的六族里）。
       const bar = bargainBlock(s, esc, sec, place);
+      // 求医块与行动桌无关：行动桌 0 项而身上还在流血，正是最需要开口的时候。
+      const heal = healBlock(s, esc, sec, who);
       if (!total) {
-        return empty('行动桌在册 0 项 —— 六族来源此刻都没有可办的事（不是读不到）。') + off + pur + bar;
+        return empty('行动桌在册 0 项 —— 六族来源此刻都没有可办的事（不是读不到）。') + off + pur + bar + heal;
       }
-      return empty('行动桌在册 ' + total + ' 项，但一行都没投影出来（投影面缺口）。') + off + pur + bar;
+      return empty('行动桌在册 ' + total + ' 项，但一行都没投影出来（投影面缺口）。') + off + pur + bar + heal;
     }
 
     // 按三档分组。引擎给的顺序是族顺序，这里按「能做 → 要准备 → 做不了」重排，
@@ -166,6 +221,7 @@
     html += srcBlock(s, esc, sec);
     html += pursueBlock(s, esc, sec);
     html += bargainBlock(s, esc, sec, place);
+    html += healBlock(s, esc, sec, who);
     return html;
   }
 

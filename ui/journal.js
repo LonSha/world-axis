@@ -1080,6 +1080,103 @@
     //      **不认页面上的旧价** —— 页面自己算一个「压到多少」就是第二个定价真源；
     //   ③ **谈崩要说清痕**：关系账记没记上，都当作结果的一部分念出来。
     //      谈崩了但世界没记住，比谈崩更需要被看见。
+    // 求医（OPV37-08）：重查 → 三条拒收理由 → 真扣诊金 → 真治 → 回执。
+    //   三条理由各有真源，一个都不许编：
+    //     没医：surgicalTriage 这一层在不在 / 分诊开不开；
+    //     太重：断肢（severed）这里下不了手；
+    //     没钱：`economy.purse` 的余额与 `injuryState.feeOf(sev)` 的诊金对比。
+    if (a === 'do-heal') {
+      e.preventDefault();
+      if (!WA.injuryState || typeof WA.injuryState.read !== 'function' || typeof WA.injuryState.treat !== 'function') {
+        toast('伤情引擎不在场（injuryState 未装载）—— 接线缺口，不是没人能治。');
+        return;
+      }
+      const part = String(t.dataset.part || '');
+      if (!part) { toast('这个按钮没带部位。'); return; }
+      if (t.disabled) { return; }
+      t.disabled = true;
+      const host = WA.mainWin || window;
+      let who = '';
+      try {
+        const c = host.SillyTavern && typeof host.SillyTavern.getContext === 'function'
+          ? host.SillyTavern.getContext() : null;
+        who = c && c.name1 ? String(c.name1).trim() : '';
+      } catch (err) { who = ''; }
+      if (!who) { t.disabled = false; toast('读不到玩家身份，先不开口。'); return; }
+      // ① 重查：这一处伤此刻还在、还不是「愈」（页面可能停在上一轮）。
+      let cur = null;
+      try { cur = WA.injuryState.read({ who: who }); } catch (err) { cur = null; }
+      if (!cur || cur.ok !== true) {
+        t.disabled = false; render();
+        toast('伤情读不出来（' + String((cur && cur.reason) || 'no-return') + '），先不开口。');
+        return;
+      }
+      const row = (Array.isArray(cur.rows) ? cur.rows : []).filter(function (x) { return x && String(x.part) === part; })[0];
+      if (!row) { t.disabled = false; render(); toast('这一处伤不在了（可能已经好了）。'); return; }
+      if (row.state === 'healed') { t.disabled = false; render(); toast('这一处已经「愈」了 —— 疤还在，但没东西可治。'); return; }
+      // ② 没医：分诊这一层在不在、开不开。
+      if (!WA.surgicalTriage || typeof WA.surgicalTriage.view !== 'function') {
+        t.disabled = false;
+        toast('这地方没有能下手的人（surgicalTriage 未装载）—— 不是「你这伤不用治」。');
+        return;
+      }
+      let tri = null;
+      try { tri = WA.surgicalTriage.view(); } catch (err) { tri = null; }
+      if (!tri || tri.ok !== true) {
+        t.disabled = false;
+        toast('分诊台读不出来（' + String((tri && tri.reason) || 'no-return') + '），先不开口。');
+        return;
+      }
+      if (tri.enabled === false) {
+        t.disabled = false;
+        toast('这地方的手术台关着（分诊未启用）—— 关着不等于你的伤不重。');
+        return;
+      }
+      // ③ 太重：断肢这里下不了手（要专门的外科条件，本仓还没有 —— 不假装能治）。
+      if (String(row.sev) === 'severed') {
+        t.disabled = false;
+        toast('这处伤太重了（断肢），这里下不了手 —— 得找能做外科的人，不是钱的事。');
+        return;
+      }
+      // ④ 没钱：诊金与余额都从引擎念；任何一边读不出来就不收钱也不动手。
+      const fee = (typeof WA.injuryState.feeOf === 'function') ? WA.injuryState.feeOf(row.sev) : null;
+      if (fee === null) {
+        t.disabled = false;
+        toast('这个伤档次不在价目表上（feeOf 返回 null）—— 不替你估一个价。');
+        return;
+      }
+      if (!WA.economy || typeof WA.economy.charge !== 'function') {
+        t.disabled = false;
+        toast('收款口不可用（economy.charge 未装载）—— 不说「收过了」但钱没动。');
+        return;
+      }
+      // ⑤ 真扣诊金：先扣款再治 —— 扣失败就不治（不许「治了没收钱」）。
+      const pay = WA.economy.charge(who, fee, '诊金：' + String(row.partLabel || part));
+      if (!pay || pay.ok !== true) {
+        t.disabled = false; render();
+        if (pay && pay.reason === 'cannot-afford') {
+          toast('钱不够：诊金 ' + String(pay.want) + ' ' + String(pay.unit || '')
+            + '，你身上有 ' + String(pay.have) + ' —— 治不起，伤还在。');
+        } else {
+          toast('没收成钱（' + String((pay && pay.reason) || 'no-return') + '），所以没治。');
+        }
+        return;
+      }
+      // ⑥ 真治：状态机前进（伤/感染 → 愈），疤保留。
+      const r = WA.injuryState.treat({ who: who, part: part, by: 'clinic' });
+      t.disabled = false;
+      if (!r || r.ok !== true) {
+        render();
+        toast('钱扣了（' + String(pay.paid) + ' ' + String(pay.unit || '') + '），但没治成（'
+          + String((r && r.reason) || 'no-return') + '）—— 这一笔得记着讨回来。');
+        return;
+      }
+      render();
+      toast('治好了「' + String(row.partLabel || part) + '」：' + String(r.from || row.state) + ' → 愈'
+        + (r.scar ? '；疤留着。' : '。')
+        + ' 诊金 ' + String(pay.paid) + ' ' + String(pay.unit || '') + '（剩 ' + String(pay.left) + '）。');
+      return;
+    }
     if (a === 'do-bargain') {
       e.preventDefault();
       const mode = String(t.dataset.mode || '');

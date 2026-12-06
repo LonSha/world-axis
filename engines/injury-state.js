@@ -71,6 +71,16 @@
   /** 部位中文名 —— **归引擎所有**：v2.648.0（OPV37-05）起人物页的「身体」块直接念它，
    *  页面不再自备一张部位词表（两张表就是两套账，早晚会分叉）。 */
   const PART_LABEL = { head: '头', torso: '躯干', mainHand: '主手', offHand: '副手', legs: '腿' };
+  /** 诊金表 —— **归引擎所有**：v2.648.0（OPV37-08）起「求医」动作按这张表开价。
+   *   为什么归这里：它用的是**同一张严重度词表**（SEVERITIES）；放页面或经济引擎里，
+   *   就得再抄一份词表 —— 两套词表就是两套账，迟早分叉。
+   *   表外档次 ⇒ `feeOf` 返回 null（调用方须显式给价，不猜）。 */
+  const FEE_BY_SEV = { minor: 5, laceration: 12, fracture: 25, arterialBleed: 40, severed: 80 };
+  function feeOf(sev) {
+    const k = clean(sev, 20);
+    const v = FEE_BY_SEV[k];
+    return (typeof v === 'number') ? v : null;
+  }
   const HURT_CAP = 3;        // 轻伤：不管它，3 回合转感染
   const HEAVY_CAP = 1;       // 重伤（arterialBleed / severed）：1 回合就转感染
   const INFECTED_CAP = 2;    // 感染：不管它，2 回合留残
@@ -244,7 +254,8 @@
     PARTS: PARTS.slice(), SEVERITIES: SEVERITIES.slice(), STATES: STATES.slice(),
     STATE_LABEL: Object.assign({}, STATE_LABEL), PART_LABEL: Object.assign({}, PART_LABEL),
     HURT_CAP: HURT_CAP, HEAVY_CAP: HEAVY_CAP, INFECTED_CAP: INFECTED_CAP, HEAVY_AT: HEAVY_AT, CAP: CAP_ROWS,
-    hurt: hurt, tick: tick, treat: treat, read: read, capOf: capOf,
+    FEE_BY_SEV: Object.assign({}, FEE_BY_SEV),
+    hurt: hurt, tick: tick, treat: treat, read: read, capOf: capOf, feeOf: feeOf,
     stat: statView, setSettings: saveSettings, getSettings: settings
   };
   if (typeof WA.registerModule === 'function') WA.registerModule('engines/injury-state.js', { kind: 'engine', ver: '2.647.0' });
