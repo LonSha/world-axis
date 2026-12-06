@@ -52,7 +52,7 @@
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
   const VERSION = '2.219.0';
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : (typeof v === 'string' ? v.slice(0, max || 40) : ''); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
   function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
   // v2.219.0（拓展 N5）：多站/会合的缺省时刻。**只用于「没给 at 时取当下」**——
   //   逐段耗时仍一律取自 world.transit()，本模块不按墙钟算路程（那是第二份算法）。

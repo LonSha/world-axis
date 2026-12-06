@@ -54,7 +54,7 @@
   const stat = { anchors: 0, encoded: 0, decoded: 0, captured: 0, gateClaims: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
   function refuse(reason) { stat.refused++; noteFault(reason); return { ok: false, reason: reason }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   function bucket(draft) {
     const r = draft || state();

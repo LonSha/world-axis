@@ -22,9 +22,7 @@
   }
   if (WA.settingsBus) WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
 
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   const VALID_KINDS = ['farce', 'quirk', 'subtext', 'mundane_quest'];
   const KIND_LABELS = {

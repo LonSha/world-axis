@@ -13,9 +13,7 @@
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return Date.now(); } };
   const WA = window.WorldAxis = window.WorldAxis || {};
 
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : (typeof v === 'string' ? v.slice(0, max || 60) : '');
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
 
   function personId(name) {
     const n = clean(name, 60);

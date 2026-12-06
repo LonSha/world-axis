@@ -49,7 +49,7 @@
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
   var _stat = { created: 0, advanced: 0, settled: 0, cancelled: 0, refused: 0, lastReason: '', faults: {} };
   function noteFault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   const clockNow = function (tag) { try { return WA.clock.now(tag || 'commission'); } catch (e) { return Date.now(); } };
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   function bucket(root) { var r = root || state(); if (!r.commission) r.commission = { contracts: [] }; if (!Array.isArray(r.commission.contracts)) r.commission.contracts = []; return r.commission; }

@@ -83,7 +83,7 @@
     // v2.231.0（OPT-2）：台账对账面三栏（**此前 cardSweep 只是空转**，这三栏一个都不存在）。
     swept: 0, sweptCards: 0, pendingLedger: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
   function state() { return WA.store && WA.store.get ? (WA.store.get() || {}) : {}; }
   function rows() { const m = state().elsewhere; return (m && Array.isArray(m.rows)) ? m.rows : []; }
   function rowOf(name) { const k = clean(name, 40); return rows().filter(function (r) { return r && r.name === k; })[0] || null; }

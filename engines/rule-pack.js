@@ -95,7 +95,7 @@
     //   是两件事，合成一栏就再也答不出是哪一类在动。
     schedSets: 0, schedRuns: 0, schedRefused: 0 };
   function fault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }
   /** 源指纹（与 dep-check / blueprint / seed 同族手法：FNV-1a 取低 32 位）。 */

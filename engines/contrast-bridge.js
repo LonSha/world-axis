@@ -42,10 +42,7 @@
   const WHY = ['ok', 'module-missing', 'no-dom', 'no-css', 'no-var'];
   let _stat = { reads: 0, matrices: 0, last: null };
 
-  function clean(v, max) {
-    try { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
-    catch (e) { return String(v == null ? '' : v).slice(0, max || 60); }
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function engine() {
     const C = WA.contrast;
     return (C && typeof C.contrast === 'function') ? C : null;

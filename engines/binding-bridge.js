@@ -40,10 +40,7 @@
   const WHY = ['ok', 'module-missing', 'no-store', 'empty', 'scope-drift'];
   let _stat = { audits: 0, shadows: 0, last: null };
 
-  function clean(v, max) {
-    try { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
-    catch (e) { return String(v == null ? '' : v).slice(0, max || 60); }
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function engine() {
     const B = WA.binding;
     return (B && Array.isArray(B.SCOPES) && typeof B.list === 'function') ? B : null;

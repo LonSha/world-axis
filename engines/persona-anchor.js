@@ -145,9 +145,7 @@
   function noteFault(reason) {
     stat.faults[reason] = (stat.faults[reason] || 0) + 1;
   }
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 100) : String(v || '').trim().slice(0, max || 100);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 100); }
   function state() {
     return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {};
   }

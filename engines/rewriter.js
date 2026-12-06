@@ -51,7 +51,7 @@
 
   const stat = { runs: 0, changed: 0, unchanged: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 300) : String(v == null ? '' : v).slice(0, max || 300); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 300); }
 
   /**
    * 改写一段文本。

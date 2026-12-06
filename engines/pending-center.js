@@ -95,7 +95,7 @@
   var _stat = { reads: 0, refused: 0, acts: 0, actRejects: 0, lastReason: '', faults: {}, bySource: {} };
   function noteFault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
   function noteSource(name, n) { _stat.bySource[name] = (_stat.bySource[name] || 0) + n; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }
 
   // ── 事项归一（四族形状在这里消化，调用方只见统一形状）──────

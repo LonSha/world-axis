@@ -39,7 +39,7 @@
     stat.faults[reason] = (stat.faults[reason] || 0) + 1;
     stat.lastReason = reason;
   }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v || '').slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
   function state() { return WA.store && WA.store.get ? (WA.store.get() || {}) : {}; }
 

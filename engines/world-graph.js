@@ -60,9 +60,7 @@
   if (WA.__settingsRegs) WA.__settingsRegs = WA.__settingsRegs.concat([__REG]);
   else WA.__settingsRegs = [__REG];
 
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : String(v === undefined || v === null ? '' : v).slice(0, max || 40);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
   function state() { try { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; } catch (e) { return {}; } }
   function statOf() { return Object.assign({}, _stat, { faults: Object.assign({}, _stat.faults) }); }
 

@@ -62,7 +62,7 @@
   const stat = { pushed: 0, replaced: 0, evicted: 0, rolled: 0, cleared: 0, bound: 0, rebound: 0, unbound: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; stat.blocked++; stat.lastReason = r; }
   function refuse(r) { stat.refused++; noteFault(r); return { ok: false, reason: r }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
 
   const RING = { frames: [] };   // [{ floor, at, state, fields:{} }]
 

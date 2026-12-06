@@ -53,7 +53,7 @@
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
   var _stat = { registered: 0, investigated: 0, revealed: 0, refused: 0, lastReason: '', faults: {} };
   function noteFault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   function bucket(root) { var r = root || state(); if (!r.investigation) r.investigation = { clues: [], evidence: [] }; if (!Array.isArray(r.investigation.clues)) r.investigation.clues = []; if (!Array.isArray(r.investigation.evidence)) r.investigation.evidence = []; return r.investigation; }
   function clues() { return bucket().clues || []; }

@@ -54,10 +54,7 @@
 
   let _stat = { reads: 0, views: 0, last: null };
 
-  function clean(v, max) {
-    try { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
-    catch (e) { return String(v == null ? '' : v).slice(0, max || 80); }
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   /** 引擎在场？（只做在场判定，**不**持有引用副本：引擎重装后要能读到新的） */
   function engine() {

@@ -82,7 +82,7 @@
 
   const stat = { boards: 0, planned: 0, refused: 0, lastReason: '', faults: {}, byKind: {} };
   function noteFault(code) { stat.faults[code] = (stat.faults[code] || 0) + 1; stat.refused++; stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   function knownPerson(who) { const s = state(); return !!(s.people && s.people['p_' + who]); }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }

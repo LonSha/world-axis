@@ -44,7 +44,7 @@
   const stat = { claims: 0, released: 0, merged: 0, reenters: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
   function refuse(reason) { stat.refused++; noteFault(reason); return { ok: false, reason: reason }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
   const BARRIER = { round: 0, inflight: {}, log: [], lastSig: '', lastSigVia: '' };
   function digest(s) {
     const t = String(s == null ? '' : s);

@@ -62,9 +62,7 @@
 
   const clockNow = function () { try { return WA.clock.now('diplomacy'); } catch (e) { return Date.now(); } };
   function state() { try { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; } catch (e) { return {}; } }
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : String(v == null ? '' : v).slice(0, max || 40);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
 
   const _stat = { pairs: 0, terms: 0, proposals: 0, signed: 0, refused: 0, lastReason: '', faults: {} };
   function note(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }

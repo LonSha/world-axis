@@ -67,7 +67,7 @@
     lastReason: '', faults: {}
   };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : String(v || '').trim().slice(0, max || 40); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
   function clamp(x) { return Math.max(-1, Math.min(1, x)); }
   function num(v, def) { const n = Number(v); return isFinite(n) ? n : def; }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }

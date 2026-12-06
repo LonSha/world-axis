@@ -70,9 +70,7 @@
   const _stat = { forks: 0, refused: 0, lastReason: '', faults: {} };
   function note(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
 
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   // v2.155.0 收口补记：本守卫变量名原为 `clockNow_`（带尾下划线）——全仓 177 个守卫里只有本文件与
 //   plot-gauge.js 两处是这个形态，而 G20 的声明识别面认的是仓内主流命名（clockNow/clockWall）；
 //   形态不统一之外没有别的差别。已改回主流命名，调用点同批同步（4 处）。

@@ -140,10 +140,7 @@
     const k = __stat.byKind[kind] || (__stat.byKind[kind] = { written: 0, skipped: 0, blocked: 0 });
     if (ok === true) k.written++; else if (ok === 'skip') k.skipped++; else k.blocked++;
   }
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 60)
-      : String(v == null ? '' : v).trim().slice(0, max || 60);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function settings() {
     const raw = (WA.settingsBus && typeof WA.settingsBus.read === 'function')
       ? WA.settingsBus.read(__REG) : DEF;

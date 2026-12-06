@@ -74,7 +74,7 @@
 
   const stat = { reports: 0, adjusts: 0, setups: 0, rejects: 0, passes: 0, blocks: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
   /**
    * 轮次严格判定。**刻意不用 `inputGuard.count`** —— 实测 `count('abc')===0`、`count(NaN)===0`、
    *   `count(Infinity)===0`：它把所有坏输入塌成 0，于是「轮次坏了」与「第 0 轮」在读数上同形

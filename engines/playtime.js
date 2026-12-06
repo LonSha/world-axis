@@ -88,7 +88,7 @@
   function curChatId() {
     try { return WA.store && WA.store.chatId ? String(WA.store.chatId()) : 'wa_default'; } catch (e) { return 'wa_default'; }
   }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   /**
    * 读回点（全文件唯一一处 `getItem`）。

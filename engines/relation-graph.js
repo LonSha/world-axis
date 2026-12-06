@@ -78,7 +78,7 @@
     directedPersisted: 0, directed: 0, lastReason: '', faults: {} };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; stat.blocked++; stat.lastReason = r; }
   function refuse(r) { stat.refused++; noteFault(r); return { ok: false, reason: r }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 40); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
   function hasLatin(v) { return /[A-Za-z]/.test(String(v == null ? '' : v)); }
 
   const GRAPH = { edges: [], index: {} };

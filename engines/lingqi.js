@@ -85,7 +85,7 @@
   const stat = { registered: 0, rejected: 0, routed: 0, unrouted: 0, needConfirm: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; stat.blocked++; stat.lastReason = r; }
   function refuse(r) { stat.refused++; noteFault(r); return { ok: false, reason: r }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
 
   const REG = { skills: [], byId: {} };
 

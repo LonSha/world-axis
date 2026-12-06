@@ -60,7 +60,7 @@
   const stat = { frozen: 0, scanned: 0, prepared: 0, reviewed: 0, applied: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; stat.blocked++; stat.lastReason = r; }
   function refuse(r) { stat.refused++; noteFault(r); return { ok: false, reason: r }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
 
   const JOB = { stage: 'idle', digest: '', text: '', candidates: [], spans: [], verdict: '', appliedText: '', fails: 0 };
 

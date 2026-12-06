@@ -94,7 +94,7 @@
     adapterProbes: 0, advances: 0,
     refused: 0, lastReason: '', faults: {} };
   function fault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }
   /** 时钟（与全仓同规：决策时钟优先，缺失时退回墙钟 —— 与 agency / rulePack 同款守卫）。 */

@@ -54,7 +54,7 @@
 
   const stat = { issued: 0, passed: 0, stale: 0, blocked: 0, expired: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   const tickets = {};   // ticket -> snapshot（仅内存）
   let seq = 0;

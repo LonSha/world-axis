@@ -12207,3 +12207,77 @@ C2 钉的正是「两份必须逐字相同」，这条锁这次算是把自己�
 但又冒出 5 条**新的**红（「通道清单含已配置模型」等）。查明是**前序节的夹具状态**没铺：
 `c.model === 'm'` 这个 'm' 是前面某一节塞进 mock 的模型名。⇒ **子集跑只对「自足节」等价于全量**；
 判「某节红是不是真红」要看整趟，不能拿子集结果反过来推翻整趟的读数（反过来也一样）。
+
+## R332 · v2.645.0 · 精简与降复杂度：clean 一批落地，模板收敛整批撤回
+
+**这一轮不是加能力，是减重复。** 用户新需求：清冗余、并重复、清内部防御性代码，且**先给清单再动手**。
+《精简与重构清单》先出（拟删除 / 拟合并 / 拟清理三类），本档记执行结果、**被驳回项、以及我自己打回自己的那一次**。
+
+### 一、先纠三个扫描口径（三处初判全错，推翻重算）
+
+| 初判 | 错在哪 | 正确口径 |
+|---|---|---|
+| 「35 个测试文件未被 run.js 引用」 | 漏了**二级装载面** | `tests/shard-locks-table.js` 的 `LOCKS`（36 条并行锁）与 `tests/v9-suite-2295.js` 都是入口。引用图贯通后 **768 个测试文件真孤儿 0 个** |
+| 「197 个测试断言 ≤2 条」 | 按 `assert(` 数——本仓测试不用 `assert(` | 每文件自带 `function a(cond,msg)` 计数器（或 `must1(`）。且先剔除 harness / gate / 探针库 |
+| 「291 个同名函数是重复实现」 | 按**名字**同名 | 按**函数体逐字**比对：**101 组 / 1878 个实现 / 7,673 行**。`settings`/`saveSettings` 确属真重复（函数体一字不差） |
+
+### 二、交付了什么
+
+| 批 | 内容 | 规模 | 结果 |
+|---|---|---|---|
+| A | `clean()` 的 `WA.inputGuard ? … : String(…)` **死回退**收成单向直调 | **136 处 / 136 文件**，+136 / −248 / 净 **−112 行** | **落地**。三个证据：①全仓**零测试**抹除 `inputGuard`，回退分支永不可达；②收口后与 `input-boundary-v2790` 认可的**受祝福形态**逐字一致（该锁的 `secondBreak.from` 用的就是这一句）；③每文件只动 1 处、`node --check` 136/136 |
+| B | `settings` / `saveSettings` / `state` 变体收敛（49→3 / 37→5 / 16→2） | 363 文件 | **整批撤回**（见第三节）。文本级收敛会静默删掉文件特有的分支逻辑 |
+| C | 零代码引用的历史计划与审计文档归档 | **36 份**（docs 4 / plans 32）→ `docs/archive/`、`plans/archive/` | **落地**。不删内容，只收出主视图 |
+
+A 批顺带关掉一笔旧账：`input-boundary-v2790` 的 `KNOWN_OPEN` 八条目（`hazard.bump`/`karma.record`/`ladder.drop`/`enigma.mark`/`tolerance.drop`/`marginal.drop`/`parallelEvents.add`/`fondness.apply`）原文写「其余引擎的 clean 兜底同型不设防」——本轮把「同型」整族收掉了，那八条不再是例外。
+
+### 三、三次红，三种错法（这是本轮真正的产出）
+
+**① 基线不能由分类器代函数决定。**
+`engines/evolution.js` 的 `saveSettings` 是**直通道**：`function saveSettings(s) { return WA.settingsBus.saveOrThrow(__REG, s); }`——它没有 `DEF`，也没有 `normalize`。
+分类器按「体内有没有 `normalize(`」猜基线，猜不出就落到 else 分支使用 `DEF` ⇒ 注入该文件根本不存在的标识符。
+整趟 runner 第 4 屏就 `ReferenceError: DEF is not defined`（`engines/evolution.js:54`），**整趟 runner-failed**。
+⇒ **基线与形参名必须从它自己体内取出，不许由「看起来合理」的默认值代填。**
+
+**② 标识符匹配必须词边界。**
+`engines/backstage.js` 用的是 `__REG_B`（块包登记），全仓还有 `__REG_CUSTOM` / `__REG_ACTIVE`。自证闸写成 `'__REG' in orig`——`__REG_B` 里含 `__REG` ⇒ 放行 ⇒ `ReferenceError: __REG is not defined`。
+⇒ 改成 `\b(__REG[A-Za-z_0-9]*)\b` **从原体里捞出真名再回填**，自证闸升级为「目标里出现的每个外部标识符，必须在原文件以 `const/let/var` 真实声明过」。
+
+**③ 函数体里可能有文件特有逻辑——文本级「收敛」就是静默删逻辑。**（最重的一条）
+前两条修完，`node --check` 363/363 全绿、`smoke` 46 个命名空间零异常、11 把锁全绿，**看起来成了**。
+但 `tests/gates.js` 的 `linkage-verify` 当场红：`stagePresence.__customSettings` 写入后 `settings()` 读数不变。
+复盘原体才发现：131 个文件的 `settings()` 里除了「读 + normalize」，还夹着 `__customSettings` 覆盖、`try-catch` 兜底、`Math.floor` 限幅、`const base` → `merged` 中转——**我的白名单只认「读 + normalize」，剩下的一律被当成噪声丢掉**。
+⇒ 判据应是「**原体里每个标识符都落在白名单内**，否则一个字都不动」。按这条重算：131 个文件不符合，B 批整批撤回。
+**这也是本仓老纪律的第三次现场教学**：锚点必须取自源码真形状。前两次错在「名字」，这次错在「**它除了我看见的那句之外还做了什么**」。
+
+**④ 读数必须跟着改动走（第二次犯「两种读法」）。**
+B 批撤销后 `refs` 回到 **15,235**：`clean` 改的是回退分支，分支里没有 `WA.*` 成员引用，导出面计数一分未动。先前报的 **−86 是已撤回那批的**，必须回滚，否则账面与新现场对不上。同理 `dead-export-ledger.json` 的 3 条 `own`（`rehearsal.policy` 24 / `routinePacing.stat` 11 / `spatialBridge.stat` 13）也回到原值。
+
+### 四、驳回（写下理由，免得下一轮重提）
+
+| 拟做 | 为什么不做 |
+|---|---|
+| 切分 `ITERATION_LOG.md`（12,209 行 / 94 个 R 节） | `iteration-log-v2595` 有 **B 面对账**（每个 R 号须与 git 提交一一对应，`commitOnly`/`logOnly` 双向为空）+ **C1b 末节即最大 R 号**。切分＝毁掉可审计不变量 |
+| 删 385 处 `typeof WA.registerModule === 'function'` | 裸 vm 测试装载引擎时 `registerModule` 真的可能不在；删了就是 385 个 TypeError。这是**装载面契约**，不是防御冗余 |
+| 删 `WA.settingsBus` / `WA.store` 存在性守卫 | `reject-v2780` / `polish-bridge-v2601` / `purify-scope-bridge-v2602` **主动置 null** 做负控制——「缺席时降级而不是炸」是被测行为 |
+| 合并 `str`/`num`/`clip`（39/93/32 份逐字相同） | 必须新建共享模块 ⇒ 同时动 `index.js LOAD_ORDER`、`run.js LOAD`、`MODULE_EXPORTS`、`module-registry-ledger.json` **四处装载面**；收益约 160 行，风险远大于收益 |
+| `settings`/`saveSettings` 继续文本级收敛 | 见第三节③：131 个文件原体带特有逻辑。要收只能**逐文件人工读一遍再改**（363 个文件），不是脚本能碰的活 |
+
+### 五、定向验证读数（每条都真跑）
+
+```
+linkage-verify             rc=0   ← 就是它抓出第三节③
+gates（4 道闸聚合）          rc=0
+input-boundary-v2790       pass(48)   settings-audit-v2400   pass(57)
+default-face-v2608         pass(24)   polish-bridge-v2601    rc=0
+purify-scope-bridge-v2602  rc=0       q1-load-integrity      rc=0
+readings-v2106             rc=0       dead-export-gate       rc=0
+module-registry-gate       rc=0       iteration-log-v2595    rc=0
+u4-export-lifecycle-v2191  rc=0       version-consistency    26 项全等
+version-surface-gate-v2185 pass(14)   o7-plan-tree-gate      rc=0
+path-face-v2609            rc=0       u9-fact-report-v2190   rc=0
+q9-evidence-ledger-v2226   rc=0       readme-slim-v2256      rc=0
+opv29-z6-13 / z5-28        rc=0 / rc=0
+```
+
+**未跑完的**：整趟 480 节（本机约 40 分钟，用户明确要求先推进不等它）。定向面已覆盖本轮改动的全部种类：装载 / 设置读写 / 读数账本 / 文档引用 / 联动生效。

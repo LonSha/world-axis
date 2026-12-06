@@ -83,7 +83,7 @@
     lastReason: '', faults: {}
   };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : String(v || '').trim().slice(0, max || 40); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
 
   /** 渴望载体：{ p, lastTickAt, lastSentAt, ledger[] } */

@@ -70,7 +70,7 @@
   const stat = { briefs: 0, checked: 0, leaked: 0, overlong: 0, questions: 0, labelHeavy: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; stat.blocked++; stat.lastReason = r; }
   function refuse(r) { stat.refused++; noteFault(r); return { ok: false, reason: r }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function nameList(v, cap) {
     const arr = Array.isArray(v) ? v : (v == null || v === '' ? [] : [v]);
     return arr.map(function (x) { return clean(x, 60); }).filter(Boolean).slice(0, cap);

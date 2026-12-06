@@ -78,10 +78,7 @@
     stat.lastReason = code;
     return { ok: false, reason: code };
   }
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 60)
-      : String(v == null ? '' : v).slice(0, max || 60);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   /**
    * 世界系「真的命中了吗」——geoTracker 的 resolveLocation **永远返回 ok:true**
    * （最后一层兜底是 `precision:'unplaced'`：保留原文、x/y 为 null、region 'unknown'）。

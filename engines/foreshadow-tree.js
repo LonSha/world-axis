@@ -24,9 +24,7 @@
     return Object.assign({}, DEF, raw || {});
   }
 
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   function state() {
     return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {};

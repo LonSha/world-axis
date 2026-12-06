@@ -63,7 +63,7 @@
     leaked: 0, lastReason: '', faults: {}
   };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v || '').trim().slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   function box(root) {
     const r = root || state();

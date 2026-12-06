@@ -49,7 +49,7 @@
 
   const stat = { steps: 0, cycles: 0, cools: 0, blocks: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
 
   const PHASE_HINT = {
     Inhale: '蓄势：只加压力，不给结果。让读者感到「要出事了」而事情还没出。',

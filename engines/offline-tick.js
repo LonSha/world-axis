@@ -76,7 +76,7 @@
     block: null };
 
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
   function num(v) {
     // v2.151.0 实测自纠：`null` 必须返 null。Number(null) === 0，而 0 是一个合法时刻（Unix 纪元）——
     //   把它当真值会让「没有基准点」这条边界映射成「你走了一百万小时」

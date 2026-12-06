@@ -77,7 +77,7 @@
     // v2.578.0：名额读数。没跑过 audit 是 null；跑过空输入/空依据则有 mode='empty'。
     block: null };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
   // ── v2.578.0（按序截断第二十一处）：复验安排 / 依据名额 ────────────────
   const ITEM_QUOTA_MAX = 64;
   const EVIDENCE_QUOTA_MAX = 12;

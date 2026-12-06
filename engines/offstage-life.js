@@ -23,9 +23,7 @@
   }
   if (WA.settingsBus) WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
 
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   // 跨题材生活与生计预设池（适配古代/修仙/西幻/科幻/现代/废土/怪诞世界）
   const GENRE_PRESETS = {

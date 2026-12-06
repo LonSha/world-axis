@@ -53,7 +53,7 @@
   const stat = { extracts: 0, repairs: 0, parsed: 0, validated: 0, colored: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
   function refuse(reason) { stat.refused++; noteFault(reason); return { ok: false, reason: reason }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
   const BT = String.fromCharCode(96);
   /** 第一步：找代码栅栏里的 json 块；第二步：回退到首花括号→末花括号最大化区间。 */
   function extract(text) {

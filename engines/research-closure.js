@@ -38,7 +38,7 @@
 
   const stat = { verified: 0, passed: 0, rejected: 0, cluesSaved: 0, lastReason: '', faults: {} };
   function noteFault(code) { stat.faults[code] = (stat.faults[code] || 0) + 1; stat.rejected++; stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
 

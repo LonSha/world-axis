@@ -77,7 +77,7 @@
   const stat = { screened: 0, picked: 0, dropped: 0, truncated: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; stat.blocked++; stat.lastReason = r; }
   function refuse(r) { stat.refused++; noteFault(r); return { ok: false, reason: r }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : String(v == null ? '' : v).slice(0, max || 40).replace(/\s+/g, ' ').trim(); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
 
   const ROSTER = { names: [] };          // 真源（只读 registry 的本地镜像，由 register 同步）
   const ALIAS = {};                      // 昵称 → 全名（唯一才认）

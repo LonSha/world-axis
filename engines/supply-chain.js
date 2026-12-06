@@ -51,7 +51,7 @@
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
   const VERSION = '2.221.0';
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : (typeof v === 'string' ? v.slice(0, max || 40) : ''); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
   function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return Date.now(); } };
   // ── 设置（同一格偏好键；不是世界事实，按本仓先例走 settingsBus）──

@@ -87,7 +87,7 @@
     relays: 0, dropped: 0, lastReason: '', block: null, faults: {} };
 
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.refusals++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
   /**
    * 注入名额：坏配置**不许放大成「全念」**（防 NaN/0，越界夹到 `[1, max]`，坏值回落 DEF）。
    *   坑的现场：`slice(-cfg.maxItems)` 在 `maxItems='x'` 时是 `slice(NaN)`，而 `slice(NaN)`

@@ -89,7 +89,7 @@
   const stat = { settled: 0, feels: 0, blocks: 0, evicted: 0, placesReads: 0, byTrace: {}, faults: {} };
 
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
   function cfgOn() { return settings().enabled !== false; }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   function rows() { const m = state().sediment; return (m && Array.isArray(m.rows)) ? m.rows : []; }

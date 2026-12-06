@@ -71,7 +71,7 @@
     stat.lastReason = t;
     return t;
   }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function at(obj, p) {
     const segs = String(p).split('.');

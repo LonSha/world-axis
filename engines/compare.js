@@ -57,7 +57,7 @@
   const stat = { diffs: 0, compared: 0, stripped: 0, variants: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
   function refuse(reason) { stat.refused++; noteFault(reason); return { ok: false, reason: reason }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 200) : String(v == null ? '' : v).slice(0, max || 200); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 200); }
   function toLines(s) {
     return String(s == null ? '' : s).replace(/\r\n?/g, '\n').split('\n');
   }

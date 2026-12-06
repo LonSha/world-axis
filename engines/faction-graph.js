@@ -89,10 +89,7 @@
   const stat = { builds: 0, tensions: 0, clusters: 0, nodes: 0, edges: 0, dropped: 0,
     blocked: 0, lastReason: '', faults: {}, lastAt: 0 };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) {
-    try { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
-    catch (e) { return String(v == null ? '' : v).slice(0, max || 80); }
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   /** 档位真源：取自 `evolution`（**不自带副本** —— 两份枚举必然漂移）。 */
   function relations() {

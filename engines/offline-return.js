@@ -76,7 +76,7 @@
     lastReason: '', lastAt: 0, lastGapMs: null, faults: {} };
 
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
   /** 可空时刻判据。**不可用 `isFinite(Number(v))` 包裹**：`Number(null) === 0` 而 0 是合法时刻
    *    （Unix 纪元），把它当真值会让「没有结算点」映射成「你从 1970 年就在玩」——
    *    与 engines/offline-tick.js 的 `num()` 注释（v2.151.0 实测自纠）是同一个坑。 */

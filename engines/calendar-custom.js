@@ -49,7 +49,7 @@
 
   const stat = { sets: 0, labels: 0, unknowns: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 24) : String(v == null ? '' : v).slice(0, max || 24); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 24); }
 
   function bucket(draft) {
     if (!draft.calendarPlan || typeof draft.calendarPlan !== 'object' || Array.isArray(draft.calendarPlan)) draft.calendarPlan = { months: [], seq: 0, at: 0 };

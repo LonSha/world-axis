@@ -86,7 +86,7 @@
 
   const _stat = { exports: 0, imports: 0, previews: 0, refused: 0, lastReason: '', faults: {} };
   function note(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function clockNow(site) { try { return WA.clock ? WA.clock.now(site || 'worldSnapshot') : Date.now(); } catch (e) { return Date.now(); } }
   // v2.203.0 收口：裸读归因（G16 门禁冻结清单）—— 快照库读不出来的形态是 `catch (e) { return { slots: [] } }`，

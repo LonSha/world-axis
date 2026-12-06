@@ -31,7 +31,7 @@
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
   // ── 工具函数（与 economy/agency 同规格）──
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : (typeof v === 'string' ? v.slice(0, max || 60) : ''); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
   function clockNow(site) { try { return WA.clock ? WA.clock.now(site || 'freight') : Date.now(); } catch (e) { return Date.now(); } }
   var MS_PER_DAY = 86400000;

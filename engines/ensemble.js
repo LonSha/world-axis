@@ -73,10 +73,7 @@
     allFailed: 0, blocked: 0, duplicates: 0, lastReason: '', faults: {},
     lastConsistency: null, lastMs: 0, worstMs: 0, worstChannel: '' };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) {
-    try { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
-    catch (e) { return String(v == null ? '' : v).slice(0, max || 80); }
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   /**
    * 规范化：只做**格式**层面的拉平（折行 / 首尾空白 / 连续空白折一个），

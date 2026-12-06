@@ -59,7 +59,7 @@
   const stat = { knotted: 0, merged: 0, sank: 0, evicted: 0, cleared: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(r) { stat.faults[r] = (stat.faults[r] || 0) + 1; stat.blocked++; stat.lastReason = r; }
   function refuse(r) { stat.refused++; noteFault(r); return { ok: false, reason: r }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
 
   const BAG = { shallow: [], middle: [], deep: [] };   // [{ key, text, source, refs, first, last }]
 

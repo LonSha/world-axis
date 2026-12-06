@@ -63,7 +63,7 @@
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
   const _stat = { checks: 0, prepared: 0, blocked: 0, degraded: 0, unknown: 0, refused: 0, lastReason: '', faults: {} };
   function fault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   /** 源指纹（与 blueprint / seed / world-bridge 同族手法：FNV-1a 取低 32 位）。 */

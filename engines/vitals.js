@@ -76,7 +76,7 @@
     //   birthDue    ：到期但**等剧情事件**的孕期数（不靠计时自动杜撰分娩）。
     swept: 0, sweptDays: 0, lastSweepDay: null, birthDue: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 80) : String(v == null ? '' : v).slice(0, max || 80); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 80); }
   function state() { return WA.store && WA.store.get ? (WA.store.get() || {}) : {}; }
   function rows() { const m = state().vitals; return (m && Array.isArray(m.rows)) ? m.rows : []; }
   function rowOf(name) { const k = clean(name, 40); return rows().filter(function (r) { return r && r.name === k; })[0] || null; }

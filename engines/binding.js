@@ -52,7 +52,7 @@
 
   const stat = { binds: 0, reads: 0, unbinds: 0, misses: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
 
   function bucket(draft) {
     if (!draft.binding || typeof draft.binding !== 'object' || Array.isArray(draft.binding)) draft.binding = { chat: {}, char: {}, default: {}, seq: 0 };

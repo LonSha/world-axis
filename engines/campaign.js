@@ -49,7 +49,7 @@
   }
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
 
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
 
   // ── 谓词表：**唯一的世界事实读取面**（每条都必须能由既有引擎的公开读口复算）──
   //   `ok:false` = **读不到**（引擎缺席 / 参数非法）。它与 `met:false` 是两件事：

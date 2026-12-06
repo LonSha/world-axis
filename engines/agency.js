@@ -28,7 +28,7 @@
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
   // ── 工具函数（与 act/plan/liaison 同规格）──
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : (typeof v === 'string' ? v.slice(0, max || 60) : ''); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function str(v, max) { return (typeof v === 'string') ? v.slice(0, max || 60) : ''; }
   function finite(v) { const n = Number(v); return isFinite(n) && n > 0 ? n : NaN; }
   function clockNow(site) { try { return WA.clock ? WA.clock.now(site || 'agency') : Date.now(); } catch (e) { return Date.now(); } }

@@ -63,7 +63,7 @@
 
   const stat = { puts: 0, drops: 0, overrides: 0, seeds: 0, previews: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
 
   /** 读盘：空集与读失败是两种结论（读失败把原因一并发出去，由调用方决定怎么讲）。 */
   function readData() {

@@ -13,9 +13,7 @@
 
   const DIMENSIONS = ['livelihood', 'commitment', 'ambition', 'rest', 'safety'];
 
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : (typeof v === 'string' ? v.slice(0, max || 60) : '');
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
 
   function getBaseWeights(person) {
     const w = { livelihood: 1.0, commitment: 1.0, ambition: 1.0, rest: 1.0, safety: 1.0 };

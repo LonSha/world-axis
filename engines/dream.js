@@ -48,7 +48,7 @@
   const stat = { ops: 0, threads: 0, resolved: 0, abandoned: 0, deviations: 0, volumes: 0, evicted: 0, refused: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
   function refuse(reason) { stat.refused++; noteFault(reason); return { ok: false, reason: reason }; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   const EMPTY_DREAM = function () { return { state: '', mood: '', transitions: [], threads: [], deviations: [], volumes: [] }; };
   /** 纯补齐：只在**传入对象**上补默认字段，不新挂任何 live 引用。 */

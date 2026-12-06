@@ -113,7 +113,7 @@
     const n = Number(v);
     return isFinite(n) ? n : NaN;
   }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : str(v, max); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function state() { const st = storeOf(); return st && st.get ? (st.get() || {}) : {}; }
   function nodeOf(draft) {
     if (!draft.liaison || typeof draft.liaison !== 'object' || Array.isArray(draft.liaison)) {

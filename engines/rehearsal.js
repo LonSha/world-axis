@@ -100,7 +100,7 @@
     const n = Number(v);
     return isFinite(n) ? n : NaN;
   }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 40) : str(v, max); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 40); }
   function state() { return WA.store && WA.store.get ? (WA.store.get() || {}) : {}; }
   function rowsOf() {
     const r = state().rehearsal;

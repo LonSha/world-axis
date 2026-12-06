@@ -94,10 +94,7 @@
     stat.lastReason = code;
     return { ok: false, reason: code };
   }
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 60)
-      : String(v == null ? '' : v).slice(0, max || 60);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) {
     const n = Number(v);
     return (typeof n === 'number' && isFinite(n) && Math.abs(n) < 1e6) ? n : null;

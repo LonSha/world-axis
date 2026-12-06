@@ -65,9 +65,7 @@
   const _stat = { extracts: 0, saves: 0, sows: 0, refused: 0, lastReason: '', faults: {} };
   function note(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
 
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) { const n = (v === null || v === undefined || v === '') ? NaN : Number(v); return isFinite(n) ? n : null; }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   // 决策时间的守卫形态与全库一致（兜底与守卫声明同行共现）。

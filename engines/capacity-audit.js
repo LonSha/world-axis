@@ -64,7 +64,7 @@
   var _stat = { reads: 0, refused: 0, lastReason: '', faults: {}, bySource: {} };
   function noteFault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
   function noteSource(name, n) { _stat.bySource[name] = (_stat.bySource[name] || 0) + n; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function state() { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }
   function safe(fn, fb) { try { const r = fn(); return (r === undefined) ? fb : r; } catch (e) { return fb; } }

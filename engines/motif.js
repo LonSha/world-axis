@@ -44,7 +44,7 @@
 
   const stat = { notes: 0, repeats: 0, ticks: 0, drops: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
 
   function bucket(draft) {
     if (!draft.motif || typeof draft.motif !== 'object' || Array.isArray(draft.motif)) draft.motif = { round: 0, rows: [] };

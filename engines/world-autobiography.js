@@ -61,10 +61,7 @@
     faults: {}, lastReason: ''
   };
   function fault(k) { __stat.faults[k] = (__stat.faults[k] || 0) + 1; __stat.lastReason = k; }
-  function clean(v, max) {
-    return WA.inputGuard ? WA.inputGuard.text(v, max || 60)
-      : String(v == null ? '' : v).slice(0, max || 60);
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }
   function clamp(v, lo, hi, fb) {
     const n = num(v);

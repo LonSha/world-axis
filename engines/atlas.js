@@ -54,7 +54,7 @@
 
   const _stat = { reads: 0, places: 0, routes: 0, derived: 0, facts: 0, unplaced: 0, refused: 0, lastReason: '', faults: {} };
   function fault(code) { _stat.refused++; _stat.faults[code] = (_stat.faults[code] || 0) + 1; _stat.lastReason = code; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : String(v == null ? '' : v).slice(0, max || 60); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   function num(v) { const n = Number(v); return (typeof n === 'number' && isFinite(n)) ? n : null; }
   /** 状态快照 —— `store.get()` 是本仓**官方读面**（各引擎都用它读别家的块），不是「偷读私有键」。 */
   function snap() { try { return (WA.store && WA.store.get) ? (WA.store.get() || {}) : {}; } catch (e) { return null; } }

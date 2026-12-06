@@ -59,7 +59,7 @@
 
   const stat = { plans: 0, lands: 0, claims: 0, refuses: 0, transitions: 0, hardCuts: 0, blocks: 0, blocked: 0, lastReason: '', faults: {} };
   function noteFault(reason) { stat.faults[reason] = (stat.faults[reason] || 0) + 1; stat.blocked++; stat.lastReason = reason; }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 120) : String(v == null ? '' : v).slice(0, max || 120); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 120); }
   /**
    * 轮次严格判定。**刻意不用 `inputGuard.count`** —— 实测它把所有坏输入塌成 0
    *   （`count('abc')===0`、`count(NaN)===0`），于是「轮次坏了」与「第 0 轮」同形，

@@ -42,10 +42,7 @@
   const WHY = ['ok', 'module-missing', 'no-store', 'no-text', 'unknown-name'];
   let _stat = { scans: 0, rooms: 0, last: null };
 
-  function clean(v, max) {
-    try { return WA.inputGuard ? WA.inputGuard.text(v, max || 200) : String(v == null ? '' : v).slice(0, max || 200); }
-    catch (e) { return String(v == null ? '' : v).slice(0, max || 200); }
-  }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 200); }
 
   function engine() {
     const S = WA.slotFormat;

@@ -268,7 +268,7 @@
     const n = Number(v);
     return isFinite(n) ? n : NaN;
   }
-  function clean(v, max) { return WA.inputGuard ? WA.inputGuard.text(v, max || 60) : str(v, max); }
+  function clean(v, max) { return WA.inputGuard.text(v, max || 60); }
   // ── 显式执行上下文（v2.118.0 · 计划二 B7 的承重结构）────────────────────────
   //   计划二 B7 原文：「真实运行与试演使用同样的准入、冲突与效果处理，**执行上下文显式传入**。」
   //   此前本模块把执行上下文**隐式钉死在全局**（直呼 `WA.store` / `WA.clock`），于是
