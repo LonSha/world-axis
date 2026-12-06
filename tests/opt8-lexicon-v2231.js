@@ -77,7 +77,12 @@ const EXPORTS_THM = ['THEME_EXT'];
 //   下面两段逐字取自当前 FROZEN2800，等于一次人工确认过的同步。
 const CONTRACT_SEG = {
   recipe: 'recipe:catalogView economySpec extendedThemes getSettings judgeSpec list policyClashes preview satisfied seed staleness statView themeCatalog themeClashes',
-  economy: 'economy:RECIPES buildBlock buy craft declaredBase economySpec getSettings markRoute money price recipeKeys recipeOf route routeView setSettings shelf ship simulateTradeShock statView stock tick view',
+  // v2.645.0（R331 收口）：economy 段跟位 —— 现场导出 26 项，旧串 22 项。
+  //   新增四项**逐项确认过是产品面真导出**（不是锁里编的）：`MONEY` / `LANES`（货币与通道常量，
+  //   被 supplyChain / route 读）、`bandOf`（价格带，被 view 读）、`stat`（诊断读口，被 tool-diag 读）。
+  //   同时把 FROZEN2800 里的同一段改成逐字相同 —— C2 钉的就是**两份手抄必须一致**，
+  //   改一份不改另一份，正是这条判据存在的理由。
+  economy: 'economy:MONEY RECIPES LANES economySpec money declaredBase recipeOf recipeKeys getSettings setSettings stock price buy craft tick route markRoute ship simulateTradeShock view shelf routeView statView buildBlock bandOf stat',
   fate: 'fate:bigrams check deck dedupe evalArith evalFormula getSettings isArithmeticSyntax jaccard judgeView oversample parse reset resolveCount resolveDC roll setSettings stat stripHeader titleGate view',
   theme: 'theme:THEMES THEME_EXT activeModules apply contrast engineFace list preview separation statView'
 };
