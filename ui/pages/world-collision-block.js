@@ -28,6 +28,7 @@
     });
   }
   function safe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+  function n(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; }
   function gap(id, text) { return '<div class="wa-dim" id="' + id + '">' + esc(text) + '</div>'; }
   function storeState() { return safe(function () { return WA.store && WA.store.get ? (WA.store.get() || {}) : {}; }, {}); }
   /** 并行事件里的在场者是**名字**；身份等级从 store.people 读（没有就 0，不编）。 */
@@ -91,19 +92,46 @@
       + '</li>';
   }
 
+  // V37 B6（EXV37-18）：**这一轮你改成了什么** —— interventionMeter 在产​品源面的唯一读面。
+  //   读数纪律：分子分母一起给；没说话的那一轮如实说「零干预」，
+  //   **不拿 0/0 当 100%**，也不把这一行藏起来（藏起来等于没这一轮）。
+  function interventionLine() {
+    const IM = WA.interventionMeter;
+    if (!IM || typeof IM.read !== 'function') {
+      return gap('wa-wc-meter-absent',
+        '可干预度读不到（engines/intervention-meter.js 未装载）—— 这不是「说了都算数」，是读数缺口。');
+    }
+    const r = safe(function () { return IM.read(); }, null);
+    if (!r || r.ok !== true) return gap('wa-wc-meter-refused', '可干预度拒读：' + ((r && r.reason) || 'unknown'));
+    if (!r.turns) {
+      return '<div class="wa-dim" id="wa-wc-meter">还没有登记过任何一轮玩家指令 —— 零干预也是一种读数（不是没记录）</div>';
+    }
+    const last = r.rows[r.rows.length - 1] || {};
+    const ratio = (last.ratio == null)
+      ? '<b>给不出比率</b>（这一轮 0 条指令）'
+      : ('落地 <b>' + n(last.landed) + '</b> / 说了 <b>' + n(last.declared) + '</b>'
+        + '（' + Math.round(n(last.ratio) * 100) + '%）');
+    return '<div class="wa-dim" id="wa-wc-meter" data-turn="' + esc(last.turn || '') + '">这一轮 ' + ratio
+      + ' · 全账 ' + n(r.landed) + ' / ' + n(r.declared)
+      + (r.zeroOrderRounds ? (' · 零干预轮 <b>' + n(r.zeroOrderRounds) + '</b> 轮（如实记 0）') : '')
+      + '</div>';
+  }
+
   function render() {
     const c = collect();
     let html = '<section class="wa-sec">这几天同时发生了什么</section>';
     if (!c.ok) {
       if (c.reason === 'parallel-absent') {
         return html + gap('wa-wc-parallel-absent',
-          '并行事件引擎缺席（engines/parallel-events.js 未装载）—— 这不是「这几天没同时发生什么」，是读数缺口');
+          '并行事件引擎缺席（engines/parallel-events.js 未装载）—— 这不是「这几天没同时发生什么」，是读数缺口')
+          + interventionLine();
       }
       return html + gap('wa-wc-refused', '并行事件读数拒读：' + c.reason
-        + ' —— 不拿空列表冒充「这几天只有一条线」');
+        + ' —— 不拿空列表冒充「这几天只有一条线」') + interventionLine();
     }
     if (c.empty) {
-      return html + '<div class="wa-dim" id="wa-wc-empty">没有并行事件在跑 —— 这几天确实只有一条线（这不是「没有记录」，是真没别的事）</div>';
+      return html + '<div class="wa-dim" id="wa-wc-empty">没有并行事件在跑 —— 这几天确实只有一条线（这不是「没有记录」，是真没别的事）</div>'
+        + interventionLine();
     }
     if (!c.ranked) {
       html += '<div class="wa-dim wa-wc-unranked-note" id="wa-wc-unranked">未裁决（engines/event-collision.js 未装载）'
@@ -116,6 +144,7 @@
       html += '<div class="wa-dim" id="wa-wc-cut-note">被打断 ' + c.interrupted.length
         + ' 件：同一时段只演一件，它们排到了后面</div>';
     }
+    html += interventionLine();
     return html;
   }
 
@@ -127,7 +156,8 @@
       return {
         ok: c.ok === true, ranked: c.ranked === true, empty: c.empty === true,
         reason: c.reason || '', count: c.count || (c.rows ? c.rows.length : 0),
-        cut: c.interrupted ? c.interrupted.length : 0
+        cut: c.interrupted ? c.interrupted.length : 0,
+        hasMeter: !!(WA.interventionMeter && typeof WA.interventionMeter.read === 'function')
       };
     },
     ver: VER

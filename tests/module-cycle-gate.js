@@ -254,6 +254,10 @@ const UI_NS = {
   eraShift: 'V37 B5 纪元切换后果(engines/era-shift.js)',
   eventCollision: 'V37 B5 并行事件裁决(engines/event-collision.js)',
   routeRecompute: 'V37 B5 地貌重塑后路网重算(engines/route-recompute.js)',
+  // v2.648.0（V37 B6）：三台新引擎的命名空间 —— 同一形态（提供方在 engines/，读面在 ui/pages/ 子目录）。
+  payoffDeadline: 'V37 B6 伏笔到期催收(engines/payoff-deadline.js)',
+  interludeTick: 'V37 B6 休止期世界推进(engines/interlude-tick.js)',
+  interventionMeter: 'V37 B6 玩家可干预度实测(engines/intervention-meter.js)',
   // v2.539.7（账本工程）：第 17 个 UI 层命名空间。
   //   v2.535.0 新增 ui/schema-view.js（声明式视图层），读者在 ui/panel.js 的事件页
   //   （`WA.schemaView` 的运行期惰性读）。与前 6 条**完全同型**：提供方是 ui/ 下的文件，

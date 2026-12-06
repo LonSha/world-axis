@@ -402,6 +402,8 @@ async function judge(a) {
 //   页面 ui/pages/journal-ledger-page.js；两笔都在同一版本内，故读数一次追平（不拆两次改）。
 // v2.648.0 跟位（EXV37-12）：memory-wear 尾部调 registerModule ⇒ 装载期边 664 → 665（+1）、
 //   调用期引用 1067 → 1069（+2：读 store 与 settingsBus）；命名空间 725 → 726、装载文件 714 → 715。
+// v2.648.0 跟位（V37 B6）：三台新引擎（payoff-deadline / interlude-tick / intervention-meter）入装载面 ⇒
+//   装载期边 668 → 680、调用期引用 1075 → 1087、命名空间 729 → 732、装载文件 718 → 724。
 // v2.648.0 跟位（V37 B5）：三台新引擎（era-shift / route-recompute / event-collision）入装载面、
 //   两个新页（timeline-page / world-collision-block）入 uiCount ⇒ 装载期边 665 → 668、调用期引用 1069 → 1075、
 //   命名空间 726 → 729、装载文件 715 → 718（真源仍是 tests/module-registry-ledger.json）。
@@ -409,7 +411,7 @@ async function judge(a) {
 //   调用期引用 1065 → 1067（+2：读 stagePresence / serviceNetwork）；命名空间 724 → 725、装载文件 713 → 714。
 // v2.647.0 跟位（V37 B1–B3）：九台新引擎尾部各调 registerModule ⇒ 装载期边 653 → 662（+9）；
 //   调用期引用 1045 → 1063（+18）。口径一字未改，只跟位。
-a(led.totals.loadEdges === 668 && led.totals.callRefs === 1075,
+a(led.totals.loadEdges === 680 && led.totals.callRefs === 1087,
     'v2.224.0(拓展 N8):新增 engines/branch-diff.js(branchDiff 命名空间)⇒ 装载期边 +1(尾部调 registerModule)、调用期引用 +2(读 store 的 registerModule 与 settingsBus)、命名空间 +1、装载文件 +1 —— 本处四个数字由 U3 散装读数核对器(node tools/loose-readings.js)一次报出,不必等全量回归;\\n    v2830/mr: 装载期边 110 / 调用期引用 215（v2.604.0（TLX-1）：新增 engines/time-axis-bridge.js ⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读 store 与 calendarPlan 的月表折算；calendar / clock 两 ns 已在基线内，集合去重后不增）（v2.600.0（BND-1）：新增 engines/binding-bridge.js（bindingBridge 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读 store 的 registerModule 与 settingsBus）、命名空间 +1、装载文件 +1）（v2.193.0（第二批 · U1）：新增 engines/beat-facade.js（beatFacade 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读四个拍引擎家族成员与 rejectRecovery，并在 engines/tool-diag.js 的诊断表被登记）、命名空间 +1、装载文件 +1；本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出，不必等全量回归）（v2.189.0 实测回填：四个新引擎 beat-report / plan-audit / beat-ledger / gen-gate）（引用多 ≠ 必须先装载；v2.187.0（第三批 E4/E6/E8）：新增 engines/campaign.js / engines/atlas.js / engines/dep-check.js ⇒ 装载期边 +3（尾部各调 registerModule）、调用期 +4；v2.135.0（E6）：新增 engines/foreshadow.js ⇒ 装载期边 +1（尾部调 registerModule）、调用期 +2（读 store/clock）；v2.130.0（缝 A1–A4 / B1 / C1 / C2 / D1–D4）：十二个新引擎尾部各调 registerModule ⇒ 装载期边 +12；其调用期读 store/clock/evict/settingsBus/apiRouter ⇒ 调用期 +24；v2.129.0（缝 A1–A10）：十个新引擎尾部各调 registerModule ⇒ 装载期边 +10；其调用期读 store/clock/evict/settingsBus/inputGuard/apiRouter/worldbook ⇒ 调用期 +20；'
     + 'v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js / '
     + 'engines/recipe.js 三模块（act / opportunity 尾读 WA.registerModule ⇒ 装载期边 +1；'
@@ -496,7 +498,7 @@ a(led.totals.loadEdges === 668 && led.totals.callRefs === 1075,
 // v2.624.0 跟位（CF-1 + MY-1）：真源仍是 tests/module-registry-ledger.json，本处只核它在场。
 //   CF-1 新增 engines/char-forge.js + 页面 ui/pages/char-forge.js；MY-1 新增 engines/player-ledger.js +
 //   页面 ui/pages/journal-ledger-page.js；两笔都在同一版本内，故读数一次追平（不拆两次改）。
-a(led.nsCount === 729 && led.loadedCount === 718,
+a(led.nsCount === 732 && led.loadedCount === 724,
     'v2.647.0 跟位（V37 B1–B3）：九台新引擎（affection-decay / beast-will / inheritance-event / schism-seats / pursuit-chain / institution-repair / bargain-session / insolvency / haul-risk）入装载面 ⇒ 命名空间 714 → 723、装载文件 703 → 712（两数一次追平，真源仍是 tests/module-registry-ledger.json）。' +
     'v2.646.0 跟位（R339）：新增 core/usage-meter.js（usageMeter 命名空间）⇒ 命名空间 713 → 714、装载文件 702 → 703（其余读数不动，真源仍是 tests/module-registry-ledger.json）。' +
     'v2.224.0(拓展 N8):新增 engines/branch-diff.js(branchDiff 命名空间)⇒ 两边各 +1(装载期边与调用期引用另计,见上一条);本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出,不必等全量回归;\n    v2830/mr: 命名空间 215 / 装载文件 207（v2.604.0（TLX-1）：time-axis-bridge（timeAxisBridge 命名空间）⇒ 命名空间 +1、装载文件 +1（v2.600.0（BND-1）：新增 engines/binding-bridge.js ⇒ 命名空间 +1、装载文件 +1；与上一条同批同源）（v2.193.0（第二批 · U1）：新增 engines/beat-facade.js（beatFacade 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读四个拍引擎家族成员与 rejectRecovery，并在 engines/tool-diag.js 的诊断表被登记）、命名空间 +1、装载文件 +1；本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出，不必等全量回归）（v2.189.0 实测回填：四个新引擎 beat-report / plan-audit / beat-ledger / gen-gate）（v2.187.0（第三批 E4/E6/E8）：campaign / atlas / depCheck 三命名空间 ⇒ 两边各 +1，叠加 ui/* 三件后装载文件面 194 → 197；v2.135.0（E6）新增 engines/foreshadow.js ⇒ 两边各 +1；v2.130.0（缝 A1–A4 / B1 / C1 / C2 / D1–D4）十二个新引擎 ⇒ 两边各 +12；v2.129.0（缝 A1–A10）十个新引擎 ⇒ 两边各 +10；与 LOAD_ORDER 的 149 差 3 个 ui/*——'

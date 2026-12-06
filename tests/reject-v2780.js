@@ -11,6 +11,14 @@
 //   存在但跑不到的码，要么把它变可达，要么明记为不可达并钉住它为何不可达。
 //   不能静默留着——从未被观察过的码，下一次被改成别的意思也没人知道。
 const DEAD = {
+  // ── v2.648.0（V37 B6）：payoff-deadline 的「第三档空结果」在结构上不可达 ────
+  //   为什么不删：它是 deadline() 里唯一一档「既没设成、也没跳过」的兜底，
+  //   若哪天 targets 的构造被改（比如允许 all:true 时按 status 预过滤），
+  //   它就会立刻复活成真话；留着并钉住前提，比删掉更安全。
+  'nothing-to-set': {
+    anchor: "(skipped.length ? skipped[0].reason : 'nothing-to-set')",
+    why: 'engines/payoff-deadline.js deadline() 的兜底档：走到该行时 targets 必非空（空则已 unknown-seed 返回），而每条 target 要么进 set、要么进 skipped ⇒ 两者不可能同时为空'
+  },
   // ── v2.648.0（V37 B5）：三个新引擎里**结构不可观测**的四个码 ─────────────
   //   为什么不可观测、而不是「没写见证」：它们的 reason 只落在内部 key 里，
   //   产品面从不把它透传出去 —— 调用方拿到的是 ok:false 或 null 分，读不到「为什么」。
@@ -11437,6 +11445,126 @@ function runWitness(WA, opts) {
     want('same-event', 'V37 EXV37-15：同一件事跟自己裁 ⇒ same-event（不许自己挤自己）');
     trip('same-event', function () {
       return EC.collide({ a: { id: 'wit-same' }, b: { id: 'wit-same' } }).reason;
+    });
+  }
+  // ── v2.648.0（V37 B6）：payoff-deadline / interlude-tick / intervention-meter
+  //   三台新引擎的拒收码见证 ──────────────────────────────────────────────────
+  //   为什么这些见证必须自带 store：三台读的都是**存档里的树与账**（种子四态、
+  //   轮次指令、欠债），而 reject 是共用进程，前面上百条见证早把存档搅成混合态。
+  //   拿现场存档当夹具 ⇒ 「跑得出」就依赖执行顺序（本仓最讨厌的那类判据）。
+  //   这里给一台**内存 store**（只实现引擎真正用到的 get / transact 两个口），
+  //   每条见证自带干净初值，跑完原样换回真 store。
+  //   划清边界：换掉的只是**存档**，被测的仍是真引擎真判据 —— 没有给引擎打桩。
+  function __witStore(init) {
+    const doc = JSON.parse(JSON.stringify(init || {}));
+    return {
+      get: function () { return JSON.parse(JSON.stringify(doc)); },
+      transact: function (fn) {
+        const draft = JSON.parse(JSON.stringify(doc));
+        const out = fn(draft);
+        Object.keys(doc).forEach(function (k) { delete doc[k]; });
+        Object.keys(draft).forEach(function (k) { doc[k] = draft[k]; });
+        return out;
+      },
+      init: function () { },
+      chatId: function () { return 'wit-b6'; }
+    };
+  }
+  /**
+   * 换存档 + 换设置总线后跑一段。
+   *   设置总线回 `{}`：三台的 settings() 于是取 DEF（enabled 默认 true）——
+   *   不能沿用现场设置，否则前面若有见证把家族调成 allOff，这里就只会拿到 disabled。
+   */
+  function __wit(init, fn) {
+    const keepStore = WA.store, keepSB = WA.settingsBus;
+    try {
+      WA.store = __witStore(init);
+      WA.settingsBus = { read: function () { return {}; } };
+      return fn();
+    } finally { WA.store = keepStore; WA.settingsBus = keepSB; }
+  }
+  /** 一棵种子的存档（status 缺省 planted）。 */
+  function __witSeed(id, status) {
+    return { foreshadowTree: { trees: [{ id: id, title: id, status: status || 'planted' }] } };
+  }
+  {
+    const PD = WA.payoffDeadline, IT = WA.interludeTick, IM = WA.interventionMeter;
+
+    want('no-seeds', 'V37 EXV37-16：存档里一棵种子都没有 ⇒ 报 no-seeds（不凭空造种子来定期限）');
+    trip('no-seeds', function () {
+      return __wit({}, function () { return PD.deadline({ id: 'wit-x' }).reason; });
+    });
+    want('read', 'V37 EXV37-16：超期清单读成功时如实报 read（空清单也是读过了，不是没读）');
+    trip('read', function () {
+      return __wit({}, function () { return PD.overdue({ at: 0 }).reason; });
+    });
+    want('unchanged', 'V37 EXV37-16：同一条种子用同样天数再设一次 ⇒ 报 unchanged 且不推后 dueAt');
+    trip('unchanged', function () {
+      return __wit(__witSeed('wit-u', 'planted'), function () {
+        PD.deadline({ id: 'wit-u', days: 5, at: 1000 });
+        return PD.deadline({ id: 'wit-u', days: 5, at: 1000 }).reason;
+      });
+    });
+    want('already-paid', 'V37 EXV37-16：同一条种子回收两次 ⇒ 第二次报 already-paid（不重记账）');
+    trip('already-paid', function () {
+      return __wit(__witSeed('wit-p', 'planted'), function () {
+        PD.pay({ id: 'wit-p', by: 'wit', at: 2000 });
+        return PD.pay({ id: 'wit-p', by: 'wit', at: 3000 }).reason;
+      });
+    });
+    want('source-closed', 'V37 EXV37-16：种子已离场（decayed）还去记回收 ⇒ 报 source-closed（不假装收回）');
+    trip('source-closed', function () {
+      return __wit(__witSeed('wit-sc', 'decayed'), function () {
+        return PD.pay({ id: 'wit-sc', by: 'wit', at: 2000 }).reason;
+      });
+    });
+
+    want('zero-days', 'V37 EXV37-17：推进 0 天 ⇒ 直接报 zero-days（一个源都不碰）');
+    trip('zero-days', function () {
+      return __wit({}, function () { return IT.tick({ days: 0 }).reason; });
+    });
+    want('needs-rounds', 'V37 EXV37-17：没给轮数 ⇒ 伤病源如实记 needs-rounds 缺口（不按天瞎推）');
+    tripDeep('needs-rounds', function () {
+      return __wit({}, function () { return IT.tick({ days: 3, at: 3 * 86400000 }); });
+    });
+    want('no-open-debt', 'V37 EXV37-17：账上没有未结欠债 ⇒ 计息源如实记 no-open-debt 缺口');
+    tripDeep('no-open-debt', function () {
+      return __wit({}, function () { return IT.tick({ days: 3, at: 3 * 86400000 }); });
+    });
+    want('unmeasured', 'V37 EXV37-17：有种子没定期限 ⇒ 回收源记 unmeasured 缺口（不当作没超期）');
+    tripDeep('unmeasured', function () {
+      return __wit(__witSeed('wit-um', 'planted'), function () {
+        return IT.tick({ days: 3, at: 3 * 86400000 });
+      });
+    });
+
+    want('no-turn', 'V37 EXV37-18：没给轮次就登记指令 ⇒ 报 no-turn（分母挂不上轮次就不记）');
+    trip('no-turn', function () {
+      return __wit({}, function () {
+        return IM.declare({ orders: [{ id: 'o1', text: '闭嘴' }] }).reason;
+      });
+    });
+    want('too-many-orders', 'V37 EXV37-18：一轮 41 条指令超上限 40 ⇒ 报 too-many-orders（拒收而非截断）');
+    trip('too-many-orders', function () {
+      return __wit({}, function () {
+        const many = [];
+        for (let i = 0; i < 41; i++) many.push({ id: 'o' + i, text: '第' + i + '条' });
+        return IM.declare({ turn: 'wit-t', orders: many, at: 1 }).reason;
+      });
+    });
+    want('no-order-id', 'V37 EXV37-18：落点没给指令 id ⇒ 报 no-order-id（说不清是哪条落地就不记）');
+    trip('no-order-id', function () {
+      return __wit({}, function () {
+        return IM.land({ turn: 'wit-t', source: 'injury-state' }).reason;
+      });
+    });
+    want('already-landed', 'V37 EXV37-18：同一条指令落两次 ⇒ 第二次报 already-landed（分子不许重复计）');
+    trip('already-landed', function () {
+      return __wit({}, function () {
+        IM.declare({ turn: 'wit-t', orders: [{ id: 'o1', text: '闭嘴' }], at: 1 });
+        IM.land({ turn: 'wit-t', id: 'o1', source: 'injury-state', what: '照做', at: 2 });
+        return IM.land({ turn: 'wit-t', id: 'o1', source: 'injury-state', what: '照做', at: 3 }).reason;
+      });
     });
   }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });

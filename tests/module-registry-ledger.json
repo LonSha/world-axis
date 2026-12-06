@@ -1,14 +1,14 @@
 {
  "version": "2.646.0",
- "loadOrderCount": 704,
+ "loadOrderCount": 710,
  "lazyCount": 63,
- "loadedCount": 718,
+ "loadedCount": 724,
  "uiCount": 49,
- "nsCount": 729,
+ "nsCount": 732,
  "totals": {
-  "loadEdges": 668,
+  "loadEdges": 680,
   "hardEdges": 0,
-  "callRefs": 1075,
+  "callRefs": 1087,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -215,8 +215,10 @@
     "engines/institution-repair.js",
     "engines/institutional-inertia.js",
     "engines/intent-board.js",
+    "engines/interlude-tick.js",
     "engines/interlude.js",
     "engines/interrogation-tell.js",
+    "engines/intervention-meter.js",
     "engines/investigation.js",
     "engines/jargon-debt.js",
     "engines/json-repair.js",
@@ -283,6 +285,7 @@
     "engines/pacing-fatigue.js",
     "engines/parallel-world.js",
     "engines/pawn-redemption.js",
+    "engines/payoff-deadline.js",
     "engines/pending-center.js",
     "engines/pending-recon.js",
     "engines/perf-baseline.js",
@@ -698,7 +701,9 @@
     "engines/inject-delta.js",
     "engines/inject-tier.js",
     "engines/institutional-schism.js",
+    "engines/interlude-tick.js",
     "engines/interlude.js",
+    "engines/intervention-meter.js",
     "engines/jargon-debt.js",
     "engines/kaleidoscope.js",
     "engines/labor-schedule.js",
@@ -722,6 +727,7 @@
     "engines/opinion.js",
     "engines/pacing-fatigue.js",
     "engines/parallel-world.js",
+    "engines/payoff-deadline.js",
     "engines/personal-inventory.js",
     "engines/pmem.js",
     "engines/postal-relay.js",
@@ -993,8 +999,10 @@
     "engines/institution-repair.js",
     "engines/institutional-inertia.js",
     "engines/intent-board.js",
+    "engines/interlude-tick.js",
     "engines/interlude.js",
     "engines/interrogation-tell.js",
+    "engines/intervention-meter.js",
     "engines/investigation.js",
     "engines/jargon-debt.js",
     "engines/json-repair.js",
@@ -1056,6 +1064,7 @@
     "engines/overhear-split.js",
     "engines/pacing-fatigue.js",
     "engines/pawn-redemption.js",
+    "engines/payoff-deadline.js",
     "engines/pending-center.js",
     "engines/pending-recon.js",
     "engines/perf-baseline.js",
@@ -13636,6 +13645,78 @@
    ],
    "ghostRefs": [],
    "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/payoff-deadline.js": {
+   "ns": [
+    "payoffDeadline"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_payoff_deadline_settings_v1",
+    "worldaxis_payoff_deadline_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/intervention-meter.js": {
+   "ns": [
+    "interventionMeter"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_intervention_meter_settings_v1",
+    "worldaxis_intervention_meter_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/interlude-tick.js": {
+   "ns": [
+    "interludeTick"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_interlude_tick_settings_v1",
+    "worldaxis_interlude_tick_settings_v1"
+   ],
    "consumedBy": []
   },
   "engines/player-ledger.js": {

@@ -505,6 +505,11 @@ const LOAD = [
   'engines/era-shift.js',   // V37 B5 EXV37-13 纪元切换后果（四栏）
   'engines/route-recompute.js',   // V37 B5 EXV37-14 地貌重塑后路网重算
   'engines/event-collision.js',   // V37 B5 EXV37-15 并行事件裁决
+  // v2.648.0（V37 B6）：三台引擎。**新增引擎必须同时进 LOAD_ORDER 与这里** ——
+  //   只进一处时，reject-code 的见证永远跑不出（它先装载本数组再跑见证）。
+  'engines/payoff-deadline.js',
+  'engines/intervention-meter.js',
+  'engines/interlude-tick.js',
   'engines/lazy-load.js', 'engines/save-migrate.js',
   'engines/worldbook.js', 'engines/ledger.js', 'engines/timeline.js', 'engines/entities.js', 'engines/preset.js', 'engines/chatcache.js', 'engines/pmem.js', 'engines/rules.js', 'engines/theme.js', 'engines/summarizer.js',
   'engines/chapters.js', 'engines/opinion.js', 'engines/bridge.js', 'engines/lonsha-reader.js', 'engines/direct-event.js', 'engines/editor-faction.js', 'engines/editor-events.js', 'engines/inspector-state.js', 'engines/tool-snapshot.js', 'engines/tool-analyzer.js', 'engines/tool-import.js', 'engines/inject-inspector.js', 'engines/inject-budget-tables.js', 'engines/inject-budget.js', 'engines/tool-diag-tables.js', 'engines/tool-diag.js', 'engines/contract-audit.js', 'engines/memory-sampler.js', 'engines/sampler-check.js', 'engines/inject-channel.js', 'engines/inject-slot-audit.js', 'engines/proactive.js', 'engines/wb-inject.js', 'engines/entry-router.js', 'engines/kaleidoscope.js',
@@ -23837,6 +23842,10 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v37-ex15-v2648.js');
     await runScript('./v37-op14-v2648.js');
     await runScript('./v37-op15-v2648.js');
+    // V37 B6（v2.648.0）：三台引擎的专锁。
+    await runScript('./v37-ex16-v2648.js');
+    await runScript('./v37-ex17-v2648.js');
+    await runScript('./v37-ex18-v2648.js');
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

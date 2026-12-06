@@ -1787,6 +1787,16 @@
     'engines/era-shift.js',        // V37 B5 EXV37-13 纪元切换后果（价/称/技/忌四栏）
     'engines/route-recompute.js',  // V37 B5 EXV37-14 地貌重塑后路网重算（断点/绕行/代价）
     'engines/event-collision.js',  // V37 B5 EXV37-15 并行事件裁决（全序/被打断）
+    // v2.648.0（V37 B6）：三台引擎。payoff-deadline 排在 payoff 面之前无所谓（它只读 foreshadow-tree 的账）；
+    //   interlude-tick 读 credit-ledger / injury-state / payoff-deadline 三个读口，故排在这三者之后。
+    'engines/payoff-deadline.js',      // V37 B6 EXV37-16 伏笔到期催收（期限/超期/回收）
+    'engines/intervention-meter.js',   // V37 B6 EXV37-18 玩家可干预度实测（分子/分母/盲区）
+    'engines/interlude-tick.js',       // V37 B6 EXV37-17 休止期世界推进（利息/伤病/伏笔汇总）
+    // v2.648.0（V37 B6）：三台引擎。payoff-deadline 排在 payoff 面之前无所谓（它只读 foreshadow-tree 的账）；
+    //   interlude-tick 读 credit-ledger / injury-state / payoff-deadline 三个读口，故排在这三者之后。
+    'engines/payoff-deadline.js',      // V37 B6 EXV37-16 伏笔到期催收（期限/超期/回收）
+    'engines/intervention-meter.js',   // V37 B6 EXV37-18 玩家可干预度实测（分子/分母/盲区）
+    'engines/interlude-tick.js',       // V37 B6 EXV37-17 休止期世界推进（利息/伤病/伏笔汇总）
     'ui/panel.js',
     // v2.209.0（优化 6）：面板导航协议。**必须排在 ui/panel.js 之后**：协议调用期读
     //   `WA.ui.pages()`（页白名单的真源是 panel.js 的 PAGES 表）与 `WA.ui.goPage()`；

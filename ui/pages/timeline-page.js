@@ -25,6 +25,8 @@
   const VER = '2.648.0';
   // 上一次刷新/切换的交互痕迹（不进存档）
   const LAST = { kind: '', at: 0, ok: null, text: '' };
+  // 上次幕间推进的结论（模块级：重绘不丢，**不进存档** —— 那是交互痕迹）
+  const INTERLUDE = { days: 30, ok: null, text: '', at: 0 };
   let gapsOnly = false;
   function esc(s) {
     return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
@@ -149,6 +151,56 @@
       + ' 个切换点（与纪元日志条数相等）—— 最新一次在 ' + esc(shifts[shifts.length - 1].at) + '</div>';
   }
 
+  // V37 B6（EXV37-16）：**该还的** —— payoffDeadline 在产​品源面的唯一读面。
+  //   读数纪律：超期条数取 read().overdue，「没定期限」单列成一栏并明写「不算已还清」
+  //   （把没量过的当合格，是这类催收表最典型的假绿）。
+  function payoffBlock() {
+    const PD = WA.payoffDeadline;
+    if (!PD || typeof PD.read !== 'function') {
+      return gap('wa-tl-payoff-absent',
+        '伏笔催收读不到（engines/payoff-deadline.js 未装载）—— 这不是「都还清了」，是读数缺口。');
+    }
+    const r = safe(function () { return PD.read(); }, null);
+    if (!r || r.ok !== true) return gap('wa-tl-payoff-refused', '伏笔催收拒读：' + ((r && r.reason) || 'unknown'));
+    const rows = Array.isArray(r.overdueRows) ? r.overdueRows : [];
+    const head = '<div class="wa-dim" id="wa-tl-payoff">种子 <b>' + n(r.seeds) + '</b> · 定了期限 <b>' + n(r.due)
+      + '</b> · 已还 <b>' + n(r.paid) + '</b> · 超期 <b>' + n(r.overdue) + '</b>'
+      + (r.unmeasuredCount
+        ? (' · <span class="wa-tl-unmeasured">没定期限 ' + n(r.unmeasuredCount) + ' 条（<b>不算已还清</b>）</span>')
+        : '')
+      + '</div>';
+    const list = rows.length
+      ? '<ul class="wa-tl-payoff-list" id="wa-tl-payoff-list">' + rows.map(function (x) {
+        return '<li data-due="' + esc(x.dueAt) + '" data-id="' + esc(x.id) + '"><b>' + esc(x.title || x.id) + '</b>'
+          + ' · 逾期 <b>' + n(x.daysOver) + '</b> 天（期限 ' + n(x.days) + ' 天）</li>';
+      }).join('') + '</ul>'
+      : '';
+    return head + list;
+  }
+
+  // V37 B6（EXV37-17）：**幕间推进** —— interludeTick 的唯一产品读面。
+  //   为什么不在 render 里直接调 summary()：推进是有副作用的（利息会记账）。
+  //   渲染只读「上次推进的结论」，按钮才真推 —— 只读渲染这条纪律，本页从 v2.648.0 之前就守着。
+  function interludeBlock() {
+    const IT = WA.interludeTick;
+    if (!IT || typeof IT.summary !== 'function') {
+      return gap('wa-tl-interlude-absent',
+        '幕间推进读不到（engines/interlude-tick.js 未装载）—— 一停三个月，世界就真的是静止的。');
+    }
+    const line = INTERLUDE.ok == null
+      ? '<div class="wa-dim" id="wa-tl-interlude-out">还没推过幕间：设好天数，点「推进」才知道这些天世界变了什么。</div>'
+      : ('<div class="wa-dim" id="wa-tl-interlude-out" data-ok="' + (INTERLUDE.ok ? '1' : '0') + '">'
+        + esc(INTERLUDE.text) + '</div>');
+    return '<div class="wa-row" id="wa-tl-interlude">'
+      + '<span class="wa-dim">幕间</span>'
+      + '<input id="wa-tl-interlude-days" class="wa-input" type="number" min="0" max="3650"'
+      + ' title="幕间天数 —— 0 天表示「没往前走」，此时一条变化都不该有" style="width:82px" value="' + n(INTERLUDE.days) + '"/>'
+      + '<span class="wa-dim">天</span>'
+      + '<button class="wa-btn wa-mini" id="wa-tl-interlude-run"'
+      + ' title="把这段时间交给利息/伤病/伏笔三个引擎，收拢它们各自的变化（不生成新事实）">推进</button>'
+      + '</div>' + line;
+  }
+
   function lastLine() {
     if (!LAST.kind) return '';
     return '上次：' + LAST.kind + (LAST.ok === true ? ' ✓' : ' ✗') + ' · ' + LAST.text;
@@ -179,6 +231,8 @@
     html += '<section class="wa-sec">三种时间同屏</section>' + threeClockBlock(L);
     html += seasonBlock();
     html += '<section class="wa-sec">纪元刻度</section>' + epochBlock(E);
+    html += '<section class="wa-sec">该还的（伏笔催收）</section>' + payoffBlock();
+    html += '<section class="wa-sec">幕间推进</section>' + interludeBlock();
     html += '</div>';
     return html;
   }
@@ -213,7 +267,26 @@
     if (bG && typeof bG.onclick !== 'function') {
       bG.onclick = function () { gapsOnly = !gapsOnly; refresh('gaps'); };
     }
-    return { ok: true, bound: { refresh: !!bR, gaps: !!bG }, gapsOnly: gapsOnly };
+    const bR2 = q('#wa-tl-interlude-run');
+    if (bR2 && typeof bR2.onclick !== 'function') {
+      bR2.onclick = function () {
+        const el = q('#wa-tl-interlude-days');
+        const days = (el && el.value !== '') ? Number(el.value) : INTERLUDE.days;
+        const IT = WA.interludeTick;
+        if (!IT || typeof IT.summary !== 'function') {
+          INTERLUDE.ok = false; INTERLUDE.text = '幕间推进引擎未装载（engines/interlude-tick.js）'; INTERLUDE.at = 0;
+          refresh('interlude');
+          return;
+        }
+        const r = IT.summary({ days: days });
+        INTERLUDE.ok = !!(r && r.ok === true);
+        INTERLUDE.days = (r && typeof r.days === 'number') ? r.days : days;
+        INTERLUDE.text = (r && r.text) || ('推进失败：' + ((r && r.reason) || 'unknown'));
+        INTERLUDE.at = (r && r.at) || 0;
+        refresh('interlude');
+      };
+    }
+    return { ok: true, bound: { refresh: !!bR, gaps: !!bG, interlude: !!bR2 }, gapsOnly: gapsOnly };
   }
 
   WA.panelTimelinePage = {
@@ -227,6 +300,9 @@
         last: { kind: LAST.kind, ok: LAST.ok, text: LAST.text, at: LAST.at },
         gapsOnly: gapsOnly,
         hasLedger: hasLedger(), hasEra: hasEra(),
+        hasPayoff: !!(WA.payoffDeadline && typeof WA.payoffDeadline.read === 'function'),
+        hasInterlude: !!(WA.interludeTick && typeof WA.interludeTick.summary === 'function'),
+        interlude: { days: INTERLUDE.days, ok: INTERLUDE.ok, text: INTERLUDE.text },
         clocks: (L && Array.isArray(L.rows)) ? L.rows.length : 0,
         marks: (E && Array.isArray(E.shifts)) ? E.shifts.length : 0,
         epoch: (E && E.current) ? String(E.current.epoch || '') : ''

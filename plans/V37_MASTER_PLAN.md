@@ -151,7 +151,7 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 | B3 | EXV37-07/08/09 + OPV37-04/07 | 钱有过程 | ✅ 已收口（5/5；专锁 ex07 47/47 · ex08 44/44 · ex09 40/40；op04 71/71 · op07 69/69；player-world 78/78；资产页「价与债」+ 动作页「还价」+ 世界页第十五块「制度与修复」） |
 | B4 | EXV37-10/11/12 + OPV37-05/06/08 | 身体与认知有状态 | ✅ 已收口（6/6；专锁 ex10 ✅ · ex11 65/65 · ex12 58/58 · op05 34/34 · op06 59/59 · op08 92/92） |
 | B5 | EXV37-13/14/15 + OPV37-14/15 | 时间走了世界跟着变 | ✅ 已收口（5/5；专锁 ex13 30/30 · ex14 **41/41**（含 F1–F4 产品读面 + N6 负控制）· ex15 34/34 · op14 30/30 · op15 26/26；时间轴页 + 世界页同时事件块 + 地图页「路网与断点」块） |
-| B6 | EXV37-16/17/18 + OPV37-10/11/12/13/16/17/18 | 叙事会催收 + 找得到 | ⏳ 未开工 |
+| B6 | EXV37-16/17/18 + OPV37-10/11/12/13/16/17/18 | 叙事会催收 + 找得到 | 🚧 进行中（3/10：EXV37-16/17/18 三台引擎 + 时间轴页/世界页接线已完成，专锁 ex16 37/37 · ex17 31/31 · ex18 34/34；余 OPV37-10/11/12/13/16/17/18 七项未动） |
 
 > 状态列纪律：只有「专锁全绿 + 被牵动门禁全绿 + face-coverage 前后读数已取」三条同时成立才许打 ✅。
 > B1/B2 的收口读数：引擎 669 / 有 ns 587 / 玩家面可见 **413** / 不可见 174（可玩类 397 / 130）；
@@ -216,3 +216,46 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 登记 `UI_NS` 只让门禁看得见；**看得见的读边才是接线**：module-cycle 读面 786 → 787、边 5758 → 5759 就是这一条的实际增量。
 
 > B4 开工时的门禁基线（ex10 开工前，留着对照）：dead-export-gate ✓（dead 2232 / uiDead 6 / dataOnly 1022）· module-cycle-gate ✓（文件 760 / 提供方 803 / 账本 723 / 边 5692 · 装载期 662 / 调用期 5030 / ns 面漂移 0 / 环 无 / 恒等式 平）· module-registry-gate pass（文件 712 / ns 723 / 装载期边 662 / 硬边 0 / 调用期引用 1063 / 结构问题 32）· export-contract EXIT=0 · o8-consumer-gate 38/38 · ns-consumer-ledger-v2400 pass（72）。
+
+## 六、B6 落地读数（v2.648.0 · 引擎侧三项）
+
+### 6.1 产出（三台引擎 + 两处读面）
+
+| 项 | 引擎 | 命题落到哪一行 | 专锁 |
+|---|---|---|---|
+| EXV37-16 | `engines/payoff-deadline.js`（227 行） | 埋了就要还：`deadline()` 定期限、`overdue()` 列超期（**另单列 `unmeasured`**）、`pay()` 记回收（幂等）、`read()` 汇总 | `tests/v37-ex16-v2648.js` **37/37** |
+| EXV37-17 | `engines/interlude-tick.js`（179 行） | 时间走了世界跟着变：`tick({days,at,rounds})` 一次汇总三源（计息 / 伤病 / 催收），产出 `changes[]` + `gaps[]`，`summary()` 一行人话 | `tests/v37-ex17-v2648.js` **31/31** |
+| EXV37-18 | `engines/intervention-meter.js`（238 行） | 玩家干预要能算账：`declare()` 记分母、`land()` 记分子（校验源在线）、`measure()` 给比率（0/0 ⇒ null）、`read()` **每轮都给分子分母** | `tests/v37-ex18-v2648.js` **34/34** |
+
+读面接线（两条，都进了 render 返回体而不是只登记）：
+
+- `ui/pages/timeline-page.js`：`payoffBlock()`（种子 / 期限 / 已还 / 超期 / **未定期限计数** + 超期清单带 `data-due`）+ `interludeBlock()`（天数输入 + 推进按钮 + 上次结论行）。→ op14 **30/30** 不变。
+- `ui/pages/world-collision-block.js`：`interventionLine()`（这一轮落地 X / 说了 Y（Z%）· 全账 · 零干预轮数；引擎缺席**点名** `engines/intervention-meter.js`）。挂进 render 的**四条返回路径**。→ op15 **26/26** 不变。
+
+### 6.2 face-coverage（B5 → B6）
+
+- 引擎文件 678 → **681** · 有自述 ns 596 → **599** · 玩家面可见 431 → **434** · 不可见 **165（不变）**。
+- 分族：可玩类 415/121 → **418/121** · 基础设施类 16/44（不变）。
+- 读面 35 文件 / 544 → **547 ns**。
+- `--grep payoff-deadline` / `interlude-tick` / `intervention-meter` 均 **0 台不可见** —— 三台都是「接线时就已经被读到」，不是先登记后补读。
+
+### 6.3 被牵动门禁（全绿）
+
+`export-contract` EXIT=0 · `reject-code` ✓ EXIT=0（产品 **739** / 码 **2096** / 见证 **1134** / 死表 **60** / 基线 947）· `module-cycle` ✓ MC=0（文件 **771** / 提供方 **814**（账本 732）/ 读面 **790** / 边 **5779**（装载期 674 / 调用期 5105）/ LOAD_ORDER **710** / 定性 28/28 / 漂移 0 / 环 无 / 恒等式 平）· `module-registry` ✓ MR=0（`--update` 后跟位）· `dead-export` ✓ DE=0（dead 2241 / uiDead 6 / dataOnly 1045 / 证据 2247）· `readings-v2106` ✓ **pass 61 项**（refs **15726** / ns 739 / 成员 7368）· `loose-readings` ✓ 全绿（`settle-v2830.js` 55 / `opv29-z1-04-v2529.js` 46/46）· `consumer-types` 0 · `o8-consumer-gate` 38/38 · `ns-consumer-ledger` 72 项 · `impact-select` EXIT=0。
+
+### 6.4 本批咬出来的四个坑
+
+1. **新引擎要同时进两处装载清单**：`index.js` 的 `LOAD_ORDER` 与 `tests/run.js` 的 `const LOAD`。只进一处 ⇒ 引擎在 reject 进程里根本没被加载，见证永远「跑不出」，而红报告只会说「码没有归属」——**归因指向错的地方**。
+2. **`tests/run.js` 的 `const LOAD` 行带行内注释**（`'engines/x.js',   // 注释`，两空格缩进）。按四空格无注释写锚点 ⇒ `count=0`，脚本断言当场拦住。锚点必须逐字对，包括注释。
+3. **`--update` 账本必须连带跟位散装读数**：`settle-v2830.js` / `opv29-z1-04-v2529.js` 里有 4 处硬编码读数（两处 `a()` 条件、两处注释、`eager.length`），不跟位 ⇒ `loose-readings` 红，而它红的位置与被改的账本**看起来无关**。
+4. **`inventory-readings.json` 的键集合必须与 `readings.js` 的 `FIELDS` 一字不差**：跟位脚本先 `assert` 键集相等、再按旧键序写回，否则「跟位」会悄悄把某个读数族从台账里挤掉。
+
+### 6.5 见证侧的一次判断（写下来给后面复用）
+
+`payoff-deadline` 里 `nothing-to-set` 这档 **结构上不可达**（走到该行时 `targets` 必非空，而每条 target 要么进 `set` 要么进 `skipped`）。处置不是删掉，而是**进死表并钉住前提**：`anchor` 钉在 `(skipped.length ? skipped[0].reason : 'nothing-to-set')` 这行上，`why` 写清「两空不可同现」。哪天有人把 `targets` 的构造改了（比如 `all:true` 时按 status 预过滤），`anchor` 失效 ⇒ `deadLeak` 叫醒 —— 这正是死表存在的意义：**删了就没人知道这里原本有一道防御**。
+
+另：13 个码的见证全部自带**内存 store**（只实现引擎真正用到的 `get` / `transact`），因为三台读的都是存档里的树与账，而 reject 是共用进程、存档早被前面上百条见证搅成混合态 —— 拿现场存档当夹具，「跑得出」就依赖执行顺序。**换掉的只是存档，不是引擎**：被测的仍是真引擎真判据。
+
+### 6.6 B6 剩余（7 项）
+
+`OPV37-10/11/12/13/16/17/18` —— 找得到线六项里剩下的四项 + 叙事催收的玩家面三项，一字未动。
