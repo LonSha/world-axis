@@ -13122,6 +13122,14 @@
       "tref": 2,
       "own": 7
     },
+    "regional.incidentPack": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/regional.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
+    },
     "rehearsal.apply": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",

@@ -9101,9 +9101,9 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
 
     // ② regional.incidentTypes —— contract-audit 读了两个名字都没读到
     assert(Array.isArray(WA.regional.incidentTypes), '② regional.incidentTypes 已导出为数组');
-    assert(WA.regional.incidentTypes.length === 8 && WA.regional.incidentTypes.every(function (t) { return typeof t === 'string'; }),
+    assert(WA.regional.incidentTypes.length === 9 && WA.regional.incidentTypes.every(function (t) { return typeof t === 'string'; }),
       '② 形状为类型 id 的扁平数组（富对象表会让集合比对每个元素都不相等 → 8 条假漂移）');
-    assert(WA.regional.incidentTypes.join(',') === 'bandit,plague,market,faction_clash,official,sect,infrastructure,ominous',
+    assert(WA.regional.incidentTypes.join(',') === 'bandit,plague,market,faction_clash,official,sect,infrastructure,ominous,daily',
       '② 与契约枚举同序同值');
 
     // ③ contract-audit 的跨模块检查：源缺失必须报 error（正是它漏报了 ②）
@@ -22413,6 +22413,11 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     //   键还回去 —— 不给后续节留环境。
     //   负控制取本仓原生口径：ui-gate-sync 的 srcOverride（真源码破坏、零文件改写）。
     await runLock('./event-quiet-v2645.js', 'runAll');
+    // v2.646.0（R334/缝合）：区域事件具体语料 + 契约枚举联动专锁。
+    //   它把「regional.incidentTypes 契约 ↔ 引擎实现」那组跨模块比对**真跑一次**：
+    //   B1 锁「源取得到」、B2 锁「compared ≥ 1」（跳过与比过在报告里长得一样）、
+    //   D3 把契约侧退回 8 项验证它确实在比。走 runLock：按条计账 + 挂载点快照/还原。
+    await runLock('./regional-pack-v2645.js', 'runAll');
     await runLock('./v8-player-archive-2294.js', 'runAll');
     await runLock('./v8-panel-activity-2294.js', 'runAll');
     await runLock('./v8-capacity-2294.js', 'runAll');

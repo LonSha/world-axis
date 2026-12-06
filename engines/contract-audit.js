@@ -242,7 +242,7 @@
     { field: 'enemies', expect: ['blood', 'grudge'] },
     { field: 'blackbox', expect: ['有效', '过期', '暴露', '失效'] },
     { field: 'worldTrends', expect: ['持续中', '已结束'] },
-    { field: 'regionalIncident', expect: ['bandit', 'plague', 'market', 'faction_clash', 'official', 'sect', 'infrastructure', 'ominous'] },
+    { field: 'regionalIncident', expect: ['bandit', 'plague', 'market', 'faction_clash', 'official', 'sect', 'infrastructure', 'ominous', 'daily'] },
     { field: 'currents', expect: ['hidden', 'trace', 'known', 'direct'] },
     { field: 'currents', expect: ['private', 'trace', 'public'] }
   ];
@@ -296,7 +296,7 @@
     {
       name: 'regional.incidentTypes',
       sources: {
-        contract: ['bandit', 'plague', 'market', 'faction_clash', 'official', 'sect', 'infrastructure', 'ominous'],
+        contract: ['bandit', 'plague', 'market', 'faction_clash', 'official', 'sect', 'infrastructure', 'ominous', 'daily'],
         // v2.10.0: 读侧完整性契约的留痕点——本文件是跨模块契约审计的唯一消费端。
         // v2.15.0: 时间源治理契约留痕（第九面：可复现性的另一半）。
         //   跨模块契约点：v2.14.0 把随机源收成单一出口之后，可复现性只完成了**一半**——

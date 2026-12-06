@@ -444,6 +444,24 @@ function runWitness(WA, opts) {
   const seen = {};
   const expect = {};
   function want(code, desc) { expect[code] = desc; }
+  // v2.646.0（R334）：事件排期新增的**震级域拒收码**。
+  //   它是公开失败归因：`plan()` 对越界震级**拒收而非夹逼**——夹逼会把
+  //   「你传错了」伪装成「已按上限处理」，调用方从此无法得知自己写错了。
+  //   为何要专门立一条见证：新码若既不见证也不入死表 ⇒ reject-code 门禁报「无归属」，
+  //   而把它丢进「存量未分类」基线是把新债当成旧债（台账不得比现实胖）。
+  {
+    const EvQ = WA.events;
+    want('bad-impact',
+      'R333 静默轮：事件排期震级越界（99）⇒ 拒收 bad-impact 并报出域 0..9（不夹逼）');
+    trip('bad-impact', function () {
+      // trip() 只认字符串（不像 tripAsync / tripAwait 会从对象里取 .reason）——必须显式取 .reason，
+      //   否则证人拿到的是个对象，indexOf 恒为 -1，码永远“跑不出”（首版就是这么红的）。
+      // ⚠ `plan()` **未导出**（它是 schedule 的内部校验步）——首版写 `EvQ.plan(...)` 直接抛，
+      //   trip() 把抛当成“码跑不出”，门禁于是报「见证缺失」。走对外口径：schedule 失败时
+      //   直接把 plan 的拒收回执返回且**不动存档**。
+      return EvQ.schedule({ id: 'wit-bad-impact', title: '越界震级', kind: 'once', impact: 99 }).reason;
+    });
+  }
   // 单独的存档夹具，避免把路标、提案或到访留给其余见证。
   {
     const store = WA.store, oldGet = store.get, oldTx = store.transact;

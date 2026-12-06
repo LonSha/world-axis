@@ -20,8 +20,108 @@
     { type: 'official', label: '官府动作', weight: 12, guide: '官府征调/清查/封锁' },
     { type: 'sect', label: '教派/异闻', weight: 10, guide: '教派活动或异常传闻' },
     { type: 'infrastructure', label: '路桥中断', weight: 12, guide: '桥梁/道路/码头损毁' },
-    { type: 'ominous', label: '凶兆/异象', weight: 11, guide: '不详征兆引发恐慌' }
+    { type: 'ominous', label: '凶兆/异象', weight: 11, guide: '不详征兆引发恐慌' },
+    // v2.646.0（R334）：新增 daily。理由是真缺口——语料的「侠义与人间烟火」（雨夜客栈 / 溪边分食 / 切磋试探）
+    //   在原 8 类里**没有任何落点**：被迫归到 market（市集异动）会把「溪边烤食」写成物价异常。
+    //   权重取 6（最低一档）：它是「不升温为冲突」的微澜，不该抢正事的槽位。
+    { type: 'daily', label: '市井日常', weight: 6, guide: '人间烟火微澜（不升温为冲突，只留人情底色）' }
   ];
+
+  // v2.646.0（R334 · 缝合 GM 调度引擎第 3 项）：**具体事件语料**（试点 20 条 / 古风武侠）
+  //   来源：GM引擎事件包 v3 · 古风武侠（4 分类 6+5+5+4 = 20 条）。
+  //   缝的是「具体事件」这一层：原引擎只有「类型 + guide」，具体发生什么全靠模型现编；
+  //   语料条目给出「这一次发生什么」的梗概 + 尺度档 + 余韵，类型仍由加权抽签决定。
+  //   ⚠ 条目里保留 [char] / {{user}} 占位（与注入面同记号），**不在本模块替换**——替换是渲染层的事。
+  //   ⚠ type 必须 ∈ INCIDENT_TYPES 的 id（本文件 incidentPack() 与 tests/regional-pack-v2645.js 双向锁住）。
+  const INCIDENT_PACKS = [
+    { id: 'jy_dark_01', type: 'faction_clash', theme: '江湖暗流·名利与伪善', scale: 'mid', cd: 80,
+      t: '素以德高望重著称的名门正派长辈设宴邀约，席间句句仁义礼智，话里话外却在试探[char]或{{user}}手中所握的秘辛、信物或武学底牌。酒过三巡，门外已有“奉命护卫”的弟子隐隐合围——这究竟是一场真正的结交，还是披着君子外衣的鸿门宴？',
+      after: '风波暂歇但怀疑已种下，各方势力重新站队' },
+    { id: 'jy_dark_02', type: 'market', theme: '江湖暗流·名利与伪善', scale: 'mid', cd: 90,
+      t: '江湖上突然传出一份真假难辨的“罪证”或“秘籍残页”，直指[char]所在的派系或亲近之人。原本称兄道弟的同道一夜之间变了脸色，有人趁乱落井下石，也有昔日被视为“魔教/邪派”的人物暗中递来一条救命消息。正与邪的标签在利益面前彻底倒转，两人必须在谣言坐实前决定信谁、防谁。',
+      after: '风波暂歇但怀疑已种下，各方势力重新站队' },
+    { id: 'jy_dark_03', type: 'official', theme: '江湖暗流·名利与伪善', scale: 'mid', cd: 80,
+      t: '武林公审或门派议事场上，一个本该受人敬仰的掌门/盟主当众宣布要“大义灭亲”或“清理门户”，台下群情激愤。唯有身处局中的[char]或{{user}}看清了对方袖中藏着的私心——真正碍事的从来不是罪名，而是那个即将被推出去顶罪的人知道得太多。',
+      after: '风波暂歇但怀疑已种下，各方势力重新站队' },
+    { id: 'jy_dark_04', type: 'official', theme: '江湖暗流·名利与伪善', scale: 'mid', cd: 70,
+      t: '一桩被正道联手压了十余年的旧案突然翻出新证：当年那场被传颂为“除魔卫道”的惨胜，实则是几大名门瓜分财宝或武学后的灭口。如今知情者只剩寥寥数人，而[char]敬重多年的师长或家族长辈，赫然就在当年的名单之中。',
+      after: '风波暂歇但怀疑已种下，各方势力重新站队' },
+    { id: 'jy_dark_05', type: 'market', theme: '江湖暗流·名利与伪善', scale: 'mid', cd: 60,
+      t: '市井茶楼里说书人正把[char]或{{user}}近来的事迹编成添油加醋的艳情/凶案段子，引得满堂喝彩。听众里混着几桌腰佩兵刃的江湖客，眼神不善地打量着二人的方向——声名既是最好的护身符，也是最现成的催命符，有人显然在刻意造势把两人架上火烤。',
+      after: '风波暂歇但怀疑已种下，各方势力重新站队' },
+    { id: 'jy_dark_06', type: 'bandit', theme: '江湖暗流·名利与伪善', scale: 'mid', cd: 90,
+      t: '一笔价值连城的宝藏或绝世武学线索现世，引得几方势力在一处偏僻古刹/荒宅狭路相逢。每个人嘴上都说着“为苍生保管”，实则步步算计、暗下毒手。人性贪欲在密闭空间里急速发酵，连原本结盟的同伴也开始互相提防，[char]与{{user}}被夹在中间，稍有不慎便成众矢之的。',
+      after: '风波暂歇但怀疑已种下，各方势力重新站队' },
+    { id: 'jy_fate_01', type: 'ominous', theme: '身世与宿命·立场撕裂', scale: 'high', cd: 100,
+      t: '一名垂暮的旧仆或重伤逃亡的知情人临终前道出一段惊天身世：[char]（或{{user}}）引以为傲的出身与师承背后，竟牵扯着异族血脉、灭门旧仇或掉包真相。这个秘密一旦公开，眼前所有安稳的身份、立场与盟友都会瞬间崩塌，而对方已把唯一的信物塞进了当事人手里。',
+      after: '真相或抉择的代价开始显现，关系进入不可逆的新阶段' },
+    { id: 'jy_fate_02', type: 'faction_clash', theme: '身世与宿命·立场撕裂', scale: 'high', cd: 90,
+      t: '家国大义、门派存亡与眼前人的安危撞成了死局：若要保全一方，就必须亲手把另一方推入险境，甚至背上“叛徒/汉奸/欺师灭祖”的骂名。留给[char]和{{user}}做决断的时间只有一炷香，任何拖延都会让两头皆失。',
+      after: '真相或抉择的代价开始显现，关系进入不可逆的新阶段' },
+    { id: 'jy_fate_03', type: 'ominous', theme: '身世与宿命·立场撕裂', scale: 'high', cd: 80,
+      t: '曾有救命之恩的人与有着血海深仇的仇家，竟通过一条意想不到的线索指向了同一个人——或者彼此正是至亲。恩义与仇怨在同一个人身上死死绞在一起，报仇便是不义，放过便是不孝/负心，[char]握着兵刃的手第一次停在了半空。',
+      after: '真相或抉择的代价开始显现，关系进入不可逆的新阶段' },
+    { id: 'jy_fate_04', type: 'bandit', theme: '身世与宿命·立场撕裂', scale: 'high', cd: 70,
+      t: '昔日曾并肩饮酒、许下过江湖诺言的旧友再度重逢，如今却已各为其主、身处对立阵营。对方奉命来截杀或劝降，态度依旧熟稔甚至带着几分旧情，可话里刀锋暗藏——两人心里都清楚，这一碗重逢酒喝完，下次见面便是生死相搏。',
+      after: '真相或抉择的代价开始显现，关系进入不可逆的新阶段' },
+    { id: 'jy_fate_05', type: 'faction_clash', theme: '身世与宿命·立场撕裂', scale: 'high', cd: 80,
+      t: '一场早已定下的世家联姻或门派婚约突然被长辈提上日程，对方条件显赫、门当户对，且能立刻解掉眼前的家族/门派危机。所有人都觉得这是天作之合，唯独当事人心如明镜——签下这纸婚书，便等于亲手斩断与眼前人的全部可能。',
+      after: '真相或抉择的代价开始显现，关系进入不可逆的新阶段' },
+    { id: 'jy_adv_01', type: 'infrastructure', theme: '江湖奇遇与试炼', scale: 'mid', cd: 80,
+      t: '遭逢追杀或暗算后，两人被迫退入绝谷、荒废密室或寒潭洞穴。原以为是十死无生的绝境，却在石壁刻痕、前人遗骸或残破经卷里撞见了一段尘封已久的武学秘辛或往事真相。只是出路被封、内伤未愈，要借这份机缘破局，两人必须先熬过眼下最脆弱的几日。',
+      after: '脱险后留下新线索、新本事或一笔待还的人情债' },
+    { id: 'jy_adv_02', type: 'sect', theme: '江湖奇遇与试炼', scale: 'mid', cd: 60,
+      t: '一名衣衫褴褛、言行疯癫的怪客缠上了两人，一会儿像老顽童般胡闹设赌，一会儿又在漫不经心间露出一手震慑全场的高深功夫。对方提出一个荒诞离奇的交换条件或考题——若能接住，便肯出手相助或传授一招半式；若按常理较真，反倒会吃尽苦头。',
+      after: '脱险后留下新线索、新本事或一笔待还的人情债' },
+    { id: 'jy_adv_03', type: 'plague', theme: '江湖奇遇与试炼', scale: 'mid', cd: 70,
+      t: '身中奇毒或内力反噬之际，唯一的解药却掌握在一位性情古怪、规矩苛刻的异人手里。对方的诊金不是金银，而是要求[char]或{{user}}替ta办一件极难堪、极危险，或是违背平日原则的事——救命与守节，必须当场秤出轻重。',
+      after: '脱险后留下新线索、新本事或一笔待还的人情债' },
+    { id: 'jy_adv_04', type: 'bandit', theme: '江湖奇遇与试炼', scale: 'mid', cd: 70,
+      t: '一桩看似稳赚不赔的护镖、送信或寻人委托，行至半途却发现雇主隐瞒了最致命的真相：箱中装的根本不是死物，或者收件人正是江湖人人避之不及的煞星。此刻退回便是毁诺砸招牌，硬着头皮走下去则步步杀机。',
+      after: '脱险后留下新线索、新本事或一笔待还的人情债' },
+    { id: 'jy_adv_05', type: 'infrastructure', theme: '江湖奇遇与试炼', scale: 'mid', cd: 60,
+      t: '两人在破败古庙或荒山石阵里误触前朝机关，空间骤然隔断或暗箭齐发。机关本身并不致命，真正棘手的是它专考双方的默契与信任——一步走错，代价就会直接落到另一人身上。',
+      after: '脱险后留下新线索、新本事或一笔待还的人情债' },
+    { id: 'jy_life_01', type: 'ominous', theme: '侠义与人间烟火', scale: 'low', cd: 50,
+      t: '大雨封山，两人借宿在偏僻的官道客栈。大堂里挤满了避雨的走商、落魄书生与戴着斗笠的神秘客，炭火噼啪作响，酒气与湿衣味混在一起。看似平常的一夜，楼上却隐约传来细碎的兵器摩擦声，一场不请自来的风波正在雨声里酝酿。',
+      after: '留下一句耐人寻味的余话或一次心照不宣的回望' },
+    { id: 'jy_life_02', type: 'bandit', theme: '侠义与人间烟火', scale: 'low', cd: 50,
+      t: '本打算隐姓埋名低调赶路，却在集市或渡口撞见地方恶霸/官差仗势欺压毫无还手之力的市井百姓。出手相助，极可能立刻暴露行踪引来追兵；袖手旁观，心里那道坎又过不去。两人隔着人群对视一眼，无声地掂量着代价。',
+      after: '留下一句耐人寻味的余话或一次心照不宣的回望' },
+    { id: 'jy_life_03', type: 'daily', theme: '侠义与人间烟火', scale: 'low', cd: 40,
+      t: '连日奔波后难得偷得半日闲，两人在荒野溪边或破庙檐下生火烤食、温一壶浊酒。没有门派规矩也没有江湖算计，聊起年少时最笨拙的往事或从未对人提过的微小愿望——越是风平浪静的片刻，越让人意识到眼前的安稳来之不易。',
+      after: '留下一句耐人寻味的余话或一次心照不宣的回望' },
+    { id: 'jy_life_04', type: 'daily', theme: '侠义与人间烟火', scale: 'low', cd: 50,
+      t: '[char]兴起提出切磋几招，说是点到为止，拆招时却各自藏着几分试探与较劲。招式往来间衣袂翻飞，既摸清了彼此的虚实与破绽，也在收势一瞬的近距离停顿里，让原本紧绷的气氛悄然变了味。',
+      after: '留下一句耐人寻味的余话或一次心照不宣的回望' },
+  ];
+  // 尺度档标签（供提示词与读面使用；与条目上的 scale 字段同源）
+  const SCALE_LABEL = { low: '微澜与插曲', mid: '位移与揭露', high: '越界与破局' };
+
+  /** 某类型下的具体条目（只读投影） */
+  function packOf(type) {
+    return INCIDENT_PACKS.filter(function (x) { return x.type === type; });
+  }
+  /**
+   * 具体条目抽取：在「该类型下、且不在冷却里」的条目中均匀取一条。
+   *   · 冷却口径按**轮**：`seenAt[id]` 是上一次落地的轮，`round - at >= cd` 才重新可用（cd 取自语料）。
+   *   · 全在冷却里 ⇒ **退回全集**，不许空抽——否则该类型在冷却期内永远不出事，
+   *   等于静默关掉一个类；而类型本身已由权重抽签选出，不该因冷却再被二次折扣。
+   *   · **只读**：不写存档（写发生在 applyIncident，与 regionalSeen 同口径）。
+   */
+  function pickIncident(type, round, seenAt) {
+    const pool = packOf(type);
+    if (!pool.length) return null;
+    const at = (seenAt && typeof seenAt === 'object') ? seenAt : {};
+    const ready = pool.filter(function (x) {
+      const last = at[x.id];
+      return typeof last !== 'number' || (round - last) >= x.cd;
+    });
+    const list = ready.length ? ready : pool;
+    const i = Math.floor(WA.rand.next('regional.pack') * list.length);
+    return list[Math.max(0, Math.min(list.length - 1, i))];
+  }
+
 
   // v2.3.0 块3: 剔除 5 个零消费死键（distantEnabled / nearEnabled / distantChance /
   //   nearChance / cooldown —— 远方/近端机制已由 horizon 承担，这是移植期残留；
@@ -114,6 +214,13 @@
     //   直接导出 INCIDENT_TYPES 会带上 label/weight/guide 三个字段，与契约做集合比对时
     //   每个元素都不相等 → 反而制造 8 条假漂移。ids 才是对外的枚举面，富表是内部实现。
     incidentTypes: INCIDENT_TYPES.map(function (t) { return t.type; }),
+    // v2.646.0（R334）：具体语料的**读面**（浅拷贝，防调用方改内部表）。
+    //   判据与面板只能从这里读；INCIDENT_PACKS 仍是本文件内部实现。
+    incidentPack() {
+      return INCIDENT_PACKS.map(function (x) {
+        return { id: x.id, type: x.type, theme: x.theme, scale: x.scale, cd: x.cd, t: x.t, after: x.after };
+      });
+    },
     MIN_CHANCE_PCT, MAX_CHANCE_PCT, MIN_DURATION, MAX_DURATION,
     /**
      * v2.7.0: 写入即归一——此前**落盘的是原值**（越界值原样存），而引擎一律用 effSettings()
@@ -152,10 +259,21 @@
       //   `Math.random() >= chance` 在 chance=0 时仍需抽一次数，会平移随机序列。
       if (!WA.rand.chance(chance, 'regional.roll')) return null;
       const picked = weightedPick(INCIDENT_TYPES);
+      // v2.646.0（R334）：类型之后接一条**具体条目**（有语料的类型才有；本轮 9 类全有）。
+      //   round 只从存档读（与 events.js 的 roundNow 同口径：**不自建计数器**）。
+      const rnd = (s && s.evolution && isFinite(s.evolution.round)) ? s.evolution.round : 0;
+      const concrete = pickIncident(picked.type, rnd, s && s.evolution ? s.evolution.regionalSeenAt : null);
+      const packLine = concrete
+        ? '可用梗概（题材：' + concrete.theme + '｜尺度：' + (SCALE_LABEL[concrete.scale] || concrete.scale) + '）：'
+          + concrete.t + ' 收束余韵：' + concrete.after + '。'
+        : '';
       return {
         ongoing: false,
         picked,
-        prompt: '【本地骰子强制指令：本轮必须生成区域突发事件】类型：' + picked.label + '（' + picked.type + '）——' + picked.guide + '。要求：影响一个明确区域；产生可传播的风声；造成至少一种外溢影响（经济/势力/治安/事件链）；与玩家当前行为无直接因果。返回JSON：{"regionalIncident":{"active":true,"title":"...","type":"' + picked.type + '","scope":"...","impact":"..."},"winds":[{...}]}'
+        packId: concrete ? concrete.id : '',
+        prompt: '【本地骰子强制指令：本轮必须生成区域突发事件】类型：' + picked.label + '（' + picked.type + '）——' + picked.guide + '。'
+          + packLine
+          + '要求：影响一个明确区域；产生可传播的风声；造成至少一种外溢影响（经济/势力/治安/事件链）；与玩家当前行为无直接因果。返回JSON：{"regionalIncident":{"active":true,"title":"...","type":"' + picked.type + '","scope":"...","impact":"..."},"winds":[{...}]}'
       };
     },
 
@@ -169,11 +287,25 @@
         const prev = Array.isArray(draft.evolution.regionalSeen) ? draft.evolution.regionalSeen : [];
         draft.evolution.regionalSeen = prev.concat([found.type]).slice(-8);
       }
+      // v2.646.0（R334）：具体条目的冷却记录（只记条目 id，不记类型）。
+      //   与 regionalSeen 同口径：写在结算里，roll 仍是只读投影。有界（留最近 20 条 =一个 pack 的规模）。
+      const pid = incident.packId || '';
+      const packRow = pid ? (INCIDENT_PACKS.filter(function (x) { return x.id === pid; })[0] || null) : null;
+      if (pid) {
+        const prevAt = (draft.evolution.regionalSeenAt && typeof draft.evolution.regionalSeenAt === 'object') ? draft.evolution.regionalSeenAt : {};
+        const nextAt = Object.assign({}, prevAt);
+        nextAt[pid] = isFinite(draft.evolution.round) ? draft.evolution.round : 0;
+        const keys = Object.keys(nextAt);
+        if (keys.length > 20) keys.slice(0, keys.length - 20).forEach(function (k) { delete nextAt[k]; });
+        draft.evolution.regionalSeenAt = nextAt;
+      }
       draft.evolution.regionalIncident = {
-        active: true, title: incident.title || '区域异动', type: incident.type || 'bandit',
+        active: true, title: incident.title || '区域异动', type: incident.type || 'bandit', packId: pid,
         typeLabel: found ? found.label : incident.type,
         scope: incident.scope || '', impact: incident.impact || '',
-        duration: effSettings().durationRounds, createdRound: draft.evolution.round
+        // 尺度-低（微澜）只占 1 轮：它本就是「不升温为冲突」的一次相遇，
+        //   按 durationRounds （默认 3）延续会把一顿饭写成持续三轮的灾。
+        duration: (packRow && packRow.scale === 'low') ? 1 : effSettings().durationRounds, createdRound: draft.evolution.round
       };
       WA.log('info', '区域突发事件触发：' + incident.title);
     },
