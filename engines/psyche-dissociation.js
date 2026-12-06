@@ -152,6 +152,36 @@
     };
   }
 
+  /**
+   * 读：这一位的解离读数（**只读，不造记录**）。
+   *   v2.648.0（OPV37-06）新增。此前本引擎只有三个写口（triggerTraumaShock /
+   *   evaluateSanityFringe / confabulateMemory）：页面想解释「我记的为什么可能不可信」时
+   *   无处可读，只能猜 —— 于是「被自己编过的记忆」与「记不清的记忆」在玩家眼里长得一样。
+   *   只读语义：**不调 ensureActor**（读不到就是读不到，不替谁开一条空记录）；
+   *   confabulationRisk 的阈值与 confabulateMemory 的守卫**同一对数**（<20 && <20 才拒），
+   *   不另造一套门槛（两套门槛就是两套账）。
+   */
+  function view(actorId) {
+    const id = String(actorId == null ? '' : actorId).trim();
+    if (!id) return { ok: false, refusal: 'missing-actor-id' };
+    return ownerCall(function (who) {
+      const cfg = settings();
+      if (!cfg.enabled) return { ok: false, refusal: 'psyche-dissociation-disabled' };
+      const st = STATE.actors ? STATE.actors[who] : null;
+      if (!st) return { ok: false, refusal: 'no-record', actorId: who };
+      const trauma = st.traumaIndex || 0, paranoia = st.paranoiaLevel || 0;
+      return {
+        ok: true, actorId: who,
+        traumaIndex: trauma, paranoiaLevel: paranoia,
+        activeFlashback: !!st.activeFlashback,
+        origin: st.traumaOrigin || '',
+        triggers: (st.triggers || []).slice(),
+        distortion: st.activeFlashback ? ('flashback-to:' + (st.traumaOrigin || '')) : 'lucid',
+        hostile: paranoia >= cfg.paranoiaThreshold,
+        confabulationRisk: trauma >= 20 || paranoia >= 20
+      };
+    }, [id], true);
+  }
   function reset() {
     STATE.actors = {};
     stat.traumasInflicted = 0;
@@ -174,6 +204,7 @@
     triggerTraumaShock: function () { return ownerCall(triggerTraumaShock, arguments, false); },
     evaluateSanityFringe: function () { return ownerCall(evaluateSanityFringe, arguments, false); },
     confabulateMemory: function () { return ownerCall(confabulateMemory, arguments, false); },
+    view: view,
     reset: function () { return ownerCall(reset, arguments, false); },
     getSettings: settings
   };

@@ -85,6 +85,153 @@
     }
     return null;
   }
+  /** 读一层引擎；读崩了也返回 fallback（一层崩不许把整页带黑）。 */
+  function tryCall(fn, fallback) {
+    try { return fn(); } catch (e) { return fallback; }
+  }
+  /** 把磨损给出的泛称拼成一句：某个人 · 某个地方 · 那阵子 · 一些。 */
+  function blurText(b) {
+    if (!b || typeof b !== 'object') return '记不清';
+    return [b.who, b.where, b.when, b.count].filter(Boolean).join(' · ');
+  }
+  /** 清晰档念得出具体的人 / 地方 / 时间 / 数目 —— 与「记不清」形成对照。 */
+  function detailText(d) {
+    if (!d || typeof d !== 'object') return '';
+    const parts = [d.who, d.where, d.when];
+    if (d.count != null && d.count !== '') parts.push(String(d.count) + ' 个');
+    return parts.filter(Boolean).join(' · ');
+  }
+  /**
+   * ③ 我知道什么（v2.648.0 · OPV37-06）。
+   *   它治的缺口：记忆在引擎里有层级（memory-tiers）、有磨损（memory-wear）、有传染
+   *   （meme-contagion）、还有被自己编过的风险（psyche-dissociation），而玩家一次都看不到 ——
+   *   于是「我记不清了」「我没听说过」「我记的是假的」在页面上长得一样。
+   *
+   *   四条承重的纪律：
+   *     ① **空层也要念**：三层都列出来，条数为 0 的那层也列 —— 「这层还没结出东西」
+   *        和「这层不存在」不是一回事。
+   *     ② **淡了就说「记不清」**：磨损档 >= 1 时明写「细节记不清」并把泛称念出来，
+   *        **不许留空**（留空等于让玩家以为细节还在，只是没显示）。
+   *     ③ **「记不清」与「被改写」分开说**：前者是记忆淡了，后者是解离把记忆编成了别的；
+   *        两句必须不同，处置也不同。
+   *     ④ **渲染零写**：只调 view / list / read，不调 knot / sink / remember / wear /
+   *        seed / spread / correct / triggerTraumaShock，不碰 store。
+   */
+  function memoryBlock(ctx) {
+    const esc = ctx.esc, sec = ctx.sec, empty = ctx.empty;
+    const me = playerName();
+    let html = '';
+
+    const a1 = absenceOf('memoryTiers', 'engines/memory-tiers.js', ['view']);
+    if (a1) {
+      html += sec('我知道什么 · 记忆分几层', empty('「记忆分层」这一层缺席：' + a1.absent
+        + ' —— 这不是你什么都没记住，是接线缺口。'));
+    } else {
+      const tv = tryCall(function () { return WA.memoryTiers.view(); }, null);
+      if (!tv || typeof tv !== 'object') {
+        html += sec('我知道什么 · 记忆分几层', empty('「记忆分层」没有返回值 —— 这是读不出来，不是没有记忆。'));
+      } else if (tv.enabled === false) {
+        html += sec('我知道什么 · 记忆分几层', empty('「记忆分层」在设置里被关掉了（enabled = false）'
+          + ' —— 关掉不等于你没有记忆，只是它不再分层。'));
+      } else {
+        const order = ['shallow', 'middle', 'deep'];
+        const label = tv.tierLabel || {}, counts = tv.counts || {};
+        const rows = order.map(function (t) {
+          return '<li><span class="wj-tag">' + esc(String(label[t] || t)) + '</span>'
+            + '<b>' + esc(String(counts[t] || 0)) + ' 条</b></li>';
+        }).join('');
+        html += sec('我知道什么 · 记忆分几层', '<ul class="wj-list wj-know">' + rows + '</ul>'
+          + '<p class="wj-hint">三层都念，空的层也念 —— 「这一层还没结出东西」'
+          + '和「这一层不存在」不是一回事。</p>');
+      }
+    }
+
+    const a2 = absenceOf('memoryWear', 'engines/memory-wear.js', ['list']);
+    if (a2) {
+      html += sec('我知道什么 · 记忆会淡', empty('「记忆磨损」这一层缺席：' + a2.absent
+        + ' —— 这不是你记性好，是接线缺口。'));
+    } else {
+      const wv = tryCall(function () { return WA.memoryWear.list(); }, null);
+      if (!wv || wv.ok !== true) {
+        html += sec('我知道什么 · 记忆会淡', empty('「记忆磨损」读不出来（reason: '
+          + esc(String((wv && wv.reason) || 'no-return')) + '）—— 这是读不出来，不是记忆没淡。'));
+      } else if (!wv.count) {
+        html += sec('我知道什么 · 记忆会淡', empty('引擎在场，但还没有登记过任何可磨损的记忆。'));
+      } else {
+        const rows = (wv.rows || []).map(function (r) {
+          if (!r || typeof r !== 'object') return '';
+          const f = Number(r.fuzz) || 0;
+          const meta = [String(r.fuzzLabel || '')];
+          if (f >= 1) meta.push('细节记不清');
+          return '<li><b>' + esc(String(r.what || '')) + '</b>'
+            + '<span>' + esc(meta.filter(Boolean).join(' · ')) + '</span>'
+            + (f >= 1
+              ? '<span class="wj-blur">细节：' + esc(blurText(r.blurred)) + '（记不清）</span>'
+              : (detailText(r.details) ? '<span class="wj-detail">细节：' + esc(detailText(r.details)) + '</span>' : ''))
+            + '</li>';
+        }).join('');
+        html += sec('我知道什么 · 记忆会淡（' + wv.count + '）', '<ul class="wj-list wj-know">' + rows + '</ul>'
+          + '<p class="wj-hint">还答得出「发生过什么」，细节却只剩「某个人 / 某个地方 / 那阵子 / 一些」'
+          + ' —— 这里是「记不清」，不是「没发生」。</p>');
+      }
+    }
+
+    const a3 = absenceOf('memeContagion', 'engines/meme-contagion.js', ['list', 'read']);
+    if (a3) {
+      html += sec('我知道什么 · 你信着的念头', empty('「念头传染」这一层缺席：' + a3.absent
+        + ' —— 这不是你没听信什么，是接线缺口。'));
+    } else if (!me) {
+      html += sec('我知道什么 · 你信着的念头', empty('拿不到你的名字（宿主上下文里没有 name1）'
+        + ' —— 念头是按人取的，没有名字就查不了；这既不是「你没被传过」，也不是「传的都收回了」。'));
+    } else {
+      const ml = tryCall(function () { return WA.memeContagion.list(); }, null);
+      if (!ml || ml.ok !== true) {
+        html += sec('我知道什么 · 你信着的念头', empty('「念头传染」读不出来（reason: '
+          + esc(String((ml && ml.reason) || 'no-return')) + '）—— 这是读不出来，不是你没被传过。'));
+      } else {
+        const mine = [];
+        (Array.isArray(ml.memes) ? ml.memes : []).forEach(function (m) {
+          if (!m || !m.id) return;
+          const r = tryCall(function () { return WA.memeContagion.read({ id: m.id }); }, null);
+          if (!r || r.ok !== true) return;
+          const hit = (Array.isArray(r.carriers) ? r.carriers : []).filter(function (c) { return c && c.who === me; })[0];
+          if (hit) mine.push({ claim: String(r.claim || ''), depth: Number(hit.depth) || 0, corrected: !!r.corrected });
+        });
+        const rows = mine.map(function (x) {
+          return '<li><b>' + esc(x.claim) + '</b><span>'
+            + esc('第 ' + (x.depth + 1) + ' 手' + (x.corrected ? ' · 已被证据收回（你还记得它）' : '')) + '</span></li>';
+        }).join('');
+        html += sec('我知道什么 · 你信着的念头（' + mine.length + '）',
+          (rows ? '<ul class="wj-list wj-know">' + rows + '</ul>'
+            : empty('引擎在场，也没有一条传到你这里的念头。'))
+          + '<p class="wj-hint">「第 N 手」是它离源头隔了几层 —— 越远越可能是听来的，不是见过的。</p>');
+      }
+    }
+
+    const a4 = absenceOf('psycheDissociation', 'engines/psyche-dissociation.js', ['view']);
+    if (a4) {
+      html += sec('我知道什么 · 记忆可不可信', empty('「心智解离」这一层缺席：' + a4.absent
+        + ' —— 这不是你的记忆一定可靠，是接线缺口。'));
+    } else if (!me) {
+      html += sec('我知道什么 · 记忆可不可信', empty('拿不到你的名字 —— 解离读数按人取，没有名字就查不了。'));
+    } else {
+      const dv = tryCall(function () { return WA.psycheDissociation.view(me); }, null);
+      if (!dv || dv.ok !== true) {
+        const why = String((dv && (dv.refusal || dv.reason)) || 'no-return');
+        html += sec('我知道什么 · 记忆可不可信', empty('「心智解离」没有你的记录（' + esc(why) + '）'
+          + ' —— 这说的是「没记过你」，不是「你的记忆一定可靠」。'));
+      } else if (dv.confabulationRisk) {
+        html += sec('我知道什么 · 记忆可不可信', '<p class="wj-hint">你的记忆有被<b>自己编过</b>的风险'
+          + '（创伤 ' + esc(String(dv.traumaIndex)) + ' / 偏执 ' + esc(String(dv.paranoiaLevel)) + '）'
+          + ' —— 这和「记不清」不是一回事：一个是被改写，一个是淡了。'
+          + (dv.activeFlashback ? '（此刻正处在闪回里：' + esc(String(dv.distortion || '')) + '）' : '') + '</p>');
+      } else {
+        html += sec('我知道什么 · 记忆可不可信', '<p class="wj-hint">目前没有被解离改写的迹象'
+          + '（创伤 ' + esc(String(dv.traumaIndex)) + ' / 偏执 ' + esc(String(dv.paranoiaLevel)) + '）。</p>');
+      }
+    }
+    return html;
+  }
   function page(s, ctx) {
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
@@ -179,6 +326,9 @@
         }
       }
     }
+
+    // ③ 我知道什么（记忆分层 / 磨损 / 念头 / 解离）—— OPV37-06
+    html += memoryBlock({ esc: esc, sec: sec, empty: empty });
 
     // ── 这一页不做什么 ──────────────────────────────────────────────
     html += '<p class="wj-hint">这一页只把「你知道什么、你以为什么」摆出来，'

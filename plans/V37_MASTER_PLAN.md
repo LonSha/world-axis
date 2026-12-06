@@ -149,7 +149,7 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 | B1 | EXV37-01/02/03 + OPV37-01/02 | 关系有走向（人最先被看见） | ✅ 已收口（5/5；专锁 ex01 44/44 · ex02 43/43 · ex03 35/35；player-world 69/69；people 页两块 + 世界页第十三块） |
 | B2 | EXV37-04/05/06 + OPV37-03/09 | 势力会分、会修、会追 | ✅ 已收口（5/5；专锁 ex04 38/38 · ex05 37/37 · ex06 42/42；player-action 141/141；世界页第十四块 + 打点动作） |
 | B3 | EXV37-07/08/09 + OPV37-04/07 | 钱有过程 | ✅ 已收口（5/5；专锁 ex07 47/47 · ex08 44/44 · ex09 40/40；op04 71/71 · op07 69/69；player-world 78/78；资产页「价与债」+ 动作页「还价」+ 世界页第十五块「制度与修复」） |
-| B4 | EXV37-10/11/12 + OPV37-05/06/08 | 身体与认知有状态 | ⏳ 进行中（4/6：ex10 ✅ · ex11 65/65 ✅ · ex12 58/58 ✅ · op05 34/34 ✅；剩 op06 / op08） |
+| B4 | EXV37-10/11/12 + OPV37-05/06/08 | 身体与认知有状态 | ⏳ 进行中（5/6：ex10 ✅ · ex11 65/65 ✅ · ex12 58/58 ✅ · op05 34/34 ✅ · op06 59/59 ✅；剩 op08） |
 | B5 | EXV37-13/14/15 + OPV37-14/15 | 时间走了世界跟着变 | ⏳ 未开工 |
 | B6 | EXV37-16/17/18 + OPV37-10/11/12/13/16/17/18 | 叙事会催收 + 找得到 | ⏳ 未开工 |
 
@@ -160,4 +160,6 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 > 逐台 `--grep` 归零：`price-voice` · `insolvency` · `haul-risk` · `interest-face` · `far-account` · `bargain-session` · `schism-seats` · `pursuit-chain` · `institution-repair` 全部 **0 台不可见**（B3 开工前的 `institution-repair` 1 台已归零）。
 > B4 中途读数（op05 落地后）：引擎 675 / 有 ns 593 / 玩家面可见 **421** / 不可见 172（可玩类 405 / 128；基础设施类 16 / 44）；读面 33 个文件 / 531 个 ns。
 > `--grep injury-state` **0 台不可见**（op05 开工前 1 台）；`--grep meme-contagion` / `--grep memory-wear` 仍各 1 台，留待 op06 的「我知道什么」块接通。
+> B4 读数（op06 落地后，上排是 op05 收口值）：引擎 675 / 有 ns 593 / 玩家面可见 **425** / 不可见 168（可玩类 409 / 124；基础设施类 16 / 44）。
+> 逐台 `--grep` 归零：`injury-state` · `memory-tiers` · `memory-wear` · `meme-contagion` · `psyche-dissociation` 全部 **0 台不可见**（op06 开工前后三台各 1 台）。
 > 被牵动门禁（全绿）：dead-export-gate ✓（dead 2232 / uiDead 6 / dataOnly 1022）· module-cycle-gate ✓（文件 760 / 提供方 803 / 账本 723 / 边 5692 · 装载期 662 / 调用期 5030 / ns 面漂移 0 / 环 无 / 恒等式 平）· module-registry-gate pass（文件 712 / ns 723 / 装载期边 662 / 硬边 0 / 调用期引用 1063 / 结构问题 32）· export-contract EXIT=0 · o8-consumer-gate 38/38 · ns-consumer-ledger-v2400 pass（72）。

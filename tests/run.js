@@ -23820,6 +23820,7 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v37-ex11-v2648.js');
     await runScript('./v37-ex12-v2648.js');
     await runScript('./v37-op05-v2648.js');
+    await runScript('./v37-op06-v2648.js');
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');
