@@ -310,6 +310,28 @@
       + (wait ? '<p class="wa-people-knows-sub">还没到他手里的信</p><ul class="wa-people-knows-pending">' + wait + '</ul>' : '')
       + '</details>';
   }
+  // v2.648.0（V37 · OPV37-05）：身体 —— 部位级、状态机当前档位、残留标记常驻。
+  //   只念 injuryState.read 给的东西（partLabel / stateLabel / left / cap / scar）：
+  //   页面不重算回合数、也不自备部位词表 —— 两套表就是两套账，早晚会分叉。
+  //   三种情况必须分开说：引擎缺席（不渲染）/ 记录关着（如实说关着）/ 真没伤（说没伤）。
+  function bodyBlock(name) {
+    const r = safe(function () {
+      return WA.injuryState && typeof WA.injuryState.read === 'function'
+        ? WA.injuryState.read({ who: name }) : null;
+    }, null);
+    if (!r || r.ok !== true || !Array.isArray(r.rows)) return '';
+    if (r.reason === 'disabled') {
+      return '<p class="wa-people-body is-quiet">身体：伤情记录关着（不是「没有伤」）</p>';
+    }
+    if (!r.rows.length) return '<p class="wa-people-body is-quiet">身体：没有伤</p>';
+    const parts = r.rows.map(function (row) {
+      let line = '<b>' + esc(row.partLabel || row.part) + '</b> ' + esc(row.stateLabel || row.state);
+      if (row.left != null && row.cap) line += '（剩 ' + row.left + '/' + row.cap + ' 回合）';
+      if (row.scar) line += ' · 留疤';
+      return line;
+    });
+    return '<p class="wa-people-body">身体：' + parts.join(' · ') + '</p>';
+  }
   function personCard(person, key, index, recKey, nearby) {
     const p = person || {};
     const name = p.name || key || ('人物 ' + (index + 1));
@@ -337,6 +359,8 @@
       // v2.626.0（R307 P0-2）：记恨账 / 未兑现的约 —— 与上面信任账同一个人，同一张脸底下。
       + grudgeBlock(name)
       + knowsBlock(name)
+      // v2.648.0（V37 · OPV37-05）：身体 —— 部位级伤情、状态机档位、疤（治好也留着）。
+      + bodyBlock(name)
       + tagHtml
       + actHtml + contact
       + '</article>';

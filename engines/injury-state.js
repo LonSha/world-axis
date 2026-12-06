@@ -68,6 +68,9 @@
   const SEVERITIES = ['minor', 'laceration', 'fracture', 'arterialBleed', 'severed'];
   const STATES = ['hurt', 'infected', 'crippled', 'healed'];
   const STATE_LABEL = { hurt: '伤', infected: '感染', crippled: '残', healed: '愈' };
+  /** 部位中文名 —— **归引擎所有**：v2.648.0（OPV37-05）起人物页的「身体」块直接念它，
+   *  页面不再自备一张部位词表（两张表就是两套账，早晚会分叉）。 */
+  const PART_LABEL = { head: '头', torso: '躯干', mainHand: '主手', offHand: '副手', legs: '腿' };
   const HURT_CAP = 3;        // 轻伤：不管它，3 回合转感染
   const HEAVY_CAP = 1;       // 重伤（arterialBleed / severed）：1 回合就转感染
   const INFECTED_CAP = 2;    // 感染：不管它，2 回合留残
@@ -221,7 +224,7 @@
     const rows = Object.keys(box).map(function (k) {
       const r = box[k];
       const cap = r.state === 'hurt' ? capOf(r.sev) : (r.state === 'infected' ? INFECTED_CAP : 0);
-      return { key: k, who: r.who, part: r.part, sev: r.sev, state: r.state,
+      return { key: k, who: r.who, part: r.part, partLabel: PART_LABEL[r.part] || r.part, sev: r.sev, state: r.state,
         stateLabel: STATE_LABEL[r.state] || r.state, rounds: r.rounds || 0,
         cap: cap, left: cap ? Math.max(0, cap - (r.rounds || 0)) : null, scar: !!r.scar };
     }).filter(function (r) { return !who || r.who === who; });
@@ -238,7 +241,8 @@
   }
 
   WA.injuryState = {
-    PARTS: PARTS.slice(), SEVERITIES: SEVERITIES.slice(), STATES: STATES.slice(), STATE_LABEL: Object.assign({}, STATE_LABEL),
+    PARTS: PARTS.slice(), SEVERITIES: SEVERITIES.slice(), STATES: STATES.slice(),
+    STATE_LABEL: Object.assign({}, STATE_LABEL), PART_LABEL: Object.assign({}, PART_LABEL),
     HURT_CAP: HURT_CAP, HEAVY_CAP: HEAVY_CAP, INFECTED_CAP: INFECTED_CAP, HEAVY_AT: HEAVY_AT, CAP: CAP_ROWS,
     hurt: hurt, tick: tick, treat: treat, read: read, capOf: capOf,
     stat: statView, setSettings: saveSettings, getSettings: settings
