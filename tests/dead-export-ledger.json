@@ -5343,7 +5343,7 @@
       "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
       "src": "engines/events.js",
       "refs": 0,
-      "tref": 3,
+      "tref": 4,
       "own": 5
     },
     "events.cancel": {
@@ -5359,7 +5359,7 @@
       "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
       "src": "engines/events.js",
       "refs": 0,
-      "tref": 26,
+      "tref": 30,
       "own": 4
     },
     "events.complete": {
@@ -5367,7 +5367,7 @@
       "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
       "src": "engines/events.js",
       "refs": 0,
-      "tref": 11,
+      "tref": 12,
       "own": 4
     },
     "events.due": {
@@ -5386,6 +5386,22 @@
       "tref": 2,
       "own": 3
     },
+    "events.quietLeft": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/events.js",
+      "refs": 0,
+      "tref": 2,
+      "own": 5
+    },
+    "events.quietRoundsFor": {
+      "reason": "self-only",
+      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/events.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
     "events.replace": {
       "reason": "test-only",
       "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
@@ -5399,8 +5415,8 @@
       "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
       "src": "engines/events.js",
       "refs": 0,
-      "tref": 11,
-      "own": 31
+      "tref": 12,
+      "own": 33
     },
     "evict.resetEvictStat": {
       "reason": "test-only",
@@ -17790,6 +17806,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 997
+    "dataOnly": 999
   }
 }

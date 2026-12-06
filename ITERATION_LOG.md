@@ -12281,3 +12281,58 @@ opv29-z6-13 / z5-28        rc=0 / rc=0
 ```
 
 **未跑完的**：整趟 480 节（本机约 40 分钟，用户明确要求先推进不等它）。定向面已覆盖本轮改动的全部种类：装载 / 设置读写 / 读数账本 / 文档引用 / 联动生效。
+
+## R333 · v2.645.0 · 缝合 GM 调度引擎（第 1 项）：高冲击 → 静默轮
+**这一轮不是写新引擎，是从外部官方实现里把真缺口缝回来。** 用户给出 SillyTavern 侧 GM 调度引擎 8 份附件
+（`GM调度引擎-脚本.json` **22,305 行 / 566 个顶层符号** + 5 份事件包 **306 条 / 25 分类** + 2 份世界书 19 条），
+要求「看看有什么可以缝合到 WorldAxis」。
+### 一、先裁决哪些不缝（写下理由，免得下一轮重提）
+| 附件能力 | WorldAxis 现状 | 裁决 |
+|---|---|---|
+| 加权抽签 | `engines/weighted-draw.js` v2.251.0（阶位权重 + 未得补偿 + 幸运封顶） | 不缝（已更强） |
+| 轮次推进 / 尺度分档 / 依赖自检 / 错误台账 / 版本迁移 / 面板 | `events.js` / `rx-kit.BANDS`+`capability-tier` / `tool-diag.js` 724 模块 / `fault-context`+`noteFault` / `settings-bus.migrate` / `ui/panel.js` | 不缝 |
+| 多轮解封暗箱 | **`engines/direct-event.js` 就是从 `st-direct-event` 缝合来的** | 不缝（同源） |
+| **22,305 行脚本整体** | 比最大引擎 `backstage.js`（1,234 行）大 **18 倍** | **否决**：四处装载面全要重做 |
+值得缝的四项：**A** 冲击→静默轮（真缺口）· **B** 反超游措辞→`reject-phrase` 加第 19 簇 · **C** 306 条语料→`regional.js` 的 `INCIDENT_TYPES` 扩表 · **D** 六段式渲染层（依赖 C）。
+**本节只做 A。**
+### 二、缝的是什么（一句话）
+`engines/events.js` 原本只管「到点没到点」，不管「这一轮该不该再来一件大事」⇒ 两件震级 9 的事可以排在相邻两轮，
+读者感到的不是「节奏」而是「作者在赶进度」。ST 侧用 `gmIsHighImpact → gmQuietRoundsForEvent` 治过；本仓此前只有散落在
+quota / unified-pending 的「冷却」字面义，**没有一条按「事件震级」决定静默期的规则**。
+### 三、落地形状（`engines/events.js` 768 → **845 行**，+77）
+| 面 | 内容 |
+|---|---|
+| 设置 | `quietImpactMin: 0` / `quietRounds: 0`（**默认 0 = 关闭，行为零变化**）；bounds `[0, 9]` / `[0, 12]` → 可被 normalize 夹住，不裸写 state |
+| 常量 | `MIN_IMPACT = 0` / `MAX_IMPACT = 9`（与优先级同宽）；`plan()` 越界**拒收不夹逼** |
+| 纯函数 | `quietRoundsFor(impact, cfg)`：关闭态 / 未达阈值一律 0 |
+| 现场读 | `quietLeft()` → `{left, until}`，`left = until - roundNow()`；`roundNow()` **只读 `store.evolution.round`，不自建计数器**（本仓曾因两处各记一份轮次出现 1 轮漂移） |
+| 认领闸 | `claim()` 在 `enabled` 之后、候选之前：`{ok:false, reason:'quiet', left, until, round}`，**不动任何行、不进候选、不记 claims** |
+| 完成回执 | **成功才立静默**；`quietUntilRound = max(旧, roundNow() + qr)` —— 只取更晚的那个，两件大事不得互相缩短 |
+| 台账 | `quietSet` / `quietBlocked` **两向**计数 + `stat.quiet: {left, until}` + `stat.round` |
+四条否定式口径：① 默认关闭 ② **拒收即零变化** ③ **失败不静默**（没做成的事不该让世界屏息）④ **只取更晚**（否则「连来两件」比「来一件」更安静）。
+### 四、判据：`tests/event-quiet-v2645.js`，**28 项全绿**
+A 结构面 6（震级域、两键默认 0、两键在 bounds、两个读口导出、台账两向）· B 运行时面 12（开启→排期→认领→完成→留静默→挡住下一轮→推进回合→放行）
+· D 非恒真 5（未达阈值不静默 / 失败不静默 / 静默期内第二件起不来 / 一过就放行 / 解禁只往后推）· C 负控制 5（关闭态不静默 + 破坏阈值后震级 4 也
+静默 + 达阈值两版同结论 + 两向计数非零）。
+### 五、四次自纠（这才是本节真正的产出）
+**① 负控制不能「自己写一个实现再自证」。** 首版写了个 `pick(bodySrc, impact)`，破坏版与真版**两边都是我写的**，
+它恒真。改用本仓原生口径：`ui-gate-sync.fresh({srcOverride})`（v2.61.0）真删掉阈值那行再装载，
+验到震级 4 从 **0 → 2**，而震级 6 两版同结论（破坏只改边界）。
+**② `fresh()` 之间状态不隔离。** 首跑 5 红全是残留：本仓 localStorage 壳是 `tests/mock.js` 一份、**跨用例共享**，
+而 `store.init()` 会从盘上把旧档补齐进内存 ⇒ C1「关闭态不静默」读到上一段的 `quietImpactMin=5`、
+D0 读到残留 `quietUntilRound=2`。改为 fresh 之前净场（`scrub()`，口径同 `audit-vol-v2121` 的 `scrubStateKeys`）。
+**③ 判据位置也会造假红。** C3「两向计数非零」原本放在锁末读 `WA.events.stat()`，而后面每一次 `fresh()` 都会把
+WorldAxis 重装、模块闭包换掉、`stat` 归零 ⇒ 必红。改为 B 段收尾**当场**取数。
+**④ 读数必须跟着改动走。** 新增导出让 `dead` **2,217 → 2,219**（`quietRoundsFor` / `quietLeft`，都是留给判据的读口），
+走 `dead-export-gate --update` **生成器重写**（续守「冻结账本只能由生成器写」）；成员 **7,204 → 7,208**、`dataOnly` **997 → 999**、
+仅测试 **628 → 629**，`inventory-readings.json` 7 项同步，`readings-v2106` 61 项回绿、`gates.js` 4/4 绿。
+### 六、读数与装载面
+- `run.js` 登记：`await runLock('./event-quiet-v2645.js', 'runAll')` —— 走 **runLock** 而非 runScript：要按条计账，
+  且挂载点的 localStorage 快照/还原（v2.274.0）会把本锁净场过的键还回去、不给后续节留环境。
+- `orphan-lock-v2750` / `settings-audit-v2400`（57）/ `module-registry-gate` / `tools/version-consistency`（26）/ `test-surface-gate`（孤儿仍 3，与本锁无关）全绿。
+### 七、驳回
+| 拟做 | 为什么不做 |
+|---|---|
+| 把 `roundNow` 也挂上导出面 | `dead-export-gate` 当场点成「过度导出」（self-only）。`stat().round` 已够用 ⇒ 删掉 |
+| 把 `quietRoundsFor` 并进 `stat()` | 两者口径不同：一个是纯函数（喂值即测），一个是现场读数 |
+| 一次把 A/B/C/D 全做完再提交 | A 自足且可孤立验收（不动装载面以外的东西）；C 会动装载面，混一个提交就无法 bisect |

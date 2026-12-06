@@ -22407,6 +22407,12 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     await runLock('./v8-collector-2294.js', 'runAll');
     await runLock('./v8-seed-volume-2294.js', 'runAll');
     await runLock('./v8-event-bridge-2294.js', 'runAll');
+    // v2.645.0（R332/缝合）：高冲击 → 静默轮专锁（缝合 GM 调度引擎的
+    //   `gmIsHighImpact → gmQuietRoundsForEvent`）。走 runLock（非 runScript）：提供按条计账的
+    //   断言聚合器，且挂载点的 localStorage 快照/还原（v2.274.0）会把本锁净场过的
+    //   键还回去 —— 不给后续节留环境。
+    //   负控制取本仓原生口径：ui-gate-sync 的 srcOverride（真源码破坏、零文件改写）。
+    await runLock('./event-quiet-v2645.js', 'runAll');
     await runLock('./v8-player-archive-2294.js', 'runAll');
     await runLock('./v8-panel-activity-2294.js', 'runAll');
     await runLock('./v8-capacity-2294.js', 'runAll');

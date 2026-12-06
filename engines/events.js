@@ -72,10 +72,15 @@
   //   （挤掉最旧的就是把那件事悄悄取消了，而调用方会以为它还在队列里）。
   //   `cancel()` 是唯一合法的取消入口——「世界没发生这件事」必须说得出口。
   const DEF = { enabled: true, autoFulfill: false, maxRows: 24, maxRuns: 12, maxFails: 12, retryDelayMs: 1000, maxRetries: 2,
-    maxClaims: 24, leaseMs: 0 };
+    maxClaims: 24, leaseMs: 0,
+    // v2.645.0（缝合 GM 调度引擎的「高冲击后静默」）：震级阈值 + 静默轮数。
+    //   两个默认都是 0 ⇒ **本功能默认关闭**，既有排期/认领行为逐字不变。
+    //   判据只在显式开启后生效：quietImpactMin>0 且 quietRounds>0。
+    quietImpactMin: 0, quietRounds: 0 };
   const __REG = { key: LS_KEY, def: DEF, module: 'events',
     bounds: { maxRows: [1, 24], maxRuns: [1, 60], maxFails: [1, 24], retryDelayMs: [0, 600000], maxRetries: [0, 5],
-      maxClaims: [1, 24], leaseMs: [0, 3600000] } };
+      maxClaims: [1, 24], leaseMs: [0, 3600000],
+      quietImpactMin: [0, 9], quietRounds: [0, 12] } };
   function settings() {
     const raw = WA.settingsBus ? WA.settingsBus.read(__REG) : DEF;
     return WA.settingsBus ? WA.settingsBus.normalize(__REG, Object.assign({}, DEF, raw || {})) : Object.assign({}, DEF, raw || {});
@@ -93,11 +98,17 @@
   const DEF_PRIORITY = 5;
   const MIN_PRIORITY = 0;
   const MAX_PRIORITY = 9;
+  // 震级域与优先级同宽（0..9）：同一把尺子，读者不必记两套刻度。
+  const MIN_IMPACT = 0;
+  const MAX_IMPACT = 9;
 
   const stat = { scheduled: 0, claimed: 0, completed: 0, cancelled: 0, replaced: 0, exhausted: 0, failed: 0,
     conditionMisses: 0, reclaimed: 0, duplicates: 0, deferred: 0, late: 0, lastReason: '', faults: {},
     // v2.291.0（EXV7-7）：未来轴的读取次数 —— 零计数即「这个口没被调用过」。
-    timelineReads: 0 };
+    timelineReads: 0,
+    // v2.645.0：静默面两只计数 —— quietSet（真立起过静默的次数）/ quietBlocked（真挡住认领的次数）。
+    //   两向都要有：只有 set 没有 block 说明闸没咬住；只有 block 没有 set 说明静默期来源不明。
+    quietSet: 0, quietBlocked: 0 };
   function noteFault(reason) {
     const tag = String(reason == null ? 'unknown' : reason);
     stat.faults[tag] = (stat.faults[tag] || 0) + 1;
@@ -120,6 +131,37 @@
     return isFinite(n) ? n : NaN;
   }
   function state() { return WA.store && WA.store.get ? (WA.store.get() || {}) : {}; }
+  /**
+   * 一次「震级为 impact 的事件做完」要静默几轮？**纯函数**（同一输入必得同一答案）。
+   *   关闭态（quietImpactMin<=0 或 quietRounds<=0）一律 0 —— 「没开就不许有事」。
+   *   未达阈值也 0 —— 小事不必让世界屏息。
+   */
+  function quietRoundsFor(impact, cfg) {
+    const c = cfg || settings();
+    const min = finite(c.quietImpactMin), rounds = finite(c.quietRounds);
+    const im = finite(impact);
+    if (!isFinite(min) || min <= 0) return 0;
+    if (!isFinite(rounds) || rounds <= 0) return 0;
+    if (!isFinite(im) || im < min) return 0;
+    return Math.floor(rounds);
+  }
+  /** 静默余量：距离解禁还有几轮（0 = 不在静默期）。 */
+  function quietLeft() {
+    const m = state().events || {};
+    const until = finite(m.quietUntilRound);
+    if (!isFinite(until) || until <= 0) return { left: 0, until: 0 };
+    const left = Math.floor(until) - roundNow();
+    return left > 0 ? { left: left, until: Math.floor(until) } : { left: 0, until: Math.floor(until) };
+  }
+  /**
+   * 当前世界回合。**只从 store 读**，不自建计数器——本仓曾因「两个地方各记一份轮次」
+   * 出现过 1 轮漂移（evolution.round 与 chat 楼层各算各的）。
+   * 未开局 / 无 evolution 面 ⇒ 0（不是 1：0 表示「还没开始」，静默期按 0 计不会误挡）。
+   */
+  function roundNow() {
+    const r = finite(state().evolution && state().evolution.round);
+    return isFinite(r) ? Math.floor(r) : 0;
+  }
   function rows() { const m = state().events; return (m && Array.isArray(m.rows)) ? m.rows : []; }
   function row(id) { const k = str(id, 40); return k ? (rows().filter(function (x) { return x && x.id === k; })[0] || null) : null; }
   function isActive(x) { return !!x && ACTIVE.indexOf(x.status) >= 0; }
@@ -160,6 +202,7 @@
       scheduledAt: x.scheduledAt, intervalMs: x.intervalMs, condition: x.condition,
       runs: x.runs || 0, retries: x.retries || 0, lastNote: x.lastNote || '',
       owner: x.owner || '', opId: x.opId || '', leaseUntil: isFinite(x.leaseUntil) ? x.leaseUntil : 0,
+      impact: isFinite(x.impact) ? x.impact : 0,
       payload: (x.payload && typeof x.payload === 'object' && !Array.isArray(x.payload)) ? Object.assign({}, x.payload) : {}
     };
   }
@@ -212,8 +255,16 @@
       priority = Math.floor(pr);
     }
     const payload = (x.payload && typeof x.payload === 'object' && !Array.isArray(x.payload)) ? Object.assign({}, x.payload) : {};
+    // 震级：0 = 未标注（= 永不触发静默）。越界**拒收**而不是夹逼 ——
+    //   夹逼会把「调用方写错 12」静默记成 9，从此这件大事看起来只是中等冲击。
+    let impact = 0;
+    if (x.impact !== undefined && x.impact !== null) {
+      const im = finite(x.impact);
+      if (!isFinite(im) || im < MIN_IMPACT || im > MAX_IMPACT) return { ok: false, reason: 'bad-impact', min: MIN_IMPACT, max: MAX_IMPACT };
+      impact = Math.floor(im);
+    }
     return { ok: true, id: id, title: title, kind: kind, at: at, hasTime: hasTime,
-      intervalMs: intervalMs, condition: condition, priority: priority, payload: payload, now: clockNow('events') };
+      intervalMs: intervalMs, condition: condition, priority: priority, payload: payload, impact: impact, now: clockNow('events') };
   }
 
   /**
@@ -244,7 +295,7 @@
       const live = e.rows.filter(isActive).length;
       if (live >= cfg.maxRows) { out = { ok: false, reason: 'capacity', live: live, max: cfg.maxRows }; return false; }
       const item2 = {
-        id: id, kind: kind, title: title, priority: priority,
+        id: id, kind: kind, title: title,         priority: priority, impact: pl.impact,
         status: 'pending',
         scheduledAt: isFinite(at) ? at : now,
         intervalMs: pl.intervalMs,
@@ -258,7 +309,7 @@
       //   被挤出的是**最旧的终态行**（活动态已被上面的 capacity 拒收保护，不可能被挤掉）。
       //   per-call：上限 = 当前 maxRows 设置（与容量拒收同源，改设置不漂移）。
       if (WA.evict) WA.evict.array(e.rows, 'events.rows', cfg.maxRows);
-      out = { ok: true, id: id, kind: kind, priority: priority, scheduledAt: item2.scheduledAt };
+      out = { ok: true, id: id, kind: kind, priority: priority, impact: item2.impact, scheduledAt: item2.scheduledAt };
     }, 'events:schedule');
     if (out && out.ok) { stat.scheduled++; stat.lastReason = 'scheduled'; } else if (out && !out.ok) noteFault(out.reason);
     return out || { ok: false, reason: 'store-unavailable' };
@@ -294,6 +345,13 @@
   function claim(now, opts) {
     const cfg = settings();
     if (!cfg.enabled) { noteFault('disabled'); return { ok: false, reason: 'disabled' }; }
+    // 静默闸：世界刚经历过一件大事，这一轮不允许再起新事。
+    //   **拒收 ⇒ 零变化**：不动任何行、不进 candidates、不记 claims（与 conditions 未满足同口径）。
+    const q = quietLeft();
+    if (q.left > 0) {
+      stat.quietBlocked++; noteFault('quiet');
+      return { ok: false, reason: 'quiet', left: q.left, until: q.until, round: roundNow() };
+    }
     const t0 = finite(now);
     const t = isFinite(t0) ? t0 : clockNow('events');
     const met = metSet(opts);
@@ -442,7 +500,20 @@
         // ③ 回执入台账（有界）：已完成本地副作用与这个 id 的确认**一起持久化**。
         e.res.push({ opId: key, id: rid, at: now, ok: true, note: note });
         if (WA.evict) WA.evict.array(e.res, 'events.res', settings().maxFails);
-        out = { ok: true, id: rid, status: x.status, runs: x.runs, opId: key, late: lateOne };
+        // ④ 震级够大 ⇒ 立静默期（v2.645.0 · 缝合 GM 调度引擎的「高冲击后静默」）。
+        //   **只取更晚的那个**（Math.max）：两件大事连着做完，静默期不得互相缩短——
+        //   否则「连来两件」反而比「来一件」更安静，正是这条规则要防的反向结果。
+        //   失败分支**不立静默**：没做成的事不该让世界屏息（它可能下一轮就重试成功，
+        //   那时才该屏息）。
+        const qr = quietRoundsFor(x.impact, settings());
+        if (qr > 0) {
+          const until = roundNow() + qr;
+          const prev = finite(e.quietUntilRound);
+          e.quietUntilRound = (isFinite(prev) && prev > until) ? Math.floor(prev) : until;
+          stat.quietSet++;
+        }
+        out = { ok: true, id: rid, status: x.status, runs: x.runs, opId: key, late: lateOne,
+          quietRounds: qr, quietUntilRound: isFinite(e.quietUntilRound) ? e.quietUntilRound : 0 };
       } else {
         x.retries = (x.retries || 0) + 1;
         x.lastFailAt = now;
@@ -751,6 +822,10 @@
 
   WA.events = {
     KINDS: KINDS, ACTIVE: ACTIVE, TERMINAL: TERMINAL,
+    MIN_IMPACT: MIN_IMPACT, MAX_IMPACT: MAX_IMPACT,
+    // v2.645.0：静默面两个读口 —— quietRoundsFor 是**纯函数**（可从判据直接喂值测），
+    //   quietLeft 读现场（0 = 不在静默期）。
+    quietRoundsFor: quietRoundsFor, quietLeft: quietLeft,
     getSettings: settings, setSettings: function (patch) { return saveSettings(Object.assign(settings(), patch || {})); },
     schedule: schedule, due: due, claim: claim, complete: complete, cancel: cancel, replace: replace, fulfillDue: fulfillDue,
     active: active, fails: fails, buildBlock: buildBlock,
@@ -760,7 +835,9 @@
       return Object.assign({}, stat, {
         faults: Object.assign({}, stat.faults),
         live: rows().filter(isActive).length,
-        tracked: rows().length
+        tracked: rows().length,
+        quiet: (function () { const q = quietLeft(); return { left: q.left, until: q.until }; })(),
+        round: roundNow()
       });
     }
   };
