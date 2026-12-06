@@ -13,9 +13,17 @@
  *      （`--force` 才覆盖），并把原文件备份为 `<name>.pre-worldaxis`。一个自动覆盖
  *      `.git/hooks` 的工具比没有 hook 更糟。
  *   ② **快速门禁才进 pre-commit**：全量回归约 13 分钟，塞进 pre-commit 等于让人
- *      `--no-verify`（而一旦开始 `--no-verify`，所有 hook 就都失效了）。故：
- *      pre-commit = 三道秒级门禁（export-contract / reject-code / module-registry）；
- *      pre-push = 全量回归（**且默认注释掉**，见下）。
+ *      `--no-verify`（而一旦开始 `--no-verify`，所有 hook 就都失效了）。故 pre-commit
+ *      只放**秒级**判据，且分两半：
+ *        · `FAST_GATES`（`node tests/*.js` 形态）—— 契约 / 归属 / 装载三面；
+ *        · `LOCAL_GATES`（`node tools/*.js` 形态，v2.646.0 新增）—— 散装读数 / 改动面反查。
+ *      为什么分两表而不并成一张：`tools/smoke.js` 的 `hookSubset` 只认 `tests/<name>.js`
+ *      形态，并把其它形态一律判「不在集内」，其注释原话是「让新增形态**必须显式改这张关系**，
+ *      而不是静默滑过去」。故这里按该注释显式分表，再由 `tests/precommit-chain-v2646.js`
+ *      逐条核对「本表 ↔ pre-commit 文本」一致 —— 关系被写下来了，不是滑过去的。
+ *      **「秒级」这个词在 v2.645.0 之前从未被量过**：实测 `reject-code-gate` 单条 12.8s，
+ *      是另外两条之和的五倍。本版把实测值写进注释与专锁预算，不让形容词继续充当读数。
+ *      pre-push = 全量回归（**且默认不阻断**，见下）。
  *   ③ **pre-push 默认「提示而不阻断」**：全量回归在低配设备上可能 15 分钟以上，
  *      把它变成推送硬门槛会在赶时间时被整体绕过。安装时生成的那段带 `WORLDAXIS_FULL=1`
  *      条件 —— 想跑的人自己开，不想跑的人不必 `--no-verify`（**保住绕过通道的稀缺性**）。
@@ -34,6 +42,24 @@ const FAST_GATES = [
   { name: 'module-registry', cmd: 'node tests/module-registry-gate.js' }
 ];
 
+/**
+ * 秒级**工具**闸（pre-commit 的第二半）：命令形态是 `node tools/xxx.js`。
+ *   为什么需要它：R338 那一趟整趟回归的 6 个红里，有两类是既有三道快闸**结构上看不见**的——
+ *     · `plan-readings` 报读数过期（散装写死的数字与真源脱钩）；
+ *     · 改了可执行面、却没有任何测试在文本上提到它（`impact-select` 的 uncovered）。
+ *   两件都是秒级可判的，此前只能等下一次全量回归（约 1h50m）才现形。
+ *
+ *   实测耗时（v2.646.0 现场，同一台机器）：loose-readings 0.6s / impact-select 0.7s。
+ *   预算写在 `tests/precommit-chain-v2646.js`：单条 ≤ 2000ms、本表合计 ≤ 4000ms，超了它红。
+ *   **每条必须带 `why`**（写清它挡的是哪一类红）。理由不是注释装饰：`tests/precommit-chain-v2646.js`
+ *   逐条断言 `why` 非空且 ≥ 12 字 —— 一道说不出「挡什么」的闸，迟早被当成噪音移走。
+ */
+const LOCAL_GATES = [
+  { name: 'loose-readings', cmd: 'node tools/loose-readings.js',
+    why: '散装写死的读数与真源脱钩（R338 那趟报 4 条 stale，只能等下一次整趟回归才现形）' },
+  { name: 'impact-select', cmd: 'node tools/impact-select.js',
+    why: '改了可执行面却没有任何测试在文本上提到它（uncovered ⇒ 退出码 3，此处即阻断点）' }
+];
 /** hook 脚本文本（纯函数：可被单测用合成参数驱动）。 */
 function renderHook(kind, opts) {
   const o = opts || {};
@@ -42,12 +68,23 @@ function renderHook(kind, opts) {
   L.push(SIGN + ' — 由 `node tools/hooks.js install` 生成，请勿手改（改 tools/hooks.js）。');
   if (kind === 'pre-commit') {
     L.push('# 秒级门禁：跑完不应超过几秒。慢的东西不许进 pre-commit —— 那会训练人 --no-verify。');
+    L.push('# 两半链：FAST_GATES（tests/ 形态）+ LOCAL_GATES（tools/ 形态）。顺序固定，见 renderHook。');
     L.push('set -e');
-    FAST_GATES.forEach(function (g) {
+    const all = FAST_GATES.concat(LOCAL_GATES);
+    all.forEach(function (g) {
       L.push('echo "[worldaxis] gate: ' + g.name + '"');
-      L.push(g.cmd + ' >/dev/null || { echo "[worldaxis] ✗ ' + g.name + ' 未通过，提交被阻止"; exit 1; }');
+      // 失败时**先把该门禁自己的尾部输出打出来**，再拒绝提交。
+      //   为什么：v2.645.0 之前的写法是 `cmd >/dev/null || { echo "✗ 未通过"; exit 1; }` ——
+      //   红灯只剩一个名字，人得自己重跑一遍才知道红在哪。而「红得看不见原因」的闸，
+      //   下一件事一定是被人用 --no-verify 绕过。
+      L.push('if ! _o=$(' + g.cmd + ' 2>&1); then');
+      L.push('  echo "$_o" | tail -20');
+      L.push('  echo "[worldaxis] ✗ ' + g.name + ' 未通过，提交被阻止（以上是尾部 20 行；完整重跑：' + g.cmd + '）"');
+      L.push('  exit 1');
+      L.push('fi');
     });
-    L.push('echo "[worldaxis] pre-commit 通过（三道快门槛）"');
+    L.push('echo "[worldaxis] pre-commit 通过（' + all.length + ' 道快门槛：'
+      + all.map(function (g) { return g.name; }).join(' / ') + '）"');
   } else if (kind === 'pre-push') {
     L.push('# 全量回归默认**不阻断**：它在这类设备上可能跑 15 分钟以上，');
     L.push('# 把它做成硬门槛只会让所有 hook 一起被绕过（绕过通道必须稀缺）。');
@@ -57,7 +94,16 @@ function renderHook(kind, opts) {
     L.push('  exit 0');
     L.push('fi');
     L.push('echo "[worldaxis] pre-push: 全量回归开始（不阻断推送，仅报告）"');
-    L.push('node tests/run.js | tail -20');
+    // 此前是 `node tests/run.js | tail -20`：管道把退出码换成了 tail 的，于是「跑挂了」
+    //   与「跑绿了」在这行之后完全同形。改成先落日志再判 rc，**仍然不阻断**（设计如此），
+    //   但读数不再被丢掉 —— 「不阻断」与「不知道结果」是两件事。
+    L.push('if node tests/run.js > /tmp/worldaxis-pre-push.log 2>&1; then');
+    L.push('  echo "[worldaxis] pre-push: 全量回归通过（日志 /tmp/worldaxis-pre-push.log）"');
+    L.push('else');
+    L.push('  echo "[worldaxis] pre-push: 全量回归**未通过** —— 尾部 20 行："');
+    L.push('  tail -20 /tmp/worldaxis-pre-push.log');
+    L.push('  echo "[worldaxis] 本次推送未被阻止（设计如此）；但请勿据此宣称全绿。"');
+    L.push('fi');
     L.push('exit 0');
   } else {
     return { ok: false, reason: 'unknown-hook-kind', kind: kind };
@@ -134,27 +180,41 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const cmd = args[0];
   console.log('■ Git hooks（项目级管理）');
+  // 退出码语义（v2.646.0 补）：此前**无条件 exit 0** —— 于是 `install` 撞上外来 hook 被拒、
+  //   或写盘失败时，脚本层读到的仍是「成功」。状态行是给人看的，退出码才是给脚本看的：
+  //   一个「装失败也报成功」的安装器，会让自动化在**没有 hook** 的仓库上以为装好了。
+  let bad = 0;
+  // `--root <dir>`（v2.646.0 新增）：让本工具能在**指定仓库**上安装，从而可被专锁驱动。
+  //   为什么必须有：`tests/precommit-chain-v2646.js` 要验「安装失败 ⇒ 退出码非零」，
+  //   而在此之前 CLI 没有 root 参数 ⇒ 唯一的验法是往**真 `.git/hooks`** 里装一遍。
+  //   那正是 `tests/tools-v2110.js` 记过的坑（「测试污染开发环境」，故它把临时目录建在仓外）。
+  const ri = args.indexOf('--root');
+  const rootArg = ri >= 0 ? args[ri + 1] : undefined;
   if (cmd === 'install') {
     ['pre-commit', 'pre-push'].forEach(function (k) {
-      const r = install(k, { force: args.indexOf('--force') >= 0 });
-      if (!r.ok) { console.log('  ✗ ' + k + ' — ' + r.reason + (r.hint ? '（' + r.hint + '）' : '')); return; }
+      const r = install(k, { force: args.indexOf('--force') >= 0, root: rootArg });
+      if (!r.ok) { bad++; console.log('  ✗ ' + k + ' — ' + r.reason + (r.hint ? '（' + r.hint + '）' : '')); return; }
       console.log('  ✓ ' + k + ' 已安装 → ' + r.path + (r.backup ? '（原文件备份到 ' + r.backup + '）' : '')
         + ' · 门禁：' + r.gates.join(', '));
     });
   } else if (cmd === 'uninstall') {
     ['pre-commit', 'pre-push'].forEach(function (k) {
-      const r = uninstall(k, {});
+      const r = uninstall(k, { root: rootArg });
+      if (!r.ok) bad++;
       console.log('  ' + (r.ok ? (r.removed ? '✓ 已移除 ' : '⏭ 不存在 ') : '✗ 拒绝移除 ') + k
         + (r.ok ? '' : '（' + r.reason + '）'));
     });
   } else {
-    status({}).forEach(function (s) {
+    status({ root: rootArg }).forEach(function (s) {
       console.log('  ' + (s.present ? (s.managed ? '● 已装（本工具管理）' : '● 已存在（外部）') : '○ 未装') + ' ' + s.hook);
     });
-    console.log('用法: node tools/hooks.js install [--force] | uninstall | status');
+        // 未装不是错误（本工具的设计是「不自动安装」），但要让调用方一眼看出「现在没有闸」。
+    const installed = status({ root: rootArg }).filter(function (s) { return s.managed; }).length;
+    console.log('  → 当前 ' + installed + '/2 装；未装时提交与推送**没有任何闸**（这是设计取舍，不是故障）');
   }
-  process.exit(0);
+  console.log('用法: node tools/hooks.js install [--force] [--root <dir>] | uninstall [--root <dir>] | status [--root <dir>]');
+  process.exit(bad ? 1 : 0);
 }
 
-module.exports = { BASE: BASE, SIGN: SIGN, FAST_GATES: FAST_GATES, renderHook: renderHook,
+module.exports = { BASE: BASE, SIGN: SIGN, FAST_GATES: FAST_GATES, LOCAL_GATES: LOCAL_GATES, renderHook: renderHook,
   hooksDir: hooksDir, install: install, uninstall: uninstall, status: status };

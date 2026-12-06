@@ -120,7 +120,59 @@ function render(code, desk, opt) {
   if (o.noWorld !== true) {
     WA.world = { where: function () { return { place: '城南' }; } };
   }
+  // OPV37-09（打点面）：追查链与账本按需注入 —— 不给就是「引擎缺席」那种现场。
+  if (o.pursuit) WA.pursuitChain = o.pursuit;
+  if (o.livelihood) WA.livelihood = o.livelihood;
   return { WA: WA, html: WA.playerActionPage.page({}, o.ctx || makeCtx()) };
+}
+// ══════════════ 假追查链（形状严格按 engines/pursuit-chain.js 的读口返回体）══════════════
+//   注意 rows 是**列表视图**（clues 是条数），read({chain}) 才是**详情视图**（clues 是数组）。
+//   两张表都要假，否则「列表念得出、详情念不出」这种半接线的现场量不出来。
+function makePursuit(over) {
+  const o = over || {};
+  const calls = { read: [], cover: [] };
+  const rows = o.rows || [
+    { chain: '货栈失火', who: '林砚', place: '城南', status: 'following', total: 4, need: 5, clues: 2, warrant: null },
+    { chain: '私盐案', who: '林砚', place: '城南', status: 'netted', total: 6, need: 5, clues: 3, warrant: { ok: true, reason: 'reported' } }
+  ];
+  const detail = o.detail || {
+    '货栈失火': {
+      ok: true, chain: '货栈失火', who: '林砚', place: '城南', status: 'following', total: 4, need: 5,
+      clues: [{ clue: '更夫的证词', level: 1 }, { clue: '仓门的锁', level: 3 }], warrant: null
+    }
+  };
+  return {
+    // 单价是**引擎导出面**上的字段：页面必须读它，不许写死 10。
+    COVER_UNIT: (typeof o.unit === 'number' ? o.unit : 10),
+    calls: calls,
+    read: function (q) {
+      calls.read.push(q);
+      if (o.read === 'throw') throw new Error('boom-read');
+      if (o.read) return o.read;
+      if (q && q.chain) return detail[q.chain] || { ok: false, reason: 'missing', chain: q.chain };
+      return { ok: true, count: rows.length, rows: rows, netted: rows.filter(function (r) { return r.status === 'netted'; }).length };
+    },
+    cover: function (q) {
+      calls.cover.push(q);
+      if (o.cover === 'throw') throw new Error('boom-cover');
+      if (o.cover) return o.cover;
+      return { ok: true, chain: q.chain, clue: q.clue, spent: (q.pay && q.pay.money) || 0, left: 1, total: 1 };
+    }
+  };
+}
+// 假账本（只做页面的两条读：ledgerView / ledger）。bal 传 null ⇒ 读不出结余。
+function makeLivelihood(bal) {
+  const calls = { view: 0, ledger: [] };
+  return {
+    calls: calls,
+    ledgerView: function () {
+      calls.view += 1;
+      if (bal === 'throw') throw new Error('boom-view');
+      if (bal === null) return { ok: false, reason: 'no-ledger' };
+      return { ok: true, balance: bal, income: 100, spent: 100 - bal };
+    },
+    ledger: function (e) { calls.ledger.push(e); return { ok: true, reason: 'ok' }; }
+  };
 }
 
 // 判据（同时被 N 组复用）：真源码版应满足
@@ -145,6 +197,38 @@ function critSourcesBlock(code) {
     return /这几族的门没开（2）/.test(r.html) && /owner-disabled/.test(r.html)
       && /module-missing/.test(r.html);
   } catch (e) { return false; }
+}
+// ── OPV37-09 的三条判据（同时被 N 组复用）──
+// ① 结余读不出 ⇒ 一条打点按钮都不许有（不凭空替玩家出钱）
+function critCoverNeedsBalance(code) {
+  try {
+    const r = render(code, makeDesk(), { pursuit: makePursuit(), livelihood: makeLivelihood(null) });
+    return !/data-wj="do-cover"/.test(r.html) && /账本读不出结余/.test(r.html)
+      && /更夫的证词/.test(r.html);   // 线索照样摆出来，只是点不动
+  } catch (e) { return false; }
+}
+// ② 单价必须跟着引擎导出的 COVER_UNIT 走（unit=7 ⇒ 1 级 7 / 3 级 21）
+function critCoverPriceFollowsEngine(code) {
+  try {
+    const r = render(code, makeDesk(), { pursuit: makePursuit({ unit: 7 }), livelihood: makeLivelihood(100) });
+    return /打点 7</.test(r.html) && /打点 21</.test(r.html)
+      && !/打点 10</.test(r.html) && !/打点 30</.test(r.html);
+  } catch (e) { return false; }
+}
+// ③ 已收网的链不摆按钮（收网是终态，引擎也会拒 already-netted）
+function critCoverSkipsNetted(code) {
+  try {
+    const r = render(code, makeDesk(), { pursuit: makePursuit(), livelihood: makeLivelihood(100) });
+    return !/data-chain="私盐案"/.test(r.html) && /收网是终态/.test(r.html);
+  } catch (e) { return false; }
+}
+// ④ 接线层的价必须是 `等级 × unit`（unit 来自引擎导出面，不许写死 10）
+//   这条是源码级判据：ui/journal.js 太大、绑 DOM，跑不起来，只能把「价那一行」钉死形态。
+//   反面判据同样在形态上：一旦有人把 `* unit` 换成 `* 10`，这里就返回 false。
+function critJournalCoverUnit(code) {
+  const blk = (code.match(/if \(a === 'do-cover'\) \{[\s\S]*?\n    \}\n/) || [''])[0];
+  return /const need = \(typeof hit\.level === 'number' \? hit\.level : 1\) \* unit;/.test(blk)
+    && /const unit = \(typeof WA\.pursuitChain\.COVER_UNIT === 'number'/.test(blk);
 }
 
 // ══════════════ A 接线面 ══════════════
@@ -382,7 +466,117 @@ console.log('F 边界面');
   a(/这几族的门没开（1）/.test(r5.html), 'F9 门没开只数真关着的（travel 有 ok 无 on ⇒ 不算关门）');
   a(!/travel/.test(r5.html), 'F10 travel 可行时不出现在关门清单里');
 }
+// ══════════════ G 打点面（OPV37-09：被查得见，也出得了手）══════════════
+console.log('G 打点面（追查链 + 账本）');
+{
+  // G1–G3：追查链缺席 ⇒ 点名引擎，且绝不渲染成「没人查你」
+  const g0 = render(pageCode, makeDesk(), { livelihood: makeLivelihood(100) });
+  a(/engines\/pursuit-chain\.js/.test(g0.html), 'G1 追查链缺席 ⇒ 点名 engines/pursuit-chain.js');
+  a(/接线缺口/.test(g0.html), 'G2 并说明这是接线缺口（不是没人盯着你）');
+  a(!/此刻一条追查链都没有/.test(g0.html), 'G3 缺席时不说「一条链都没有」（把缺口伪装成平安）');
 
+  // G4–G8：正常现场（一条在查 + 一条已收网 / 结余 100 / 单价 10）
+  const g1 = render(pageCode, makeDesk(), { pursuit: makePursuit(), livelihood: makeLivelihood(100) });
+  const h1 = g1.html;
+  a(/追查与打点/.test(h1), 'G4 出了「追查与打点」这一块');
+  a(/在册 2 条链/.test(h1), 'G5 念出在册链数（2 条）');
+  a(/其中 1 条已收网/.test(h1), 'G6 念出其中 1 条已收网');
+  a(/链「货栈失火」：线索总量 4\/5（差 1 才够收网）/.test(h1),
+    'G7 详情视图的 total/need/差几 —— 三个数都摆出来（不写「线索很多」）');
+  a(/被查的是 林砚/.test(h1) && /（城南）/.test(h1), 'G8 被查的人与地点照念');
+  a((h1.match(/data-wj="do-cover"/g) || []).length === 2,
+    'G9 未收网链上两条线索各一个打点按钮（实 ' + (h1.match(/data-wj="do-cover"/g) || []).length + '）');
+  a(/打点 10</.test(h1) && /打点 30</.test(h1),
+    'G10 价 = 等级 × COVER_UNIT（1 级 10 / 3 级 30）');
+  a(/更夫的证词/.test(h1) && /1 级 · 价 10/.test(h1), 'G11 线索名与等级写在行上（不藏价位条件）');
+  a(/aria-label="打点：仓门的锁（花 30）"/.test(h1), 'G12 按钮带 aria-label（含价，读屏可用）');
+  a(/账上结余 100/.test(h1) && /打点每级 10/.test(h1),
+    'G13 结余与单价都写在块首（出手前先知道口袋里有几个钱）');
+
+  // G14–G17：三条判据（结余 / 单价 / 已收网），N 组复用
+  a(critCoverNeedsBalance(pageCode), 'G14 结余读不出 ⇒ 一个打点按钮都不摆（不凭空掏钱）');
+  a(critCoverPriceFollowsEngine(pageCode), 'G15 单价跟着引擎导出的 COVER_UNIT 走（页面没写死 10）');
+  a(critCoverSkipsNetted(pageCode), 'G16 已收网的链不摆按钮，并说「收网是终态」');
+
+  // G18–G19：结余不足（结余 15 ⇒ 10 的能打、30 的打不了，并说明差在哪）
+  const g2 = render(pageCode, makeDesk(), { pursuit: makePursuit(), livelihood: makeLivelihood(15) });
+  a((g2.html.match(/data-wj="do-cover"/g) || []).length === 1,
+    'G17 结余 15 ⇒ 只有 10 那条给按钮（30 的不给）');
+  a(/结余 15 不够 30/.test(g2.html), 'G18 打不了的那条写明「结余 15 不够 30」（不静默）');
+
+  // G20–G22：读口故障三种现场都要说出来
+  const g3 = render(pageCode, makeDesk(), { pursuit: makePursuit({ read: 'throw' }), livelihood: makeLivelihood(100) });
+  a(/追查链读不出来（no-return）/.test(g3.html), 'G19 read() 抛错 ⇒ 降级行带 no-return（不白屏）');
+  const g4 = render(pageCode, makeDesk(), { pursuit: makePursuit({ read: { ok: false, reason: 'store-unavailable' } }), livelihood: makeLivelihood(100) });
+  a(/store-unavailable/.test(g4.html), 'G20 read() 拒收 ⇒ reason 原样念（不翻译成「没人查你」）');
+  const g5 = render(pageCode, makeDesk(), {
+    pursuit: makePursuit({
+      rows: [{ chain: '货栈失火', who: '林砚', place: '城南', status: 'following', total: 4, need: 5, clues: 2 }],
+      detail: { '货栈失火': { ok: false, reason: 'missing' } }
+    }),
+    livelihood: makeLivelihood(100)
+  });
+  a(/链「货栈失火」读不出来（missing）/.test(g5.html) && !/data-wj="do-cover"/.test(g5.html),
+    'G21 列表念得出、详情念不出 ⇒ 点名这条链读不出来，且不摆打点（半接线现场要看得见）');
+
+  // G23：空表 ⇒ 真的没有链（这一句只有在 read 成功空表时才许出现）
+  const g6 = render(pageCode, makeDesk(), {
+    pursuit: makePursuit({ rows: [] }), livelihood: makeLivelihood(100)
+  });
+  a(/此刻一条追查链都没有（没人报案、也没人看见）/.test(g6.html), 'G22 空表 ⇒ 明说「一条链都没有」并交代成因');
+  a(!/data-wj="do-cover"/.test(g6.html), 'G23 空表时不摆按钮');
+
+  // G24：零写 —— 渲染期不调 cover、不记账、不写 store
+  const p = makePursuit(); const lv = makeLivelihood(100);
+  let touched = 0;
+  const WA7 = loadPage(pageCode);
+  WA7.actionDesk = makeDesk();
+  WA7.pursuitChain = p; WA7.livelihood = lv;
+  WA7.mainWin = { SillyTavern: { getContext: function () { return { name1: '林砚' }; } } };
+  WA7.world = { where: function () { return { place: '城南' }; } };
+  WA7.store = {
+    get: function () { touched += 1; return { clock: { round: 12 } }; },
+    transact: function () { touched += 1; throw new Error('页面不该写 store'); }
+  };
+  let html7 = '';
+  try { html7 = WA7.playerActionPage.page({}, makeCtx()); } catch (e) { html7 = ''; }
+  a(p.calls.cover.length === 0, 'G24 page() 期间 cover 调用数 0（渲染不写世界）');
+  a(lv.calls.ledger.length === 0, 'G25 page() 期间账本没记一笔（记账只在点击之后）');
+  a(touched === 0, 'G26 page() 期间 store 被碰 0 次（实 ' + touched + '）');
+  a(html7 !== '', 'G27 注入了 store 也不抛（页面自始至终只读）');
+
+  // G28–G34：接线层（ui/journal.js）的 do-cover 分支 —— 源码级判据
+  const jr = read(JOURNAL_REL);
+  const covM = jr.match(/if \(a === 'do-cover'\) \{[\s\S]*?\n    \}\n/);
+  a(!!covM, 'G28 onClick 有 do-cover 分支');
+  if (covM) {
+    const blk = covM[0];
+    a(/WA\.pursuitChain\.read\(\{ chain: chain \}\)/.test(blk),
+      'G29 点击时重查这条链（不认渲染期的旧档位）');
+    a(/fresh\.status === 'netted'/.test(blk), 'G30 已收网的链当场不执行（收网是终态）');
+    a(/WA\.pursuitChain\.cover\(/.test(blk) && /pay: \{ money: need \}/.test(blk),
+      'G31 写入口是 pursuitChain.cover（导出面上的那一口）');
+    a(/WA\.pursuitChain\.COVER_UNIT/.test(blk) && !/\* 10;/.test(blk),
+      'G32 价在点击时按 COVER_UNIT 重算（不写死 10）');
+    a(/WA\.livelihood\.ledgerView\(/.test(blk) && /bal === null/.test(blk),
+      'G33 结余读不出就不出手（不凭空掏钱）');
+    a(/WA\.livelihood\.ledger\(\{ direction: 'out'/.test(blk), 'G34 出手成功后记一笔「出」');
+    a(/账没记上/.test(blk), 'G35 记账失败要当面说（静默花钱比拒收更坏）');
+    a(/reason \|\| r\.refusal/.test(blk), 'G36 拒收原样念码');
+    a(!/Math\.random\(/.test(blk), 'G37 分支内不用随机数');
+  }
+  // G38：真源码核对 —— pursuitChain 导出面上真有 cover / read / COVER_UNIT
+  {
+    const pc = read('engines/pursuit-chain.js');
+    const expM = pc.match(/WA\.pursuitChain = \{([\s\S]*?)\n  \};/);
+    a(!!expM, 'G38 取到 pursuitChain 的导出对象字面');
+    if (expM) {
+      a(/\bcover: cover/.test(expM[1]), 'G39 导出面上有 cover');
+      a(/\bread: read/.test(expM[1]), 'G40 导出面上有 read');
+      a(/COVER_UNIT: COVER_UNIT/.test(expM[1]), 'G41 导出面上有 COVER_UNIT（页面读的就是它）');
+    }
+  }
+}
 // ══════════════ N 负控制 ══════════════
 console.log('N 负控制');
 function withBroken(mutator, fn) {
@@ -431,6 +625,43 @@ function withBroken(mutator, fn) {
     "const key = 'wj:' + Math.random();");
   a(bj !== jr, 'N4a 破坏锚点（稳定幂等键）命中');
   a(/Math\.random\(/.test(bj), 'N4b 破坏版里出现随机数 ⇒ A17/A18 判据会现形');
+
+  // ── N5–N8：OPV37-09（打点面）的四条负控制 ───────────────────────────
+  // 纪律：每条破坏前先核「锚点在真源码里恰中 1 次」—— 本轮就是在这里踩过
+  //   （加了第十四块后 `if (v.ok !== true) {` 出现两次，锚点不再唯一，破坏改到了别处）。
+  const once = (src, needle) => src.split(needle).length - 1;
+  const A_CAN = 'const can = bal !== null && bal >= price;';
+  const A_PRICE = 'const price = lv * unit;';
+  const A_OPEN = "const open = rows.filter(function (x) { return x.status !== 'netted'; });";
+  const A_JMUL = ') * unit;';
+  a(once(read(PAGE_REL), A_CAN) === 1, 'N5a 锚点「结余门槛」恰中 1 次');
+  a(once(read(PAGE_REL), A_PRICE) === 1, 'N6a 锚点「单价乘 unit」恰中 1 次');
+  a(once(read(PAGE_REL), A_OPEN) === 1, 'N7a 锚点「只列未收网」恰中 1 次');
+  a(once(read(JOURNAL_REL), A_JMUL) === 1, 'N8a 锚点「接线层价乘 unit」恰中 1 次');
+
+  // N5：结余门槛拆掉（谁都摆按钮）⇒ G14 必须现形
+  const r5 = withBroken(src => src.replace(A_CAN, 'const can = true;'), critCoverNeedsBalance);
+  a(r5.changed, 'N5b 破坏生效（结余门槛已拆）');
+  a(r5.out === false, 'N5 破坏后 G14「结余读不出不摆按钮」必须现形（否则那条判据是假绿）');
+
+  // N6：页面把单价写死 10 ⇒ G15 必须现形
+  const r6 = withBroken(src => src.replace(A_PRICE, 'const price = lv * 10;'), critCoverPriceFollowsEngine);
+  a(r6.changed, 'N6b 破坏生效（单价写死 10）');
+  a(r6.out === false, 'N6 破坏后 G15「单价跟着 COVER_UNIT 走」必须现形');
+
+  // N7：已收网的链也列出来 ⇒ G16 必须现形
+  const r7 = withBroken(src => src.replace(A_OPEN, 'const open = rows;'), critCoverSkipsNetted);
+  a(r7.changed, 'N7b 破坏生效（已收网的链也列了）');
+  a(r7.out === false, 'N7 破坏后 G16「已收网不摆按钮」必须现形');
+
+  // N8：接线层的价写死 10 ⇒ G 组的价判据必须现形（源码级，在同一份副本上重跑判据）
+  {
+    const jrNow = read(JOURNAL_REL);
+    const bj2 = jrNow.replace(A_JMUL, ') * 10;');
+    a(bj2 !== jrNow, 'N8b 破坏生效（接线层价写死 10）');
+    a(critJournalCoverUnit(jrNow) === true, 'N8c 真源码上价判据为真（先证判据不自带假绿）');
+    a(critJournalCoverUnit(bj2) === false, 'N8 破坏后「价乘 unit」判据必须现形');
+  }
 }
 
 // ══════════════ 汇总 ══════════════

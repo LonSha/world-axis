@@ -230,7 +230,11 @@ async function runAll(a) {
     + '=' + r.total + '）');
   // 面外见证码必须**显式登记**：它们走 `refuse()` 辅助函数（扫描面外），
   //   靠各自引擎的专锁咬住；此处钉住清单，防它们静默漂移或悄悄混进面内。
-  const OUT_FACE_OK = ['unknown-worker', 'no-such-facility', 'bad-days', 'order-paused', 'facility-full',
+  const OUT_FACE_OK = ['unknown-worker', 'no-such-facility', 'order-paused', 'facility-full',
+    // v2.647.0（V37 B1）：'bad-days' 已从本清单**移除** —— 它现在是面内码
+    //   （engines/affection-decay.js:177 内联 `reason: 'bad-days'`）。继续留在这里等于
+    //   「把面内的码登记成面外」，本判据会以「实 44 vs 登记 45」报红 —— 与 v2.381 的
+    //   already-exists 是同一件事：**面外清单会过期，过期就要改清单，不是改判据**。
     'shift-conflict', 'crew-full', 'no-road',
     // v2.381.0：'already-exists' 已从本清单**移除** —— 它现在是面内码
     //   （engines/city-folklore.js:77 / foreshadow-tree.js:86 / legacy-oath.js:76 三处内联

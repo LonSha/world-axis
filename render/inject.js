@@ -2451,6 +2451,23 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         c.setExtensionPrompt('WorldAxis', combined, 1, 0, false);
         // 送达成功之后才记这一行事实；失败由外层 catch 落日志（两处各记一遍 = 两个真源）
         __hostedSnap = { ok: true, key: 'WorldAxis', chars: combined.length, slotCount: slotCount };
+        // v2.646.0（R339）：**使用面读数** —— 只统计真正送达的项。
+        //   位置是硬约束：必须晚于 setExtensionPrompt 与 __hostedSnap。早一行就变成
+        //   「试图注入」计数，而「试图」与「进过正文」在读数上同形是本仓最贵的一类假绿
+        //   （宿主没有 setExtensionPrompt 时整块注入是被丢弃的，见本函数第 3 行）。
+        //   口径两点：① 主块取 mainItems（= 进 combined 的那一份，已过预算裁决与分档）；
+        //   ② 槽位只算 routedKeys 里那几路（= 真被接管的路由），未接管的路由其实并回了主块。
+        try {
+          if (WA.usageMeter && typeof WA.usageMeter.bumpInject === 'function') {
+            const __meterItems = mainItems.map(function (i) {
+              return { source: (i && i.source) || '', content: (i && i.content) || '' };
+            });
+            (lastSlots || []).forEach(function (s) {
+              if (s && routedKeys.indexOf(s.slot) >= 0) __meterItems.push({ source: s.slot, content: s.text });
+            });
+            WA.usageMeter.bumpInject(__meterItems);
+          }
+        } catch (eMeter) { /* 读数失败不影响注入本身：账是旁证，不是通路 */ }
         // Only delivered text counts. A prior distinct round supplies the baseline, never this swipe.
         try {
           if (Number.isInteger(roundNow) && roundNow >= 0 && WA.readerLoad && WA.readerLoad.getSettings().enabled) {

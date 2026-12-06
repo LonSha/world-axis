@@ -1,0 +1,161 @@
+# WorldAxis V37 超大更新纲领（36 项：EXV37-01～18 引擎线 + OPV37-01～18 玩家面线）
+
+> **基线**：`v2.646.0` · 663 引擎 / 581 有自述命名空间 / 573 测试文件 / 24 页签 / 30 页面模块。
+> **目标**：**v2.647.0 单点收口**，36 项一次做完，不给半成品单开版本号。
+> **立项纪律（沿用 V29，用户口径）**：**门禁是默认项，不是内容**。36 项一律是产品能力；
+> 专锁/账本只作配套验收，**不计入 36 项**。**在 36 项全部完成之前，不跑全量回归**
+> （每项只跑自己的专锁 + 被它牵动的门禁）。
+> **能复用不新建（铁律 7）**：每项必须先写「为什么既有 owner 接不住」，写不出来就只做扩展、不新建模块。
+> **读数纪律**：每项开工前用 `node tools/face-coverage.js --grep <族>` 取一次现场；
+> 完工后同一个命令必须**变读数**（从不可见 → 可见），否则不算交付。
+
+---
+
+## 零、缺失地图（六个空洞 + 现场可复算读数）
+
+复算命令（全仓唯一口径，`tools/face-coverage.js` 是 V37 的度量底座）：
+
+```sh
+node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 · 可见 403 · 不可见 178
+```
+
+| # | 空洞 | 现场读数（2026-12-06 实测） | 后果 |
+| :--- | :--- | :--- | :--- |
+| **G1** | **关系只有数值，没有走向** | 可玩类不可见 **134** 台，其中关系/情感族 `affect` `affection-dual` `affection-nexus` `bonds` `family` `karma` `rivalry` `social-legacy` `intimate-arbiter` `temperament` `tolerance` `mood-glide` `masks` `persona-anchor` `idiosyncrasy` **15 台全部零读口** | 好感是个数字，不会凉、不会修、不会因为「谁在场」而变 |
+| **G2** | **势力只会裂，不会分、不会修** | `faction-schism` `institutional-schism` `ruling` `shadow-council` `warrant` `covert-espionage` `contraband` `service-network` `mob-stampede` **9 台零读口**；`pursuit\|追查\|收网` 0 命中 | 派系裂了就散了，席位、制度、追查链全无账 |
+| **G3** | **钱只有价，没有过程** | `price-voice` `interest-face` `far-account` `collateral-rupture` `ladder` `artifice-degradation` `tech-lineage` **7 台零读口**；`讨价\|还价\|bargain` 0 命中；`破产\|清算\|insolven` 0 命中 | 物价是个常数，不能还价、不会破产、运输不会折损 |
+| **G4** | **身体与认知只有结构，没有状态** | `vitals` `body-anatomy` `somatic-trauma` `surgical-triage` `survival` `lingqi` `cognitive-poisoning` `psyche-dissociation` `memory-tiers` **9 台零读口**；`伤病\|伤残\|wound-state` 0 命中 | 受伤不落状态，记忆不会磨损，污染不会传染 |
+| **G5** | **时间会走，世界不会跟着变** | `era-cycle` `geophysical-reshaping` `storyclock` `time-ledger` `temporal-lock` `phase-transition` `parallel-events` `elsewhere` `dream` `interlude` **10 台零读口** | 换纪元、改地貌、两条线相撞，世界都不重算 |
+| **G6** | **叙事有机制，没有到期** | `director` `director-redline` `arc-guide` `beat` `story-rhythm` `story-tone` `foreshadow-germination` `suspense-ledger` `controllability` **9 台零读口** | 伏笔永不催收，玩家能改多少也没实测 |
+
+**一句话**：本仓不缺引擎（663 台），缺的是**引擎之间的那条「然后呢」**——以及**玩家看得见、做得到、找得到**的那一层。V37 补的就是这两层。
+
+---
+
+## 一、引擎线 18 项（EXV37-01～18 · 六组）
+
+### Y1 关系有走向（3 项）· 命题：**好感是个过程，不是个数字**
+
+| 编号 | 项 | 为什么既有 owner 接不住 | 机制落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EXV37-01** | 好感衰减与修复 | `affection-dual-axis` 算当前双轴值、`affection-nexus` 算多源合成，两者都是**无状态求值**：给定今天的事实返回今天的数，**不知道上次见面是哪天**，故「久不见面好感会凉」无处落 | `engines/affection-decay.js`：`tick(days)` 按 `storyclock` 天数推进；`cut(why)` 记一次性事件（背约/救命）；`repair(how)` 记修复；衰减速率按 `temperament` 取档 | 30 天不见 ⇒ 双轴各降一档；同一人物连降两次不再降（有下限）；`repair` 后回一档且留痕 |
+| **EXV37-02** | 继承事件 | `dynastic-lineage` 只维护血脉拓扑（谁是谁的谁），**没有「人死了怎么办」**：名号、债、仇、约、产业一样都不转移，等于血脉图只是个族谱 | `engines/inheritance-event.js`：`onDeath(id)` → 产出 `{ keys, debts, feuds, pacts, estate }` 五栏移交单；多继承人时走 `contest` 裁定 | 单继承人零冲突直过；双继承人必产出争产行且带 `contest` 记录；无继承人 ⇒ 五栏进 `elsewhere` 池（不静默丢） |
+| **EXV37-03** | 兽契反噬 | `beast-bond` 只有「绑上了」与「忠诚度」两个字段，**兽不会违令**：忠诚低也只是数字，玩家写什么它就做什么 | `engines/beast-will.js`：`order(cmd)` 按忠诚/饥饿/恐惧三源算 `obey|refuse|misread`；`refuse` 产出反噬（伤/逃/惊群），`misread` 产出「照做了但不是你要的那个」 | 满忠诚必执行；低忠诚必出 `refuse` 或 `misread` 之一；`misread` 的结果与指令**不同**（否则等于没读） |
+
+### Y2 势力会分、会修、会追（3 项）· 命题：**裂开之后还有下半场**
+
+| 编号 | 项 | 为什么既有 owner 接不住 | 机制落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EXV37-04** | 分裂后席位再分配 | `faction-schism` 判「会不会裂」，产出一个 `split` 结论；**席位、资源、人手归谁完全不判**，裂完两派属性一样 | `engines/schism-seats.js`：`split(faction, why)` → 按威望/血缘/地域三源给每派分席位与库存；`rejoin()` 反向合并 | 分裂后两派席位数之和 = 原数（守恒）；零威望派至少得 0 席而不是负；`rejoin` 后回到原表 |
+| **EXV37-05** | 制度修复成本 | `institutional-schism` 只会裂，**没有修复动作**：制度坏了就永远是坏的那个读数 | `engines/institution-repair.js`：`cost(what)` 算出修复代价（钱/人望/时间）；`repair()` 消耗后回一档；`decayIfUnrepaired()` 每 N 回合掉 | 未修复必按回合掉档；代价不足时 `repair` 必须拒收（不许净增）；修复后掉档计时器归零 |
+| **EXV37-06** | 追查链 | `covert-espionage` 管暗面行动、`contraband` 管违禁品、`warrant` 管通缉，**三者之间没有「线索 → 收网」的链条**：玩家做了暗事，官府不会查 | `engines/pursuit-chain.js`：`witness(ev)` 落线索；`investigate()` 升级线索等级；`net()` 达阈值收网（产出 `warrant`） | 无线索必不收网；线索达阈值必收网；收网后 `warrant` 有对应记录；玩家可 `cover()` 消一条线索（有代价） |
+
+### Y3 钱有过程（3 项）· 命题：**价格是谈出来的，货物是走过来的**
+
+| 编号 | 项 | 为什么既有 owner 接不住 | 机制落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EXV37-07** | 讨价还价会话 | `price-voice` 只按供需给一个价，**没有来回**：玩家出价、对方还价、成交或翻脸，一步都不存在 | `engines/bargain-session.js`：`open(item, seller)` → `offer(n)` → `counter()` → `settle()`；耐心值随回合掉 | 出价低于成本必被还价；耐心耗尽必谈崩且记 `grudge`；成交价必落在 `[成本, 标价]` 内 |
+| **EXV37-08** | 破产清算 | `collateral-rupture` 只判抵押物是否爆掉，**没有清算**：债主拿不走东西，人也不会上门 | `engines/insolvency.js`：`assess()` 算净资产；`liquidate()` 按优先级（债→税→人情）分配；`visit()` 债主上门 | 净资产为负必进清算；清算后净资产 ≥ 0 或标记 `bankrupt`（不许负数漂着）；`visit` 至少产出一条场面事实 |
+| **EXV37-09** | 运输风险与损耗 | `supply-choke` 只算「供应被掐」，`contraband` 只管「卖违禁品」；**货在路上会怎样没人算**：翻车、查扣、变潮，一律没有 | `engines/haul-risk.js`：`plan(route)` 按 `terrain-hazard` 与 `pursuit-chain` 风险算期望损耗；`travel()` 产出实际结果 | 高风险路必有损耗 > 0；零风险路损耗必为 0（双侧）；被查扣时货物数量与钱**同时**变，不许只扣一样 |
+
+### Y4 身体与认知有状态（3 项）· 命题：**伤会留，记会淡**
+
+| 编号 | 项 | 为什么既有 owner 接不住 | 机制落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EXV37-10** | 伤病状态机 | `body-anatomy` 是部位表、`vitals` 是数值表、`somatic-trauma` 是创伤事件表——**三张表之间没有状态迁移**：受伤之后不会变病、不会致残 | `engines/injury-state.js`：`hurt(part, sev)` → 状态机 `伤 → 感染 → 残 → 愈`；每态有回合上限 | 重伤不处理必转感染；感染不处理必留残；治疗后回「愈」且残标记保留；状态机不可跳级（负控） |
+| **EXV37-11** | 认知污染传染与纠偏 | `cognitive-poisoning` 只判「某人被污染」，**不会传染也不会纠正**：一个人的疯念头传不出他本人 | `engines/meme-contagion.js`：`spread(seed)` 沿 `service-network`/同场关系扩散；`correct(by, proof)` 反向消除 | 同场 ≥1 回合必传染（有概率但非零）；`correct` 必须带证据，无证据必拒收；传染不上限（负控：不许一次全城） |
+| **EXV37-12** | 记忆磨损 | `memory-tiers` 只有层级（l0～l3），**没有时间导致的丢失**：三年前的细节和昨天一样清楚 | `engines/memory-wear.js`：`wear(days)` 按层级算衰减；细节字段先糊（人/地/数），结论字段后糊 | 同级同天数衰减幅度一致（可复算）；l0 永不磨损（负控）；磨损后仍能答「发生过什么」但答不出细节 |
+
+### Y5 时间走了世界跟着变（3 项）· 命题：**换纪元不是换个名字**
+
+| 编号 | 项 | 为什么既有 owner 接不住 | 机制落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EXV37-13** | 纪元切换后果 | `era-cycle` 只判「该换纪元了」，**切换时世界怎么变完全不判**：物价、称谓、技术、禁忌一夜之间全不变 | `engines/era-shift.js`：`shift(to)` 产出四栏变更（价/称/技/忌）；每栏给出前后对照 | 必产出四栏且四栏都非空；物价方向与纪元类型一致（如乱世涨）；禁忌变化必须落到 `taboo` |
+| **EXV37-14** | 地貌重塑后路网重算 | `geophysical-reshaping` 改地形，**没有重算路网**：路断了，人还照原路走 | `engines/route-recompute.js`：`recompute()` 按新地形重排最短路；`blocked()` 列出断点；绕行代价入 `haul-risk` | 断点必进 `blocked`；重算后最短路不经过断点（负控）；绕行必增耗时 |
+| **EXV37-15** | 并行事件交汇裁决 | `parallel-events` 只维护「多条线同时在跑」，**两条线撞上时谁先谁后没人裁** | `engines/event-collision.js`：`collide(a, b)` 按 `temporal-lock` 与在场者优先级裁决；产出 `order` 与 `winner` | 必产出全序（不许并列）；同一对事件重复裁决结果稳定（幂等）；败方必须有「被打断」留痕 |
+
+### Y6 叙事会催收（3 项）· 命题：**埋了就要还**
+
+| 编号 | 项 | 为什么既有 owner 接不住 | 机制落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EXV37-16** | 伏笔到期催收 | `foreshadow-germination` 只判「该萌芽了」，**没有「到期未回收」**：伏笔可以埋一辈子 | `engines/payoff-deadline.js`：`deadline(set)` 给每条伏笔定期限；`overdue()` 列出超期；`pay(by)` 记回收 | 超期必进 `overdue`；`pay` 后必离场；同一伏笔不许重复回收（幂等负控） |
+| **EXV37-17** | 休止期世界推进 | `interlude` 只提供「幕间」这个容器，**幕间里世界是静止的**：一停三个月，账目不动、债不生息 | `engines/interlude-tick.js`：`tick(days)` 在幕间推进利息/伤病/传闻/季节；产出「你不在的这些天」摘要 | 幕间必产出 ≥1 条变化；零天必零变化（双侧）；摘要里的每一条都能在会上被追问到源 |
+| **EXV37-18** | 玩家可干预度实测 | `controllability` 是**声明式**的（「这局可控」），没有实测：玩家这一轮到底能改什么，没有任何读数 | `engines/intervention-meter.js`：`measure(turn)` 统计「玩家指令 → 世界实际变化」的落点比例；`blind()` 列出「说了但没进正文」的项 | 每轮必给分子分母（不许只有一个比率）；`blind` 非空时必须点名具体项；零干预的轮次要如实报 0 而不是跳过 |
+
+---
+
+## 二、玩家面线 18 项（OPV37-01～18 · 六组）
+
+> 口径：**看得见 / 做得到 / 找得到**。每项都必须让 `node tools/face-coverage.js` 的读数**变**——
+> 对应引擎从「不可见」移到「可见」，否则不算交付。
+>
+> **落点文件名已按现场校正**（初稿写的 `journal-mine-page.js` / `journal-world-page.js` /
+> `journal-people-page.js` / `journal-act-page.js` / `journal-know-page.js` / `journal-assets-page.js`
+> **六个文件在 `ui/pages/` 里都不存在**——初稿是按主题猜的名。现场真实页面只有：
+> `people-page.js`（人物）· `player-world-page.js`（世间）· `player-action-page.js`（动作）·
+> `player-know-page.js`（所知）· `player-assets-page.js`（身家）· `player-surface-page.js`（文面）·
+> `journal-ledger-page.js`（手札「我的」）· `player-todo-page.js` / `player-saves-page.js` /
+> `player-ledger-page.js` / `player-bearing-page.js` / `player-origin-page.js` 等 30 个。
+> 本表下面一律用真实文件名，改名字前先 `ls ui/pages/`。）
+
+### Z1 看得见（6 项）
+
+| 编号 | 项 | 接哪几台（当前状态：玩家面零读口） | 落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **OPV37-01** | 关系网 | `bonds` `family` `rivalry` `social-legacy` | `ui/pages/people-page.js` 新增「关系网」块（可点切换焦点人物） | 关系网必须由四个源合成而非单源；点一个人只显示与他有关的边 |
+| **OPV37-02** | 好感曲线 | `affect` `affection-dual` `affection-nexus` `mood-glide` + EXV37-01 | 同上页「好感」块（双轴 + 近 30 天走向） | 曲线至少三点；两轴分开画；衰减/修复事件要有标记 |
+| **OPV37-03** | 势力席次表 | `faction-schism` `ruling` `shadow-council` + EXV37-04 | `ui/pages/player-world-page.js` 新增「席位」块 | 席位数之和守恒；分裂后的两派同屏可比 |
+| **OPV37-04** | 物价与账目 | `price-voice` `interest-face` `far-account` + EXV37-07/08 | `ui/pages/player-assets-page.js` 新增「价与债」块 | 同物不同卖主价格必须不同（否则等于没接）；负债一栏带到期日 |
+| **OPV37-05** | 伤病与身体 | `vitals` `body-anatomy` `somatic-trauma` + EXV37-10 | `ui/pages/people-page.js` 新增「身体」块 | 部位级显示；状态机当前档位可见；残留标记常驻 |
+| **OPV37-06** | 记忆与认知 | `memory-tiers` `psyche-dissociation` + EXV37-11/12 | `ui/pages/player-know-page.js` 新增「我知道什么」块 | 分层可见；磨损处显式标「记不清」而不是留空 |
+
+### Z2 做得到（6 项）
+
+| 编号 | 项 | 接哪几台 | 落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **OPV37-07** | 讨价还价 | EXV37-07 | `ui/pages/player-action-page.js` 新增「还价」动作 | 三步内可成交或谈崩；谈崩留 `grudge` 可见 |
+| **OPV37-08** | 求医疗伤 | `surgical-triage` + EXV37-10 | 同上「求医」动作 | 拒收要有理由（没钱/没医/太重）；治疗后状态机前进 |
+| **OPV37-09** | 打点行贿 | `warrant` + EXV37-06 | 同上「打点」动作 | 成功必减线索；失败必加线索（对称） |
+| **OPV37-10** | 继承分家 | `dynastic-lineage` + EXV37-02 | 同上「分家」动作 | 五栏移交单完整可见；争产必须走 `contest` |
+| **OPV37-11** | 兽契指令 | `beast-bond` + EXV37-03 | 同上「差遣」动作 | 三档结果（听/不听/听错）各有独立文案 |
+| **OPV37-12** | 伏笔催收（作者侧） | `foreshadow-germination` + EXV37-16 | `ui/settings.js` 新增「伏笔台账」段 | 超期伏笔必须置顶；一键标记回收后离场 |
+
+### Z3 找得到（6 项）
+
+| 编号 | 项 | 接哪几台 | 落点 | 验收 |
+| :--- | :--- | :--- | :--- | :--- |
+| **OPV37-13** | 全局搜索 | 24 页签全部 | `ui/journal.js` 顶部搜索框 + 结果按页分组 | 搜「好感」必须命中所有相关页；空结果要说话 |
+| **OPV37-14** | 时间轴 | `storyclock` `time-ledger` + EXV37-13 | 新增页 `timeline` | 三种时间同屏对照；纪元切换点有标记 |
+| **OPV37-15** | 事件回放 | `parallel-events` + EXV37-15 | `ui/pages/player-world-page.js` 新增「这几天同时发生了什么」 | 必须按裁决后的全序排；被打断项可见 |
+| **OPV37-16** | 状态差异对比 | `contrast` `store-merge` | `ui/settings.js` 新增「与上次快照比」段 | 只列变化项；无变化要明说 |
+| **OPV37-17** | 使用读数面升级 | `core/usage-meter.js`（R339 已装） | `ui/settings.js` 现有读数段扩为「我常用什么/我从不打开什么」 | 冷页要给建议但**不许自动关**（只报不改） |
+| **OPV37-18** | 空态与引导 | 24 页全部 | 每页空态一句「这里该有什么、怎么才会有」 | 24 页空态全覆盖（缺一即红）；文案禁内部术语 |
+
+---
+
+## 三、执行纪律（无人值守模式）
+
+1. **每项一个提交单位**：`feat(v2.647.0/V37-ex01): …`，正文写「为什么既有 owner 接不住」+ 复算命令 ⇒ 读数。
+2. **门禁是默认项**：每项必须配一把专锁（`tests/v37-*.js`），锁内**两向自证**（原版绿 + 破坏副本红）。
+3. **不跑全量回归**（36 项完成前）。每项只跑：自己那把专锁 + 被它牵动的门禁
+   （`module-registry-gate` / `dead-export-gate` / `export-contract` / `readings-v2106` / `precommit-chain-v2646`）。
+4. **读数必须变**：每项前后各取一次 `node tools/face-coverage.js --grep <族>`，写进提交正文。
+5. **36 项全绿后再统一收口**：升版 `2.647.0` → `version-consistency` → 全量回归 → R 归档。
+
+## 四、批次（无人值守推进顺序）
+
+| 批 | 项 | 主题 | 状态 |
+| :--- | :--- | :--- | :--- |
+| B1 | EXV37-01/02/03 + OPV37-01/02 | 关系有走向（人最先被看见） | ✅ 已收口（5/5；专锁 ex01 44/44 · ex02 43/43 · ex03 35/35；player-world 69/69；people 页两块 + 世界页第十三块） |
+| B2 | EXV37-04/05/06 + OPV37-03/09 | 势力会分、会修、会追 | ✅ 已收口（5/5；专锁 ex04 38/38 · ex05 37/37 · ex06 42/42；player-action 141/141；世界页第十四块 + 打点动作） |
+| B3 | EXV37-07/08/09 + OPV37-04/07 | 钱有过程 | ✅ 已收口（5/5；专锁 ex07 47/47 · ex08 44/44 · ex09 40/40；op04 71/71 · op07 69/69；player-world 78/78；资产页「价与债」+ 动作页「还价」+ 世界页第十五块「制度与修复」） |
+| B4 | EXV37-10/11/12 + OPV37-05/06/08 | 身体与认知有状态 | ⏳ 未开工 |
+| B5 | EXV37-13/14/15 + OPV37-14/15 | 时间走了世界跟着变 | ⏳ 未开工 |
+| B6 | EXV37-16/17/18 + OPV37-10/11/12/13/16/17/18 | 叙事会催收 + 找得到 | ⏳ 未开工 |
+
+> 状态列纪律：只有「专锁全绿 + 被牵动门禁全绿 + face-coverage 前后读数已取」三条同时成立才许打 ✅。
+> B1/B2 的收口读数：引擎 669 / 有 ns 587 / 玩家面可见 **413** / 不可见 174（可玩类 397 / 130）；
+> `--grep schism-seats` 与 `--grep pursuit-chain` 均 **0 台不可见**。
+> B3 的收口读数（v2.647.0 起点；上排是 B2 收口值）：引擎 672 / 有 ns 590 / 玩家面可见 **420** / 不可见 170（可玩类 404 / 126；基础设施类 16 / 44）；读面 33 个文件 / 530 个 ns。
+> 逐台 `--grep` 归零：`price-voice` · `insolvency` · `haul-risk` · `interest-face` · `far-account` · `bargain-session` · `schism-seats` · `pursuit-chain` · `institution-repair` 全部 **0 台不可见**（B3 开工前的 `institution-repair` 1 台已归零）。
+> 被牵动门禁（全绿）：dead-export-gate ✓（dead 2232 / uiDead 6 / dataOnly 1022）· module-cycle-gate ✓（文件 760 / 提供方 803 / 账本 723 / 边 5692 · 装载期 662 / 调用期 5030 / ns 面漂移 0 / 环 无 / 恒等式 平）· module-registry-gate pass（文件 712 / ns 723 / 装载期边 662 / 硬边 0 / 调用期引用 1063 / 结构问题 32）· export-contract EXIT=0 · o8-consumer-gate 38/38 · ns-consumer-ledger-v2400 pass（72）。

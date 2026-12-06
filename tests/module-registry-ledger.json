@@ -1,14 +1,14 @@
 {
- "version": "2.645.0",
- "loadOrderCount": 686,
+ "version": "2.646.0",
+ "loadOrderCount": 696,
  "lazyCount": 63,
- "loadedCount": 702,
+ "loadedCount": 712,
  "uiCount": 47,
- "nsCount": 713,
+ "nsCount": 723,
  "totals": {
-  "loadEdges": 653,
+  "loadEdges": 662,
   "hardEdges": 0,
-  "callRefs": 1045,
+  "callRefs": 1063,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -45,6 +45,7 @@
     "engines/action-methods.js",
     "engines/activity.js",
     "engines/advance-idempotence.js",
+    "engines/affection-decay.js",
     "engines/affection-dual-axis.js",
     "engines/aftermath.js",
     "engines/agency.js",
@@ -65,7 +66,9 @@
     "engines/backstage-protocols.js",
     "engines/backstage-tone.js",
     "engines/backstage.js",
+    "engines/bargain-session.js",
     "engines/bathhouse-laundry.js",
+    "engines/beast-will.js",
     "engines/beat-facade.js",
     "engines/beat-ledger.js",
     "engines/beat-mask.js",
@@ -189,6 +192,7 @@
     "engines/green-keys.js",
     "engines/group-refuse.js",
     "engines/handoff-pack.js",
+    "engines/haul-risk.js",
     "engines/hazard.js",
     "engines/hearsay-ledger.js",
     "engines/history-batch-read.js",
@@ -196,13 +200,16 @@
     "engines/history-search.js",
     "engines/human-realism.js",
     "engines/import-kind.js",
+    "engines/inheritance-event.js",
     "engines/inject-budget-tables.js",
     "engines/inject-collector.js",
     "engines/inject-delta.js",
     "engines/inject-tier.js",
     "engines/inject-value.js",
     "engines/inline-tags.js",
+    "engines/insolvency.js",
     "engines/inst.js",
+    "engines/institution-repair.js",
     "engines/institutional-inertia.js",
     "engines/intent-board.js",
     "engines/interlude.js",
@@ -343,6 +350,7 @@
     "engines/public-agenda.js",
     "engines/purify-scope-bridge.js",
     "engines/purify-scope.js",
+    "engines/pursuit-chain.js",
     "engines/push-api-registry.js",
     "engines/reader-attention.js",
     "engines/reader-confusion.js",
@@ -432,6 +440,7 @@
     "engines/scene-intent.js",
     "engines/scene-narrative.js",
     "engines/schedule-loop.js",
+    "engines/schism-seats.js",
     "engines/scope-tag.js",
     "engines/sediment.js",
     "engines/service-network.js",
@@ -820,6 +829,7 @@
     "engines/action-methods.js",
     "engines/activity.js",
     "engines/advance-idempotence.js",
+    "engines/affection-decay.js",
     "engines/affection-dual-axis.js",
     "engines/aftermath.js",
     "engines/agency.js",
@@ -839,7 +849,9 @@
     "engines/autobiography-epiphany.js",
     "engines/backstage-protocols.js",
     "engines/backstage-tone.js",
+    "engines/bargain-session.js",
     "engines/bathhouse-laundry.js",
+    "engines/beast-will.js",
     "engines/beat-facade.js",
     "engines/beat-ledger.js",
     "engines/beat-mask.js",
@@ -953,19 +965,23 @@
     "engines/green-keys.js",
     "engines/group-refuse.js",
     "engines/handoff-pack.js",
+    "engines/haul-risk.js",
     "engines/hearsay-ledger.js",
     "engines/history-batch-read.js",
     "engines/history-provenance.js",
     "engines/history-search.js",
     "engines/human-realism.js",
     "engines/import-kind.js",
+    "engines/inheritance-event.js",
     "engines/inject-budget-tables.js",
     "engines/inject-collector.js",
     "engines/inject-delta.js",
     "engines/inject-tier.js",
     "engines/inject-value.js",
     "engines/inline-tags.js",
+    "engines/insolvency.js",
     "engines/inst.js",
+    "engines/institution-repair.js",
     "engines/institutional-inertia.js",
     "engines/intent-board.js",
     "engines/interlude.js",
@@ -1099,6 +1115,7 @@
     "engines/public-agenda.js",
     "engines/purify-scope-bridge.js",
     "engines/purify-scope.js",
+    "engines/pursuit-chain.js",
     "engines/push-api-registry.js",
     "engines/reader-attention.js",
     "engines/reader-confusion.js",
@@ -1187,6 +1204,7 @@
     "engines/scene-intent.js",
     "engines/scene-narrative.js",
     "engines/schedule-loop.js",
+    "engines/schism-seats.js",
     "engines/scope-tag.js",
     "engines/sediment.js",
     "engines/service-network.js",
@@ -1580,6 +1598,20 @@
    ],
    "ghostRefs": [],
    "stateKeys": [],
+   "consumedBy": []
+  },
+  "core/usage-meter.js": {
+   "ns": [
+    "usageMeter"
+   ],
+   "requires": [],
+   "requiresFiles": [],
+   "providerOrderOk": true,
+   "callRefs": [],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_usage_meter_v1"
+   ],
    "consumedBy": []
   },
   "core/interceptor.js": {
@@ -13281,6 +13313,195 @@
    ],
    "ghostRefs": [],
    "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/affection-decay.js": {
+   "ns": [
+    "affectionDecay"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_affection_decay_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/inheritance-event.js": {
+   "ns": [
+    "inheritanceEvent"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_inheritance_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/beast-will.js": {
+   "ns": [
+    "beastWill"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_beast_will_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/schism-seats.js": {
+   "ns": [
+    "schismSeats"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_schism_seats_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/institution-repair.js": {
+   "ns": [
+    "institutionRepair"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_institution_repair_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/pursuit-chain.js": {
+   "ns": [
+    "pursuitChain"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_pursuit_chain_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/bargain-session.js": {
+   "ns": [
+    "bargainSession"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_bargain_session_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/insolvency.js": {
+   "ns": [
+    "insolvency"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_insolvency_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/haul-risk.js": {
+   "ns": [
+    "haulRisk"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_haul_risk_settings_v1"
+   ],
    "consumedBy": []
   },
   "engines/player-ledger.js": {

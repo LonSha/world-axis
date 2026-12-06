@@ -738,7 +738,20 @@
       x.classList.toggle('has-new', !on && dots[x.dataset.tab] > 0);
     });
   }
-  function go(id) { if (!PAGES[id] || id === pref.tab) return; pref.tab = id; save(); render(); root.querySelector('.wj-body').scrollTop = 0; }
+  /**
+   * v2.646.0（R339）：切页的唯一入口，同时是「使用面读数」的唯一埋点。
+   *   口径三条，都要写明白，否则这个数会被读成它没有的含义：
+   *     ① 只在**真的换了一页**时计数（`id === pref.tab` 早退在前）—— 重复点同一页不算
+   *        「打开过」，否则高频刷新手札会把一个页顶到第一位，读起来像「最常用」；
+   *     ② 首帧不计数：默认停在 'now' 是渲染的缺省，不是玩家的选择；
+   *     ③ 计数失败（存储满 / 设置总线缺席）不抛、不阻断切页 —— 观测者不许污染被观测者。
+   */
+  function go(id) {
+    if (!PAGES[id] || id === pref.tab) return;
+    pref.tab = id; save();
+    try { if (WA.usageMeter && typeof WA.usageMeter.bumpPage === 'function') WA.usageMeter.bumpPage(id); } catch (e) { /* 读数失败不影响切页 */ }
+    render(); root.querySelector('.wj-body').scrollTop = 0;
+  }
   function open(show) {
     build();
     const vis = show !== undefined ? show : root.classList.contains('wj-hidden');
@@ -971,6 +984,251 @@
       const dup = r.duplicated === true ? '（重复提交，已返回原回执）' : '';
       render();
       toast('已办：' + (row.label ? String(row.label) : actionId) + dup);
+      return;
+    }
+    // ── 打点（OPV37-09）：pursuitChain.cover 的玩家面写入口 ──────────────
+    // 为什么在接线层而不是页面里：与 do-action 同规 —— 页面只摆按钮（零写），
+    // 写、重查、幂等、回执全在这一层。三条口径：
+    //   ① 重查：只认此刻还在的那条线索（页面上可能已经被人消掉了）；
+    //   ② 价在点击时重算（等级可能刚被人查实过一级），**不认页面上的旧价**；
+    //   ③ 钱从 livelihood 账本走：结余读不出就不出手（不凭空掏钱），
+    //      出手成功后再记一笔「出」，账没记上要当面说出来 —— 静默花钱比拒收更坏。
+    if (a === 'do-cover') {
+      e.preventDefault();
+      const chain = String(t.dataset.chain || '');
+      const clue = String(t.dataset.clue || '');
+      if (!chain || !clue) { toast('这一条打点缺链名或线索名。'); return; }
+      if (!WA.pursuitChain || typeof WA.pursuitChain.read !== 'function'
+        || typeof WA.pursuitChain.cover !== 'function') {
+        toast('追查链不在场（pursuitChain.cover 未装载）—— 接线缺口，不是世界拒绝了你。');
+        return;
+      }
+      if (t.disabled) { return; }
+      t.disabled = true;
+      // ① 重查这一条链（不认渲染期的旧状态）
+      let fresh = null;
+      try { fresh = WA.pursuitChain.read({ chain: chain }); } catch (err) { fresh = null; }
+      if (!fresh || fresh.ok !== true) {
+        t.disabled = false;
+        toast('追查链读不出来（' + String((fresh && fresh.reason) || 'no-return') + '），先不动手。');
+        return;
+      }
+      if (fresh.status === 'netted') {
+        t.disabled = false; render();
+        toast('这条链已经收网了 —— 收网是终态，打点对它没用。');
+        return;
+      }
+      const hit = (Array.isArray(fresh.clues) ? fresh.clues : []).filter(function (c) {
+        return c && String(c.clue) === clue;
+      })[0];
+      if (!hit) {
+        t.disabled = false; render();
+        toast('这条线索已经不在了。');
+        return;
+      }
+      // ② 价在点击时重算：单价只认引擎导出的 COVER_UNIT
+      const unit = (typeof WA.pursuitChain.COVER_UNIT === 'number' && WA.pursuitChain.COVER_UNIT > 0)
+        ? WA.pursuitChain.COVER_UNIT : 10;
+      const need = (typeof hit.level === 'number' ? hit.level : 1) * unit;
+      // ③ 结余：读不出就不出手（不凭空掏钱）
+      let bal = null;
+      if (WA.livelihood && typeof WA.livelihood.ledgerView === 'function') {
+        try {
+          const v = WA.livelihood.ledgerView();
+          if (v && v.ok === true && typeof v.balance === 'number' && isFinite(v.balance)) bal = v.balance;
+        } catch (err) { bal = null; }
+      }
+      if (bal === null) {
+        t.disabled = false;
+        toast('账本读不出结余（livelihood.ledgerView 缺席或读不出），不敢替你出这笔钱。');
+        return;
+      }
+      if (bal < need) {
+        t.disabled = false;
+        toast('账上结余 ' + String(bal) + '，打点「' + clue + '」要 ' + String(need) + '，不够。');
+        return;
+      }
+      const r = WA.pursuitChain.cover({ chain: chain, clue: clue, pay: { money: need } });
+      t.disabled = false;
+      // 拒收原样念码（cost-short 的 need/got 一并带出来，不翻译）
+      if (!r || r.ok !== true) {
+        const code = (r && (r.reason || r.refusal)) || 'no-return';
+        const extra = r && r.reason === 'cost-short'
+          ? ('（要 ' + String(r.need) + '，你给 ' + String(r.got) + '）') : '';
+        toast('没打成（' + String(code) + '）' + extra);
+        return;
+      }
+      // 世界写成功了：再记一笔账。记账缺席/失败要当面说，不许静默。
+      const spent = typeof r.spent === 'number' ? r.spent : need;
+      let rec = { ok: false, reason: 'livelihood-absent' };
+      if (WA.livelihood && typeof WA.livelihood.ledger === 'function') {
+        try { rec = WA.livelihood.ledger({ direction: 'out', amount: spent, what: '打点·' + clue }) || rec; }
+        catch (err) { rec = { ok: false, reason: 'threw' }; }
+      }
+      render();
+      toast('已打点「' + clue + '」，花 ' + String(spent) + '，这条线索还剩 '
+        + String(typeof r.total === 'number' ? r.total : 0) + ' 点总量。'
+        + (rec && rec.ok ? '账上记了一笔。'
+          : ('但账没记上（' + String((rec && rec.reason) || 'unknown') + '）—— 钱花了账没动，这一笔得你自己记着。')));
+      return;
+    }
+    // ── 还价（OPV37-07）：bargainSession 的玩家面写入口 ──────────────────
+    // 与 do-cover 同规：页面只摆按钮（零写），重查 / 重算 / 回执全在这一层。
+    // 三条口径：
+    //   ① **重查**：id 指向的那一场此刻还在、还开得动（页面可能停在上一轮）；
+    //   ② **价在点击时重读**：标价 / 底线 / 待定价一律从引擎重读，
+    //      **不认页面上的旧价** —— 页面自己算一个「压到多少」就是第二个定价真源；
+    //   ③ **谈崩要说清痕**：关系账记没记上，都当作结果的一部分念出来。
+    //      谈崩了但世界没记住，比谈崩更需要被看见。
+    if (a === 'do-bargain') {
+      e.preventDefault();
+      const mode = String(t.dataset.mode || '');
+      if (!WA.bargainSession || typeof WA.bargainSession.read !== 'function') {
+        toast('讨价还价不在场（bargainSession 未装载）—— 接线缺口，不是卖主不肯谈。');
+        return;
+      }
+      if (t.disabled) { return; }
+      t.disabled = true;
+      // 谈崩回执的统一念法（broke 的 grudge 三态）。
+      const brokeLine = function (r) {
+        const g = r && r.grudge;
+        if (!g) return '谈崩了，但引擎没写痕迹记录。';
+        if (g.ok === true) return '谈崩了；关系账上记了一笔：「' + String(g.text || '') + '」。';
+        return '谈崩了；关系账没记上（' + String(g.reason || 'unknown')
+          + '）—— 钱没动，这一笔得你自己记着。';
+      };
+      // ①「开口谈」：从摊上当时那一条货单开一场（价与底线都在点击时重取）。
+      if (mode === 'open') {
+        const owner = String(t.dataset.owner || '');
+        const resource = String(t.dataset.resource || '');
+        if (!owner || !resource) { t.disabled = false; toast('这条货单缺摊主或货名。'); return; }
+        const host = WA.mainWin || window;
+        let who = '';
+        try {
+          const c = host.SillyTavern && typeof host.SillyTavern.getContext === 'function'
+            ? host.SillyTavern.getContext() : null;
+          who = c && c.name1 ? String(c.name1).trim() : '';
+        } catch (err) { who = ''; }
+        if (!who) { t.disabled = false; toast('读不到玩家身份，先不开口。'); return; }
+        let place = '';
+        try {
+          const pos = WA.world && typeof WA.world.where === 'function' ? WA.world.where(who) : null;
+          place = pos && pos.place ? String(pos.place) : '';
+        } catch (err) { place = ''; }
+        if (!place) { t.disabled = false; toast('读不到你在哪个地点，不敢把谈价接到别处的摊上。'); return; }
+        let b = null;
+        try { b = WA.stall && typeof WA.stall.board === 'function' ? WA.stall.board(place) : null; } catch (err) { b = null; }
+        if (!b || b.ok !== true) {
+          t.disabled = false;
+          toast('摊板读不出来（' + String((b && b.reason) || 'no-return') + '），先不开口。');
+          return;
+        }
+        // 重查这一条货单：摊主、货名都对得上，且摊主还在摊上。
+        let listing = null;
+        (Array.isArray(b.rows) ? b.rows : []).forEach(function (st) {
+          if (!st || String(st.owner) !== owner || st.away) return;
+          (Array.isArray(st.listings) ? st.listings : []).forEach(function (l) {
+            if (l && String(l.resource) === resource) { listing = l; }
+          });
+        });
+        if (!listing) {
+          t.disabled = false; render();
+          toast('这条货单不在了（摊主收摊、货卖了、或者人不在摊上）。');
+          return;
+        }
+        const ask = Number(listing.price);
+        const base = (WA.economy && typeof WA.economy.declaredBase === 'function')
+          ? Number(WA.economy.declaredBase(resource)) : NaN;
+        if (!isFinite(ask) || !isFinite(base)) {
+          t.disabled = false;
+          toast('这条货缺标价或缺底线（摊上价 ' + String(listing.price) + '），不替你砍一个没底的价。');
+          return;
+        }
+        const r = WA.bargainSession.open({ item: resource, seller: owner, ask: ask, cost: base });
+        t.disabled = false;
+        if (!r || r.ok !== true) {
+          toast('没开成（' + String((r && r.reason) || 'no-return') + '）。');
+          return;
+        }
+        render();
+        toast('和「' + owner + '」就「' + resource + '」开了口：标价 ' + String(r.ask)
+          + '，底线 ' + String(r.cost) + '，耐心 ' + String(r.patience) + ' 格。');
+        return;
+      }
+      // 其余三种都要 id：一律先重查这一场。
+      const id = String(t.dataset.id || '');
+      if (!id) { t.disabled = false; toast('这一场没有 id。'); return; }
+      let fresh = null;
+      try { fresh = WA.bargainSession.read({ id: id }); } catch (err) { fresh = null; }
+      if (!fresh || fresh.ok !== true) {
+        t.disabled = false; render();
+        toast('这一场读不出来（' + String((fresh && fresh.reason) || 'no-return') + '），先不动手。');
+        return;
+      }
+      // ②「重新谈」：谈崩是终态，重开是唯一出路（重开前再确认它确实不在谈了）。
+      if (mode === 'reopen') {
+        const r = WA.bargainSession.open({
+          item: String(fresh.item), seller: String(fresh.seller),
+          ask: Number(fresh.ask), cost: Number(fresh.cost)
+        });
+        t.disabled = false;
+        if (!r || r.ok !== true) {
+          toast('没重开成（' + String((r && r.reason) || 'no-return') + '）。');
+          return;
+        }
+        render();
+        toast('和「' + String(fresh.seller) + '」重新开始谈「' + String(fresh.item)
+          + '」：耐心 ' + String(r.patience) + ' 格。');
+        return;
+      }
+      if (fresh.state !== 'open') {
+        t.disabled = false; render();
+        toast('这一场已经不在谈了（' + String(fresh.state || 'unknown') + '）。');
+        return;
+      }
+      // ② 价一律从**这一次重查**的引擎字段取（不认页面上的旧价）。
+      let r = null;
+      if (mode === 'accept') {
+        // 有还价就接受它；没有还价就按当前待定价成交（引擎自己会拒 no-pending——
+        //   这里不预判，把拒收码原样念出来，免得在接线层造第二个判据）。
+        r = (fresh.pending === null || fresh.pending === undefined)
+          ? WA.bargainSession.settle({ id: id })
+          : WA.bargainSession.counter({ id: id });
+      } else if (mode === 'at-cost' || mode === 'at-ask') {
+        const n = Number(mode === 'at-cost' ? fresh.cost : fresh.ask);
+        if (!isFinite(n) || n <= 0) {
+          t.disabled = false;
+          toast('这一场缺' + (mode === 'at-cost' ? '底线' : '标价') + '，不凭空给一个数。');
+          return;
+        }
+        r = WA.bargainSession.offer({ id: id, n: n });
+      } else {
+        t.disabled = false;
+        toast('这一步不认识（mode=' + mode + '）。');
+        return;
+      }
+      t.disabled = false;
+      if (!r || r.ok !== true) {
+        const code = (r && (r.reason || r.refusal)) || 'no-return';
+        toast('没谈成（' + String(code) + '）。');
+        return;
+      }
+      render();
+      if (r.verdict === 'settled') {
+        toast('成交：「' + String(r.item) + '」按 ' + String(r.price) + ' 成交'
+          + (r.clamped === true
+            ? '（你给的是 ' + String(r.raw) + '，引擎夹回到 [' + String(r.cost) + ', ' + String(r.ask) + '] 内 —— 夹了就是夹了）'
+            : '')
+          + '。');
+      } else if (r.verdict === 'countered') {
+        toast('卖主还价了：你出 ' + String(r.offer) + '，还到 ' + String(r.counter)
+          + (r.why === 'below-cost' ? '（低于底线，只能还到底线）' : '') + '；耐心还剩 '
+          + String(r.patience) + ' 格。');
+      } else if (r.verdict === 'broke') {
+        toast(brokeLine(r));
+      } else {
+        toast('世界给了一个没见过的结果（' + String(r.verdict || 'unknown') + '）。');
+      }
       return;
     }
     if (a === 'draft-letter') {

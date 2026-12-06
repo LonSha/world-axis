@@ -389,7 +389,7 @@ function runAll(A) {
   // v2.644.0（R318 世道页）跟位：739/739/735 -> 740/740/736（三数同步 +1，新页面 ui/pages/player-civic-page.js 真读 WA.<ns>）。
   // v2.644.0（R319 底账页）跟位：740/740/736 -> 741/741/737（新页面 ui/pages/player-ledger-page.js 真读 WA.<ns>；三数同步 +1）。
   // v2.644.0（R320 余绪页）跟位：741/741/737 -> 742/742/738（新页面 ui/pages/player-aftermath-page.js 真读 WA.<ns>；三数同步 +1）。
-  A(a.files === 750 && a.aliasFiles === 750 && a.refFiles === 746,
+  A(a.files === 751 && a.aliasFiles === 751 && a.refFiles === 747,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -810,7 +810,7 @@ function runAll(A) {
   // v2.644.0（R320 余绪页）：653 + 4843 = 5496 -> 653 + 4852 = 5505（装载期一分不动，调用期 +9：
 //   八台引擎各一条边 + journal -> playerAftermathPage 一条；同一 ns 的
 //   stat() 与行集口（list/residue/remembrance）多次调用只算一条 ns 边，故不是 +16）。
-  A(a.edgesLoad === 653 && a.edgesCall === 4925 && a.edgesAll === 5578 && a.identityOk,
+  A(a.edgesLoad === 653 && a.edgesCall === 4933 && a.edgesAll === 5586 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'
@@ -945,7 +945,7 @@ function runAll(A) {
   //   而它只读早已在前的十二台引擎 ⇒ 无逆序。
   // v2.644.0（R318）：LOAD_ORDER 675 -> 676（index.js 装载清单多一行 'ui/pages/player-civic-page.js'）。
   // v2.644.0（R320）跟位：LOAD_ORDER 677 -> 678（+1 = ui/pages/player-aftermath-page.js）。
-  A(a.edgesLoad >= 20 && a.orderLen === 686,
+  A(a.edgesLoad >= 20 && a.orderLen === 687,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -1111,7 +1111,7 @@ function runAll(A) {
   //   八台管道本就在读面内，故不随块数 +8）。
   // v2.644.0（R320 余绪页）跟位：784/713/749 -> 785/713/750（提供方 +1 = playerAftermathPage，
 //   读面 +1 = 同一个 ns 被 ui/journal.js 真读；账本 713 不动）。
-  A(a.nsProvided === 793 && a.nsLedger === 713 && a.nsRead === 769,
+  A(a.nsProvided === 794 && a.nsLedger === 714 && a.nsRead === 770,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽

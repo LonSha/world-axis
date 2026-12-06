@@ -11,6 +11,20 @@
 //   存在但跑不到的码，要么把它变可达，要么明记为不可达并钉住它为何不可达。
 //   不能静默留着——从未被观察过的码，下一次被改成别的意思也没人知道。
 const DEAD = {
+  // v2.647.0（V37 B2）：`livelihood-absent` —— **UI 分支的兜底初值，产品装载面不可达**。
+  //   它出现在 ui/journal.js 的「打点」写成功之后：「世界写成功了，再记一笔账」。
+  //   为什么不可达：`WA.livelihood.ledger` 在 engines/livelihood.js:266 的导出面上恒在
+  //   （`ledger` 是六个导出之一），所以那个 `if` 的 else 分支在产品里永远走不到；
+  //   而它**唯一的出口**是本地 toast（不透传任何返回值），连测试也拿不到它 ——
+  //   与 v2.119 的 store-absent 同型（构造得出、观测不到）。
+  //   注意它与 `threw` 的区别：`ledger` 真抛错时会被 catch 改写成 `threw`（那个码可观测，
+  //   见 tests/player-action 的面）。所以这里登记的是「只有依赖整体缺席才会走到」的那一个。
+  //   不删：它标记的是「这段回执对记账缺席也要说实话」这道防线；哪天有人把 WA.livelihood 拆走，
+  //   anchor 会消失，门禁以 deadLeak 把这条叫醒。
+  'livelihood-absent': {
+    anchor: "let rec = { ok: false, reason: 'livelihood-absent' };",
+    why: 'ui/journal.js 打点回执的兜底初值；WA.livelihood.ledger 在产品导出面恒在且该值只进本地 toast（不透传），产品面不可达'
+  },
   // v2.409.0（跨参照物缝合批）：`not-in-text` —— **内部定位码，不是产品面出口码**。
   //   实测（tmp-probe：装载真 LOAD 后直接调 autoMinutes）：
   //     证据串不在原文里 ⇒ 返回 reason: 'evidence-not-in-text'（不是 not-in-text）；
@@ -11026,6 +11040,223 @@ function runWitness(WA, opts) {
     });
   }
 
+  // ═══════ v2.647.0（V37 B1–B3）：九台新引擎的 29 个拒收码 ═══════
+  //   三批新引擎（关系 / 势力 / 钱）在市场面带来 30 个新码。新码若既不见证、也不入死表，
+  //   reject-code 门禁会报「无归属」；而把新债塞进「存量未分类」基线，是拿旧债的账记新债。
+  //   所以这里逐码用真 API 跑出来 —— 每条都自带前置条件，抽掉前置条件它就变 missing。
+  //   夹具一律用 wit37- 前缀，跑完把设置逐字还原（同 E9/E10 的收卷契约）。
+  {
+    const keep = {};
+    ['institutionRepair', 'schismSeats', 'pursuitChain', 'bargainSession',
+      'haulRisk', 'insolvency', 'affectionDecay', 'inheritanceEvent'].forEach(function (k) {
+      try { if (WA[k] && typeof WA[k].getSettings === 'function') keep[k] = WA[k].getSettings(); } catch (e) { /* 读不出的不还原 */ }
+      try { if (WA[k] && typeof WA[k].setSettings === 'function') WA[k].setSettings({ enabled: true }); } catch (e) { /* 装不上的那台就不见证 */ }
+    });
+    try {
+      // ── ① institution-repair（EXV37-05）：钱有过程里的「修」──
+      const IR = WA.institutionRepair;
+      want('bad-damage', 'V37 B3：登记制度时 damage 越界（9 > MAX_DAMAGE）⇒ 拒收 bad-damage，不夹到上限');
+      want('already-enrolled', 'V37 B3：同一制度登记第二次 ⇒ 拒收 already-enrolled（不静默覆盖旧档）');
+      want('already-sound', 'V37 B3：修一处还没坏的制度 ⇒ 拒收 already-sound（不假装收了钱修好了）');
+      want('bad-pay', 'V37 B3：修的代价给了非数 ⇒ 拒收 bad-pay（不按 0 处理）');
+      want('bad-rounds', 'V37 B3：衰减回合数给 -1 ⇒ 拒收 bad-rounds');
+      want('cost-short', 'V37 B3：修的代价不够 ⇒ 整笔拒收 cost-short 并报 need/short（不许修一半）');
+      trip('bad-damage', function () { return IR.enroll({ inst: 'wit37-bad', tier: 1, damage: 9 }).reason; });
+      IR.enroll({ inst: 'wit37-sound', tier: 1, damage: 0 });     // 铺垫：一处还好好着的
+      IR.enroll({ inst: 'wit37-broken', tier: 1, damage: 2 });    // 铺垫：一处真坏着的
+      trip('already-enrolled', function () { return IR.enroll({ inst: 'wit37-sound', tier: 1, damage: 0 }).reason; });
+      trip('already-sound', function () {
+        return IR.repair({ inst: 'wit37-sound', pay: { money: 99, favor: 9, days: 9 } }).reason;
+      });
+      trip('bad-pay', function () {
+        return IR.repair({ inst: 'wit37-broken', pay: { money: 'x', favor: 0, days: 0 } }).reason;
+      });
+      trip('cost-short', function () {
+        return IR.repair({ inst: 'wit37-broken', pay: { money: 0, favor: 0, days: 0 } }).reason;
+      });
+      trip('bad-rounds', function () { return IR.decayIfUnrepaired({ rounds: -1 }).reason; });
+
+      // ── ② schism-seats（EXV37-04）：分裂与合派的四个拒收 ──
+      const SS = WA.schismSeats;
+      const side = function (who, names) {
+        return { who: who, members: names.map(function (n) { return { who: n, w: 1 }; }) };
+      };
+      want('bad-seats', 'V37 B3：分席给负数（-1）⇒ 拒收 bad-seats');
+      want('bad-stock', 'V37 B3：分库给负数（-1）⇒ 拒收 bad-stock');
+      want('bad-branches', 'V37 B3：同一个人同时出现在两派名单里 ⇒ 拒收 bad-branches 并报重叠人');
+      want('already-split', 'V37 B3：同一势力分第二次 ⇒ 拒收 already-split（不覆盖第一次的分席账）');
+      want('already-rejoined', 'V37 B3：同一势力合派第二次 ⇒ 拒收 already-rejoined');
+      trip('bad-seats', function () {
+        return SS.split({ faction: 'wit37-s0', why: '分家', seats: -1, keep: side('旧派', ['甲']), split: side('新派', ['乙']) }).reason;
+      });
+      trip('bad-stock', function () {
+        return SS.split({ faction: 'wit37-s0', why: '分家', seats: 6, stock: -1, keep: side('旧派', ['甲']), split: side('新派', ['乙']) }).reason;
+      });
+      trip('bad-branches', function () {
+        return SS.split({ faction: 'wit37-s0', why: '分家', seats: 6, keep: side('旧派', ['甲']), split: side('新派', ['甲']) }).reason;
+      });
+      trip('already-split', function () {
+        SS.split({ faction: 'wit37-s1', why: '分家', seats: 6, keep: side('旧派', ['甲']), split: side('新派', ['乙']) });
+        return SS.split({ faction: 'wit37-s1', why: '再分', seats: 6, keep: side('旧派', ['甲']), split: side('新派', ['乙']) }).reason;
+      });
+      trip('already-rejoined', function () {
+        SS.split({ faction: 'wit37-s2', why: '分家', seats: 6, keep: side('旧派', ['甲']), split: side('新派', ['乙']) });
+        SS.rejoin({ faction: 'wit37-s2' });
+        return SS.rejoin({ faction: 'wit37-s2' }).reason;
+      });
+
+      // ── ③ pursuit-chain（EXV37-06）：收网的四道前置 + 公罪回执两态 ──
+      const PC = WA.pursuitChain;
+      want('not-ready', 'V37 B3：线索总量不到 NET_AT 就要收网 ⇒ 拒收 not-ready 并报 total/need');
+      want('already-netted', 'V37 B3：已收网的链再落一条线索 ⇒ 拒收 already-netted');
+      want('maxed', 'V37 B3：线索已封顶（3 级）再查实一级 ⇒ 拒收 maxed');
+      want('warrant-absent', 'V37 B3：收网时公罪簿缺席 ⇒ 回执如实记 warrant-absent（不假装记上了）');
+      want('warrant-threw', 'V37 B3：收网时公罪簿抛错 ⇒ 回执如实记 warrant-threw');
+      want('pending', 'V37 B3：收网两段之间链上留的是 warrant.reason = pending（读口看得见，不是「已记上」）');
+      trip('not-ready', function () {
+        PC.witness({ chain: 'wit37-p0', who: '老秦', clue: '夜里的灯' });
+        PC.witness({ chain: 'wit37-p0', who: '老秦', clue: '墙上的字' });
+        return PC.net({ chain: 'wit37-p0' }).reason;
+      });
+      trip('already-netted', function () {
+        PC.witness({ chain: 'wit37-p1', who: '老秦', clue: '甲', level: 3 });
+        PC.witness({ chain: 'wit37-p1', who: '老秦', clue: '乙', level: 3 });
+        const r = PC.net({ chain: 'wit37-p1' });
+        if (!r || r.ok !== true) return 'net-failed';
+        return PC.witness({ chain: 'wit37-p1', who: '老秦', clue: '丙' }).reason;
+      });
+      trip('maxed', function () {
+        PC.witness({ chain: 'wit37-p2', who: '老秦', clue: '封顶的线索', level: 3 });
+        return PC.investigate({ chain: 'wit37-p2', clue: '封顶的线索' }).reason;
+      });
+      trip('warrant-absent', function () {
+        const orig = WA.warrant; WA.warrant = null;
+        try {
+          PC.witness({ chain: 'wit37-p3', who: '老秦', clue: '甲', level: 3 });
+          PC.witness({ chain: 'wit37-p3', who: '老秦', clue: '乙', level: 3 });
+          const r = PC.net({ chain: 'wit37-p3' });
+          return r && r.warrant && r.warrant.reason;
+        } finally { WA.warrant = orig; }
+      });
+      trip('warrant-threw', function () {
+        const orig = WA.warrant;
+        WA.warrant = { report: function () { throw new Error('boom'); } };
+        try {
+          PC.witness({ chain: 'wit37-p4', who: '老秦', clue: '甲', level: 3 });
+          PC.witness({ chain: 'wit37-p4', who: '老秦', clue: '乙', level: 3 });
+          const r = PC.net({ chain: 'wit37-p4' });
+          return r && r.warrant && r.warrant.reason;
+        } finally { WA.warrant = orig; }
+      });
+      trip('pending', function () {
+        // 收网的第一段事务里 row.warrant 先写成 pending，第二段才写回执 ⇒ 中间那一瞬
+        //   只能从公罪簿回调里用**公开读口**看见（不给内部字段开口子）。
+        const orig = WA.warrant;
+        let saw = null;
+        WA.warrant = { report: function () {
+          const r = PC.read({ chain: 'wit37-p5' });
+          saw = (r && r.warrant && r.warrant.reason) || null;
+          return { ok: false, reason: 'witness-no-warrant' };
+        } };
+        try {
+          PC.witness({ chain: 'wit37-p5', who: '老秦', clue: '甲', level: 3 });
+          PC.witness({ chain: 'wit37-p5', who: '老秦', clue: '乙', level: 3 });
+          PC.net({ chain: 'wit37-p5' });
+          return saw;
+        } finally { WA.warrant = orig; }
+      });
+
+      // ── ④ bargain-session（EXV37-07）：还价的出价门与谈崩留痕两态 ──
+      const BS = WA.bargainSession;
+      want('bad-offer', 'V37 B3：出价给了 0 ⇒ 拒收 bad-offer（不按「白拿」处理）');
+      want('grudge-absent', 'V37 B3：谈崩时仇恨簿缺席 ⇒ out.grudge 如实记 grudge-absent');
+      want('grudge-threw', 'V37 B3：谈崩时仇恨簿抛错 ⇒ out.grudge 如实记 grudge-threw');
+      trip('bad-offer', function () {
+        const o = BS.open({ item: 'wit37-刀', seller: '王二', ask: 80, cost: 40, patience: 3 });
+        if (!o || o.ok !== true) return 'open-failed';
+        const r = BS.offer({ id: o.id, n: 0 });
+        BS.settle({ id: o.id, n: 80 });        // 收卷：不给下趟留一个 open 的会话
+        return r && r.reason;
+      });
+      trip('grudge-absent', function () {
+        const orig = WA.playerGrudge; WA.playerGrudge = null;
+        try {
+          const o = BS.open({ item: 'wit37-伞', seller: '王二', ask: 80, cost: 40, patience: 1 });
+          if (!o || o.ok !== true) return 'open-failed';
+          const r = BS.offer({ id: o.id, n: 10 });    // 压到成本以下且耐心 1 ⇒ 谈崩
+          return r && r.grudge && r.grudge.reason;
+        } finally { WA.playerGrudge = orig; }
+      });
+      trip('grudge-threw', function () {
+        const orig = WA.playerGrudge;
+        WA.playerGrudge = { add: function () { throw new Error('boom'); } };
+        try {
+          const o = BS.open({ item: 'wit37-灯', seller: '王二', ask: 80, cost: 40, patience: 1 });
+          if (!o || o.ok !== true) return 'open-failed';
+          const r = BS.offer({ id: o.id, n: 10 });
+          return r && r.grudge && r.grudge.reason;
+        } finally { WA.playerGrudge = orig; }
+      });
+
+      // ── ⑤ haul-risk（EXV37-08）：地形不认 + 罚不起 ──
+      const HR = WA.haulRisk;
+      want('unknown-terrain', 'V37 B3：走货报了一个不认的地形（火星）⇒ 拒收 unknown-terrain 并报允许集');
+      trip('unknown-terrain', function () {
+        return HR.plan({ route: 'wit37-西市到码头', terrain: '火星', qty: 5 }).reason;
+      });
+      trip('cost-short', function () {
+        return HR.travel({ route: 'wit37-雪线', terrain: '雪岭', qty: 40, risk: 0.3, money: 1 }).reason;
+      });
+
+      // ── ⑥ insolvency（EXV37-09）：不是「没钱」的人不许清算 ──
+      want('not-negative', 'V37 B3：净资产为正却要清算 ⇒ 拒收 not-negative（清算不是随手可用的武器）');
+      trip('not-negative', function () {
+        return WA.insolvency.liquidate({ who: 'wit37-rich', assets: { money: 100 },
+          debts: [{ to: '张三', amount: 10, kind: 'debt' }] }).reason;
+      });
+
+      // ── ⑦ affection-decay（EXV37-01）：断要有原因 ──
+      want('bad-cause', 'V37 B3：一次性断关系却没给原因 ⇒ 拒收 bad-cause（不许无由地掉一档）');
+      trip('bad-cause', function () { return WA.affectionDecay.cut({ who: 'wit37-谁', why: '' }).reason; });
+
+      // ── ⑧ inheritance-event（EXV37-03）：分家的六个拒收 ──
+      const IE = WA.inheritanceEvent;
+      want('bad-heirs', 'V37 B3：继承名单不是数组 ⇒ 拒收 bad-heirs（可空数组，但不许给字符串）');
+      want('missing-columns', 'V37 B3：身后五栏一栏都没给 ⇒ 拒收 missing-columns 并报五栏名');
+      want('elsewhere-absent', 'V37 B3：无人继承且彼方池缺席 ⇒ out.pooled 如实记 elsewhere-absent（不静默丢遗物）');
+      want('no-heirs', 'V37 B3：对无主移交单认领 ⇒ 拒收 no-heirs');
+      want('not-heir', 'V37 B3：名单外的人来认领 ⇒ 拒收 not-heir');
+      want('no-such-order', 'V37 B3：认领一张不存在的移交单 ⇒ 拒收 no-such-order');
+      trip('bad-heirs', function () { return IE.onDeath({ who: 'wit37-d0', heirs: '张三' }).reason; });
+      trip('missing-columns', function () { return IE.onDeath({ who: 'wit37-d1' }).reason; });
+      trip('elsewhere-absent', function () {
+        const orig = WA.elsewhere; WA.elsewhere = null;
+        try {
+          const r = IE.onDeath({ who: 'wit37-d2', heirs: [], keys: ['旧钥匙'] });
+          return r && r.pooled && r.pooled.reason;
+        } finally { WA.elsewhere = orig; }
+      });
+      trip('no-heirs', function () {
+        IE.onDeath({ who: 'wit37-d3', heirs: [], keys: ['旧钥匙'] });
+        const v = (IE.view().rows || []).filter(function (r) { return r.who === 'wit37-d3'; })[0];
+        if (!v) return 'no-order';
+        return IE.claim({ id: v.id, heir: '张三', column: 'keys' }).reason;
+      });
+      trip('not-heir', function () {
+        IE.onDeath({ who: 'wit37-d4', heirs: [{ who: '甲' }], keys: ['旧钥匙'] });
+        const v = (IE.view().rows || []).filter(function (r) { return r.who === 'wit37-d4'; })[0];
+        if (!v) return 'no-order';
+        return IE.claim({ id: v.id, heir: '乙', column: 'keys' }).reason;
+      });
+      trip('no-such-order', function () {
+        return IE.claim({ id: 'inh:wit37-nope:1', heir: '甲', column: 'keys' }).reason;
+      });
+    } finally {
+      Object.keys(keep).forEach(function (k) {
+        try { WA[k].setSettings(keep[k]); } catch (e) { /* 还原失败不静默：下面的读数会当场露出来 */ }
+      });
+    }
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 

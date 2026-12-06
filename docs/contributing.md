@@ -14,6 +14,7 @@
 ## 一轮迭代的固定动作
 
 ```
+0. node tools/hooks.js status            # 必须 2/2 —— 未装就等于这一轮没有闸（v2.646.0 起）
 1. 改代码
 2. node tests/run.js                     # 全量回归
 3. 受影响的门禁单独再跑一遍（导出面 / 死子面 / 拒收码 / 读数 / 散装读数）
@@ -31,23 +32,45 @@
 新版本要动 `index.js` 的 `VERSION`、`manifest.json` 的 `version`、以及 `tests/run.js` 里若干处硬编码断言值
 （多处字面量，漏一处就是红灯）。
 
-## 把门禁接到提交上（本仓已有工具，默认未装）
+## 把门禁接到提交上（v2.646.0 起：**已装**，两半链）
 
 门禁只在人想起来的时候跑，就会带着红灯提交 —— 本仓 v2.109.0 收口期实测有三次提交是带红灯进去的，
-发现它们的是下一次全量回归。`tools/hooks.js` 就是为这件事写的，但**默认没有装任何 hook**。
+发现它们的是下一次全量回归（约 1h50m 之后）。也就是说：**720 把锁的保证力 = 720 × P(有人记得跑)**。
+
+`tools/hooks.js` 从 v2.110.0 起就能装 hook，但**直到 v2.646.0 才真的装上**。
+现在的常态是：
 
 ```bash
-node tools/hooks.js status     # 看装了没有
-node tools/hooks.js install    # 装 pre-commit（三道秒级门禁）+ pre-push
-node tools/hooks.js uninstall  # 卸掉
+node tools/hooks.js status     # 必须是 2/2（pre-commit + pre-push）
+node tools/hooks.js install    # 换克隆后装一次
+node tools/hooks.js uninstall  # 卸掉（只在需要整趟手工控制时）
 ```
+
+**pre-commit = 五道秒级闸，分两半**（`tests/precommit-chain-v2646.js` 逐条守）：
+
+| 半 | 成员 | 挡的是 |
+|---|---|---|
+| `FAST_GATES`（`node tests/*.js`） | `export-contract` / `reject-code` / `module-registry` | 导出成员被改名删掉 / 拒收码没有归属 / 磁盘有模块而自检看不见 |
+| `LOCAL_GATES`（`node tools/*.js`） | `loose-readings` / `impact-select` | 散装读数与真源脱钩 / 改了可执行面却没有任何测试提到它 |
+
+实测（v2.646.0，本机）：`export-contract` 2.0s · `reject-code` 15.8s · `module-registry` 1.5s ·
+`loose-readings` 0.9s · `impact-select` 1.2s，**整链约 21s**。
+
+> **「秒级」这个词在 v2.646.0 之前从未被量过。** 实测 `reject-code-gate` 单条就 15.8s，
+> 是其余四道之和的两倍多。这个读数现在由专锁每次真跑并打印（`v2646/B4e`），
+> 预算只约束 `LOCAL_GATES`（单条 ≤ 2000ms、合计 ≤ 4000ms）—— 给整链设硬上限等于给自己造一个必然漂移的读数。
 
 设计上的取舍（值得沿用）：
 
-- **只把秒级门禁放进 pre-commit**（`export-contract` / `reject-code` / `module-registry`）。
-  全量回归约十分钟，塞进提交点只会让人习惯性 `--no-verify`，而一旦开始 `--no-verify`，所有 hook 就都失效了。
-- **pre-push 里的全量回归默认是注释掉的**，要自己打开。
+- **失败要可诊断**：某道闸红时，hook 会**先把那道闸自己的尾部 20 行打出来**再拒绝提交。
+  旧写法 `cmd >/dev/null || { echo "✗ 未通过"; exit 1; }` 让红灯只剩一个名字，
+  而「红得看不见原因」的闸，下一件事一定是被人用 `--no-verify` 绕过。
+- **pre-push 仍然不阻断**：全量回归要 1h50m，做成硬门槛只会让所有 hook 一起被绕过。
+  想跑的人 `WORLDAXIS_FULL=1 git push`。但**退出码不再被丢掉**（旧写法 `node tests/run.js | tail -20`
+  把 rc 换成了 `tail` 的，于是「跑挂了」与「跑绿了」在输出里完全同形）。
 - **不碰别人的 hook**：同名 hook 已存在且不含本工具签名时拒绝覆盖（`--force` 才覆盖），原文件备份为 `<name>.pre-worldaxis`。
+- **装失败必须非零退出**：v2.646.0 之前 CLI 无条件 `exit 0`，于是 `install` 被拒时脚本层读到的仍是「成功」——
+  一个「装失败也报成功」的安装器，会让自动化在没有 hook 的仓库上以为装好了。
 
 这些 hook 装在 `.git/hooks/` 里，**不进版本库**，所以每个克隆都要自己 `install` 一次。
 

@@ -49,6 +49,15 @@
   //         kind: 'array'（默认）| 'object', why: 该容器为何必须有界 }
   // 站点名格式 模块.容器，与代码里的调用点字面量一一对应（门禁 G18 校验双向）。
   const SITES = {
+    'haulRisk.items': { path: 'haulRisk.items', cap: 200, kind: 'object', why: 'haul-risk 条目容器（OPV29-25 脚手架生成）' },
+    'insolvency.items': { path: 'insolvency.items', cap: 200, kind: 'object', why: 'insolvency 条目容器（OPV29-25 脚手架生成）' },
+    'bargainSession.items': { path: 'bargainSession.items', cap: 200, kind: 'object', why: 'bargain-session 条目容器（OPV29-25 脚手架生成）' },
+    'pursuitChain.items': { path: 'pursuitChain.items', cap: 200, kind: 'object', why: 'pursuit-chain 条目容器（OPV29-25 脚手架生成）' },
+    'institutionRepair.items': { path: 'institutionRepair.items', cap: 200, kind: 'object', why: 'institution-repair 条目容器（OPV29-25 脚手架生成）' },
+    'schismSeats.items': { path: 'schismSeats.items', cap: 200, kind: 'object', why: 'schism-seats 条目容器（OPV29-25 脚手架生成）' },
+    'beastWill.items': { path: 'beastWill.items', cap: 200, kind: 'object', why: 'beast-will 条目容器（OPV29-25 脚手架生成）' },
+    'inheritanceEvent.items': { path: 'inheritanceEvent.items', cap: 200, kind: 'object', why: 'inheritance-event 条目容器（OPV29-25 脚手架生成）' },
+    'affectionDecay.items': { path: 'affectionDecay.items', cap: 200, kind: 'object', why: 'affection-decay 条目容器（OPV29-25 脚手架生成）' },
     'rxTrendLog.items': { path: 'rxTrendLog.items', cap: 200, kind: 'object', why: 'rx-trend-log 条目容器（OPV29-25 脚手架生成）' },
     'trustRepair.items': { path: 'trustRepair.items', cap: 200, kind: 'object', why: 'trust-repair 条目容器（OPV29-25 脚手架生成）' },
     'scheduleLoop.items': { path: 'scheduleLoop.items', cap: 200, kind: 'object', why: 'schedule-loop 条目容器（OPV29-25 脚手架生成）' },

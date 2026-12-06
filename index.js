@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.645.0';
+  const VERSION = '2.646.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -324,7 +324,6 @@
       });
     } catch (e) { /* 探针失败不影响本体 */ }
   })();
-
   const LOAD_ORDER = [
     'core/clock.js',           // v2.15.0: 时间源单一出口（决策时间可冻结 / 测量时间不受影响）——须最先装载
     'core/rand.js',            // v2.14.0: 随机源单一出口（决策流可复现 / 标识流不混流）
@@ -385,6 +384,11 @@
     'core/commit.js',
     // v2.296.0（V10 OPV10-7）：全仓统一待办中心。位置在 store / commit 之后、引擎之前
     'core/unified-pending.js',
+    // v2.646.0（R339）：本机使用面读数。位置在 store / settingsBus 之后 —— 它装载期
+    //   就登记设置键（WA.__settingsRegs），晚于总线登记会被 selfCheck 当成「未登记写入」。
+    //   它**不在** core/store.js 的 LOAD_CRITICAL 里，也不该在：那不是「写入链路上的闸门」，
+    //   而是「记一笔」—— 它失败只该让读数缺失，绝不该让存档不可用。
+    'core/usage-meter.js',
     'core/interceptor.js',
     // OPV29-11：backstage 的协议常量与设置登记表已拆到 engines/backstage-protocols.js，
     //   必须先于引擎装载（缺表时引擎求值期当场抛错，不静默退化成「没有协议」）。
@@ -1750,6 +1754,26 @@
     //   ⇒ 不登记容量、不入 evict SITES、不进 defaultWorldState 骨架（同 arc-guide / rx-scan 口径）。
     //   排位在 ui/panel.js 之前即可：面板的 renderCharForgeDesk 在**渲染期**惰性读 WA.charForge。
     'engines/char-forge.js',
+    // ══ v2.647.0（V37 B1 关系有走向，EXV37-01～03）：三台引擎 ══
+    //   **排位为什么在这么靠后**：脚手架（tools/new-engine.js）把这三行插在 LOAD_ORDER
+    //   的最前面（core/clock.js 之前），而三者尾部都调 `WA.registerModule(...)` ——
+    //   那是 core/store.js 提供的命名空间，装载期顶层读 ⇒ 门禁判 order-violation
+    //   （`module-registry-gate` 现场实测三条：beast-will / inheritance-event / affection-decay
+    //    `requires 的提供方排在本模块之后（装载期必炸）`）。脚手架那句注释「依赖只在调用期读」
+    //   是**错的**：`registerModule` 就在装载期读。故整段挪到这里 ——
+    //   store（registerModule）/ temperament / beast-bond / elsewhere / affection-dual-axis
+    //   全部更早，providerOrderOk 才成立。
+    //   三者其余上游（temperament / beast-bond / elsewhere / affection-dual-axis / store）
+    //   一律**调用期**读，装载期零写 store、零落盘、零时钟读数 ⇒ 不新增装载期边（除 registerModule 那条既有边）。
+    'engines/affection-decay.js',     // EXV37-01 好感衰减与修复 / 记「多久没见」而非只算今天
+    'engines/inheritance-event.js',   // EXV37-02 继承事件 / 无继承人时遗物进彼方不消失
+    'engines/beast-will.js',          // EXV37-03 兽契反噬 / 忠−饿−惧三源裁决与偏读
+    'engines/schism-seats.js',     // V37 B2 EXV37-04 分裂后席位再分配 / 两派席位数守恒
+    'engines/institution-repair.js',     // V37 B2 EXV37-05 制度修复成本 / 不修必按回合掉档
+    'engines/pursuit-chain.js',     // V37 B2 EXV37-06 追查链 / 线索→等级→收网
+    'engines/bargain-session.js',  // V37 B3 EXV37-07 讨价还价会话（open/offer/counter/settle）
+    'engines/insolvency.js',       // V37 B3 EXV37-08 破产清算（assess/liquidate/visit）
+    'engines/haul-risk.js',        // V37 B3 EXV37-09 运输风险与损耗（plan/travel）
     'ui/panel.js',
     // v2.209.0（优化 6）：面板导航协议。**必须排在 ui/panel.js 之后**：协议调用期读
     //   `WA.ui.pages()`（页白名单的真源是 panel.js 的 PAGES 表）与 `WA.ui.goPage()`；

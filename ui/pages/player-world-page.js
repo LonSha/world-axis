@@ -209,6 +209,118 @@
     return paint(ctx, '各人在做什么（' + rows.length + '）', body);
   }
 
+  /**
+   * v2.647.0（V37 OPV37-03）：势力席位。
+   *   接的是 EXV37-04（`schismSeats`）——「裂完之后席位归谁」的那本账。
+   *   三条判据写在这里而不是引擎里：**两派同屏可比**、**席位数之和守恒**、**合派后回到原数**。
+   *   守恒不是替玩家算一遍：引擎已经把 keep/split/total 三个数都给出来了，本块只做**核对**
+   *   （三个数自己打自己的脸时，页面必须把「对不上」写在脸上，而不是照抄 total）。
+   */
+  function blockSeats(ctx) {
+    const a = absenceOf('schismSeats', 'engines/schism-seats.js', ['read']);
+    if (a) return paint(ctx, '势力席位', ctx.empty('这一层缺席：' + a + ' —— 不是没分过席，是接线缺口。'));
+    let v = null, err = '';
+    try { v = WA.schismSeats.read(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
+    if (err) return paint(ctx, '势力席位', ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没分过席。'));
+    if (!v || typeof v !== 'object') return paint(ctx, '势力席位', ctx.empty('读口没有返回值 —— 这是读不出来，不是没分过席。'));
+    if (v.ok !== true) {
+      const why = v.reason || 'no-return';
+      return paint(ctx, '势力席位', ctx.empty('读口拒收（' + ctx.esc(String(why)) + '）—— 这条拒收码说的是「没读到」，不是没分过席。'));
+    }
+    const rows = Array.isArray(v.rows) ? v.rows : [];
+    const tail = (function () {
+      // 另外两台在这条链上各管一段，各自如实交代（有读口就读，没读口就说明没有）。
+      const out = [];
+      if (WA.factionSchism && typeof WA.factionSchism.triggerSchism === 'function') {
+        out.push('裂不裂由 `engines/faction-schism.js` 判（它只判裂，不判怎么分）');
+      } else {
+        out.push('`engines/faction-schism.js` 未装载：这一页看不到「会不会裂」，只看得到「已经裂了怎么分」');
+      }
+      if (WA.shadowCouncil && typeof WA.shadowCouncil.view !== 'function') {
+        out.push('`engines/shadow-council.js` 在场但**没有读口**（只有写口与设置）—— 所以密议席次这一层仍是接线缺口');
+      }
+      return out.join('；');
+    })();
+    if (!rows.length) {
+      return paint(ctx, '势力席位', ctx.empty('引擎在场，还没有哪一派分过席 —— 裂开之后才会有席位账。')
+        + hint(ctx, tail));
+    }
+    const items = rows.slice(0, 5).map(function (r) {
+      const s = r.seats || {};
+      const keep = Number(s.keep || 0), split = Number(s.split || 0), total = Number(s.total || 0);
+      const sumOk = (keep + split) === total;
+      const kWho = (r.sects && r.sects.keep) ? r.sects.keep : '原派';
+      const sWho = (r.sects && r.sects.split) ? r.sects.split : '新派';
+      return '<li><b>' + ctx.esc(String(r.faction || r.id || '（没名字）')) + '</b>'
+        + '<span>' + ctx.esc([
+          kWho + ' ' + keep + ' 席',
+          sWho + ' ' + split + ' 席',
+          '原 ' + total + ' 席',
+          r.state === 'rejoined' ? '已合派' : (sumOk ? '数目对得上' : '两派相加 ≠ 原席位数（对不上）'),
+        ].join(' · ')) + '</span></li>';
+    }).join('');
+    return paint(ctx, '势力席位（' + rows.length + ' 派' + (v.split != null ? ' · 分家中 ' + v.split : '') + '）',
+      '<ul class="wj-list wj-world">' + items + '</ul>'
+      + hint(ctx, (rows.length > 5 ? '另有 ' + (rows.length - 5) + ' 派没列出来（一共 ' + rows.length + ' 派）。' : '') + tail));
+  }
+
+  /**
+   * v2.647.0（V37 · B2 残项收口）：制度坏了要花什么修 —— EXV37-05（institutionRepair）。
+   *
+   * ── 为什么补这一块（不是「顺手加一块」）──────────────────────────────
+   *   `engines/institution-repair.js` 是 EXV37-05 的落地：`cost()` 算钱/人望/天，
+   *   `repair()` 消耗后回一档，`decayIfUnrepaired()` 每 4 回合掉一档。B2 收口时
+   *   它**一台都没有玩家面引用**（`node tools/face-coverage.js --grep institution-repair`
+   *   报 1 台不可见）—— 也就是「制度会烂、也能修」这件事玩家永远读不到。
+   *   本块把它接上：坏到第几档、修它要多少，一行一行摆出来。
+   *
+   * ── 三条口径 ──────────────────────────────────────────────────────
+   *   ① **档位上限只认引擎导出的 MAX_DAMAGE**（本页不写死 5）：引擎改了上限，
+   *      页面跟着改，否则「5/5」会变成一个撒谎的分母。
+   *   ② **代价原样搬 `need`**（钱/人望/天三个数都是引擎算的），本页不做任何加成 ——
+   *      页面自己乘一遍品级，就是第二个定价真源。
+   *   ③ **没登记 ≠ 都好着**：空表时明说「还没任何制度被登记」，不许写成「制度都好」。
+   */
+  function blockRepair(ctx) {
+    const a = absenceOf('institutionRepair', 'engines/institution-repair.js', ['read']);
+    if (a) return paint(ctx, '制度与修复', ctx.empty('这一层缺席：' + a + ' —— 不是制度都好着，是接线缺口。'));
+    let v = null, err = '';
+    try { v = WA.institutionRepair.read(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
+    if (err) return paint(ctx, '制度与修复', ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是制度都好着。'));
+    if (!v || typeof v !== 'object') return paint(ctx, '制度与修复', ctx.empty('读口没有返回值 —— 这是读不出来，不是制度都好着。'));
+    if (v.ok !== true) {
+      const why = v.reason || 'no-return';
+      return paint(ctx, '制度与修复', ctx.empty('读口拒收（' + ctx.esc(String(why)) + '）—— 这条拒收码说的是「没读到」，不是制度都好着。'));
+    }
+    const rows = Array.isArray(v.rows) ? v.rows : [];
+    if (!rows.length) {
+      return paint(ctx, '制度与修复', ctx.empty('引擎在场，还没有任何制度被登记 —— 这是没登记，不是「制度都好着」。'));
+    }
+    // 上限只认引擎导出的那一个（①）：导出面缺字段才退到 5，并把退让写在字面上。
+    const maxDmg = (typeof WA.institutionRepair.MAX_DAMAGE === 'number' && WA.institutionRepair.MAX_DAMAGE > 0)
+      ? WA.institutionRepair.MAX_DAMAGE : 5;
+    const broken = rows.filter(function (r) { return Number(r && r.damage) > 0; });
+    const items = rows.slice(0, 5).map(function (r) {
+      const need = (r && r.need) || {};
+      const dmg = Number(r && r.damage);
+      const meta = [
+        '坏到 ' + (isFinite(dmg) ? dmg : '读不出') + '/' + maxDmg + ' 档',
+        '品级 ' + (r && r.tier != null ? r.tier : '读不出'),
+        // 代价原样搬（②）：三个数都是引擎算的，本页不乘不加。
+        '修它要 钱 ' + (need.money != null ? need.money : '读不出')
+          + ' · 人望 ' + (need.favor != null ? need.favor : '读不出')
+          + ' · 天 ' + (need.days != null ? need.days : '读不出'),
+        dmg > 0
+          ? (r && r.round != null ? '已 ' + r.round + ' 回合没人修' : '还没人修')
+          : '还好着'
+      ];
+      return '<li><b>' + ctx.esc(String((r && r.inst) || '（没名字）')) + '</b>'
+        + '<span>' + ctx.esc(meta.join(' · ')) + '</span></li>';
+    }).join('');
+    return paint(ctx, '制度与修复（' + broken.length + ' 个坏着 / 在册 ' + rows.length + '）',
+      '<ul class="wj-list wj-world">' + items + '</ul>'
+      + hint(ctx, rows.length > 5 ? '另有 ' + (rows.length - 5) + ' 个制度没列出来（一共 ' + rows.length + ' 个）。' : ''));
+  }
   function stdBlock(cfg, ctx) {
     const a = absenceOf(cfg.ns, cfg.file, ['view']);
     if (a) return paint(ctx, cfg.title, ctx.empty('这一层缺席：' + a + ' —— 不是' + cfg.nothing + '，是接线缺口。'));
@@ -245,12 +357,19 @@
     html += blockAgenda(ctx);
     html += blockCustom(ctx);
     html += blockRoutine(ctx);
-    html += '<p class="wj-hint">这一页把城里正在发生、而玩家一直看不到的十三件事摆出来，'
+    html += blockSeats(ctx);
+    html += blockRepair(ctx);
+    html += '<p class="wj-hint">这一页把城里正在发生、而玩家一直看不到的十五件事摆出来，'
       + '每一块只读一条读口：不替你算、不替你选、不写世界。</p>';
     return html;
   }
 
-  /** 十三块的 id 清单（判据面点名的锚点，加块必先加这里）。 */
-  const IDS = BLOCKS.map(function (b) { return b.id; }).concat(['aftermath', 'folklore', 'agenda', 'custom', 'routine']);
+  /** 十四块的 id 清单（判据面点名的锚点，加块必先加这里）。 */
+  //  v2.647.0（V37 OPV37-03）：'seats' 是第十四块（势力席位，接 EXV37-04）。
+  //  它的判据与其余十三块同款：缺席点名文件 + 说接线缺口、拒收码原样念、零写、零控件。
+  //  v2.647.0（V37 B2 残项收口）：'repair' 是第十五块（制度与修复，接 EXV37-05）。
+  //  它补的是 B2 收口时留下的那一处：institution-repair 有读口、有写口、真在跑，
+  //  但玩家面零引用 —— 也就是「制度会烂、也能修」这件事在界面上不存在。
+  const IDS = BLOCKS.map(function (b) { return b.id; }).concat(['aftermath', 'folklore', 'agenda', 'custom', 'routine', 'seats', 'repair']);
   WA.playerWorldPage = { VERSION: VERSION, page: page, BLOCKS: BLOCKS, IDS: IDS };
 })();

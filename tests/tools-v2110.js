@@ -328,8 +328,38 @@ function runC(a) {
   //   首版用「文本不含 --no-verify」是错的 —— 生成物的**注释里**会说明「那会训练人 --no-verify」，
   //   于是判据把一句正当的告诫当成了缺陷（这正是本仓反复登记的「静态串判据 ≠ 语义判据」）。
   const pcT = hk.renderHook('pre-commit').text;
-  a(pcT.indexOf('exit 1') > 0 && pcT.indexOf('|| { echo') > 0,
-    'tools/C(#29): pre-commit 真会阻断（门禁失败 ⇒ exit 1，不是 || true 空转）');
+  // v2.646.0：这条判据从**形式**升级为**行为**。
+  //   旧写法要求文本里含 `|| { echo`（上一代实现的那一行长什么样），于是 v2.646.0 把失败路径
+  //   改成 `if ! _o=$(cmd 2>&1); then … fi`（为了先打印尾部输出）之后，这条立刻红 ——
+  //   而「红」的原因是**写法变了**，不是「不阻断了」。这就是本仓反复登记的「静态串判据 ≠ 语义判据」，
+  //   而它偏偏写在同一个文件的同一个段落里（上面五行的注释就在讲这件事）。
+  //   现在改成真跑：在仓外临时目录里按 hook 文本建同名桩，全绿 ⇒ rc 0；让第一道红 ⇒ rc 1。
+  a(pcT.indexOf('exit 1') > 0 && pcT.indexOf('|| true') < 0,
+    'tools/C(#29): pre-commit 文本层不含空转（有 exit 1、无 || true）');
+  const chainRun = function (breakFirst) {
+    const dir = path.join(TMP, 'chainrun');
+    const mk = function (sub2) { fs.mkdirSync(path.join(dir, sub2), { recursive: true }); };
+    if (!fs.existsSync(dir)) { mk('tests'); mk('tools'); }
+    const gates = hk.FAST_GATES.concat(hk.LOCAL_GATES || []);
+    gates.forEach(function (g, i) {
+      const rel = String(g.cmd).replace(/^node /, '');
+      const body = (breakFirst && i === 0)
+        ? 'process.stdout.write("stub-broken-2646\\n"); process.exit(1);\n'
+        : 'process.exit(0);\n';
+      fs.writeFileSync(path.join(dir, rel), body);
+    });
+    const hookPath = path.join(dir, 'pre-commit');
+    fs.writeFileSync(hookPath, pcT);
+    const r = cp.spawnSync('sh', [hookPath], { cwd: dir, encoding: 'utf8' });
+    return { rc: r.status === null ? -1 : r.status, out: String((r.stdout || '') + (r.stderr || '')) };
+  };
+  const allGreen = chainRun(false);
+  a(allGreen.rc === 0, 'tools/C(#29): pre-commit 全绿时退出码 0（真跑生成物，实 rc=' + allGreen.rc + '）');
+  const oneRed = chainRun(true);
+  a(oneRed.rc !== 0, 'tools/C(#29): 有一道红时退出码非零（真跑生成物，实 rc=' + oneRed.rc + '）'
+    + ' —— 这才是「真会阻断」，不再依赖某一行长得像什么');
+  a(oneRed.out.indexOf('stub-broken-2646') >= 0,
+    'tools/C(#29): 被阻断时**把那道闸自己的输出打出来了**（v2.646.0 起：旧写法 >/dev/null 让红灯只剩一个名字）');
   const ppT = hk.renderHook('pre-push').text;
   a(ppT.indexOf('exit 0') > 0 && ppT.indexOf('exit 1') < 0,
     'tools/C(#29): pre-push 不会阻断（无 exit 1 —— 全量回归是提示不是门槛）');

@@ -756,7 +756,53 @@
             <div class="wa-dim">· 你的装机进度存在你自己的浏览器本地，不进存档（导给别人不会带过去）。</div>
             <div class="wa-dim">· 它只跟你自己配的那个接口地址说话，不外发别处。</div>
             <div class="wa-dim">全文随仓库一起：docs/PLAYER_GUIDE.md（含「坏了怎么办」的症状对照表）。</div>`;
-})()}
+        })()}
+        <div class="wa-sec" data-wa-lane="ui" data-wa-sec="本机使用读数">本机使用读数<span class="wa-dim">（只看你自己的浏览器，不外发、不进存档）</span></div>
+        ${(() => {
+          // v2.646.0（R339）：两件此前**没有任何门禁能读出答案**的事 ——
+          //   ① 二十四页里哪几页真的被打开过；② 引擎的产出有没有真的进过正文。
+          //   埋点与口径写在 core/usage-meter.js 头部（切页唯一入口 / 送达成功之后才计）。
+          //   三条展示纪律：
+          //     · 「没记」与「记了是 0」必须不同形 —— 模块缺席时直说读不到，不显示 0；
+          //     · 页名不在这里另造一份映射表（TABS 是单一真源，抄第二份必然漂移）：只报
+          //       聚合数「打开过几页 / 最多几页被打开过多少次」；
+          //     · 源名**不用映射** —— 注入源的字面量本来就是中文（「世界状态」「叙事工艺」…，
+          //       见 render/inject.js 的 SOURCES 与各引擎的 buildBlock 分支）。
+          const m = (function () {
+            try { return (WA.usageMeter && typeof WA.usageMeter.read === 'function') ? WA.usageMeter.read() : null; }
+            catch (e) { return null; }
+          })();
+          if (!m) {
+            return '<div class="wa-dim">读数模块未装载（core/usage-meter.js 缺席）—— 这一格是「读不到」，不是「你一次也没用」。</div>';
+          }
+          const day = (function (ms) {
+            if (!ms) return '';
+            try {
+              const d = new Date(ms);
+              const p = function (x) { return (x < 10 ? '0' : '') + x; };
+              return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+            } catch (e) { return ''; }
+          })(m.since);
+          const l1 = Object.keys(m.pages || {}).length
+            ? ('手札二十四页里你打开过 ' + Object.keys(m.pages).length + ' 页'
+              + (m.topPage ? ('；打开次数最多的一页到过 ' + m.topPage.n + ' 次') : ''))
+            : '手札的页你还没换过（一直停在打开时那一页）';
+          const l2 = m.rounds
+            ? ('轮到目前跑了 ' + m.rounds + ' 次生成，其中 ' + m.hitRounds + ' 次引擎产出真的进了正文'
+              + '（合计 ' + m.items + ' 段' + (m.canceled ? ('；另有 ' + m.canceled + ' 次被一致性屏障拦下') : '') + '）')
+            : (m.canceled
+              ? ('还没有成功的生成轮；' + m.canceled + ' 次被一致性屏障拦下（正文里没进世界状态）')
+              : '还没有跑过生成 —— 这一格要等你和角色说第一句话之后才会有数');
+          const srcs = (m.landedSources || []).slice().sort(function (a, b) { return m.sources[b] - m.sources[a]; }).slice(0, 3);
+          const l3 = srcs.length
+            ? ('进过正文的源（按轮数）：' + srcs.map(function (k) { return k + ' ' + m.sources[k]; }).join(' · ')
+              + (m.landedSources.length > 3 ? (' 等 ' + m.landedSources.length + ' 个') : ''))
+            : '';
+          return '<div class="wa-dim">· ' + l1 + '</div>'
+            + '<div class="wa-dim">· ' + l2 + '</div>'
+            + (l3 ? ('<div class="wa-dim">· ' + l3 + '</div>') : '')
+            + '<div class="wa-dim">· ' + (day ? ('从 ' + day + ' 起记；') : '') + '这个数只在这台机器的这个浏览器里，换浏览器 / 清缓存就归零，也不会跟着存档一起给别人。</div>';
+        })()}
 `;
   }
   /** 设置页结论卡（v2.539.6 立，v2.541.1 提到玩家面）：这一页回答「哪些开关会改变你看到的东西」。 */

@@ -32,7 +32,11 @@ const JOURNAL_REL = 'ui/journal.js';
 const INDEX_REL = 'index.js';
 const README_REL = 'README.md';
 
-/** 十三块的真实身份：ns / 文件 / 中文标题（与页面 BLOCKS 顺序一致）。 */
+/** 十五块的真实身份：ns / 文件 / 中文标题（与页面 BLOCKS 顺序一致）。 */
+//  v2.647.0（V37 OPV37-03）：`schismSeats` 是第十四块（势力席位）。
+//  v2.647.0（V37 B3 收口）：末行 `institutionRepair` 是第十五块（制度与修复）。
+//  加块的规矩：**先加进这张表**，再改 B1/E4 的条数 —— 表是判据面唯一真源，
+//  条数只是它的长度。少加一行而把条数写成 15，等于让这一块「不在锁的眼睛里」。
 const CELLS = [
   ['festivalFair', 'engines/festival-fair.js', '节庆与集市'],
   ['nightWatch', 'engines/night-watch.js', '夜间巡守'],
@@ -46,7 +50,9 @@ const CELLS = [
   ['cityFolklore', 'engines/city-folklore.js', '城里的忌讳'],
   ['publicAgenda', 'engines/public-agenda.js', '公议'],
   ['customLax', 'engines/custom-lax.js', '惯例与承诺'],
-  ['routinePacing', 'engines/routine-pacing.js', '各人在做什么']
+  ['routinePacing', 'engines/routine-pacing.js', '各人在做什么'],
+  ['schismSeats', 'engines/schism-seats.js', '势力席位'],
+  ['institutionRepair', 'engines/institution-repair.js', '制度与修复']
 ];
 
 function loadPage(code) {
@@ -123,6 +129,26 @@ function makeAll() {
     } },
     routinePacing: { calls: 0, listActors: function () {
       this.calls += 1; return [{ name: '老秦', role: '掌斗', disposition: '忙', preset: 'working' }];
+    } },
+    // v2.647.0（V37 OPV37-03）：第十四块的假日引擎。**带一条真的分裂行**——
+    //   空表只能证明「空态句长得对」，证明不了「两派同屏 + 守恒核对」那一层。
+    //   行里刻意给 6+3=9（对得上），C 组拔掉整台引擎时它必须消失。
+    schismSeats: { calls: 0, read: function () {
+      this.calls += 1;
+      return { ok: true, count: 1, split: 1, rows: [
+        { id: '青帮', faction: '青帮', state: 'split', sects: { keep: '旧派', split: '新派' },
+          seats: { keep: 6, split: 3, total: 9 }, stock: { keep: 0, split: 0, total: 0 },
+          heads: { keep: 2, split: 1 } }] };
+    } },
+    // v2.647.0（V37 B3 收口）：第十五块的假日引擎。**带一条真的坏制度行**——
+    //   空表只能证明「没登记 ≠ 都好着」那句字面，证明不了「坏到几档 / 修它要什么」那一层。
+    //   代价刻意给 20/4/6（与引擎 COST_* 同量级），C 组拔掉整台引擎时它必须消失。
+    //   MAX_DAMAGE 刻意给 7（不是页面退让值 5）—— 否则「分母只认引擎导出」没法被反证。
+    institutionRepair: { calls: 0, MAX_DAMAGE: 7, read: function () {
+      this.calls += 1;
+      return { ok: true, count: 2, broken: 1, rows: [
+        { inst: '西市桥', tier: 1, damage: 2, round: 3, need: { money: 20, favor: 4, days: 6 } },
+        { inst: '更鼓房', tier: 1, damage: 0, round: 0, need: { money: 0, favor: 0, days: 0 } }] };
     } }
   };
 }
@@ -208,14 +234,24 @@ console.log('B 渲染面');
 {
   const code = read(PAGE_REL);
   const r = render(code, {});
-  a(CELLS.length === 13, 'B1 十三块清单长度 = 13（实 ' + CELLS.length + '）');
+  // v2.647.0（V37 OPV37-03）：13 → 14（新增「势力席位」块）。条数只跟着表走。
+  // v2.647.0（V37 B3 收口）：14 → 15（新增「制度与修复」块）。
+  a(CELLS.length === 15, 'B1 十五块清单长度 = 15（实 ' + CELLS.length + '）');
   CELLS.forEach(function (c, i) {
     a(r.html.indexOf(c[2]) >= 0, 'B' + (i + 2) + ' 块渲染：' + c[2]);
   });
-  a(/灯笼摊/.test(r.html) && /北门/.test(r.html) && /西市/.test(r.html), 'B15 三块的行明细真的上屏');
-  a(/另有 1 件密议/.test(r.html), 'B16 公议的 redactedCount 明说「看不全，不是没有」');
-  a(/惯例（1）/.test(r.html) && /放过的说辞（1）/.test(r.html), 'B17 惯例与承诺两小节分开出');
-  a(r.storeGet === 1, 'B18 整页只读了一次 store 快照（cityFolklore 那块），实 ' + r.storeGet);
+  a(/灯笼摊/.test(r.html) && /北门/.test(r.html) && /西市/.test(r.html), 'B17 三块的行明细真的上屏');
+  a(/另有 1 件密议/.test(r.html), 'B18 公议的 redactedCount 明说「看不全，不是没有」');
+  a(/惯例（1）/.test(r.html) && /放过的说辞（1）/.test(r.html), 'B19 惯例与承诺两小节分开出');
+  a(r.storeGet === 1, 'B20 整页只读了一次 store 快照（cityFolklore 那块），实 ' + r.storeGet);
+  // v2.647.0（V37 B3 收口）：第十五块要念得比「标题上屏」更深 ——
+  //   分母只认引擎导出的 MAX_DAMAGE（假引擎给 7，页面退到 5 就会被这条抓住），
+  //   代价三数原样搬（20/4/6，页面自己乘一遍就会被抓住）。
+  a(/制度与修复（1 个坏着 \/ 在册 2）/.test(r.html)
+    && /坏到 2\/7 档/.test(r.html) && /坏到 0\/7 档/.test(r.html)
+    && /修它要 钱 20 · 人望 4 · 天 6/.test(r.html)
+    && /已 3 回合没人修/.test(r.html) && /还好着/.test(r.html),
+    'B21 制度与修复：分母取引擎 MAX_DAMAGE=7、代价原样 20/4/6、坏着计数 1/2、好着照实说');
 }
 
 // ══════════════ C 缺口面（逐块拔掉） ══════════════
@@ -231,13 +267,13 @@ console.log('C 缺口面');
   });
   // 缺席时不得落进空态句（全页面 13 块都缺席 ⇒ 不应出现任何「引擎在场」类句子）
   const r0 = render(code, { all: null });
-  a(!/引擎在场/.test(r0.html), 'C14 十三块全缺席时一句「引擎在场」都不许出现');
+  a(!/引擎在场/.test(r0.html), 'C16 十五块全缺席时一句「引擎在场」都不许出现');
   // 在场但空 ⇒ 空态句（与缺席区分）
   const allEmpty = makeAll();
   allEmpty.festivalFair = stdView({ base: { stalls: 0, open: 0, rows: [] } });
   const r1 = render(code, { all: allEmpty });
   a(/引擎在场，这城里没摆过摊/.test(r1.html) && !/festival-fair\.js/.test(r1.html),
-    'C15 在场但空 ⇒ 空态句，且不点名文件（缺席与空态不同形）');
+    'C17 在场但空 ⇒ 空态句，且不点名文件（缺席与空态不同形）');
 }
 
 // ══════════════ D 零写面 ══════════════
@@ -261,7 +297,7 @@ console.log('E 注入面');
   a(/缺注入符号/.test(html) && /接线缺口/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说接线缺口');
   a(!/<section>/.test(html), 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerWorldPage.VERSION === '2.631.0', 'E3 页面自述版本 = 2.631.0');
-  a(Array.isArray(WA.playerWorldPage.IDS) && WA.playerWorldPage.IDS.length === 13, 'E4 IDS 导出十三块 id');
+  a(Array.isArray(WA.playerWorldPage.IDS) && WA.playerWorldPage.IDS.length === 15, 'E4 IDS 导出十五块 id（v2.647.0 起含 seats / repair）');
 }
 
 // ══════════════ N 负控制（真源码破坏，两向） ══════════════
@@ -283,7 +319,11 @@ console.log('N 负控制');
   a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十三台引擎 + 说接线缺口');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红（缺「接线缺口」不再被认）');
   // N2：删掉 ok!==true 分支 ⇒ 拒收码判据必须变红
-  const b2 = broken("if (v.ok !== true) {", "if (false) {");
+  //   v2.647.0：锚点从 `if (v.ok !== true) {` 收窄成「那一行 + 紧跟的 why 取法」两行 ——
+  //   第十四块（势力席位）里也有一处同形的 `if (v.ok !== true) {`，只看单行会命中 2 次，
+  //   「恰中 1 次」这条自我核对就失效了。收窄后仍只中一次，判据的力度不变。
+  const b2 = broken("if (v.ok !== true) {\n      const why = v.reason || v.hint || 'no-return';",
+    "if (false) {\n      const why = v.reason || v.hint || 'no-return';");
   a(critRejectCodeShown(code) === true, 'N2a 原版：拒收码原样念');
   a(critRejectCodeShown(b2) === false, 'N2b 破坏后：拒收码判据必须红');
   // N3：把 listOf 的 esc 去掉 ⇒ 转义判据必须变红
@@ -299,6 +339,19 @@ console.log('N 负控制');
   const b5 = broken("id: 'identity', title: '身份册'", "id: 'identityX', title: '身份册'");
   const WA5 = loadPage(b5);
   a(WA5.playerWorldPage.IDS.indexOf('identity') < 0, 'N5 改块 id ⇒ IDS 立即跟变（清单不是手写的第二真源）');
+  // N6：把「上限只认引擎导出的 MAX_DAMAGE」压成写死 5 ⇒ 分母判据必须变红
+  //   （口径①：写死的分母迟早会变成一个撒谎的分母）
+  const b6 = broken("    const maxDmg = (typeof WA.institutionRepair.MAX_DAMAGE === 'number' && WA.institutionRepair.MAX_DAMAGE > 0)\n      ? WA.institutionRepair.MAX_DAMAGE : 5;",
+    '    const maxDmg = 5;');
+  const h6ok = render(code, {}).html, h6 = render(b6, {}).html;
+  a(/坏到 2\/7 档/.test(h6ok), 'N6a 原版：分母 = 引擎导出的 7');
+  a(!/坏到 2\/7 档/.test(h6) && /坏到 2\/5 档/.test(h6), 'N6b 分母写死 5 ⇒ 这条判据当场变红');
+  // N7：页面自己把代价乘一遍 ⇒ 代价判据必须变红（口径②：页面算价 = 第二个定价真源）
+  const b7 = broken("'修它要 钱 ' + (need.money != null ? need.money : '读不出')",
+    "'修它要 钱 ' + (need.money != null ? need.money * 2 : '读不出')");
+  const h7ok = render(code, {}).html, h7 = render(b7, {}).html;
+  a(/修它要 钱 20 ·/.test(h7ok), 'N7a 原版：代价原样搬 20');
+  a(!/修它要 钱 20 ·/.test(h7) && /修它要 钱 40 ·/.test(h7), 'N7b 页面自己乘一遍 ⇒ 代价判据当场变红');
 }
 
 console.log('\nPLAYER-WORLD-V2631: ' + (FAIL ? 'FAIL ' + FAIL + ' / ' : 'pass（') + PASS + (FAIL ? '' : ' 项）'));

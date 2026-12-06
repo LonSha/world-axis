@@ -449,6 +449,146 @@
       + '</ul></div>';
   }
 
+  // ══════════════════════════════════════════════════════════════════════
+  // OPV37-01（V37 · v2.647.0）关系网：四源合成，单源不算
+  // ──────────────────────────────────────────────────────────────────────
+  //  病（开工前实测）：`bonds` / `family` / `rivalry` / `socialLegacy` 四台都在跑，
+  //    四台都**玩家面零读口**（`node tools/face-coverage.js --grep bonds` 逐台可复算）。
+  //    于是「你们之间是什么关系」只剩人物卡上那三个内部数值，而「谁和谁是一家人、
+  //    谁和谁结过仇、谁背着父辈的名号」这三件事在玩家眼里根本不存在。
+  //  口径：**四条源各自带来源标签**，不许合并成一个「关系度」——
+  //    六型（bonds）/ 家缘（family）/ 敌对（rivalry）/ 身后名（socialLegacy）是四类事实，
+  //    合成一个数就等于让「血亲」和「宿敌」在读数上同形。
+  //  焦点：默认列全部边；点某个人只留**与他有关的边**（a===他 或 b===他），其余收起。
+  function relationEdges() {
+    const edges = [];
+    const bn = safe(function () { return WA.bonds.network({ maxRows: 24 }); }, null);
+    if (bn && bn.ok === true) {
+      (bn.rows || []).forEach(function (r) {
+        if (!r || !r.a || !r.b) return;
+        edges.push({ a: r.a, b: r.b, kind: '六型', text: (r.types || []).join('、') });
+      });
+    }
+    const fams = safe(function () { return WA.family.list(); }, []);
+    (Array.isArray(fams) ? fams : []).forEach(function (u) {
+      if (!u || !u.name) return;
+      edges.push({ a: '你', b: u.name, kind: '家缘', text: u.type + '（' + u.members + ' 人）' });
+    });
+    const names = (function () {
+      const ps = (store() || {}).people || {};
+      return Object.keys(ps).map(function (k) { return ps[k] && ps[k].name; }).filter(Boolean);
+    })();
+    names.forEach(function (n) {
+      const rv = safe(function () { return WA.rivalry.read(n); }, null);
+      if (rv && rv.ok === true && rv.count) {
+        (rv.rivalries || []).forEach(function (r) {
+          if (!r || !r.target) return;
+          edges.push({ a: n, b: r.target, kind: '敌对', text: r.kind || r.reason || '结过仇' });
+        });
+      }
+      const lg = safe(function () { return WA.socialLegacy.legaciesOf(n); }, null);
+      if (lg && lg.ok === true && lg.count) {
+        (lg.legacies || []).slice(0, 2).forEach(function (l) {
+          if (!l) return;
+          edges.push({ a: n, b: l.title || l.name || '身后名', kind: '身后名', text: l.state || l.kind || '被记着' });
+        });
+      }
+    });
+    return edges;
+  }
+  function relationNetBlock() {
+    const edges = relationEdges();
+    if (!edges.length) {
+      return '<section class="wa-people-net" data-wa-net><h3>关系网</h3>'
+        + '<p class="is-quiet">这里该有什么：谁和谁是血亲、谁和谁结过仇、谁背着父辈的名号。'
+        + '怎么才会有：与某人结拜 / 立契 / 成家 / 结仇，或者听人说起上一代的事。</p></section>';
+    }
+    const sources = Array.from(new Set(edges.map(function (e) { return e.kind; })));
+    const people = Array.from(new Set(edges.reduce(function (acc, e) { return acc.concat([e.a, e.b]); }, []))).filter(Boolean);
+    return '<section class="wa-people-net" data-wa-net>'
+      + '<h3>关系网</h3>'
+      + '<p class="wa-now-note">四个源合成：' + esc(sources.join(' / ')) + '（共 ' + edges.length + ' 条边）。'
+      + '点一个人，只看与他有关的边。</p>'
+      + '<label>只看 <select data-wa-net-focus><option value="">所有人</option>'
+      + people.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('')
+      + '</select></label>'
+      + '<ul class="wa-people-net-edges">' + edges.slice(0, 24).map(function (e) {
+        return '<li data-wa-net-edge="' + esc(e.a + '|' + e.b) + '">'
+          + '<span class="wa-net-kind">' + esc(e.kind) + '</span>'
+          + '<b>' + esc(e.a) + '</b> — <b>' + esc(e.b) + '</b>'
+          + (e.text ? '：' + esc(e.text) : '') + '</li>';
+      }).join('') + '</ul></section>';
+  }
+  // ══════════════════════════════════════════════════════════════════════
+  // OPV37-02（V37 · v2.647.0）好感曲线：两根轴分开画，衰减与修复都留痕
+  // ──────────────────────────────────────────────────────────────────────
+  //  病：`affectionDual` 只有「现在几档」，`affectionDecay`（EXV37-01）才有「怎么走到这里」。
+  //    曲线三点一律可复算：**基准档 → 现在 → 再不见面 30 天后**。
+  //    第三点是**预测**，标签必须写明「预测」，不许冒充已发生（本仓点过名的形态）。
+  //  边界：`affectionDecay` 缺席 ⇒ 如实说「走向不可用」，不拿「现在几档」冒充曲线。
+  function decayRow(name) {
+    const v = safe(function () { return WA.affectionDecay.view(); }, null);
+    if (!v || v.ok !== true) return null;
+    return (v.rows || []).filter(function (r) { return r && r.who === name; })[0] || null;
+  }
+  function affectionCurve(name) {
+    const dual = safe(function () { return WA.affectionDual.read({ who: name }); }, null);
+    const d = decayRow(name);
+    if (!d && !(dual && dual.ok === true && !dual.unknown)) return null;
+    const innerNow = (d && d.inner) || (dual && dual.inner) || null;
+    const outerNow = (d && d.outer) || (dual && dual.outer) || null;
+    const innerBase = (d && d.baseInner) || innerNow;
+    const outerBase = (d && d.baseOuter) || outerNow;
+    const step = safe(function () { return WA.affectionDecay.STEP_DAYS; }, 30) || 30;
+    const maxDrop = safe(function () { return WA.affectionDecay.MAX_DROP; }, 2) || 2;
+    // 预测：再不见面一个步长，掉档数 +1（封顶 maxDrop）。这是**算术**，不是猜。
+    const dropNow = d ? Number(d.drop) || 0 : 0;
+    const dropNext = Math.min(maxDrop, dropNow + 1);
+    const innerTiers = safe(function () { return WA.affectionDecay.INNER; }, null)
+      || ['厌弃', '冷淡', '平常', '在意', '倾心'];
+    const outerTiers = safe(function () { return WA.affectionDecay.OUTER; }, null)
+      || ['回避', '客套', '如常', '熟络', '亲昵'];
+    const idxI = innerTiers.indexOf(innerBase), idxO = outerTiers.indexOf(outerBase);
+    const innerNext = idxI >= 0 ? innerTiers[Math.max(0, idxI - dropNext)] : null;
+    const outerNext = idxO >= 0 ? outerTiers[Math.max(0, idxO - dropNext)] : null;
+    const marks = ((d && d.log) || []).filter(function (x) {
+      return x && (x.kind === 'cut' || x.kind === 'repair' || x.kind === 'decay');
+    }).map(function (x) {
+      return ({ cut: '断', repair: '修', decay: '淡' })[x.kind] + (x.why ? '（' + x.why + '）' : x.how ? '（' + x.how + '）' : '');
+    });
+    return { name: name, innerBase: innerBase, innerNow: innerNow, innerNext: innerNext,
+      outerBase: outerBase, outerNow: outerNow, outerNext: outerNext,
+      gone: d ? Number(d.gone) || 0 : 0, drop: dropNow, step: step, marks: marks,
+      usable: !!d };
+  }
+  function affectionCurveBlock() {
+    const ps = (store() || {}).people || {};
+    const names = Object.keys(ps).map(function (k) { return ps[k] && ps[k].name; }).filter(Boolean);
+    const rows = names.map(affectionCurve).filter(Boolean);
+    if (!rows.length) {
+      return '<section class="wa-people-affect" data-wa-affect><h3>好感走向</h3>'
+        + '<p class="is-quiet">这里该有什么：你和每个人**心里**与**脸上**各在第几档，'
+        + '以及久不见面会凉到哪一步。怎么才会有：和某人共事一次（有行为依据），'
+        + '或者隔上几十天不见。</p></section>';
+    }
+    const usable = rows.filter(function (r) { return r.usable; }).length;
+    return '<section class="wa-people-affect" data-wa-affect>'
+      + '<h3>好感走向</h3>'
+      + (usable ? '' : '<p class="wa-now-note">走向不可用（engines/affection-decay.js 缺席）—— 下面只报「现在几档」，不冒充曲线。</p>')
+      + rows.slice(0, 6).map(function (r) {
+        return '<div class="wa-affect-row" data-wa-affect-row="' + esc(r.name) + '">'
+          + '<b>' + esc(r.name) + '</b>'
+          + '<p>心里：' + esc(r.innerBase || '未知') + ' → ' + esc(r.innerNow || '未知')
+          + (r.usable ? ' → <span class="is-forecast">' + esc(r.innerNext || '未知') + '（预测）</span>' : '') + '</p>'
+          + '<p>脸上：' + esc(r.outerBase || '未知') + ' → ' + esc(r.outerNow || '未知')
+          + (r.usable ? ' → <span class="is-forecast">' + esc(r.outerNext || '未知') + '（预测）</span>' : '') + '</p>'
+          + (r.usable ? '<p class="wa-now-note">已经 ' + r.gone + ' 天没见（' + r.step + ' 天一档，最多掉两档）'
+            + (r.marks.length ? ' · 留痕：' + esc(r.marks.slice(-3).join(' / ')) : '') + '</p>' : '')
+          + '</div>';
+      }).join('')
+      + '<p class="wa-now-note">标「预测」的那一档**还没有发生**：再不见面一个步长就会走到那里。</p>'
+      + '</section>';
+  }
   function render() {
     const s = store();
     const people = s && s.people && typeof s.people === 'object' ? s.people : {};
@@ -484,6 +624,11 @@
       //   （顺序反了等于把结论压在细节后面）。空态时不渲染 —— 那一屏由 empty() 独家回答。
       + (cards ? verdictBlock(people, keys) : '')
       + (cards || empty())
+      // v2.647.0（V37 · OPV37-01/02）：关系网与好感走向 —— 两块都排在卡片墙之后：
+      //   卡片回答「这个人是谁」，这两块回答「你们之间是什么、往哪走」。
+      //   卡片为空时也照样渲染（它们各有自己的空态：说清「该有什么、怎么才会有」）。
+      + relationNetBlock()
+      + affectionCurveBlock()
       + renderClues()
       + (hasNetwork ? '<details class="wa-details wa-people-network"><summary>关系正在发生变化</summary><div class="wa-people-network-body">'
         + relation.rows.slice(0, 4).map(function (row) {
@@ -495,6 +640,21 @@
   function bind(root, onAccepted) {
     if (!root || typeof root.querySelectorAll !== 'function') return;
     bindContacts(root);
+    // v2.647.0（V37 · OPV37-01）：关系网焦点 —— 选一个人只留与他有关的边。
+    //   判定只看 `data-wa-net-edge` 的 "a|b" 两栏，**不按名字子串匹配**：
+    //   「林」是「林砚」的子串，子串匹配会把无关的边一起留下（那是读数漂，不是过滤）。
+    Array.from(root.querySelectorAll('[data-wa-net-focus]')).forEach(function (sel) {
+      if (sel.dataset.bound) return;
+      sel.dataset.bound = '1';
+      sel.addEventListener('change', function () {
+        const who = String(sel.value || '');
+        Array.from(root.querySelectorAll('[data-wa-net-edge]')).forEach(function (li) {
+          const pair = String(li.getAttribute('data-wa-net-edge') || '').split('|');
+          const hit = !who || pair[0] === who || pair[1] === who;
+          li.style.display = hit ? '' : 'none';
+        });
+      });
+    });
     const btns = root.querySelectorAll('[data-wa-sw-act]');
     for (let i = 0; i < btns.length; i++) {
       const btn = btns[i];

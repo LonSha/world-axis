@@ -25,6 +25,212 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'haulRisk.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.haulRisk && typeof WA.haulRisk.stat === 'function') return WA.haulRisk.stat();
+      return { ok: false, refusal: 'haul-risk-unavailable' };
+    },
+    'insolvency.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.insolvency && typeof WA.insolvency.stat === 'function') return WA.insolvency.stat();
+      return { ok: false, refusal: 'insolvency-unavailable' };
+    },
+    'bargainSession.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.bargainSession && typeof WA.bargainSession.stat === 'function') return WA.bargainSession.stat();
+      return { ok: false, refusal: 'bargain-session-unavailable' };
+    },
+    'pursuitChain.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.pursuitChain && typeof WA.pursuitChain.stat === 'function') return WA.pursuitChain.stat();
+      return { ok: false, refusal: 'pursuit-chain-unavailable' };
+    },
+    'institutionRepair.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.institutionRepair && typeof WA.institutionRepair.stat === 'function') return WA.institutionRepair.stat();
+      return { ok: false, refusal: 'institution-repair-unavailable' };
+    },
+    'schismSeats.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.schismSeats && typeof WA.schismSeats.stat === 'function') return WA.schismSeats.stat();
+      return { ok: false, refusal: 'schism-seats-unavailable' };
+    },
+    // ── V37 B2（EXV37-04/05/06）：三台新引擎的写口与读口路由 ──
+    //   为什么要一次写全：`dead-export-gate` 的口径是「写口要么有名字（路由表里一行），
+    //   要么只能被别的引擎直调」。这三台的写口如果没有名字，就是**静默增长的面**——
+    //   能力实现了却没有任何调用方，与「没做」在界面上同形。读口同理（`read()` 只有
+    //   一个形状：给 id/名字就一条，不给就全表）。
+    'schismSeats.split': function (args) {
+      if (WA.schismSeats && typeof WA.schismSeats.split === 'function') return WA.schismSeats.split(args);
+      return { ok: false, refusal: 'schism-seats-unavailable' };
+    },
+    'schismSeats.rejoin': function (args) {
+      if (WA.schismSeats && typeof WA.schismSeats.rejoin === 'function') return WA.schismSeats.rejoin(args);
+      return { ok: false, refusal: 'schism-seats-unavailable' };
+    },
+    'schismSeats.read': function (args) {
+      if (WA.schismSeats && typeof WA.schismSeats.read === 'function') return WA.schismSeats.read(args);
+      return { ok: false, refusal: 'schism-seats-unavailable' };
+    },
+    'institutionRepair.enroll': function (args) {
+      if (WA.institutionRepair && typeof WA.institutionRepair.enroll === 'function') return WA.institutionRepair.enroll(args);
+      return { ok: false, refusal: 'institution-repair-unavailable' };
+    },
+    'institutionRepair.cost': function (args) {
+      if (WA.institutionRepair && typeof WA.institutionRepair.cost === 'function') return WA.institutionRepair.cost(args);
+      return { ok: false, refusal: 'institution-repair-unavailable' };
+    },
+    'institutionRepair.repair': function (args) {
+      if (WA.institutionRepair && typeof WA.institutionRepair.repair === 'function') return WA.institutionRepair.repair(args);
+      return { ok: false, refusal: 'institution-repair-unavailable' };
+    },
+    'institutionRepair.decayIfUnrepaired': function (args) {
+      if (WA.institutionRepair && typeof WA.institutionRepair.decayIfUnrepaired === 'function') return WA.institutionRepair.decayIfUnrepaired(args);
+      return { ok: false, refusal: 'institution-repair-unavailable' };
+    },
+    'institutionRepair.read': function (args) {
+      if (WA.institutionRepair && typeof WA.institutionRepair.read === 'function') return WA.institutionRepair.read(args);
+      return { ok: false, refusal: 'institution-repair-unavailable' };
+    },
+    'pursuitChain.witness': function (args) {
+      if (WA.pursuitChain && typeof WA.pursuitChain.witness === 'function') return WA.pursuitChain.witness(args);
+      return { ok: false, refusal: 'pursuit-chain-unavailable' };
+    },
+    'pursuitChain.investigate': function (args) {
+      if (WA.pursuitChain && typeof WA.pursuitChain.investigate === 'function') return WA.pursuitChain.investigate(args);
+      return { ok: false, refusal: 'pursuit-chain-unavailable' };
+    },
+    'pursuitChain.net': function (args) {
+      if (WA.pursuitChain && typeof WA.pursuitChain.net === 'function') return WA.pursuitChain.net(args);
+      return { ok: false, refusal: 'pursuit-chain-unavailable' };
+    },
+    'pursuitChain.cover': function (args) {
+      if (WA.pursuitChain && typeof WA.pursuitChain.cover === 'function') return WA.pursuitChain.cover(args);
+      return { ok: false, refusal: 'pursuit-chain-unavailable' };
+    },
+    'pursuitChain.read': function (args) {
+      if (WA.pursuitChain && typeof WA.pursuitChain.read === 'function') return WA.pursuitChain.read(args);
+      return { ok: false, refusal: 'pursuit-chain-unavailable' };
+    },
+    // ── V37 B3（EXV37-07/08/09）：讨价还价 / 破产清算 / 运输损耗的写口与读口 ──
+    //   口径同 B2：写口必须有名字（否则「能力在跑，没人按得下去」），
+    //   读口一个形状（给 id/名字就一条，不给就全表）。
+    'bargainSession.open': function (args) {
+      if (WA.bargainSession && typeof WA.bargainSession.open === 'function') return WA.bargainSession.open(args);
+      return { ok: false, refusal: 'bargain-session-unavailable' };
+    },
+    'bargainSession.offer': function (args) {
+      if (WA.bargainSession && typeof WA.bargainSession.offer === 'function') return WA.bargainSession.offer(args);
+      return { ok: false, refusal: 'bargain-session-unavailable' };
+    },
+    'bargainSession.counter': function (args) {
+      if (WA.bargainSession && typeof WA.bargainSession.counter === 'function') return WA.bargainSession.counter(args);
+      return { ok: false, refusal: 'bargain-session-unavailable' };
+    },
+    'bargainSession.settle': function (args) {
+      if (WA.bargainSession && typeof WA.bargainSession.settle === 'function') return WA.bargainSession.settle(args);
+      return { ok: false, refusal: 'bargain-session-unavailable' };
+    },
+    'bargainSession.read': function (args) {
+      if (WA.bargainSession && typeof WA.bargainSession.read === 'function') return WA.bargainSession.read(args);
+      return { ok: false, refusal: 'bargain-session-unavailable' };
+    },
+    'insolvency.assess': function (args) {
+      if (WA.insolvency && typeof WA.insolvency.assess === 'function') return WA.insolvency.assess(args);
+      return { ok: false, refusal: 'insolvency-unavailable' };
+    },
+    'insolvency.liquidate': function (args) {
+      if (WA.insolvency && typeof WA.insolvency.liquidate === 'function') return WA.insolvency.liquidate(args);
+      return { ok: false, refusal: 'insolvency-unavailable' };
+    },
+    'insolvency.visit': function (args) {
+      if (WA.insolvency && typeof WA.insolvency.visit === 'function') return WA.insolvency.visit(args);
+      return { ok: false, refusal: 'insolvency-unavailable' };
+    },
+    'insolvency.read': function (args) {
+      if (WA.insolvency && typeof WA.insolvency.read === 'function') return WA.insolvency.read(args);
+      return { ok: false, refusal: 'insolvency-unavailable' };
+    },
+    'haulRisk.plan': function (args) {
+      if (WA.haulRisk && typeof WA.haulRisk.plan === 'function') return WA.haulRisk.plan(args);
+      return { ok: false, refusal: 'haul-risk-unavailable' };
+    },
+    'haulRisk.travel': function (args) {
+      if (WA.haulRisk && typeof WA.haulRisk.travel === 'function') return WA.haulRisk.travel(args);
+      return { ok: false, refusal: 'haul-risk-unavailable' };
+    },
+    'haulRisk.read': function (args) {
+      if (WA.haulRisk && typeof WA.haulRisk.read === 'function') return WA.haulRisk.read(args);
+      return { ok: false, refusal: 'haul-risk-unavailable' };
+    },
+    'beastWill.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.beastWill && typeof WA.beastWill.stat === 'function') return WA.beastWill.stat();
+      return { ok: false, refusal: 'beast-will-unavailable' };
+    },
+    'inheritanceEvent.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.inheritanceEvent && typeof WA.inheritanceEvent.stat === 'function') return WA.inheritanceEvent.stat();
+      return { ok: false, refusal: 'inheritance-event-unavailable' };
+    },
+    'affectionDecay.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.affectionDecay && typeof WA.affectionDecay.stat === 'function') return WA.affectionDecay.stat();
+      return { ok: false, refusal: 'affection-decay-unavailable' };
+    },
+    // ── v2.647.0（V37 引擎线 · B1）：三台新引擎的**写口有名字** ────────────
+    //   为什么必须有这几条：本仓的口径是「写口要么有名字、要么只能被别的引擎直调」。
+    //   没有名字的写口在玩家面与作者面都点不到，只能等某台引擎顺手调它 ——
+    //   那正是 EXV37 三项治的病（「机制在跑，但没有人能按下去」）。
+    'affectionDecay.track': function (args) {
+      if (WA.affectionDecay && typeof WA.affectionDecay.track === 'function') return WA.affectionDecay.track(args);
+      return { ok: false, refusal: 'affection-decay-unavailable' };
+    },
+    'affectionDecay.seen': function (args) {
+      if (WA.affectionDecay && typeof WA.affectionDecay.seen === 'function') return WA.affectionDecay.seen(args);
+      return { ok: false, refusal: 'affection-decay-unavailable' };
+    },
+    'affectionDecay.tick': function (args) {
+      if (WA.affectionDecay && typeof WA.affectionDecay.tick === 'function') return WA.affectionDecay.tick(args);
+      return { ok: false, refusal: 'affection-decay-unavailable' };
+    },
+    'affectionDecay.cut': function (args) {
+      if (WA.affectionDecay && typeof WA.affectionDecay.cut === 'function') return WA.affectionDecay.cut(args);
+      return { ok: false, refusal: 'affection-decay-unavailable' };
+    },
+    'affectionDecay.repair': function (args) {
+      if (WA.affectionDecay && typeof WA.affectionDecay.repair === 'function') return WA.affectionDecay.repair(args);
+      return { ok: false, refusal: 'affection-decay-unavailable' };
+    },
+    'affectionDecay.read': function (args) {
+      if (WA.affectionDecay && typeof WA.affectionDecay.read === 'function') return WA.affectionDecay.read(args);
+      return { ok: false, refusal: 'affection-decay-unavailable' };
+    },
+    'inheritanceEvent.onDeath': function (args) {
+      if (WA.inheritanceEvent && typeof WA.inheritanceEvent.onDeath === 'function') return WA.inheritanceEvent.onDeath(args);
+      return { ok: false, refusal: 'inheritance-event-unavailable' };
+    },
+    'inheritanceEvent.claim': function (args) {
+      if (WA.inheritanceEvent && typeof WA.inheritanceEvent.claim === 'function') return WA.inheritanceEvent.claim(args);
+      return { ok: false, refusal: 'inheritance-event-unavailable' };
+    },
+    'inheritanceEvent.read': function (args) {
+      if (WA.inheritanceEvent && typeof WA.inheritanceEvent.read === 'function') return WA.inheritanceEvent.read(args);
+      return { ok: false, refusal: 'inheritance-event-unavailable' };
+    },
+    'beastWill.order': function (args) {
+      if (WA.beastWill && typeof WA.beastWill.order === 'function') return WA.beastWill.order(args);
+      return { ok: false, refusal: 'beast-will-unavailable' };
+    },
+    'beastWill.read': function (args) {
+      if (WA.beastWill && typeof WA.beastWill.read === 'function') return WA.beastWill.read(args);
+      return { ok: false, refusal: 'beast-will-unavailable' };
+    },
+    // V37 B1：两台新引擎的全量读口（`view()`）也给一个**名字**。
+    //   为什么要拢进桌面路由表而不是留给玩家面直调：本仓对「读口」的口径是
+    //   「要么有名字（路由表里一行），要么只能被别的引擎直调」。`view()` 原先只被导出、
+    //   没有任何调用者，被 dead-export-gate 判为 `[self-only] 过度导出`——那份判定是对的：
+    //   一个没人喊得出的读口，等于没有这个读口。给它路由名之后，玩家面（OPV37-10/11）
+    //   与 AI 侧都能按名字取到，不必等 UI 落地才「存在」。
+    'inheritanceEvent.view': function () {   // V37 B1：只读路由，无副作用
+      if (WA.inheritanceEvent && typeof WA.inheritanceEvent.view === 'function') return WA.inheritanceEvent.view();
+      return { ok: false, refusal: 'inheritance-event-unavailable' };
+    },
+    'beastWill.view': function () {   // V37 B1：只读路由，无副作用
+      if (WA.beastWill && typeof WA.beastWill.view === 'function') return WA.beastWill.view();
+      return { ok: false, refusal: 'beast-will-unavailable' };
+    },
     'rxTrendLog.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
       if (WA.rxTrendLog && typeof WA.rxTrendLog.stat === 'function') return WA.rxTrendLog.stat();
       return { ok: false, refusal: 'rx-trend-log-unavailable' };

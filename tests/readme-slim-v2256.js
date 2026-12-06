@@ -355,7 +355,11 @@ module.exports = {
   runAll: require('./lock-assert.js').restoring(function (a) { runA(a); runB(a); runC(a); runD(a); }),
   runNegative: require('./lock-assert.js').restoring(runNegative),
   RETIRED: RETIRED, TRIMMED: TRIMMED, REQ_SECTIONS: REQ_SECTIONS,
-  headings: headings, playerPages: playerPages
+  headings: headings, playerPages: playerPages,
+  // v2.646.0：页签解析器对外导出 —— `tests/user-face-v2646.js` 的「二十四页一句话」表
+  //   就是拿它当**单一真源**做逐字比对。不导出的话那份锁只能再写一份同样的正则，
+  //   于是「页签的真源」变成两份（本仓反复点名的那种病）。
+  journalTabs: journalTabs
 };
 if (require.main === module) {
   let pass = 0, fail = 0;

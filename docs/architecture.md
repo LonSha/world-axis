@@ -57,3 +57,11 @@
 **容量三处同源**（少一处就是静默的自我不一致）：`core/evict.js` 的 `SITES`（挤出侧）· `core/store.js` 的 cap 表（容量侧）·
 `core/store.js` 的 `defaultWorldState()` 骨架（物化侧）。
 登记了容量却不在骨架里物化 ⇒ 冷启动直写会炸事务，且只在 `maintain` / `registryParity` 这类路径上现形。
+
+## 读者面与读者分档（开发者）
+
+读者面位于概览页的「世界脉搏」。记忆与负荷是根据已交付内容计算的指标，不观测人的阅读行为；
+逐源引用率反映模型回复是否使用注入片段。开发者可在 `toolDiag.collect().readerSurface`
+查看各模块读数及跳过原因。读者分档默认关闭；
+`WorldAxis.readerInjectTier.setSettings({enabled:true, apply:false})` 只观察；
+将 `apply` 显式设为 `true` 才按已有负荷读数调整本轮非核心注入。

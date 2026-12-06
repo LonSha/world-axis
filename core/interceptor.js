@@ -143,6 +143,12 @@
     if (ctx.canceled) {
       WA.log('warn', 'before链取消本轮注入：' + (ctx.cancelReason || '未注明原因') + '（丢弃 ' + ctx.injections.length + ' 项）');
       ctx.injections = [];
+      // v2.646.0（R339）：使用面读数要记下「这一轮世界状态**没**进正文」。
+      //   不记的话，被一致性屏障拦下的轮次在读数上与「引擎根本没产出」同形 ——
+      //   而这两件事的处置完全不同（前者是屏障太严 / 世界状态不自洽，后者是引擎没跑）。
+      try {
+        if (WA.usageMeter && typeof WA.usageMeter.bumpInject === 'function') WA.usageMeter.bumpInject([], { canceled: true });
+      } catch (eMeter) { /* 读数失败不影响生成 */ }
       try { if (WA.injectInspector && WA.injectInspector.markRegistered) WA.injectInspector.markRegistered(0); } catch (e) {}
       return;
     }
