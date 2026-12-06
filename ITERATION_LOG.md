@@ -12397,3 +12397,73 @@ WorldAxis 重装、模块闭包换掉、`stat` 归零 ⇒ 必红。改为 B 段�
 | 一次把 306 条全落一个文件 | 它会把 `regional.js` 推到 1,000+ 行（现 360）。全量时按 9 类分文件到 `engines/regional-packs/`，那是**装载面改动**，应单独一批 |
 | 把源语料的 `tags`（GM授权/一次性/虐心系）也搬进来 | 目前**没有消费者**。本仓对「声明了没人读的键」有专门的门禁（零消费死键）；等 D 项渲染层真用上再加 |
 | 把 `packId` 也往 `incidentTypes` 里塞 | 两个不同空间：一个是类型枚举（抽签域），一个是条目实例（定理域） |
+
+## R335 · v2.645.0 · 缝合 GM 调度引擎（第 2 项）：话术簇第 19 条（对当前对象不成立）
+**这一节缝的是「玩家看不懂码」。** R333 补的是事件排期，R334 补的是事件内容；本节回到
+`engines/reject-phrase.js`：18 簇之外仍有 **235 条裸码**，覆盖率 86.4% **恰好压在达标线上**
+（`BASELINE_PERCENT = 86.4`）。玩家撞到 `cannot-afford` / `exempted-from-outburst` /
+`compromised-cover-detected` 时看到的不是「我该改什么」，而是「这游戏坏了」。
+### 一、先量后加：读数只给 60 条，得自己放开上限
+`tools/phrase-coverage.js` 的 `audit()` 用 `{ maxMissing: 60 }` 调引擎，所以命令行只列前 60 条裸码。
+要拿全部 235 条必须**直接调** `phrase.coverage(live, { maxMissing: 100000, maxExcluded: 100000, exclude })`，
+且 `exclude`（非拒收面 235 条）要按 `audit()` 的同源口径从 `engines/reject-recovery-tables.js`
+的 `SUCCESS_FACE` / `NEUTRAL_FACE` 文本里抽——不复制第二份表。
+### 二、八族候选取量（真跑，不是目测）
+`state-blocked` 11 · `occupied` 7 · `dangling` 7 · `place-order` 7 · `not-applied` 5 ·
+`missing-data` 4 · `timing-wait` 3 · `bad-input` 1。剩余 **193 条**散在长尾，没有任何一族够格。
+**结论：够不够一簇不看条数，看「语义是否同一件事 + 下一步是否同一个动作」。** 于是换依据。
+### 三、真依据不是词形，是恢复表里写好的 `why`
+`engines/reject-recovery-tables.js` 给每条码写了 `kind` + `why`。这 13 条的 `why` 说的是同一句话——
+**「这条对当前这个对象 / 这个局面不成立」**：
+| kind | 码 | 原话 |
+|---|---|---|
+| permanent-reject | `…_immunity` / `exempted-from-grudge` / `exempted-from-outburst` / `rational-immunity-*` / `ample-supplies-cannot-collapse` / `compromised-cover-detected` | 「这类创伤对他**本就不成立**，重试同输入不会产生效果」「这个身份在这条线上**作废了**」「这条叙事对他**不成立**」 |
+| request-setup | `cannot-afford` / `disarmed-or-keyed-cannot-detonate` / `unaware-blindspot-cannot-parry` | 「**先补资源**」「**先恢复机关**」「**先让他察觉**」 |
+措辞两类，对玩家的下一步是同一句：**原样重试不会有变化 —— 换对象，或先把那个前提事实改掉**。
+### 四、边界与插入位置（位置本身就是判据）
+与既有簇的分界：`permission` = 权限/开关挡、`refused` = 规则挡回、`unmet` = 条件还没攒够、
+`off-target` = 数值不在区间、`failed` = 执行失败（**重试有意义**）。本簇恰好是「重试无意义」这一面。
+`classify()` 按 `CLUSTERS` 顺序**首个命中为准**，故新簇**插在最后一位**：
+它只吃此前落空的码，**绝不抢既有 18 簇的归属** ⇒ `byCluster` 里其余各项加簇前后逐项不变。
+### 五、四处跟位（三处是别人写死的，一处是生成物）
+**① 达标线。** `BASELINE_PERCENT` 86.4 → **87.2**。`opv29-z6-13` 的 D3 判据强制
+「源码里的达标线 ≡ 实测覆盖率」——写松了会红，写高了也会红，只能等于现场。
+**② 簇数被写死 18。** `tests/opv27-rest-lock.js:110` 是 `eq(clusterTable.length, 18, …)`。
+摘要只核到 109 那条「读数簇数 = 簇表条数」的**同源**判据（加簇不撞），110 是**记录层硬编**（加簇必撞）。
+两条长得像，性质相反 —— 又一个「相邻两行，一行要改一行不能改」的现场。
+**③ 五条写死读数，其中两条是 R333 遗留。** `opv29-z6-13-v2529.js` 的 A6/A7/A8 是本批该动的
+（1498→1512 / 235→222 / 86.4→87.2）；但 **A2 2022→2023、A4 1968→1969 是 R333 的账**：
+`bad-impact` 新增一个内联码，扫描面与在用码同时 +1，而 R333/R334 两轮**都没跑到这条锁**。
+R334 已经记过一句「子集跑只对自足节等价于全量」——这是它的第二个现场反例。
+**④ 台账是生成物。** `tests/phrase-coverage-ledger.json` 自 **R258（v2.584.0）** 起就没再生成过，
+里面还停在 16 簇 / 86%。走 `node tools/phrase-coverage.js --ledger` 重写（只许生成器写）。
+### 六、读数（全部真跑）
+- 裸码 **235 → 222**（−13）· 有玩家话 **1499 → 1512** · 覆盖率 **86.4% → 87.2%** · 话术簇 **18 → 19**
+- 分母不变：在用码 1969 = 扫描面 2023 − 死表 54；非拒收面 235（成功面 155 / 中性面 112）
+- `opv27-rest-lock` **88** · `opv29-z6-13-v2529` **35** · `reject-v2780` 全绿 · `phrase-coverage` 达标
+- `contract-scan-v2150` **55** · `rel-contract-v2600` **23** · `readings` **61** · `gates` **4/4**
+- `reject-code-gate` / `module-registry-gate` / `export-contract` / `gen-error-codes --check` 全绿
+- 本批 6 文件 +58/−27；`engines/reject-phrase.js` 256 → 278 行
+### 七、留给后面的一条观察（本批**不动手**）
+`reject-recovery-tables.js` 每条码自带 `kind`，全表分布：`request-setup` 50 / `adjust-input` 47 /
+`manual-review` 27 / `retry-same-input` 22 / `permanent-reject` 19 / `rollback` 11 / `data` 1。
+话术层**刻意不读它**（本引擎是「一族一个正则」的文本模式引擎，不依赖表）。所以剩下的 222 条裸码里，
+仍有一批 `kind` 已知、却拿不到话术的码。那是「按 kind 派生话术」的另一条路——**与按语义簇是两种架构**，
+必须单独一批评估，不在缝合里顺手改。
+### 八、驳回
+| 拟做 | 为什么不做 |
+|---|---|
+| 把 `state-blocked` 之外几族（occupied / dangling / place-order 各 7 条）也一起加 | 各 7 条且语义分散（「已被占」/「引用断链」/「位置不对」是三种下一步），凑成一簇只会让 phrase 变成一句谁都不准的话 |
+| 新簇插在 `CLUSTERS` 开头（更符合「条件不成立」的优先级直觉） | `classify()` 首个命中为准，插前面会从 `permission`/`unmet` 手里抢走码，既有 18 簇计数全变——判据会红，而且那是**没有依据的重排** |
+| 给 `cannot-afford` 单开「资源不够」一簇 | 它与 `unaware-blindspot-cannot-parry` 同属 `request-setup`：下一步都是「先补前提再回来」，一句话就够，不是三十条模板 |
+| 顺手把 222 条按 `kind` 全部派生话术 | 那是**换架构**（文本模式 → 表驱动），必须单独一批，且要先有「表读不到时怎么办」的负控制 |
+
+### 九、收口时又翻出三处 R333/R334 遗留（同一条病：改完没跑全门禁）
+| 遗留 | 现场 | 处置 |
+|---|---|---|
+| `docs/gates.md` 读数表停在 R332 | dead 写 2217（现场 2220）、reject-code 写 2022（现场 2023）、测试面写 767（现场 769） | 走 `node tools/gen-gates-doc.js --write` 回填（生成物，只许生成器写）；`--check` 转绿 |
+| `segment-extract-v2400` C1a：测试文件面写死 **767** | 实 769（R333 加 `event-quiet-v2645`、R334 加 `regional-pack-v2645`，两件都成立才计数） | `BASE_TEST_FILES` 767 → 769，带沿革 |
+| `segment-extract-v2400` A11：run.js 减重阈值 **1631** | run.js 24381 行（R333 `+6`、R334 `+7/−2`，共 +11），公式 26001 − 24381 = **1620** 落到线下 | 阈值 1631 → 1620。⚠ 按公式算，不按「本批加了几行」推 |
+**这三处+R335 §五③ 的两条读数，一共 5 处都是同一个原因**：R333/R334 只跑了相关专锁，没跑「读数字面锁」。
+所以 R335 的收口口径改成：**凡改产品面，先把读数字面锁全跑一遍**（`opv29-z6-13` / `segment-extract` /
+`gates-doc-gen` / `readings`），它们不看逻辑，只看数字，因此最容易在「逻辑没坏」的改动里静默过期。

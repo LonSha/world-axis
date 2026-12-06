@@ -110,13 +110,13 @@ function runA() {
   //   产品面新增 1 条内联拒收码（`refused` 簇那批，见 engines/reject-phrase.js），
   //   docs/ERROR_CODES.md 的见证档同步由 1019 涨到 1020；判据形态一字未动。
   //   判据形态未动：在用 = 扫描面 − 死表；covered + uncovered = total；达标线 ≡ 实测。
-  a(base.json.scanned === 2022, 'A2 扫描面 = 2022（reject-code-gate.scan 命中数；v2.645.0 收口跟位 2021 → 2022）', String(base.json.scanned));
+  a(base.json.scanned === 2023, 'A2 扫描面 = 2023（reject-code-gate.scan 命中数；v2.645.0（R333）静默轮新增 bad-impact 见证 → 2022 → 2023）', String(base.json.scanned));
   a(base.json.dead === 54, 'A3 死表 = 54（reject-v2780.DEAD 键数；v2.624.0 跟位 52 → 54）', String(base.json.dead));
-  a(base.json.total === 1968, 'A4 在用码 = 1968 = 扫描面 − 死表（v2.645.0 收口跟位 1967 → 1968）', String(base.json.total));
+  a(base.json.total === 1969, 'A4 在用码 = 1969 = 扫描面 − 死表（v2.645.0（R333）跟位 1968 → 1969，同 A2 同因）', String(base.json.total));
   a(base.json.base === 948, 'A5 基线表 = 948 条（ledger.base 数组长度；v2.624.0 跟位）', String(base.json.base));
-  a(base.json.covered === 1498, 'A6 有玩家话 = 1498 条（v2.624.0 跟位：新增 `*-refused` / `*-rejected` 一族）', String(base.json.covered));
-  a(base.json.uncovered === 235, 'A7 裸码 = 235 条（必须点名，不许只报百分比；v2.624.0 跟位）', String(base.json.uncovered));
-  a(base.json.percent === 86.4, 'A8 覆盖率 = 86.4%（v2.624.0 跟位：1498 / 1733，抬线不降线）', String(base.json.percent));
+  a(base.json.covered === 1512, 'A6 有玩家话 = 1512 条（v2.645.0（R335）跟位：新增 not-applicable 一族 13 条 → 1499 → 1512）', String(base.json.covered));
+  a(base.json.uncovered === 222, 'A7 裸码 = 222 条（必须点名，不许只报百分比；v2.645.0（R335）跟位 235 → 222）', String(base.json.uncovered));
+  a(base.json.percent === 87.2, 'A8 覆盖率 = 87.2%（v2.645.0（R335）跟位：1512 / 1734，抬线不降线）', String(base.json.percent));
   a(base.json.baselinePercent === base.json.percent, 'A9 达标线 ≡ 实测覆盖率（冻结基线与现场同值）',
     String(base.json.baselinePercent) + ' vs ' + String(base.json.percent));
   a(Array.isArray(base.json.crossBad) && base.json.crossBad.length === 0, 'A10 交叉核对零失配', JSON.stringify(base.json.crossBad));

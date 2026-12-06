@@ -51,7 +51,13 @@ const LEDGER = path.join(ROOT, 'tests/phrase-coverage-ledger.json');
 //   all-rejected / claim-rejected）—— 它们对玩家说的是「换做法」，与 failed（重试）不同。
 //   同轮死表 52 -> 54（world-absent / world-failed），分母随之 1967、非拒收面仍 234。
 //   按本仓纪律「线只许升不许降」，覆盖面上来后不抬线等于把涨出来的部分又让回去。
-const BASELINE_PERCENT = 86.4;
+// v2.645.0（R335）第四次抬线：86.4 -> 87.2。现场 1512 / 1734 = 87.2%。
+//   本版没有放宽任何判据，而是补了一族语义极清楚、却一直在甩裸码的形态：
+//   `*-cannot-*` / `exempted-*` / `*-immunity` / `*-out-of-service` / `compromised-cover-*`
+//   （共 13 条）—— 它们对玩家说的是「对当前对象不成立，换对象」，
+//   与 failed（原样重试有意义）不同。簇计数 18 -> 19。
+//   按本仓纪律「线只许升不许降」，覆盖面上来后不抬线等于把涨出来的这部分又让回去。
+const BASELINE_PERCENT = 87.2;
 
 function readJson(root, rel) {
   try { return { ok: true, value: JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')) }; }

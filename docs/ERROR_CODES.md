@@ -3,13 +3,13 @@
 > 台账 version：`2.645.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2022** 个内联拒收码：见证 1020 / 死表 54 / 基线 948
+共 **2023** 个内联拒收码：见证 1021 / 死表 54 / 基线 948
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
 **基线**=存量未分类（新增未分类码即红灯）。
 
-## 见证（可执行）（1020）
+## 见证（可执行）（1021）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -126,6 +126,7 @@
 | `bad-guarantor` | engines/mend.js | mend.step：担保人就是当事人之一 ⇒ 第三方才叫担保（拓展②） |
 | `bad-id` | engines/chrono.js, engines/foreshadow.js, engines/kaleidoscope.js, engines/lingqi.js | setDerive/setRule 传含空格的 id |
 | `bad-idle` | engines/followup-gate.js | followupGate：静止分钟非数或为负 ⇒ bad-idle（不拿 0 冒充） |
+| `bad-impact` | engines/events.js | R333 静默轮：事件排期震级越界（99）⇒ 拒收 bad-impact 并报出域 0..9（不夹逼） |
 | `bad-index` | engines/map-editor.js | 地图编辑：顶点下标越界 |
 | `bad-items` | engines/inject-delta.js | V27 OPV27-9：信息增量账 measure() 入参不是数组 ⇒ bad-items（不把乱入参当空轮） |
 | `bad-json` | engines/map-editor.js, engines/rule-pack.js, engines/world-snapshot.js, ui/panel.js | panel：依赖体检的输入框是空的 / JSON 语法坏 ⇒ 拒收说清是「JSON 坏了」（不并进引擎的 bad-shape） |
@@ -771,7 +772,7 @@
 | `proposals-full` | engines/coop.js | coop.propose：待裁队列已满 ⇒ 不静默丢弃旧提议（先裁完）（拓展⑨） |
 | `purpose-changed` | engines/beat-report.js | A1：调整档把这一拍的目的换掉了 ⇒ 拒收（那是换了一拍，必须走 reject） |
 | `queue-full` | engines/defer-token.js | deferToken：串行队列深度已满 ⇒ queue-full（resolve 拒收，不 reject） |
-| `quiet` | engines/day-route.js | EXV6-2：有人但三段都无依据 ⇒ quiet（「读不到」不是「他们没有安排」） |
+| `quiet` | engines/day-route.js, engines/events.js | EXV6-2：有人但三段都无依据 ⇒ quiet（「读不到」不是「他们没有安排」） |
 | `quiet-period` | engines/gen-gate.js | B1：刚换章先把主线立住 ⇒ 新章静默期未过时拒插支线 |
 | `rand-absent` | engines/causal.js | 随机源缺席时如实拒收（不静默降级成「录了一卷空的」） |
 | `range-off` | engines/noesis.js | noesis.perceive：感知半径开关关闭 ⇒ 如实报 range:unknown + range-off，不把它读成「可达」（「没开这条闸」与「人真不可达」是两回事） |

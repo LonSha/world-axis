@@ -157,6 +157,28 @@
       //   `not-authorized` 已被 permission 抢先命中（它更具体）；这里收剩下的 `not-*`。
       re: /^not(-|_)/i,
       phrase: '条件还没满足（还不够格 / 还没到位 / 还不在那个状态）：先满足它，再回来做这一步。'
+    },
+    // ── v2.645.0（R335）第四次补面一簇：由覆盖率读数点名（裸码 235 条里的 13 条同族）──
+    //   现场事实：这 13 条一直在甩裸码，但它们在 `engines/reject-recovery-tables.js` 里的
+    //   `why` 说的是同一件事 ——「这条对**当前这个对象 / 这个局面**不成立」：
+    //     · permanent-reject 的 `…_immunity` / `exempted-from-*` / `rational-immunity-*`
+    //       / `ample-supplies-cannot-collapse` / `compromised-cover-detected`，
+    //       原话是「这类创伤对他**本就不成立**，重试同输入不会产生效果」
+    //       「这个身份在这条线上**作废了**」「这条叙事对他**不成立**」；
+    //     · request-setup 的 `cannot-afford` / `disarmed-or-keyed-cannot-detonate`
+    //       / `unaware-blindspot-cannot-parry`，原话是「**先补资源**」「**先恢复机关**」
+    //       「**先让他察觉**」。
+    //   两者措辞不同，对玩家的下一步完全一致：**原样重试不会有变化** —— 换对象，
+    //   或先把那个前提事实改掉。这正是与既有簇的分界线：
+    //     permission = 权限/开关挡、refused = 规则挡回、unmet = 条件还没攒够、
+    //     off-target = 数值不在区间、failed = 执行失败（重试有意义）。
+    //   插在**最后一位**（不是排前面）：本簇只吃此前落空的码，绝不抢既有簇的归属，
+    //     故 byCluster 里其余 18 簇的计数在加簇前后逐项不变（opv27-rest-lock 有判据钉住）。
+    {
+      id: 'not-applicable', label: '对当前对象不成立',
+      re: /(-cannot-|^cannot-|exempted|immunity|out-of-service|compromised-cover)/i,
+      phrase: '这一步对当前这个对象 / 这个局面不成立（他免疫、已豁免、掩护已破、状态不允许、证据还不够）：' +
+        '原样重试不会有变化 —— 换一个对象，或先把那个前提事实改掉。'
     }
   ];
 
