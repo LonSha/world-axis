@@ -11076,6 +11076,30 @@ function runWitness(WA, opts) {
       });
       trip('bad-rounds', function () { return IR.decayIfUnrepaired({ rounds: -1 }).reason; });
 
+      // ── ①b injury-state（EXV37-10）：状态机的五个拒收 ──
+      const IS37 = WA.injuryState;
+      want('bad-part', 'V37 B4：受伤报了一个不认的部位（tail）⇒ 拒收 bad-part 并报允许集');
+      want('bad-sev', 'V37 B4：受伤报了一个不认的严重度（scratch）⇒ 拒收 bad-sev 并报允许集');
+      want('already-hurt', 'V37 B4：同部位同档再伤一次 ⇒ 拒收 already-hurt（不叠层，要更重才行）');
+      want('no-skip', 'V37 B4：感染/残的伤再挨一下 ⇒ 拒收 no-skip（不许把感染洗回 hurt）');
+      want('already-healed', 'V37 B4：已愈的伤再治一次 ⇒ 拒收 already-healed');
+      trip('bad-part', function () { return IS37.hurt({ who: 'wit37-is', part: 'tail', sev: 'minor' }).reason; });
+      trip('bad-sev', function () { return IS37.hurt({ who: 'wit37-is', part: 'head', sev: 'scratch' }).reason; });
+      trip('already-hurt', function () {
+        IS37.hurt({ who: 'wit37-is', part: 'head', sev: 'minor' });
+        return IS37.hurt({ who: 'wit37-is', part: 'head', sev: 'minor' }).reason;
+      });
+      trip('no-skip', function () {
+        IS37.hurt({ who: 'wit37-is', part: 'legs', sev: 'severed' });
+        IS37.tick({ rounds: 1 });            // 重伤 1 回合就转感染
+        return IS37.hurt({ who: 'wit37-is', part: 'legs', sev: 'minor' }).reason;
+      });
+      trip('already-healed', function () {
+        IS37.hurt({ who: 'wit37-is', part: 'torso', sev: 'minor' });
+        IS37.treat({ who: 'wit37-is', part: 'torso' });
+        return IS37.treat({ who: 'wit37-is', part: 'torso' }).reason;
+      });
+
       // ── ② schism-seats（EXV37-04）：分裂与合派的四个拒收 ──
       const SS = WA.schismSeats;
       const side = function (who, names) {

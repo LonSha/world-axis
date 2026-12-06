@@ -7050,6 +7050,38 @@
       "tref": 14,
       "own": 1
     },
+    "injuryState.capOf": {
+      "reason": "self-only",
+      "detail": "engines/injury-state.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/injury-state.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 7
+    },
+    "injuryState.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/injury-state.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "injuryState.read": {
+      "reason": "self-only",
+      "detail": "engines/injury-state.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/injury-state.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "injuryState.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/injury-state.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
     "inlineTags.normalizeDate": {
       "reason": "self-only",
       "detail": "engines/inline-tags.js 内部自用、外部零引用（过度导出）",
@@ -17910,6 +17942,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1023
+    "dataOnly": 1031
   }
 }

@@ -497,6 +497,7 @@ const LOAD = [
   'engines/beast-will.js',
   'engines/schism-seats.js',   // V37 B2 EXV37-04 分裂后席位再分配 / 两派席位数守恒
   'engines/institution-repair.js',   // V37 B2 EXV37-05 制度修复成本 / 不修必按回合掉档
+  'engines/injury-state.js',   // V37 B4 EXV37-10 伤病状态机（与 index.js LOAD_ORDER 同序）
   'engines/pursuit-chain.js',   // V37 B2 EXV37-06 追查链 / 线索→等级→收网
   'engines/bargain-session.js',   // V37 B3 EXV37-07 讨价还价会话
   'engines/insolvency.js',   // V37 B3 EXV37-08 破产清算
@@ -23811,6 +23812,7 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v37-ex09-v2647.js');
     await runScript('./v37-op04-v2647.js');
     await runScript('./v37-op07-v2647.js');
+    await runScript('./v37-ex10-v2647.js');
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

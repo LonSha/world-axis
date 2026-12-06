@@ -21,6 +21,7 @@
   const WA = G.WorldAxis = G.WorldAxis || {};
 
   const MODULE_EXPORTS = {
+    'engines/injury-state.js': 'injuryState',   // 2.524.0: OPV29-25 脚手架生成
     'engines/haul-risk.js': 'haulRisk',   // 2.524.0: OPV29-25 脚手架生成
     'engines/insolvency.js': 'insolvency',   // 2.524.0: OPV29-25 脚手架生成
     'engines/bargain-session.js': 'bargainSession',   // 2.524.0: OPV29-25 脚手架生成

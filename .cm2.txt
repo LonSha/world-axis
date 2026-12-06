@@ -1,0 +1,24 @@
+feat(v2.647.0/V37-ex10): 伤病状态机（伤→感染→残→愈）+ 专锁 60 项
+
+EXV37-10 engines/injury-state.js
+  · hurt(part,sev) 开伤 / 同部位只许加重（already-hurt）/ 感染与残不许被「再伤一次」洗回（no-skip）
+  · tick(rounds) 按回合推进，一格只走一格；重伤（arterialBleed / severed）cap=1、轻伤 cap=3、感染 cap=2
+  · treat(by) 任何非愈态可治到愈，scar 单向常驻（治好 ≠ 没废过）
+  · 部位表与严重度表与 somatic-trauma 的 ZONES / SEVERITIES 同集，不另造一套词表
+  · 七处接线（LOAD_ORDER / LOAD / MODULE_EXPORTS / ROUTES×4 / 骨架 / __BOUNDED_CAPS / evict.SITES）
+
+专锁 tests/v37-ex10-v2647.js 60/60
+  A18 接线面 · B12 正向三跳 · C6 不可跳级与「一格只走一格」· D6 治疗与疤 · E10 拒收面 · N3 组负控制（拆闸/清疤/压平 cap）+ 源码逐字还原
+  负控制实测教训：只拆 tick 里的 `return` 拆不掉 C6 —— 感染那一支要求 rounds≥2，归零已把它压回 0，
+  真正的闸是「归零 + 不再往下判」这一对，所以 N1 两个锚点一起拆（拆一个等于没拆）。
+
+拒收码：新增 bad-part / bad-sev / no-skip / already-hurt / already-healed 五条，已在 reject-v2780 见证段逐条真跑。
+
+门禁（全绿）：reject-code ✓（产品 731 / 码 2060 / 见证 1102 / 死表 55 / 基线 948）·
+module-registry pass（文件 713 / ns 724 / 装载期边 663 / 硬边 0 / 调用期 1065 / 结构问题 32）·
+module-cycle ✓（文件 761 / 账本 724 / 边 5700 = 663+5037 / 次序违规 0 / 环 无）·
+dead-export ✓（dead 2236 / uiDead 6 / 证据 2242）· export-contract EXIT=0 · o8-consumer 38/38 ·
+loose-readings 全绿（settle-v2830 55 · opv29-z1-04 46/46 跟位）
+
+注：脚手架 tools/new-engine.js 先把七处接线写齐，随后用真实现覆盖骨架；脚手架给的 LOAD_ORDER 位在
+core/clock 之前，registry 当场报 order-violation（硬边 1）—— 已移到 institution-repair 之后（依赖提供方之后）。

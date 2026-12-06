@@ -1,14 +1,14 @@
 {
  "version": "2.646.0",
- "loadOrderCount": 696,
+ "loadOrderCount": 697,
  "lazyCount": 63,
- "loadedCount": 712,
+ "loadedCount": 713,
  "uiCount": 47,
- "nsCount": 723,
+ "nsCount": 724,
  "totals": {
-  "loadEdges": 662,
+  "loadEdges": 663,
   "hardEdges": 0,
-  "callRefs": 1063,
+  "callRefs": 1065,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -206,6 +206,7 @@
     "engines/inject-delta.js",
     "engines/inject-tier.js",
     "engines/inject-value.js",
+    "engines/injury-state.js",
     "engines/inline-tags.js",
     "engines/insolvency.js",
     "engines/inst.js",
@@ -978,6 +979,7 @@
     "engines/inject-delta.js",
     "engines/inject-tier.js",
     "engines/inject-value.js",
+    "engines/injury-state.js",
     "engines/inline-tags.js",
     "engines/insolvency.js",
     "engines/inst.js",
@@ -13417,6 +13419,27 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_institution_repair_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/injury-state.js": {
+   "ns": [
+    "injuryState"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_injury_state_settings_v1"
    ],
    "consumedBy": []
   },

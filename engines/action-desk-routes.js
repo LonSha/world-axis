@@ -25,6 +25,23 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'injuryState.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.injuryState && typeof WA.injuryState.stat === 'function') return WA.injuryState.stat();
+      return { ok: false, refusal: 'injury-state-unavailable' };
+    },
+    // v2.647.0（V37 B4 EXV37-10）：三个写口各有名字（状态机不是「只有 stat 的黑盒」）。
+    'injuryState.hurt': function (args) {
+      if (WA.injuryState && typeof WA.injuryState.hurt === 'function') return WA.injuryState.hurt(args);
+      return { ok: false, refusal: 'injury-state-unavailable' };
+    },
+    'injuryState.tick': function (args) {
+      if (WA.injuryState && typeof WA.injuryState.tick === 'function') return WA.injuryState.tick(args);
+      return { ok: false, refusal: 'injury-state-unavailable' };
+    },
+    'injuryState.treat': function (args) {
+      if (WA.injuryState && typeof WA.injuryState.treat === 'function') return WA.injuryState.treat(args);
+      return { ok: false, refusal: 'injury-state-unavailable' };
+    },
     'haulRisk.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
       if (WA.haulRisk && typeof WA.haulRisk.stat === 'function') return WA.haulRisk.stat();
       return { ok: false, refusal: 'haul-risk-unavailable' };
