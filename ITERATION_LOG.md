@@ -1,3 +1,15 @@
+### R245 · 2026-12-07 · v2.650.0：收口后追红三轮回执 —— 块体征 ✗ 59 → 32，零新增红
+
+- **起点是一条「全量回归 passed」与一份「块体征 42 条 ✗」同时存在的日志**。`tests/run.js` 的硬判据是脚本 rc 与 `failures[]`（所以报 passed / 失败 0 并不矛盾），但块体征走的是报表面 —— **不能凭 summary 报通过**，49「过」的判据和一条「恒假的判据」混在一张表里。
+- **第一轮（`a116e2ec`）：先让红点名，再修**。「模块装载清单零缺失」原句只说零缺失，追不动；改成点名式（`缺 N 台：file → WA.ns`）后一眼看到缺的是 `ui/pages/timeline-page.js → panelTimelinePage` 与 `world-collision-block.js → panelWorldCollisionBlock`。`OPTIONAL_EXPORTS` 在仓库有**四处副本**（run.js / export-contract / module-cycle-gate / tool-diag-tables），前三处都有、第四处漏 —— 「注册了装载面 ≠ 进了诊断面」。
+- **同轮咬出两处真实缺陷**：① `WA.shadowCouncil.view` 悬空（`player-world-page.js:239` 在读，引擎只有写口）—— 修法不是删读口把红消掉，而是**补读口**（走 `ownerCall(..., true)` 只读通道），页面随之分三态（念得出数 / 念不出数并明说 / 只有写口时仍念缺口）；② `WA.clock.nowAt` 不存在（真读口是 `now(site)`）⇒ `typeof` 守卫让 `Date.now()` 兜底成为**永久分支**，与 shadow-council 那次逐字同型。
+- **M 段判据复用 `tests/player-world-v2631.js`（铁律 7），78 → 85 项**。两次假红都值得记：① 夹具形状错（`render(code, opt)` 读 `opt.all` 并与 `makeAll()` 合并，传 `{shadowCouncil}` 被忽略）⇒ 6 条同红；② **负控制拿被测文案自己的字串当靶子**（页面那句「不是「还没有密议」」自带这五个字）⇒ 自咬。改成判「无伪零」（html 里不出现任何代理数）才是真判据。负控制实测：把读口分支断成 `if (false)` ⇒ 恰好 M1/M1b/M1c/M1d/M2/M4 六条转红。
+- **第二、三轮（`e7e3222a` / `0c3f2b8f`）：追红的判据不是「✗ 变少」，而是与上一趟逐条差分**。第 4 趟 40 条 vs 第 3 趟 42 条，comm 出「消失 7 / 新增 3」，而 3 条里 2 条只是同一断言里的数字变了 —— **真红（`FROZEN2800` 被我写成双引号字面量，三个读方只认单引号，静默取到 10 字符空串）反而藏在「数字不同」里**。
+- **三处骨架外顶层键补物化**：`eraShift` / `intervention` / `payoffDeadline` 写了 `defaultWorldState` 没声明的键，`world-state-materialization-regression` 不是「测试失败」而是**第一次 transact 就 ERR_ASSERTION 带走进程**。按门禁自己写的处置口径修（声明三键 + `evict.NON_EVICT` 各补自裁剪理由 + `--update` 重建账本），不加豁免。
+- **两处壁钟兜底改形状**（`event-collision` / `settings.js`）：三元式 `(WA.clock && …) ? WA.clock.now(x) : Date.now()` 会被「零裸调 Date.now()」判成裸调，而那条判据问的是「兜底是否紧贴守卫」。改守卫形状后**引用数 15769 → 15767**，清册跟位必须走 `node tools/sync-hardcoded.js --write`（手改数字只会在下一道门禁上再红一次）。
+- **终读数**：全量回归（第 6 趟，`/tmp/worldaxis-regression-0cIuM4`）`status passed / code 0 / 通过 52 / 失败 0 / 187 节`，块体征 **✗ 32 条（59 → 42 → 40 → 39 → 32）**，与上一趟差分为**零新增、7 条消失**。19 道门禁全 0（MR/MC/EC/RD/DE/RJ/MG/LA/VC/VS/DG/CT/O8/NS/GS/IS/LR/FC/SH）+ field-liveness 0 + world-state-materialization PASS。
+- **如实留面**：剩下 32 条块体征里无头环境宿主模块不加载、无真 SillyTavern 实例的点仍是**环境缺席**而不是本轮回归；`tests/gates.js` 那条 1/4 的分歧与 `world-state-materialization` 已转为 PASS 的部分都不再重复登记。
+
 ### R244 · 2026-12-07 · v2.650.0：V37 收口 —— 36 项（18 台引擎 + 18 项玩家面）六批交完
 - **起点是一条已经被拆到第七批的计划，和一条「36 项完成前不跑全量回归」的硬约束**。计划把 36 项切成 B1–B6 六批，每批只跑「自己那把专锁 + 被它牵动的门禁」；全量回归留到最后统一跑。本轮是 B6 的最后一批（十项），也是整条线的收口。
 - **B6 十项一次交完**：EXV37-16 `payoff-deadline`（埋了就要还：期限 / 超期 / 还款幂等 / 未定期限单列）/ EXV37-17 `interlude-tick`（一次汇总三源：计息 / 伤病 / 催收，产出 `changes[]` + `gaps[]`）/ EXV37-18 `intervention-meter`（分母 `declare` / 分子 `land` / 比率 0÷0 ⇒ null）+ 七项玩家面（继承分家 / 兽契指令 / 还账按钮 / 四路检索 / 快照差异 / 用量自己看 / 空态引导）。**十项落地后引擎总数 681 一台没涨** —— 七项玩家面全走既有读口，这是铁律 7 最直接的读数。
