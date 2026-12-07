@@ -343,6 +343,7 @@
                 } catch (eSW) { WA.log('warn', '故事回应窗口开启失败', eSW); }
               };
               if (WA.store && WA.store.batch) await WA.store.batch(runAfter); else await runAfter();
+              WA.emit?.('reply:world-updated');
             }
             catch (e) { WA.log('error', 'after链执行异常', e); }
             finally { if (purifiedText != null && tailMsg) tailMsg.mes = purifiedText; }   // v2.1.0: 恢复净化文本

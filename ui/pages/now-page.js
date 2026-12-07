@@ -252,16 +252,69 @@
     }
     if (!WA.world.addRoad(from, '渡口', 10).ok || !WA.world.addRoad(from, '东市', 30).ok) throw Error('road');
   }
+  function careEntry(row) {
+    return ((store().careChain || {}).commitments || []).find(function (c) { return c && c.id === careId(row) && c.ward === '渡口伤员' && c.placeId === '渡口'; });
+  }
+  function sealItem(row) {
+    return ((store().gear || {}).items || []).find(function (x) { return x && x.requestKey === 'ferry-seal:' + row.id; });
+  }
+  function takeSeal(row) {
+    if (!row.reunion?.sealOffered || !WA.appointment.together(row.withWhom, ferryWho) || !WA.gear?.getSettings().enabled) return '现在不能交接。';
+    let item = sealItem(row);
+    if (!item) {
+      const name = '掌柜的私印';
+      const tx = WA.store.transact(function (d) {
+        for (const who of [ferryWho, row.withWhom]) {
+          if (!Object.values(d.people || {}).some(function (p) { return p && p.name === who; })) WA.registry.ensurePerson(d, 'p_' + who, who, 'ferry-story');
+        }
+        return WA.entities.upsert(d, 'object', { name: name }) !== 'skipped';
+      }, 'ferry:register-seal');
+      if (!tx.ok || tx.deferred) return '交接尚未确认。';
+      WA.gear.make(name, { holder: ferryWho, requestKey: 'ferry-seal:' + row.id });
+      item = sealItem(row);
+    }
+    if (!item || item.holder !== ferryWho) return '不能重复领取。';
+    const ack = WA.gear.lend(item.id, row.withWhom, { from: ferryWho });
+    return ack.ok && sealItem(row)?.holder === row.withWhom ? '你接过了掌柜的私印。' : '交接尚未确认。';
+  }
+  function departFor(who, from, to) {
+    const plan = WA.travelDesk.plan({ from: from, to: to });
+    return plan.ok ? WA.travelDesk.commit('depart', { person: who, from: from, to: to, stamp: plan.stamp }) : plan;
+  }
+  function npcDeparture(row) {
+    const npc = WA.world.where(ferryWho);
+    if (!npc.ok || npc.inTransit || npc.place === row.place) return;
+    // This optional opening establishes the fork as his origin only on its own starter map.
+    const fresh = !(store().world || {}).places?.length && !(store().world || {}).roads?.length;
+    if (!npc.place && !(npc.reason === 'no-journey' && fresh && ferryPosition(row).origin === crossroads)) return;
+    const origin = npc.place || crossroads;
+    prepareStarter(origin);
+    departFor(ferryWho, origin, row.place);
+  }
   function journeyControls(row, chat) {
     if (!WA.world || !WA.travelDesk) return '';
     function button(key, label) { return '<button type="button" class="wa-btn" data-ferry="' + key + '" data-row="' + esc(row.id) + '" data-chat="' + esc(chat) + '">' + esc(label) + '</button>'; }
     const pos = ferryPosition(row), from = pos.place || pos.origin, care = hasCare(row);
-    let html = care ? '<p>你已在渡口接手照护伤员。</p>' : '';
-    if (row.result !== '未到') return html;
+    const entry = careEntry(row);
+    let html = entry ? '<p>你曾在渡口接手照护。</p>' : '';
+    if (entry && pos.arrived && from === '渡口') {
+      html += '<p>' + esc(entry.caregiver !== row.withWhom ? entry.caregiver + '已接班。' : entry.status === 'queued' ? '伤员正在候诊，尚无人接班。' : entry.status === 'delayed' ? '照护有了空档。' : '目前没有接班记录。') + '</p>';
+      if (entry.caregiver === row.withWhom && entry.status === 'active') html += button('queue', '为伤员登记候诊');
+    }
+    if (row.result !== '未到') {
+      if (row.reunion) {
+        html += '<p>' + esc('第 ' + row.reunion.round + ' 轮 · ' + row.reunion.place + '。' + row.reunion.line) + '</p>';
+        const item = sealItem(row);
+        if (item?.holder === row.withWhom) return html + (item.uses ? '<p>你曾出示过这枚私印。</p>' : from === row.place && pos.arrived ? button('show', '在东市出示私印') : '');
+        return html + (row.reunion.sealOffered && WA.appointment.together(row.withWhom, ferryWho) && (!item || item.holder === ferryWho) ? button('seal', '接过私印') : '');
+      }
+      if (WA.evolution.roundOf() <= row.atRound) return html + '<p>阿舟还有话留到下次见面。</p>';
+      return html + (WA.appointment.together(row.withWhom, ferryWho) ? button('reunion', '再见阿舟') : (from && from !== row.place && !pos.inTransit ? button('market', '去东市找阿舟') : '<p>还没有碰见阿舟。</p>'));
+    }
     if (pos.inTransit) return html + '<p>' + esc(pos.from + ' → ' + pos.to + '，还剩 ' + pos.left + ' 分钟。') + '</p>' + button('arrive', '查看是否抵达');
     if (!from) return html + '<p>行程已中止，当前位置未确认。</p>';
     html += '<p>' + esc(pos.place ? '当前位置：' + from : '本次出发地：' + from) + '</p>';
-    if (pos.arrived && from === row.place) html += button('meet', '向阿舟报到');
+    if (pos.arrived && from === row.place) html += WA.appointment.together(row.withWhom, ferryWho) ? button('meet', '向阿舟报到') : '<p>你到了东市，还没碰见阿舟。</p>';
     else if (from !== row.place) html += button('market', '去东市赴约');
     if (pos.arrived && from === '渡口') {
       if (!care) html += button('aid', '接手照护渡口伤员');
@@ -271,6 +324,33 @@
   }
   function ferryAction(row, action) {
     const pos = ferryPosition(row), who = row.withWhom, from = pos.place || pos.origin;
+    if (action === 'seal') return takeSeal(row);
+    if (action === 'show') {
+      const item = sealItem(row);
+      if (!pos.arrived || from !== row.place || !item || item.holder !== who || item.uses) return '不能出示私印。';
+      const ack = WA.gear.use(item.id, { by: who });
+      return ack.ok && sealItem(row)?.uses === 1 ? '你在东市出示了私印。' : '出示尚未确认。';
+    }
+    if (action === 'queue') {
+      const c = careEntry(row);
+      if (!pos.arrived || from !== '渡口' || c?.caregiver !== who || c.status !== 'active') return '现在不能登记候诊。';
+      WA.careChain.queueForPublicCare({ commitmentId: c.id });
+      return careEntry(row)?.status === 'queued' ? '已登记候诊，尚未交接。' : '候诊尚未确认。';
+    }
+    if (action === 'reunion') {
+      const bond = safe(function () { return WA.fondness.read(ferryWho); }, null);
+      const lines = { '到场': '阿舟替你挪出一条长凳：「上回你准时到，我跟掌柜提过你了。坐，我来引见。」', '迟到': '阿舟收起怀表：「上回总算等到你。这回我先告诉你铺子在哪，别再错过开门。」', '失约': '阿舟没带你往铺子走：「上回我等到收摊。今天先把那天的事说清楚吧。」' };
+      if (!lines[row.result]) return '约定仍未结算。';
+      let line = lines[row.result];
+      if (hasCare(row)) line += '你提起渡口的伤员，他停下来听你讲。';
+      if (bond && bond.ok && Number.isFinite(bond.trust)) {
+        if (bond.trust >= 70) line += '他把掌柜的私印递给你：「这件先托给你。」';
+        else if (bond.trust <= 30) line += '他把私印收回袖里：「这件暂时由我拿着。」';
+      }
+      const ack = WA.appointment.revisit({ id: row.id, who: ferryWho, line: line, sealOffered: !!(bond && bond.ok && Number.isFinite(bond.trust) && bond.trust >= 70) });
+      const back = ferryRow();
+      return ack.ok && !ack.deferred && back && back.id === row.id && back.reunion ? '重逢已记入这场约定。' : '现在还见不到阿舟。';
+    }
     if (action === 'arrive' && pos.inTransit) {
       const r = WA.world.arrive(who);
       if (!r.ok) return r.reason === 'still-in-transit' ? '还在路上。' : '抵达尚未确认。';
@@ -285,7 +365,13 @@
       if (!plan.ok) return '未能出发：' + (plan.reason || plan.fault);
       const ack = WA.travelDesk.commit('depart', { person: who, from: from, to: to, stamp: plan.stamp });
       const back = ferryPosition(row);
-      return ack.ok && back.inTransit && back.to === to ? '已经出发，尚未抵达。' : '未确认出发：' + (ack.reason || ack.fault || '未读到行程');
+      const moving = ack.ok && back.inTransit && back.to === to;
+      const c = careEntry(row);
+      if (moving && from === '渡口' && c?.caregiver === who && ['active','queued'].includes(c.status)) {
+        WA.careChain.reportCareAbsence(c.id, 'left-ferry');
+        return careEntry(row)?.status === 'delayed' ? '已经出发，渡口暂时无人接你的班。' : '已经出发，照护交接尚未确认。';
+      }
+      return moving ? '已经出发，尚未抵达。' : '未确认出发：' + (ack.reason || ack.fault || '未读到行程');
     }
     if (!pos.arrived) return '尚未确认抵达。';
     if (action === 'aid' && from === '渡口') {
@@ -294,6 +380,7 @@
     }
     const round = WA.evolution.roundOf();
     if (!Number.isFinite(round)) return '当前轮次未确认。';
+    if (action === 'meet' && !WA.appointment.together(who, ferryWho)) return '还没有碰见阿舟。';
     const meet = action === 'meet' && from === row.place;
     if (meet && round < row.from) return '你到早了，第 ' + row.from + ' 轮再向阿舟报到。';
     if (!meet && !(action === 'miss' && from === '渡口' && round > row.to)) return '约定仍未结算。';
@@ -330,7 +417,7 @@
         el.disabled = true;
         try {
           const row = ferryRow();
-          const note = WA.appointment.getSettings().enabled && row && row.id === el.dataset.row && row.result === '未到'
+          const note = WA.appointment.getSettings().enabled && row && row.id === el.dataset.row && (row.result === '未到' || ['reunion', 'market', 'seal', 'show', 'queue'].includes(el.dataset.ferry))
             ? ferryAction(row, el.dataset.ferry) : '这项约定已改变。';
           status.textContent = note;
           refresh(note);
@@ -348,6 +435,7 @@
         if (ack.deferred) { status.textContent = '约定仍待确认。'; return; }
         const row = ack.ok && ferryRow();
         if (!row || row.id !== ack.id) { status.textContent = '未能确认约定，请稍后重试。'; btn.disabled = false; return; }
+        if (!ack.repeated && WA.world && WA.travelDesk) safe(function () { npcDeparture(row); }, null);
         status.textContent = '东市见，第 ' + row.from + ' 至 ' + row.to + ' 轮。' + (ack.persisted === true ? '约定已保存。' : '当前对话可见，尚未确认落盘。');
         refresh(status.textContent);
       } catch (e) { status.textContent = '约定暂时无法确认。'; btn.disabled = false; }
@@ -392,7 +480,7 @@
     });
   }
 
-  WA.panelNowPage = { render: render, bind: bind, bindFerry: bindFerry, ver: '2.518.0' };
+  WA.panelNowPage = { render: render, bind: bind, ferryCard: ferryCard, bindFerry: bindFerry, ver: '2.518.0' };
   if (typeof WA.registerModule === 'function') {
     WA.registerModule('ui/pages/now-page.js', { kind: 'ui', ver: '2.518.0' });
   }

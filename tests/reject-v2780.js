@@ -8859,6 +8859,29 @@ function runWitness(WA) {
   //      它属**判不出面**（那一行对象不带 ok），但「判不出」不等于「不用验」：
   //      本段证明它真的挂在那份清单上，而不是源码里一个没人产出过的字面量。
   {
+    // A fresh engine owns the queue; only the inference result and host are fakes.
+    const vm = require('vm');
+    const box = vm.createContext({ AbortController }, { microtaskMode: 'afterEvaluate' });
+    const host = { backstageProtocols: WA.backstageProtocols, workflow: { register() {} },
+      clock: { now() { return 1; } }, emit() {}, log() {}, store: { chatId: () => 'queue-test' },
+      mainWin: { SillyTavern: { getContext: () => ({ chat: [{ mes: 'test' }] }) } } };
+    box.window = { WorldAxis: host };
+    const engine = require('path').join(__dirname, '..', 'engines', 'backstage.js');
+    vm.runInContext(require('fs').readFileSync(engine, 'utf8'), box, { filename: engine });
+    const bk = host.backstage;
+    let calls = 0;
+    bk._runInference = () => { calls++; return null; };
+    const running = bk.forceSimulate();
+    const old = bk.forceSimulate(), latest = bk.forceSimulate();
+    want('superseded', '只有被后续请求替换的手动排队项收到该回执');
+    if (old.queued && latest.queued && old.completion !== latest.completion && readBack(old.completion).got?.ok === false) {
+      tripAsync('superseded', () => old.completion);
+    }
+    vm.runInContext('void 0', box);
+    const finished = [running, latest.completion].map(p => readBack(p));
+    if (calls !== 2 || bk.isRunning() || bk.pending() || finished.some(o => !o.done || o.got?.reason !== 'no-result')) {
+      throw new Error('排队见证失败：运行项和最新排队项应各执行一次并收到自己的结算结果');
+    }
     const BK = WA.backstage, CR = WA.chatRecycle;
     const keepB = BK ? BK.getSettings() : null;
     const keepC = CR ? CR.getSettings() : null;

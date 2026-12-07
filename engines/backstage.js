@@ -77,6 +77,15 @@
   // ── 串行推演链 ──
   let currentTask = null;
   let pendingAnchor = null;
+  function queueNext(anchor, reason, manual) {
+    if (pendingAnchor?.finish) pendingAnchor.finish({ ok: false, reason: 'superseded' });
+    const next = { anchor, reason, chat: WA.store.chatId() };
+    pendingAnchor = next;
+    __simMark('skipped', 'queued', anchor.idx);
+    const reply = { ok: true, queued: true };
+    if (manual) reply.completion = new Promise(resolve => { next.finish = resolve; });
+    return reply;
+  }
   let taskSeq = 0;
 
   function latestAnchor() {
@@ -328,7 +337,7 @@
       }
       const anchor = latestAnchor();
       if (!anchor) return __simSkip('no-chat', anchor && anchor.idx);
-      if (currentTask) { __simMark('skipped', 'queued', anchor && anchor.idx); pendingAnchor = { anchor, reason }; return { ok: true, queued: true }; }
+      if (currentTask) return queueNext(anchor, reason, false);
       return this._start(anchor, reason);
     },
 
@@ -336,7 +345,7 @@
     forceSimulate() {
       const anchor = latestAnchor();
       if (!anchor) return __simSkip('no-chat', anchor && anchor.idx);
-      if (currentTask) { __simMark('skipped', 'queued', anchor && anchor.idx); pendingAnchor = { anchor, reason: 'manual' }; return { ok: true, queued: true }; }
+      if (currentTask) return queueNext(anchor, 'manual', true);
       return this._start(anchor, 'manual');
     },
 
@@ -515,7 +524,12 @@
         }
         // v2.403.0：result 为空 ⇒ 推演没产出（通道未配置已在 _runInference 记 channel-unset；
         //   此处兜底 no-result，防止「静默冒充成功」再次骗过玩家面）。
-        if (__simHealth.state === 'running') __simMark('skipped', 'no-result', anchor && anchor.idx);
+        if (!result) {
+          const why = __simHealth.reason === 'channel-unset' ? 'channel-unset' : 'no-result';
+          if (why === 'no-result') __simMark('skipped', why, anchor.idx);
+          WA.emit('backstage:failed', { id, anchor, reason: why });
+          return { ok: false, reason: why };
+        }
         WA.emit('backstage:settled', { id, anchor });
         __simMark('ok', 'settled', anchor && anchor.idx);
         // v2.407.0（三缝①）：结算成功 ⇒ 本轮吃过的楼层算「已读」，把书签推进到该锚。
@@ -532,7 +546,16 @@
         return { ok: false, error: e };
       } finally {
         currentTask = null;
-        if (pendingAnchor) { const p = pendingAnchor; pendingAnchor = null; this._start(p.anchor, p.reason || 'catch-up'); }
+                if (pendingAnchor) {
+          const p = pendingAnchor;
+          pendingAnchor = null;
+          if (p.chat !== WA.store.chatId()) {
+            p.finish?.({ ok: false, reason: 'chat-changed' });
+          } else {
+            const run = this._start(p.anchor, p.reason || 'catch-up');
+            if (p.finish) run.then(p.finish, error => p.finish({ ok: false, error }));
+          }
+        }
       }
     },
 

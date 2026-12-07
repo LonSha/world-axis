@@ -416,24 +416,21 @@
   //     落盘的界面状态语义，收益不抵迁移风险——故本版**不改名**，改为用锁把撞名事实钉死，
   //     让它从「没人知道的隐患」变成「有据可查的已知项」。）
   const CATS = [
-    { id: 'core', icon: '◈', label: '核心' },
-    { id: 'world', icon: '🌐', label: '世界' },
-    { id: 'workshop', icon: '🧰', label: '工坊' },
-    { id: 'meta', icon: '⚙️', label: '元' },
+    { id: 'core', icon: '◈', label: '当前行动' },
+    { id: 'world', icon: '🌐', label: '世界与人物' },
+    { id: 'story', icon: '🎬', label: '剧情推进' },
+    { id: 'history', icon: '📚', label: '历史与证据' },
+    { id: 'meta', icon: '⚙️', label: '连接与配置' },
+    { id: 'workshop', icon: '🧰', label: '诊断与维护' },
     { id: 'all', icon: '≡', label: '全部' }
   ];
   const PAGE_CAT = {
-    overview: 'core', chapter: 'core', beat: 'core', todo: 'core', events: 'core', director: 'core', actiondesk: 'core',
-    world: 'world', people: 'world', memory: 'world', enemies: 'world', parallel: 'world', travel: 'world', sediment: 'world', offline: 'world',
-    // v2.588.0（R264）：地图页归「世界」类（地理是世界的一部分，与 world/people/travel 同类）。
-    map: 'world',
-    inject: 'workshop', supply: 'workshop', evidence: 'workshop', branchdiff: 'workshop', storyloop: 'workshop', retrieval: 'workshop', port: 'workshop', find: 'workshop', graph: 'workshop', net: 'workshop',
-    settings: 'meta', health: 'core', connect: 'meta', assistant: 'meta', tools: 'meta', logs: 'meta',
-    // v2.589.0（R264 / CFG-2）：设置面总账页归「元信息」类（与设置页同类：都不改剧情，只改视图/机制）。
-    faces: 'meta',
-    desk: 'meta',
-    // v2.301.0（V11 EXV11-1/-3）：新页归属（EXV11-8 双向断言：PAGES ⊂ PAGE_CAT 闭合）
-    boot: 'core', drive: 'meta'
+    overview: 'core', actiondesk: 'core', todo: 'core',
+    world: 'world', people: 'world', enemies: 'world', graph: 'world', map: 'world', travel: 'world', supply: 'world',
+    boot: 'story', events: 'story', director: 'story', beat: 'story', chapter: 'story', storyloop: 'story', drive: 'story',
+    memory: 'history', sediment: 'history', find: 'history', evidence: 'history', retrieval: 'history', parallel: 'history', branchdiff: 'history',
+    settings: 'meta', connect: 'meta', net: 'meta', offline: 'meta', inject: 'meta',
+    health: 'workshop', faces: 'workshop', logs: 'workshop', tools: 'workshop', port: 'workshop', desk: 'workshop', assistant: 'workshop'
   };
   let currentCat = 'core';
 
@@ -516,11 +513,8 @@
   //   删项即红灯）。过滤只发生在**可见性层**（复用 cat 切换的 style.display 机制）。
   const PLAYER_PAGES = ['overview', 'world', 'people', 'events', 'connect', 'settings'];
   let __devMode = __panelState().devMode === true;
-  // v2.255.0 SIMPLIFY-NAV（C3b 探针抓到的真缺陷）：持久化恢复的开发者模式必须装载即全量。
-  //   currentCat 初值 'core'，若不同步切 'all'，devMode:true 的装载只有 core 类 7 页可见
-  //   ——「开了开关、关了面板、再打开，少了 24 页」。
-  if (__devMode) currentCat = 'all';
   let currentPage = __pageOr('overview');
+  if (__devMode) currentCat = PAGE_CAT[currentPage] || 'core';
   let panelEl = null, orbEl = null;
   /** v2.109.0（#7）：上一次「基准面」按下时的性能快照。存在的意义就是**下次能比对**——
    *   没有它，`importSnapshot` 只能与现场自比（恒等），那是看起来有值、其实没有意义的读数。 */
@@ -4902,7 +4896,9 @@ ${emptyDrill}
     //  病：六页的标题都是名词（世界/人物/事件），玩家得先猜这页能回答什么。
     //  只对玩家模式加：开发者模式要的是密度，不是解释。
     const __pageHtml = RENDERERS[currentPage]();
-    stageOut(body, (__devMode ? '' : __askLine(currentPage)) + __pageHtml);
+    const peer = __devMode && ({ map: ['查看行程', 'travel'], travel: ['查看地图', 'map'],
+      settings: ['查看设置面', 'faces'], faces: ['返回设置', 'settings'] })[currentPage];
+    stageOut(body, (__devMode ? '' : __askLine(currentPage)) + (peer ? navBtn(peer[0], peer[1]) : '') + __pageHtml);
     bindBody();
     applySettingSearch();
     try {
@@ -16587,13 +16583,8 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
         WA.ui.goPage('overview');
         return { ok: true, devMode: false, page: 'overview' };
       }
-      // 打开开发者模式时把分类切回「全部」：此前 currentCat 停在离开时的分类上
-      //（玩家模式从 core 类页出发），syncTabs 的分类过滤会把非 core 类的 26 页藏掉，
-      // 表现为「开了开发者模式还是只有 6 页」——开关看着生效、实际没全量。
-      if (__devMode) {
-        currentCat = 'all';
-        panelEl.querySelectorAll('.wa-cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
-      }
+      // 启用后显示当前页所属任务组；「全部」仍可手动选择。
+      if (__devMode) currentCat = PAGE_CAT[currentPage] || 'core';
       syncTabs();
     }
     return { ok: true, devMode: __devMode };
@@ -16625,11 +16616,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       <div class="wa-nav-bar" role="navigation" aria-label="面板导航"><span id="wa-nav-out" class="wa-dim"></span>
         <button class="wa-btn wa-mini" id="wa-nav-back" title="回到上一页，并按离开时的样子还原输入与滚动位（ui/panel-nav.js 的回程栈，有界 8 层）">← 返回</button></div>
       <div class="wa-cat-bar wa-cat-nav" role="tablist" aria-label="面板分类">
-        <button class="wa-cat-btn wa-cat-pill active" data-cat="core" role="tab" aria-selected="true">◈ 核心</button>
-        <button class="wa-cat-btn wa-cat-pill" data-cat="world" role="tab" aria-selected="false">🌐 世界</button>
-        <button class="wa-cat-btn wa-cat-pill" data-cat="workshop" role="tab" aria-selected="false">🧰 工坊</button>
-        <button class="wa-cat-btn wa-cat-pill" data-cat="meta" role="tab" aria-selected="false">⚙️ 元</button>
-        <button class="wa-cat-btn wa-cat-pill" data-cat="all" role="tab" aria-selected="false">≡ 全部</button>
+        ${CATS.map(c => `<button class="wa-cat-btn wa-cat-pill${c.id === currentCat ? ' active' : ''}" data-cat="${c.id}" role="tab" aria-selected="${c.id === currentCat}">${c.icon} ${c.label}</button>`).join('')}
       </div>
       <div class="wa-row wa-page-q-row" style="display:none;"><input id="wa-page-q" class="wa-input" type="search" placeholder="搜页签：输入即跳到第一个匹配（如 记忆 / 伏笔 / 账）" aria-label="搜索页签"/><span id="wa-page-q-hint" class="wa-dim" aria-live="polite"></span></div>
       <div class="wa-tabs">${PAGES.map(p => `<button class="wa-tab" data-page="${p.id}" data-cat="${PAGE_CAT[p.id] || 'core'}">${p.icon} ${p.label}</button>`).join('')}</div>
@@ -16706,12 +16693,12 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       sb.style.display = (currentPage === "settings" || (inp && inp.value.trim().length > 0)) ? "" : "none";
     }
     const pageCat = PAGE_CAT[currentPage] || 'core';
-    if (currentCat !== 'all' && currentCat !== pageCat) {
-      currentCat = pageCat;
-      if (panelEl) {
-        panelEl.querySelectorAll('.wa-cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === currentCat));
-      }
-    }
+    if (currentCat !== 'all') currentCat = pageCat;
+    if (panelEl) panelEl.querySelectorAll('.wa-cat-btn').forEach(b => {
+      const active = b.dataset.cat === currentCat;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
     if (panelEl) {
       panelEl.querySelectorAll('.wa-tab').forEach(t => {
         t.classList.toggle('active', t.dataset.page === currentPage);

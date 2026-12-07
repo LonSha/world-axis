@@ -456,11 +456,32 @@ ok('此刻页实点：守约、救助后赶到、留在渡口失约和中止', f
   click('arrive'); assert.ok(!button('meet')); assert.strictEqual(row().result, '未到');
   W.world.advance(30); draw(); click('meet'); assert.strictEqual(row().result, '未到');
   round = 5; click('meet'); assert.strictEqual(row().result, '到场');
+  function revisit(trust, expected) {
+    assert.ok(!button('reunion'));
+    if (trust != null) assert.ok(W.fondness.apply('渡口的阿舟', { delta: 0.1, trust: trust }).ok);
+    round++; draw(); assert.ok(!row().reunion); click('reunion');
+    assert.ok(row().reunion.line.includes(expected));
+    assert.strictEqual(row().reunion.place, W.world.where('你').place);
+    assert.strictEqual(row().reunion.round, round); const original = row().reunion.line;
+    assert.ok(W.appointment.revisit({ who: '渡口的阿舟', id: row().id, line: '改写' }).repeated);
+    draw(); assert.ok(!button('reunion')); assert.strictEqual(row().reunion.line, original);
+    return original;
+  }
+  assert.ok(revisit(90, '上回你准时到').includes('先托给你'));
+  assert.ok(W.appointment.buildBlock('渡口的阿舟').includes('上回你准时到'));
+  assert.ok(!W.appointment.buildBlock('旁人').includes('[最近的会面]'));
+  assert.ok(!W.appointment.buildBlock().includes('[最近的会面]'));
+  assert.ok(!W.appointment.buildBlock('渡口的阿舟').includes('伤员'));
+  click('seal'); assert.strictEqual(W.store.get().gear.items.filter(x => x.requestKey === 'ferry-seal:' + row().id && x.holder === '你').length, 1);
+  draw(); assert.ok(!button('seal')); click('show'); draw(); assert.ok(!button('show'));
   start(); click('ferry'); assert.strictEqual(W.world.where('你').left, 10); assert.ok(!button('aid'));
   W.world.advance(10); draw(); click('aid'); draw(); assert.ok(!button('aid'));
   assert.strictEqual(W.store.get().careChain.commitments.length, 1); assert.strictEqual(row().result, '未到');
+  click('queue'); assert.strictEqual(W.store.get().careChain.publicQueue.length, 1); draw(); assert.ok(!button('queue')); assert.ok(root.textContent.includes('尚无人接班'));
   click('market'); assert.strictEqual(W.world.where('你').left, 40); W.world.advance(40);
   round = 7; draw(); click('meet'); assert.strictEqual(row().result, '迟到');
+  assert.strictEqual(W.store.get().careChain.breaches.length, 1);
+  const low = revisit(10, '铺子在哪'); assert.ok(low.includes('你提起渡口的伤员')); assert.ok(low.includes('暂时由我拿着')); assert.ok(!button('seal'));
   start(); click('ferry'); W.world.advance(10); round = 7; draw(); assert.ok(!button('miss'));
   round = 8; draw(); click('aid'); click('miss'); assert.strictEqual(row().result, '失约');
   start(); click('market'); W.world.stop('你'); draw(); assert.ok(!button('meet') && !button('ferry')); assert.strictEqual(row().result, '未到');

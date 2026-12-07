@@ -440,6 +440,8 @@ style: false,
     } catch (e) {}
   }
   function recordUninject(trigger, result) {
+    // During CHAT_CHANGED the host names the destination, but slots belong to the source.
+    if (trigger === 'chat-changed') return;
     try {
       __uninjectLedger.push({ at: clockNow('render.inject'), chat: ledgerChatId(), trigger: trigger || 'unknown', ok: !!result.ok, reason: result.reason || null, cleared: result.cleared || [] });
       if (__uninjectLedger.length > 20) __uninjectLedger.splice(0, __uninjectLedger.length - 20);
@@ -1181,6 +1183,10 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       out[k] = { count: engineFailures[k].count, lastMsg: engineFailures[k].lastMsg, lastAt: engineFailures[k].lastAt };
     });
     return out;
+  }
+  function appointmentSpeaker() {
+    const ctx = WA.compat?.context?.();
+    return ctx && ctx.groupId == null && ctx.characterId != null ? ctx.name2 : null;
   }
   function engineFailureCount() {
     return Object.keys(engineFailures).reduce(function (a, k) { return a + engineFailures[k].count; }, 0);
@@ -2045,7 +2051,10 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (vis.threadSprout && WA.threadSprout) { const b = engineCall('threadSprout', function () { return WA.threadSprout.buildBlock(); }); if (b) items.push({ source: '长出来的线', content: b }); }
       if (vis.dormantLadder && WA.dormantLadder) { const b = engineCall('dormantLadder', function () { return WA.dormantLadder.buildBlock(); }); if (b) items.push({ source: '暗线阶梯', content: b }); }
       if (vis.consequenceSchedule && WA.consequenceSchedule) { const b = engineCall('consequenceSchedule', function () { return WA.consequenceSchedule.buildBlock(); }); if (b) items.push({ source: '该来的事', content: b }); }
-      if (vis.appointment && WA.appointment) { const b = engineCall('appointment', function () { return WA.appointment.buildBlock(); }); if (b) items.push({ source: '说好的事', content: b }); }
+      if (vis.appointment && WA.appointment) {
+        const b = engineCall('appointment', function () { return WA.appointment.buildBlock(appointmentSpeaker()); });
+        if (b) items.push({ source: '说好的事', content: b });
+      }
       if (vis.timeLedger && WA.timeLedger) { const b = engineCall('timeLedger', function () { return WA.timeLedger.buildBlock(); }); if (b) items.push({ source: '时间与期限', content: b }); }
       if (vis.hearsayLedger && WA.hearsayLedger) { const b = engineCall('hearsayLedger', function () { return WA.hearsayLedger.buildBlock(); }); if (b) items.push({ source: '听来的', content: b }); }
       if (vis.farAccount && WA.farAccount) { const b = engineCall('farAccount', function () { return WA.farAccount.buildBlock(); }); if (b) items.push({ source: '别处也在走', content: b }); }
@@ -2452,7 +2461,8 @@ wasChars: (function () { const it = items[f.id]; return it && typeof it.content 
         // v0.1.29: 撤销状态回写快照——槽位已清空但证据保留（幂等重放依赖 keys），
         // 诊断读到这里不应再把上一轮注入当作「仍在生效」的活证据
         try {
-          if (WA.store && cleared.length) WA.store.transact(function (d) {
+          // The old cache is still needed for slot keys; never persist it under the new chat ID.
+          if (trigger !== 'chat-changed' && WA.store && cleared.length) WA.store.transact(function (d) {
             if (d.lastInjection) { d.lastInjection.injected = false; d.lastInjection.clearedAt = clockNow('render.inject'); d.lastInjection.clearedBy = trigger || 'manual'; }
           });
         } catch (e) {}

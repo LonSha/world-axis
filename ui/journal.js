@@ -131,7 +131,7 @@
     const facts = arr(s.worldFacts).slice(-5).reverse();
     const currents = arr(s.currents).filter(c => c && c.visibility !== 'hidden').slice(0, 3);
     const nPeople = Object.keys(obj(s.people)).length;
-    if (!clock.label && !bg && !facts.length && !nPeople) return onboarding();
+    if (!clock.label && !bg && !facts.length && !nPeople && !Object.values(obj(s.actors)).some(a => arr(a?.appointments).length)) return onboarding();
     const wx = arr(obj(s.weather).rows).slice(-1)[0];
     const u = openUnread;
     const digest = u.any ? '<button class="wj-digest" data-tab="away"><b>你不在时</b><span>'
@@ -162,12 +162,29 @@
 
   function pageAway(s) {
     const u = openUnread;
-    const chron = arr(s.chronicle).slice(-12).reverse();
+    const rows = arr(s.chronicle);
+    const recent = rows.slice(-12).reverse();
+    const chron = recent.filter(c => c && c.kind !== 'letter');
+    const letters = rows.filter(c => c && c.kind === 'letter' && (c.from === '你' || (c.to === '你' && c.verdict === 'arrived'))).slice(-12).reverse();
+    const round = WA.evolution?.roundOf?.(s);
+    const mail = letters.map(c => {
+      let status = '在途';
+      if (c.verdict === 'arrived') status = '已送达';
+      else if (c.verdict === 'lost') status = '遗失';
+      else if (c.verdict === 'intercepted') status = '被截获';
+      else if (c.verdict) status = '结果待核实';
+      else if (Number.isFinite(c.arriveRound)) status = round >= c.arriveRound ? '已到可投递轮次，尚无送达回执' : '在途 · 最早第 ' + c.arriveRound + ' 轮可投递';
+      const chat = WA.store?.chatId?.();
+      const hand = chat && chat !== 'wa_default' && c.from === '你' && !c.verdict && round >= c.arriveRound && WA.letterPost?.getSettings?.()?.enabled && WA.appointment?.together?.('你', c.to)
+        ? '<button type="button" class="wj-btn wj-btn-sm" data-wj="give-letter" data-chat="' + esc(chat) + '" data-letter="' + esc(c.id) + '">当面交给' + esc(c.to) + '</button>' : '';
+      return '<div class="wj-row"><div class="wj-row-main"><b>' + esc(c.from) + ' → ' + esc(c.to) + ' · ' + status + '</b><span>' + esc(c.content) + '</span>' + hand
+        + (c.verdict === 'arrived' && c.replyText ? '<span>回信：' + esc(c.replyText) + '</span>' : '') + '</div></div>';
+    }).join('');
     const ev = obj(s.evolution);
     const winds = arr(s.rumors).concat(arr(ev.winds)).slice(-6).reverse();
     const factions = arr(ev.factions).slice(0, 8);
     const log = chron.length
-      ? '<ol class="wj-timeline">' + chron.map((c, i) => '<li class="' + (isNew(i, u.chron) ? 'is-new' : '') + '"><div class="wj-tl-head"><b>' + esc(c.title || c.kind || '记事') + (isNew(i, u.chron) ? NEW : '') + '</b>' + cite((c.title || '') + (c.summary ? '：' + c.summary : '')) + '</div>'
+      ? '<ol class="wj-timeline">' + chron.map(c => '<li class="' + (isNew(recent.indexOf(c), u.chron) ? 'is-new' : '') + '"><div class="wj-tl-head"><b>' + esc(c.title || c.kind || '记事') + (isNew(recent.indexOf(c), u.chron) ? NEW : '') + '</b>' + cite((c.title || '') + (c.summary ? '：' + c.summary : '')) + '</div>'
         + (c.summary ? '<div class="wj-tl-body">' + esc(c.summary) + '</div>' : '') + '</li>').join('') + '</ol>'
       : empty('你不在的地方，还没有发生值得记下的事。');
     const wind = winds.length
@@ -175,30 +192,40 @@
       : empty('街头巷尾还没有传开什么。');
     const TONE = { '鼎盛': 'up', '稳固': 'up', '倾轧': 'mid', '困顿': 'down', '衰落': 'down', '瓦解': 'down' };
     const fac = factions.length ? '<div class="wj-chips">' + factions.map(f => '<span class="wj-chip wj-t-' + (TONE[f.status] || 'mid') + '">' + esc(f.name || '?') + (f.status ? '<i>' + esc(f.status) + '</i>' : '') + '</span>').join('') + '</div>' : '';
-    return sec('镜头之外', log) + sec('风声', wind) + (fac ? sec('各方势力', fac) : '');
+    return (mail ? sec('我的口信', mail) : '') + sec('镜头之外', log) + sec('风声', wind) + (fac ? sec('各方势力', fac) : '');
   }
 
   function bond(p) {
     const rel = arr(obj(p.profile).relations);
-    const r = rel.find(x => /user|player|玩家|主角|你/i.test(String(x.target || ''))) || rel[0];
+    const player = WA.compat?.context?.()?.name1;
+    const r = rel.find(x => x && (x.target === player && player || /^(?:user|player|玩家|主角|你|\{\{user\}\})$/i.test(String(x.target || '').trim())));
     if (!r) return '';
-    const bar = (label, v) => { const n = Math.max(0, Math.min(100, Number(v) || 0)); return '<div class="wj-meter"><span>' + label + '</span><i><b style="width:' + n + '%"></b></i></div>'; };
+    const bar = (label, v) => { if ((typeof v !== 'number' && !(typeof v === 'string' && v.trim())) || !Number.isFinite(Number(v))) return ''; const n = Math.max(0, Math.min(100, Number(v))); return '<div class="wj-meter"><span>' + label + '</span><i><b style="width:' + n + '%"></b></i></div>'; };
     return '<div class="wj-meters">' + bar('亲近', r.intimacy) + bar('信任', r.trust) + (Number(r.hostility) > 20 ? bar('敌意', r.hostility).replace('wj-meter"', 'wj-meter wj-meter-hot"') : '') + '</div>';
   }
   function pagePeople(s) {
-    const ppl = Object.values(obj(s.people)).filter(Boolean);
+    const people = obj(s.people);
+    const keys = new Map(Object.entries(people).map(([k, p]) => [p, k]));
+    const ppl = Object.values(people).filter(Boolean);
     if (!ppl.length) return sec('人物', empty('还没有登记的人物。角色在正文里出场后，会自动出现在这里。'));
     ppl.sort((a, b) => (b.lastSeenAt || b.updatedAt || 0) - (a.lastSeenAt || a.updatedAt || 0));
-    const top = ppl[0].lastSeenAt || 0;
-    const here = [], away = [], gone = [];
-    ppl.forEach((p, i) => { const ls = p.lastSeenAt || 0; (i < 3 && ls && ls === top ? here : (!p.location || /不明|未知/.test(p.location) ? gone : away)).push(p); });
+    const here = [], away = [], gone = [], positions = new Map();
+    const tracked = WA.world?.getSettings?.()?.enabled;
+    const me = tracked && WA.world.where('你');
+    ppl.forEach(p => {
+      const pos = tracked && WA.world.where(p.name || p.id);
+      positions.set(p, pos);
+      const colocated = me?.arrived && pos?.arrived && me.place && me.place === pos.place;
+      (colocated ? here : pos?.arrived || pos?.inTransit ? away : gone).push(p);
+    });
     const card = p => {
       const name = p.name || p.id || '无名';
       const known = Object.keys(obj(p.knowledge)).length;
-      const meta = [p.location && ('在 ' + p.location), p.action].filter(Boolean).join(' · ');
+      const pos = positions.get(p);
+      const meta = [pos?.inTransit ? '正前往' + pos.to : pos?.place ? '在 ' + pos.place : '位置未确认', p.action].filter(Boolean).join(' · ');
       return '<details class="wj-card"><summary><span class="wj-avatar">' + esc(String(name).slice(0, 1)) + '</span>'
         + '<span class="wj-card-main"><b>' + esc(name) + '</b><span class="wj-sub">' + esc(meta || '行踪未知') + '</span></span><span class="wj-chev"></span></summary>'
-        + '<div class="wj-card-body">' + bond(p)
+        + '<div class="wj-card-body">' + bond(p) + (p.name && WA.panelPeoplePage?.contactForm?.(keys.get(p), p.name) || '')
         + (p.intent ? '<div class="wj-kv"><span>打算</span><p>' + esc(txt(p.intent, ['text', 'summary'])) + '</p></div>' : '')
         + (p.innerVoice ? '<div class="wj-kv"><span>心声</span><p class="wj-italic">' + esc(txt(p.innerVoice, ['text'])) + '</p></div>' : '')
         + '<div class="wj-kv"><span>所知</span><p>' + (known ? '知道 ' + known + ' 件事——不会知道更多' : '对局势所知甚少') + '</p></div>'
@@ -206,7 +233,7 @@
     };
     const group = (t, list) => list.length ? sec(t, list.map(card).join(''), '<em>' + list.length + '</em>') : '';
     return '<input class="wj-search" type="search" placeholder="找人…" aria-label="搜索人物" data-wj="find"/>'
-      + '<div id="wj-people">' + group('就在身边', here) + group('在别处', away) + group('久未露面', gone) + '</div>';
+      + '<div id="wj-people">' + group('就在身边', here) + group('已有行踪', away) + group('位置未确认', gone) + '</div>';
   }
 
   function pageThreads(s) {
@@ -235,7 +262,7 @@
     return sec('推演', '<button class="wj-btn wj-btn-primary" data-wj="simulate">让世界走一步</button><p class="wj-hint">平时每轮回复后会自动推演，这里可以手动补一次。</p><div class="wj-out" id="wj-out" role="status"></div>')
       + sec('阅读', '<div class="wj-field"><span>底色</span>' + seg('tone', [['ink', '墨'], ['paper', '纸']]) + '</div><div class="wj-field"><span>字号</span>' + seg('size', [['s', '小'], ['m', '中'], ['l', '大']]) + '</div>')
       + sec('连接与机制', '<button class="wj-btn" data-wj="open-connect">配置 API 通道<span>›</span></button><button class="wj-btn" data-wj="open-settings">机制开关与强度<span>›</span></button>')
-      + sec('高级', '<label class="wj-switch"><input type="checkbox" data-wj="dev" ' + (devMode() ? 'checked' : '') + '/><span></span>开发者模式</label><p class="wj-hint">开启后仍从 ◈ 进手札，但会多出「打开完整面板」这一条路（给作者和调试用：世界的每一个零件都在那里）。</p>');
+      + sec('高级', '<label class="wj-switch"><input type="checkbox" data-wj="dev" ' + (devMode() ? 'checked' : '') + '/><span></span>开发者模式</label>' + (devMode() ? '<button type="button" class="wj-btn" data-wj="open-full">打开完整面板<span>›</span></button>' : ''));
   }
   const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, settings: pageSettings };
 
@@ -293,6 +320,17 @@
     let html = '';
     try { html = PAGES[pref.tab](state()); } catch (e) { html = empty('这一页暂时打不开。可以在设置里打开开发者模式看看原因。'); }
     body.innerHTML = '<div class="wj-page">' + html + '</div>';
+    if (pref.tab === 'now' && typeof WA.panelNowPage?.ferryCard === 'function') {
+      const scene = WA.panelNowPage.ferryCard();
+      if (scene) {
+        const slot = doc.createElement('div');
+        slot.dataset.ferryScene = '';
+        slot.innerHTML = scene;
+        body.querySelector('.wj-page').prepend(slot);
+        WA.panelNowPage.bindFerry(body);
+      }
+    }
+    if (pref.tab === 'people') WA.panelPeoplePage?.bindContacts?.(body);
     const b = body.querySelector('.wj-busy'); if (b) b.hidden = !busy;
     const u = openUnread;
     const dots = { away: u.chron + u.rum, now: u.facts, threads: u.fs };
@@ -357,19 +395,38 @@
     if (t.dataset.tab) { go(t.dataset.tab); return; }
     if (t.dataset.pref) { const [k, v] = t.dataset.pref.split(':'); pref[k] = v; save(); render(); return; }
     const a = t.dataset.wj;
+    if (a === 'give-letter') {
+      const chat = WA.store?.chatId?.();
+      if (!chat || chat === 'wa_default' || chat !== t.dataset.chat) return;
+      const row = arr(state().chronicle).find(c => c && c.kind === 'letter' && c.id === t.dataset.letter && c.from === '你');
+      if (!row || row.verdict || !WA.appointment?.together?.('你', row.to)) { render(); toast('现在不能当面交信。'); return; }
+      const ack = WA.letterPost?.deliver?.({ id: row.id, verdict: 'arrived' });
+      const found = arr(state().chronicle).some(c => c && c.kind === 'letter' && c.id === row.id && c.verdict === 'arrived');
+      render(); toast(ack?.ok && found ? '信已交到对方手里。' : '尚未确认送达。'); return;
+    }
     if (a === 'close') open(false);
     else if (a === 'open-connect') openFull('connect');
     else if (a === 'open-settings') openFull('settings');
+    else if (a === 'open-full' && devMode()) openFull('overview');
     else if (a === 'simulate') simulate(t);
   }
+  let manualRequest = null;
   function simulate(btn) {
-    if (busy) return;
-    const p = (function () { try { return WA.backstage && WA.backstage.forceSimulate ? WA.backstage.forceSimulate() : null; } catch (e) { return Promise.reject(e); } })();
-    if (!p) { say('世界还推不动：先在「配置 API 通道」里接上一个模型。'); return; }
+    const chat = WA.store.chatId();
+    if (manualRequest?.chat === chat) return;
+    const req = { chat };
+    manualRequest = req;
+    const show = text => { if (manualRequest === req && WA.store.chatId() === chat) say(text); };
     btn.disabled = true; btn.textContent = '世界正在走…'; say('');
-    Promise.resolve(p).then(r => say(r && r.ok === false ? ('没走成：' + (r.reason || '未知原因')) : '世界走了一步。去「远方」看看发生了什么。'),
-      err => say('没走成：' + ((err && err.message) || err)))
-      .finally(() => { btn.disabled = false; btn.textContent = '让世界走一步'; });
+    Promise.resolve().then(() => WA.backstage?.forceSimulate()).then(async r => {
+      if (r?.queued) {
+        show('已排队，尚未结算。');
+        if (!r.completion) return;
+        r = await r.completion;
+      }
+      show(r?.ok === true ? '本次推演已结算。' : ('未确认结算：' + (r?.reason || '没有回执')));
+    }).catch(err => show('没走成：' + (err?.message || err)))
+      .finally(() => { if (manualRequest === req) manualRequest = null; btn.disabled = false; btn.textContent = '让世界走一步'; });
   }
   function onChange(e) {
     if (e.target.dataset.wj !== 'dev') return;
@@ -452,6 +509,8 @@
     WA.on('backstage:started', () => setBusy(true));
     WA.on('backstage:settled', () => { setBusy(false); badge(); render(); });
     WA.on('backstage:failed', () => setBusy(false, true));
+    // Normal reply settlement can change mail eligibility without a backstage simulation.
+    WA.on('reply:world-updated', () => { if (pref.tab === 'away') render(); });
     ['clock:changed', 'registry:changed', 'chapters:changed'].forEach(ev => WA.on(ev, () => { badge(); render(); }));
     WA.on('chat:changed', () => { pref.seen = null; save(); badge(); render(); });   // 换聊天 = 换世界，刻度重置
   }
