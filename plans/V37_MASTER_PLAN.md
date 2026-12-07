@@ -299,8 +299,8 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 - 玩家面可见 **437** / 不可见 **162**（V37 前 413 / 174）· 可玩类 **421/118** · 基础设施 16/44
 - 读面 35 文件 / **550 ns**（V37 前 530）
 - `reject-code` RJ=0（739/2096/1134/60/947）· `module-cycle` MC=0（边 5788，环 无）· `module-registry` MR=0
-- `dead-export` DE=0（dead 2241 / uiDead 6 / dataOnly 1044 / 证据 2247）· `readings-v2106` pass 61（refs 15746）
-- `export-contract` EXIT=0（44452 ＝ 冻结值）· `ledger-audit` LA=0 · `face-coverage` FC=0 · `impact-select` IS=0
+- `dead-export` DE=0（dead **2260** / uiDead 6 / dataOnly **1052** / 证据 **2266**）· `readings-v2106` pass 61（refs **15768** / ns **745** / 成员 **7404**）
+- `export-contract` EXIT=0（**44573** ＝ 冻结值，两份冻结值同步）· `ledger-audit` LA=0 · `face-coverage` FC=0 · `impact-select` IS=0
 - `version-surface-gate` **pass 14** · `version-consistency` **24 项全过**
 
 ### 7.2 升版（2.646.0 → 2.650.0）
@@ -313,7 +313,9 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 清掉两条**收口前就存在的**旧账：`version-surface-gate` 三条白名单停在 2.645.0（N4 同红）；
 `version-consistency` 的 BUILD_ID 早于 VERSION 引入提交。
 
-### 7.3 留面（不冒领）
+### 7.3 全量回归（收口后重跑）
 
-- 全量回归按纪律在 36 项全绿后统一跑；读数补在本章之后（或下一轮 `ITERATION_LOG`）。
-- 真宿主验收项（需真 SillyTavern 实例）不在本仓可决范围内，届时以 `run.js` 的跳过清单为准。
+- `node --max-old-space-size=8192 tests/run.js` ⇒ **`status: passed` · `code 0` · 通过 52 / 失败 0** · 187 节 · `fullRun: true` · 约 28 分钟 · `signal: null`。
+- 第一次跑的日志咬出一处真缺口：**六台引擎（era-shift / event-collision / route-recompute / interlude-tick / intervention-meter / payoff-deadline）漏进 `engines/tool-diag-tables.js` 的 `MODULE_EXPORTS`** —— 装载面登记了、诊断面看不见。补登记 + 连锁跟位（ns 745 / 成员 7404 / refs 15768 / dead 2260 / chars 44573 / 三本台账版本词）后重跑，「诊断清单覆盖全部磁盘模块」由 ✗ 转 ✓。
+- **仍在的一条 ✗（如实登记，不写成全绿）**：「模块装载清单零缺失」。静差 0（745 条 ns 全部有 `WA.<ns> =`），红在无头环境下宿主模块不加载这一档 —— **收口前即存在**，属环境缺席；`run.js` 的硬判据（脚本 rc / `failures[]`）不受它影响。
+- 真宿主验收项（需真 SillyTavern 实例）不在本仓可决范围内，以 `run.js` 的跳过清单为准。
