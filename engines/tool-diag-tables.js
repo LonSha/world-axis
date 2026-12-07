@@ -1168,6 +1168,14 @@
       'panelMapPage',
       // v2.624.0（CF-1）：角色建档台页同款（无头环境不装载 → optionalMissing）。
       'panelCharForgePage',
+      // 2.650.0（V37 收口补登记）：时间轴页 / 世界页同时事件块两个命名空间。
+      //   四处副本里**只有这一处漏了** —— run.js UI_NS2800 / export-contract 的 OPTIONAL /
+      //   module-cycle-gate 的 UI_NS 三处 B5/B6 落地时都跟了，于是自检报
+      //   「模块装载清单零缺失（缺 2 台：timeline-page → WA.panelTimelinePage ·
+      //   world-collision-block → WA.panelWorldCollisionBlock）」，而这两个在真机上是装了的
+      //   （index.js LOAD_ORDER 有），缺席只发生在无头 harness —— 属**可选缺席**，不是真缺席。
+      'panelTimelinePage',
+      'panelWorldCollisionBlock',
       // v2.542.0：手札 / 工作台外壳（无头环境不装载 → optionalMissing）。
       'journal',
       'console',

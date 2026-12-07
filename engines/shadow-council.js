@@ -160,6 +160,43 @@
     return { ok: true };
   }
 
+  /** 2.650.0（R244 收口）：**补读口**。
+   *  病史：这台引擎此前只有写口与设置 —— 世界页的席次块唯一能说的话是
+   *    「在场但没有读口，所以密议席次这一层仍是接线缺口」。那句 self-report 是真的，
+   *    但它同时意味着**玩家永远看不到密议这一层**（里世界的一部分被关在写口后面）。
+   *  本读口只数不写：代理数 / 越线数 / 死信箱数 / 待取密信 / 累计投递与收取 / 清洗次数。
+   *  走 ownerCall(readOnly:true)，与写口同一条归属通道 —— 读也要能被归因。 */
+  function view() {
+    const cfgNow = settings();
+    const st = STATE || {};
+    const agents = st.agents || {};
+    const drops = st.deadDrops || {};
+    const agentIds = Object.keys(agents);
+    const dropIds = Object.keys(drops);
+    let pending = 0;
+    dropIds.forEach(function (k) {
+      const arr = drops[k];
+      if (Array.isArray(arr)) pending += arr.length;
+    });
+    let exposed = 0;
+    const thr = Number(cfgNow.exposureThreshold) || 80;
+    agentIds.forEach(function (k) {
+      const a = agents[k];
+      if (a && typeof a.exposureRisk === 'number' && a.exposureRisk >= thr) exposed++;
+    });
+    return {
+      ok: true,
+      enabled: !!cfgNow.enabled,
+      exposureThreshold: thr,
+      agents: agentIds.length,
+      exposed: exposed,
+      deadDrops: dropIds.length,
+      pendingLetters: pending,
+      lettersDropped: (stat && stat.lettersDropped) || 0,
+      lettersRetrieved: (stat && stat.lettersRetrieved) || 0,
+      sanitizations: (stat && stat.sanitizations) || 0
+    };
+  }
   function ownerCall(fn, args, readOnly) {
     if (!WA.store || typeof WA.store.withOwnerState !== 'function') return { ok: false, refusal: 'owner-store-unavailable' };
     return WA.store.withOwnerState('shadowCouncil', function (owned) {
@@ -176,6 +213,7 @@
     dropDeadLetter: function () { return ownerCall(dropDeadLetter, arguments, false); },
     retrieveDeadLetters: function () { return ownerCall(retrieveDeadLetters, arguments, false); },
     triggerSanitization: function () { return ownerCall(triggerSanitization, arguments, false); },
+    view: function () { return ownerCall(view, arguments, true); },
     reset: function () { return ownerCall(reset, arguments, false); },
     getSettings: settings
   };

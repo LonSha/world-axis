@@ -1259,7 +1259,7 @@
           const PD = WA.payoffDeadline;
           if (!PD || typeof PD.pay !== 'function') { say('✗ 伏笔台账不可用：engines/payoff-deadline.js 未装载'); return; }
           let w = null;
-          try { w = PD.pay({ id: id, by: '作者', at: (WA.clock && typeof WA.clock.nowAt === 'function') ? WA.clock.nowAt() : Date.now() }); }
+          try { w = PD.pay({ id: id, by: '作者', at: (WA.clock && typeof WA.clock.now === 'function') ? WA.clock.now('settings.payoff') : Date.now() }); }
           catch (e) { say('✗ 标记回收抛错：' + ((e && e.message) || e)); return; }
           if (!w || w.ok !== true) {
             say('✗ 标记回收没落账：' + ((w && w.reason) || '未知原因') + '（这一条仍挂在台账上）');

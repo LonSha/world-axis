@@ -29,7 +29,14 @@ module.exports = async function toolDiagV092(ctx) {
   assert(dg.meta.packageFormat === 'worldaxis-diag' && dg.meta.packageVersion === 2, '诊断包格式标识与版本');
   assert(typeof dg.env === 'object' && dg.env.chatId === 'test_chat_001', '环境节读到 host chatId');
   assert(dg.env.tavernApi.setExtensionPrompt === true, '宿主能力探测：setExtensionPrompt 可用');
-  assert(dg.modules.loadedCount >= 30 && dg.modules.missingCount === 0, '模块装载清单零缺失');
+  // 2.650.0（R244 收口）：红必须**点名**。原先只说「有缺失」，红的现场还得自己去翻
+  //   MODULE_EXPORTS 与装载面的差集 —— 一条读不出"缺谁"的判据，等于把定位工作推给下一个人。
+  assert(dg.modules.loadedCount >= 30 && dg.modules.missingCount === 0,
+    '模块装载清单零缺失' + (dg.modules.missingCount
+      ? '（缺 ' + dg.modules.missingCount + ' 台：'
+        + (dg.modules.missing || []).map(function (x) { return x.file + ' → WA.' + x.key; }).join(' · ')
+        + '）'
+      : ''));
   assert(WA.toolDiag.UI_BINDINGS.filter(g => g.page === 'tools')[0].ids.includes('wa-diag-run'), '自检控件已纳入UI绑定校验清单');
   // 全树盘查：诊断清单必须覆盖磁盘上每一个 js 模块（防漏登记）
   // v2.401.0(OPV23):段文件进了 ui/pages/ 子目录——盘查枚举改递归（扩输入面:磁盘有子目录,盘查就要跟下去,与 ui-gate-sync 的 discoverUIFiles 同口径;判据不动）

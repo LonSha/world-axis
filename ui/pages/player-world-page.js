@@ -236,7 +236,18 @@
       } else {
         out.push('`engines/faction-schism.js` 未装载：这一页看不到「会不会裂」，只看得到「已经裂了怎么分」');
       }
-      if (WA.shadowCouncil && typeof WA.shadowCouncil.view !== 'function') {
+      if (WA.shadowCouncil && typeof WA.shadowCouncil.view === 'function') {
+        // v2.650.0（R244 收口）：读口补齐后这一层不再是「接线缺口」—— 改念现场读数。
+        //   念不出来（抛错 / 非 ok）就明说念不出来，不拿零冒充「还没有密议」。
+        const scv = (function () { try { return WA.shadowCouncil.view(); } catch (e) { return null; } })();
+        if (scv && scv.ok) {
+          out.push('密议：代理 ' + scv.agents + ' 名（越线 ' + scv.exposed + ' / 阈 ' + scv.exposureThreshold + '）'
+            + ' · 死信箱 ' + scv.deadDrops + ' 处 · 待取密信 ' + scv.pendingLetters + ' 封'
+            + '（累计投递 ' + scv.lettersDropped + ' / 收取 ' + scv.lettersRetrieved + '）');
+        } else {
+          out.push('`engines/shadow-council.js` 的读口念不出数（这一层现在没有读数，不是「还没有密议」）');
+        }
+      } else if (WA.shadowCouncil) {
         out.push('`engines/shadow-council.js` 在场但**没有读口**（只有写口与设置）—— 所以密议席次这一层仍是接线缺口');
       }
       return out.join('；');

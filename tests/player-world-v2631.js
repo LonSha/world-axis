@@ -352,6 +352,26 @@ console.log('N 负控制');
   const h7ok = render(code, {}).html, h7 = render(b7, {}).html;
   a(/修它要 钱 20 ·/.test(h7ok), 'N7a 原版：代价原样搬 20');
   a(!/修它要 钱 20 ·/.test(h7) && /修它要 钱 40 ·/.test(h7), 'N7b 页面自己乘一遍 ⇒ 代价判据当场变红');
+
+  // ── M 段（2.650.0 / R244 收口）：密议席次的读口三态 ─────────────────────────
+  //   病史：shadow-council 此前**只有写口**，这一块唯一能说的话是「在场但没有读口，
+  //   所以密议席次这一层仍是接线缺口」—— 一句诚实的 self-report，但玩家永远看不到这一层。
+  //   读口补齐后要判的正是三件事：念得出数／念不出数（如实说念不出）／没有读口（旧话还在）。
+  const scFull = { view: function () { return { ok: true, agents: 2, exposed: 1, exposureThreshold: 80, deadDrops: 1, pendingLetters: 3, lettersDropped: 5, lettersRetrieved: 2 }; } };
+  const hM1 = render(code, { all: Object.assign({}, makeAll(), { shadowCouncil: scFull }) }).html;
+  a(/密议：代理 2 名/.test(hM1), 'M1 有读口：代理数原样搬（代理 2 名）');
+  a(/越线 1 \/ 阈 80/.test(hM1), 'M1b 有读口：越线数与阈值原样搬（越线 1 / 阈 80）');
+  a(/死信箱 1 处 · 待取密信 3 封/.test(hM1), 'M1c 有读口：死信箱与待取密信原样搬（1 处 / 3 封）');
+  a(!/没有读口/.test(hM1), 'M1d 有读口时不再念「没有读口」那句缺口话（旧话只在真缺时出现）');
+  const scThrow = { view: function () { throw new Error('boom'); } };
+  const hM2 = render(code, { all: Object.assign({}, makeAll(), { shadowCouncil: scThrow }) }).html;
+  // M2 的负控制判的是「不拿零冒充读数」，不是「不含那句诚实文案」——
+  //   后者会跟页面自己写的「不是「还没有密议」」自咬（首版就是这么假红的）。
+  a(/读口念不出数/.test(hM2) && !/代理 [0-9]+ 名/.test(hM2), 'M2 读口抛错：明说念不出数，且 html 里不出现任何代理数（零不许冒充读数）');
+  const scWriteOnly = { infiltrateAgent: function () { return { ok: true }; } };
+  const hM3 = render(code, { all: Object.assign({}, makeAll(), { shadowCouncil: scWriteOnly }) }).html;
+  a(/没有读口/.test(hM3), 'M3 只有写口：仍如实念「在场但没有读口」（缺口不因为补了口就假装从没存在）');
+  a(/代理 2 名/.test(hM1) && !/代理 2 名/.test(hM2), 'M4 三态互斥：同一句文案不会在两种状态下同时成立（否则判据恒真）');
 }
 
 console.log('\nPLAYER-WORLD-V2631: ' + (FAIL ? 'FAIL ' + FAIL + ' / ' : 'pass（') + PASS + (FAIL ? '' : ' 项）'));
