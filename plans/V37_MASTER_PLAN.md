@@ -287,3 +287,33 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 - `dead-export` 报 **DE=1**：`beastBond.bond` / `beastBond.register` 的 `tref` 证据失实（账本 8/13，复算 9/17）—— 新锁开始调它们。`--update` 后 DE=0。
 - `ledger-audit` 报 **FAIL UI_BINDINGS**：新控件 `wa-set-payoff-out`（OPV37-12）与 timeline 页四枚（`wa-tl-refresh` / `wa-tl-gaps` / `wa-tl-interlude-run` / `wa-tl-interlude-days`，B6 引擎侧接时间轴页时漏登记）不在 `engines/tool-diag-tables.js` 的守卫表里。补登后 100%。**新控件「渲染出来」不等于「被登记」——守卫表是独立账。**
 - `ledger-audit` 报 **FAIL export-contract**（`chars 44452` vs `frozenChars 43726`）：`tests/run.js` 里的 `const FROZEN2800 = …` 未跟位。跟位后 drift 0。**`export-contract` 这道闸的冻结值有两份：`tests/export_contract.txt` 与 `tests/run.js` 里的常量，改一处不够。**
+
+## 七、V37 收口（v2.650.0 · 36/36）
+
+**36 项全部交付**：18 台引擎（EXV37-01～18）+ 18 项玩家面（OPV37-01～18），六批。
+表内状态列三条纪律（专锁全绿 · 被牵动门禁全绿 · face-coverage 前后读数已取）逐批成立。
+
+### 7.1 收口读数
+
+- 引擎 **681**（V37 前 669 → 681，+12 台；B1–B6 每批的净增都是真引擎，玩家面一律不新建真源）
+- 玩家面可见 **437** / 不可见 **162**（V37 前 413 / 174）· 可玩类 **421/118** · 基础设施 16/44
+- 读面 35 文件 / **550 ns**（V37 前 530）
+- `reject-code` RJ=0（739/2096/1134/60/947）· `module-cycle` MC=0（边 5788，环 无）· `module-registry` MR=0
+- `dead-export` DE=0（dead 2241 / uiDead 6 / dataOnly 1044 / 证据 2247）· `readings-v2106` pass 61（refs 15746）
+- `export-contract` EXIT=0（44452 ＝ 冻结值）· `ledger-audit` LA=0 · `face-coverage` FC=0 · `impact-select` IS=0
+- `version-surface-gate` **pass 14** · `version-consistency` **24 项全过**
+
+### 7.2 升版（2.646.0 → 2.650.0）
+
+逐项提交的标号已用到 2.649.0，manifest 却停在 2.646.0（升版只在收口做）⇒ 收口版取 **2.650.0**，
+不回退已用过的标号。九类锚点一次对齐：manifest / `index.js` VERSION / 账本 version /
+`run.js` `__wantPin293` / BUILD_ID / 39 台 `engines/player-*.js` / 25 条 s3 白名单 /
+12 处 VERSION 交替段 / 本文件状态列。
+
+清掉两条**收口前就存在的**旧账：`version-surface-gate` 三条白名单停在 2.645.0（N4 同红）；
+`version-consistency` 的 BUILD_ID 早于 VERSION 引入提交。
+
+### 7.3 留面（不冒领）
+
+- 全量回归按纪律在 36 项全绿后统一跑；读数补在本章之后（或下一轮 `ITERATION_LOG`）。
+- 真宿主验收项（需真 SillyTavern 实例）不在本仓可决范围内，届时以 `run.js` 的跳过清单为准。

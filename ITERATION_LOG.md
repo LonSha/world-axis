@@ -1,3 +1,27 @@
+### R244 · 2026-12-07 · v2.650.0：V37 收口 —— 36 项（18 台引擎 + 18 项玩家面）六批交完
+- **起点是一条已经被拆到第七批的计划，和一条「36 项完成前不跑全量回归」的硬约束**。计划把 36 项切成 B1–B6 六批，每批只跑「自己那把专锁 + 被它牵动的门禁」；全量回归留到最后统一跑。本轮是 B6 的最后一批（十项），也是整条线的收口。
+- **B6 十项一次交完**：EXV37-16 `payoff-deadline`（埋了就要还：期限 / 超期 / 还款幂等 / 未定期限单列）/ EXV37-17 `interlude-tick`（一次汇总三源：计息 / 伤病 / 催收，产出 `changes[]` + `gaps[]`）/ EXV37-18 `intervention-meter`（分母 `declare` / 分子 `land` / 比率 0÷0 ⇒ null）+ 七项玩家面（继承分家 / 兽契指令 / 还账按钮 / 四路检索 / 快照差异 / 用量自己看 / 空态引导）。**十项落地后引擎总数 681 一台没涨** —— 七项玩家面全走既有读口，这是铁律 7 最直接的读数。
+- **计划稿的落点会错，必须现场核对导出面**。OPV37-10 计划写「接 `dynastic-lineage`」，实测那台只导出 `bindLineage`/`conveneSuccession`/`claimPrivilege`/`reset`/`getSettings` —— **一个读口都没有**；且 `inheritance-event.js` 头注第 26 行明写「不写血脉拓扑：dynastic-lineage 的父子关系一个字都不动（那台是结构账，本台是事件账）」。硬接就是给「谁是谁家的人」立第二个真源，改接 `inheritanceEvent.view()/read()`。
+- **读面故意省掉的字段是它划的边界，不是它漏了**（同一晚咬了三次）：
+  - `beastWill.view()` 每头兽只吐 `last` ⇒「一头兽连下三令看三档判决」有一档恒缺。改**三头兽各占一档**（灰 refuse 15 freeze / 独眼 misread 40 / 三眼 obey 65）才真三档。
+  - `view().count` 是**兽的头数不是令的条数**，拿它数令永远得 1（假红）；令的条数只在 `read({beast}).count` 上。
+  - `view()` **不含 `backlash`**（不听还得分咬人 / 逃走 / 僵着），只能在 `read().last.backlash` 上取；`read()` 也**不吐 `claimedAt`**，认领真落账只能直接看账 `store.get().inheritanceEvent.items[id].claimedAt`。
+- **空态引导要接在 `empty()` 出口上，不是页面尾部拼一行**。第一版接在 `render` 尾部（`if (!allHit && looksEmpty(html)) html += emptyGuide(...)`），19 条判据里 `D4c` 报「实 1 页跳了」—— 有些页的空态走的不是那一条 `return`。改成接进 `empty()` 本身后 24 页只要走 empty 就都带上，`looksEmpty()` 一并删掉。**逼出这个改法的是判据「逐页扫」而不是「抽查两页」。**
+- **真点击链路连错五次**（`tests/v37-op11-v2649.js` 把 `ui/journal.js` 求值进 mini-DOM 并真点按钮）：① `journal.js` 走 `__noDom` 空壳 ⇒ 补 `createDocumentFragment` + `toggleAttribute` + `Element.prototype.prepend`；② 页签 `data-tab="action"` 不存在（真值 **`act`**，24 个页签实测枚举）；③ `view()` 只报下过令的兽，光 `register` 不产行 ⇒ 先垫一令；④ 点击被 `dispatchEvent` 的 try/catch 吞掉 —— `do-order` 第一句 `preventDefault()`，而夹具事件对象没有它；⑤ 拿 `view().count` 数令（见上）。最终 39/39。
+- **照出来三处真实缺口（都不是本批功能，是本批的门禁先咬到的）**：
+  - `dead-export` **DE=1**：`beastBond.bond` / `beastBond.register` 的 `tref` 证据失实（账本 8/13，复算 9/17）—— 新锁开始调它们。`--update` 后 DE=0。
+  - `ledger-audit` **FAIL UI_BINDINGS**：新控件 `wa-set-payoff-out` 与 timeline 页四枚（B6 引擎侧接时间轴页时漏登记）不在 `engines/tool-diag-tables.js` 的守卫表里。**「渲染出来」不等于「被登记」，守卫表是独立账。**
+  - `ledger-audit` **FAIL export-contract**（`chars 44452` vs `frozenChars 43726`）：`tests/run.js` 的 `const FROZEN2800` 未跟位。**这道闸的冻结值有两份，改一处不够。**
+- **收口升版（本轮的另一半工作）**：manifest 停在 2.646.0 而逐项提交的标号已经用到 2.649.0 ⇒ 收口版取 **2.650.0**（不回退已用过的标号）。一次对齐九类锚点：manifest / `index.js` VERSION / `tests/module-registry-ledger.json` version / `tests/run.js` `__wantPin293` / BUILD_ID / 39 台 `engines/player-*.js` 的 VERSION / 25 条 s3 历史专锁的版本白名单 / 12 处 VERSION 正则交替段 / 计划书状态列。
+- **收口前的旧账如实登记**：`version-surface-gate` 在 2.646.0 上**本来就是红的**（`s3-tx2`/`s3-tx3` 三条白名单停在 2.645.0，`N4 stale-whitelist` 同红）；`version-consistency` 的 BUILD_ID 判据也是红的（BUILD_ID 指向 2.645.0 的提交，早于 VERSION=2.646.0 的引入提交）—— 两条都是「升版只改一处」的历史残留，本轮一并清掉。
+- **升版脚本踩的两个坑**：
+  - **交替段结尾有两种形态**：`|646)\.0'` 与 `|646)\.0$/`。只按前者扫会漏掉 `s3-b2-e2-v2182.js:145` 一处，`version-surface-gate` 当场把这一行点名（这正是「逐条点名」比「一共几条」有用的地方）。
+  - **白名单补位的 lookahead 不算分组**：`('...')(\])(?![^\n]*...)` 里第三段是非捕获前瞻，`mo.group(3)` 直接 `IndexError` —— 脚本崩在第 75 行，而前 5 步（manifest / index / ledger / run.js / 39 台引擎）已经写盘。**批量脚本要么全写要么全不写，这一步没有做到，靠「第二步只做剩下的」补回来。**
+- **专锁读数（36 项，各带负控制）**：ex01 44/44 · ex02 43/43 · ex03 35/35 · ex04 38/38 · ex05 37/37 · ex06 42/42 · ex07 47/47 · ex08 44/44 · ex09 40/40 · ex10 ✓ · ex11 65/65 · ex12 58/58 · ex13 30/30 · ex14 41/41 · ex15 34/34 · ex16 37/37 · ex17 31/31 · ex18 34/34 · op04 71/71 · op05 34/34 · op06 59/59 · op07 69/69 · op08 92/92 · op10 38/38 · op11 39/39 · op12 33/33 · op13 30/30 · op14 30/30 · op15 26/26 · op16 28/28 · op17 31/31 · op18 19/19；OPV37-01/02/03/09 的四条并入 `player-world-v2631`（69/69）与 `player-action-v2626`（141/141）。
+- **被牵动门禁（收口读数）**：`reject-code` RJ=0（产品 739 / 码 2096 / 见证 1134 / 死表 60 / 基线 947，**36 项未新增一个静默码**）· `module-cycle` MC=0（文件 771 / 提供方 814（账本 732）/ 读面 790 / 边 **5788**（装载 674 / 调用 5114）/ LOAD_ORDER 710 / 定性 28/28 / 环 无 / 恒等式 平）· `module-registry` MR=0 · `dead-export` DE=0（dead 2241 / uiDead 6 / dataOnly **1044** / 证据 2247）· `readings-v2106` **pass 61**（refs **15746** / ns 739 / 成员 7368）· `ledger-audit` **LA=0**（四道全 PASS）· `export-contract` EXIT=0（chars 44452 ＝ frozenChars，drift 0）· `face-coverage` FC=0（引擎 **681** · 有自述 ns **599** · 玩家面可见 **437** / 不可见 **162** · 可玩类 **421/118** · 基础设施 16/44 · 读面 35 文件 **550 ns**）· `impact-select` IS=0 · `loose-readings` 全绿 · `consumer-types` 0 · `o8-consumer-gate` 38/38 · `ns-consumer-ledger` 72 项 · `version-surface-gate` **pass 14** · `version-consistency` 24 项全过。
+- **V37 六个批次的读者视角一句话**：B1 关系有走向 · B2 势力会分修追 · B3 钱有过程 · B4 身体与认知有状态 · B5 时间走了世界跟着变 · B6 叙事会催收 + 找得到 + 空白处会说话。
+- **全量回归**：按纪律在 36 项全绿后统一跑；本轮读数见下一轮段落（不在此处冒领）。
+
 ### R243 · 2026-11-13 · v2.402.0：缝异空间 V1.4 —— 三台账本引擎（会话生命周期 / 跨聊天摘要 / 聊天文件回收站）
 - **起点是两份材料，不是一个想法**：「异空间 V1.4」酒馆助手脚本（225140 字符 / 2109 行）+ V1.0 图解教程（docx，232 段 / 19 图）。要求是「看看里面有什么能缝进 WorldAxis、做一次 0.1 的更新」。
 - **缝合纪律的第一条是不缝重复轮子**。逐项比对后判定四块**不缝**，因为本仓已有对应实现：昼夜双主题 → `ui/theme-switch.js`；氛围滤镜 → `ui/cyberpunk-theme.js`；自动标题 → `engines/summarizer.js`；诊断面板 → `engines/tool-diag.js` + `engines/inject-inspector.js`。缝进来只会多一个「两套实现各自漂移」的死面。

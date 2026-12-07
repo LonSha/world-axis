@@ -29,7 +29,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.646.0';
+  const VERSION = '2.650.0';
   const LS_KEY = 'worldaxis_playerDeck_settings_v1';
   const DEF = { enabled: true, maxRows: 40 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerDeck', bounds: { maxRows: [8, 100] } };
