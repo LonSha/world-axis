@@ -30,6 +30,15 @@
     'engines/pursuit-chain.js': 'pursuitChain',   // 2.524.0: OPV29-25 脚手架生成
     'engines/institution-repair.js': 'institutionRepair',   // 2.524.0: OPV29-25 脚手架生成
     'engines/schism-seats.js': 'schismSeats',   // 2.524.0: OPV29-25 脚手架生成
+    // 2.650.0（V37 收口补登记）：六台引擎此前只进了 index.js 的 LOAD_ORDER 与 tests/run.js 的
+    //   LOAD 面，没进这张表 ⇒ 诊断包里看不到它们（自检报「诊断清单覆盖全部磁盘模块」缺 6 台）。
+    //   这是全量回归日志当场咬出来的：注册了装载面 ≠ 进了诊断面，两张名单是两张账。
+    'engines/era-shift.js': 'eraShift',   // 2.650.0: V37-B5 补登记
+    'engines/event-collision.js': 'eventCollision',   // 2.650.0: V37-B5 补登记
+    'engines/route-recompute.js': 'routeRecompute',   // 2.650.0: V37-B5 补登记
+    'engines/interlude-tick.js': 'interludeTick',   // 2.650.0: V37-B6 补登记
+    'engines/intervention-meter.js': 'interventionMeter',   // 2.650.0: V37-B6 补登记
+    'engines/payoff-deadline.js': 'payoffDeadline',   // 2.650.0: V37-B6 补登记
     'engines/beast-will.js': 'beastWill',   // 2.524.0: OPV29-25 脚手架生成
     'engines/inheritance-event.js': 'inheritanceEvent',   // 2.524.0: OPV29-25 脚手架生成
     'engines/affection-decay.js': 'affectionDecay',   // 2.524.0: OPV29-25 脚手架生成
