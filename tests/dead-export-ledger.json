@@ -602,14 +602,6 @@
       "tref": 0,
       "own": 4
     },
-    "appearance.read": {
-      "reason": "test-only",
-      "detail": "engines/appearance.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/appearance.js",
-      "refs": 0,
-      "tref": 1,
-      "own": 4
-    },
     "appearance.register": {
       "reason": "test-only",
       "detail": "engines/appearance.js 内部自用、外部零引用（过度导出）",
@@ -898,14 +890,6 @@
       "tref": 0,
       "own": 1
     },
-    "attireState.read": {
-      "reason": "self-only",
-      "detail": "engines/attire-state.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/attire-state.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
-    },
     "attireState.reset": {
       "reason": "self-only",
       "detail": "engines/attire-state.js 内部自用、外部零引用（过度导出）",
@@ -945,14 +929,6 @@
       "refs": 0,
       "tref": 0,
       "own": 6
-    },
-    "attireState.update": {
-      "reason": "self-only",
-      "detail": "engines/attire-state.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/attire-state.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "auditLog.byAction": {
       "reason": "self-only",
@@ -4474,6 +4450,62 @@
       "tref": 0,
       "own": 3
     },
+    "disguiseWrite.dropMask": {
+      "reason": "test-only",
+      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/disguise-write.js",
+      "refs": 0,
+      "tref": 6,
+      "own": 5
+    },
+    "disguiseWrite.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/disguise-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "disguiseWrite.reset": {
+      "reason": "test-only",
+      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/disguise-write.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "disguiseWrite.setAttire": {
+      "reason": "test-only",
+      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/disguise-write.js",
+      "refs": 0,
+      "tref": 9,
+      "own": 3
+    },
+    "disguiseWrite.setMask": {
+      "reason": "test-only",
+      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/disguise-write.js",
+      "refs": 0,
+      "tref": 12,
+      "own": 5
+    },
+    "disguiseWrite.setSettings": {
+      "reason": "test-only",
+      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/disguise-write.js",
+      "refs": 0,
+      "tref": 4,
+      "own": 3
+    },
+    "disguiseWrite.stat": {
+      "reason": "test-only",
+      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/disguise-write.js",
+      "refs": 0,
+      "tref": 12,
+      "own": 23
+    },
     "divinationCraft.cast": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
@@ -6794,6 +6826,46 @@
       "tref": 1,
       "own": 3
     },
+    "identityRead.compose": {
+      "reason": "self-only",
+      "detail": "engines/identity-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/identity-read.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "identityRead.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/identity-read.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "identityRead.reset": {
+      "reason": "test-only",
+      "detail": "engines/identity-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/identity-read.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "identityRead.setSettings": {
+      "reason": "test-only",
+      "detail": "engines/identity-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/identity-read.js",
+      "refs": 0,
+      "tref": 4,
+      "own": 3
+    },
+    "identityRead.stat": {
+      "reason": "test-only",
+      "detail": "engines/identity-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/identity-read.js",
+      "refs": 0,
+      "tref": 2,
+      "own": 11
+    },
     "ideologyMemetics.getRegionalMemeStatus": {
       "reason": "self-only",
       "detail": "engines/ideology-memetics.js 内部自用、外部零引用（过度导出）",
@@ -8658,14 +8730,6 @@
       "tref": 0,
       "own": 7
     },
-    "masks.dropMask": {
-      "reason": "test-only",
-      "detail": "engines/masks.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/masks.js",
-      "refs": 0,
-      "tref": 2,
-      "own": 3
-    },
     "masks.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -8673,22 +8737,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "masks.read": {
-      "reason": "test-only",
-      "detail": "engines/masks.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/masks.js",
-      "refs": 0,
-      "tref": 3,
-      "own": 4
-    },
-    "masks.setMask": {
-      "reason": "test-only",
-      "detail": "engines/masks.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/masks.js",
-      "refs": 0,
-      "tref": 6,
-      "own": 3
     },
     "masks.setSettings": {
       "reason": "test-only",
@@ -10554,14 +10602,6 @@
       "tref": 0,
       "own": 3
     },
-    "personaAnchor.getAnchor": {
-      "reason": "self-only",
-      "detail": "engines/persona-anchor.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/persona-anchor.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 5
-    },
     "personaAnchor.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12242,14 +12282,6 @@
       "tref": 1,
       "own": 3
     },
-    "powerAnchor.get": {
-      "reason": "self-only",
-      "detail": "engines/power-anchor.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/power-anchor.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 7
-    },
     "powerAnchor.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -12257,14 +12289,6 @@
       "refs": 0,
       "tref": 0,
       "own": 1
-    },
-    "powerAnchor.list": {
-      "reason": "self-only",
-      "detail": "engines/power-anchor.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/power-anchor.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
     },
     "powerAnchor.round": {
       "reason": "self-only",
@@ -15641,6 +15665,38 @@
       "refs": 0,
       "tref": 0,
       "own": 8
+    },
+    "standing.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/standing.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "standing.reset": {
+      "reason": "test-only",
+      "detail": "engines/standing.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/standing.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "standing.setSettings": {
+      "reason": "test-only",
+      "detail": "engines/standing.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/standing.js",
+      "refs": 0,
+      "tref": 4,
+      "own": 3
+    },
+    "standing.stat": {
+      "reason": "test-only",
+      "detail": "engines/standing.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/standing.js",
+      "refs": 0,
+      "tref": 3,
+      "own": 11
     },
     "stealthInfiltration.registerGuard": {
       "reason": "test-only",

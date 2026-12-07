@@ -1,14 +1,14 @@
 {
  "version": "2.650.0",
- "loadOrderCount": 710,
+ "loadOrderCount": 713,
  "lazyCount": 63,
- "loadedCount": 724,
+ "loadedCount": 727,
  "uiCount": 49,
- "nsCount": 732,
+ "nsCount": 735,
  "totals": {
-  "loadEdges": 680,
+  "loadEdges": 686,
   "hardEdges": 0,
-  "callRefs": 1087,
+  "callRefs": 1093,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -139,6 +139,7 @@
     "engines/director-redline.js",
     "engines/director-review.js",
     "engines/director.js",
+    "engines/disguise-write.js",
     "engines/divination-craft.js",
     "engines/dormant-ladder.js",
     "engines/dream.js",
@@ -201,6 +202,7 @@
     "engines/history-provenance.js",
     "engines/history-search.js",
     "engines/human-realism.js",
+    "engines/identity-read.js",
     "engines/import-kind.js",
     "engines/inheritance-event.js",
     "engines/inject-budget-tables.js",
@@ -474,6 +476,7 @@
     "engines/stage.js",
     "engines/stale-guard.js",
     "engines/stall.js",
+    "engines/standing.js",
     "engines/state-pollution-filter.js",
     "engines/stealth-infiltration.js",
     "engines/storage-forecast.js",
@@ -680,6 +683,7 @@
     "engines/director-redline.js",
     "engines/director-review.js",
     "engines/director.js",
+    "engines/disguise-write.js",
     "engines/dormant-ladder.js",
     "engines/dynastic-lineage.js",
     "engines/eccentric-threads.js",
@@ -698,6 +702,7 @@
     "engines/hazard.js",
     "engines/hearsay-ledger.js",
     "engines/human-realism.js",
+    "engines/identity-read.js",
     "engines/inject-delta.js",
     "engines/inject-tier.js",
     "engines/institutional-schism.js",
@@ -795,6 +800,7 @@
     "engines/somatic-trauma.js",
     "engines/stage-presence.js",
     "engines/stage-session.js",
+    "engines/standing.js",
     "engines/story-rhythm.js",
     "engines/summarizer-adapter.js",
     "engines/summarizer.js",
@@ -929,6 +935,7 @@
     "engines/director-redline.js",
     "engines/director-review.js",
     "engines/director.js",
+    "engines/disguise-write.js",
     "engines/divination-craft.js",
     "engines/dormant-ladder.js",
     "engines/dream.js",
@@ -985,6 +992,7 @@
     "engines/history-provenance.js",
     "engines/history-search.js",
     "engines/human-realism.js",
+    "engines/identity-read.js",
     "engines/import-kind.js",
     "engines/inheritance-event.js",
     "engines/inject-budget-tables.js",
@@ -1250,6 +1258,7 @@
     "engines/stage.js",
     "engines/stale-guard.js",
     "engines/stall.js",
+    "engines/standing.js",
     "engines/state-pollution-filter.js",
     "engines/stealth-infiltration.js",
     "engines/storage-forecast.js",
@@ -13736,6 +13745,75 @@
    ],
    "ghostRefs": [],
    "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/identity-read.js": {
+   "ns": [
+    "identityRead"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_identity_read_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/standing.js": {
+   "ns": [
+    "standing"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_standing_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/disguise-write.js": {
+   "ns": [
+    "disguiseWrite"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_disguise_write_settings_v1"
+   ],
    "consumedBy": []
   },
   "engines/polish-bridge.js": {

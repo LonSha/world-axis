@@ -505,6 +505,28 @@ function runWitness(WA, opts) {
       return EvQ.schedule({ id: 'wit-bad-impact', title: '越界震级', kind: 'once', impact: 99 }).reason;
     });
   }
+  // ── v2.651.0（V38 B1）：disguise-write 的两个「owner 缺席」拒收码 ──────────
+  //   为什么必须见证而不是丢进死表：它们在产品里**确实可达** —— 只要 owner
+  //   （`masks` / `attire-state`）因装载顺序、被 evict 或设置关闭而不在场，
+  //   包装层的写口就会如实回这两个码。而「包装层在场、owner 不在场」正是最容易被
+  //   写成「假装换上了」的一格，所以见证要真的把 owner 摘掉、再调一次真 API。
+  //   收卷：两段都 try/finally 还原 —— 后面的见证看不到「被人摘掉过 owner 的 WA」。
+  {
+    want('masks-unavailable',
+      'V38 B1：disguise-write 在 masks 不在场时如实拒收（不假装戴上/摘下了面具）');
+    want('attire-unavailable',
+      'V38 B1：disguise-write 在 attire-state 不在场时如实拒收（不假装换过衣服）');
+    trip('masks-unavailable', function () {
+      const kept = WA.masks;
+      try { WA.masks = undefined; return WA.disguiseWrite.setMask('见证', { face: '甲', tell: '乙' }).reason; }
+      finally { WA.masks = kept; }
+    });
+    trip('attire-unavailable', function () {
+      const kept = WA.attireState;
+      try { WA.attireState = undefined; return WA.disguiseWrite.setAttire({ who: '见证' }).reason; }
+      finally { WA.attireState = kept; }
+    });
+  }
   // v2.645.0（R338）：静默期拒收的码。**它原本叫 `quiet`** —— 与成功面既有的 `quiet`
   //   （`engines/day-route.js` 的「这一段真的没人动」= 正常态）**同名异义**。全量回归当场
   //   把它从成功面拽到拒收面（同一符号有 falseSites 就整条算拒收），于是 `explain('quiet')`

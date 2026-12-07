@@ -39,6 +39,9 @@
     'engines/interlude-tick.js': 'interludeTick',   // 2.650.0: V37-B6 补登记
     'engines/intervention-meter.js': 'interventionMeter',   // 2.650.0: V37-B6 补登记
     'engines/payoff-deadline.js': 'payoffDeadline',   // 2.650.0: V37-B6 补登记
+    'engines/identity-read.js': 'identityRead',   // 2.651.0: V38-B1 EXV38-01 形象合读
+    'engines/standing.js': 'standing',   // 2.651.0: V38-B1 EXV38-02 观感/名声
+    'engines/disguise-write.js': 'disguiseWrite',   // 2.651.0: V38-B1 EXV38-03 换装/易容写口
     'engines/beast-will.js': 'beastWill',   // 2.524.0: OPV29-25 脚手架生成
     'engines/inheritance-event.js': 'inheritanceEvent',   // 2.524.0: OPV29-25 脚手架生成
     'engines/affection-decay.js': 'affectionDecay',   // 2.524.0: OPV29-25 脚手架生成

@@ -116,14 +116,14 @@ node tools/desk-coverage.js  | head -20   # → routable 242 / wired 364 / reado
 
 ## 四、批次（六组各一批，无人值守推进顺序）
 
-| 批 | 引擎（3） | 玩家面（3） | 主题 |
-| :--- | :--- | :--- | :--- |
-| **B1** | EXV38-01/02/03 | OPV38-01/02/03 | 形象与身份：你在别人眼里不是一串属性 |
-| **B2** | EXV38-04/05/06 | OPV38-04/05/06 | 传闻与认知：知道有时间、有来路、会过期 |
-| **B3** | EXV38-07/08/09 | OPV38-07/08/09 | 群体与场所：人一多规则就变 |
-| **B4** | EXV38-10/11/12 | OPV38-10/11/12 | 行动与演练：先试算再落子 |
-| **B5** | EXV38-13/14/15 | OPV38-13/14/15 | 节奏与悬念：张弛能看见能调 |
-| **B6** | EXV38-16/17/18 | OPV38-16/17/18 | 世界演化与平行：世界在变且不止一条 |
+| 批 | 引擎（3） | 玩家面（3） | 主题 | 状态 |
+| :--- | :--- | :--- | :--- | :--- |
+| **B1** | EXV38-01/02/03 | OPV38-01/02/03 | 形象与身份：你在别人眼里不是一串属性 | **引擎 3/3 已交付**（`identity-read` / `standing` / `disguise-write`，各带专锁）；**玩家面 1/3**（形象与观感块已上人物页；换装·易容按钮、单人行观感仍待接） |
+| **B2** | EXV38-04/05/06 | OPV38-04/05/06 | 传闻与认知：知道有时间、有来路、会过期 | 未启 |
+| **B3** | EXV38-07/08/09 | OPV38-07/08/09 | 群体与场所：人一多规则就变 | 未启 |
+| **B4** | EXV38-10/11/12 | OPV38-10/11/12 | 行动与演练：先试算再落子 | 未启 |
+| **B5** | EXV38-13/14/15 | OPV38-13/14/15 | 节奏与悬念：张弛能看见能调 | 未启 |
+| **B6** | EXV38-16/17/18 | OPV38-16/17/18 | 世界演化与平行：世界在变且不止一条 | 未启 |
 
 ## 五、版本口径
 
@@ -139,3 +139,23 @@ node tools/desk-coverage.js  | head -20   # → routable 242 / wired 364 / reado
   不为了凑 36 项而造重复模块（铁律 7 优先于项数）。
 - **K3（说不清）** 的完整「归因链」不在本 36 项内：本计划只在每项读口里带上「这个值来自哪几台」的一行 `sources[]`，
   完整的跨引擎因果解释留待 V39。
+
+## 七、进度台账（每批收口回填，只写现场读数）
+
+### B1 · 形象与身份（v2.651.0）
+
+| 项 | 交付物 | 现场读数（可复算） |
+| :--- | :--- | :--- |
+| EXV38-01 | `engines/identity-read.js` + `tests/v38-ex01-v2651.js`（41 项，5 条负控制） | 四台（appearance / attire-state / masks / persona-anchor）从「各存一段」变「经 `identityRead.view()` 可合成一张卡」；零 transact（源码无 `store.transact`），合读前后 store 快照逐字节相同 |
+| EXV38-02 | `engines/standing.js` + `tests/v38-ex02-v2651.js`（43 项，5 条负控制） | `powerAnchor.get` 的 band 0…5 派生成六档措辞；返回体固定带 `derivedFrom:'powerAnchor'` 与「真评价属 K3（V39）」，查无/未装载都如实报，不补默认档 |
+| EXV38-03 | `engines/disguise-write.js` + `tests/v38-ex03-v2651.js`（51 项，5 条负控制） | `masks` / `attire-state` 从「只有读」变「玩家有写口」：`setMask` / `dropMask` / `setAttire` 透传 owner（零 transact、零 draft.），owner 拒收码原样透传，成功带 `rebroadcast:'pending'`（他人认知刷新留 V39） |
+| OPV38-01 | `ui/pages/player-world-page.js` 的 `blockV38Faces`（`IDS` 加 `faces38`，块数 15 → 16） | 人物页出现「形象与观感」块：三台各一行字面读点，四态（缺席 / 读不出 / 拒收 / 在场）逐台判；`tests/player-world-v2631.js` 87 项绿 |
+| OPV38-02 | 未接 | 行动桌的换装/易容按钮（写口已 routable，UI 入口留 B1 尾批） |
+| OPV38-03 | 未接 | 人物页单人行的「他眼里的我」（`standing.view(who)` 已可调，UI 入口留 B1 尾批） |
+
+**装载面跟位**（本轮真动到的读数，逐条取法可复算）：
+`tests/module-registry-ledger.json` → loadOrderCount 713 / lazyCount 63 / loadedCount 727 / nsCount 735 / callRefs 1093；
+`tests/opv29-z1-04-v2529.js`（eager 713 / loaded 727）、`tests/settle-v2830.js`（nsCount 735 / loaded 727 / loadEdges 686 / callRefs 1093）同步跟位；
+`tests/dead-export-ledger.json` 与 `tests/consumer-ledger.json`（+3 条 getSettings，如实登记为 settings-registry-only）走 `--update` / `--register` 重建，未手改。
+
+**顺带跟位（并如实记账，不掩盖）**：`tests/segment-extract-v2400.js` 的四条读数（测试文件面 773 → 808、面板面 19925 → 19962、panel.js 17258 → 17295、run.js 阈值 1583 → 1506）与 `tests/u4-export-lifecycle-v2191.js` 的 `KNOWN_OVERDUE_DEBT` 460 → 488 —— 其中大部分差额**发生在 HEAD 上**（V37 交付批落了文件但本锁未跟位），本批一次按实测跟到位，理由逐条写在常量上方。

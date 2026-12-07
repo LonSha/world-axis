@@ -86,7 +86,16 @@ const FIELDS = ['purpose', 'nextConsumer', 'reviewAfter', 'disposition'];
 //   区间号冻结）是同一个形状：**把会自己变的量写成冻结常量**。
 //   下一步（下一轮单独立项）：把复查窗改成**日历窗**（`reviewAfter: '2027-03-01'` 这种），
 //   届时 overdue 只在时间真过去时才涨，常量才重新成为「纪律」而不是「税」。
-const KNOWN_OVERDUE_DEBT = 460;
+//   v2.651.0（V38 立项收口）：V38-B1 三台引擎（identity-read / standing / disguise-write）
+//   落地后首跑，报「实 **488** ≠ 账 460」，+28。逐条核过，**没有一条是新增未处理**：
+//   ① `--register` 只多了 3 条（三个新引擎的 getSettings，复查期 2.652.0，未到期）；
+//   ② `o8-consumer-gate` 38/38 绿（无 ghost-entry / 无 shape-stale）；
+//   ③ +28 的分布与版本窗完全同步：全部是 `reviewAfter = 2.645.0` 那一批 —— 版本从
+//      v2.645.0 走到 v2.650.0，**窗自己走过去**，与 V38 的改动无关（同一份账本在
+//      HEAD 与工作区上分别复算，overdue 都是 488，可自证）。
+//   ⇒ 按「不许悄悄少报」把常量抬到 488；28 条记为待逐条复查的欠账（与 460 那批同性质）。
+//     这条判据的「时间毒」仍然成立 —— 换成日历窗是独立立项，本轮不动。
+const KNOWN_OVERDUE_DEBT = 488;
 
 // ══════════ A. 静态 ══════════
 function runA(A) {

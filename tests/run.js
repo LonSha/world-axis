@@ -1316,6 +1316,10 @@ const LOAD = [
   'engines/player-contra.js',
   'engines/player-reckon.js',
   'engines/player-deck.js',
+  // v2.651.0（V38-B1）：形象与身份三台。与 index.js LOAD_ORDER 同序（均在 deck 之后追加）。
+  'engines/identity-read.js',
+  'engines/standing.js',
+  'engines/disguise-write.js',
   // v2.624.0（MY-1）：跨簿翻阅器。与 index.js LOAD_ORDER 同批 —— 排在 deck 之后，
   //   否则本文件装载期虽不读 deck，首次渲染会拿到空清单（engine-absent）。
   'engines/player-ledger.js',
@@ -23853,6 +23857,11 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v37-ex16-v2648.js');
     await runScript('./v37-ex17-v2648.js');
     await runScript('./v37-ex18-v2648.js');
+    // V38 B1（v2.651.0）：三台引擎的专锁（EXV38-01/02/03 —— 形象与身份）。
+    //   必须进这里：不进调用清单的锁只在手跑时绿，全量回归看不到它（= 等于没锁）。
+    await runScript('./v38-ex01-v2651.js');   // EXV38-01 形象合读（四台合读成一张「此刻的样子」）
+    await runScript('./v38-ex02-v2651.js');   // EXV38-02 观感/名声（派生必须明标，真评价留 V39）
+    await runScript('./v38-ex03-v2651.js');   // EXV38-03 换装/易容写口（透传 owner，不复制写逻辑）
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

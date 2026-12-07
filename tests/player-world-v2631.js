@@ -52,7 +52,8 @@ const CELLS = [
   ['customLax', 'engines/custom-lax.js', '惯例与承诺'],
   ['routinePacing', 'engines/routine-pacing.js', '各人在做什么'],
   ['schismSeats', 'engines/schism-seats.js', '势力席位'],
-  ['institutionRepair', 'engines/institution-repair.js', '制度与修复']
+  ['institutionRepair', 'engines/institution-repair.js', '制度与修复'],
+  ['identityRead', 'engines/identity-read.js', '形象与观感']
 ];
 
 function loadPage(code) {
@@ -236,7 +237,7 @@ console.log('B 渲染面');
   const r = render(code, {});
   // v2.647.0（V37 OPV37-03）：13 → 14（新增「势力席位」块）。条数只跟着表走。
   // v2.647.0（V37 B3 收口）：14 → 15（新增「制度与修复」块）。
-  a(CELLS.length === 15, 'B1 十五块清单长度 = 15（实 ' + CELLS.length + '）');
+  a(CELLS.length === 16, 'B1 十五块清单长度 = 15（实 ' + CELLS.length + '）');
   CELLS.forEach(function (c, i) {
     a(r.html.indexOf(c[2]) >= 0, 'B' + (i + 2) + ' 块渲染：' + c[2]);
   });
@@ -297,7 +298,7 @@ console.log('E 注入面');
   a(/缺注入符号/.test(html) && /接线缺口/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说接线缺口');
   a(!/<section>/.test(html), 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerWorldPage.VERSION === '2.631.0', 'E3 页面自述版本 = 2.631.0');
-  a(Array.isArray(WA.playerWorldPage.IDS) && WA.playerWorldPage.IDS.length === 15, 'E4 IDS 导出十五块 id（v2.647.0 起含 seats / repair）');
+  a(Array.isArray(WA.playerWorldPage.IDS) && WA.playerWorldPage.IDS.length === 16, 'E4 IDS 导出十五块 id（v2.647.0 起含 seats / repair）');
 }
 
 // ══════════════ N 负控制（真源码破坏，两向） ══════════════

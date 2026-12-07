@@ -332,6 +332,47 @@
       '<ul class="wj-list wj-world">' + items + '</ul>'
       + hint(ctx, rows.length > 5 ? '另有 ' + (rows.length - 5) + ' 个制度没列出来（一共 ' + rows.length + ' 个）。' : ''));
   }
+  /**
+   * v2.651.0（V38-B1）：形象与观感 —— 接 EXV38-01 形象合读 / EXV38-02 观感名声 / EXV38-03 易容现行。
+   *   三台此前在 ui/ 的引用数都是 0（K1「读不到」）：玩家看得到零散属性，看不到「我此刻在别人眼里什么样」。
+   *   本块把三台的只读 view() 摆成一屏；每一台各判「缺席 / 读不出 / 拒收 / 在场」，四句各不相同。
+   *   这三行字面读点就是 module-cycle 的消费点（`WA.<ns>.view()`），也是 face-coverage 由「不可见」转「可见」的依据。
+   *   本块只「看一眼」：零控件、零 store 写（同本页三铁律）。
+   */
+  function blockV38Faces(ctx) {
+    const parts = [];
+    // ① 形象合读（EXV38-01）
+    (function () {
+      const a = absenceOf('identityRead', 'engines/identity-read.js', ['view']);
+      if (a) { parts.push(ctx.empty('形象合读缺席：' + a + ' —— 这是接线缺口，不是没有人立像。')); return; }
+      let v = null, err = '';
+      try { v = WA.identityRead.view(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
+      if (err) { parts.push(ctx.empty('形象合读读不出来（' + ctx.esc(err) + '）—— 不是没有人立像。')); return; }
+      if (!v || v.ok !== true) { parts.push(ctx.empty('形象合读拒收（' + ctx.esc(String((v && v.reason) || 'no-return')) + '）')); return; }
+      parts.push(hint(ctx, '形象合读：' + (v.text || ('共 ' + (v.total || 0) + ' 项可合读'))));
+    })();
+    // ② 观感 / 名声（EXV38-02）
+    (function () {
+      const a = absenceOf('standing', 'engines/standing.js', ['view']);
+      if (a) { parts.push(ctx.empty('观感缺席：' + a + ' —— 这是接线缺口，不是没有人有分量。')); return; }
+      let v = null, err = '';
+      try { v = WA.standing.view(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
+      if (err) { parts.push(ctx.empty('观感读不出来（' + ctx.esc(err) + '）—— 不是没有人有分量。')); return; }
+      if (!v || v.ok !== true) { parts.push(ctx.empty('观感拒收（' + ctx.esc(String((v && v.reason) || 'no-return')) + '）')); return; }
+      parts.push(hint(ctx, '观感：' + (v.text || ('共 ' + (v.total || 0) + ' 项')) + '（由分量派生的观感，非背后议论）'));
+    })();
+    // ③ 易容现行（EXV38-03 的只读面；写入口在行动桌）
+    (function () {
+      const a = absenceOf('disguiseWrite', 'engines/disguise-write.js', ['view']);
+      if (a) { parts.push(ctx.empty('易容缺席：' + a + ' —— 这是接线缺口，不是没人易过容。')); return; }
+      let v = null, err = '';
+      try { v = WA.disguiseWrite.view(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
+      if (err) { parts.push(ctx.empty('易容读不出来（' + ctx.esc(err) + '）—— 不是没人易过容。')); return; }
+      if (!v || v.ok !== true) { parts.push(ctx.empty('易容拒收（' + ctx.esc(String((v && v.reason) || 'no-return')) + '）')); return; }
+      parts.push(hint(ctx, '易容现状：' + (v.text || '（无面具/无衣着登记）')));
+    })();
+    return paint(ctx, '形象与观感', parts.join(''));
+  }
   function stdBlock(cfg, ctx) {
     const a = absenceOf(cfg.ns, cfg.file, ['view']);
     if (a) return paint(ctx, cfg.title, ctx.empty('这一层缺席：' + a + ' —— 不是' + cfg.nothing + '，是接线缺口。'));
@@ -370,7 +411,8 @@
     html += blockRoutine(ctx);
     html += blockSeats(ctx);
     html += blockRepair(ctx);
-    html += '<p class="wj-hint">这一页把城里正在发生、而玩家一直看不到的十五件事摆出来，'
+    html += blockV38Faces(ctx);
+    html += '<p class="wj-hint">这一页把城里正在发生、而玩家一直看不到的十六件事摆出来，'
       + '每一块只读一条读口：不替你算、不替你选、不写世界。</p>';
     return html;
   }
@@ -381,6 +423,6 @@
   //  v2.647.0（V37 B2 残项收口）：'repair' 是第十五块（制度与修复，接 EXV37-05）。
   //  它补的是 B2 收口时留下的那一处：institution-repair 有读口、有写口、真在跑，
   //  但玩家面零引用 —— 也就是「制度会烂、也能修」这件事在界面上不存在。
-  const IDS = BLOCKS.map(function (b) { return b.id; }).concat(['aftermath', 'folklore', 'agenda', 'custom', 'routine', 'seats', 'repair']);
+  const IDS = BLOCKS.map(function (b) { return b.id; }).concat(['aftermath', 'folklore', 'agenda', 'custom', 'routine', 'seats', 'repair', 'faces38']);
   WA.playerWorldPage = { VERSION: VERSION, page: page, BLOCKS: BLOCKS, IDS: IDS };
 })();

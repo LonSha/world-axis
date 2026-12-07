@@ -1950,6 +1950,11 @@
     //   首帧缺席时 stats() 如实回 engine-absent，不伪造空簿）；零 store 写（删除转发给各簿
     //   自己的 remove()）；零 settings 面；零注入源。
     'engines/player-ledger.js',
+    // v2.651.0（V38-B1）：形象与身份三台。进**首帧档**——玩家面块真读它们
+    //   （D1：惰性档 ns 不许出现在 ui/ 面板面；此三台会被 ui/pages 读到，故必须首帧在场）。
+    'engines/identity-read.js',   // EXV38-01 形象合读（只读派生）
+    'engines/standing.js',        // EXV38-02 观感/名声（只读派生）
+    'engines/disguise-write.js',  // EXV38-03 换装/易容写口（透传 owner）
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的
