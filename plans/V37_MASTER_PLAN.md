@@ -151,7 +151,7 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 | B3 | EXV37-07/08/09 + OPV37-04/07 | 钱有过程 | ✅ 已收口（5/5；专锁 ex07 47/47 · ex08 44/44 · ex09 40/40；op04 71/71 · op07 69/69；player-world 78/78；资产页「价与债」+ 动作页「还价」+ 世界页第十五块「制度与修复」） |
 | B4 | EXV37-10/11/12 + OPV37-05/06/08 | 身体与认知有状态 | ✅ 已收口（6/6；专锁 ex10 ✅ · ex11 65/65 · ex12 58/58 · op05 34/34 · op06 59/59 · op08 92/92） |
 | B5 | EXV37-13/14/15 + OPV37-14/15 | 时间走了世界跟着变 | ✅ 已收口（5/5；专锁 ex13 30/30 · ex14 **41/41**（含 F1–F4 产品读面 + N6 负控制）· ex15 34/34 · op14 30/30 · op15 26/26；时间轴页 + 世界页同时事件块 + 地图页「路网与断点」块） |
-| B6 | EXV37-16/17/18 + OPV37-10/11/12/13/16/17/18 | 叙事会催收 + 找得到 | 🚧 进行中（3/10：EXV37-16/17/18 三台引擎 + 时间轴页/世界页接线已完成，专锁 ex16 37/37 · ex17 31/31 · ex18 34/34；余 OPV37-10/11/12/13/16/17/18 七项未动） |
+| B6 | EXV37-16/17/18 + OPV37-10/11/12/13/16/17/18 | 叙事会催收 + 找得到 | ✅ **完成（10/10）**：三台引擎（还款期限 / 章回推进 / 干预计量）+ 七项玩家面（继承分家 · 兽契指令 · 还账按钮 · 找得到（四路检索）· 设置页还账账本 · 快照差异 · 用量自己看），专锁 ex16 37/37 · ex17 31/31 · ex18 34/34 · op10 38/38 · op11 39/39 · op12 33/33 · op13 30/30 · op16 28/28 · op17 31/31 · op18 19/19 |
 
 > 状态列纪律：只有「专锁全绿 + 被牵动门禁全绿 + face-coverage 前后读数已取」三条同时成立才许打 ✅。
 > B1/B2 的收口读数：引擎 669 / 有 ns 587 / 玩家面可见 **413** / 不可见 174（可玩类 397 / 130）；
@@ -217,9 +217,9 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 
 > B4 开工时的门禁基线（ex10 开工前，留着对照）：dead-export-gate ✓（dead 2232 / uiDead 6 / dataOnly 1022）· module-cycle-gate ✓（文件 760 / 提供方 803 / 账本 723 / 边 5692 · 装载期 662 / 调用期 5030 / ns 面漂移 0 / 环 无 / 恒等式 平）· module-registry-gate pass（文件 712 / ns 723 / 装载期边 662 / 硬边 0 / 调用期引用 1063 / 结构问题 32）· export-contract EXIT=0 · o8-consumer-gate 38/38 · ns-consumer-ledger-v2400 pass（72）。
 
-## 六、B6 落地读数（v2.648.0 · 引擎侧三项）
+## 六、B6 落地读数（v2.649.0 · 十项全完成）
 
-### 6.1 产出（三台引擎 + 两处读面）
+### 6.1 产出（三台引擎 + 两处读面 + 七项玩家面）
 
 | 项 | 引擎 | 命题落到哪一行 | 专锁 |
 |---|---|---|---|
@@ -232,16 +232,30 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 - `ui/pages/timeline-page.js`：`payoffBlock()`（种子 / 期限 / 已还 / 超期 / **未定期限计数** + 超期清单带 `data-due`）+ `interludeBlock()`（天数输入 + 推进按钮 + 上次结论行）。→ op14 **30/30** 不变。
 - `ui/pages/world-collision-block.js`：`interventionLine()`（这一轮落地 X / 说了 Y（Z%）· 全账 · 零干预轮数；引擎缺席**点名** `engines/intervention-meter.js`）。挂进 render 的**四条返回路径**。→ op15 **26/26** 不变。
 
+另七项玩家面（B6 后段一次落地，全部走既有读面，不新建真源）：
+
+| 项 | 命题落到哪一行 | 专锁 |
+|---|---|---|
+| OPV37-10 继承分家 | `ui/pages/player-action-page.js` `successionBlock()` + `ui/journal.js` `do-claim`：栏名栏序只认引擎的 `columns`/`labels`；争的明细念「候选 X / Y，按遗嘱」；按钮只在 `awards[k]===who` 时摆「认下」，否则明说这一栏不接你的领；无人承接念「进了彼方」 | `tests/v37-op10-v2649.js` **38/38** |
+| OPV37-11 兽契指令 | 同页 `beastBlock()` + `journal.js` `orderCmdOf()` / `do-order`：阈值只认 `view().obeyAt`/`refuseBelow`；三档各说各话（照做了 / 不听+原文+反噬形态 / 听错了+它以为是什么）；账查不到就不摆按钮，**不替你现编一个忠诚** | `tests/v37-op11-v2649.js` **39/39**（含真 mini-DOM + 真点击的写链路） |
+| OPV37-12 还账按钮 | `ui/settings.js` `payoffLedgerHtml()`：设置页列出种子 / 期限 / 已还 / 超期，`wa-set-payoff-out` 收结论 | `tests/v37-op12-v2648.js` **33/33** |
+| OPV37-13 找得到 | `ui/journal.js` `allHit` / `searchAll` / `searchHtml` / `stripText`：四路检索（页名 / 正文 / 数据属性 / 引导语），命中带上下文而不是只给页码 | `tests/v37-op13-v2648.js` **30/30** |
+| OPV37-16 快照差异 | `ui/settings.js` `snapshotDiffHtml()`：两份快照只列**变的**，没变的说「这一栏没动」 | `tests/v37-op16-v2648.js` **28/28** |
+| OPV37-17 用量自己看 | `ui/settings.js` `usageWhatIUseHtml()` + `tabLabelMap()`：把「我在用什么」摆成一张表，而不是让人去翻代码 | `tests/v37-op17-v2648.js` **31/31** |
+| OPV37-18 空态与引导 | `journal.js` `EMPTY_GUIDE`（24 页）+ `GUIDE_INTERNAL` 黑名单 + `emptyGuide()`，**接进 `empty()` 本身**（不是页面尾部拼一行） | `tests/v37-op18-v2649.js` **19/19** |
+
 ### 6.2 face-coverage（B5 → B6）
 
-- 引擎文件 678 → **681** · 有自述 ns 596 → **599** · 玩家面可见 431 → **434** · 不可见 **165（不变）**。
-- 分族：可玩类 415/121 → **418/121** · 基础设施类 16/44（不变）。
-- 读面 35 文件 / 544 → **547 ns**。
+- 引擎文件 678 → **681**（十项落地后不变：七项玩家面全走既有读面，**没有一台新引擎** —— 这正是铁律 7 的效果）。
+- 有自述 ns 596 → **599** · 玩家面可见 431 → 434 → **437** · 不可见 165 → 162。
+- 分族：可玩类 415/121 → 418/121 → **421/118** · 基础设施类 16/44（不变）。
+- 读面 35 文件 / 544 → 547 → **550 ns**。
+- `--grep successionBlock` / `beastBlock` / `emptyGuide` 均 **0 台不可见**：新块挂进的是 render 的**全部返回路径**（有行 / 空表两条都挂），不是其中一条。
 - `--grep payoff-deadline` / `interlude-tick` / `intervention-meter` 均 **0 台不可见** —— 三台都是「接线时就已经被读到」，不是先登记后补读。
 
 ### 6.3 被牵动门禁（全绿）
 
-`export-contract` EXIT=0 · `reject-code` ✓ EXIT=0（产品 **739** / 码 **2096** / 见证 **1134** / 死表 **60** / 基线 947）· `module-cycle` ✓ MC=0（文件 **771** / 提供方 **814**（账本 732）/ 读面 **790** / 边 **5779**（装载期 674 / 调用期 5105）/ LOAD_ORDER **710** / 定性 28/28 / 漂移 0 / 环 无 / 恒等式 平）· `module-registry` ✓ MR=0（`--update` 后跟位）· `dead-export` ✓ DE=0（dead 2241 / uiDead 6 / dataOnly 1045 / 证据 2247）· `readings-v2106` ✓ **pass 61 项**（refs **15726** / ns 739 / 成员 7368）· `loose-readings` ✓ 全绿（`settle-v2830.js` 55 / `opv29-z1-04-v2529.js` 46/46）· `consumer-types` 0 · `o8-consumer-gate` 38/38 · `ns-consumer-ledger` 72 项 · `impact-select` EXIT=0。
+`export-contract` EXIT=0（chars **44452** ＝ frozenChars 44452，drift 0）· `reject-code` ✓ EXIT=0（产品 **739** / 码 **2096** / 见证 **1134** / 死表 **60** / 基线 947 —— **十项落地未新增一个静默码**）· `module-cycle` ✓ MC=0（文件 **771** / 提供方 **814**（账本 732）/ 读面 **790** / 边 **5779** → **5788**（装载期 674 / 调用期 5114）/ LOAD_ORDER **710** / 定性 28/28 / 漂移 0 / 环 无 / 恒等式 平）· `module-registry` ✓ MR=0（`--update` 后跟位）· `dead-export` ✓ DE=0（dead 2241 / uiDead 6 / dataOnly 1045 → **1044** / 证据 2247）· `readings-v2106` ✓ **pass 61 项**（refs 15726 → **15746** / ns 739 / 成员 7368）· `ledger-audit` ✓ **LA=0**（四道全 PASS：module-registry / module-cycle / sync-hardcoded（`readingsDrift:[]`）/ export-contract / UI_BINDINGS 100%）· `loose-readings` ✓ 全绿（`settle-v2830.js` 55 / `opv29-z1-04-v2529.js` 46/46）· `consumer-types` 0 · `o8-consumer-gate` 38/38 · `ns-consumer-ledger` 72 项 · `impact-select` EXIT=0。
 
 ### 6.4 本批咬出来的四个坑
 
@@ -256,6 +270,20 @@ node tools/face-coverage.js | head -4            # → 引擎 663 · 有 ns 581 
 
 另：13 个码的见证全部自带**内存 store**（只实现引擎真正用到的 `get` / `transact`），因为三台读的都是存档里的树与账，而 reject 是共用进程、存档早被前面上百条见证搅成混合态 —— 拿现场存档当夹具，「跑得出」就依赖执行顺序。**换掉的只是存档，不是引擎**：被测的仍是真引擎真判据。
 
-### 6.6 B6 剩余（7 项）
+### 6.6 B6 收口（十项 10/10）
 
-`OPV37-10/11/12/13/16/17/18` —— 找得到线六项里剩下的四项 + 叙事催收的玩家面三项，一字未动。
+**十把专锁全绿，无一把是「改判据凑绿」**：ex16 37/37 · ex17 31/31 · ex18 34/34 · op10 38/38 · op11 39/39 · op12 33/33 · op13 30/30 · op16 28/28 · op17 31/31 · op18 19/19。十把锁**各自带负控制**（N1 断锚点恰中 1 次 · N2 改文案必红 · N3 拆产品必红 · N4 假数据不冒充真读数），三把新锁已登记进 `tests/run.js`。
+
+十项落地后**引擎总数 681 一台没涨** —— 七项玩家面全走既有读面（`inheritanceEvent.view()/read()`、`beastWill.view()/read()`、`beastBond.read()`），一处新真源都没立。这是铁律 7 在这一批里最直接的读数。
+
+#### 后段咬出来的三个坑（都值得复用）
+
+1. **计划稿的落点会错，必须现场核对导出面**。OPV37-10 计划写「接 `dynastic-lineage`」，可那台只导出 `bindLineage`/`conveneSuccession`/`claimPrivilege`/`reset`/`getSettings` —— **一个读口都没有**；而 `inheritance-event.js` 头注第 26 行明写「**不写血脉拓扑**：dynastic-lineage 的父子关系一个字都不动（那台是结构账，本台是事件账）」。硬接就是给「谁是谁家的人」立第二个真源。改接 `inheritanceEvent.view()` / `read()`。**教训：计划里写的「接某台」只是意图，能不能接要看那台的导出面，以及它自己怎么划边界。**
+2. **`view()` 只给「最近一次」，拿它连测多档是假测**。`beastWill.view()` 每头兽只吐 `last`，所以「一头兽连下三令看三档判决」三档里会有一档恒缺 —— 这不是产品缺文案，是夹具错。必须**三头兽各占一档**（灰=refuse 15 freeze / 独眼=misread 40 / 三眼=obey 65）。同类还有：`view().count` 是**兽的头数不是令的条数**（拿它数令永远得 1，假红），令的条数只在 `read({beast}).count` 上；`read()` **不吐 `claimedAt`**（认领真落账只能看账 `store.get().inheritanceEvent.items[id].claimedAt`）；`view()` **不含 `backlash`**（不听还得判咬人/逃走/僵着，只能在 `read().last.backlash` 上取）。**读面故意省掉的字段，是它划的边界，不是它漏了。**
+3. **空态引导要接在 `empty()` 出口上，不是页面尾部拼一行**。第一版接在 `render` 尾部（`if (!allHit && looksEmpty(html)) html += emptyGuide(...)`），19 条判据里 `D4c` 报「实 1 页跳了」—— 因为有些页的空态走的不是那一条 `return`。改成接进 `empty()` 本身（`'<div class="wj-empty">' + esc(t) + '</div>' + (allHit ? '' : emptyGuide(pref.tab))`）后 24 页只要走 empty 就都带上，`looksEmpty()` 一并删掉。**判据「逐页扫」而不是「抽查两页」，才逼出了这个改法。**
+
+#### 另外两处真缺口（不是本批功能，是本批照出来的）
+
+- `dead-export` 报 **DE=1**：`beastBond.bond` / `beastBond.register` 的 `tref` 证据失实（账本 8/13，复算 9/17）—— 新锁开始调它们。`--update` 后 DE=0。
+- `ledger-audit` 报 **FAIL UI_BINDINGS**：新控件 `wa-set-payoff-out`（OPV37-12）与 timeline 页四枚（`wa-tl-refresh` / `wa-tl-gaps` / `wa-tl-interlude-run` / `wa-tl-interlude-days`，B6 引擎侧接时间轴页时漏登记）不在 `engines/tool-diag-tables.js` 的守卫表里。补登后 100%。**新控件「渲染出来」不等于「被登记」——守卫表是独立账。**
+- `ledger-audit` 报 **FAIL export-contract**（`chars 44452` vs `frozenChars 43726`）：`tests/run.js` 里的 `const FROZEN2800 = …` 未跟位。跟位后 drift 0。**`export-contract` 这道闸的冻结值有两份：`tests/export_contract.txt` 与 `tests/run.js` 里的常量，改一处不够。**

@@ -1963,7 +1963,10 @@
       //   （不挂 cond / dynamic）：玩家一进设置页就看得见，改动直接落 backstage.simulationMode。
       //   v2.381.0 收口：同上 —— 它们只由玩家分支拼出，故与 wa-set-devmode 一同移入 player 层。
       'wa-lane-bar', 'wa-lane-all', 'wa-lane-world', 'wa-lane-people', 'wa-lane-story',
-'wa-lane-power', 'wa-lane-ui', 'wa-lane-note',
+      'wa-lane-power', 'wa-lane-ui', 'wa-lane-note',
+      // v2.649.0（OPV37-12）：伏笔台账的回执出口。台账块（`payoffLedgerHtml()`）
+      //   在玩家分支与开发者分支**都**渲染它，故是 ids 层（恒渲染），不是 cond。
+      'wa-set-payoff-out',
       'wa-set-out'],
       // v2.381.0 收口：**只由 playerSettingsHtml() 拼出**的三枚控件。
       //   它们不是「依赖态」（cond）也不是「动态生成」（dynamic）—— 玩家一进设置页它们就在，
@@ -1975,6 +1978,11 @@
     //   全库最大单体）与 timeline（记忆溯源）此前产品 UI 零入口。两页控件一并纳管，
     //   否则「渲染了但绑定写错 id」这类断裂在新增出口上无人发现（同 v2.2.0 设置页教训）。
     { page: 'memory', ids: ['wa-mem-q', 'wa-mem-q-go', 'wa-mem-fact-k', 'wa-mem-fact-v', 'wa-mem-fact-add', 'wa-mem-facts-clear', 'wa-mem-out'] },
+    // v2.649.0（B6 遗留补登）：记忆溯源页（timeline）的四个控件此前一直在守卫表之外。
+    //   它们由 `ui/pages/timeline-page.js` 的 `bind()` 按 id 取（刷新 / 只看缺口 /
+    //   幕间推进 / 幕间天数），B6 把「插曲推进」接到这一页时漏登记 ——
+    //   `tools/ledger-audit.js` 的 UI_BINDINGS 面在 OPV37-10/11 收口时逮到。
+    { page: 'timeline', ids: ['wa-tl-refresh', 'wa-tl-gaps', 'wa-tl-interlude-run', 'wa-tl-interlude-days'] },
     { page: 'enemies', ids: ['wa-en-out'] },
     // v2.34.0: 平行世界页（静态控件；data-pwnrm/data-pwmod 为数据驱动动态按钮，随渲染数量变化，不入静态守卫）
     { page: 'parallel', ids: ['wa-pw-enable', 'wa-pw-mode', 'wa-pw-int', 'wa-pw-dice', 'wa-pw-detail', 'wa-pw-save', 'wa-pw-advance', 'wa-pw-prompt', 'wa-pw-block', 'wa-pw-npc-name', 'wa-pw-npc-goal', 'wa-pw-npc-add', 'wa-pw-out', 'wa-pw-snap-label', 'wa-pw-snap-save'],

@@ -841,6 +841,188 @@
       + '</ul></div>';
   }
 
+  /**
+   * v2.648.0（V37 OPV37-17）「我常用什么 / 我从不打开什么」。
+   *
+   * 治什么：`core/usage-meter.js`（R339）已经在本机记下了「二十四页里哪几页被打开过、
+   *   各自几次」，但设置页那段读数**只报聚合数**（打开过几页 / 最多的一页几次）——
+   *   玩家读完仍然不知道自己常用哪几页、哪几页从没打开过。计划要的就是这两张名单。
+   *
+   * 四条展示纪律（每条都对应一种假绿）：
+   *   ① **页名不另造映射表**：页 id → 中文名只从面板页签（`.wa-tab[data-page]`）的
+   *      textContent 读 —— PAGES 是单一真源，抄第二份必然漂移（本仓反复付过价）；
+   *      ㊟ 读不到页签时**明说读不到**，不退回内部 id 冒充页名。
+   *   ② **「没记」与「记了是 0」不同形**：读数模块缺席 ⇒ 点名 core/usage-meter.js；
+   *      一页都没切过 ⇒ 说「还没换过页，所以这一栏现在算不出来」，而不是「所有页都没打开过」。
+   *   ③ **只报不改**：这一栏绝不替玩家关页 / 藏页 / 改设置。判据不是「源码里没写
+   *      localStorage」，而是**渲染前后 usageMeter.read() 一字不差**（见专锁 D3b）。
+   *   ④ 两张名单**互斥**：「常用」= 打开次数最多的前三页，「从没打开过」= 页签里
+   *      压根没有记录的页，两集合不许有交集（交集就是「既常用又没打开」这种自相矛盾）。
+   */
+  function tabLabelMap() {
+    const out = {};
+    try {
+      const doc = (WA.mainWin && WA.mainWin.document) ? WA.mainWin.document
+        : ((typeof document !== 'undefined') ? document : null);
+      const panel = doc && doc.getElementById ? doc.getElementById('wa-panel') : null;
+      const host = panel || doc;
+      if (!host || typeof host.querySelectorAll !== 'function') return out;
+      Array.prototype.forEach.call(host.querySelectorAll('.wa-tab[data-page]'), function (t) {
+        const id = t.getAttribute ? t.getAttribute('data-page') : '';
+        const lab = String(t.textContent == null ? '' : t.textContent).replace(/^\S+\s*/, '').trim();
+        if (id && lab) out[id] = lab;
+      });
+    } catch (e) { /* 读不到就返回空表，调用方会说清「页名读不到」 */ }
+    return out;
+  }
+  function usageWhatIUseHtml() {
+    const H = '<div class="wa-sec" data-wa-lane="ui" data-wa-sec="我常用什么">我常用什么 / 我从不打开什么</div>';
+    const m = (function () {
+      try { return (WA.usageMeter && typeof WA.usageMeter.read === 'function') ? WA.usageMeter.read() : null; }
+      catch (e) { return null; }
+    })();
+    if (!m) {
+      return H + '<div class="wa-dim" id="wa-set-use-absent">读数模块未装载（core/usage-meter.js 缺席）—— '
+        + '这一格是「读不到」，不是「你从来不打开任何页」。</div>';
+    }
+    const labels = tabLabelMap();
+    const labelOf = function (id) { return labels[id] || ''; };
+    const pages = (m.pages && typeof m.pages === 'object') ? m.pages : {};
+    const openedIds = Object.keys(pages);
+    const allIds = Object.keys(labels);
+    // 常用：按次数降序取前三。次数相同按 id 排（稳定序，免得每次渲染两行互换）。
+    const hot = openedIds.slice().sort(function (x, y) {
+      return (pages[y] - pages[x]) || (x < y ? -1 : 1);
+    }).slice(0, 3);
+    const hotLine = hot.length
+      ? ('你常打开：' + hot.map(function (id) {
+        return (labelOf(id) || id) + '（' + pages[id] + ' 次）';
+      }).join(' · '))
+      : '你还没有切换过页面 —— 常用榜现在算不出来（不是「一页都不常用」）。';
+    let coldLine = '';
+    if (!allIds.length) {
+      coldLine = '页名读不到（面板页签不在树上 / 没打开过面板）—— 「从不打开」这一栏现在算不出来。';
+    } else if (!openedIds.length) {
+      coldLine = '还没有切过页，所以「从不打开」这一栏现在算不出来（一次都没切≠每一页都没打开）。';
+    } else {
+      const cold = allIds.filter(function (id) { return !Object.prototype.hasOwnProperty.call(pages, id); });
+      coldLine = cold.length
+        ? ('从没打开过 ' + cold.length + ' 页：' + cold.map(function (id) { return labelOf(id); }).join('、'))
+        : '每一页你都打开过（没有冷页）。';
+    }
+    const advice = (allIds.length && openedIds.length && allIds.some(function (id) {
+      return !Object.prototype.hasOwnProperty.call(pages, id);
+    }))
+      ? '想试试冷页的话：挑一页点开看看，不需要就先放着 —— 这里只报不改，不会自动关掉或隐藏任何一页。'
+      : '这里只报不改：无论你常用还是不用，本页都不会替你关掉或隐藏任何一页。';
+    return H
+      + '<div class="wa-dim" id="wa-set-use-hot">· ' + esc(hotLine) + '</div>'
+      + '<div class="wa-dim" id="wa-set-use-cold">· ' + esc(coldLine) + '</div>'
+      + '<div class="wa-dim" id="wa-set-use-advice">· ' + esc(advice) + '</div>';
+  }
+  /**
+   * v2.648.0（V37 OPV37-16）「与上次快照比」。
+   *
+   * 治什么：`engines/world-changes.js`（v2.295.0）早就把「这次成功推演区间里世界变了什么」
+   *   算成了五组公开聚合的指纹（capture / settle / view），`buildBlock()` 也把它注进正文了 ——
+   *   但**玩家面上没有任何地方能看见这次对比**：`view()` 的三个状态
+   *   （settled / not-settled / disabled）一个都没进 UI。三处假绿都能骗过读源码：
+   *     ① 把 not-settled 画成「无变化」——「算不出来」与「没变」同形（本仓最恨的那类）；
+   *     ② 列出全部五组聚合 —— 那等于没比，读者要自己在五行里找变的那几行；
+   *     ③ 无变化时留白 —— 读者分不清「没变」与「这一栏没渲染」。
+   *   故本块：只画引擎给的 `lines`（它已经只含变了的组）、无变化**明说**、
+   *   算不出来**明说**、关着**明说**（四种零读数各不相同）。
+   *
+   * 为什么不新建 diff 引擎（铁律 7：能复用不新建）：
+   *   计划稿把这一项接的是 `contrast` —— 现场核过：`engines/contrast.js` 是 WCAG
+   *   **颜色对比度**计算，与状态差异无关；真正可复用的是 world-changes 的五组指纹。
+   *   再造一台 diff 引擎就等于给「什么算变化」立第二个真源。
+   */
+  function snapshotDiffHtml() {
+    const H = '<div class="wa-sec" data-wa-lane="world" data-wa-sec="与上次快照比">与上次快照比</div>';
+    const WC = WA.worldChanges;
+    if (!WC || typeof WC.view !== 'function') {
+      return H + '<div class="wa-dim" id="wa-set-diff-absent">这一栏不可用：engines/world-changes.js 未装载'
+        + '（哪几项变了算不出来 —— 不当作「没变」）</div>';
+    }
+    let v = null;
+    try { v = WC.view(); } catch (e) { v = null; }
+    if (!v) return H + '<div class="wa-dim" id="wa-set-diff-threw">快照对比读失败（引擎抛错，读数不可信）</div>';
+    if (v.status === 'disabled') {
+      return H + '<div class="wa-dim" id="wa-set-diff-off">世界变化摘要被关着（引擎返回 disabled）—— 不是「没变」</div>';
+    }
+    if (v.status === 'not-settled') {
+      return H + '<div class="wa-dim" id="wa-set-diff-unsettled">算不出来：'
+        + esc(v.text || '本轮尚无成功推演的变化快照') + '（不等于无变化）</div>';
+    }
+    const lines = Array.isArray(v.lines) ? v.lines : [];
+    return H
+      + '<div class="wa-dim" id="wa-set-diff-span">上次成功推演：第 '
+      + (v.fromRound == null ? '?' : v.fromRound) + ' 轮 → 第 ' + (v.round == null ? '?' : v.round) + ' 轮</div>'
+      + (lines.length
+        ? '<div class="wa-set-list" id="wa-set-diff-lines">' + lines.map(function (x) {
+          return '<div class="wa-item" data-wa-diff-line="1">' + esc(x) + '</div>';
+        }).join('') + '</div>'
+        : '<div class="wa-dim" id="wa-set-diff-same">本轮无变化（本次成功推演区间，限公开投影）</div>')
+      + '<div class="wa-dim">只登记增量与计数变化；「排期」不等于事件已经发生。</div>';
+  }
+  /**
+   * v2.648.0（V37 OPV37-12）伏笔台账（作者侧）。
+   *
+   * 治什么：EXV37-16 把「埋了就要还」算成了一份**只有引擎自己看得见**的账
+   *   （`due` / `overdue` / `unmeasured` 三栏 + 每条的 `daysOver`），而作者在设置页
+   *   上从来没有一个地方能看到「我埋的哪几条已经过期没还」。四处假绿都能骗过读源码：
+   *     ① **超期不置顶**：把超期行混在普通行里，作者一眼扫不到最该还的那几条；
+   *     ② **没定期限画成没超期**：`unmeasured`（有种子、没催收日）被并进「期内」，
+   *        于是「算不出来」与「还没到」同形（本仓最讨厌的那类）；
+   *     ③ **关着与没有同形**：`read()` 返 `disabled` 时印「暂无伏笔」，读者以为本来就没埋；
+   *     ④ **点了不离场**：按钮点了、账也记了，但行还挂在面上 —— 作者再点一次只会拿到
+   *        `already-paid`，而这个理由没人看得见。
+   *   故本块：超期**整组置顶**（带 `data-overdue="1"`）、没催收日单列一组、
+   *   三种零读数分开说、点「标记回收」当场让这一行**离场**并把剩余数改口。
+   *
+   * 为什么不做第二个真源：所有数都从 `WA.payoffDeadline.read()` 取 —— 本块只排版，
+   *   不重新算「超没超期」。日子与现实时钟的比较在引擎里，页面不去猜。
+   */
+  function payoffLedgerHtml() {
+    const H = '<div class="wa-sec" data-wa-lane="story" data-wa-sec="伏笔台账">伏笔台账</div>';
+    const PD = WA.payoffDeadline;
+    if (!PD || typeof PD.read !== 'function') {
+      return H + '<div class="wa-dim" id="wa-set-payoff-absent">伏笔台账不可用：engines/payoff-deadline.js 未装载'
+        + '（哪几条已经过期算不出来 —— 不当作「没有过期」）</div>';
+    }
+    let r = null;
+    try { r = PD.read(); } catch (e) { r = null; }
+    if (!r) return H + '<div class="wa-dim" id="wa-set-payoff-threw">伏笔台账读失败（引擎抛错，读数不可信）</div>';
+    if (r.ok !== true) {
+      return H + '<div class="wa-dim" id="wa-set-payoff-off">伏笔台账被关着（引擎返回 ' + esc(r.reason || 'unknown')
+        + '）—— 这不是「没有伏笔」</div>';
+    }
+    const rows = Array.isArray(r.overdueRows) ? r.overdueRows : [];
+    const un = Array.isArray(r.unmeasured) ? r.unmeasured : [];
+    const live = Math.max(0, (r.due || 0) - (r.overdue || 0));
+    // 超期整组置顶：引擎已按 daysOver 降序给好，这里**不再排序**（重排就是第二份判据）。
+    const overRows = rows.map(function (x) {
+      return '<div class="wa-item wa-payoff-row" data-wa-payoff-row="' + esc(x.id) + '" data-overdue="1">'
+        + '<span>' + esc(x.title || x.id) + '</span>'
+        + '<span class="wa-dim">超期 ' + (x.daysOver || 0) + ' 天（期限 ' + (x.days || 0) + ' 天）</span>'
+        + '<button class="wa-btn wa-mini" data-wa-payoff-pay="' + esc(x.id) + '">标记回收</button></div>';
+    }).join('');
+    const unRows = un.map(function (x) {
+      return '<div class="wa-item wa-payoff-row" data-wa-payoff-row="' + esc(x.id) + '" data-overdue="0">'
+        + '<span>' + esc(x.title || x.id) + '</span>'
+        + '<span class="wa-dim">还没定催收日（算不出来，不是「还没到」）</span></div>';
+    }).join('');
+    return H
+      + '<div class="wa-dim" id="wa-set-payoff-counts">共 ' + (r.seeds || 0) + ' 棵种子 · 超期 ' + (r.overdue || 0)
+      + ' · 期内 ' + live + ' · 没定催收日 ' + (r.unmeasuredCount || 0) + ' · 已还 ' + (r.paid || 0) + '</div>'
+      + (overRows
+        ? '<div class="wa-set-list" id="wa-set-payoff-overdue">' + overRows + '</div>'
+        : '<div class="wa-dim" id="wa-set-payoff-none">没有超期伏笔（定过催收日的都还没到期）。</div>')
+      + (unRows ? '<div class="wa-set-list" id="wa-set-payoff-unmeasured">' + unRows + '</div>' : '')
+      + '<div class="wa-dim">「标记回收」= 这一条已经还上了：点完它当场离场，不再占待收名额。</div>'
+      + '<div id="wa-set-payoff-out" class="wa-out"></div>';
+  }
   function playerSettingsHtml() {
     let b = {};
     try { b = WA.backstage && typeof WA.backstage.getSettings === 'function' ? WA.backstage.getSettings() : {}; } catch (e) {}
@@ -869,6 +1051,8 @@
       //   它们管的是内容取舍而非调试参数，v2.325.0 的玩家分支把它们整段漏掉了。
       //   动线块（dayRouteBlockHtml）已包含在这一段里，故此处不再单列，避免同 id 两份。
       + contentPrefsBlocksHtml()
+      // v2.648.0（OPV37-17）：我常用什么 / 我从不打开什么（只报不改）。
+      + usageWhatIUseHtml()
       + '<div class="wa-set-row"><label for="wa-set-simple-mode">世界节奏</label><select id="wa-set-simple-mode" class="wa-input" data-wa-simple="simulationMode">'
       + '<option value="light"' + (mode === 'light' ? ' selected' : '') + '>悠闲</option>'
       + '<option value="balanced"' + (mode === 'balanced' ? ' selected' : '') + '>自然</option>'
@@ -878,6 +1062,12 @@
       // 本轮收口：玩家模式也要有「开局引导」这一格 —— 三步是玩家的动作，进度 / 重新显示 /
       //   清空都不该被开发者开关锁住；与开发者模式共用同一份 HTML（单一真源，不各写一份）。
       + firstRunBlockHtml()
+      // v2.648.0（OPV37-12）：伏笔台账进玩家面 —— 「我埋的哪几条过期没还」是作者的动作，
+      //   与档位/内容偏好同属玩家决策，不该被「开发者模式」锁住。
+      + payoffLedgerHtml()
+      // v2.648.0（OPV37-16）：与上次快照比 —— 玩家要能看见「这次推演世界变了哪几项」，
+      //   而不是只有正文里那一段注入。
+      + snapshotDiffHtml()
       // v2.381.0 回归修复（第二处，与 tierBlockHtml / contentPrefsBlocksHtml 同族）：
       //   `switchBlockHtml()` 只被拼进开发者分支，而 `bind()` 里的 `switchBind(panelEl)` 与
       //   E7 的 `[data-hzwx]` 绑定是**无条件**执行的 —— 于是玩家模式下渲染方没给控件、
@@ -945,6 +1135,7 @@
         <label class="wa-node"><input type="checkbox" data-wa-devmode="true" ${((WA.ui && typeof WA.ui.devMode === 'function') ? WA.ui.devMode() : false) ? 'checked' : ''}/><span class="wa-node-label">开发者模式（显示全部页签与分类导航；关闭则只保留概览 / 世界 / 人物 / 事件 / API / 设置 6 个日常页）</span></label>
         <div class="wa-dim">日常使用不需要开发者模式。机制页（拍 / 事件闭环 / 分支比较 / 供应链 / 沉积……）是排查与调参用的，藏在开关后面。</div>
         ${contentPrefsBlocksHtml()}
+        ${usageWhatIUseHtml()}
         ${firstRunBlockHtml()}
         <div class="wa-sec" data-wa-lane="world" data-wa-sec="世界推演设置">世界推演设置</div>
         <div class="wa-set-row"><span>推演尺度</span><select aria-label="推演尺度" id="wa-set-mode" class="wa-input">${modes.map(m => `<option value="${m[0]}" ${bs.simulationMode === m[0] ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>
@@ -1048,11 +1239,41 @@
             + tail;
         })()}
         <div id="wa-set-out" class="wa-out"></div>
+        ${snapshotDiffHtml()}
+        ${payoffLedgerHtml()}
         ${styleBlockHtml()}
         ${switchBlockHtml()}`;
     },
     bind(panelEl) {
       const $ = sel => panelEl.querySelector(sel);
+      /* v2.648.0（OPV37-12）：伏笔台账的「标记回收」。
+         为什么状态出口要重查、行要当场摘掉：
+           ① 出口 `#wa-set-payoff-out` 可能在异步间隙被整页重绘带走（本页已两次付过这个价），
+              故每次都 `panelEl.querySelector` 重取、判空再写；
+           ② 「点了不离场」是这块最容易出现的假绿 —— 账记了、行还在，作者会以为没生效。
+              故回收成功后**立刻把这一行从树上摘掉**，再用引擎重读一次把计数改口（不自己减一）。 */
+      Array.prototype.forEach.call(panelEl.querySelectorAll('[data-wa-payoff-pay]'), function (btn) {
+        btn.onclick = function () {
+          const id = btn.getAttribute('data-wa-payoff-pay');
+          const say = function (text) { const o = panelEl.querySelector('#wa-set-payoff-out'); if (o) o.textContent = text; };
+          const PD = WA.payoffDeadline;
+          if (!PD || typeof PD.pay !== 'function') { say('✗ 伏笔台账不可用：engines/payoff-deadline.js 未装载'); return; }
+          let w = null;
+          try { w = PD.pay({ id: id, by: '作者', at: (WA.clock && typeof WA.clock.nowAt === 'function') ? WA.clock.nowAt() : Date.now() }); }
+          catch (e) { say('✗ 标记回收抛错：' + ((e && e.message) || e)); return; }
+          if (!w || w.ok !== true) {
+            say('✗ 标记回收没落账：' + ((w && w.reason) || '未知原因') + '（这一条仍挂在台账上）');
+            return;
+          }
+          const row = panelEl.querySelector('[data-wa-payoff-row="' + id + '"]');
+          if (row && row.parentNode && row.parentNode.removeChild) row.parentNode.removeChild(row);
+          let r2 = null;
+          try { r2 = PD.read(); } catch (e2) { r2 = null; }
+          say('✓ 已标记回收' + (w.wasOverdue ? '（当时超期 ' + (w.daysOver || 0) + ' 天）' : '')
+            + '，这一条已离场'
+            + ((r2 && r2.ok === true) ? ('；剩余超期 ' + (r2.overdue || 0) + ' 条 / 待收 ' + (r2.due || 0) + ' 条') : ''));
+        };
+      });
       const simpleSave = $('#wa-set-simple-save') || panelEl.querySelector('[data-wa-simple-save]');
       if (simpleSave) simpleSave.onclick = function () {
         const read = function (key) { const el = panelEl.querySelector('[data-wa-simple="' + key + '"]'); return el && el.type === 'checkbox' ? !!el.checked : (el ? el.value : ''); };

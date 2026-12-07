@@ -299,7 +299,11 @@
     quill: '<path d="M4 20l7-7"/><path d="M20 4c-6 0-11 5-12 11l1 1c6-1 11-6 11-12z"/>'
   };
   const icon = (k, n) => '<svg viewBox="0 0 24 24" width="' + (n || 18) + '" height="' + (n || 18) + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>';
-  const empty = t => '<div class="wj-empty">' + esc(t) + '</div>';
+  // v2.649.0（OPV37-18）：空态**自带**这一页的引导句 —— 接在 `empty()` 里一处生效，
+  //   二十四页只要走 empty 就都带上（散在 24 处各写一遍，漏一页没人发现）。
+  //   搜索结果页不补：搜索空结果是「没搜到」，不是「这一页还没东西」。
+  const empty = t => '<div class="wj-empty">' + esc(t) + '</div>'
+    + (allHit ? '' : emptyGuide(pref.tab));
   const NEW = '<i class="wj-new">新</i>';
   const sec = (title, inner, extra) => '<section class="wj-sec"><h3>' + esc(title) + (extra || '') + '</h3>' + inner + '</section>';
   const cite = t => t ? '<button class="wj-cite" data-cite="' + esc(t) + '" aria-label="带进对话" title="带进对话">' + icon('quill', 14) + '</button>' : '';
@@ -665,13 +669,75 @@
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';
+  /**
+   * v2.648.0（V37 OPV37-13）跨页搜索的**当前结果**（模块级，不是渲染局部）。
+   *   为什么不能活在 render 的局部变量里：手札每来一个状态事件就整块重绘，
+   *   结果若只活在一次渲染里，玩家搜完一转身（任何一次自动重绘）就退回「此刻」页。
+   *   null = 没在搜（正常走页签渲染）。
+   */
+  let allHit = null;
+  /**
+   * 空态引导（OPV37-18）—— 二十四页，每一页空着的时候说清
+   *   「这里该有什么、怎么才会有」。
+   *
+   * ── 它治什么（缺口）──────────────────────────────────────────────
+   *   空态此前一律是「暂无」。玩家看到「暂无」只能得出一个结论：坏了。
+   *   而真相通常有三种，长相却完全一样：
+   *     ① 本来就没到（还没认识人 / 还没挣到钱）—— 该等；
+   *     ② 得先做点什么（得先问一句 / 得先答应谁）—— 该动；
+   *     ③ 真的接错了（引擎没装载）—— 该找开发者。
+   *   本表只治①②：每页一句「这里该有什么、怎么才会有」。
+   *   ③ 的接线点名留在各页自己的诊断行里 —— 那是给开发者的，不是给玩家的话。
+   *
+   * ── 两条纪律（可被专锁咬住）──────────────────────────────────────
+   *   ① 键集合**必须**等于 `PAGES` 的键集合（24 页，缺一即红）：新增页签没写引导句，
+   *      等于它一空就退回「暂无」。
+   *   ② 文案**禁内部术语**（`engines/`、`.js`、`WA.`、`ns`、`未装载`、`store`）：
+   *      玩家读「engines/xxx.js 未装载」只会以为自己弄坏了什么。
+   */
+  const EMPTY_GUIDE = {
+    now: '这一刻还没有新事。和人说上一句话、走一段路、或等到某个时辰，这里就会记下来。',
+    away: '远方还没有消息传来。别处的人做过事、托人捎过话，风声才会落到这里。',
+    people: '你还没认识谁。见过面、说过话、打听过名字之后，人才会出现在这里。',
+    threads: '眼下还没有没头没尾的事。听见风声、碰上怪事、欠下人情，才会在这里挂上一条。',
+    mine: '你还没给自己记过什么。想到要留下什么就写一条 —— 写下来才会留得住。',
+    assets: '你名下还什么都没有。挣到钱、置了产、当了东西，账才会记在这里。',
+    act: '此刻没有可办的事。等身边有人、有地方、有由头，能做的事才会摆出来。',
+    todo: '你没有挂心的事。答应过谁、想做还没做，先记在这里，记下才会不丢。',
+    saves: '还没存过进度。想留住这一刻的样子，就在这里存一份 —— 存过才会回得来。',
+    know: '你还没得知什么。听过、读过、问过之后，知道的事才会攒在这里。',
+    world: '关于这个世界，你还没问过什么。问一句，它才会答一句。',
+    works: '你名下还没有在办的事。立一个头、接一桩活，这里才会有账。',
+    civic: '此地还没有跟你有关的公事。担了差事、惹上官面，才会记到这里。',
+    ledger: '账上还没有进出。收过钱、付过账，才会看得见进出。',
+    aftermath: '还没有留下余波的事。做过的事过上一段时间，才会回头找上你。',
+    surface: '还没有浮到面上的东西。有人在装、有人在瞒，才会露出来。',
+    bearing: '你还没立过什么规矩。与人来往久了，举止才会成样子。',
+    housekeep: '家里还没有需要收拾的事。人多了、事多了，才会在这里堆起来。',
+    origin: '你还不知道自己的来处。问过、想起来过，才会记下来。',
+    gatekeep: '还没有需要你点头或摇头的事。手里有别人的请求时，才会排到这里。',
+    readfeel: '还没有可回看的感觉。走完一段路、过完一场事，回来尝过才会记住当时的滋味。',
+    rehearse: '还没有可预演的分岔。面前有两条路时，先在这里走一遍，才会知道哪条走得通。',
+    stitch: '还没有可编的线。手里攒下几条线索之后，试着把它们连起来，才会串成一条。',
+    settings: '这里没有待办的空态 —— 想调什么，翻上面的分栏才会找到。'
+  };
+  /** 内部术语黑名单：玩家读不懂、也帮不上忙的词。 */
+  const GUIDE_INTERNAL = ['engines/', '.js', 'WA.', 'ns', '未装载', 'store'];
+  /** 取这一页的引导句（没有就返回空串，不编）。 */
+  function emptyGuide(id) {
+    const t = EMPTY_GUIDE[id];
+    if (!t) return '';
+    return '<p class="wj-hint wj-guide" data-wj-guide="' + esc(String(id)) + '">' + esc(t) + '</p>';
+  }
   function build() {
     if (root) return root;
     root = doc.createElement('div');
     root.id = 'wa-journal'; root.className = 'wj-hidden';
     root.innerHTML = '<div class="wj-scrim" data-wj="close"></div>'
       + '<div class="wj-sheet" role="dialog" aria-modal="true" aria-label="世界手札" tabindex="-1">'
-      + '<header class="wj-head"><span class="wj-brand">世界手札</span><button class="wj-icon" data-wj="close" aria-label="关闭">' + icon('close') + '</button></header>'
+      + '<header class="wj-head"><span class="wj-brand">世界手札</span>'
+      + '<input class="wj-search wj-search-all" type="search" placeholder="搜全部页面…" aria-label="搜索全部页面" data-wj="findall"/>'
+      + '<button class="wj-icon" data-wj="close" aria-label="关闭">' + icon('close') + '</button></header>'
       + '<main class="wj-body"></main>'
       + '<nav class="wj-nav" role="tablist">' + TABS.map(t => '<button role="tab" data-tab="' + t.id + '">' + icon(t.id) + '<span>' + t.label + '</span><i class="wj-dot"></i></button>').join('') + '</nav>'
       + '<div class="wj-toast" role="status"></div></div>';
@@ -715,8 +781,8 @@
     applyTone();
     const body = root.querySelector('.wj-body');
     let html = '';
-    try { const s = state(); openUnread = unread(s); html = PAGES[pref.tab](s); } catch (e) { html = empty('这一页暂时打不开。可以在设置里打开开发者模式看看原因。'); }
-    if (pref.tab === 'now') html = (WA.panelNowPage?.render?.('pending') || '') + html;
+    try { const s = state(); openUnread = unread(s); html = allHit ? searchHtml(allHit) : PAGES[pref.tab](s); } catch (e) { html = empty('这一页暂时打不开。可以在设置里打开开发者模式看看原因。'); }
+    if (pref.tab === 'now' && !allHit) html = (WA.panelNowPage?.render?.('pending') || '') + html;
     body.innerHTML = '<div class="wj-page">' + html + '</div>';
     if (pref.tab === 'now' && WA.panelNowPage) {
       const scene = WA.panelNowPage.ferryCard?.();
@@ -748,7 +814,7 @@
    */
   function go(id) {
     if (!PAGES[id] || id === pref.tab) return;
-    pref.tab = id; save();
+    pref.tab = id; allHit = null; save();
     try { if (WA.usageMeter && typeof WA.usageMeter.bumpPage === 'function') WA.usageMeter.bumpPage(id); } catch (e) { /* 读数失败不影响切页 */ }
     render(); root.querySelector('.wj-body').scrollTop = 0;
   }
@@ -799,6 +865,32 @@
     toast('已放进输入框');
   }
 
+  /**
+   * 取「这一头兽的令」：从**同一行**的输入框读，读不到就返回空串。
+   *
+   * 为什么不把兽名拼进选择器（拼出来就是 querySelector + 一段带引号的属性串）：
+   *   beast 名是玩家数据，里面可能有引号 / 反斜杠，拼进选择器就是一个注入点
+   *   （轻则选不中，重则抛 SyntaxError 把整次点击炸掉）。
+   * 故一律按属性扫、再用 `dataset.wbCmd === beast` 比对 —— 不拼，只比。
+   */
+  function orderCmdOf(t, beast) {
+    const scopes = [];
+    if (t && t.parentNode && typeof t.parentNode.querySelectorAll === 'function') scopes.push(t.parentNode);
+    if (t && t.ownerDocument && typeof t.ownerDocument.querySelectorAll === 'function') scopes.push(t.ownerDocument);
+    if (typeof document !== 'undefined' && document && typeof document.querySelectorAll === 'function') scopes.push(document);
+    for (let i = 0; i < scopes.length; i++) {
+      let all = null;
+      try { all = scopes[i].querySelectorAll('[data-wb-cmd]'); } catch (e) { all = null; }
+      if (!all || !all.length) continue;
+      for (let j = 0; j < all.length; j++) {
+        const n = all[j];
+        if (!n || !n.dataset || String(n.dataset.wbCmd) !== String(beast)) continue;
+        const v = typeof n.value === 'string' ? n.value.trim() : '';
+        if (v) return v;
+      }
+    }
+    return '';
+  }
   function onClick(e) {
     const t = e.target.closest('[data-tab],[data-wj],[data-cite],[data-pref],[data-pl]');
     if (!t) return;
@@ -1177,6 +1269,93 @@
         + ' 诊金 ' + String(pay.paid) + ' ' + String(pay.unit || '') + '（剩 ' + String(pay.left) + '）。');
       return;
     }
+    // 分家（OPV37-10）：页面只摆按钮（零写），认领这一栏的全过程在这一层。
+    //   三条口径：
+    //     ① 单号 / 名字 / 栏名一律从**按钮上**取，不认页面上的旧文案（可能停在上一轮）；
+    //     ② 拒收原因原样念（already-awarded ≠ no-such-order ≠ not-heir ≠ no-heirs），
+    //        「这一栏已经归别人」和「没这一单」在玩家那里是两件完全不同的事；
+    //     ③ 栏名念中文时从 `COLUMN_LABEL` 读（引擎导出），本层不抄第二份映射。
+    if (a === 'do-claim') {
+      e.preventDefault();
+      if (!WA.inheritanceEvent || typeof WA.inheritanceEvent.claim !== 'function') {
+        toast('继承账不在场（inheritanceEvent 未装载）—— 接线缺口，不是没有家可分。');
+        return;
+      }
+      const oid = String(t.dataset.id || '');
+      const heir = String(t.dataset.heir || '');
+      const column = String(t.dataset.column || '');
+      if (!oid || !heir || !column) { toast('这个按钮没带齐单号 / 名字 / 栏名，不敢替你猜。'); return; }
+      if (t.disabled) { return; }
+      t.disabled = true;
+      const r = WA.inheritanceEvent.claim({ id: oid, heir: heir, column: column });
+      t.disabled = false;
+      const lab = (WA.inheritanceEvent.COLUMN_LABEL && WA.inheritanceEvent.COLUMN_LABEL[column]) || column;
+      if (!r || r.ok !== true) {
+        render();
+        const why = String((r && (r.reason || r.refusal)) || 'no-return');
+        if (why === 'already-awarded') {
+          toast('没领成：这一栏已经归 ' + String((r && r.to) || '别人')
+            + ' 了 —— 定过的栏不再接第二次领。');
+        } else if (why === 'not-heir') {
+          toast('没领成：你不在这一单的继承人名单里（引擎列了名，不认口头自认）。');
+        } else if (why === 'no-heirs') {
+          toast('没领成：这一单没有继承人，东西已经整体进了彼方池 —— 这里领不到。');
+        } else {
+          toast('没领成：' + why);
+        }
+        return;
+      }
+      render();
+      toast('认下了「' + String(lab) + '」这一栏，归 ' + heir
+        + (r.was ? '（本来是空栏）' : '（引擎记的裁定就是这个名字）') + '。');
+      return;
+    }
+    // 差遣（OPV37-11）：与 do-claim 同规 —— 页面零写，令在这一层真下。
+    //   ⚠ 令从**同一行的输入框**取（orderCmdOf），取不到就不下：
+    //     引擎会报 missing-fields，那比替玩家现编一句令诚实。
+    //   ⚠ 三档 verdict 的回执**各有各的话**：不听 ≠ 听错了，玩家要靠这句决定
+    //     是哄它（喂 / 降压）还是改口令。混成一句等于把引擎算出来的区别又抹掉。
+    if (a === 'do-order') {
+      e.preventDefault();
+      if (!WA.beastWill || typeof WA.beastWill.order !== 'function') {
+        toast('兽契听取不在场（beastWill 未装载）—— 接线缺口，不是它不听你的。');
+        return;
+      }
+      const beast = String(t.dataset.beast || '');
+      if (!beast) { toast('这个按钮没带兽名，不敢替你猜是哪一头。'); return; }
+      if (t.disabled) { return; }
+      t.disabled = true;
+      const cmd = orderCmdOf(t, beast);
+      const r = WA.beastWill.order({ beast: beast, cmd: cmd });
+      t.disabled = false;
+      render();
+      if (!r || r.ok !== true) {
+        const why = String((r && (r.reason || r.refusal)) || 'no-return');
+        if (why === 'missing-fields') {
+          toast('这一令没下成：' + String((r && r.hint) || '没读到令')
+            + ' —— 在它那一行写下要它做什么，再点「差遣」。');
+        } else if (why === 'missing') {
+          toast('这一令没下成：兽契账里查不到「' + beast + '」的忠诚'
+            + ' —— 引擎不替你现编一个忠诚。');
+        } else {
+          toast('这一令没下成：' + why);
+        }
+        return;
+      }
+      const v = String(r.verdict || '');
+      if (v === 'obey') {
+        toast('「' + beast + '」照做了。');
+      } else if (v === 'refuse') {
+        toast('「' + beast + '」不听：' + String(r.why || '它没给理由')
+          + (r.backlash ? '（' + String(r.backlash) + '）' : ''));
+      } else if (v === 'misread') {
+        toast('「' + beast + '」听错了 —— 它以为是「' + String(r.actual == null ? '?' : r.actual)
+          + '」' + (r.why ? '，' + String(r.why) : '') + '。');
+      } else {
+        toast('「' + beast + '」的判决引擎没给（' + v + '）。');
+      }
+      return;
+    }
     if (a === 'do-bargain') {
       e.preventDefault();
       const mode = String(t.dataset.mode || '');
@@ -1381,8 +1560,78 @@
     try { WA.ui && WA.ui.setDevMode && WA.ui.setDevMode(e.target.checked); } catch (err) {}
     if (e.target.checked) openFull('overview');
   }
+  /**
+   * v2.648.0（V37 OPV37-13）跨页搜索。
+   *
+   * 治什么：手札二十四页里搜一件事（比如「好感」）此前只能在「人物」页按名字过滤 ——
+   *   其余二十三页**没有任何搜索**。三处假绿都能骗过读源码：
+   *     ① **只搜当前页**：搜「好感」只命中你正站着的那一页，别的页明明也提到；
+   *     ② **结果不分页**：一锅端地列出来，玩家不知道该去哪一页看全；
+   *     ③ **空结果不说话**：搜不到就什么都不画，读者分不清「没有」与「坏了」。
+   *   故本实现：**把每一页的渲染产物都过一遍**（搜的就是玩家真能看见的字，不是另造一份索引
+   *   ——索引会漂移，而渲染产物不会），按页分组、每组给命中数；空结果明说「这一页都没提到」。
+   *
+   * 为什么用「渲染产物」而不是「数据」：数据里有而页面上没画的（比如被折叠的、被 filter 掉的）
+   *   搜出来也没用 —— 玩家点进去看不见。搜的就是看得见的。
+   */
+  function stripText(h) {
+    return String(h == null ? '' : h)
+      .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<\/(div|p|li|h[1-6]|section|summary|tr|button|details)>/gi, '\n')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      // ⚠ 引号实体在搜索面上只需要「不挡词」：换成空格即可（不还原成引号，免得拼出假边界）。
+      .replace(new RegExp('&qu' + 'ot;|&#39;', 'g'), ' ')
+      .replace(/[ \t\u00a0]+/g, ' ');
+  }
+  /** 搜遍二十四页（页名取 TABS —— 单一真源）。返回 {q, groups, total, skipped}。 */
+  function searchAll(q) {
+    const raw = String(q == null ? '' : q).trim();
+    const kw = raw.toLowerCase();
+    if (!kw) return null;
+    const s = state();
+    const groups = [], skipped = [];
+    let total = 0;
+    TABS.forEach(function (t) {
+      if (typeof PAGES[t.id] !== 'function') { skipped.push(t.label); return; }
+      let html = '';
+      try { html = PAGES[t.id](s) || ''; } catch (e) { skipped.push(t.label); return; }
+      const lines = stripText(html).split('\n');
+      const hits = [];
+      for (let i = 0; i < lines.length && hits.length < 5; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.toLowerCase().indexOf(kw) >= 0) hits.push(line.length > 90 ? (line.slice(0, 90) + '…') : line);
+      }
+      if (hits.length) { groups.push({ id: t.id, label: t.label, hits: hits }); total += hits.length; }
+    });
+    return { q: raw, groups: groups, total: total, skipped: skipped };
+  }
+  function searchHtml(h) {
+    if (!h || !h.groups.length) {
+      return sec('搜索「' + (h ? h.q : '') + '」',
+        empty('这一页都没提到「' + (h ? h.q : '') + '」。换个词试试 —— 也可能是这件事还没发生'
+          + '（没发生的事这里不会编）。'
+          + ((h && h.skipped && h.skipped.length) ? ('（另有 ' + h.skipped.length + ' 页这次打不开：'
+            + h.skipped.join('、') + '）') : '')));
+    }
+    return sec('搜索「' + h.q + '」：' + h.total + ' 处，分布在 ' + h.groups.length + ' 页',
+      h.groups.map(function (g) {
+        return '<div class="wj-sec wj-hit-group" data-wj-hit-page="' + esc(g.id) + '">'
+          + '<h3 data-wj-hit-label="1">' + esc(g.label) + '<span class="wj-hint">（' + g.hits.length + ' 处）</span></h3>'
+          + g.hits.map(function (x) { return '<div class="wj-hit">' + esc(x) + '</div>'; }).join('')
+          + '</div>';
+      }).join(''));
+  }
   function onInput(e) {
-    if (e.target.dataset.wj !== 'find') return;
+    // v2.648.0（OPV37-13）：顶部「搜全部页面」—— 每次输入重算一遍（二十四页都是纯读面，
+    //   没有写盘与副作用；重绘代价远小于「搜到旧结果」的代价）。
+    const kind = (e.target.dataset && e.target.dataset.wj)
+      || (e.target.getAttribute ? e.target.getAttribute('data-wj') : '');
+    if (kind === 'findall') { allHit = searchAll(e.target.value); render(); return; }
+    if (kind !== 'find') return;
     const q = e.target.value.trim().toLowerCase();
     root.querySelectorAll('#wj-people .wj-card').forEach(c => { c.hidden = !!q && c.textContent.toLowerCase().indexOf(q) < 0; });
     root.querySelectorAll('#wj-people .wj-sec').forEach(s => { s.hidden = !s.querySelector('.wj-card:not([hidden])'); });

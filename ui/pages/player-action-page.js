@@ -167,10 +167,14 @@
       const bar = bargainBlock(s, esc, sec, place);
       // 求医块与行动桌无关：行动桌 0 项而身上还在流血，正是最需要开口的时候。
       const heal = healBlock(s, esc, sec, who);
+      // 分家（OPV37-10）与差遣（OPV37-11）都不跟行动桌的 0 行耦合：
+      //   行动桌 0 项而家里刚有人走、圈里那头狼正等着听令，正是最需要出手的时候。
+      const suc = successionBlock(s, esc, sec, who);
+      const bst = beastBlock(s, esc, sec, who);
       if (!total) {
-        return empty('行动桌在册 0 项 —— 六族来源此刻都没有可办的事（不是读不到）。') + off + pur + bar + heal;
+        return empty('行动桌在册 0 项 —— 六族来源此刻都没有可办的事（不是读不到）。') + off + pur + bar + heal + suc + bst;
       }
-      return empty('行动桌在册 ' + total + ' 项，但一行都没投影出来（投影面缺口）。') + off + pur + bar + heal;
+      return empty('行动桌在册 ' + total + ' 项，但一行都没投影出来（投影面缺口）。') + off + pur + bar + heal + suc + bst;
     }
 
     // 按三档分组。引擎给的顺序是族顺序，这里按「能做 → 要准备 → 做不了」重排，
@@ -222,6 +226,8 @@
     html += pursueBlock(s, esc, sec);
     html += bargainBlock(s, esc, sec, place);
     html += healBlock(s, esc, sec, who);
+    html += successionBlock(s, esc, sec, who);
+    html += beastBlock(s, esc, sec, who);
     return html;
   }
 
@@ -540,5 +546,253 @@
     }
     return sec(TITLE, out);
   }
-  WA.playerActionPage = { VERSION: '2.626.0', page: page };
+  const SUCC_SHOW = 4;
+  // 争的「凭什么」：引擎只给码（will / rank / present / order），没导出中文映射 ——
+  //   这张表是**本页的文案**，不是判据。遇到表外的新码就原样显示码，绝不猜。
+  const CONTEST_WHY = { will: '按遗嘱', rank: '按排行', present: '按在场', order: '按先后次序' };
+  const SUCC_STATE = { settled: '已落定（只有一个继承人，五栏全给了他）',
+    contested: '有争（不止一个继承人，逐栏按遗嘱 → 排行 → 在场 → 次序裁定）',
+    orphaned: '无人承接（没有继承人，五栏整体进了彼方）' };
+  /**
+   * 分家（OPV37-10）—— 继承账在玩家面上的**唯一入口**。
+   *
+   * ── 它治什么（缺口，开工前实测）──────────────────────────────────────
+   *   `engines/inheritance-event.js`（EXV37-02）有 `onDeath()` / `claim()` / `read()` /
+   *   `view()`，`view()` 的注释就写着「给玩家面『分家』用」；
+   *   但 `ui/` 里对 `inheritanceEvent` 的引用**一处都没有**（只有 `ui/panel.js` 那句
+   *   模块名标签表，不是读口）。于是「你爹走了，留下五栏东西」这件事，引擎记了、
+   *   玩家一个字都看不见 —— 看见了也没地方认领。这正是 OPV 这一线要治的可见面缺口。
+   *
+   * ── 落点为什么不接 dynastic-lineage（计划稿写错，按铁律 7 现场改）──────────
+   *   计划稿写的是「接 dynastic-lineage + EXV37-02」。现场核对：`dynasticLineage`
+   *   只导出 `bindLineage` / `conveneSuccession` / `claimPrivilege` / `reset` /
+   *   `getSettings` —— **一个读口都没有**，页面读它只能读到 undefined；
+   *   而 `inheritance-event.js` 的头注第 26 行明写「**不写血脉拓扑**：dynastic-lineage
+   *   的父子关系一个字都不动（那台是结构账，本台是事件账）」。
+   *   两台按设计互不写对方账，硬接就是给「谁是谁家的人」立第二个真源。
+   *   故本块的真源只有 `inheritanceEvent`，读 `view()`（全量）与 `read()`（争的明细）。
+   *
+   * ── 三条口径（每条都能被专锁咬住）──────────────────────────────────
+   *   ① 栏名与栏序**只认引擎给的那一份**（`view().columns` / `view().labels`）：
+   *      本页不写死五栏 —— 引擎改栏而页面还按旧的列，就是让玩家领着不存在的栏。
+   *   ② 「凭什么归他」只在 `read()` 上（`view()` 只给 `contest` 条数）：
+   *      要念就得读那一单，且**候选名单与理由都原样念**（`among` / `why`）。
+   *   ③ 按钮只在「这一栏落在我名下」时摆（`awards[k] === who`）：
+   *      别人名下的栏，`claim()` 必被 `already-awarded` 拒收 —— 摆一个必然失败的
+   *      按钮比不摆更伤（与 `pursueBlock` 对 `netted` 同规）。
+   *
+   * ── 零写 ────────────────────────────────────────────────────────────
+   *   本块只调 `view()` / `read()`，两个都是纯读。真正的写在 `ui/journal.js`
+   *   的 `do-claim` 分支里（与 do-action / do-heal 同规）。
+   */
+  function successionBlock(s, esc, sec, who) {
+    const TITLE = '分家';
+    // 缺席即点名（与整页同规）：绝不说「你家里没出事」。
+    if (!WA.inheritanceEvent || typeof WA.inheritanceEvent.view !== 'function') {
+      return sec(TITLE, '<p class="wj-hint">继承账缺席（engines/inheritance-event.js 未装载）'
+        + ' —— 这不是你家里没出事，是接线缺口。</p>');
+    }
+    let v = null;
+    try { v = WA.inheritanceEvent.view(); } catch (e) { v = null; }
+    if (!v || v.ok !== true) {
+      const why = v && (v.reason || v.refusal) ? String(v.reason || v.refusal) : 'no-return';
+      return sec(TITLE, '<p class="wj-hint">分家账读不出来（' + esc(why)
+        + '）—— 这是读不出，不是没有家可分。</p>');
+    }
+    const rows = (Array.isArray(v.rows) ? v.rows : []).filter(function (x) { return x && x.id; });
+    if (!rows.length) {
+      return sec(TITLE, '<p class="wj-hint">此刻没有待分的家 —— 没有谁走了、留下没交代完的东西。</p>');
+    }
+    // ① 栏名与栏序只认引擎给的那一份。
+    const cols = Array.isArray(v.columns) ? v.columns.slice() : [];
+    const labels = v.labels && typeof v.labels === 'object' ? v.labels : {};
+    const labelOf = function (k) { return String(labels[k] || k); };
+    const list = rows.slice(0, SUCC_SHOW);
+    let out = '<p class="wj-hint">待分的家 ' + esc(String(rows.length)) + ' 单'
+      + (rows.length > list.length ? '（列最近 ' + esc(String(list.length)) + ' 单）' : '')
+      + '。每一栏都写明「归谁、凭什么定的」—— 裁定是引擎做的'
+      + '（遗嘱 → 排行 → 在场 → 先后次序），这一页只把它念出来。</p>';
+    out += '<ul class="wj-list">' + list.map(function (r) {
+      const id = String(r.id);
+      const counts = r.counts && typeof r.counts === 'object' ? r.counts : {};
+      const awards = r.awards && typeof r.awards === 'object' ? r.awards : {};
+      const heirs = Array.isArray(r.heirs) ? r.heirs.filter(Boolean) : [];
+      const st = String(r.state || '');
+      // ② 争的明细只在 read() 上 —— 要念「凭什么」就得读那一单（纯读）。
+      let one = null;
+      try { one = WA.inheritanceEvent.read({ id: id }); } catch (e) { one = null; }
+      const contest = one && one.ok === true && Array.isArray(one.contest) ? one.contest : [];
+      const rawCols = one && one.ok === true && one.columns && typeof one.columns === 'object' ? one.columns : null;
+      const byColumn = {};
+      contest.forEach(function (c) { if (c && c.column) byColumn[String(c.column)] = c; });
+      const lines = cols.map(function (k) {
+        const n = Number(counts[k] || 0);
+        const award = awards[k] == null ? '' : String(awards[k]);
+        const head = '· ' + esc(labelOf(k)) + '：';
+        if (!n) return head + '这一栏本来就没东西';
+        const raw = rawCols && Array.isArray(rawCols[k]) ? rawCols[k] : [];
+        const names = raw.slice(0, 3).map(function (x) {
+          if (typeof x === 'string') return x;
+          if (x && typeof x === 'object') return String(x.name || x.label || x.id || '');
+          return '';
+        }).filter(Boolean);
+        const what = names.length
+          ? '（' + esc(names.join('、')) + (raw.length > names.length ? esc(' 等 ' + String(raw.length) + ' 件') : '') + '）'
+          : '';
+        if (award) {
+          const c = byColumn[k];
+          const howTo = c
+            ? '，候选 ' + esc(Array.isArray(c.among) ? c.among.map(String).join(' / ') : '?')
+              + '，' + esc(CONTEST_WHY[c.why] || String(c.why || '?'))
+            : '';
+          // ③ 只有「这一栏落在我名下」才摆按钮。
+          const mine = !!(who && award === who);
+          const btn = mine
+            ? ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-claim"'
+              + ' data-id="' + esc(id) + '" data-heir="' + esc(award) + '" data-column="' + esc(k) + '"'
+              + ' aria-label="' + esc('认下「' + labelOf(k) + '」') + '">认下</button>'
+            : '';
+          return head + what + ' 归 ' + esc(award) + (award === who ? '（你）' : '')
+            + howTo + btn + (mine ? '' : esc('（不在你名下，这一栏不接你的领）'));
+        }
+        // 没人认领的栏：只有我确实在继承人名单里、这一栏又有东西时才摆按钮。
+        const btn = (who && heirs.indexOf(who) >= 0)
+          ? ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-claim"'
+            + ' data-id="' + esc(id) + '" data-heir="' + esc(who) + '" data-column="' + esc(k) + '"'
+            + ' aria-label="' + esc('领「' + labelOf(k) + '」') + '">领</button>'
+          : '';
+        return head + what + ' 还没人认领'
+          + (btn || esc('（你不在继承人名单里）'));
+      });
+      return '<li><b>' + esc(String(r.who || '（不知道是谁）') + ' 留下的') + '</b>'
+        + '<span>' + esc(String(SUCC_STATE[st] || ('状态：' + st))
+          + (r.at ? ' · 记于 ' + String(r.at) : '')
+          + (Number(r.contest || 0) ? ' · 记了 ' + String(r.contest) + ' 处争' : '')) + '</span>'
+        + '<span>' + lines.join('<br>') + '</span>'
+        + (r.pool
+          ? '<span>' + esc('五栏整体落在「' + String(r.pool) + '」—— 没人接的家，东西不是没了，是进了彼方。') + '</span>'
+          : '')
+        + '</li>';
+    }).join('') + '</ul>';
+    return sec(TITLE, out);
+  }
+  const BEAST_SHOW = 5;
+  // 反噬形态的中文：引擎给码（bite / flee / freeze），这张表是**本页的文案**。
+  const BACKLASH_LABEL = { bite: '咬人', flee: '逃走', freeze: '僵着' };
+  /**
+   * 差遣与兽契（OPV37-11）—— 兽令在玩家面上的唯一入口。
+   *
+   * ── 它治什么（缺口，开工前实测）──────────────────────────────────────
+   *   `engines/beast-will.js`（EXV37-03）有 `order()` 这个写口与 `view()` 读口，
+   *   `view()` 的注释也写着「给玩家面『差遣』用」；
+   *   但 `ui/` 里对 `beastWill` / `beastBond` 的引用**一处都没有**。
+   *   于是「你身边那头狼听不听你的」这件事：引擎每次下令都算出来了，
+   *   玩家却一次都下不了令，也看不见上一次是听、是不听、还是听岔了。
+   *
+   * ── 三条口径（每条都能被专锁咬住）──────────────────────────────────
+   *   ① 三档判决**各有各的话，一句都不共用**：
+   *      obey「照做了」/ refuse「不听：<它给的原文>（反噬形态）」/
+   *      misread「听错了：它以为是「<actual>」（为什么）」——
+   *      「不听」与「听错了」混成一句，玩家就没法判断是该哄还是该改口令。
+   *   ② 阈值只认引擎给的 `view().obeyAt` / `view().refuseBelow`：
+   *      本页不写死 60 / 20 —— 引擎调线而页面还念旧线，就是让玩家按错的线猜它。
+   *   ③ 兽契账里查不到这一头 ⇒ **不出按钮**，并当面说「不替你现编一个忠诚」：
+   *      `order()` 在没有 loyalty 时会回查 `beastBond.read()`，查不到就报 missing。
+   *      页面先摆按钮再让玩家吃 missing，是把引擎的诚实变成一次白点。
+   *
+   * ── 零写 ────────────────────────────────────────────────────────────
+   *   本块只调 `view()` / `read()`，两个都是纯读。真正的写在 `ui/journal.js`
+   *   的 `do-order` 分支里（与 do-action / do-claim 同规）。
+   */
+  function beastBlock(s, esc, sec, who) {
+    const TITLE = '差遣与兽契';
+    if (!WA.beastWill || typeof WA.beastWill.view !== 'function') {
+      return sec(TITLE, '<p class="wj-hint">兽契听取缺席（engines/beast-will.js 未装载）'
+        + ' —— 这不是你身边没有兽，是接线缺口。</p>');
+    }
+    let v = null;
+    try { v = WA.beastWill.view(); } catch (e) { v = null; }
+    if (!v || v.ok !== true) {
+      const why = v && (v.reason || v.refusal) ? String(v.reason || v.refusal) : 'no-return';
+      return sec(TITLE, '<p class="wj-hint">兽契账读不出来（' + esc(why)
+        + '）—— 这是读不出，不是没有兽听你的。</p>');
+    }
+    const rows = (Array.isArray(v.rows) ? v.rows : []).filter(function (x) { return x && x.beast; });
+    // ② 阈值只认引擎给的。
+    const obeyAt = Number(v.obeyAt), refuseBelow = Number(v.refuseBelow);
+    const hasLine = isFinite(obeyAt) && isFinite(refuseBelow);
+    const ruleLine = hasLine
+      ? '。判法是「忠诚 − 饥饿 − 恐惧」：≥ ' + String(obeyAt) + ' 听令，< ' + String(refuseBelow)
+        + ' 不听，中间那一段会听错 —— 这三条线是引擎给的，不是这一页定的。'
+      : '。判法由引擎定，这一页不复述。';
+    if (!rows.length) {
+      return sec(TITLE, '<p class="wj-hint">下过令的兽 0 头 —— 这一页只报下过令的兽，'
+        + '没下过令的不在册（不是你没有兽）。</p>');
+    }
+    const list = rows.slice(0, BEAST_SHOW);
+    let out = '<p class="wj-hint">下过令的兽 ' + esc(String(rows.length)) + ' 头'
+      + (rows.length > list.length ? '（列最近 ' + esc(String(list.length)) + ' 头）' : '')
+      + ruleLine + '</p>';
+    out += '<ul class="wj-list">' + list.map(function (r) {
+      const beast = String(r.beast);
+      // ③ 兽契账里查不到这一头 → 差遣不了。
+      let bond = null;
+      try {
+        bond = (WA.beastBond && typeof WA.beastBond.read === 'function') ? WA.beastBond.read(beast) : null;
+      } catch (e) { bond = null; }
+      const bondOk = !!(bond && bond.ok === true);
+      // `view()` 只给最近一次的公共面（verdict / score / cmd / actual / why）——
+      //   **不含 backlash**。而「不听」还得分是咬人 / 逃走 / 僵着（玩家据此决定
+      //   是喂它还是别靠近），故要单独 read 这一头，拿 last 上的反噬形态。
+      let lastRow = null;
+      try {
+        const rr = WA.beastWill.read({ beast: beast });
+        if (rr && rr.ok === true) lastRow = rr.last || null;
+      } catch (e) { lastRow = null; }
+      const backlash = (lastRow && lastRow.backlash)
+        ? String(lastRow.backlash) : (r.backlash ? String(r.backlash) : '');
+      const bondLine = bondOk
+        ? '忠诚 ' + String(Math.round(Number(bond.loyalty))) + '（' + String(bond.band || '?') + '）'
+          + (bond.starving ? ' · 饿着，已在噬主边上' : '')
+        : '兽契账里查不到这一头（' + String((bond && (bond.reason || bond.refusal)) || 'beast-bond 未装载')
+          + '）—— 不替你现编一个忠诚，所以这一头暂时差遣不了';
+      // ① 三档判决各有各的话，一句都不共用。
+      const verdict = String(r.verdict || '');
+      const why = r.why ? String(r.why) : '';
+      const score = (r.score == null) ? '?' : String(r.score);
+      let verdictLine;
+      if (verdict === 'obey') {
+        verdictLine = '上一次：照做了（判 ' + score + '）' + (why && why !== '照做了' ? '：' + why : '');
+      } else if (verdict === 'refuse') {
+        verdictLine = '上一次：不听（判 ' + score + '）：' + (why || '它没给理由')
+          + (backlash ? ' —— ' + (BACKLASH_LABEL[backlash] || backlash) : '');
+      } else if (verdict === 'misread') {
+        verdictLine = '上一次：听错了（判 ' + score + '）：它以为是「'
+          + String(r.actual == null ? '?' : r.actual) + '」' + (why ? '，' + why : '');
+      } else {
+        verdictLine = '上一次：还没判过（引擎没给 verdict）';
+      }
+      const last = r.cmd
+        ? ' · 令是「' + String(r.cmd) + '」，一共下过 ' + String(Number(r.count) || 0) + ' 次'
+        : '';
+      const btn = bondOk
+        ? ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-order"'
+          + ' data-beast="' + esc(beast) + '"'
+          + ' aria-label="' + esc('差遣「' + beast + '」') + '">差遣</button>'
+        : '';
+      return '<li><b>' + esc(beast) + '</b>'
+        + '<span>' + esc(bondLine) + '</span>'
+        + '<span>' + esc(verdictLine + last) + '</span>'
+        + (bondOk
+          ? '<span><input class="wj-input" type="text" data-wb-cmd="' + esc(beast) + '"'
+            + ' placeholder="' + esc('要对「' + beast + '」下什么令？') + '"'
+            + ' aria-label="' + esc('给「' + beast + '」的令') + '">' + btn + '</span>'
+          : '')
+        + '</li>';
+    }).join('') + '</ul>';
+    out += '<p class="wj-hint">点了「差遣」才真下 —— 听不听、听没听岔，'
+      + '由它的忠诚与此刻的饥饿 / 恐惧决定，不是按钮说了算。</p>';
+    return sec(TITLE, out);
+  }
+  WA.playerActionPage = { VERSION: '2.649.0', page: page };
 })();
