@@ -1,14 +1,14 @@
 {
  "version": "2.650.0",
- "loadOrderCount": 719,
+ "loadOrderCount": 722,
  "lazyCount": 63,
- "loadedCount": 733,
+ "loadedCount": 736,
  "uiCount": 49,
- "nsCount": 741,
+ "nsCount": 744,
  "totals": {
-  "loadEdges": 698,
+  "loadEdges": 704,
   "hardEdges": 0,
-  "callRefs": 1105,
+  "callRefs": 1111,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -38,6 +38,7 @@
     "core/unified-pending.js",
     "direction/oracle.js",
     "direction/tags.js",
+    "engines/act-preflight.js",
     "engines/act-step.js",
     "engines/act.js",
     "engines/action-desk-routes.js",
@@ -125,6 +126,7 @@
     "engines/coop.js",
     "engines/coordinate.js",
     "engines/cost-guard.js",
+    "engines/cost-preview.js",
     "engines/counterfactual-sandbox.js",
     "engines/covenant-sanction.js",
     "engines/covert-espionage.js",
@@ -464,6 +466,7 @@
     "engines/session.js",
     "engines/settings-desk.js",
     "engines/settings-index.js",
+    "engines/setup-commit.js",
     "engines/setup-plan.js",
     "engines/shadow-council.js",
     "engines/siege-attrition.js",
@@ -652,6 +655,7 @@
     "actors/profile.js",
     "direction/oracle.js",
     "direction/tags.js",
+    "engines/act-preflight.js",
     "engines/act-step.js",
     "engines/act.js",
     "engines/action-cost-feedback.js",
@@ -683,6 +687,7 @@
     "engines/controllability.js",
     "engines/coordinate.js",
     "engines/cost-guard.js",
+    "engines/cost-preview.js",
     "engines/counterfactual-echo.js",
     "engines/courier-dispatch.js",
     "engines/crowd-flow.js",
@@ -808,6 +813,7 @@
     "engines/scene-intent.js",
     "engines/schedule-loop.js",
     "engines/settings-index.js",
+    "engines/setup-commit.js",
     "engines/shadow-council.js",
     "engines/somatic-trauma.js",
     "engines/stage-presence.js",
@@ -853,6 +859,7 @@
     "core/rx-trend.js",
     "core/sandbox.js",
     "core/unified-pending.js",
+    "engines/act-preflight.js",
     "engines/act-step.js",
     "engines/action-desk-routes.js",
     "engines/action-desk.js",
@@ -934,6 +941,7 @@
     "engines/coop.js",
     "engines/coordinate.js",
     "engines/cost-guard.js",
+    "engines/cost-preview.js",
     "engines/counterfactual-sandbox.js",
     "engines/covenant-sanction.js",
     "engines/covert-espionage.js",
@@ -1258,6 +1266,7 @@
     "engines/session.js",
     "engines/settings-desk.js",
     "engines/settings-index.js",
+    "engines/setup-commit.js",
     "engines/setup-plan.js",
     "engines/shadow-council.js",
     "engines/siege-attrition.js",
@@ -13969,6 +13978,75 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_assemble_write_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/cost-preview.js": {
+   "ns": [
+    "costPreview"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_cost_preview_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/act-preflight.js": {
+   "ns": [
+    "actPreflight"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_act_preflight_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/setup-commit.js": {
+   "ns": [
+    "setupCommit"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_setup_commit_settings_v1"
    ],
    "consumedBy": []
   },

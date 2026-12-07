@@ -173,10 +173,12 @@
       const bst = beastBlock(s, esc, sec, who);
       if (!total) {
         return empty('行动桌在册 0 项 —— 六族来源此刻都没有可办的事（不是读不到）。') + off + pur + bar + heal + suc + bst
-          + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who) + assembleBlock(s, esc, sec, who);
+          + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who) + assembleBlock(s, esc, sec, who)
+          + preflightBlock(s, esc, sec, who);
       }
       return empty('行动桌在册 ' + total + ' 项，但一行都没投影出来（投影面缺口）。') + off + pur + bar + heal + suc + bst
-        + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who) + assembleBlock(s, esc, sec, who);
+        + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who) + assembleBlock(s, esc, sec, who)
+        + preflightBlock(s, esc, sec, who);
     }
 
     // 按三档分组。引擎给的顺序是族顺序，这里按「能做 → 要准备 → 做不了」重排，
@@ -233,6 +235,7 @@
     html += disguiseBlock(s, esc, sec, who);
     html += probeBlock(s, esc, sec, who);
     html += assembleBlock(s, esc, sec, who);
+    html += preflightBlock(s, esc, sec, who);
     return html;
   }
 
@@ -848,6 +851,82 @@
       + '写口回执里如实写着 rebroadcast=pending。</p>';
     return sec(TITLE, out);
   }
+/**
+   * 预演 · 先试算再落子（v2.651.0 · OPV38-10 / OPV38-11）。
+   *   它治的缺口：这张桌上能点「去做」，但点之前**问不出会发生什么**
+   *   —— `actPreflight.preflight(id)` 在沙箱里真跑一次准入，把八本账的 from→to
+   *   和「花多少体力」一起摆出来；「就按这个来」把这份方案登记进计划账（幂等）。
+   *
+   *   三条边界（与 disguiseBlock / assembleBlock 同规）：
+   *   ① 本页零写：按钮只带 data，写发生在 ui/journal.js 的点击分派里。
+   *   ② **预演脏了要当场念**：`untouched === false` 时这个块自己变红并说清原因 ——
+   *      脏读混在正常读数里，比预演失败更坏。
+   *   ③ **「就按这个来」不是「点了就生效」**：它只登记方案（setupCommit），
+   *      改世界的事不由这个按钮做；文案里写死这句，免得玩家以为按了就已经落地。
+   */
+  function preflightBlock(s, esc, sec, who) {
+    const TITLE = '预演 · 先试算再落子';
+    if (!WA.actPreflight || typeof WA.actPreflight.preflight !== 'function') {
+      return sec(TITLE, '<p class="wj-hint">预演口缺席（engines/act-preflight.js 未装载）'
+        + ' —— 这不是「没什么可试算」，是接线缺口。</p>');
+    }
+    const me = String(who || '你');
+    let cand = null;
+    try { cand = WA.actPreflight.candidates(6); } catch (e) { cand = null; }
+    let v = null;
+    try { v = WA.actPreflight.view(); } catch (e) { v = null; }
+    let out = '<p class="wj-hint">' + esc((cand && cand.text) ? String(cand.text) : '读口没给可试算清单') + '</p>';
+    const rows = (cand && Array.isArray(cand.rows)) ? cand.rows : [];
+    if (rows.length) {
+      out += '<ul class="wj-list">' + rows.map(function (r) {
+        const label = (r.person ? String(r.person) + '：' : '') + String(r.kind || r.id || '');
+        return '<li><b>' + esc(label) + '</b>'
+          + (r.place ? '<span>' + esc(String(r.place)) + '</span>' : '')
+          + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-preflight"'
+          + ' data-act="' + esc(String(r.id || '')) + '" data-who="' + esc(me) + '"'
+          + ' aria-label="' + esc('试算：' + label) + '">试算这一下</button></li>';
+      }).join('') + '</ul>';
+    }
+    if (v && v.last) {
+      const L = v.last;
+      out += '<p class="wj-hint"><b>' + esc(String(L.text || '')) + '</b></p>';
+      const acc = Array.isArray(L.accounts) ? L.accounts : [];
+      if (acc.length) {
+        out += '<ul class="wj-list">' + acc.map(function (a) {
+          const from = (a.from === null || a.from === undefined) ? '（无）' : String(a.from);
+          const to = (a.to === null || a.to === undefined) ? '（无）' : String(a.to);
+          return '<li><b>' + esc(String(a.cn || a.key || '')) + '</b>'
+            + '<span>' + esc(from + ' → ' + to) + '</span></li>';
+        }).join('') + '</ul>';
+      }
+      // ② 预演脏了必须当场念出来，不许混在正常读数里。
+      if (L.untouched === false) {
+        out += '<p class="wj-hint wj-hint-hot">⚠ 这次预演**碰了真世界**（untouched = false）：'
+          + '上面这些读数不可信，先查「预演里为什么写进了真世界」。</p>';
+      }
+      if (L.spends && L.spends.length) {
+        out += '<ul class="wj-list">' + L.spends.map(function (x) {
+          return '<li><b>' + esc(String(x.what || '')) + '</b><span>'
+            + esc(String(x.from) + ' → ' + String(x.to) + '（' + String(x.delta) + ' ' + String(x.unit || '') + '）')
+            + '</span></li>';
+        }).join('') + '</ul>';
+      }
+      out += '<p class="wj-hint">'
+        + '<button type="button" class="wj-btn wj-btn-sm" data-wj="do-setup-commit"'
+        + ' data-who="' + esc(me) + '" aria-label="就按这个来">就按这个来</button>'
+        + '<em> 只登记这份方案（幂等，重复点不会叠加）；改世界的事不由这个按钮做。</em></p>';
+    }
+    if (!(v && v.last) && v && v.text) {
+      // 还没预演过也要说一句：空着会让玩家以为「这个功能坏了」。
+      out += '<p class="wj-hint">' + esc(String(v.text)) + '</p>';
+    }
+    const unk = (v && v.last && Array.isArray(v.last.unknown)) ? v.last.unknown : [];
+    if (unk.length) {
+      out += '<p class="wj-hint">这一版**不会**告诉你的事：' + esc(unk.slice(0, 3).join(' / ')) + '</p>';
+    }
+    return sec(TITLE, out);
+  }
+
 /**
    * 聚散 · 征用（v2.651.0 · OPV38-08，接 EXV38-09 assemble-write）。
    *   它治的缺口：`mob-stampede.setCrowdDensity` / `quellMob` 与

@@ -715,6 +715,11 @@
       //   指纹不是装饰：它是「旧预览不许覆盖新进度」唯一可判定的依据 ——
       //   只比 `meta.stateRev` 会漏掉「批内已改内存、尚未落盘」的那一类变化。
       rehearsal: { previews: [] },
+      // v2.651.0（V38-B4 / EXV38-12）：显式提交的计划账（setup-commit.js 唯一写入 `draft.setupCommits`）。
+      //   每行 = 一份**内容指纹去重**的方案（restore/save 的键值快照）+ 落地状态。
+      //   为什么是新顶层键：`setup-plan` 是纯函数库（零 store 访问），方案原先只活在调用方的
+      //   局部变量里 —— 「我提交过哪一版、后来落了没有」此前在世界状态里没有任何承载。
+      setupCommits: { rows: [] },
       // v2.118.0（计划二 B8）：跨插件业务闭环（liaison.js 唯一写入 `draft.liaison`）。
       //   inbox 每行 = 一笔手机侧操作及其**阶段**（submitted…settled 五档逐个表达，
       //   不合并）；deals 每行 = 世界侧答应过的约定任务（真源是 acts.rows，本表只记 id 与状态）；

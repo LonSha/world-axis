@@ -1969,6 +1969,14 @@
     'engines/crowd-flow.js',      // EXV38-07 人群态势（只读派生）
     'engines/capacity-read.js',   // EXV38-08 场所承载（只读合读）
     'engines/assemble-write.js',  // EXV38-09 聚散/征用写口（透传 owner）
+    // ── V38-B4（行动与演练）：先试算再落子 ────────────────────────
+    //   cost-preview 不改公式、只调 owner（action-cost-feedback 在沙箱里真跑一遍）；
+    //   act-preflight 不判准入、只调 owner（act.admit），并把八本账 before/after 比出来；
+    //   setup-commit 只登记「就按这个来」，不碰 settingsBus。三者顺序即依赖：
+    //   act-preflight 的「花什么」直接委托 cost-preview，故 cost-preview 必须先加载。
+    'engines/cost-preview.js',    // EXV38-11 代价预估（真跑 owner · 沙箱不落地）
+    'engines/act-preflight.js',   // EXV38-10 行动预演（委托 admit + 逐账 from→to）
+    'engines/setup-commit.js',    // EXV38-12 计划落地（指纹幂等写口）
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的

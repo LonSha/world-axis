@@ -1328,6 +1328,9 @@ const LOAD = [
   'engines/crowd-flow.js',
   'engines/capacity-read.js',
   'engines/assemble-write.js',
+  'engines/cost-preview.js',
+  'engines/act-preflight.js',
+  'engines/setup-commit.js',
   // v2.624.0（MY-1）：跨簿翻阅器。与 index.js LOAD_ORDER 同批 —— 排在 deck 之后，
   //   否则本文件装载期虽不读 deck，首次渲染会拿到空清单（engine-absent）。
   'engines/player-ledger.js',
@@ -23889,6 +23892,13 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v38-op07-v2651.js');   // OPV38-07 人群态势上世界页
     await runScript('./v38-op08-v2651.js');   // OPV38-08 聚散/征用上行动桌（三按钮 + 六种拒收）
     await runScript('./v38-op09-v2651.js');   // OPV38-09 承载力上地图页（缺什么连原因一起念）
+    // V38 B4（v2.651.0）：行动与演练三台 + 三个玩家面（EXV38-10/11/12 · OPV38-10/11/12）。
+    await runScript('./v38-ex10-v2651.js');   // EXV38-10 行动预演（沙箱真跑 admit · 逐账 from→to）
+    await runScript('./v38-ex11-v2651.js');   // EXV38-11 代价预估（真跑 owner · 真世界零变化）
+    await runScript('./v38-ex12-v2651.js');   // EXV38-12 计划落地（内容指纹幂等 · 空方案不入账）
+    await runScript('./v38-op10-v2651.js');   // OPV38-10 预演区上行动桌（逐账 + 脏预演变红）
+    await runScript('./v38-op11-v2651.js');   // OPV38-11 「就按这个来」（只登记 · 幂等）
+    await runScript('./v38-op12-v2651.js');   // OPV38-12 计划历史上待办页（tries 不丢）
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

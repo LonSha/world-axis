@@ -48,6 +48,9 @@
     'engines/crowd-flow.js': 'crowdFlow',   // 2.651.0: V38-B3 EXV38-07 人群态势
     'engines/capacity-read.js': 'capacityRead',   // 2.651.0: V38-B3 EXV38-08 场所承载
     'engines/assemble-write.js': 'assembleWrite',   // 2.651.0: V38-B3 EXV38-09 聚散/征用写口
+    'engines/cost-preview.js': 'costPreview',   // 2.651.0: V38-B4 EXV38-11 代价预估
+    'engines/act-preflight.js': 'actPreflight',   // 2.651.0: V38-B4 EXV38-10 行动预演
+    'engines/setup-commit.js': 'setupCommit',   // 2.651.0: V38-B4 EXV38-12 计划落地
     'engines/beast-will.js': 'beastWill',   // 2.524.0: OPV29-25 脚手架生成
     'engines/inheritance-event.js': 'inheritanceEvent',   // 2.524.0: OPV29-25 脚手架生成
     'engines/affection-decay.js': 'affectionDecay',   // 2.524.0: OPV29-25 脚手架生成

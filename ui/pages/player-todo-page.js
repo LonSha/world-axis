@@ -202,6 +202,7 @@
       }).join('') + '</ul>');
     }
     if (!known) html += '<p class="wj-hint">state 不认识，本页不替它归类。</p>';
+    html += planHistoryBlock(esc, sec);
     return html;
   }
 
@@ -236,5 +237,41 @@
       + '<p class="wj-hint">本条只做点名：七源的写口参数各不相同（选项 label / 阶段 / '
       + '金额 / 条款），本页不代玩家猜选项。</p>');
   }
+  /**
+   * 登记过的方案（v2.651.0 · OPV38-12）。
+   *   缺口：`setup-commit` 把「就按这个来」写成了一行账，但**玩家面没有任何一处能查**
+   *   —— 「我上次提交的是哪一版、后来落了没有」在界面上不存在。
+   *   三条边界：
+   *   ① 纯读：只调 `history()`，不写、不删。
+   *   ② 缺席即点名：写 `engines/setup-commit.js` 的名字，不渲染成「还没提交过」。
+   *   ③ **不替方案说「已生效」**：`applied` 只认引擎给的布尔，本页不推断。
+   */
+  function planHistoryBlock(esc, sec) {
+    const TITLE = '登记过的方案（就按这个来）';
+    if (!WA.setupCommit || typeof WA.setupCommit.history !== 'function') {
+      return sec(TITLE, '<p class="wj-hint">计划账缺席（engines/setup-commit.js 未装载）'
+        + ' —— 这不是「还没提交过方案」，是接线缺口。</p>');
+    }
+    let h = null;
+    try { h = WA.setupCommit.history(8); } catch (e) { h = null; }
+    if (!h || h.ok !== true) {
+      return sec(TITLE, '<p class="wj-hint">计划账读不出来 —— 这是读不出来，不是没有方案。</p>');
+    }
+    let out = '<p class="wj-hint">' + esc(String(h.text || '')) + '</p>';
+    const rows = Array.isArray(h.rows) ? h.rows : [];
+    if (rows.length) {
+      out += '<ul class="wj-list">' + rows.map(function (r) {
+        const head = '换回 ' + String(r.restore) + ' 项 · 写进本卡 ' + String(r.save) + ' 项';
+        const st = r.applied === true
+          ? ('已落地' + (r.appliedBy ? '（' + String(r.appliedBy) + '）' : '（留名缺失）'))
+          : '还没人去落';
+        const tries = Number(r.tries) > 1 ? '（提交过 ' + String(r.tries) + ' 次，只记一行）' : '';
+        return '<li><b>' + esc(head) + '</b><span>' + esc(st) + '</span>'
+          + '<em>' + esc(String(r.id || '')) + esc(tries) + '</em></li>';
+      }).join('') + '</ul>';
+    }
+    return sec(TITLE, out);
+  }
+
   WA.playerTodoPage = { VERSION: '2.627.0', page: page };
 })();

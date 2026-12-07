@@ -1549,6 +1549,66 @@
       }
       return;
     }
+    // 预演 · 就按这个来（OPV38-10 / OPV38-11，v2.651.0）：与 do-assemble 同规 ——
+    //   页面零写，写发生在这层。⚠ 预演脏了（untouched = false）要**先念**，不许混进正常回话里。
+    if (a === 'do-preflight') {
+      e.preventDefault();
+      if (!WA.actPreflight || typeof WA.actPreflight.preflight !== 'function') {
+        toast('预演口不在场（actPreflight 未装载）—— 接线缺口，不是没什么可试算。');
+        return;
+      }
+      if (t.disabled) { return; }
+      t.disabled = true;
+      const id = String(t.dataset.act || '');
+      let r = null;
+      try { r = WA.actPreflight.preflight(id); } catch (err) { r = null; }
+      t.disabled = false;
+      render();
+      if (!r || r.ok !== true) {
+        const why = String((r && r.reason) || 'no-return');
+        if (why === 'action-not-found') { toast('没这条行动了（可能刚被结算掉）—— 预演不拿别的顶替。'); }
+        else if (why === 'owner-absent') { toast('预演没接上：engines/act.js 不在场，准入判不了。'); }
+        else if (why === 'exec-absent') { toast('预演没接上：core/exec.js 不在场，没有沙箱就不许预演。'); }
+        else if (why === 'disabled') { toast('预演被关掉了（enabled = false）—— 打开开关才谈试算。'); }
+        else if (why === 'missing-action-id') { toast('要试算哪一条？这条按钮没带行动 id。'); }
+        else { toast('预演没跑成：' + why); }
+        return;
+      }
+      if (r.untouched === false) { toast('⚠ 这次预演碰了真世界（untouched = false）：读数不可信，先查这一步。'); return; }
+      toast(String(r.text || '预演完了。') + (r.costText ? ' ' + String(r.costText) : ''));
+      return;
+    }
+    if (a === 'do-setup-commit') {
+      e.preventDefault();
+      if (!WA.setupCommit || typeof WA.setupCommit.commit !== 'function') {
+        toast('计划账不在场（setupCommit 未装载）—— 接线缺口，方案没地方登记。');
+        return;
+      }
+      const v = (WA.actPreflight && typeof WA.actPreflight.view === 'function') ? WA.actPreflight.view() : null;
+      const last = (v && v.last) ? v.last : null;
+      if (!last) { toast('先「试算这一下」，再「就按这个来」—— 没预演过的方案不登记。'); return; }
+      const plan = { restore: {}, save: {} };
+      const acc = Array.isArray(last.accounts) ? last.accounts : [];
+      acc.forEach(function (x) { if (x && x.key) plan.save[String(x.key)] = x.to; });
+      if (!Object.keys(plan.save).length) {
+        toast('这次预演八本账一本都不变：没有可登记的方案（空方案不入账）。');
+        return;
+      }
+      const r = WA.setupCommit.commit(plan, {
+        note: '预演：' + String(last.kind || last.actionId || ''),
+        by: String(t.dataset.who || 'player')
+      });
+      if (!r || r.ok !== true) {
+        const why = String((r && r.reason) || 'no-return');
+        if (why === 'empty-plan') { toast('这份方案是空的：不登记。'); }
+        else if (why === 'disabled') { toast('计划落地被关掉了（enabled = false）。'); }
+        else if (why === 'no-hash') { toast('缺指纹算法（core/store.js 的 fnv1a）—— 不拿第二套 hash 顶替。'); }
+        else { toast('没登记成：' + why); }
+        return;
+      }
+      toast(String(r.text || '登记好了。'));
+      return;
+    }
     if (a === 'do-bargain') {
       e.preventDefault();
       const mode = String(t.dataset.mode || '');
