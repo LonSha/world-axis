@@ -1320,6 +1320,10 @@ const LOAD = [
   'engines/identity-read.js',
   'engines/standing.js',
   'engines/disguise-write.js',
+  // v2.651.0（V38-B2）：传闻与认知三台。与 index.js LOAD_ORDER 同序（均在 B1 三台之后追加）。
+  'engines/knowledge-map.js',
+  'engines/hearsay-trace.js',
+  'engines/probe-write.js',
   // v2.624.0（MY-1）：跨簿翻阅器。与 index.js LOAD_ORDER 同批 —— 排在 deck 之后，
   //   否则本文件装载期虽不读 deck，首次渲染会拿到空清单（engine-absent）。
   'engines/player-ledger.js',
@@ -23862,6 +23866,18 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v38-ex01-v2651.js');   // EXV38-01 形象合读（四台合读成一张「此刻的样子」）
     await runScript('./v38-ex02-v2651.js');   // EXV38-02 观感/名声（派生必须明标，真评价留 V39）
     await runScript('./v38-ex03-v2651.js');   // EXV38-03 换装/易容写口（透传 owner，不复制写逻辑）
+    // V38 B1 玩家面（v2.651.0）：OPV38-02/03 —— 做得成、找得到。
+    //   页面零写、写归手札（ui/journal.js 的点击分派），锁里用真渲染 + 破坏副本双向验。
+    await runScript('./v38-op02-v2651.js');  // OPV38-02 换装易容做得成（三个按钮 + 拒收码逐条回话）
+    await runScript('./v38-op03-v2651.js');  // OPV38-03 查别人的观感找得到（逐人前 3 位 + 3/N 覆盖数）
+    // V38 B2（v2.651.0）：传闻与认知三台 + 三个玩家面块（EXV38-04/05/06 · OPV38-04/05/06）。
+    await runScript('./v38-ex04-v2651.js');   // EXV38-04 认知地图（人×事实，certainty 取弱）
+    await runScript('./v38-ex05-v2651.js');   // EXV38-05 传闻溯源（链只认 owner + 失真字数）
+    await runScript('./v38-ex06-v2651.js');   // EXV38-06 打探/辟谣写口（透传 owner，零 transact）
+    // V38 B2 玩家面（v2.651.0）：OPV38-04/05/06 —— 看得见 / 做得到 / 找得到。
+    await runScript('./v38-op04-v2651.js');  // OPV38-04 认知地图（人×事实表上记忆页）
+    await runScript('./v38-op05-v2651.js');  // OPV38-05 打探/辟谣（行动桌两个按钮 + 五种拒收逐条回话）
+    await runScript('./v38-op06-v2651.js');  // OPV38-06 传闻来路（检索页逐跳念 + 断点）
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

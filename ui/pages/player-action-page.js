@@ -172,9 +172,11 @@
       const suc = successionBlock(s, esc, sec, who);
       const bst = beastBlock(s, esc, sec, who);
       if (!total) {
-        return empty('行动桌在册 0 项 —— 六族来源此刻都没有可办的事（不是读不到）。') + off + pur + bar + heal + suc + bst;
+        return empty('行动桌在册 0 项 —— 六族来源此刻都没有可办的事（不是读不到）。') + off + pur + bar + heal + suc + bst
+          + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who);
       }
-      return empty('行动桌在册 ' + total + ' 项，但一行都没投影出来（投影面缺口）。') + off + pur + bar + heal + suc + bst;
+      return empty('行动桌在册 ' + total + ' 项，但一行都没投影出来（投影面缺口）。') + off + pur + bar + heal + suc + bst
+        + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who);
     }
 
     // 按三档分组。引擎给的顺序是族顺序，这里按「能做 → 要准备 → 做不了」重排，
@@ -228,6 +230,8 @@
     html += healBlock(s, esc, sec, who);
     html += successionBlock(s, esc, sec, who);
     html += beastBlock(s, esc, sec, who);
+    html += disguiseBlock(s, esc, sec, who);
+    html += probeBlock(s, esc, sec, who);
     return html;
   }
 
@@ -794,5 +798,111 @@
       + '由它的忠诚与此刻的饥饿 / 恐惧决定，不是按钮说了算。</p>';
     return sec(TITLE, out);
   }
+  /**
+   * 改自己的样子（v2.651.0 · OPV38-02）。
+   *   它治的缺口：`masks`（假面·口径 vs 露馅）与 `attire-state`（衣着状态）能把玩家
+   *   此刻穿什么、遮什么算得一清二楚，**但玩家一辈子碰不到那把写钥匙** ——
+   *   看得见改不了，在这一族上就是「做不了」。
+   *
+   *   三条边界（与 page() 的五条硬契约同规）：
+   *   ① 本页零写：按钮只带 data，写发生在 ui/journal.js 的点击回调里。
+   *   ② 校验不复制：口径 ≠ 露馅、换装理由必须解释得了它改的键 —— 这些都在 owner
+   *      里判；这里只把输入原样递过去，拒收码原样回显（复制一份校验就是第二处真源）。
+   *   ③ 不假装广播：改完「让别人重新认我」需要事件总线，本版没做；回执里
+   *      `rebroadcast:'pending'` 如实带出来，页面也照它说。
+   */
+  function disguiseBlock(s, esc, sec, who) {
+    const TITLE = '改自己的样子';
+    if (!WA.disguiseWrite || typeof WA.disguiseWrite.setMask !== 'function') {
+      return sec(TITLE, '<p class="wj-hint">易容写口缺席（engines/disguise-write.js 未装载）'
+        + ' —— 这不是「你不用易容」，是接线缺口。</p>');
+    }
+    const me = String(who || '你');
+    let v = null;
+    try { v = WA.disguiseWrite.view(me); } catch (e) { v = null; }
+    const now = (v && v.ok === true && v.text) ? String(v.text) : '读不出来（不是没面具、不是没衣着）';
+    let out = '<p class="wj-hint">此刻：' + esc(now)
+      + '。写口的校验 / 裁剪 / 拒收码都在 owner（masks · attire-state）里，这一页只递钥匙。</p>';
+    out += '<ul class="wj-list">'
+      + '<li><b>戴上一张脸</b>'
+      + '<span>口径是演给人看的，露馅是藏不住的；两者相同会被拒收。</span><span>'
+      + '<input class="wj-input" type="text" data-wd-field="face" data-wd-who="' + esc(me) + '"'
+      + ' placeholder="' + esc('口径：别人看到的') + '" aria-label="面具口径">'
+      + '<input class="wj-input" type="text" data-wd-field="tell" data-wd-who="' + esc(me) + '"'
+      + ' placeholder="' + esc('露馅：藏不住的') + '" aria-label="面具露馅">'
+      + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-mask"'
+      + ' data-who="' + esc(me) + '" aria-label="戴上这张脸">戴上面具</button>'
+      + '</span></li>'
+      + '<li><b>卸下这张脸</b>'
+      + '<span>被揭穿之后必须显式撤销 —— 不留静默生效的旧口径。</span><span>'
+      + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-drop-mask"'
+      + ' data-who="' + esc(me) + '" aria-label="卸下面具">卸下面具</button>'
+      + '</span></li>'
+      + '<li><b>淋了一场雨</b>'
+      + '<span>只改「整洁度」，理由只写「环境」—— 这两样都对不上时引擎会拒收，改不到别的键。</span><span>'
+      + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-attire"'
+      + ' data-who="' + esc(me) + '" aria-label="淋雨：衣服脏了">淋雨</button>'
+      + '</span></li></ul>';
+    out += '<p class="wj-hint">改完「别人重新认你」要靠事件总线广播 —— 本版没做这一步，'
+      + '写口回执里如实写着 rebroadcast=pending。</p>';
+    return sec(TITLE, out);
+  }
+/**
+   * 打听·辟谣（v2.651.0 · OPV38-05）。
+   *   它治的缺口：`hearsay-ledger` 能记版本、能按人读、能对质，**但玩家不能主动打听，
+   *   也不能当众否认**（ui/ 对 `hearsayLedger.version` 的引用数为 0）。于是「去问问老王」
+   *   与「当众说这是瞎传」这两件最日常的事，在这张桌上不存在。
+   *
+   *   三条边界：
+   *   ① 本页零写：按钮只带 data，写发生在 ui/journal.js 的点击分派里。
+   *   ② 不复制校验/写规则：全部走 `probeWrite.probe/deny`（它再转给 owner 的 version()）。
+   *   ③ 打探不到就说打探不到：`target-unheard` 是引擎的拒收码，页面照念，
+   *      绝不在界面上编一段「你打听到了」。
+   */
+  function probeBlock(s, esc, sec, who) {
+    const TITLE = '打听 · 辟谣';
+    if (!WA.probeWrite || typeof WA.probeWrite.probe !== 'function') {
+      return sec(TITLE, '<p class="wj-hint">打探写口缺席（engines/probe-write.js 未装载）'
+        + ' —— 这不是「没人可问」，是接线缺口。</p>');
+    }
+    const me = String(who || '你');
+    let v = null;
+    try { v = WA.probeWrite.view(); } catch (e) { v = null; }
+    if (!v || v.wired === false) {
+      const why = (v && v.text) ? String(v.text) : '读口没给接线态';
+      return sec(TITLE, '<p class="wj-hint">' + esc(why) + '</p>');
+    }
+    if (v.enabled === false) {
+      return sec(TITLE, '<p class="wj-hint">打探/辟谣这一层在设置里被关掉了（enabled = false）'
+        + ' —— 关掉不等于没人可问，只是不再落传闻。</p>');
+    }
+    let out = '<p class="wj-hint">传闻只会从「有人真的听说过」那里打听来；'
+      + '打听不到就是打听不到，页面不会替你补一段。</p>';
+    out += '<ul class="wj-list">'
+      + '<li><b>去问一个人</b>'
+      + '<span>问他知道的那件事 —— 他若没听说过，会如实回「他也没听过」。</span><span>'
+      + '<input class="wj-input" type="text" data-wd-field="ptarget" data-wd-who="' + esc(me) + '"'
+      + ' placeholder="' + esc('问谁（人名）') + '" aria-label="打听对象">'
+      + '<input class="wj-input" type="text" data-wd-field="pevent" data-wd-who="' + esc(me) + '"'
+      + ' placeholder="' + esc('问哪件事') + '" aria-label="打听哪件事">'
+      + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-probe"'
+      + ' data-who="' + esc(me) + '" aria-label="去打听">去打听</button>'
+      + '</span></li>'
+      + '<li><b>当众否认</b>'
+      + '<span>落一条你自己的否认，并逐人广播 —— 名单用中文逗号或空格分开。</span><span>'
+      + '<input class="wj-input" type="text" data-wd-field="devent" data-wd-who="' + esc(me) + '"'
+      + ' placeholder="' + esc('否认哪件事') + '" aria-label="否认哪件事">'
+      + '<input class="wj-input" type="text" data-wd-field="dtext" data-wd-who="' + esc(me) + '"'
+      + ' placeholder="' + esc('怎么说（一句）') + '" aria-label="否认的话">'
+      + '<input class="wj-input" type="text" data-wd-field="daudience" data-wd-who="' + esc(me) + '"'
+      + ' placeholder="' + esc('说给谁听（可空）') + '" aria-label="广播名单">'
+      + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-deny"'
+      + ' data-who="' + esc(me) + '" aria-label="当众否认">当众否认</button>'
+      + '</span></li></ul>';
+    out += '<p class="wj-hint">写口回执里的 rebroadcast=pending 是本页的原话：'
+      + '别人暂时还当你没打听过 / 没否认过，传开要靠事件总线（本版没做那一步）。</p>';
+    return sec(TITLE, out);
+  }
+
   WA.playerActionPage = { VERSION: '2.649.0', page: page };
 })();

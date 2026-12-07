@@ -1955,6 +1955,13 @@
     'engines/identity-read.js',   // EXV38-01 形象合读（只读派生）
     'engines/standing.js',        // EXV38-02 观感/名声（只读派生）
     'engines/disguise-write.js',  // EXV38-03 换装/易容写口（透传 owner）
+    // v2.651.0（V38-B2）：传闻与认知三台。同样进首帧档 —— 记忆页 / 行动桌 / 检索页
+    //   三个玩家面块真读它们（D1：惰性档 ns 不许出现在 ui/ 面板面）。
+    //   三台都零 store 写，写全部转让既有 owner（hearsay-ledger 的 version()）；
+    //   knowledge-map 读 fact-age（惰性档）只在**调用期**取，首帧缺席即如实 unclassified。
+    'engines/knowledge-map.js',   // EXV38-04 认知地图（人×事实，只读派生）
+    'engines/hearsay-trace.js',   // EXV38-05 传闻溯源（派生链 + 失真字数）
+    'engines/probe-write.js',     // EXV38-06 打探/辟谣写口（透传 owner）
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的

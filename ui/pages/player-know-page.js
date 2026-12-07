@@ -31,10 +31,11 @@
  *   ④ **渲染零写**：page() 只调 `view()`（两个读口），不碰 store、不落盘、不改设置、零控件。
  *
  * ── 这一版刻意不做（如实登记，不是漏）──────────────────────────────
- *   · 契约共知（`sharedAwareness`）：它的读口是 `viewPact(pactId, who)` / `coordination(pactId)`，
- *     **都要一个 pact id**，而引擎没有「列出所有契约」的导出 —— 要让玩家用，得先有一个
- *     id 清单来源（store 的键面属于实现细节，本页不去翻）。宁可这一版不显示，
- *     也不在页里编一个「我猜是这些 id」的入口。
+ *   · 契约共知（`sharedAwareness`）的**按 id 查询**仍然不做：它的读口是 `viewPact(pactId, who)` /
+ *     `coordination(pactId)`，都要一个 pact id，而引擎没有「列出所有契约」的导出。
+ *     但 v2.651.0（OPV38-04）起，**人×事实这一维**改由 `knowledgeMap.sheet()` 给出
+ *     （第四节「谁知道什么」）—— 那张表本来就不需要 pact id。按 id 看某一份约定的
+ *     修订与确认，仍留给工具页；本页不编一个「我猜是这些 id」的入口。
  *   · 阶梯态的**改**（`dormantLadder.mark`）：那是叙事侧的事（谁在哪一刻知道了什么），
  *     玩家不该自己把一条线标成「已了结」。本页只读。
  */
@@ -232,6 +233,85 @@
     }
     return html;
   }
+  /**
+   * ④ 谁知道什么（v2.651.0 · OPV38-04）—— 人 × 事实表。
+   *
+   *   ── 它治的缺口 ──────────────────────────────────────────────
+   *   这一页此前**明确不显示**契约共知（见头注「这一版刻意不做」那段）：
+   *   `shared-awareness` 的读口都要一个 pact id，而它没有「列出全部」的导出。
+   *   于是玩家答不出「这件事到底有几个人知道、我最晚在哪一轮才听说、
+   *   谁其实只是我以为他了解」。EXV38-04（`knowledge-map`）补的正是这张表。
+   *
+   *   ── 三条承重纪律 ────────────────────────────────────────────
+   *   ① **逐人一行、逐格有据**：每人名下最多列 3 件（多了如实说「还有 N 件」），
+   *      每件都标来路（我以为了解 / 听来的）、几轮前、老化档 —— 不给一个光秃秃的总数。
+   *   ② **老化档缺席如实说**：`fact-age` 在惰性档，首帧常常不在场；此时表里的档是
+   *      `unclassified`，页面明写「老化档未装载（engines/fact-age.js）」，
+   *      不假装分过档，也不自己编阈值。
+   *   ③ **渲染零写**：只调 `view()` / `sheet()`，不碰 store、不落盘、零控件。
+   *
+   *   名称用「谁知道什么」而不是「我知道了什么」：这张表是**所有人的**，
+   *   把别人的知情写成「我」的知情，正是这一页以前最容易犯的错。
+   */
+  function knowledgeBlock(ctx) {
+    const esc = ctx.esc, sec = ctx.sec, empty = ctx.empty;
+    // 只要求**本页真调的那一个口**：多要一个用不到的 view 会把「有表可看」误判成装载残缺。
+    const a = absenceOf('knowledgeMap', 'engines/knowledge-map.js', ['sheet']);
+    if (a) {
+      return sec('谁知道什么', empty('「认知地图」这一层缺席：' + a.absent
+        + ' —— 这不是谁都不知道，是接线缺口（人×事实表缺了半边）。'));
+    }
+    const v = tryCall(function () { return WA.knowledgeMap.sheet({}); }, null);
+    if (!v || typeof v !== 'object') {
+      return sec('谁知道什么', empty('「认知地图」没有返回值 —— 这是读不出来，不是没人知道。'));
+    }
+    if (v.enabled === false) {
+      return sec('谁知道什么', empty('「认知地图」在设置里被关掉了（enabled = false）'
+        + ' —— 关掉不等于谁都不知道，只是不再摊表。'));
+    }
+    const people = Array.isArray(v.people) ? v.people : [];
+    if (!v.total) {
+      const t = String(v.text || '');
+      return sec('谁知道什么', empty(t.indexOf('接线缺口') >= 0 ? t
+        : '这世上还没有「谁知道什么」可摊 —— 先有人听说、先有人以为对方知道，才有这张表。'));
+    }
+    const me = playerName();
+    const rows = [];
+    const mineFirst = people.slice().sort(function (p, q) {
+      const pm = (me && p.who === me) ? 0 : 1, qm = (me && q.who === me) ? 0 : 1;
+      if (pm !== qm) return pm - qm;
+      return (q.rows || []).length - (p.rows || []).length;
+    });
+    mineFirst.slice(0, 8).forEach(function (p) {
+      if (!p || typeof p !== 'object') return;
+      const cells = (Array.isArray(p.rows) ? p.rows : []).map(function (r) {
+        const ev = (r.evidences || []).indexOf('meta') >= 0 ? '我以为了解' : '听来的';
+        const bits = [ev, '来自' + String(r.via || '不明')];
+        if (r.age === null || r.age === undefined) bits.push('轮次不明');
+        else bits.push(String(r.age) + ' 轮前');
+        bits.push('档 ' + String(r.level || 'unclassified'));
+        return '<li><b>' + esc(String(r.fact || '')) + '</b><span>' + esc(bits.join(' · ')) + '</span></li>';
+      }).join('');
+      const more = Number(p.more || 0);
+      rows.push('<li class="wj-know-person"><b>' + esc(String(p.who || '')) + '</b>'
+        + (me && p.who === me ? '<span class="wj-tag">你</span>' : '')
+        + (cells ? '<ul class="wj-list wj-know">' + cells + '</ul>' : '')
+        + (more > 0 ? '<span class="wj-hint">还有 ' + esc(String(more)) + ' 件没列（每人最多 3 件）</span>' : '')
+        + '</li>');
+    });
+    const counts = v.counts || {};
+    let hint = '知道的人 ' + esc(String(counts.people || people.length)) + ' 位 · 事情 '
+      + esc(String(counts.facts || 0)) + ' 件';
+    if (people.length > rows.length) hint += '（只列前 ' + rows.length + ' 位）';
+    if (v.truncated) hint += '；表格被上限截过，共 ' + esc(String(v.total)) + ' 格';
+    if (String(v.levelOwner || '').indexOf('engines/') === 0) {
+      hint += '；老化档未装载（' + esc(String(v.levelOwner)) + ' 在惰性档）—— 所以上面每格的「档」是未分档，不是「很旧」';
+    }
+    return sec('谁知道什么（' + people.length + ' 人 / ' + (counts.facts || 0) + ' 件事）',
+      '<ul class="wj-list wj-know">' + rows.join('') + '</ul>'
+      + '<p class="wj-hint">' + hint + '</p>');
+  }
+
   function page(s, ctx) {
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
@@ -329,6 +409,9 @@
 
     // ③ 我知道什么（记忆分层 / 磨损 / 念头 / 解离）—— OPV37-06
     html += memoryBlock({ esc: esc, sec: sec, empty: empty });
+
+    // ④ 谁知道什么（人 × 事实）—— OPV38-04（接 EXV38-04 认知地图）
+    html += knowledgeBlock({ esc: esc, sec: sec, empty: empty });
 
     // ── 这一页不做什么 ──────────────────────────────────────────────
     html += '<p class="wj-hint">这一页只把「你知道什么、你以为什么」摆出来，'

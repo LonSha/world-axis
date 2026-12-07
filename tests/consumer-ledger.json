@@ -4026,6 +4026,22 @@
       "reviewAfter": "2.645.0",
       "disposition": "keep"
     },
+    "knowledgeMap.version": {
+      "shape": "version-const",
+      "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
+      "purpose": "version-const",
+      "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
+      "reviewAfter": "2.656.0",
+      "disposition": "keep"
+    },
+    "hearsayTrace.version": {
+      "shape": "version-const",
+      "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
+      "purpose": "version-const",
+      "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
+      "reviewAfter": "2.656.0",
+      "disposition": "keep"
+    },
     "cyberAnimate.version": {
       "shape": "ui-component-library",
       "why": "UI 组件库成员：由库内构件与面板模板消费（以局部引用而非 WA.ns.mem 形态调用），静态引用面看不见它 —— 这是已知的感知边界，不是「无入口」",

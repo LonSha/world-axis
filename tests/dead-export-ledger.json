@@ -4450,14 +4450,6 @@
       "tref": 0,
       "own": 3
     },
-    "disguiseWrite.dropMask": {
-      "reason": "test-only",
-      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/disguise-write.js",
-      "refs": 0,
-      "tref": 6,
-      "own": 5
-    },
     "disguiseWrite.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -4473,22 +4465,6 @@
       "refs": 0,
       "tref": 1,
       "own": 3
-    },
-    "disguiseWrite.setAttire": {
-      "reason": "test-only",
-      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/disguise-write.js",
-      "refs": 0,
-      "tref": 9,
-      "own": 3
-    },
-    "disguiseWrite.setMask": {
-      "reason": "test-only",
-      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/disguise-write.js",
-      "refs": 0,
-      "tref": 12,
-      "own": 5
     },
     "disguiseWrite.setSettings": {
       "reason": "test-only",
@@ -6610,14 +6586,6 @@
       "tref": 0,
       "own": 1
     },
-    "hearsayLedger.heard": {
-      "reason": "self-only",
-      "detail": "engines/hearsay-ledger.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/hearsay-ledger.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 5
-    },
     "hearsayLedger.setSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -6642,28 +6610,52 @@
       "tref": 0,
       "own": 33
     },
-    "hearsayLedger.trace": {
-      "reason": "self-only",
-      "detail": "engines/hearsay-ledger.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/hearsay-ledger.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
-    "hearsayLedger.version": {
-      "reason": "self-only",
-      "detail": "engines/hearsay-ledger.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/hearsay-ledger.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "hearsayLedger.view": {
       "reason": "self-only",
       "detail": "engines/hearsay-ledger.js 内部自用、外部零引用（过度导出）",
       "src": "engines/hearsay-ledger.js",
       "refs": 0,
       "tref": 0,
+      "own": 3
+    },
+    "hearsayTrace.getSettings": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/hearsay-trace.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
+    },
+    "hearsayTrace.reset": {
+      "reason": "self-only",
+      "detail": "engines/hearsay-trace.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/hearsay-trace.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "hearsayTrace.setSettings": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/hearsay-trace.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "hearsayTrace.stat": {
+      "reason": "self-only",
+      "detail": "engines/hearsay-trace.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/hearsay-trace.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 26
+    },
+    "hearsayTrace.view": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/hearsay-trace.js",
+      "refs": 0,
+      "tref": 5,
       "own": 3
     },
     "historyBatch.reset": {
@@ -7873,6 +7865,62 @@
       "refs": 0,
       "tref": 0,
       "own": 17
+    },
+    "knowledgeMap.collect": {
+      "reason": "self-only",
+      "detail": "engines/knowledge-map.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/knowledge-map.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 5
+    },
+    "knowledgeMap.getSettings": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/knowledge-map.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
+    },
+    "knowledgeMap.line": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/knowledge-map.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "knowledgeMap.reset": {
+      "reason": "self-only",
+      "detail": "engines/knowledge-map.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/knowledge-map.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "knowledgeMap.setSettings": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/knowledge-map.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "knowledgeMap.stat": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/knowledge-map.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 18
+    },
+    "knowledgeMap.view": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/knowledge-map.js",
+      "refs": 0,
+      "tref": 14,
+      "own": 3
     },
     "l3Registry.byClass": {
       "reason": "self-only",
@@ -12521,6 +12569,38 @@
       "refs": 0,
       "tref": 0,
       "own": 32
+    },
+    "probeWrite.getSettings": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/probe-write.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
+    },
+    "probeWrite.reset": {
+      "reason": "self-only",
+      "detail": "engines/probe-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/probe-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "probeWrite.setSettings": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/probe-write.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
+    },
+    "probeWrite.stat": {
+      "reason": "self-only",
+      "detail": "engines/probe-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/probe-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 40
     },
     "production.reload": {
       "reason": "self-only",
@@ -18190,6 +18270,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1052
+    "dataOnly": 1055
   }
 }

@@ -371,6 +371,33 @@
       if (!v || v.ok !== true) { parts.push(ctx.empty('易容拒收（' + ctx.esc(String((v && v.reason) || 'no-return')) + '）')); return; }
       parts.push(hint(ctx, '易容现状：' + (v.text || '（无面具/无衣着登记）')));
     })();
+    // ③ 谁眼里的我（OPV38-03 · 「找得到」）：名单上逐人给出他那一档。
+    //   为什么不是「点一个人再出」：这一页是只读页，点击要另开一支分派；
+    //   而「找得到」的真需求是**不用点也能看见每个人怎么看你**。逐人一行足够，
+    //   点击展开留真宿主验收（已写进计划书的留面）。
+    (function () {
+      if (!WA.standing || typeof WA.standing.view !== 'function') {
+        parts.push(ctx.empty('谁眼里的我缺席：观感读口不在场（engines/standing.js）—— 这是接线缺口。'));
+        return;
+      }
+      let list = [];
+      try {
+        list = (WA.powerAnchor && typeof WA.powerAnchor.list === 'function') ? (WA.powerAnchor.list() || []) : [];
+      } catch (e) { list = []; }
+      if (!Array.isArray(list) || !list.length) {
+        parts.push(hint(ctx, '谁眼里的我：分量锚上还是空的 —— 先有人立了分量，才谈「他眼里的我」。'));
+        return;
+      }
+      const rows = list.slice(0, 3).map(function (x) {
+        const name = String((x && x.who) || '');
+        if (!name) return '';
+        let st = null;
+        try { st = WA.standing.view(name); } catch (e) { st = null; }
+        const t = (st && st.ok === true && st.text) ? String(st.text) : '这一位读不出来';
+        return name + '：' + t;
+      }).filter(function (x) { return !!x; });
+      parts.push(hint(ctx, '谁眼里的我（' + rows.length + '/' + list.length + ' 人）—— ' + rows.join(' · ')));
+    })();
     return paint(ctx, '形象与观感', parts.join(''));
   }
   function stdBlock(cfg, ctx) {

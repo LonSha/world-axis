@@ -866,6 +866,34 @@
   }
 
   /**
+   * 取「改自己的样子」那一行里的输入（OPV38-02，v2.651.0）。
+   *   与 orderCmdOf 同规：**先看按钮所在的 li，再看整篇文档**，逐级找
+   *   `[data-wd-field]` 且 `data-wd-who` 与本行同一个人的那一格。
+   *   为什么按人过滤、不按名字取第一个：面板上可能同时列出好几个人的行，
+   *   取第一个会把 A 的口径写到 B 脸上 —— 那是最难发现的一种错。
+   *   取不到就返回空串，由引擎报 missing-fields（不替玩家现编一个字）。
+   */
+  function disguiseFieldOf(t, name, who) {
+    const scopes = [];
+    if (t && t.parentNode && typeof t.parentNode.querySelectorAll === 'function') scopes.push(t.parentNode);
+    if (t && t.ownerDocument && typeof t.ownerDocument.querySelectorAll === 'function') scopes.push(t.ownerDocument);
+    if (typeof document !== 'undefined' && document && typeof document.querySelectorAll === 'function') scopes.push(document);
+    for (let i = 0; i < scopes.length; i++) {
+      let all = null;
+      try { all = scopes[i].querySelectorAll('[data-wd-field]'); } catch (e) { all = null; }
+      if (!all || !all.length) continue;
+      for (let j = 0; j < all.length; j++) {
+        const n = all[j];
+        if (!n || !n.dataset) continue;
+        if (String(n.dataset.wdField) !== String(name)) continue;
+        if (String(n.dataset.wdWho || '') !== String(who || '')) continue;
+        const v = typeof n.value === 'string' ? n.value.trim() : '';
+        if (v) return v;
+      }
+    }
+    return '';
+  }
+  /**
    * 取「这一头兽的令」：从**同一行**的输入框读，读不到就返回空串。
    *
    * 为什么不把兽名拼进选择器（拼出来就是 querySelector + 一段带引号的属性串）：
@@ -1353,6 +1381,120 @@
           + '」' + (r.why ? '，' + String(r.why) : '') + '。');
       } else {
         toast('「' + beast + '」的判决引擎没给（' + v + '）。');
+      }
+      return;
+    }
+    // 改自己的样子（OPV38-02，v2.651.0）：与 do-order 同规 —— 页面零写，写发生在这层。
+    //   ⚠ 三件事分开回话：戴不上（identical / missing-fields）、卸不下（missing）、
+    //     脏不了（no-cause / bad-cause-kind / cause-scope）。混成一句等于把引擎算出来的
+    //     区别又抹掉一次 —— 那正是这一族最初的病（「看得见改不了」）。
+    //   ⚠ 成功也不说「世界都知道了」：写口回执是 `rebroadcast:'pending'`，
+    //     广播归事件总线，本版没有，就照实说「别人还当你没变」。
+    if (a === 'do-mask' || a === 'do-drop-mask' || a === 'do-attire') {
+      e.preventDefault();
+      if (!WA.disguiseWrite || typeof WA.disguiseWrite.setMask !== 'function') {
+        toast('易容写口不在场（disguiseWrite 未装载）—— 接线缺口，不是你改不了自己。');
+        return;
+      }
+      const who = String(t.dataset.who || '你');
+      if (t.disabled) { return; }
+      t.disabled = true;
+      let r = null;
+      if (a === 'do-mask') {
+        const face = disguiseFieldOf(t, 'face', who);
+        const tell = disguiseFieldOf(t, 'tell', who);
+        r = WA.disguiseWrite.setMask(who, { face: face, tell: tell });
+      } else if (a === 'do-drop-mask') {
+        r = WA.disguiseWrite.dropMask(who);
+      } else {
+        r = WA.disguiseWrite.setAttire({ who: who, kind: 'env', cause: '淋了一场雨', state: { cleanliness: 'rain-worn' } });
+      }
+      t.disabled = false;
+      render();
+      if (!r || r.ok !== true) {
+        const why = String((r && (r.reason || r.refusal)) || 'no-return');
+        if (why === 'missing-fields') {
+          toast('没改成：缺字段（' + a.replace('do-', '') + '）—— 面具要把「口径」和「露馅」都写上，且不能是同一句。');
+        } else if (why === 'identical') {
+          toast('没改成：口径与露馅写成同一句了 —— 那样这张脸什么都遮不住，引擎不接。');
+        } else if (why === 'missing') {
+          toast('没卸成：' + who + ' 脸上本来就没有面具（卸一件不存在的东西不叫卸）。');
+        } else if (why === 'unknown') {
+          toast('没改成：' + who + ' 还没有衣着登记 —— 先让引擎记下这一身，再谈换。');
+        } else if (why === 'cause-scope' || why === 'bad-cause-kind' || why === 'no-cause') {
+          toast('没改成：这个理由解释不了要改的那一处（' + why + '）。');
+        } else {
+          toast('没改成：' + why);
+        }
+        return;
+      }
+      if (r.rebroadcast === 'pending') {
+        toast('改好了。但别人还当你没变 —— 让全城重新认你要靠广播，这一步本版还没做。');
+      } else {
+        toast('改好了。');
+      }
+      return;
+    }
+    // 打听 · 辟谣（OPV38-05，v2.651.0）：与 do-mask 同规 —— 页面零写，写发生在这层。
+    //   ⚠ 四种处境分开回话：他真没听说过（target-unheard）/ 缺字段（missing-fields）/
+    //     写口没接上（owner-absent）/ 引擎自己拒收（原码念）。混成一句「失败了」
+    //     就等于把引擎算出来的区别又抹掉一次。
+    //   ⚠ 成功也不说「全城都知道了」：`rebroadcast:'pending'` 照实说。
+    if (a === 'do-probe' || a === 'do-deny') {
+      e.preventDefault();
+      if (!WA.probeWrite || typeof WA.probeWrite.probe !== 'function') {
+        toast('打探写口不在场（probeWrite 未装载）—— 接线缺口，不是没人可问。');
+        return;
+      }
+      const who = String(t.dataset.who || '你');
+      if (t.disabled) { return; }
+      t.disabled = true;
+      let r = null;
+      if (a === 'do-probe') {
+        const target = disguiseFieldOf(t, 'ptarget', who);
+        const eventRef = disguiseFieldOf(t, 'pevent', who);
+        r = WA.probeWrite.probe({ asker: who, target: target, eventRef: eventRef });
+      } else {
+        const eventRef = disguiseFieldOf(t, 'devent', who);
+        const text = disguiseFieldOf(t, 'dtext', who);
+        const raw = disguiseFieldOf(t, 'daudience', who);
+        const audience = raw ? raw.split(/[，,、\s]+/).filter(Boolean) : [];
+        r = WA.probeWrite.deny({ who: who, eventRef: eventRef, text: text, audience: audience });
+      }
+      t.disabled = false;
+      render();
+      if (!r || r.ok !== true) {
+        const why = String((r && (r.reason || r.refusal)) || 'no-return');
+        if (why === 'target-unheard') {
+          toast('没打听到：「' + String((r && r.target) || '他') + '」也没听说过这件事'
+            + ' —— 这是引擎的原话，不是页面偷懒。');
+        } else if (why === 'missing-fields') {
+          toast('没办成：缺字段 —— 打听要写「问谁」和「问哪件事」；否认要写「哪件事」和「怎么说」。');
+        } else if (why === 'owner-absent') {
+          toast('写口没接上：hearsay-ledger 不在场（' + String((r && r.file) || 'engines/hearsay-ledger.js') + '）。');
+        } else if (why === 'disabled') {
+          toast('这一层被关掉了（enabled = false）—— 打开开关才谈打听与辟谣。');
+        } else if (why === 'too-many-versions') {
+          toast('没办成：这件事的版本已经记满了 —— 先等旧的作废，再落新的。');
+        } else {
+          toast('没办成：' + why);
+        }
+        return;
+      }
+      if (r.reason === 'identical') {
+        toast('你手上已经是同一版 —— 没再记一遍（反复打听不该把账本撑爆）。');
+      } else if (r.reason === 'probed') {
+        toast('打听到了：「' + String(r.target || '他') + '」说的是「' + String(r.content || '') + '」'
+          + (r.rebroadcast === 'pending' ? '。但别人暂时还当你没听说。' : '。'));
+      } else if (r.reason === 'denied') {
+        const told = Array.isArray(r.told) ? r.told : [];
+        const ref = Array.isArray(r.refused) ? r.refused : [];
+        toast('已记下你的否认'
+          + (told.length ? '，并说给了 ' + told.join('、') + ' 听' : '，但没填说给谁听')
+          + (ref.length ? '；' + ref.length + ' 人没记上（' + String((ref[0] && ref[0].reason) || '?') + '）' : '')
+          + (r.rebroadcast === 'pending' ? '。传开还需要时间。' : '。'));
+      } else {
+        toast('办成了。');
       }
       return;
     }

@@ -527,6 +527,45 @@ function runWitness(WA, opts) {
       finally { WA.attireState = kept; }
     });
   }
+  // ── v2.651.0（V38 B2）：probe-write 的五个码 ──────────────────────────
+  //   为什么必须见证：probe/deny 是**写口**，它们的拒收码是玩家唯一能读到的原因；
+  //   其中 `target-unheard` 与 `owner-threw` 最容易被写成「假装打听到了」。
+  //   做法：把 store 的两个读口换成内存夹具（owner 仍是真的 hearsay-ledger），
+  //   跑完**逐字还原** —— 种子版本不落到真存档里。
+  {
+    const st = WA.store;
+    const oldGet = st.get, oldTx = st.transact;
+    const data = { chronicle: [] };
+    const HL = WA.hearsayLedger, PW = WA.probeWrite;
+    if (HL && PW) {
+      try {
+        st.get = function () { return data; };
+        st.transact = function (fn) { try { const r = fn(data); return { ok: r !== false }; } catch (e) { return { ok: false }; } };
+        HL.version({ eventRef: '桥塌了', listener: '老王', content: '桥塌了三孔', from: '李四', where: '茶楼' });
+        want('probed', 'V38 B2：打探成功 —— 把对方那一版原样转成自己的版本（来源记成他）');
+        trip('probed', function () { return PW.probe({ asker: '我', target: '老王', eventRef: '桥塌了' }).reason; });
+        want('target-unheard', 'V38 B2：对方没听说过这件事 ⇒ 如实拒收（不替他编一段内容）');
+        trip('target-unheard', function () { return PW.probe({ asker: '我', target: '路人甲', eventRef: '桥塌了' }).reason; });
+        want('denied', 'V38 B2：辟谣落盘 —— 本人否认 + 逐人广播（每人一条）');
+        trip('denied', function () { return PW.deny({ who: '我', eventRef: '桥塌了', text: '没有这回事', audience: ['老王'] }).reason; });
+      } finally {
+        st.get = oldGet; st.transact = oldTx;
+      }
+      const kept = WA.hearsayLedger;
+      want('owner-absent', 'V38 B2：hearsay-ledger 不在场时如实拒收并点名文件（不假装打听到了）');
+      trip('owner-absent', function () {
+        try { WA.hearsayLedger = undefined; return PW.probe({ asker: '我', target: '老王', eventRef: '桥塌了' }).reason; }
+        finally { WA.hearsayLedger = kept; }
+      });
+      want('owner-threw', 'V38 B2：owner 抛错 ⇒ 如实回 owner-threw（不许吞成 unheard）');
+      trip('owner-threw', function () {
+        try {
+          WA.hearsayLedger = { heard: function () { throw new Error('见证'); }, version: function () { throw new Error('见证'); } };
+          return PW.probe({ asker: '我', target: '老王', eventRef: '桥塌了' }).reason;
+        } finally { WA.hearsayLedger = kept; }
+      });
+    }
+  }
   // v2.645.0（R338）：静默期拒收的码。**它原本叫 `quiet`** —— 与成功面既有的 `quiet`
   //   （`engines/day-route.js` 的「这一段真的没人动」= 正常态）**同名异义**。全量回归当场
   //   把它从成功面拽到拒收面（同一符号有 falseSites 就整条算拒收），于是 `explain('quiet')`

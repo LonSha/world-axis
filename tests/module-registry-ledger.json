@@ -1,14 +1,14 @@
 {
  "version": "2.650.0",
- "loadOrderCount": 713,
+ "loadOrderCount": 716,
  "lazyCount": 63,
- "loadedCount": 727,
+ "loadedCount": 730,
  "uiCount": 49,
- "nsCount": 735,
+ "nsCount": 738,
  "totals": {
-  "loadEdges": 686,
+  "loadEdges": 692,
   "hardEdges": 0,
-  "callRefs": 1093,
+  "callRefs": 1099,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -198,6 +198,7 @@
     "engines/haul-risk.js",
     "engines/hazard.js",
     "engines/hearsay-ledger.js",
+    "engines/hearsay-trace.js",
     "engines/history-batch-read.js",
     "engines/history-provenance.js",
     "engines/history-search.js",
@@ -226,6 +227,7 @@
     "engines/json-repair.js",
     "engines/judicial-inquest.js",
     "engines/kaleidoscope.js",
+    "engines/knowledge-map.js",
     "engines/knowledge-practice.js",
     "engines/l3-registry.js",
     "engines/labor-schedule.js",
@@ -354,6 +356,7 @@
     "engines/preset-world.js",
     "engines/price-voice.js",
     "engines/proactive.js",
+    "engines/probe-write.js",
     "engines/probe.js",
     "engines/production.js",
     "engines/psyche-dissociation.js",
@@ -701,6 +704,7 @@
     "engines/geophysical-reshaping.js",
     "engines/hazard.js",
     "engines/hearsay-ledger.js",
+    "engines/hearsay-trace.js",
     "engines/human-realism.js",
     "engines/identity-read.js",
     "engines/inject-delta.js",
@@ -711,6 +715,7 @@
     "engines/intervention-meter.js",
     "engines/jargon-debt.js",
     "engines/kaleidoscope.js",
+    "engines/knowledge-map.js",
     "engines/labor-schedule.js",
     "engines/letter-post.js",
     "engines/levy-corvee.js",
@@ -737,6 +742,7 @@
     "engines/pmem.js",
     "engines/postal-relay.js",
     "engines/proactive.js",
+    "engines/probe-write.js",
     "engines/psyche-dissociation.js",
     "engines/reader-attention.js",
     "engines/reader-confusion.js",
@@ -988,6 +994,7 @@
     "engines/handoff-pack.js",
     "engines/haul-risk.js",
     "engines/hearsay-ledger.js",
+    "engines/hearsay-trace.js",
     "engines/history-batch-read.js",
     "engines/history-provenance.js",
     "engines/history-search.js",
@@ -1015,6 +1022,7 @@
     "engines/jargon-debt.js",
     "engines/json-repair.js",
     "engines/judicial-inquest.js",
+    "engines/knowledge-map.js",
     "engines/knowledge-practice.js",
     "engines/l3-registry.js",
     "engines/labor-schedule.js",
@@ -1137,6 +1145,7 @@
     "engines/prefilter-gate.js",
     "engines/preset-world.js",
     "engines/price-voice.js",
+    "engines/probe-write.js",
     "engines/probe.js",
     "engines/production.js",
     "engines/psyche-dissociation.js",
@@ -13813,6 +13822,75 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_disguise_write_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/knowledge-map.js": {
+   "ns": [
+    "knowledgeMap"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_knowledge_map_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/hearsay-trace.js": {
+   "ns": [
+    "hearsayTrace"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_hearsay_trace_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/probe-write.js": {
+   "ns": [
+    "probeWrite"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_probe_write_settings_v1"
    ],
    "consumedBy": []
   },

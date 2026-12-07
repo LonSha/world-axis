@@ -4563,6 +4563,17 @@ ${emptyDrill}
         <button class="wa-btn" id="wa-hs-diag" title="自证面：六面在场性、路由表、上限、本进程计数">诊断</button>
         <span class="wa-dim">真源：WA.historySearch.search() / catalog() / recent()（本页不另存一份）</span>
       </div>
+      <div class="wa-sec">传闻来路（这件事是从谁那儿传出来的）</div>
+      <div class="wa-dim">（逐跳念：谁在第几轮听谁说的、哪几跳改了口。链缺环就断在那一环 ——
+        真源 <code>WA.hearsayTrace.trace()</code>，本页**不自己走一遍链**；它也不判谁撒谎，
+        那是 K3 的事。）</div>
+      <div class="wa-row">
+        <input id="wa-ht-ev" class="wa-input" aria-label="哪件事" placeholder="哪件事（例如：桥塌了）…"/>
+        <input id="wa-ht-who" class="wa-input" aria-label="谁听说的" placeholder="谁听说的（人名）…"/>
+        <button class="wa-btn" id="wa-ht-go" title="读：走 WA.hearsayTrace.trace()，纯读，不写世界">追这条</button>
+        <button class="wa-btn" id="wa-ht-list" title="读：账上有几件事在传（走 list()）">账上有哪些</button>
+      </div>
+      <div id="wa-ht-out" class="wa-out"></div>
       <div id="wa-hs-out" class="wa-out"></div>`;
   }
   // v2.202.0（第四批 Y7）：地图与关系可视化 —— 节点 / 边 / 异常三类在**同一幅画面**里。
@@ -16218,6 +16229,61 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       }).join('<br>') + '</div>' + '<div class="wa-dim">共 ' + rows.length + ' 行（显示上限只影响这里；命中计数走「只数一条」）。</div>';
     };
     const hsMiss = function (what) { hsOut('<div class="wa-log wa-log-warn">' + esc(what) + '未装载 —— 本页不自己造一份数据。</div>'); };
+    // ── 传闻来路（OPV38-06，v2.651.0）：与检索同一套规矩 —— 只读、不自己走链。
+    //   三种处境分开念：没听说过（unheard）/ 链缺环（chain-broken，带断点）/ 写口没接上。
+    const htOut = function (html) { const b = $('#wa-ht-out'); if (b) b.innerHTML = html; };
+    const htMiss = function (what) {
+      htOut('<div class="wa-log wa-log-warn">' + esc(what) + '未装载 —— 本页不自己走一遍链'
+        + '（链的规则只许有一份，在 engines/hearsay-ledger.js）。</div>');
+    };
+    on('#wa-ht-go', () => {
+      const T = WA.hearsayTrace;
+      if (!T || typeof T.trace !== 'function') return htMiss('传闻溯源面（engines/hearsay-trace.js）');
+      const ev = (function () { const i = $('#wa-ht-ev'); return i ? String(i.value || '').trim() : ''; })();
+      const who = (function () { const i = $('#wa-ht-who'); return i ? String(i.value || '').trim() : ''; })();
+      if (!ev || !who) return htOut('<div class="wa-log wa-log-warn">要两样：「哪件事」与「谁听说的」—— 本页不猜。</div>');
+      // ⚠ 真调用写**全限定**名：仓库的引用面（REF_RE）只认 `WA.ns.mem`，
+      //   写成 `T.trace(...)` 会让这个真玩家路径在账本上被算成「外部零引用」（find 页踩过同一个坑）。
+      const r = WA.hearsayTrace.trace({ eventRef: ev, listener: who });
+      if (!r || r.ok !== true) {
+        const why = String((r && r.reason) || 'no-return');
+        if (why === 'unheard') {
+          return htOut('<div class="wa-log wa-log-warn"><b>' + esc(who) + '</b> 没听说过「' + esc(ev) + '」'
+            + ' —— 这跟「链断了」不是一回事：一个是没人告诉他，一个是账上断了环。</div>');
+        }
+        if (why === 'owner-absent') {
+          return htOut('<div class="wa-log wa-log-warn">链的东家不在场：<code>' + esc(String(r.file || 'engines/hearsay-ledger.js'))
+            + '</code> —— 接线缺口，不是没人传话。</div>');
+        }
+        return htOut('<div class="wa-log wa-log-warn">没追成：<code>' + esc(why) + '</code></div>');
+      }
+      const d = r.distortion || {};
+      const head = '<div class="wa-log wa-log-info">「' + esc(String(r.eventRef || r.id || '')) + '」'
+        + '（真源 <code>WA.hearsayTrace.trace()</code> → 链由 <code>hearsayLedger.trace()</code> 给）：'
+        + '源头 <b>' + esc(String((r.root || {}).listener || '不明')) + '</b>'
+        + '　共 ' + esc(String(r.hops || 0)) + ' 跳'
+        + '　说法变了 <b>' + esc(String(d.changed || 0)) + '</b> 人（合计差 ' + esc(String(d.driftChars || 0)) + ' 字）</div>';
+      const lines = (r.lines || []).map(function (x) { return '　' + esc(String(x)); }).join('<br>');
+      const tail = (r.reason === 'chain-broken')
+        ? '<div class="wa-log wa-log-warn">链在这里断了：第 ' + esc(String(((r.brokenAt || {}).round) == null ? '?' : (r.brokenAt || {}).round))
+          + ' 轮、' + esc(String(((r.brokenAt || {}).listener) || '?')) + ' 那一环的来路不明'
+          + ' —— 本页不替你补一个「应该是他说的」。</div>'
+        : '';
+      htOut(head + '<div class="wa-item">' + lines + '</div>' + tail
+        + '<div class="wa-dim">' + esc(String(r.text || '')) + '</div>');
+    });
+    on('#wa-ht-list', () => {
+      const T = WA.hearsayTrace;
+      if (!T || typeof T.list !== 'function') return htMiss('传闻溯源面（engines/hearsay-trace.js）');
+      const rows = WA.hearsayTrace.list();
+      if (!rows.length) {
+        return htOut('<div class="wa-dim">账上还没有一件事在传 —— 先有人听说，才谈「这条是从哪来的」。</div>');
+      }
+      htOut('<div class="wa-item">' + rows.map(function (x) {
+        return '　<b>' + esc(String(x.eventRef)) + '</b>　<span class="wa-dim">' + esc(String(x.versions)) + ' 个版本　听者 '
+          + esc((x.listeners || []).join('、')) + '</span>';
+      }).join('<br>') + '</div><div class="wa-dim">共 ' + rows.length + ' 件事在传。</div>');
+    });
     on('#wa-hs-go', () => {
       const H = WA.historySearch;
       if (!H || typeof H.search !== 'function') return hsMiss('检索面（search 口）');
