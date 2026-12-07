@@ -8475,6 +8475,11 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   tests/export-contract.js OPTIONAL / engines/tool-diag-tables.js OPTIONAL_EXPORTS /
       //   tests/module-cycle-gate.js UI_NS）。
       'panelTensionCurveBlock', 'panelPaceBlock', 'panelSuspenseBlock',
+      // v2.651.0（V38 B6）：三块新面（ui/pages/era-block.js / parallel-block.js /
+      //   transplant-block.js）。同批 —— 四处副本（tests/run.js UI_NS2800 /
+      //   tests/export-contract.js OPTIONAL / engines/tool-diag-tables.js OPTIONAL_EXPORTS /
+      //   tests/module-cycle-gate.js UI_NS）。无头环境里 ui/pages/*.js 不装载 ⇒ 合法缺席。
+      'panelEraBlock', 'panelParallelBlock', 'panelTransplantBlock',
       // v2.542.0：玩家面手札 / 开发者面工作台外壳（ui/journal.js / ui/console.js）。
       //   与前六条同型：无头环境不装载 ⇒ 合法缺席，必须进本名单与 export-contract 的 OPTIONAL
       //   （两处口径有互相比较的判据）。二者的 ns 目前**零读取方**——它们由 index.js 的装载
@@ -23915,6 +23920,12 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v38-op13-v2651.js');   // OPV38-13 张力曲线上拍页（逐段权重 + 空环不画格子）
     await runScript('./v38-op14-v2651.js');   // OPV38-14 调张弛旋钮上人物页（真写 owner 行表）
     await runScript('./v38-op15-v2651.js');   // OPV38-15 未爆的雷上检索页（四栏分列 + 缺口点名）
+    await runScript('./v38-ex16-v2651.js');   // EXV38-16 纪元迁移读数（四台合读 · nextAt 恒 null）
+    await runScript('./v38-ex17-v2651.js');   // EXV38-17 平行对照（五面比 · 缺值不算差异）
+    await runScript('./v38-ex18-v2651.js');   // EXV38-18 搬运写口（预演零写 · 握手真拦 · 回退精确）
+    await runScript('./v38-op16-v2651.js');   // OPV38-16 纪元上时间轴页（缺口段单独成节）
+    await runScript('./v38-op17-v2651.js');   // OPV38-17 并排对照上平行页（不可比 ≠ 不同）
+    await runScript('./v38-op18-v2651.js');   // OPV38-18 搬运与撤回上分支页（两步确认）
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

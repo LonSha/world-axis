@@ -2373,6 +2373,8 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
       + ' <button class="wa-btn wa-mini" id="wa-pw-snap-save" title="保存当前平行世界子树（NPC/关系/事件/时间锚/轮次）">保存快照</button></div>'
       + '<div class="wa-list">' + (sRows || '<div class="wa-empty">暂无快照</div>') + '</div>';
     out += '<div id="wa-pw-out" class="wa-out"></div>';
+    // v2.651.0（V38 B6）：平行世界页尾部接「并排对照」一块（本页正是「这边与那边」的所在地）。
+    out += __v38XD();
     return out;
   }
   function renderInject() {
@@ -3210,6 +3212,11 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
   function __v38TC() { return __v38B5Draw(WA.panelTensionCurveBlock, 'wa-tc38'); }
   function __v38PW() { return __v38B5Draw(WA.panelPaceBlock, 'wa-pw38'); }
   function __v38SR() { return __v38B5Draw(WA.panelSuspenseBlock, 'wa-sr38'); }
+  // v2.651.0（V38 B6）：三块新面的转发壳。同样必须逐字出现 `WA.<ns>`
+  //   （别名或计算取值在清册上等于零读，会在 module-cycle-gate 里报成假缺陷）。
+  function __v38ER() { return __v38B5Draw(WA.panelEraBlock, 'wa-era38'); }
+  function __v38XD() { return __v38B5Draw(WA.panelParallelBlock, 'wa-xd38'); }
+  function __v38TW() { return __v38B5Draw(WA.panelTransplantBlock, 'wa-tw38'); }
 
   function renderDirector() {
     const vis = WA.render.getVisibility();
@@ -3405,7 +3412,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
         <button class="wa-btn" id="wa-bd-plan">移植计划</button>
         <button class="wa-btn" id="wa-bd-stat">诊断</button>
       </div>
-      <div id="wa-bd-out" class="wa-out"></div>`;
+      <div id="wa-bd-out" class="wa-out"></div>${__v38TW()}`;
   }
   function renderStoryLoop() {
     // v2.227.0(拓展 N9):三项目剧情事件闭环。
@@ -3871,7 +3878,9 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     if (!(WA.panelTimelinePage && typeof WA.panelTimelinePage.render === 'function')) {
       return '<div class="wa-dim" id="wa-tl-page-absent">时间轴页模块缺席（ui/pages/timeline-page.js 未装载）—— 这不是「三种时间一致」，是读数缺口</div>';
     }
-    return WA.panelTimelinePage.render();
+    // v2.651.0（V38 B6）：时间轴页尾部接「纪元与换档」一块 —— 玩家看时间的地方，
+    //   正是「现在是第几纪元」该在的地方。时间轴页缺席时上面已早退，故此处必有页面。
+    return WA.panelTimelinePage.render() + __v38ER();
   }
   const RENDERERS = { actiondesk: renderActionDesk, overview: renderOverview, world: renderWorld, people: renderPeoplePlayerAware, memory: renderMemory, enemies: renderEnemies, parallel: renderParallelWorld, inject: renderInject, sediment: renderSediment, offline: renderOffline, net: renderNet, health: renderHealth, beat: renderBeatCenter, chapter: renderChapterWorkbench, todo: renderTodoCenter, port: renderPortCenter, find: renderFindCenter, graph: renderGraphCenter, travel: renderTravelDesk, supply: renderSupplyChain, evidence: renderEvidenceBoard, events: renderEvents, director: renderDirector, connect: renderConnect, tools: renderTools, branchdiff: renderBranchDiff, storyloop: renderStoryLoop, retrieval: renderRetrieval, logs: renderLogs, desk: renderWriteDesk, boot: renderBootDesk, drive: renderDriveDesk,
     // v2.588.0（R264 / MAP-5）：地图页。渲染体在 ui/pages/map-page.js，此处只转发（缺席即报缺口）。
@@ -15144,6 +15153,9 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
     __v38Bind(WA.panelTensionCurveBlock);
     __v38Bind(WA.panelPaceBlock);
     __v38Bind(WA.panelSuspenseBlock);
+    __v38Bind(WA.panelEraBlock);
+    __v38Bind(WA.panelParallelBlock);
+    __v38Bind(WA.panelTransplantBlock);
     on('#wa-bt-view', () => {
       if (!WA.beatLedger || typeof WA.beatLedger.view !== 'function') return btMiss('拍账引擎');
       const cfg = (typeof WA.beatLedger.getSettings === 'function') ? WA.beatLedger.getSettings() : {};

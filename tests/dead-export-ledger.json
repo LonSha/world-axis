@@ -10234,6 +10234,30 @@
       "tref": 3,
       "own": 3
     },
+    "panelEraBlock.bind": {
+      "reason": "self-only",
+      "detail": "ui/pages/era-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/era-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelEraBlock.render": {
+      "reason": "self-only",
+      "detail": "ui/pages/era-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/era-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelEraBlock.snapshot": {
+      "reason": "test-only",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "ui/pages/era-block.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
+    },
     "panelFacesPage.refresh": {
       "reason": "self-only",
       "detail": "ui/pages/faces-page.js 内部自用、外部零引用（过度导出）",
@@ -10426,6 +10450,30 @@
       "tref": 0,
       "own": 1
     },
+    "panelParallelBlock.bind": {
+      "reason": "self-only",
+      "detail": "ui/pages/parallel-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/parallel-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelParallelBlock.render": {
+      "reason": "self-only",
+      "detail": "ui/pages/parallel-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/parallel-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelParallelBlock.snapshot": {
+      "reason": "test-only",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "ui/pages/parallel-block.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
+    },
     "panelSuspenseBlock.bind": {
       "reason": "self-only",
       "detail": "ui/pages/suspense-block.js 内部自用、外部零引用（过度导出）",
@@ -10489,6 +10537,30 @@
       "refs": 0,
       "tref": 0,
       "own": 4
+    },
+    "panelTransplantBlock.bind": {
+      "reason": "self-only",
+      "detail": "ui/pages/transplant-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/transplant-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelTransplantBlock.render": {
+      "reason": "self-only",
+      "detail": "ui/pages/transplant-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/transplant-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelTransplantBlock.snapshot": {
+      "reason": "test-only",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "ui/pages/transplant-block.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
     },
     "panelWorldCollisionBlock.snapshot": {
       "reason": "test-only",
@@ -18622,6 +18694,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1069
+    "dataOnly": 1072
   }
 }

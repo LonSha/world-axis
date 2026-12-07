@@ -1938,6 +1938,14 @@
     'ui/pages/tension-curve-block.js',
     'ui/pages/pace-block.js',
     'ui/pages/suspense-block.js',
+    // v2.651.0（V38 B6）：三块新面（纪元与换档 / 并排对照 / 搬运与撤回）。同样排在 ui/panel.js
+    //   **之后**：renderTimelineDesk / renderParallelWorld / renderBranchDiff 在渲染期惰性读
+    //   WA.panelEraBlock / WA.panelParallelBlock / WA.panelTransplantBlock，先装会一直显示
+    //   「模块缺席」降级行。三块零世界写（transplant 块的写全部透传引擎），
+    //   控件前缀各占一段（wa-era-* / wa-xd-* / wa-tw-*，与 wa-pw-* / wa-pd-* 不相交）。
+    'ui/pages/era-block.js',
+    'ui/pages/parallel-block.js',
+    'ui/pages/transplant-block.js',
     // v2.535.0：声明式视图层（schema → DOM）。必须排在 ui/panel.js **之后**：panel.js
     //   的事件页在渲染期惰性读 WA.schemaView，先装会让首帧拿到 undefined（降级行一直显示）。
     //   零世界读、零落盘、零控件绑定（只出结构，绑定归消费方）。
@@ -1993,6 +2001,16 @@
     'engines/tension-curve.js',   // EXV38-13 张力曲线（三台 → 一条曲线）
     'engines/suspense-read.js',   // EXV38-14 未爆的雷（埋了没回收）
     'engines/pace-write.js',      // EXV38-15 调张弛写口（透传 story-tone）
+    // ── V38-B6（纪元 / 平行 / 搬运）：两台合读 + 一条带握手的写路 ──────────
+    //   era-read 只合读四台（era-shift / era-cycle / phase-transition / geophysical-reshaping），
+    //   自己零写；parallel-diff 只读 elsewhere.card + path-echo.bystanders + store.actors 的
+    //   implantedMemories 容器（读 owner 写的容器，不自己写）；transplant-write 只有一条写路 ——
+    //   调 branchTransplant.transplantFact（owner 自己的植入面），唯一的自身写口在 undo 里
+    //   （owner 没有删口，撤回只能精确改容器，收据上标 undoBy:'container'）。
+    //   三者之间没有调用关系，顺序只为「同批同区、读得出来是哪一批」。
+    'engines/era-read.js',         // EXV38-16 纪元迁移读数（四台 → 一句话）
+    'engines/parallel-diff.js',    // EXV38-17 平行对照（并排 · 缺值不算差异）
+    'engines/transplant-write.js', // EXV38-18 分支对照搬运写口（预演 → 点头 → 回执 → 可撤）
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的

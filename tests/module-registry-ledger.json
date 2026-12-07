@@ -1,14 +1,14 @@
 {
  "version": "2.650.0",
- "loadOrderCount": 728,
+ "loadOrderCount": 734,
  "lazyCount": 63,
- "loadedCount": 739,
- "uiCount": 52,
- "nsCount": 747,
+ "loadedCount": 742,
+ "uiCount": 55,
+ "nsCount": 750,
  "totals": {
-  "loadEdges": 707,
+  "loadEdges": 710,
   "hardEdges": 0,
-  "callRefs": 1117,
+  "callRefs": 1123,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -164,6 +164,7 @@
     "engines/epidemic-contagion.js",
     "engines/epoch-tide.js",
     "engines/epochal-transition.js",
+    "engines/era-read.js",
     "engines/era-shift.js",
     "engines/event-collision.js",
     "engines/events.js",
@@ -293,6 +294,7 @@
     "engines/overhear-split.js",
     "engines/pace-write.js",
     "engines/pacing-fatigue.js",
+    "engines/parallel-diff.js",
     "engines/parallel-world.js",
     "engines/pawn-redemption.js",
     "engines/payoff-deadline.js",
@@ -522,6 +524,7 @@
     "engines/tool-diag-tables.js",
     "engines/trace-post.js",
     "engines/training.js",
+    "engines/transplant-write.js",
     "engines/travel-desk.js",
     "engines/trust-repair.js",
     "engines/undercurrent-calendar.js",
@@ -978,6 +981,7 @@
     "engines/environmental-capacity.js",
     "engines/epidemic-contagion.js",
     "engines/epochal-transition.js",
+    "engines/era-read.js",
     "engines/era-shift.js",
     "engines/event-collision.js",
     "engines/evidence-board.js",
@@ -1100,6 +1104,7 @@
     "engines/overhear-split.js",
     "engines/pace-write.js",
     "engines/pacing-fatigue.js",
+    "engines/parallel-diff.js",
     "engines/pawn-redemption.js",
     "engines/payoff-deadline.js",
     "engines/pending-center.js",
@@ -1324,6 +1329,7 @@
     "engines/tool-diag-tables.js",
     "engines/trace-post.js",
     "engines/training.js",
+    "engines/transplant-write.js",
     "engines/travel-desk.js",
     "engines/trust-repair.js",
     "engines/undercurrent-calendar.js",
@@ -14116,6 +14122,69 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_pacewrite_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/era-read.js": {
+   "ns": [
+    "eraRead"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_eraread_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/parallel-diff.js": {
+   "ns": [
+    "parallelDiff"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_paralleldiff_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/transplant-write.js": {
+   "ns": [
+    "transplantWrite"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_transplantwrite_settings_v1"
    ],
    "consumedBy": []
   },

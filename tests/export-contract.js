@@ -63,6 +63,8 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
       'panelWorldCollisionBlock',
       // v2.651.0（V38 B5）：三块新面（与 tests/run.js UI_NS2800 同批加，两处有互相比较的判据）。
       'panelTensionCurveBlock', 'panelPaceBlock', 'panelSuspenseBlock',
+      // v2.651.0（V38 B6）：三块新面（与 tests/run.js UI_NS2800 同批加，两处有互相比较的判据）。
+      'panelEraBlock', 'panelParallelBlock', 'panelTransplantBlock',
   // v2.542.0：ui/journal.js / ui/console.js —— 与 tests/run.js 的 UI_NS2800 成对（两处同批）。
   //   无头环境里 ui/*.js 不装载，故属可选缺席（与 panelNowPage 同款）。
   'journal',

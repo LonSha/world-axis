@@ -250,6 +250,11 @@ const UI_NS = {
   panelTensionCurveBlock: 'UI 张力曲线块(ui/pages/tension-curve-block.js)',
   panelPaceBlock: 'UI 调张弛块(ui/pages/pace-block.js)',
   panelSuspenseBlock: 'UI 未爆的雷块(ui/pages/suspense-block.js)',
+  // v2.651.0（V38 B6）：三块新面。同型：提供方在 ui/pages/，唯一读面是 ui/panel.js 的三处
+  //   render*（惰性读 WA.panelXxxBlock），静态读面只覆盖根级 UI 文件 ⇒ 必须登记。
+  panelEraBlock: 'UI 纪元与换档块(ui/pages/era-block.js)',
+  panelParallelBlock: 'UI 并排对照块(ui/pages/parallel-block.js)',
+  panelTransplantBlock: 'UI 搬运与撤回块(ui/pages/transplant-block.js)',
   // v2.648.0（V37 B5）：三个新引擎的命名空间。**为什么必须登记**：它们的提供方在 engines/，
   //   而唯一的读面在 ui/pages/ 子目录（timeline-page / world-collision-block / map-page），
   //   本门禁的静态读面只覆盖根级 UI 文件 ⇒ 不登记就被判「ns 面漂移（未登记的一对一差）：
