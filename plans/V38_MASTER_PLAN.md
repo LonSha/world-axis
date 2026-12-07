@@ -1,0 +1,141 @@
+# WorldAxis V38 双计划（36 项：EXV38-01～18 引擎线 + OPV38-01～18 玩家面线）
+
+> **基线**：`v2.650.0` · 引擎 **681** / 有自述命名空间 **599** / 玩家面可见 **437** / 不可见 **162**（可玩类 118 / 基础设施 44）
+> · 入口面 **680 文件 / 1044 唯一路由 / routable 242（35.6%）/ wired 364 / readonlyOnly 60 / orphan 14**
+> · **38 页签 / 32 页面模块** / 读面 35 文件 · 550 ns。
+> **目标**：`v2.651.0` 单点收口，36 项一次做完，不给半成品单开版本号。
+> **立项纪律（沿用 V29/V37，用户口径）**：**门禁是默认项，不是内容**。36 项一律是产品能力，
+> 专锁/账本只作配套验收，**不计入 36 项**。**36 项全部完成之前不跑全量回归**（每项只跑自己的专锁 + 被它牵动的门禁）。
+> **能复用不新建（铁律 7）**：每项先写「为什么既有 owner 接不住」，写不出来就只做扩展、不新建模块。
+> **读数纪律**：每项开工前用 `node tools/face-coverage.js --grep <族>` 与 `node tools/desk-coverage.js` 各取一次现场；
+> 完工后必须**变读数**（不可见 → 可见 / wired → routable），否则不算交付。
+
+---
+
+## 零、缺失地图（三条结构性缺口 + 现场可复算读数）
+
+复算命令（全仓唯一口径）：
+```sh
+node tools/face-coverage.js | head -4     # → 引擎 681 · 有 ns 599 · 可见 437 · 不可见 162
+node tools/desk-coverage.js  | head -20   # → routable 242 / wired 364 / readonlyOnly 60 / orphan 14
+```
+
+| # | 缺口 | 现场读数（2026-12-07 实测） | 后果 |
+| :--- | :--- | :--- | :--- |
+| **K1** | **读不到**：世界在算，玩家看不见 | 不可见 **162** 台，其中可玩类 **118**：`appearance` `attire-state` `masks` `persona-anchor` `hearsay-ledger` `rumor-cognition` `shared-awareness` `fact-age` `mob-stampede` `ensemble` `envCapacity` `tension-wakeup` `suspense-ledger` `era-cycle` `phase-transition` `elsewhere` `path-echo` `counterfactual-echo`… | 玩家看到的是几个数字，看不到「我长什么样、别人怎么看我、谁知道什么、人群会不会失控、剧情张不张」 |
+| **K2** | **做不了**：能算不能动 | **438/680** 台引擎没有玩家入口：wired **364**（只有叙事/总线驱动）+ readonlyOnly **60** + orphan **14**；routable 仅 **242（35.6%）** | 玩家只能通过少数几页改世界；绝大多数引擎玩家一辈子碰不到 |
+| **K3** | **说不清**：数字没有来路 | 24 页签里绝大多数格子只显示「值」，不显示「这个值是哪几台引擎合出来的、这一轮为什么变」 | 数字一跳，玩家不知道为什么；出问题只能整库通读（正是本仓反复付过的价） |
+
+**一句话**：本仓**不缺模拟**——司法（`judicial-inquest` / `incarceration-jailbreak`）、战役（`campaign` / `regiment-tactics`）、
+报刊（`periodical-ideology` / `opinion`）、学艺（`tech-lineage` / `knowledge-practice`）、商贸（`commodity-circulation` /`price-voice`）、
+战术（`tactical-combat`）**都在**。缺的是**玩家面这一层**：把不可见变可见、把 wired 变可做、把数字变解释。
+
+---
+
+## 一、引擎线 18 项（EXV38-01～18 · 六组）
+
+六组各 3 项，每组的落点都是**派生读/写口**（复用既有 owner，**不重建模拟**）。
+表头「现有东家」是**候选**，开工前必须 `node tools/face-coverage.js --grep <族>` 现场核实「它确实没读口」。
+
+### E1 形象与身份（3 项）· 命题：**你在别人眼里不是一串属性**
+| 编号 | 项 | 现有东家 · 为什么接不住 | 机制落点 | 验收读数 |
+| :--- | :--- | :--- | :--- | :--- |
+| EXV38-01 | 形象合读 `identity-read` | `appearance` `appearance-lexicon` `attire-state` `masks` `persona-anchor` 各存一段，**没有一台把五段合成「我此刻的一张脸」** | 新增派生读口：五台现场态 → `{ look, attire, mask, personaNote, since }`，只读不写 | 五台从「不可见」变「经 identity-read 可见」 |
+| EXV38-02 | 观感/名声 `standing` | `power-anchor` `spotlight` 只管「谁有分量/被谁注视」，答不出「在场者对我的评价」 | 派生：把 power/spotlight × 最近互动 → `{ standing, watchers[], trend }` | 不可见 → 可见 |
+| EXV38-03 | 换装/易容写口 `disguise-write` | `attire-state` `masks` **只有读没有写**（玩家改不了自己穿什么/遮什么） | 写口：改 attire/mask → 触发他人认知刷新（接 `shared-awareness` 的事件） | wired → routable |
+
+### E2 传闻与认知（3 项）· 命题：**「知道」是有时间、有来路、会过期的**
+| 编号 | 项 | 现有东家 · 为什么接不住 | 机制落点 | 验收读数 |
+| :--- | :--- | :--- | :--- | :--- |
+| EXV38-04 | 认知地图 `knowledge-map` | `shared-awareness` `fact-age` `elapsed-evidence` 各记一段（谁知道/多旧/多久前），**没有一台按「人 × 事实」出表** | 派生读口：人×事实矩阵 `{ who, fact, since, age, confidence }` | 三台 → 一张表 |
+| EXV38-05 | 传闻溯源 `hearsay-trace` | `hearsay-ledger` 记账、`rumor-cognition` 算信不信，**答不出一条传闻从哪来、经过谁、失真几次** | 派生：沿 hearsay 链回溯 `{ root, path[], distortion }` | 不可见 → 可见 |
+| EXV38-06 | 打探/辟谣写口 `probe-write` | 玩家现在**无法主动打听一条消息，也无法公开辟谣** | 写口：probe(向某人问某事) / deny(公开否认) → 落 hearsay + 广播 | wired → routable |
+
+### E3 群体与场所（3 项）· 命题：**人一多，规则就变了**
+| 编号 | 项 | 现有东家 · 为什么接不住 | 机制落点 | 验收读数 |
+| :--- | :--- | :--- | :--- | :--- |
+| EXV38-07 | 人群态势 `crowd-flow` | `mob-stampede` 只在「已经 Stampede」时算一次，`ensemble` 管演出阵容，**没有一台给出现场人群的密度/情绪/失控阈值** | 派生：在场人数×情绪×出口 → `{ density, mood, threshold, risk }` | 不可见 → 可见 |
+| EXV38-08 | 场所承载 `capacity-read` | `envCapacity` `environment-interference` `service-network` 各算一段，玩家读不到「这地方装得下多少、缺什么服务」 | 派生：场所 → `{ cap, used, shortOf[] }` | 不可见 → 可见 |
+| EXV38-09 | 聚散/征用写口 `assemble-write` | 玩家**不能主动聚众、疏散、征用场所** | 写口：assemble/disperse/requisition → 落 crowd 与 capacity | wired → routable |
+
+### E4 行动与演练（3 项）· 命题：**先试算，再落子**
+| 编号 | 项 | 现有东家 · 为什么接不住 | 机制落点 | 验收读数 |
+| :--- | :--- | :--- | :--- | :--- |
+| EXV38-10 | 行动预演 `preflight` | `rehearsal` `rehearse`(preflight) 只服务「推演分支」，**不作为玩家「这一下会发生什么」的通用预演口** | 派生：在深拷贝上跑一轮该动作涉及的引擎，逐账报 from→to | 不可见 → 可见 |
+| EXV38-11 | 代价预估 `cost-preview` | `action-cost-feedback` `act-step` 各记代价，**没有一台把「这次行动花什么、谁受损」合起来先说** | 派生：动作 → `{ spends[], hurts[], whoObjects[] }` | 不可见 → 可见 |
+| EXV38-12 | 计划落地 `setup-commit` | `setup-plan` `rehearsal` 能算不能显式提交；玩家预演完**没有「就按这个来」的写口** | 写口：把预演方案显式 commit（幂等，重复提交不叠加） | wired → routable |
+
+### E5 节奏与悬念（3 项）· 命题：**张弛是能看见、能调的**
+| 编号 | 项 | 现有东家 · 为什么接不住 | 机制落点 | 验收读数 |
+| :--- | :--- | :--- | :--- | :--- |
+| EXV38-13 | 张力曲线 `tension-curve` | `tension-wakeup` `suspense-ledger` `story-rhythm` 各算一段，**没有一台把最近 N 轮读成一条曲线 + 当前档** | 派生：`{ curve[], band, since }` | 三台 → 一条曲线 |
+| EXV38-14 | 未爆的雷 `suspense-read` | `suspense-ledger` `foreshadow-germination` 埋了线，**玩家看不到「哪些线埋了还没回收」** | 派生：`{ planted[], overdue[], due }` | 不可见 → 可见 |
+| EXV38-15 | 调张弛写口 `pace-write` | `story-tone` `arc-guide` 只有内部档位，**玩家不能显式说「这里我要缓一缓/紧一紧」** | 写口：setTone(缓/紧) → 落 story-tone（写侧自裁剪） | wired → routable |
+
+### E6 世界演化与平行（3 项）· 命题：**世界在变，而且不止一条**
+| 编号 | 项 | 现有东家 · 为什么接不住 | 机制落点 | 验收读数 |
+| :--- | :--- | :--- | :--- | :--- |
+| EXV38-16 | 纪元迁移 `era-read` | `era-cycle` `phase-transition` `geophysical-reshaping` 各算一段，**玩家读不到「现在第几纪元、变了什么」** | 派生：`{ era, since, changed[], nextAt }` | 不可见 → 可见 |
+| EXV38-17 | 平行对照 `parallel-diff` | `elsewhere` `path-echo` `counterfactual-echo` `branch-transplant` 各留一段，**没有一台做「别处/另一支此刻和我这边差在哪」的并排** | 派生：并排 diff `{ here, there, delta[] }` | 不可见 → 可见 |
+| EXV38-18 | 支线搬运写口 `transplant-write` | `branch-transplant` 有算法没有玩家写口 | 写口：显式搬运/对照一支（带确认与回退） | wired → routable |
+
+---
+
+## 二、玩家面线 18 项（OPV38-01～18 · 三对六组：每 E 组给「看得见/做得到/找得到」各 1）
+
+| 编号 | 组 | 面 | 读/写谁 | 落点页 | 验收 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| OPV38-01 | E1 | 我的形象（看得见） | `identity-read` | 人物页 / 概览 | 页上出现「我此刻的样子」，五台经它可见 |
+| OPV38-02 | E1 | 换装·易容（做得到） | `disguise-write` | 行动桌 | 点按钮改 attire/mask，落盘并可回退 |
+| OPV38-03 | E1 | 查别人的观感（找得到） | `standing` | 人物页·单人行 | 点一个人，出「他眼里的我」 |
+| OPV38-04 | E2 | 认知地图（看得见） | `knowledge-map` | 记忆页 | 人×事实表，标注「谁几时知道」 |
+| OPV38-05 | E2 | 打探·辟谣（做得到） | `probe-write` | 行动桌 | 输入「问谁什么」→ 落传闻并改认知 |
+| OPV38-06 | E2 | 传闻溯源（找得到） | `hearsay-trace` | 检索页 | 一条消息展开出源头→路径→失真 |
+| OPV38-07 | E3 | 人群态势（看得见） | `crowd-flow` | 世界页 | 在场人数/情绪/失控阈值一屏 |
+| OPV38-08 | E3 | 聚散·征用（做得到） | `assemble-write` | 行动桌 | 聚众/疏散/征用落盘 |
+| OPV38-09 | E3 | 查场所承载力（找得到） | `capacity-read` | 地图页 | 点一处场所，出「装得下多少、缺什么」 |
+| OPV38-10 | E4 | 预演结果（看得见） | `preflight`+`cost-preview` | 行动桌·预演区 | 选一动作，逐账报将变什么、花什么 |
+| OPV38-11 | E4 | 预演→提交（做得到） | `setup-commit` | 行动桌 | 「就按这个来」按钮，幂等提交 |
+| OPV38-12 | E4 | 查历史计划（找得到） | `setup-commit` 计划账 | 待办页 | 列出已提交计划与其结果 |
+| OPV38-13 | E5 | 张力曲线（看得见） | `tension-curve` | 拍页/章节页 | 最近 N 轮曲线 + 当前档 |
+| OPV38-14 | E5 | 调张弛（做得到） | `pace-write` | 导演页 | 升/降紧张度，落盘可查 |
+| OPV38-15 | E5 | 未爆的雷（找得到） | `suspense-read` | 事件闭环页 | 埋了没回收的线，按逾期排序 |
+| OPV38-16 | E6 | 纪元变迁（看得见） | `era-read` | 时间轴页 | 第几纪元、变了什么、下次何时 |
+| OPV38-17 | E6 | 支线搬运（做得到） | `transplant-write` | 平行世界页 | 显式搬运/对照，带确认与回退 |
+| OPV38-18 | E6 | 平行对照（找得到） | `parallel-diff` | 分支比较页 | 别处/另一支与这边的并排差异 |
+
+---
+
+## 三、执行纪律（无人值守模式）
+
+1. **一项一锁**：每个 EX/OPV 项配一把专锁，**必带负控制**（先断锚点恰中 1 次再转绿）。可复用既有锁文件时复用（铁律 7）。
+2. **读数先取后改**：开工前 `face-coverage` / `desk-coverage` 取基线；完工后必须变读数。
+3. **门禁是默认项**：每项跑被牵动的门禁（MR/MC/EC/RD/DE/RJ/MG/LA/VC/VS/DG/CT/O8/NS/GS/IS/LR/FC/SH）+ ledger-audit。
+4. **36 项完成前不跑全量回归**：收口时统一跑两次（首跑 + 补丁后复跑）。
+5. **生成物不许手改**：账本/冻结串跟位一律走 `--update` / `--write`；两处真缺口按门禁报错里的处置口径修，不加豁免。
+
+## 四、批次（六组各一批，无人值守推进顺序）
+
+| 批 | 引擎（3） | 玩家面（3） | 主题 |
+| :--- | :--- | :--- | :--- |
+| **B1** | EXV38-01/02/03 | OPV38-01/02/03 | 形象与身份：你在别人眼里不是一串属性 |
+| **B2** | EXV38-04/05/06 | OPV38-04/05/06 | 传闻与认知：知道有时间、有来路、会过期 |
+| **B3** | EXV38-07/08/09 | OPV38-07/08/09 | 群体与场所：人一多规则就变 |
+| **B4** | EXV38-10/11/12 | OPV38-10/11/12 | 行动与演练：先试算再落子 |
+| **B5** | EXV38-13/14/15 | OPV38-13/14/15 | 节奏与悬念：张弛能看见能调 |
+| **B6** | EXV38-16/17/18 | OPV38-16/17/18 | 世界演化与平行：世界在变且不止一条 |
+
+## 五、版本口径
+
+- 收口版取 **`2.651.0`**（当前 `2.650.0`，不回退已用标号；单点收口）。
+- 九类锚点一次对齐：`manifest` / `index.js VERSION` / `tests/module-registry-ledger.json` / `tests/run.js __wantPin` /
+  新增引擎 `VERSION` / s3 白名单 / s3 交替段 / 计划书状态列 / `BUILD_ID`（二次提交指向引入 2.651.0 的那次提交）。
+
+## 六、留面（如实登记，不冒充已完成）
+
+- **真宿主验收**：`face-coverage` 与专锁都只能在无头环境证明「读口/写口存在且行为正确」；
+  面板真在 SillyTavern 里长什么样、按钮真点起来顺不顺，需真机证据 —— 本计划不把它算进 36 项。
+- **只做扩展不新建**：每组若核实发现既有 owner 已能接住，则本组相应项改判 `already-done` 并记录读数，
+  不为了凑 36 项而造重复模块（铁律 7 优先于项数）。
+- **K3（说不清）** 的完整「归因链」不在本 36 项内：本计划只在每项读口里带上「这个值来自哪几台」的一行 `sources[]`，
+  完整的跨引擎因果解释留待 V39。
