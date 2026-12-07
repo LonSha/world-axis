@@ -1930,6 +1930,14 @@
     //   同样排在 ui/panel.js **之后**：renderWorld 在渲染期惰性读 WA.panelWorldCollisionBlock。
     //   零世界写（eventCollision.order 默认不落痕）、零控件、零落盘。
     'ui/pages/world-collision-block.js',
+    // v2.651.0（V38 B5）：三块新面（张力曲线 / 调张弛 / 未爆的雷）。同样排在 ui/panel.js
+    //   **之后**：panel.js 的 renderBeatCenter / renderDirector / renderStoryLoop 在渲染期
+    //   惰性读 WA.panelTensionCurveBlock / WA.panelPaceBlock / WA.panelSuspenseBlock，先装会一直
+    //   显示「模块缺席」降级行。三块零世界写（pace 块的写全部透传 story-tone），
+    //   零控件 id 冲突（wa-tc-* / wa-pw-* / wa-sr-* 前缀各占一段）。
+    'ui/pages/tension-curve-block.js',
+    'ui/pages/pace-block.js',
+    'ui/pages/suspense-block.js',
     // v2.535.0：声明式视图层（schema → DOM）。必须排在 ui/panel.js **之后**：panel.js
     //   的事件页在渲染期惰性读 WA.schemaView，先装会让首帧拿到 undefined（降级行一直显示）。
     //   零世界读、零落盘、零控件绑定（只出结构，绑定归消费方）。
@@ -1977,6 +1985,14 @@
     'engines/cost-preview.js',    // EXV38-11 代价预估（真跑 owner · 沙箱不落地）
     'engines/act-preflight.js',   // EXV38-10 行动预演（委托 admit + 逐账 from→to）
     'engines/setup-commit.js',    // EXV38-12 计划落地（指纹幂等写口）
+    // ── V38-B5（节奏与悬念）：张弛能看见能调 ───────────────────────
+    //   tension-curve 只读三台（tension-wakeup / suspense-ledger / story-rhythm）并把三段沿轮号
+    //   连成一条曲线，自己零写；suspense-read 只摊账（悬念簿 / 伏笔过期 / 已引爆）零写；
+    //   pace-write 只有一条写路 —— 透传 story-tone.set（翻译 + 自裁剪，不自己碰 store）。
+    //   三者之间没有调用关系，顺序只为「同批同区、读得出来是哪一批」。
+    'engines/tension-curve.js',   // EXV38-13 张力曲线（三台 → 一条曲线）
+    'engines/suspense-read.js',   // EXV38-14 未爆的雷（埋了没回收）
+    'engines/pace-write.js',      // EXV38-15 调张弛写口（透传 story-tone）
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的

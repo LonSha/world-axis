@@ -247,6 +247,9 @@ const UI_NS = {
   // v2.648.0（V37 OPV37-15）：世界页同时事件块命名空间。同型：提供方 ui/pages/world-collision-block.js，
   //   读者 ui/panel.js 的 renderWorld（经 worldCollisionBlockHtml 惰性读）。
   panelWorldCollisionBlock: 'UI 世界页同时事件块(ui/pages/world-collision-block.js)',
+  panelTensionCurveBlock: 'UI 张力曲线块(ui/pages/tension-curve-block.js)',
+  panelPaceBlock: 'UI 调张弛块(ui/pages/pace-block.js)',
+  panelSuspenseBlock: 'UI 未爆的雷块(ui/pages/suspense-block.js)',
   // v2.648.0（V37 B5）：三个新引擎的命名空间。**为什么必须登记**：它们的提供方在 engines/，
   //   而唯一的读面在 ui/pages/ 子目录（timeline-page / world-collision-block / map-page），
   //   本门禁的静态读面只覆盖根级 UI 文件 ⇒ 不登记就被判「ns 面漂移（未登记的一对一差）：

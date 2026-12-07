@@ -11656,6 +11656,25 @@ function runWitness(WA, opts) {
       });
     });
   }
+  // ── v2.651.0（V38 B5）：pace-write 的透传码 ─────────────────────────────
+  //   `owner-rejected` 是「翻译层把 owner 的拒收原样报出去」的那条码：它不是本台自己判的，
+  //   而是 story-tone 说不行时的如实转述。为什么要立见证：新码若既不见证也不入死表，
+  //   reject-code 门禁就报「无归属」，而把它塞进「存量未分类」基线是把新债当旧债。
+  //   见证手法：把 owner 的 set 临时换成拒收桩，真调 WA.paceWrite.setPace，
+  //   读完 reason 立刻在 finally 里还原 —— 不靠顺序活着。
+  {
+    const PW = WA.paceWrite, ST = WA.storyTone;
+    want('owner-rejected', 'V38 EXV38-15：story-tone 拒收这一拨 ⇒ pace-write 原样透传 owner-rejected（不吞成成功）');
+    trip('owner-rejected', function () {
+      if (!PW || typeof PW.setPace !== 'function' || !ST || typeof ST.set !== 'function') return null;
+      const bak = ST.set;
+      try {
+        ST.set = function () { return { ok: false, reason: 'disabled' }; };
+        const r = PW.setPace({ pace: 'tighten', who: '__wit-owner-rejected' });
+        return r && r.reason;
+      } finally { ST.set = bak; }
+    });
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 

@@ -1,14 +1,14 @@
 {
  "version": "2.650.0",
- "loadOrderCount": 722,
+ "loadOrderCount": 728,
  "lazyCount": 63,
- "loadedCount": 736,
- "uiCount": 49,
- "nsCount": 744,
+ "loadedCount": 739,
+ "uiCount": 52,
+ "nsCount": 747,
  "totals": {
-  "loadEdges": 704,
+  "loadEdges": 707,
   "hardEdges": 0,
-  "callRefs": 1111,
+  "callRefs": 1117,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -291,6 +291,7 @@
     "engines/output-guard.js",
     "engines/outsider-integration.js",
     "engines/overhear-split.js",
+    "engines/pace-write.js",
     "engines/pacing-fatigue.js",
     "engines/parallel-world.js",
     "engines/pawn-redemption.js",
@@ -506,9 +507,11 @@
     "engines/surgical-triage.js",
     "engines/survey.js",
     "engines/suspense-ledger.js",
+    "engines/suspense-read.js",
     "engines/tactical-combat.js",
     "engines/takeover-yield.js",
     "engines/tenancy-rent.js",
+    "engines/tension-curve.js",
     "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
     "engines/thread-sprout.js",
@@ -1095,6 +1098,7 @@
     "engines/output-guard.js",
     "engines/outsider-integration.js",
     "engines/overhear-split.js",
+    "engines/pace-write.js",
     "engines/pacing-fatigue.js",
     "engines/pawn-redemption.js",
     "engines/payoff-deadline.js",
@@ -1305,9 +1309,11 @@
     "engines/surgical-triage.js",
     "engines/survey.js",
     "engines/suspense-ledger.js",
+    "engines/suspense-read.js",
     "engines/tactical-combat.js",
     "engines/takeover-yield.js",
     "engines/tenancy-rent.js",
+    "engines/tension-curve.js",
     "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
     "engines/thread-sprout.js",
@@ -14047,6 +14053,69 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_setup_commit_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/tension-curve.js": {
+   "ns": [
+    "tensionCurve"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_tensioncurve_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/suspense-read.js": {
+   "ns": [
+    "suspenseRead"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_suspenseread_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/pace-write.js": {
+   "ns": [
+    "paceWrite"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_pacewrite_settings_v1"
    ],
    "consumedBy": []
   },

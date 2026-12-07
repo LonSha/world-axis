@@ -10,6 +10,38 @@
       "tref": 0,
       "own": 4
     },
+    "actPreflight.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/act-preflight.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "actPreflight.reset": {
+      "reason": "self-only",
+      "detail": "engines/act-preflight.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/act-preflight.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "actPreflight.setSettings": {
+      "reason": "self-only",
+      "detail": "engines/act-preflight.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/act-preflight.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "actPreflight.stat": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/act-preflight.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 17
+    },
     "actStep.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -3666,6 +3698,46 @@
       "tref": 0,
       "own": 13
     },
+    "costPreview.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/cost-preview.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "costPreview.reset": {
+      "reason": "self-only",
+      "detail": "engines/cost-preview.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/cost-preview.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "costPreview.setSettings": {
+      "reason": "self-only",
+      "detail": "engines/cost-preview.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/cost-preview.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "costPreview.stat": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/cost-preview.js",
+      "refs": 0,
+      "tref": 2,
+      "own": 18
+    },
+    "costPreview.view": {
+      "reason": "self-only",
+      "detail": "engines/cost-preview.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/cost-preview.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "courtIntrigue.diagnose": {
       "reason": "self-only",
       "detail": "engines/court-intrigue.js 内部自用、外部零引用（过度导出）",
@@ -5721,14 +5793,6 @@
       "refs": 0,
       "tref": 0,
       "own": 7
-    },
-    "exec.sandStore": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "core/exec.js",
-      "refs": 0,
-      "tref": 1,
-      "own": 3
     },
     "exec.worldOf": {
       "reason": "self-only",
@@ -10090,6 +10154,46 @@
       "tref": 0,
       "own": 3
     },
+    "paceWrite.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/pace-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "paceWrite.reset": {
+      "reason": "self-only",
+      "detail": "engines/pace-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/pace-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "paceWrite.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/pace-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "paceWrite.stat": {
+      "reason": "self-only",
+      "detail": "engines/pace-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/pace-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 22
+    },
+    "paceWrite.view": {
+      "reason": "self-only",
+      "detail": "engines/pace-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/pace-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "pacingFatigue.bandOf": {
       "reason": "self-only",
       "detail": "engines/pacing-fatigue.js 内部自用、外部零引用（过度导出）",
@@ -10297,6 +10401,78 @@
       "refs": 0,
       "tref": 0,
       "own": 4
+    },
+    "panelPaceBlock.bind": {
+      "reason": "self-only",
+      "detail": "ui/pages/pace-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/pace-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelPaceBlock.render": {
+      "reason": "self-only",
+      "detail": "ui/pages/pace-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/pace-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelPaceBlock.snapshot": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "ui/pages/pace-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "panelSuspenseBlock.bind": {
+      "reason": "self-only",
+      "detail": "ui/pages/suspense-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/suspense-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelSuspenseBlock.render": {
+      "reason": "self-only",
+      "detail": "ui/pages/suspense-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/suspense-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelSuspenseBlock.snapshot": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "ui/pages/suspense-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "panelTensionCurveBlock.bind": {
+      "reason": "self-only",
+      "detail": "ui/pages/tension-curve-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/tension-curve-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelTensionCurveBlock.render": {
+      "reason": "self-only",
+      "detail": "ui/pages/tension-curve-block.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/tension-curve-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelTensionCurveBlock.snapshot": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "ui/pages/tension-curve-block.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
     },
     "panelTimelinePage.snapshot": {
       "reason": "test-only",
@@ -15002,6 +15178,54 @@
       "tref": 5,
       "own": 5
     },
+    "setupCommit.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/setup-commit.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "setupCommit.markApplied": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/setup-commit.js",
+      "refs": 0,
+      "tref": 2,
+      "own": 3
+    },
+    "setupCommit.reset": {
+      "reason": "self-only",
+      "detail": "engines/setup-commit.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/setup-commit.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "setupCommit.setSettings": {
+      "reason": "self-only",
+      "detail": "engines/setup-commit.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/setup-commit.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "setupCommit.stat": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/setup-commit.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 17
+    },
+    "setupCommit.view": {
+      "reason": "self-only",
+      "detail": "engines/setup-commit.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/setup-commit.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "shadow.acceptRemedy": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
@@ -16018,14 +16242,6 @@
       "tref": 0,
       "own": 1
     },
-    "storyRhythm.stat": {
-      "reason": "self-only",
-      "detail": "engines/story-rhythm.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/story-rhythm.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 13
-    },
     "storyRhythm.view": {
       "reason": "self-only",
       "detail": "engines/story-rhythm.js 内部自用、外部零引用（过度导出）",
@@ -16306,13 +16522,37 @@
       "tref": 0,
       "own": 1
     },
-    "suspenseLedger.stat": {
-      "reason": "self-only",
-      "detail": "engines/suspense-ledger.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/suspense-ledger.js",
+    "suspenseRead.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/suspense-read.js",
       "refs": 0,
       "tref": 0,
-      "own": 35
+      "own": 1
+    },
+    "suspenseRead.reset": {
+      "reason": "self-only",
+      "detail": "engines/suspense-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/suspense-read.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "suspenseRead.setSettings": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/suspense-read.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 1
+    },
+    "suspenseRead.stat": {
+      "reason": "self-only",
+      "detail": "engines/suspense-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/suspense-read.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 20
     },
     "tacticalCombat.getCombatant": {
       "reason": "test-only",
@@ -16481,6 +16721,38 @@
       "refs": 0,
       "tref": 0,
       "own": 3
+    },
+    "tensionCurve.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/tension-curve.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "tensionCurve.reset": {
+      "reason": "self-only",
+      "detail": "engines/tension-curve.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/tension-curve.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "tensionCurve.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/tension-curve.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "tensionCurve.stat": {
+      "reason": "self-only",
+      "detail": "engines/tension-curve.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/tension-curve.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 22
     },
     "themeSwitch.close": {
       "reason": "unwired",
@@ -18350,6 +18622,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1058
+    "dataOnly": 1069
   }
 }

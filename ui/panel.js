@@ -3189,6 +3189,28 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
       <div id="wa-ec-out" class="wa-out"></div>`;
   }
 
+  /**
+   * v2.651.0（V38 B5）：三块新面的统一转发器。
+   *   为什么不是 `WA.panelXxx.render()` 直调：`renderBeatCenter` / `renderDirector` /
+   *   `renderStoryLoop` 都在**渲染期**惰性读页面模块（与 map / timeline / faces / charforge
+   *   同一契约），模块没装时若直调会抛 TypeError 把整页打挂。这里把「缺席」渲染成一行
+   *   明确的读数缺口 —— 空字符串会让用户以为「这一页本来就没有这一节」。
+   *   `id` 只用于降级行的定位（锁与诊断按它确认「是缺席还是渲染失败」）。
+   */
+  function __v38B5Draw(M, id) {
+    if (!M || typeof M.render !== 'function') {
+      return '<div class="wa-dim" id="' + id + '-absent">本节缺席（' + id + ' 的页面模块未装载）'
+        + ' —— 这不是「没有内容」，是读数缺口</div>';
+    }
+    try { return M.render(); }
+    catch (e) { return '<div class="wa-dim" id="' + id + '-threw">本节渲染失败：' + String(e && e.message) + '</div>'; }
+  }
+  // 三条**字面读点**：`WA.<ns>` 必须逐字出现，静态面才认（`WA[k]` 计算取值在清册上等于零读，
+  //   会在 module-cycle-gate 里报成「过期登记 / 零读 ns 未定性」两条假缺陷 —— v2.651.0 实测踩过）。
+  function __v38TC() { return __v38B5Draw(WA.panelTensionCurveBlock, 'wa-tc38'); }
+  function __v38PW() { return __v38B5Draw(WA.panelPaceBlock, 'wa-pw38'); }
+  function __v38SR() { return __v38B5Draw(WA.panelSuspenseBlock, 'wa-sr38'); }
+
   function renderDirector() {
     const vis = WA.render.getVisibility();
     const plan = WA.oracle.plan;
@@ -3242,7 +3264,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
       <input id="wa-cw-store-id" class="wa-input" placeholder="卷 id（如 t1730000000000_1）——取回 / 删除都按这个号"/>
       <div id="wa-cw-store-out" class="wa-out"></div>
       <div id="wa-cw-out" class="wa-out"></div>
-      <div id="wa-choices-out" class="wa-out"></div></div>`;
+      <div id="wa-choices-out" class="wa-out"></div>${__v38PW()}</div>`;
   }
 
   function renderConnect() {
@@ -3460,7 +3482,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
         <input id="wa-rt-key" class="wa-input" placeholder="事实键(取全版本链)"/>
         <button class="wa-btn" id="wa-rt-history">查历史链</button>
       </div>
-      <div id="wa-rt-out" class="wa-out"></div>`;
+      <div id="wa-rt-out" class="wa-out"></div>${__v38SR()}`;
   }
   // <<<OPV23-2 TOOLS-PAGE BEGIN>>>
   // ══ OPV23-2（2.401.0）：工具页已抽到 ui/pages/tools-page.js ══
@@ -3990,7 +4012,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
         <button class="wa-btn" id="wa-bt-driver" title="驱动者台账（只读）：每台机制归到哪一档、凭什么。链上自动 / 路由登记 / 面板控件 / 引擎互调 / 只被诊断面读 / 没人碰。开关开着但没有驱动入口的机制，这一页才看得见">驱动者</button>
         <button class="wa-btn" id="wa-bt-driver-sw" title="切换驱动者台账总开关。关掉后这一栏不参与任何面（面板不显示、诊断面报关着）。它只影响「要不要读这份台账」，不影响任何引擎的 enabled —— 开关面归 capabilityTier 管">台账开关</button>
       </div>
-      <div id="wa-bt-out" class="wa-out"></div>`;
+      <div id="wa-bt-out" class="wa-out"></div>${__v38TC()}`;
   }
 
   // v2.198.0（Y2）：章节生成工作台 —— 把「按拍推进」从后台概念做成可操作流程
@@ -15110,6 +15132,18 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
     //   `genGate.record`、零 `planAudit.audit` —— 本页没有一处写口（Y1 边界 1 / 2）。
     const btOut = function (html) { const o = $('#wa-bt-out'); if (o) o.innerHTML = html; };
     const btMiss = function (label) { btOut('<div class="wa-log wa-log-err">' + esc(label) + '未加载 —— 这一页读的是它的读数，缺席时不拿空表冒充</div>'); };
+    // ── v2.651.0（V38 B5）：三块新面的绑定 ──────────────────────────────
+    //   与 OPV23-2 的工具页同口径：panel.js 只注入 `on` 与 `set`（写哪个 out 容器由页面模块
+    //   自己决定），页面模块负责全部逻辑。单块绑定失败不拖垮整页 —— 三块之间没有依赖，
+    //   一块炸了另外两块照旧可点。
+    const __v38Set = function (id, html) { const el = $('#' + id); if (el) el.innerHTML = html; };
+    const __v38Bind = function (M) {
+      if (!M || typeof M.bind !== 'function') return;
+      try { M.bind({ on: on, set: __v38Set }); } catch (e) { /* 单块失败不拖垮整页 */ }
+    };
+    __v38Bind(WA.panelTensionCurveBlock);
+    __v38Bind(WA.panelPaceBlock);
+    __v38Bind(WA.panelSuspenseBlock);
     on('#wa-bt-view', () => {
       if (!WA.beatLedger || typeof WA.beatLedger.view !== 'function') return btMiss('拍账引擎');
       const cfg = (typeof WA.beatLedger.getSettings === 'function') ? WA.beatLedger.getSettings() : {};

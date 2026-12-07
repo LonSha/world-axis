@@ -134,7 +134,10 @@ function runB(a) {
   //       [A-Za-z_]，静态 776→779 与运行时 expect 779 对齐）。补清单是补**后果**，修正则才是补**病根**。
   //     · 摘掉 already-exists：它现在是面内码（city-folklore:77 / foreshadow-tree:86 / legacy-oath:76
   //       三处内联 reason），留在面外清单里即「把面内码登记成面外」，本判据会报红。
-  const OUT_FACE_OK = ['unknown-worker', 'no-such-facility', 'bad-days', 'order-paused', 'facility-full',
+  // v2.651.0 摘掉 'bad-days' —— 它现在是**面内码**（engines/affection-decay.js:177 / interlude-tick.js:124 /
+  //   memory-wear.js:151 / payoff-deadline.js:99 四处内联 reason），留在面外清单里即「把面内码登记成面外」，
+  //   B7b 会报红。与 v2.616.0 摘 'sent' 同规格：两份「必须逐字同集」的清单，这次是**本处落后**。
+  const OUT_FACE_OK = ['unknown-worker', 'no-such-facility', 'order-paused', 'facility-full',
     'shift-conflict', 'crew-full', 'no-road',
     'activity-closed', 'activities-full', 'signups-full', 'quota-full', 'already-signed',
     'no-signup', 'results-full', 'awards-full', 'short-prize', 'bad-day', 'bad-sign', 'no-such-listing', 'not-there', 'offline', 'self-buy', 'too-far', 'unknown-buyer', 'unknown-owner',

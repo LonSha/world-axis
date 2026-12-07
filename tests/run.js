@@ -1331,6 +1331,10 @@ const LOAD = [
   'engines/cost-preview.js',
   'engines/act-preflight.js',
   'engines/setup-commit.js',
+  // v2.651.0（V38-B5）：节奏与悬念三台（与 index.js LOAD_ORDER 同序）。
+  'engines/tension-curve.js',
+  'engines/suspense-read.js',
+  'engines/pace-write.js',
   // v2.624.0（MY-1）：跨簿翻阅器。与 index.js LOAD_ORDER 同批 —— 排在 deck 之后，
   //   否则本文件装载期虽不读 deck，首次渲染会拿到空清单（engine-absent）。
   'engines/player-ledger.js',
@@ -8466,6 +8470,11 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       //   engines/tool-diag-tables.js OPTIONAL_EXPORTS / tests/module-cycle-gate.js UI_NS）。
       'panelTimelinePage',
       'panelWorldCollisionBlock',
+      // v2.651.0（V38 B5）：三块新面（ui/pages/tension-curve-block.js / pace-block.js /
+      //   suspense-block.js）。与上面几条同批 —— 本名单四处副本（tests/run.js UI_NS2800 /
+      //   tests/export-contract.js OPTIONAL / engines/tool-diag-tables.js OPTIONAL_EXPORTS /
+      //   tests/module-cycle-gate.js UI_NS）。
+      'panelTensionCurveBlock', 'panelPaceBlock', 'panelSuspenseBlock',
       // v2.542.0：玩家面手札 / 开发者面工作台外壳（ui/journal.js / ui/console.js）。
       //   与前六条同型：无头环境不装载 ⇒ 合法缺席，必须进本名单与 export-contract 的 OPTIONAL
       //   （两处口径有互相比较的判据）。二者的 ns 目前**零读取方**——它们由 index.js 的装载
@@ -23899,6 +23908,13 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v38-op10-v2651.js');   // OPV38-10 预演区上行动桌（逐账 + 脏预演变红）
     await runScript('./v38-op11-v2651.js');   // OPV38-11 「就按这个来」（只登记 · 幂等）
     await runScript('./v38-op12-v2651.js');   // OPV38-12 计划历史上待办页（tries 不丢）
+    // V38 B5（v2.651.0）：节奏与悬念三台 + 三个玩家面（EXV38-13/14/15 · OPV38-13/14/15）。
+    await runScript('./v38-ex13-v2651.js');   // EXV38-13 张力曲线（三台 → 一条曲线 · 缺席不计 0 分）
+    await runScript('./v38-ex14-v2651.js');   // EXV38-14 未爆的雷（四桶分列 · 该催栏只留 overdue=true）
+    await runScript('./v38-ex15-v2651.js');   // EXV38-15 调张弛写口（三档透传 story-tone · 不给 tragic）
+    await runScript('./v38-op13-v2651.js');   // OPV38-13 张力曲线上拍页（逐段权重 + 空环不画格子）
+    await runScript('./v38-op14-v2651.js');   // OPV38-14 调张弛旋钮上人物页（真写 owner 行表）
+    await runScript('./v38-op15-v2651.js');   // OPV38-15 未爆的雷上检索页（四栏分列 + 缺口点名）
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

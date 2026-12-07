@@ -51,6 +51,9 @@
     'engines/cost-preview.js': 'costPreview',   // 2.651.0: V38-B4 EXV38-11 代价预估
     'engines/act-preflight.js': 'actPreflight',   // 2.651.0: V38-B4 EXV38-10 行动预演
     'engines/setup-commit.js': 'setupCommit',   // 2.651.0: V38-B4 EXV38-12 计划落地
+    'engines/tension-curve.js': 'tensionCurve',   // 2.651.0: V38-B5 EXV38-13 张力曲线
+    'engines/suspense-read.js': 'suspenseRead',   // 2.651.0: V38-B5 EXV38-14 未爆的雷
+    'engines/pace-write.js': 'paceWrite',   // 2.651.0: V38-B5 EXV38-15 调张弛写口
     'engines/beast-will.js': 'beastWill',   // 2.524.0: OPV29-25 脚手架生成
     'engines/inheritance-event.js': 'inheritanceEvent',   // 2.524.0: OPV29-25 脚手架生成
     'engines/affection-decay.js': 'affectionDecay',   // 2.524.0: OPV29-25 脚手架生成
@@ -659,6 +662,11 @@
     'ui/pages/timeline-page.js': 'panelTimelinePage',
     // v2.648.0（V37 OPV37-15）：世界页同时事件块。同上：面板惰性读 WA.panelWorldCollisionBlock。
     'ui/pages/world-collision-block.js': 'panelWorldCollisionBlock',
+    // v2.651.0（V38 B5）：三块新面。同上：面板在运行期惰性读，缺席时降级 —— 不登记会被
+    //   「诊断清单覆盖全部磁盘模块」当场报缺这三个文件。
+    'ui/pages/tension-curve-block.js': 'panelTensionCurveBlock',
+    'ui/pages/pace-block.js': 'panelPaceBlock',
+    'ui/pages/suspense-block.js': 'panelSuspenseBlock',
     // v2.542.0：玩家面手札 / 开发者面工作台外壳。登记为**必载**（都在 index.js 的 LOAD_ORDER
     //   里、且必须先于无头环境判定就能定义命名空间）—— 但它们的 ns 是**自执行入口型**：
     //   没有别的模块读 WA.journal / WA.console，缺席的表现是「◈ 还是老面板 / 面板还是老样子」，
@@ -1188,6 +1196,7 @@
       //   （index.js LOAD_ORDER 有），缺席只发生在无头 harness —— 属**可选缺席**，不是真缺席。
       'panelTimelinePage',
       'panelWorldCollisionBlock',
+      'panelTensionCurveBlock', 'panelPaceBlock', 'panelSuspenseBlock',
       // v2.542.0：手札 / 工作台外壳（无头环境不装载 → optionalMissing）。
       'journal',
       'console',
