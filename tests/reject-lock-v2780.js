@@ -242,7 +242,7 @@ function runAll(a) {
     // sent is now an inline send receipt; only delivery verdicts remain outside this scan.
     'arrived', 'lost', 'intercepted',
     'versioned', 'traced', 'chain-broken', 'sharded',
-    'versioned-no-store', 'sharded-no-store', 'ticked', 'ticked-no-store', 'opened'];
+    'versioned-no-store', 'sharded-no-store', 'ticked', 'ticked-no-store', 'hidden-leak'];
   const outSorted = wOutFace.slice().sort();
   a(outSorted.join(',') === OUT_FACE_OK.slice().sort().join(','),
     'v2780: [B] 面外见证码与登记清单逐字一致（实 ' + outSorted.join(',') + '）'

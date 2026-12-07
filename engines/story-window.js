@@ -103,8 +103,9 @@
     });
     // ④ 在途行程（OP-2）：人物处于「途中」而不是瞬移；只在其抵达地可见。
     (Array.isArray(world.journeys) ? world.journeys : []).forEach(function (j) {
-      if (!j) return;
+      if (!j || (j.status !== 'in-transit' && j.status !== 'arrived')) return;
       const moving = j.status === 'in-transit';
+      if (moving && j.sceneOnly) return;
       push({ id: clean(j.id, 100), kind: 'journey',
         summary: clean((j.person || '某人') + (moving ? '正在前往' : '已抵达') + (j.to || '未知处'), 220),
         at: Number(j.arriveAt || 0) || 0, place: clean(j.to, 80),

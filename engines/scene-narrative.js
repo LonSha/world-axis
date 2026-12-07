@@ -71,9 +71,11 @@
         var pname = clean(p.name || k.replace(/^p_/, ''), 40);
         var pst = clean(p.status || p.action || '', 30);
         var ploc = clean(p.location || p.place || '', 60);
-
-        // 旅行在途中人员绝不在当前地点现场
-        if (pst === 'traveling' || pst === 'on_the_road' || pst === 'transit') continue;
+        var where = WA.world?.getSettings()?.enabled && WA.world.where(pname);
+        // Confirmed travel outranks possibly stale character location and status fields.
+        if (where?.inTransit || where?.reason === 'halted') continue;
+        if (where?.arrived) ploc = clean(where.place, 60);
+        else if (pst === 'traveling' || pst === 'on_the_road' || pst === 'transit') continue;
 
         // 若指定了具体地点且人物有明确地点，核对是否匹配
         if (place && ploc && ploc !== place) continue;

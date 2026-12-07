@@ -263,9 +263,15 @@
             const tailMsg = chatArr.length ? chatArr[chatArr.length - 1] : null;
             const purifiedText = (tailMsg && __purifiedRaw.has(tailMsg)) ? tailMsg.mes : null;
             if (purifiedText != null) tailMsg.mes = __purifiedRaw.get(tailMsg);
+            let finishReplyBatch;
+            const replyBatchDone = new Promise(resolve => { finishReplyBatch = resolve; });
+            let settled = false;
             const actx = {
               args,
               type: 'after',
+              settleRec,
+              replyDisplayText: purifiedText,
+              replyBatchDone,
               chat: chatArr,
               store: WA.store ? WA.store.get() : null,
               branchId: WA.store ? WA.store.currentBranchId() : 'b0',
@@ -365,10 +371,14 @@
                 } catch (eSW) { WA.log('warn', '故事回应窗口开启失败', eSW); }
               };
               if (WA.store && WA.store.batch) await WA.store.batch(runAfter); else await runAfter();
+              settled = true;
               WA.emit?.('reply:world-updated');
             }
             catch (e) { WA.log('error', 'after链执行异常', e); }
-            finally { if (purifiedText != null && tailMsg) tailMsg.mes = purifiedText; }   // v2.1.0: 恢复净化文本
+            finally {
+              if (purifiedText != null && tailMsg) tailMsg.mes = purifiedText;
+              finishReplyBatch(settled);
+            }
           };
           ctx.eventSource.on(afterEvt, settleReply);
           if (et.MESSAGE_SWIPED) ctx.eventSource.on(et.MESSAGE_SWIPED, async index => {

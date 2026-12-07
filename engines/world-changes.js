@@ -10,7 +10,7 @@
  // Fixed five aggregates, no growing shadow table/history. Hashes are observation fingerprints, not facts.
  function capture(){
   if(!settings().enabled)return null;
-  const s=WA.store.get(),publicCurrent=(s.currents||[]).filter(c=>['known','direct','public'].indexOf(c.visibility)>=0);
+  const s=WA.store.get(),publicCurrent=(s.currents||[]).filter(c=>c&&c.hidden!==true&&['known','direct','public'].includes(c.visibility));
   const units=s.family&&s.family.units||[],projects=(s.research&&s.research.projects||[]).filter(p=>p.scope==='public');
   const ev=s.events&&s.events.rows||[];
   function mark(count,value){return {count:count,hash:hash(value)};}

@@ -150,7 +150,7 @@ function runB(a) {
     //   单方面改口径：`tests/reject-lock-v2780.js` 的同一份冻结（OUT_FACE_OK）早已摘过它
     //   （那边的原话：「sent is now an inline send receipt; only delivery verdicts remain
     //   outside this scan」）。两份「必须逐字同集」的清单，这次是**本处落后**。
-    'arrived', 'opened', 'lost', 'intercepted',
+    'arrived', 'hidden-leak', 'lost', 'intercepted',
     'versioned', 'versioned-no-store', 'chain-broken', 'traced',
     'sharded', 'sharded-no-store', 'ticked', 'ticked-no-store',
     '__exp7-absent-check', '__exp7-rain-check', '__exp7-settle-check',

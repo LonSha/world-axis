@@ -409,6 +409,24 @@ function runWitness(WA) {
   const seen = {};
   const expect = {};
   function want(code, desc) { expect[code] = desc; }
+  // Fixture state only; observe the actual product confirmation API and restore the host afterward.
+  {
+    const R = WA.routinePacing, store = WA.store;
+    const oldGet = store.get, oldTx = store.transact, cfg = R.settings();
+    const fixture = { people: { p_周师傅: { name: '周师傅', location: '旧地点' } } };
+    try {
+      store.get = () => fixture;
+      store.transact = fn => ({ ok: fn(fixture) !== false });
+      R.saveSettings({ enabled: true });
+      R.setActorProfile('周师傅', { role: '修理工', preset: 'general_freelance' });
+      R.advanceSlot({ slot: 'morning_core', dayType: 'weekday' });
+      const args = { who: '周师傅', from: '筒子楼', to: '街口修理铺', opId: 'witness-routine-trip' };
+      want('routine-not-confirmable', '人物日程：候选与所请求的时段不符');
+      trip('routine-not-confirmable', () => R.confirmTrip({ ...args, slot: 'late_sleep' }).reason);
+      want('origin-unconfirmed', '人物日程：权威当前位置与出发起点不符');
+      trip('origin-unconfirmed', () => R.confirmTrip({ ...args, slot: 'morning_core' }).reason);
+    } finally { store.get = oldGet; store.transact = oldTx; R.saveSettings(cfg); }
+  }
   // 单独的存档夹具，避免把路标、提案或到访留给其余见证。
   {
     const store = WA.store, oldGet = store.get, oldTx = store.transact;
@@ -9301,22 +9319,26 @@ function runWitness(WA) {
         trip('missing-about', function () { return MB.assert({ id: 'wit_plain' }).reason; });
         want('missing-belief', 'V28 EXV28-06：只有「关于什么」没有「他以为是什么」⇒ missing-belief');
         trip('missing-belief', function () { return MB.assert({ id: 'wit_plain', about: '船期' }).reason; });
-        want('missing-content', 'V28 EXV28-08：故意误导却没给要传的内容 ⇒ missing-content');
-        trip('missing-content', function () { return MB.plant({}).reason; });
+        if (WA.letterPost) {
+          want('missing-content', '书信已有寄件人与收件人但缺正文 ⇒ missing-content');
+          trip('missing-content', function () { return WA.letterPost.send({ from: '见证甲', to: '见证乙' }).reason; });
+        }
         want('planted', 'V28 EXV28-08：误导交给 rumor 的传播链 ⇒ planted（传播由 rumor 拥有，本模块不改它）');
         trip('planted', function () {
           const keepRumor = WA.rumor;
-          try { WA.rumor = { startChain: function () { return { id: 'rw_wit' }; } };
-            return MB.plant({ content: '据说南岸的粮要涨' }).reason; }
+          try { WA.rumor = { startChain: function () { return { ok: true, id: 'rw_wit' }; } };
+            return MB.plant({ factKey: 'wit_rumor' }).reason; }
           finally { WA.rumor = keepRumor; }
         });
         want('rumor-missing', 'V28 EXV28-08：传播口不在（拿不到链）⇒ rumor-missing（不假装已经传开）');
         trip('rumor-missing', function () {
           const keepRumor = WA.rumor;
           try { WA.rumor = { startChain: function () { return null; } };
-            return MB.plant({ content: '据说南岸的粮要涨' }).reason; }
+            return MB.plant({ factKey: 'wit_rumor' }).reason; }
           finally { WA.rumor = keepRumor; }
         });
+        want('asserted', 'V28 EXV28-06：有效信念写入后返回 asserted');
+        trip('asserted', function () { return MB.assert({ id: 'wit_plain', about: '天气', belief: '要下雨' }).reason; });
         want('corrected', 'V28 EXV28-07：有证据才纠得动 ⇒ corrected，且已付的代价不回溯抹掉');
         trip('corrected', function () {
           MB.assert({ id: 'wit_plain', about: '船期', belief: '船三天后才到' });
@@ -10556,6 +10578,66 @@ function runWitness(WA) {
     } catch (e) {}
   })();
 
+
+  // RX：宿主或扫描器故障只替换依赖，拒收结果仍由真实公开 API 产出。
+  if (WA.rxCraftBrief && WA.rxScan && WA.rxDialogueRatio && WA.rxParagraphMass && WA.rxDeRun) {
+    const C = WA.rxCraftBrief, good = '风吹开了木窗。小安扶住窗框，望向街口。';
+    const cfg = C.getSettings();
+    const withHost = function (host, fn) {
+      const keep = WA.mainWin, own = Object.prototype.hasOwnProperty.call(WA, 'mainWin');
+      try { WA.mainWin = host; return fn(); }
+      finally { if (own) WA.mainWin = keep; else delete WA.mainWin; }
+    };
+    const withShape = function (patch, fn) {
+      const scan = WA.rxScan.shape;
+      try { WA.rxScan.shape = function (text) { return Object.assign({}, scan(text), patch); }; return fn(); }
+      finally { WA.rxScan.shape = scan; }
+    };
+    const host = function (chat) { return { SillyTavern: { getContext: function () { return { chat: chat }; } } }; };
+    want('chat-threw', '正文度量：宿主聊天读取抛错，经真实 inspect 归因为 chat-threw');
+    trip('chat-threw', function () {
+      return withHost({ SillyTavern: { getContext: function () { throw new Error('witness: chat unavailable'); } } }, function () { return C.inspect().reason; });
+    });
+    want('no-sample', '正文度量：只有玩家楼层时不冒充 AI 样本；明确空串也不回退到上轮');
+    trip('no-sample', function () {
+      const userOnly = withHost(host([{ is_user: true, mes: good }]), function () { return C.inspect(); });
+      const assistant = withHost(host([{ is_user: false, mes: good }]), function () {
+        if (!C.inspect().ok) throw new Error('valid AI sample rejected');
+        return C.inspect('');
+      });
+      if (userOnly.reason !== assistant.reason || assistant.ok || userOnly.ok) throw new Error('sample boundary inconsistent');
+      return userOnly.reason;
+    });
+    want('no-chars', '对白比例：扫描器局部退化只缺分母时，真实分析器拒绝除以零');
+    trip('no-chars', function () {
+      if (!WA.rxDialogueRatio.analyze(good, { force: true }).ok) throw new Error('valid character counts rejected');
+      return withShape({ chars: 0 }, function () { return WA.rxDialogueRatio.analyze(good, { force: true }).reason; });
+    });
+    want('no-paragraph', '段落负担：扫描器局部退化给出空段落数组，真实分析器不计算空分位数');
+    trip('no-paragraph', function () {
+      if (!WA.rxParagraphMass.analyze(good, { force: true }).ok) throw new Error('valid paragraphs rejected');
+      return withShape({ paraLens: [], paraCount: 0 }, function () { return WA.rxParagraphMass.analyze(good, { force: true }).reason; });
+    });
+    want('no-sentence', '「的」堆叠：实际扫描全对白，无可度量叙述句；添叙述后恢复正常');
+    trip('no-sentence', function () {
+      const line = '「门开了。」';
+      if (!WA.rxDeRun.analyze('小安指着木窗。' + line, { force: true }).ok) throw new Error('valid narration rejected');
+      return WA.rxDeRun.analyze(line, { force: true }).reason;
+    });
+    want('no-unit-enabled', '正文度量总台开启但扫描依赖不可用：所有已装载分台跳过，总台明确无可用读数');
+    trip('no-unit-enabled', function () {
+      try {
+        C.setSettings({ enabled: true });
+        if (!(C.inspect(good).rows || []).length) throw new Error('valid sample has no unit results');
+        return withShape({ ok: false }, function () {
+          if (C.buildBlock({ text: good }) !== '') throw new Error('invalid scan entered injection');
+          const last = C.view().last;
+          if (!last || !(last.skipped || []).some(r => r.reason === 'shape-unreadable')) throw new Error('missing underlying scan refusal');
+          return last.reason;
+        });
+      } finally { C.setSettings(cfg); }
+    });
+  }
 
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });

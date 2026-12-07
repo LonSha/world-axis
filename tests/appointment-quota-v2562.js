@@ -408,7 +408,7 @@ ok('同一请求重载后仍是一条，新请求不会碰撞旧 id；落盘状�
   const replay = h.api.make(spec);
   assert.strictEqual(replay.id, id); assert.strictEqual(replay.repeated, true);
   assert.strictEqual(replay.persisted, false); assert.strictEqual(h.api.view({ who: '甲' }).appointments.length, 1);
-  const other = h.api.make(Object.assign({}, spec, { who: '丙' }));
+  const other = h.api.make(Object.assign({}, spec, { who: '丙', from: 4 }));
   assert.notStrictEqual(other.id, id);
   assert.strictEqual(h.api.settle({ id: other.id }).persisted, false);
   assert.strictEqual(h.api.settle({ id: other.id }).reason, 'already-settled');

@@ -32,9 +32,8 @@
  *     · 开着但增量为 0 ⇒ 真的没写进（本轮里没有对应事实，不是故障）。
  *
  * 【轮次坐标】
- *   真源 store.get().lastInjection.round（回落 evolution.roundOf(state)），与
- *   health-preflight 趋势判据同源——不拿调用次数当轮次（同一轮被看三次会被
- *   读成「三轮产出一样」）。
+ *   使用结算后的 evolution.roundOf(state)；发送阶段 lastInjection.round 不代表结算轮。
+ *   第一张快照建立基线，不代表世界刚到第 1 轮。
  *
  * 【本模块不做的事】
  *   · 不 buildBlock：简报是「面板概览页的玩家面读数」，不进注入（注入的是机制
@@ -106,18 +105,12 @@
     { ns: 'enigma',      key: 'marks',     label: '秘密标记（enigma.marks）' }
   ];
 
-  /** 轮次坐标（与 health-preflight 趋势判据同源）。 */
+  /** 只读当前权威结算轮；缺失时不用发送坐标补造。 */
   function roundNow() {
     return safe(function () {
       const st = WA.store && typeof WA.store.get === 'function' ? WA.store.get() : null;
-      const r = st && st.lastInjection && isFinite(Number(st.lastInjection.round))
-        ? Number(st.lastInjection.round) : null;
-      if (r !== null) return r;
-      if (WA.evolution && typeof WA.evolution.roundOf === 'function' && st) {
-        const rr = WA.evolution.roundOf(st);
-        return isFinite(Number(rr)) ? Number(rr) : -1;
-      }
-      return -1;
+      const r = st && WA.evolution && typeof WA.evolution.roundOf === 'function' ? WA.evolution.roundOf(st) : -1;
+      return Number.isInteger(r) && r >= 0 ? r : -1;
     }, -1);
   }
 

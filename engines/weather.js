@@ -131,9 +131,11 @@
   // 此刻所在的地点（可选依赖：拿不到就报空串，不猜、不回落成第一个地点）
   function focusPlace() {
     try {
-      if (!WA.sceneSlice || typeof WA.sceneSlice.read !== 'function') return '';
-      var cur = WA.sceneSlice.read();
-      return (cur && cur.ok && cur.place) ? String(cur.place) : '';
+      const pos = WA.world?.getSettings?.()?.enabled ? WA.world.where?.('你') : null;
+      if (pos?.arrived) return clean(pos.place, 40);
+      if (pos?.inTransit || pos?.reason === 'halted') return '';
+      // 场景切片只能按已知地名查；它不拥有当前位置。
+      return clean(state().region?.currentPlace, 40);
     } catch (e) { return ''; }
   }
   // 排序键（「最该先说的」四条）：

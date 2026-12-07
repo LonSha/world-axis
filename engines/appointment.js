@@ -91,9 +91,12 @@
     const cfg = settings();
     const s = spec && typeof spec === 'object' ? spec : {};
     const id = String(s.id || '').trim();
-    const atRound = Number.isFinite(s.atRound) ? Number(s.atRound) : round();
+    if (!cfg.enabled) return { ok: false, reason: 'disabled' };
+    const current = round();
+    const atRound = Number.isFinite(s.atRound) ? Number(s.atRound) : current;
+    if (atRound > current) return { ok: false, reason: 'too-early' };
     const shown = s.showUp !== false;
-    let out = null, tx;
+    let out = null, tx, place;
     try {
       if (WA.store && WA.store.transact) {
         tx = WA.store.transact(function (d) {
@@ -102,33 +105,34 @@
             list(m[k]).forEach(function (x) {
               if (!out && x && x.id === id) {
                 if (x.result !== '未到') { out = { ok: false, reason: 'already-settled' }; return; }
-                if (!shown && atRound > x.to) { x.result = '失约'; }
-                else if (!shown) { x.result = '未到'; return; }
-                else if (atRound > x.to) { x.result = '失约'; }
+                if (atRound < x.from || (!shown && atRound <= x.to)) { out = { ok: false, reason: 'too-early' }; return; }
+                if (atRound > x.to) { x.result = '失约'; }
                 else if (atRound > x.from + cfg.lateGrace) { x.result = '迟到'; }
                 else { x.result = '到场'; }
                 x.atRound = atRound; x.at = now();
                 out = { ok: true, reason: x.result, id: id, result: x.result };
+                place = x.place;
               }
             });
           });
-          return true;
+          return out?.ok === true;
         }, 'appointment:settle');
       }
     } catch (e) { tx = null; }
-    if (!tx || tx.ok !== true) return { ok: false, reason: 'write-failed' };
-    if (!out) return { ok: false, reason: 'entry-missing' };
+    if (out?.ok === false) return out;
+    if (!out && tx?.aborted && !tx.stale && !tx.conflict) return { ok: false, reason: 'entry-missing' };
+    if (!tx || tx.ok !== true || !out) return { ok: false, reason: 'write-failed' };
     out.persisted = tx.persisted;
     out.deferred = !!tx.deferred;
     if (out.result === '到场') { stat.kept++; return out; }
-    if (out.result === '迟到') { stat.late++; markTrace(id, '迟到'); return out; }
-    if (out.result === '失约') { stat.missed++; markTrace(id, '失约'); return out; }
+    if (out.result === '迟到') { stat.late++; if (tx.persisted !== false) markTrace(id, '迟到', place); return out; }
+    if (out.result === '失约') { stat.missed++; if (tx.persisted !== false) markTrace(id, '失约', place); return out; }
     return out;
   }
-  function markTrace(id, what) {
+  function markTrace(id, what, place) {
     try {
       if (WA.tracePost && typeof WA.tracePost.post === 'function') {
-        WA.tracePost.post({ what: '有人' + what + '了约定（' + id + '）', kind: '缺席', life: 8, source: 'appointment' });
+        WA.tracePost.post({ what: '有人' + what + '了约定（' + id + '）', kind: '缺席', place: place, life: 8, source: 'appointment' });
       }
     } catch (e) { /* 留痕失败不伪造 */ }
   }

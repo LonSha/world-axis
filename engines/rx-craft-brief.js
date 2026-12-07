@@ -631,7 +631,7 @@
     ].filter(Boolean).join('\n');
     stat.built += 1;
     stat.lastReason = 'built';
-    stat.lastAt = Date.now();
+    stat.lastAt = WA.clock.wallNow();
     last = {
       ok: true,
       band: picked.some(function (r) { return r.band === 'alarm'; }) ? 'alarm' : 'watch',

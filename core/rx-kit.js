@@ -134,7 +134,7 @@
         why: clip(out.why, 160),
         round: (typeof o.round === 'number' && isFinite(o.round)) ? o.round : null,
         floor: (typeof o.floor === 'number' && isFinite(o.floor)) ? o.floor : -1,
-        at: Date.now()   // 纯测量时间（不参与任何判定，也不入档）
+        at: WA.clock.wallNow()   // 纯测量时间（不参与任何判定，也不入档）
       };
       stat.analyzed += 1;
       stat.lastReason = 'ok';

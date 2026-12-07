@@ -30,7 +30,7 @@
 
   // 中文小说里最常见的对话标签。只收**高频且明确是标签**的那几个，
   //   宁缺毋滥：「道」单独一个字会误伤（「知道」「道路」），故不单收。
-  const TAGS = [
+  const DIALOGUE_TAGS = [
     '说道', '问道', '答道', '喊道', '叫道', '声道', '应道', '回道',
     '说着', '问着', '回答', '低声说', '轻声道', '沉声道', '大声道'
   ];
@@ -60,8 +60,8 @@
         const raw = String(sents[i].raw || '');
         const tail = raw.slice(Math.max(0, raw.length - 8));
         let foundTag = '';
-        for (let k = 0; k < TAGS.length; k += 1) {
-          if (tail.indexOf(TAGS[k]) >= 0) { foundTag = TAGS[k]; break; }
+        for (let k = 0; k < DIALOGUE_TAGS.length; k += 1) {
+          if (tail.indexOf(DIALOGUE_TAGS[k]) >= 0) { foundTag = DIALOGUE_TAGS[k]; break; }
         }
         if (foundTag) {
           hits += 1;

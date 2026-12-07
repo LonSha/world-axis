@@ -5295,7 +5295,13 @@ ${emptyDrill}
         const res = panelEl.querySelector('#wa-pulse-res');
         const setRes = function (t) { if (res) res.textContent = t; };
         if (!WA.opportunity || typeof WA.opportunity.respond !== 'function') return setRes('未记录：module-missing（engines/opportunity.js 缺席）');
-        const r = (act === 'defer') ? WA.opportunity.respond(id, 'defer', { by: 86400000 }) : WA.opportunity.respond(id, act);
+        const row = WA.opportunity.view(id);
+        const actors = row && Array.isArray(row.actors) ? row.actors : [];
+        let player = '';
+        try { player = String(WA.mainWin.SillyTavern.getContext().name1 || ''); } catch (e) { /* 未读到宿主玩家名 */ }
+        const actor = actors.includes(player) ? player : (actors.includes('你') ? '你' : player);
+        const r = WA.opportunity.respond(id, act, act === 'defer' ? { actor: actor, by: 86400000 } : { actor: actor });
+        if (r && r.reason === 'not-entitled') return setRes('未记录：此机会只允许登记的当事人作答。');
         if (!r || r.ok === false) return setRes('未记录：' + String((r && r.reason) || '未知原因') + (r && r.choices ? '（可选：' + r.choices.join('/') + '）' : ''));
         setRes('已' + (r.choice === 'defer' ? '缓办（窗口延长 1 天）' : '放弃') + ' · ' + String(r.id || '') + (r.source ? '（来源 ' + r.source + '）' : ''));
         renderBody();

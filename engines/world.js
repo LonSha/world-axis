@@ -850,7 +850,7 @@
     if (!settings().enabled) { S.blocked++; return { ok: false, reason: 'disabled', person: who }; }
     return null;
   }
-  function depart(person, from, to, at) {
+  function depart(person, from, to, at, opts) {
     const who = clean(person, 60);
     if (!who) return { ok: false, reason: 'missing-fields' };
     // 总开关关闭时不得改变任何人的位置。move() 只回答可达性、不落盘，
@@ -880,6 +880,8 @@
         person: who, from: m.from, to: m.to, path: m.path.slice(),
         total: m.minutes, left: m.minutes, departAt: m.departAt, arriveAt: m.arriveAt,
         status: 'in-transit', at: clockNow('world') };
+      // Scene-local trips still use the world ledger; only projections lose the itinerary.
+      if (opts?.sceneOnly === true) row.sceneOnly = true;
       row.visitNo=draft.world.visitSequence=(Number(draft.world.visitSequence)||0)+1;
       draft.world.journeys.push(row);
       // v2.162.0（TP7）：写入侧容量闸——在途行程自身已满时**如实拒收**，
@@ -889,7 +891,7 @@
         out = { ok: false, reason: 'in-transit-full', channel: 'person', person: who, inTransit: evJ.inTransit, cap: evJ.cap };
         return false;
       }
-      out = { ok: true, id: row.id, person: who, from: row.from, to: row.to, left: row.left, status: row.status };
+      out = { ok: true, id: row.id, person: who, from: row.from, to: row.to, left: row.left, arriveAt: row.arriveAt, status: row.status };
     }, 'world:depart');
     if (out && out.ok) { S.departed++; S.lastReason = 'departed'; } else S.blocked++;
     return out || { ok: false, reason: 'store-unavailable' };
@@ -1367,6 +1369,20 @@
     }
     return lines.slice(0,16).join('\n');
   }
+  // Project only what someone at this scene can observe; never publish the itinerary.
+  function sceneTrips(place) {
+    const latest = new Map();
+    journeys().forEach(function (j) { if (j && j.person) latest.set(j.person, j); });
+    if (!place || !settings().enabled) return [];
+    return Array.from(latest.values()).filter(j => j.sceneOnly).map(function (j) {
+      if (j.status === 'arrived' && j.to === place) return j.person + '已经抵达当前地点。';
+      if (j.from !== place) return '';
+      if (j.status === 'arrived' || j.status === 'in-transit') return j.person + '已离开当前地点，不能写成仍在场；其去向不在此处公开。';
+      if (j.status === 'halted') return j.person + '已离开当前地点，位置未确认。';
+      return '';
+    }).filter(Boolean);
+  }
+
   function buildBlock() {
     headRound();
     const cfg = settings(); if (!cfg.enabled || !WA.store) return '';
@@ -1391,17 +1407,17 @@
     lines.push('时空约束：未登记的地点不存在、未登记的道路走不通——不得据此推断「大概很近」。');
     lines.push('地点层级（A∈B 表示 A 属于 B）只说明归属，**不说明可达**：父子之间没有登记道路时同样走不通。');
     lines.push('同一人物同一时刻只能在一处；不在名单上的人不得被写成在场（在场者只认日程证据）。');
-    const js = pickHead(journeys().filter(function (j) { return j && j.status === 'in-transit'; }), headQuota(cfg, 'maxJourneys', 12, DEF.maxJourneys), '在途');
+    const js = pickHead(journeys().filter(function (j) { return j && !j.sceneOnly && j.status === 'in-transit'; }), headQuota(cfg, 'maxJourneys', 12, DEF.maxJourneys), '在途');
     if (js.length) lines.push('在途：' + js.map(function (j) { return j.person + '（' + j.from + '→' + j.to + '，剩余 ' + j.left + '分钟）'; }).join('；'));
     if (js.length) lines.push('在途者既不在起点也不在终点：剩余分钟未耗尽前，不得写成已到达。');
-    const hs = journeys().filter(function (j) { return j && j.status === 'halted'; }).slice(-3);
+    const hs = journeys().filter(function (j) { return j && !j.sceneOnly && j.status === 'halted'; }).slice(-3);
     if (hs.length) lines.push('行程中止：' + hs.map(function (j) { return j.person + '（' + j.from + '→' + j.to + '，' + (j.why || 'halted') + '）'; }).join('；'));
     if (hs.length) lines.push('中止者位置未知：不得写成已到达，也不得退回出发地（已消耗与未执行分别记账）。');
     return '[世界织体]\n' + lines.join('\n') + '\n' + proofOf() + '\n';
   }
 
   WA.world = {
-    zoneOf, fixedScene,
+    zoneOf, fixedScene, sceneTrips,
     PLACE_KINDS: PLACE_KINDS, EVENT_KINDS: EVENT_KINDS,
     // v2.93.0（X4）：通行三层 + 判定入口。transit 的消费方：诊断 secWorld + 面板世界页按钮。
     CHANNELS: CHANNELS, transit: transit,

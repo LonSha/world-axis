@@ -39,7 +39,7 @@
  *   ⑤ **不知道就不给**：`actors` 非空且作答者不在其中 ⇒ `not-entitled`。世界侧没有
  *      登记玩家知情这条信息差时，作答不会被受理（信息差是事实，不是态度）。
  *   ⑥ **失败不留半截痕迹**：`take` 先在事务里落阶段，再调 `act.add`；行动被拒或抛错时
- *      **回滚阶段**并如实报 `action-refused`（带行动侧原因），不留一个「已接但没动作」
+ *      **不提交**并如实报 `action-refused`（带行动侧原因），不留一个「已接但没动作」
  *      的悬空行——那是本仓库最贵的一类默认值（看起来做了，实际什么都没发生）。
  *   ⑦ **在途行不删**：已拒 / 已延 / 已接 / 已作废**都留痕**。「当时给过这个选择」
  *      是复盘证据；答完即删就再也答不出「他后来为什么去了码头」。
@@ -384,7 +384,7 @@
   /**
    * 作答：参与 / 拒绝 / 延后。
    *   三条硬约束：
-   *     · `take` 会真的建一次行动（act.add），行动被拒或抛错 ⇒ **回滚阶段**，
+   *     · `take` 与 act.add 共用同一草稿，行动被拒或抛错 ⇒ **不提交**，
    *       绝不留下「已接但没有动作」的悬空行；
    *     · `defer` 必须显式给新窗口（`by`）——没有默认延长期，
    *       「先放着」与「没看见」必须可分辨；
@@ -400,8 +400,8 @@
     const o = opts || {};
     const who = clean(o.actor, 60);
     const t = isFinite(Number(o.now)) ? Number(o.now) : clockNow('opportunity');
-    let out = null, actSpec = null;
-    WA.store.transact(function (draft) {
+    let out = null;
+    const tx = WA.store.transact(function (draft) {
       const rs = ((((draft || {}).opportunity || {}).openings) || []);
       const r = rs.filter(function (x) { return x && x.id === cid; }).pop();
       if (!r) { out = { ok: false, reason: 'unknown-opportunity', id: cid }; return false; }
@@ -415,7 +415,8 @@
         return;
       }
       // 信息差：世界侧记了涉及谁、而作答者不在其中 ⇒ 不受理（不替人补知情）
-      if (who && (r.actors || []).length && (r.actors || []).indexOf(who) < 0) {
+      if (ch === 'take' && !who) { out = { ok: false, reason: 'no-actor', id: cid }; return false; }
+      if ((r.actors || []).length && (r.actors || []).indexOf(who) < 0) {
         out = { ok: false, reason: 'not-entitled', id: cid, actor: who, actors: (r.actors || []).slice() };
         return false;
       }
@@ -434,46 +435,38 @@
         out = { ok: true, id: cid, source: r.source, choice: 'defer', actor: who, windowMs: r.windowMs };
         return;
       }
-      // take：先落阶段，事务外真建行动；被拒或抛错则回滚（下方）
-      if (!who) { out = { ok: false, reason: 'no-actor', id: cid }; return false; }
+      // act.add 的 store.transact 复用本草稿；拒绝时不再用补偿写覆盖旧延期。
       const kinds = (WA.act && Array.isArray(WA.act.KINDS)) ? WA.act.KINDS : [];
       const kind = str(o.kind, 20);
       if (kinds.indexOf(kind) < 0) { out = { ok: false, reason: 'bad-kind', id: cid, kinds: kinds.slice() }; return false; }
       const goalId = str(o.goalId, 60);
       if (!goalId) { out = { ok: false, reason: 'missing-goal', id: cid }; return false; }
-      actSpec = { kind: kind, goalId: goalId, duration: o.duration, need: o.need, opId: o.opId };
-      r.stage = 'taken'; r.actor = who; r.decidedAt = t; r.updatedAt = t;
-      out = { ok: true, id: cid, source: r.source, choice: 'take', actor: who };
-    }, 'opportunity:respond');
-    if (out && out.ok && out.choice === 'take') {
-      // 行动侧是**真消费方**：机会接了就真排队，不是只改一个词。
-      let added = null;
-      try { added = (WA.act && typeof WA.act.add === 'function') ? WA.act.add(out.actor, actSpec) : { ok: false, reason: 'no-action' }; }
+      const actSpec = { kind: kind, goalId: goalId, duration: o.duration, need: o.need, opId: o.opId };
+      let added;
+      try { added = (WA.act && typeof WA.act.add === 'function') ? WA.act.add(who, actSpec) : { ok: false, reason: 'no-action' }; }
       catch (e) { added = { ok: false, reason: 'action-throw' }; }
-      if (!added || !added.ok) {
-        // 回滚：不留「已接但没有动作」的悬空行；源面本来就一个字都没改过。
-        let rolled = false;
-        WA.store.transact(function (draft) {
-          const rs = ((((draft || {}).opportunity || {}).openings) || []);
-          const r = rs.filter(function (x) { return x && x.id === cid; }).pop();
-          if (!r) return false;
-          r.stage = 'open'; r.actor = ''; r.decidedAt = 0; r.updatedAt = t;
-          rolled = true;
-        }, 'opportunity:rollback');
-        stat.refused++;
-        stat.lastReason = 'action-refused';
-        return { ok: false, reason: 'action-refused', id: cid, actReason: (added && added.reason) || 'unavailable', rolledBack: rolled };
+      if (!added || !added.ok || !added.id || !(draft.acts && Array.isArray(draft.acts.rows)
+        && draft.acts.rows.some(function (row) { return row && row.id === added.id; }))) {
+        out = { ok: false, reason: 'action-refused', id: cid, actReason: (added && added.reason) || 'unavailable' };
+        return false;
       }
-      stat.taken++;
-      stat.lastReason = 'taken';
-      out.actId = added.id;
-      return out;
+      r.stage = 'taken'; r.actor = who; r.decidedAt = t; r.updatedAt = t;
+      out = { ok: true, id: cid, source: r.source, choice: 'take', actor: who, actId: added.id };
+    }, 'opportunity:respond');
+    if (!tx || (tx.ok !== true && (!tx.aborted || !out || out.ok))) {
+      out = { ok: false, reason: (tx && tx.reason) || 'store-unavailable' };
     }
     if (out && out.ok) {
+      if (tx.deferred === true) out.deferred = true;
+      if (tx.persisted === false) out.persisted = false;
+      if (out.choice === 'take') stat.taken++;
       if (out.choice === 'decline') stat.declined++;
       if (out.choice === 'defer') stat.deferred++;
       stat.lastReason = out.choice;
-    } else if (out) noteFault(out.reason);
+    } else if (out) {
+      if (out.reason === 'action-refused') out.rolledBack = !!(tx && tx.aborted && (!tx.nested || tx.rolledBack));
+      noteFault(out.reason);
+    }
     return out || { ok: false, reason: 'store-unavailable' };
   }
 

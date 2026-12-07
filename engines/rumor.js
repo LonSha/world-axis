@@ -113,8 +113,8 @@
     const id = 'rm_' + k;
     const memo = clean(note, 60);
     let out = null;
-    WA.store.transact(function (draft) {
-      if (!settings().enabled) { out = { ok: true, reason: 'disabled' }; return; }
+    const tx = WA.store.transact(function (draft) {
+      if (!settings().enabled) { out = { ok: true, reason: 'disabled' }; return false; }
       draft.rumor = draft.rumor && typeof draft.rumor === 'object' && !Array.isArray(draft.rumor) ? draft.rumor : { chains: [] };
       draft.rumor.chains = Array.isArray(draft.rumor.chains) ? draft.rumor.chains : [];
       if (draft.rumor.chains.filter(function (x) { return x && x.id === id; })[0]) { out = { ok: false, reason: 'exists', id: id }; return false; }
@@ -125,6 +125,7 @@
       WA.evict.array(draft.rumor.chains, 'rumor.chains');
       out = { ok: true, id: id, layer: 'fact', conf: confOf('fact'), hops: 0 };
     }, 'rumor:start');
+    if (out?.ok && out.reason !== 'disabled' && tx?.ok !== true) out = { ok: false, reason: 'write-failed' };
     if (out && out.ok) { if (out.reason !== 'disabled') { stat.started++; stat.lastReason = 'started'; } else stat.lastReason = 'disabled'; }
     else if (out && !out.ok) noteFault(out.reason);
     return out || { ok: false, reason: 'store-unavailable' };

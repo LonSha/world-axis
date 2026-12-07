@@ -130,6 +130,20 @@
     return out || { ok: false, reason: 'store-unavailable' };
   }
 
+  function markDeveloping(f, at) {
+    f.status = 'developing';
+    f.updatedAt = at;
+  }
+
+  function applyObservedDevelopment(draft, id, cue, at, ref) {
+    if (!settings().enabled) return false;
+    const f = find(id, draft);
+    if (!f || f.id !== id || f.status !== 'waiting' || !f.content?.includes(cue)) return false;
+    markDeveloping(f, at);
+    if (ref) f.links = (WA.timeline?.unionRefs([f.links || [], [ref]]) || (f.links || []).concat(ref)).slice(-8);
+    return true;
+  }
+
   /** 显式推进：waiting → developing（只在开着的伏笔上；终态拒收）。 */
   function develop(hintId) {
     const cfg = settings();
@@ -142,8 +156,7 @@
       const f = find(id, draft);
       if (!f) { out = { ok: false, reason: 'missing-foreshadow', id: id }; return false; }
       if (isTerminal(f)) { out = { ok: false, reason: 'already-terminal', id: id, status: f.status }; return false; }
-      f.status = 'developing';
-      f.updatedAt = clockNow('foreshadow');
+      markDeveloping(f, clockNow('foreshadow'));
       out = { ok: true, id: id, status: 'developing' };
       return true;
     }, 'foreshadow:develop');
@@ -297,7 +310,7 @@
   function buildBlock() {
     const cfg = settings(); if (!cfg.enabled || !WA.store) return '';
     const t = clockNow('foreshadow');
-    const active = list().filter(isActive);
+    const active = list().filter(f => isActive(f) && f.hidden !== true && f.visibility !== 'hidden');
     const pick = pickForBlock(active, cfg, t);
     // 读数先落账（**空表也留读数**）：`picked: 0` 与「从没构建过（null）」是两件事。
     __lastBlock = {
@@ -326,7 +339,7 @@
     getSettings: settings,
     setSettings: function (patch) { return saveSettings(Object.assign(settings(), patch || {})); },
     track: track, develop: develop, resolve: resolve, recycle: recycle, check: check,
-    buildBlock: buildBlock,
+    buildBlock: buildBlock, applyObservedDevelopment: applyObservedDevelopment,
     // 三桶读数挂在**既有成员** stat() 的返回里（零新增导出：本仓纪律「零消费能力当场删」，
     //   为读一个计数新开一口会立即变成死导出 —— v2.132.0 的 life 游标即此先例）。
     stat: function () {

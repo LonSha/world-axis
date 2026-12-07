@@ -83,7 +83,7 @@ const LABELS = 'ui/pages/overview-world-pulse.js';
 module.exports = function runRxCurve(a) {
   const WA = (function () {
     require(path.join(BASE, 'tests/mock.js'));
-    const files = ['core/settings-bus.js', 'core/rx-scan.js', 'core/rx-kit.js', 'core/rx-trend.js']
+    const files = ['core/clock.js', 'core/settings-bus.js', 'core/rx-scan.js', 'core/rx-kit.js', 'core/rx-trend.js']
       .concat(V31_ENGINES).concat(PRE5)
       .concat(ENGINES.map(function (e) { return e[1]; }))
       .concat(['engines/rx-craft-brief.js']);

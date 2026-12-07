@@ -2847,7 +2847,7 @@
       "detail": "core/clock.js 内部自用、外部零引用（过度导出）",
       "src": "core/clock.js",
       "refs": 0,
-      "tref": 8,
+      "tref": 12,
       "own": 3
     },
     "clock.frozen": {
@@ -2879,7 +2879,7 @@
       "detail": "core/clock.js 内部自用、外部零引用（过度导出）",
       "src": "core/clock.js",
       "refs": 0,
-      "tref": 4,
+      "tref": 6,
       "own": 3
     },
     "clock.virtualAt": {
@@ -3067,12 +3067,12 @@
       "own": 4
     },
     "consequenceSchedule.getSettings": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "reason": "self-only",
+      "detail": "结算守卫复用模块内同一设置读取；没有外部消费者",
       "src": "engines/consequence-schedule.js",
       "refs": 0,
       "tref": 0,
-      "own": 1
+      "own": 2
     },
     "consequenceSchedule.review": {
       "reason": "self-only",
@@ -4760,7 +4760,7 @@
       "src": "engines/dormant-ladder.js",
       "refs": 0,
       "tref": 0,
-      "own": 4
+      "own": 5
     },
     "dramaticTension.getGun": {
       "reason": "self-only",
@@ -5746,14 +5746,6 @@
       "tref": 4,
       "own": 2
     },
-    "exec.current": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "core/exec.js",
-      "refs": 0,
-      "tref": 2,
-      "own": 9
-    },
     "exec.depth": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -6451,11 +6443,11 @@
       "own": 3
     },
     "foreshadow.setSettings": {
-      "reason": "unwired",
+      "reason": "test-only",
       "detail": "产品与测试均零引用（能力未接线）",
       "src": "engines/foreshadow.js",
       "refs": 0,
-      "tref": 0,
+      "tref": 3,
       "own": 1
     },
     "foreshadowTree.stat": {
@@ -7736,7 +7728,7 @@
       "src": "engines/interlude.js",
       "refs": 0,
       "tref": 0,
-      "own": 33
+      "own": 35
     },
     "interlude.view": {
       "reason": "self-only",
@@ -9176,7 +9168,7 @@
       "src": "engines/misbelief.js",
       "refs": 0,
       "tref": 0,
-      "own": 19
+      "own": 26
     },
     "misbelief.view": {
       "reason": "self-only",
@@ -9867,12 +9859,12 @@
       "own": 3
     },
     "offstageQueue.getSettings": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "reason": "self-only",
+      "detail": "位置读取检查 world.getSettings，静态归因计入同名引用；本导出无外部消费者",
       "src": "engines/offstage-queue.js",
       "refs": 0,
       "tref": 0,
-      "own": 1
+      "own": 2
     },
     "offstageQueue.pick": {
       "reason": "self-only",
@@ -9992,15 +9984,7 @@
       "src": "engines/opportunity.js",
       "refs": 0,
       "tref": 0,
-      "own": 46
-    },
-    "opportunity.view": {
-      "reason": "self-only",
-      "detail": "engines/opportunity.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/opportunity.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
+      "own": 43
     },
     "oracle.generatePlan": {
       "reason": "self-only",
@@ -13127,7 +13111,7 @@
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
       "src": "engines/routine-pacing.js",
       "refs": 0,
-      "tref": 7,
+      "tref": 8,
       "own": 1
     },
     "routinePacing.listActors": {
@@ -13143,7 +13127,7 @@
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
       "src": "engines/routine-pacing.js",
       "refs": 0,
-      "tref": 2,
+      "tref": 4,
       "own": 3
     },
     "routinePacing.settings": {
@@ -13152,7 +13136,7 @@
       "src": "engines/routine-pacing.js",
       "refs": 0,
       "tref": 0,
-      "own": 11
+      "own": 12
     },
     "routinePacing.stat": {
       "reason": "self-only",
@@ -13921,14 +13905,6 @@
       "refs": 0,
       "tref": 0,
       "own": 10
-    },
-    "settleGuard.fnv1a": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "core/settle-guard.js",
-      "refs": 0,
-      "tref": 5,
-      "own": 5
     },
     "shadow.acceptRemedy": {
       "reason": "test-only",
@@ -14735,7 +14711,7 @@
       "detail": "产品与测试均零引用（能力未接线）",
       "src": "engines/stale-guard.js",
       "refs": 0,
-      "tref": 2,
+      "tref": 3,
       "own": 1
     },
     "staleGuard.size": {
@@ -14840,14 +14816,6 @@
       "src": "core/store.js",
       "refs": 0,
       "tref": 3,
-      "own": 1
-    },
-    "store.batchDepth": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "core/store.js",
-      "refs": 0,
-      "tref": 9,
       "own": 1
     },
     "store.forkBranch": {
@@ -15547,27 +15515,19 @@
       "own": 2
     },
     "theologyCult.getSect": {
-      "reason": "self-only",
+      "reason": "test-only",
       "detail": "engines/theology-cult.js 内部自用、外部零引用（过度导出）",
       "src": "engines/theology-cult.js",
       "refs": 0,
-      "tref": 0,
+      "tref": 1,
       "own": 2
-    },
-    "theologyCult.listSects": {
-      "reason": "self-only",
-      "detail": "engines/theology-cult.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/theology-cult.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
     },
     "theologyCult.registerSect": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
       "src": "engines/theology-cult.js",
       "refs": 0,
-      "tref": 2,
+      "tref": 3,
       "own": 2
     },
     "theologyCult.resetStat": {
@@ -15579,11 +15539,11 @@
       "own": 2
     },
     "theologyCult.saveSettings": {
-      "reason": "self-only",
+      "reason": "test-only",
       "detail": "engines/theology-cult.js 内部自用、外部零引用（过度导出）",
       "src": "engines/theology-cult.js",
       "refs": 0,
-      "tref": 0,
+      "tref": 3,
       "own": 2
     },
     "theologyCult.stat": {
@@ -15803,12 +15763,12 @@
       "own": 6
     },
     "timeLedger.getSettings": {
-      "reason": "unwired",
+      "reason": "self-only",
       "detail": "产品与测试均零引用（能力未接线）",
       "src": "engines/time-ledger.js",
       "refs": 0,
       "tref": 0,
-      "own": 1
+      "own": 2
     },
     "timeLedger.jump": {
       "reason": "self-only",
@@ -16851,12 +16811,12 @@
       "own": 4
     },
     "weather.getSettings": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "reason": "self-only",
+      "detail": "位置读取检查 world.getSettings，静态归因计入同名引用；本导出无外部消费者",
       "src": "engines/weather.js",
       "refs": 0,
       "tref": 0,
-      "own": 1
+      "own": 2
     },
     "weather.places": {
       "reason": "self-only",

@@ -258,6 +258,10 @@
     const rec = live[live.length - 1];
     if (rec.chatId && rec.chatId !== cid) return refuse('other-chat');   // 口径 ③
     const cur = state();
+    // Observed domain writes are committed after this journal closes. Do not report a
+    // partial rollback as success or let another candidate double-settle their effects.
+    const advance = cur.meta?.lastObservedAdvance;
+    if (advance?.chatId === cid && advance.floor >= n) return refuse('world-conflict');
     if (o.replySig && (o.replySig !== rec.replySig || rec.skipped?.length)) return refuse('unverified-reply');
     const plan = { restored: 0, conflicts: [], gone: [] };
     Object.keys(rec.keys || {}).forEach(function (k) {

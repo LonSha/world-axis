@@ -61,7 +61,7 @@
     let wrote = false;
     try {
       if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
+        const tx = WA.store.transact(function (d) {
           d.actors = d.actors || {};
           const a = findActor(d, id) || (d.actors[id] = { id: id, conditions: [] });
           a.misbeliefs = rows(a);
@@ -69,13 +69,16 @@
           if (a.misbeliefs.length > cfg.maxPerActor) a.misbeliefs.shift();
           return true;
         }, 'misbelief:assert');
+        if (!tx || tx.ok !== true) return { ok: false, reason: 'write-failed' };
         wrote = true;
       }
     } catch (e) { wrote = false; }
+    if (!wrote) return { ok: false, reason: 'write-failed' };
     stat.asserted++;
-    return { ok: true, reason: wrote ? 'asserted' : 'asserted-no-store', id: row.id, truth: truth };
+    return { ok: true, reason: 'asserted', id: row.id, truth: truth };
   }
   function correct(spec) {
+    if (!settings().enabled) { stat.refused++; stat.lastReason = 'disabled'; return { ok: false, reason: 'disabled' }; }
     const s = spec && typeof spec === 'object' ? spec : {};
     const id = String(s.id || s.who || '').trim();
     const about = clean(s.about, 60);
@@ -86,21 +89,23 @@
     let hit = null;
     try {
       if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
+        const tx = WA.store.transact(function (d) {
           const a = findActor(d, id);
-          if (!a) return true;
+          if (!a) return false;
           rows(a).forEach(function (x) {
             if (x && x.about === about && !x.corrected) { x.corrected = true; x.correctedAt = now(); x.correctedBy = evidence; hit = x; }
           });
-          return true;
+          return !!hit;
         }, 'misbelief:correct');
+        if (!tx || tx.ok !== true) return tx && tx.aborted ? { ok: false, reason: 'belief-not-found' } : { ok: false, reason: 'write-failed' };
       }
-    } catch (e) { /* 降级 */ }
+    } catch (e) { return { ok: false, reason: 'write-failed' }; }
     if (!hit) return { ok: false, reason: 'belief-not-found' };
     stat.corrected++;
     return { ok: true, reason: 'corrected', id: hit.id, priorCosts: hit.costs.length };
   }
   function cost(spec) {
+    if (!settings().enabled) { stat.refused++; stat.lastReason = 'disabled'; return { ok: false, reason: 'disabled' }; }
     const s = spec && typeof spec === 'object' ? spec : {};
     const id = String(s.id || s.who || '').trim();
     const about = clean(s.about, 60);
@@ -109,36 +114,41 @@
     let ok = false;
     try {
       if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
+        const tx = WA.store.transact(function (d) {
           const a = findActor(d, id);
-          if (!a) return true;
+          if (!a) return false;
           rows(a).forEach(function (x) {
             if (x && x.about === about) {
               x.costs.push({ what: what, at: now(), round: round(), undone: false });
               ok = true;
             }
           });
-          return true;
+          return ok;
         }, 'misbelief:cost');
+        if (!tx || tx.ok !== true) return tx && tx.aborted ? { ok: false, reason: 'belief-not-found' } : { ok: false, reason: 'write-failed' };
       }
-    } catch (e) { /* 降级 */ }
+    } catch (e) { return { ok: false, reason: 'write-failed' }; }
     return ok ? { ok: true, reason: 'cost-recorded' } : { ok: false, reason: 'belief-not-found' };
   }
-  /** 故意误导：交给 rumor 的传播链，不自造传播。 */
+  /** 只交接已登记的事实键；文案不能凭空升格成传闻的根事实。 */
   function plant(spec) {
+    if (!settings().enabled) { stat.refused++; stat.lastReason = 'disabled'; return { ok: false, reason: 'disabled' }; }
     const s = spec && typeof spec === 'object' ? spec : {};
-    const content = clean(s.content || s.what, 120);
-    const from = clean(s.from || s.source, 40);
-    if (!content) { stat.refused++; stat.lastReason = 'missing-content'; return { ok: false, reason: 'missing-content' }; }
+    const key = clean(s.factKey || s.key, 80).trim();
+    if (!key) return { ok: false, reason: 'missing-fields' };
     let r = null;
     try {
       if (WA.rumor && typeof WA.rumor.startChain === 'function') {
-        r = WA.rumor.startChain({ content: content, from: from || 'unknown', kind: 'planted', intentional: true });
+        r = WA.rumor.startChain(key, clean(s.note || s.from || s.source, 60));
       }
-    } catch (e) { r = null; }
+    } catch (e) { return { ok: false, reason: 'write-failed' }; }
     if (!r) { stat.refused++; stat.lastReason = 'rumor-missing'; return { ok: false, reason: 'rumor-missing' }; }
+    if (r.ok !== true || !r.id) {
+      stat.refused++; stat.lastReason = r.reason || 'write-failed';
+      return Object.assign({}, r, { ok: false, reason: stat.lastReason });
+    }
     stat.planted++;
-    return { ok: true, reason: 'planted', chain: (r && (r.id || r.chainId)) || '', note: '传播由 rumor 拥有，本模块不改它' };
+    return { ok: true, reason: 'planted', chain: r.id, note: '传播由 rumor 拥有，本模块不改它' };
   }
   function view(spec) {
     const s = spec && typeof spec === 'object' ? spec : {};

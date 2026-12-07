@@ -30,8 +30,51 @@
 
   function transact(fn, why) {
     if (!WA.store || typeof WA.store.transact !== 'function') return false;
-    try { WA.store.transact(fn, 'factionSchism:' + (why || 'update')); return true; }
+    try { return WA.store.transact(fn, 'factionSchism:' + (why || 'update'))?.ok === true; }
     catch (e) { return false; }
+  }
+
+  function putSplit(d, record, cfg) {
+    const { parentFactionId, rebelLeaderId, splinterFactionId, at, assetShare } = record;
+    d.factions = d.factions || {};
+    // Public separation is not itself proof of war or an asset transfer.
+    const manual = record.source !== 'backstage';
+    d.factions[splinterFactionId] = {
+      id: splinterFactionId, leader: rebelLeaderId, parent: parentFactionId,
+      status: manual ? 'rebellious' : 'separated',
+      relations: manual ? { [parentFactionId]: 'at-war' } : {}, createdAt: at
+    };
+    if (manual && Object.hasOwn(d.factions, parentFactionId)) {
+      const p = d.factions[parentFactionId];
+      p.relations = p.relations || {};
+      p.relations[splinterFactionId] = 'at-war';
+      p.treasury = Math.round((p.treasury || 10000) * (1 - assetShare));
+    }
+    d.schismLogs = d.schismLogs || [];
+    d.schismLogs.push(record);
+    if (d.schismLogs.length > cfg.maxSchisms) d.schismLogs.shift();
+  }
+
+  // The public parent is an actual evolution row, not the player's attitude or a guessed ID.
+  function applyObservedSplit(draft, parentId, leader, name, force, quote, at) {
+    const cfg = settings();
+    if (!cfg.enabled || !Number.isInteger(force) || force < cfg.defaultCentrifugalThreshold || force > 100) return false;
+    const rows = draft.evolution?.factions || [];
+    const parent = rows.find(f => f.id === parentId);
+    const leaders = Object.keys(draft.people || {}).filter(id => draft.people[id]?.name === leader);
+    if (!parent?.name || rows.some(f => f.name === name || (f.schismParentId === parentId && f.core_person === leader))) return false;
+    if (!quote.includes(parent.name) || !quote.includes(leader) || !quote.includes(name) || !/分裂|脱离|另立|脱党|seced|split from|broke away/i.test(quote)) return false;
+    if (!/公开|公然|当众|当场宣布|publicly/i.test(quote) || leaders.length !== 1) return false;
+    const measured = Array.from(quote.matchAll(/(?:离心力|centrifugal force)\s*(?:为|是|达(?:到)?|[:：=]|of)?\s*(100|[1-9]?\d)(?![\d.])/gi));
+    if (measured.length !== 1 || Number(measured[0][1]) !== force) return false;
+    if (rows.length >= (WA.editorFaction?.MAX_FACTIONS || 16)) return false;
+    const id = WA.rand.id('fa', 8, 'id');
+    if (rows.some(f => f.id === id) || Object.hasOwn(draft.factions || {}, id)) return false;
+    putSplit(draft, { schismId: id, parentFactionId: parentId, rebelLeaderId: leaders[0],
+      splinterFactionId: id, assetShare: null, centrifugalForce: force, at, source: 'backstage' }, cfg);
+    rows.unshift({ id, name, scope: parent.scope || '', status: '倾轧', relation: '中立',
+      core_person: leader, schismParentId: parentId, powerPillars: [] });
+    return true;
   }
 
   const stat = { schisms: 0, refused: 0, lastReason: '' };
@@ -78,32 +121,10 @@
       at: at
     };
 
-    transact(function (d) {
-      if (!d) return true;
-      d.factions = d.factions || {};
-      d.factions[splinterFactionId] = {
-        id: splinterFactionId,
-        leader: rebelLeaderId,
-        parent: parentFactionId,
-        status: 'rebellious',
-        relations: { [parentFactionId]: 'at-war' },
-        createdAt: at
-      };
-
-      if (d.factions[parentFactionId]) {
-        const p = d.factions[parentFactionId];
-        p.relations = p.relations || {};
-        p.relations[splinterFactionId] = 'at-war';
-        p.treasury = Math.round((p.treasury || 10000) * (1 - assetShare));
-      }
-
-      d.schismLogs = d.schismLogs || [];
-      d.schismLogs.push(schismRecord);
-      if (d.schismLogs.length > cfg.maxSchisms) {
-        d.schismLogs.shift();
-      }
+    if (!transact(function (d) {
+      putSplit(d, schismRecord, cfg);
       return true;
-    }, 'triggerSchism');
+    }, 'triggerSchism')) return { ok: false, reason: 'transaction-failed' };
 
     stat.schisms++;
     return {
@@ -114,7 +135,8 @@
   }
 
   WA.factionSchism = {
-    triggerSchism: triggerSchism
+    triggerSchism: triggerSchism,
+    applyObservedSplit: applyObservedSplit
   };
 
   if (typeof console !== 'undefined' && console.log) {

@@ -28,6 +28,20 @@
     try { d = WA.store && WA.store.get ? (WA.store.get() || {}) : {}; } catch (e) { d = {}; }
     return Array.isArray(d.consequences) ? d.consequences : [];
   }
+  function isOpen(x) { return x && !x.settledAt && !x.missedAt && !x.revokedAt; }
+  function isDue(x, r) {
+    const when = x.cond?.whenRound;
+    return Number.isFinite(x.dueRound) && x.dueRound <= r && (when == null || (Number.isFinite(when) && when <= r));
+  }
+  function conditionsMatch(x, observation) {
+    const c = x.cond || {};
+    if (c.unknown || (c.premise && c.premise !== observation?.premise)) return false;
+    if (!c.where) return true;
+    const pos = WA.world?.getSettings?.()?.enabled ? WA.world.where('你') : null;
+    if (pos?.inTransit || pos?.reason === 'halted') return false;
+    const actual = pos?.arrived ? pos.place : WA.store.get().region?.currentPlace;
+    return c.where === actual;
+  }
   function schedule(spec) {
     const cfg = settings();
     if (!cfg.enabled) { stat.refused++; stat.lastReason = 'disabled'; return { ok: false, reason: 'disabled' }; }
@@ -39,7 +53,7 @@
     const c = s.cond && typeof s.cond === 'object' ? s.cond : {};
     const cond = { who: clean(c.who, 40), where: clean(c.where, 40), premise: clean(c.premise, 90),
       whenRound: Number.isFinite(c.whenRound) ? Number(c.whenRound) : null, unknown: c.unknown === true };
-    const open = rows().filter(function (x) { return x && !x.settledAt && !x.missedAt; }).length;
+    const open = rows().filter(isOpen).length;
     if (open >= cfg.maxOpen) { stat.refused++; stat.lastReason = 'too-many-open'; return { ok: false, reason: 'too-many-open', open: open }; }
     const mine = rows().filter(function (x) { return x && x.choiceId === choiceId; }).length;
     if (mine >= cfg.maxPerChoice) { stat.refused++; stat.lastReason = 'per-choice-cap'; return { ok: false, reason: 'per-choice-cap', have: mine }; }
@@ -55,41 +69,46 @@
     stat.scheduled++;
     return { ok: true, reason: ok ? 'scheduled' : 'scheduled-no-store', id: row.id, dueRound: row.dueRound, reversible: rev };
   }
-  /** 到点且条件满足者。条件不全 ⇒ 只看时间，不擅自结算。 */
+  /** 只读候选：时间与条件都满足才可提示。无结构化观察时，不猜前提。 */
   function due(spec) {
     const cfg = settings();
     if (!cfg.enabled) return { ok: true, items: [], reason: 'disabled' };
     const s = spec && typeof spec === 'object' ? spec : {};
     const r = Number.isFinite(s.atRound) ? Number(s.atRound) : round();
-    const items = rows().filter(function (x) { return x && !x.settledAt && !x.missedAt && Number(x.dueRound) <= r; });
+    const items = rows().filter(function (x) { return isOpen(x) && isDue(x, r) && conditionsMatch(x, s.observation); });
     return { ok: true, items: items, round: r, reason: items.length ? 'due' : 'nothing-due' };
   }
   function settle(spec) {
+    if (!settings().enabled) return { ok: false, reason: 'disabled' };
     const s = spec && typeof spec === 'object' ? spec : {};
     const id = String(s.id || '').trim();
-    const evidence = clean(s.evidence, 90);
+    const evidence = clean(s.evidence, 90).trim();
     if (!id) return { ok: false, reason: 'missing-id' };
     if (!evidence) return { ok: false, reason: 'no-evidence' };
-    let state = '';
+    const r = round();
+    let state = '', tx;
     try {
       if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
+        tx = WA.store.transact(function (d) {
           const arr = Array.isArray(d.consequences) ? d.consequences : [];
           for (let i = 0; i < arr.length; i++) {
             if (arr[i] && arr[i].id === id) {
-              if (arr[i].settledAt) { state = 'already-settled'; break; }
-              arr[i].settledAt = now(); arr[i].settleEvidence = evidence; arr[i].settleRound = round();
+              if (!isOpen(arr[i])) { state = 'already-settled'; break; }
+              if (!isDue(arr[i], r)) { state = 'not-due'; break; }
+              if (!conditionsMatch(arr[i], s.observation)) { state = 'condition-unmet'; break; }
+              arr[i].settledAt = now(); arr[i].settleEvidence = evidence; arr[i].settleRound = r;
               state = 'settled'; break;
             }
           }
-          return true;
+          return state === 'settled';
         }, 'consequence:settle');
       }
     } catch (e) { state = 'write-failed'; }
     if (state === 'already-settled') { stat.refused++; stat.lastReason = 'already-settled'; return { ok: false, reason: 'already-settled' }; }
     if (state !== 'settled') return { ok: false, reason: state || 'entry-missing' };
+    if (tx?.ok !== true) return { ok: false, reason: 'write-failed' };
     stat.settled++;
-    return { ok: true, reason: 'settled', id: id };
+    return { ok: true, reason: 'settled', id: id, persisted: tx.persisted, deferred: !!tx.deferred };
   }
   /** 不可逆的选择不许撤回；付费撤要真扣代价（代价由调用方证明）。 */
   function revoke(spec) {
@@ -118,7 +137,7 @@
     const all = rows().filter(function (x) { return x && (!choiceId || x.choiceId === choiceId); });
     return { ok: true, choiceId: choiceId, items: all,
       settled: all.filter(function (x) { return x.settledAt; }).length,
-      open: all.filter(function (x) { return !x.settledAt && !x.missedAt; }).length };
+      open: all.filter(isOpen).length };
   }
   function buildBlock() {
     const cfg = settings();

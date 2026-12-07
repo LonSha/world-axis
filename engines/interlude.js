@@ -59,16 +59,18 @@
     let wrote = false;
     try {
       if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
+        const tx = WA.store.transact(function (d) {
           d.chronicle = Array.isArray(d.chronicle) ? d.chronicle : [];
           d.chronicle.push(row);
           return true;
         }, 'interlude:open');
+        if (!tx || tx.ok !== true) return { ok: false, reason: 'write-failed' };
         wrote = true;
       }
     } catch (e) { wrote = false; }
+    if (!wrote) return { ok: false, reason: 'write-failed' };
     stat.opened++;
-    return { ok: true, reason: wrote ? 'opened' : 'opened-no-store', id: row.id, who: who };
+    return { ok: true, reason: 'opened', id: row.id, who: who };
   }
 
   /** 写一句：句子里引用的事实必须在这场的 `knows` 里，否则越界。 */
@@ -94,12 +96,13 @@
     let ok = false;
     try {
       if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
+        const tx = WA.store.transact(function (d) {
           (Array.isArray(d.chronicle) ? d.chronicle : []).forEach(function (x) {
             if (x && x.kind === 'interlude' && x.id === id) { x.lines.push({ text: text, facts: facts, at: now() }); ok = true; }
           });
-          return true;
+          return ok;
         }, 'interlude:line');
+        if (!tx || tx.ok !== true) return { ok: false, reason: 'write-failed' };
       }
     } catch (e) { ok = false; }
     if (!ok) return { ok: false, reason: 'write-failed' };
@@ -109,6 +112,7 @@
 
   /** 收戏：切回来时必须说清「这一段里读者不知道什么」。 */
   function close(spec) {
+    if (!settings().enabled) { stat.refused++; stat.lastReason = 'disabled'; return { ok: false, reason: 'disabled' }; }
     const s = spec && typeof spec === 'object' ? spec : {};
     const id = clean(s.id, 40);
     if (!id) return { ok: false, reason: 'missing-id' };
@@ -120,12 +124,13 @@
     let ok = false;
     try {
       if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
+        const tx = WA.store.transact(function (d) {
           (Array.isArray(d.chronicle) ? d.chronicle : []).forEach(function (x) {
             if (x && x.kind === 'interlude' && x.id === id) { x.closedAt = now(); x.closedRound = round(); ok = true; }
           });
-          return true;
+          return ok;
         }, 'interlude:close');
+        if (!tx || tx.ok !== true) return { ok: false, reason: 'write-failed' };
       }
     } catch (e) { ok = false; }
     if (!ok) return { ok: false, reason: 'write-failed' };
@@ -140,11 +145,8 @@
     if (!cfg.enabled) return '';
     const done = all().filter(function (x) { return x.closedAt && x.lines.length; }).slice(-2);
     if (!done.length) return '';
-    return '[镜头之外]\n' + done.map(function (x) {
-      const who = (x.who || []).slice(0, 3).join('、');
-      return '- ' + (x.place ? '在' + clean(x.place, 16) + '，' : '') + who + '过了 ' + x.lines.length + ' 个来回：'
-        + clean((x.lines[x.lines.length - 1] || {}).text, 40) + '（这些你都不在场）';
-    }).join('\n');
+    // 没有把插曲获知情况传入此读口；只报存在，不带演员、地点、对白或事实。
+    return '[镜头之外]\n- 有场外插曲已结束；玩家不在场，未获告知前不要写其细节。';
   }
   function view() {
     const list = all();

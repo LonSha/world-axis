@@ -55,7 +55,7 @@ const REL_R = 'engines/recipe.js';
 
 // ── 破坏锚点（逐字取自真源码，各恰 1 次）──
 // opportunity（14）
-const A_ENT2     = "      if (who && (r.actors || []).length && (r.actors || []).indexOf(who) < 0) {\n";
+const A_ENT2     = "      if ((r.actors || []).length && (r.actors || []).indexOf(who) < 0) {\n";
 const A_WINDL    = "      deadline: recorded ? (Number(r.deadlineAt) || 0) : 0,";
 const A_DEADF    = "      deadlineAt: c.windowBasis === 'recorded' ? (c.due || 0) : 0,\n            ignoredRef: c.ignoredRef || '', conflict: c.conflict || '', stage: 'open', actor: '',";
 const A_SCLOSE   = "        if (t > endOf(r, cfg)) { r.stage = 'lapsed'; r.lapsedAt = t; r.updatedAt = t; lapsed++; }";

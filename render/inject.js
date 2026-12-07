@@ -1427,6 +1427,13 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       //   整个世界状态块打成空（而这一段是注入的根：它没了，模型看到的时间/背景/人物/
       //   暗流/回声一起消失，现场只是一条英文 TypeError）。口径：坏的那段不进文本并留痕，
       //   其余段照常产出——「少一块」远好过「全没有」。
+      try {
+        if (vis.people && vis.life && vis.world && WA.world?.sceneTrips) {
+          const sc = WA.sceneNarrative?.currentScene?.({});
+          const tripLines = WA.world.sceneTrips(sc?.ok ? sc.place : s.region?.currentPlace).slice(0, 4);
+          if (tripLines.length) parts.push('【本幕行踪】' + tripLines.join(''));
+        }
+      } catch (e) { noteEngineFailure('people', e); }
       try { if (vis.clock && s.clock && s.clock.label) parts.push('【世界时间】' + s.clock.label
         + '。按本轮实际经历推进：完整上课、训练、实验等按课表或合理时长叙述，不把数小时写成几分钟。跨过整段时用“两小时后，……”等明确过渡；只写开头、片段或并行行动，不预支或重复计算整段。'); }
       catch (e) { noteEngineFailure('clock', e); }
@@ -1436,14 +1443,16 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       catch (e) { noteEngineFailure('background', e); }
       try {
         if (vis.people) {
-          const ps = Object.values(s.people || {}).filter(p => p && (p.location || p.action)).slice(0, 8);
+          const tracked = WA.world?.getSettings?.()?.enabled ? s.world?.journeys || [] : [];
+          const latest = new Map(tracked.filter(j => j?.person).map(j => [j.person, j]));
+          const ps = Object.values(s.people || {}).filter(p => p && (p.location || p.action) && !latest.get(p.name)?.sceneOnly).slice(0, 8);
           if (ps.length) parts.push('【人物此刻】' + ps.map(p => p.name + '：' + (p.location || '?') + '，' + (p.action || '')).join('；'));
         }
       } catch (e) { noteEngineFailure('people', e); }
       try {
         if (vis.currents) {
-          const cs = (s.currents || []).filter(c => c && c.visibility !== 'hidden').slice(0, 6);
-          if (cs.length) parts.push('【可感知暗流】' + cs.map(c => c.visibility === 'trace' ? (c.public_trace || c.title + '（异常迹象）') : c.title).join('；'));
+          const cs = (s.currents || []).filter(c => c && c.visibility !== 'hidden' && c.hidden !== true).slice(0, 6);
+          if (cs.length) parts.push('【可感知暗流】' + cs.map(c => c.visibility === 'trace' ? ((typeof c.public_trace === 'string' && c.public_trace.trim()) || '未辨明的异常迹象') : c.title).join('；'));
         }
       } catch (e) { noteEngineFailure('currents', e); }
       // v2.38.0: 回声分支此前**完全缺失**——`echoes` 在 SOURCES 与面板开关里都有，
@@ -2078,7 +2087,14 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (vis.threads && WA.threads) { const tb = engineCall('threads', function () { return WA.threads.buildBlock(); }); if (tb) items.push({ source: '悬案', content: tb }); }
       if (vis.offstageQueue && WA.offstageQueue) { const b = engineCall('offstageQueue', function () { return WA.offstageQueue.buildBlock(); }); if (b) items.push({ source: '退场人物', content: b }); }
       if (vis.actStep && WA.actStep) { const b = engineCall('actStep', function () { return WA.actStep.buildBlock(); }); if (b) items.push({ source: '行动回执', content: b }); }
-      if (vis.tracePost && WA.tracePost) { const b = engineCall('tracePost', function () { return WA.tracePost.buildBlock(); }); if (b) items.push({ source: '可察觉的痕迹', content: b }); }
+      if (vis.tracePost && WA.tracePost) {
+        const b = engineCall('tracePost', function () {
+          const pos = WA.world?.getSettings?.()?.enabled ? WA.world.where('你') : null;
+          const place = pos?.arrived ? pos.place : (pos?.inTransit || pos?.reason === 'halted') ? '' : WA.sceneNarrative?.currentScene?.({})?.place || '';
+          return WA.tracePost.buildBlock(place);
+        });
+        if (b) items.push({ source: '可察觉的痕迹', content: b });
+      }
       if (vis.misbelief && WA.misbelief) { const b = engineCall('misbelief', function () { return WA.misbelief.buildBlock(); }); if (b) items.push({ source: '他们以为', content: b }); }
       if (vis.threadSprout && WA.threadSprout) { const b = engineCall('threadSprout', function () { return WA.threadSprout.buildBlock(); }); if (b) items.push({ source: '长出来的线', content: b }); }
       if (vis.dormantLadder && WA.dormantLadder) { const b = engineCall('dormantLadder', function () { return WA.dormantLadder.buildBlock(); }); if (b) items.push({ source: '暗线阶梯', content: b }); }

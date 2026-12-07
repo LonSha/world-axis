@@ -487,7 +487,7 @@
       }
     }
     let out = null;
-    mutate(storeOf(), function (draft) {
+    const tx = mutate(storeOf(), function (draft) {
       draft.acts = (draft.acts && typeof draft.acts === 'object' && !Array.isArray(draft.acts))
         ? draft.acts : { rows: [], res: [] };
       draft.acts.rows = Array.isArray(draft.acts.rows) ? draft.acts.rows : [];
@@ -518,6 +518,7 @@
       WA.evict.array(draft.acts.rows, 'acts.rows', cfg.maxActs);
       out = { ok: true, id: row.id, duration: duration };
     }, 'act:add');
+    if (!tx || tx.ok !== true) { S.lastReason = (tx && tx.reason) || 'store-unavailable'; return { ok: false, reason: S.lastReason }; }
     if (out && out.ok) { S.added++; S.lastReason = 'added'; } else if (!out) S.lastReason = 'store-unavailable';
     return out || { ok: false, reason: 'store-unavailable' };
   }
@@ -599,7 +600,8 @@
       //   语义逐字不变：exec 上下文缺席时 `worldOf()` 恒等于 `WA.world`（「降级可见」口径），
       //   两支同值；上下文在场时（试演）仍取隔离世界，路径与改前一致。
       if (travel && worldOf() && typeof worldOf().depart === 'function') {
-        const d = (exec() ? worldOf().depart : WA.world.depart)(x.person, x.from, x.to, t);
+        const d = (exec() ? worldOf().depart : WA.world.depart)(x.person, x.from, x.to, t,
+          { sceneOnly: x.from_ === 'routine.confirmTrip' });
         if (!d || d.ok !== true) {
           out = { ok: false, reason: (d && d.reason) || 'depart-failed', detail: (d && d.reason) || 'unknown' };
           return false;

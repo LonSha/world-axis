@@ -500,6 +500,45 @@
     });
   }
 
+  // Profiles and time changes do not move people. This is the explicit confirmation boundary.
+  function confirmTrip(opts) {
+    const o = opts || {};
+    if (!settings().enabled) return { ok: false, reason: 'disabled' };
+    const who = cleanText(o.who, 30).trim(), from = cleanText(o.from, 40).trim(), to = cleanText(o.to, 40).trim();
+    const opId = typeof o.opId === 'string' && o.opId.length <= 80 ? cleanText(o.opId, 80).trim() : '';
+    if (!who || !from || !to || !opId || !o.slot) return { ok: false, reason: 'missing-fields' };
+    if (from === to) return { ok: false, reason: 'already-there' };
+    if (!WA.life || !WA.act || !WA.world || !WA.exec || WA.exec.current()) return { ok: false, reason: 'unsupported' };
+    const candidate = evaluateActorRoutine(who);
+    if (!candidate.ok) return candidate;
+    if (candidate.slot !== o.slot || candidate.pattern !== 'in_routine') {
+      return { ok: false, reason: 'routine-not-confirmable', pattern: candidate.pattern, slot: candidate.slot };
+    }
+    const at = clockNow('routinePacing.confirmTrip');
+    let result;
+    const tx = WA.store.transact(function (draft) {
+      // A live transaction, not a simulation: both owners must read the same candidate draft.
+      const facade = { get: function () { return draft; }, transact: WA.store.transact.bind(WA.store) };
+      result = WA.exec.withContext({ store: facade }, function () {
+        const position = WA.world.where(who);
+        if (position.inTransit) return { ok: false, reason: 'already-in-transit' };
+        const row = (draft.people || {})['p_' + who];
+        const origin = position.arrived ? position.place : (row && row.location);
+        // If no position is tracked yet, the caller explicitly supplies the observed origin.
+        if (position.reason === 'halted' || (origin && origin !== from)) return { ok: false, reason: 'origin-unconfirmed' };
+        const goal = WA.life.addGoal(who, { text: '履行已确认的日程', motive: '已确认的日程' });
+        if (!goal.ok) return goal;
+        const add = WA.act.add(who, { kind: 'move', goalId: goal.id, from: from, to: to, opId: opId, from_: 'routine.confirmTrip' });
+        if (!add.ok) return add;
+        const started = WA.act.admit(add.id, at);
+        return started.ok ? Object.assign({}, started, { status: 'departed' }) : started;
+      });
+      return result && result.ok ? result : false;
+    }, 'routine:confirm-trip');
+    if (!tx.ok) return result && !result.ok ? result : { ok: false, reason: tx.reason || 'transaction-rejected' };
+    return Object.assign({}, result, { persisted: tx.persisted, deferred: tx.deferred === true });
+  }
+
   // ── 主生成 Prompt 注入层（Build Injection Block）────────────────────────────
   function buildBlock() {
     if (!settings().enabled || !settings().autoInjectPrompt) return '';
@@ -552,6 +591,7 @@
     settings: settings,
     saveSettings: saveSettings,
     evaluate: evaluateActorRoutine,
+    confirmTrip: confirmTrip,
     setActorProfile: transactional(setActorProfile),
     advanceSlot: transactional(advanceSlot),
     setWillingness: transactional(setWillingness),

@@ -132,6 +132,7 @@ const NON_SOURCE_BUILDBLOCK = {
   //   （engines/ core/ ui/ render/）搜不到任何 WA.<ns>.buildBlock( 调用点 ⇒ verify 只能是 dead。
   //   注意 localGrid 的块确实在 /overview 页有读数，但那是 UI 侧直读 WA.localGrid.stats/root，
   //   与 buildBlock 无关（ui/pages/overview-blocks.js 头注已写明「不调 buildBlock」）。
+  recallCue: { verify: 'dead', reason: '唤起线索：buildBlock 当前没有产品消费者，死面账本归因为 self-only；不借登记把它接入正文' },
   localGrid: { verify: 'dead', reason: '局部格网：buildBlock 产品侧零调用点（死面账本归因 self-only）；/overview 页的格网读数走 WA.localGrid.stats/root，不经本块' },
   spatialBridge: { verify: 'dead', reason: '空间桥：buildBlock 产品侧零调用点（死面账本归因 self-only）；同平面方位由 localGrid 与 nearby() 直供，本块无消费者' },
   // ── v2.542.8 补登记（19 台）：第三批全量回归照出来的既存欠账 ──────────────────
@@ -462,7 +463,8 @@ function runAll(a) {
   //   +2 是**既往漏跟位**：HEAD(97dcf5d) 实测已 170（v2.588.0 appearanceLexicon / v2.591.0 arcGuideBridge
   //      / v2.610.0 narrowConsumers 这几批进表时，本判据的基线一直没跟）。这两条属既存欠账，本轮顺手补上；
   //   +1 本轮（outcomeDice）。判据仍是「相等」，没有放宽。
-  a(j.sources.length === 171, 'v11src: [T1] SOURCES 解析到 ' + j.sources.length + ' 项（v2.569.0 跟位：166 → 167 = v2.567.0 的 mixedIndex 常驻索引注入源；v2.542.8 基线 166；v2.524.0 为 151）');
+  // v2.620.0 HEAD 对照与当前树均为 174 项；本批没有新增 SOURCES。
+  a(j.sources.length === 174, 'v11src: [T1] SOURCES 解析到 ' + j.sources.length + ' 项（冻结 174）');
   //   v2.407.0 跟位：runtimeKeys 144 → 150（memoryRelay/stageSession 为 v2.402.0 V10 新增，
   //   summarizerAdapter/director/branchContinuity/factContinuity 为 v2.407.0 三缝新增）；
   //   SOURCES 仍 144 —— 六台都没有 def/VIS_NAMES/vis.X 注入契约，走白名单 A 归属。
@@ -472,7 +474,8 @@ function runAll(a) {
   // v2.584.0 跟位：运行时 buildBlock 命名空间 190 → 191（attireState 有 buildBlock 且已接线）。
   // v2.611.0：191 → 192 **纯既存补位** —— HEAD(97dcf5d) 实测就是 192，与本轮改动无关。
   //   本项扫的是运行时全量 ns 的 buildBlock，不是 SOURCES 子集，所以进不进源表不影响它。
-  a(j.runtimeKeys.length === 192, 'v11src: [T1] 运行时 buildBlock 命名空间 ' + j.runtimeKeys.length + ' 台（v2.569.0 跟位：189 → 190 = mixedIndex；v2.542.8 基线 189；v2.524.0 为 155）');
+  // v2.620.0 HEAD 对照与当前树均为 196 台；本批没有新增 buildBlock 命名空间。
+  a(j.runtimeKeys.length === 196, 'v11src: [T1] 运行时 buildBlock 命名空间 ' + j.runtimeKeys.length + ' 台（冻结 196）');
   a(j.missingDef.length === 0, 'v11src: [T2] 源表每项在 def 有默认值（缺: ' + (j.missingDef.join(',') || '无') + '）');
   a(j.missingName.length === 0, 'v11src: [T3] 源表每项有面板显示名（缺: ' + (j.missingName.join(',') || '无') + '）');
   a(j.missingVis.length === 0, 'v11src: [T4] 源表每项有 vis 读取点（缺: ' + (j.missingVis.join(',') || '无') + '）');

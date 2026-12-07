@@ -67,7 +67,7 @@
     const s = state();
     const chron = Array.isArray(s.chronicle) ? s.chronicle : [];
     chron.forEach(function (c) {
-      if (!c || typeof c !== 'object') return;
+      if (!c || typeof c !== 'object' || c.kind === 'trace') return;
       const vis = clean(c.visibility, 20);
       if (vis === 'hidden') {
         hidden.push({ ref: clean(c.id, 40), why: 'visibility=hidden' });

@@ -54,24 +54,45 @@
     return false;
   }
   function idOf(a) { return String((a && (a.id || a.name)) || ''); }
+  function position(name) {
+    try { return WA.world?.getSettings?.()?.enabled ? WA.world.where?.(name) : null; }
+    catch (e) { return null; }
+  }
+  function currentPlace(s) {
+    const p = position('你');
+    if (p?.arrived) return p.place || '';
+    if (p?.inTransit || p?.reason === 'halted') return '';
+    return s.region?.currentPlace || '';
+  }
+  function knownLocation(a, p) {
+    const where = position(a.name || idOf(a));
+    if (where?.arrived) return where.place || '';
+    if (where?.inTransit || where?.reason === 'halted') return '';
+    const status = p?.status || p?.action || a.status || a.action;
+    if (['traveling', 'on_the_road', 'transit'].includes(status)) return '';
+    return p?.location || p?.place || a.location || '';
+  }
   /**
-   * 轮转选人。
-   * @param {object} opts { exclude:[id或名], limit:number, scenePlace:string }
+   * 轮转选人：显式名单与已确认同地人物都排除。
+   * @param {object} opts { exclude:[id或名], limit:number }
    * @returns {ok, picks:[{id,name,place,intent,lastStepAt,idle}], excluded}
    */
   function pick(opts) {
     const cfg = settings();
     if (!cfg.enabled) { stat.refused++; stat.lastReason = 'disabled'; return { ok: false, reason: 'disabled' }; }
     const o = opts && typeof opts === 'object' ? opts : {};
-    const ex = {};
-    (Array.isArray(o.exclude) ? o.exclude : []).forEach(function (x) { ex[String(x)] = true; });
+    const ex = new Set((Array.isArray(o.exclude) ? o.exclude : []).map(String));
+    const s = state(), scene = currentPlace(s);
+    const named = new Map();
+    Object.values(s.people || {}).forEach(function (p) { if (p?.name) named.set(p.name, p); });
     const r = round();
     const cand = [];
     let excluded = 0;
     actorList().forEach(function (a) {
       const id = idOf(a);
       if (!id) return;
-      if (ex[id] || ex[a.name]) { excluded++; return; }
+      const person = s.people?.[id] || s.people?.['p_' + a.name] || named.get(a.name);
+      if (ex.has(id) || ex.has(a.name) || (scene && knownLocation(a, person) === scene)) { excluded++; return; }
       if (a.dead === true || a.alive === false) return;
       if (!hasMotive(a)) return;
       const off = a.offstage && typeof a.offstage === 'object' ? a.offstage : {};

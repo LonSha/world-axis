@@ -56,7 +56,7 @@ const CODE = codeOnly(SRC);
 const NOW = 1700000000000;
 function load(code, rowsArr, over, focus) {
   let cfg = Object.assign({ enabled: true, maxItems: 4 }, over || {});
-  const store = { weather: { rows: rowsArr || [] } };
+  const store = { region: { currentPlace: focus || '' }, weather: { rows: rowsArr || [] } };
   const win = {};
   const ctx = { window: win, Date: Date, Math: Math, JSON: JSON,
     Object: Object, Array: Array, String: String, Number: Number, isFinite: isFinite };
@@ -73,8 +73,6 @@ function load(code, rowsArr, over, focus) {
     saveOrThrow: function (r, v) { cfg = v; return { ok: true }; } };
   WA.evict = { array: function () {} };
   WA.world = { reach: function () { return { ok: true }; } };
-  WA.sceneSlice = { read: function () {
-    return focus ? { ok: true, place: focus } : { ok: false }; } };
   return WA;
 }
 function row(place, kind, at) { return { place: place, kind: kind, at: at }; }
@@ -234,7 +232,7 @@ ok('N3 去掉「拦路的先」⇒ B2 红', function () {
   assert(bad.indexOf('B2') >= 0, 'B2 没红（实 ' + bad.join(',') + '）');
 });
 ok('N4 去掉「所在的地点先」⇒ B4 红', function () {
-  const broken = CODE.replace("return (cur && cur.ok && cur.place) ? String(cur.place) : '';", "return '';");
+  const broken = CODE.replace('return clean(state().region?.currentPlace, 40);', "return '';");
   assert(broken !== CODE, '破坏未命中');
   const bad = problems(broken);
   assert(bad.indexOf('B4') >= 0, 'B4 没红（实 ' + bad.join(',') + '）');

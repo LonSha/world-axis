@@ -283,9 +283,15 @@
     ppl.sort((a, b) => (b.lastSeenAt || b.updatedAt || 0) - (a.lastSeenAt || a.updatedAt || 0));
     const here = [], away = [], gone = [], positions = new Map();
     const tracked = WA.world?.getSettings?.()?.enabled;
+    const scene = WA.sceneNarrative?.currentScene?.({});
+    const privateTrips = new Map((tracked ? s.world?.journeys || [] : []).filter(j => j?.person).map(j => [j.person, j]));
     const me = tracked && WA.world.where('你');
     ppl.forEach(p => {
-      const pos = tracked && WA.world.where(p.name || p.id);
+      const name = p.name || p.id;
+      let pos = tracked && WA.world.where(name);
+      if (privateTrips.get(name)?.sceneOnly && !(pos?.arrived && scene?.place === pos.place)) {
+        pos = { inTransit: !!pos?.inTransit, withheld: true };
+      }
       positions.set(p, pos);
       const colocated = me?.arrived && pos?.arrived && me.place && me.place === pos.place;
       (colocated ? here : pos?.arrived || pos?.inTransit ? away : gone).push(p);
@@ -294,7 +300,7 @@
       const name = p.name || p.id || '无名';
       const known = Object.keys(obj(p.knowledge)).length;
       const pos = positions.get(p);
-      const meta = [pos?.inTransit ? '正前往' + pos.to : pos?.place ? '在 ' + pos.place : '位置未确认', p.action].filter(Boolean).join(' · ');
+      const meta = [pos?.withheld ? (pos.inTransit ? '已动身，去处不显示' : '位置未确认') : pos?.inTransit ? '正前往' + pos.to : pos?.place ? '在 ' + pos.place : '位置未确认', p.action].filter(Boolean).join(' · ');
       return '<details class="wj-card"><summary><span class="wj-avatar">' + esc(String(name).slice(0, 1)) + '</span>'
         + '<span class="wj-card-main"><b>' + esc(name) + '</b><span class="wj-sub">' + esc(meta || '行踪未知') + '</span></span><span class="wj-chev"></span></summary>'
         + '<div class="wj-card-body">' + bond(p) + (p.name && WA.panelPeoplePage?.contactForm?.(keys.get(p), p.name) || '')

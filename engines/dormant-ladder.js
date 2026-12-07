@@ -63,8 +63,10 @@
       if (!knownToPlayer(c)) { stat.leaked++; return; }
       const st = stateOf(c);
       if (st === '未闻' && o.includeUnheard !== true) return;
-      out.push({ id: c.id, title: clean(c.title, 40), state: st, at: tsOf(c.ladderAt),
-        how: clean(c.how || (c.publicity === 'public' ? '公开的' : '听来的'), 40),
+      const trace = c.visibility === 'trace';
+      out.push({ id: c.id, title: trace ? (clean(c.public_trace, 40).trim() || '未辨明的异常迹象') : clean(c.title, 40),
+        state: st, at: tsOf(c.ladderAt),
+        how: trace ? '只见公开迹象' : clean(c.how || (c.publicity === 'public' ? '公开的' : '听来的'), 40),
         side: c.kind === 'seed' ? 'seed' : 'current' });
     });
     // v2.556.0：读**伏笔真源**。这一支此前读的是 `d.foreshadow`（顶层键），
@@ -84,28 +86,30 @@
   }
   /** 只允许把「玩家已经知道的事」标成阶梯态；hidden 一律拒。 */
   function mark(spec) {
+    if (!settings().enabled) { stat.refused++; stat.lastReason = 'disabled'; return { ok: false, reason: 'disabled' }; }
     const s = spec && typeof spec === 'object' ? spec : {};
     const id = String(s.id || '').trim();
     const st = String(s.state || '');
     if (!id) return { ok: false, reason: 'missing-id' };
     if (LADDER.indexOf(st) < 0) return { ok: false, reason: 'unknown-state', ladder: LADDER };
-    let ok = false, blocked = false;
+    let why = 'entry-missing';
     try {
-      if (WA.store && WA.store.transact) {
-        WA.store.transact(function (d) {
-          const arr = Array.isArray(d.currents) ? d.currents : [];
-          for (let i = 0; i < arr.length; i++) {
-            if (arr[i] && arr[i].id === id) {
-              if (arr[i].visibility === 'hidden' || arr[i].hidden === true) { blocked = true; break; }
-              arr[i].ladder = st; arr[i].ladderAt = clockNow('dormantLadder'); ok = true; break;
-            }
-          }
-          return true;
-        }, 'dormantLadder:mark');
-      }
-    } catch (e) { ok = false; }
-    if (blocked) { stat.refused++; stat.lastReason = 'hidden-leak'; return { ok: false, reason: 'hidden-leak' }; }
-    return ok ? { ok: true, reason: 'marked', id: id, state: st } : { ok: false, reason: 'entry-missing' };
+      const tx = WA.store?.transact(function (d) {
+        const c = (Array.isArray(d.currents) ? d.currents : []).find(function (x) { return x && x.id === id; });
+        if (!c) return false;
+        if (!knownToPlayer(c)) { why = 'hidden-leak'; return false; }
+        // 证据由显式调用方声明；本投影不自行发现证据，也不改 owner 的 stage。
+        if (stateOf(c) === '已错过' && LADDER.indexOf(st) < LADDER.indexOf('已错过') && !clean(s.evidence, 90).trim()) {
+          why = 'no-evidence'; return false;
+        }
+        c.ladder = st; c.ladderAt = clockNow('dormantLadder');
+        return true;
+      }, 'dormantLadder:mark');
+      if (tx?.ok === true) return { ok: true, reason: 'marked', id: id, state: st };
+      if (!tx?.aborted) why = 'write-failed';
+    } catch (e) { why = 'write-failed'; }
+    stat.refused++; stat.lastReason = why;
+    return { ok: false, reason: why };
   }
   /**
    * v2.556.0：注入名额的**分配判据**（此前是 `project({limit:8})` 先截 8 条 → 再筛四态

@@ -103,7 +103,7 @@ module.exports = function runRxCraft(a) {
     //   引擎里的 `typeof window` 会当场抛 ReferenceError。改用 runInThisContext 在
     //   mock.js 已经铺好的同一个全局上执行 —— 与 run.js 的做法一致。
     const box = null;
-    const files = ['core/settings-bus.js', 'core/rx-scan.js', 'core/rx-kit.js']
+    const files = ['core/clock.js', 'core/settings-bus.js', 'core/rx-scan.js', 'core/rx-kit.js']
       .concat(ENGINES.map(function (e) { return e[1]; }))
       .concat(['engines/rx-craft-brief.js']);
     files.forEach(function (rel) {
@@ -198,6 +198,15 @@ module.exports = function runRxCraft(a) {
   a(WA.rxCraftBrief.buildBlock() === '', 'I1 总台默认关 ⇒ buildBlock 返回空串（注入字节逐字不变）');
   WA.rxCraftBrief.setSettings({ enabled: true, maxLines: 2 });
   const blk = WA.rxCraftBrief.buildBlock({ text: SAMPLES.long + '\n\n' + SAMPLES.unterm });
+  // 注入的诊断时间取共享墙钟；测试替换该依赖，避免实时时序断言。
+  const clockWall = WA.clock.wallNow;
+  try {
+    WA.clock.wallNow = function () { return 987654321; };
+    const row = WA.rxSentenceLength.analyze(SAMPLES.long, { force: true, round: 25 });
+    WA.rxCraftBrief.buildBlock({ text: SAMPLES.unterm });
+    a(row.at === 987654321 && row.round === 25 && WA.rxCraftBrief.stat().lastAt === 987654321,
+      'I2a 单台与总台用共享墙钟记录读数，轮号仍取显式入参');
+  } finally { WA.clock.wallNow = clockWall; }
   const blkLines = String(blk || '').split('\n').filter(function (l) { return l.trim(); });
   a(String(blk).indexOf('这一轮') >= 0, 'I2 开启后给出可执行提示（含「这一轮」标题；实: ' + JSON.stringify(String(blk).slice(0, 40)) + '）');
   //   I3 的口径是「**问题行**受 maxLines 约束」，不是「整个块的总行数」——

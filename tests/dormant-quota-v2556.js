@@ -93,7 +93,7 @@ function load(code, store, cfg0) {
 }
 /** 一条暗线：state 由 stage/ladder 推出（这里直接给 ladder，最明确）。 */
 function cur(id, ladder, at) {
-  const c = { id: id, title: '线 ' + id, visibility: 'trace', ladder: ladder, kind: 'current' };
+  const c = { id: id, title: '线 ' + id, visibility: 'trace', public_trace: '线 ' + id, ladder: ladder, kind: 'current' };
   if (at !== undefined) c.ladderAt = NOW - at;
   return c;
 }

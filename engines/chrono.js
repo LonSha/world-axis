@@ -394,6 +394,8 @@
     const chron = Array.isArray(s.chronicle) ? s.chronicle : [];
     chron.forEach(function (c) {
       if (!c || typeof c !== 'object') return;
+      // 共用存储不等于共用投影；发现候选只能走 tracePost，不是已结算史实。
+      if (c.kind === 'trace') return;
       // hidden 判据只看**显式声明**：归档历史默认可见（backstage 写入时已按 visibility 过滤过一遍），
       //   猜一个「看起来像秘密」的标题去挡，会把正常的大事一起挡掉。
       if (txt(c.visibility, 20) === 'hidden') {

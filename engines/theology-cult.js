@@ -124,6 +124,28 @@
     return { ok: true, sect: record };
   }
 
+  function preachDraft(state, sid, audience, intensity, at) {
+    const sect = state.sects[sid];
+    const converted = Math.round(audience * sect.orthodoxy / 100 * 0.25 * intensity);
+    sect.followersCount += converted;
+    sect.fervor = clamp(sect.fervor + Math.round(3 * intensity), 0, 100);
+    sect.updatedAt = at;
+    state.log.push({ op: 'preach', sid, converted, at });
+    if (state.log.length > 60) state.log.splice(0, state.log.length - 60);
+    return { ok: true, op: 'preach', sectId: sid, converted, newFollowers: sect.followersCount, newFervor: sect.fervor };
+  }
+
+  // Caller owns the backstage transaction. No manual audience/intensity defaults.
+  function applyObservedPreach(draft, sid, audience, quote, at) {
+    if (!settings().enabled || !Object.hasOwn(draft.theologySects?.sects || {}, sid)) return false;
+    const state = draft.theologySects, sect = state.sects[sid];
+    if (!sect?.name || !quote.includes(sect.name) || !/公开|公然|当众|广场|publicly/i.test(quote) || !/布道|讲道|宣讲|sermon|preach/i.test(quote)) return false;
+    const headcounts = Array.from(quote.matchAll(/(?<![\d.,-])([1-9]\d{0,4})\s*(?:名|位|人|attendees|listeners)/gi));
+    if (headcounts.length !== 1 || Number(headcounts[0][1]) !== audience) return false;
+    preachDraft(state, sid, audience, 1, at);
+    return true;
+  }
+
   function conductTheologyOp(sectIdOrKind, opKindOrSpec, specOrOpts) {
     if (!settings().enabled) return { ok: false, reason: 'disabled' };
     stat.opsConducted++;
@@ -152,35 +174,17 @@
 
     switch (op) {
       case 'preach': {
-        stat.preaches++;
         const intensity = clamp(p.intensity || 1, 1, 10);
         const targetAudience = Math.max(10, parseInt(p.targetAudience, 10) || 100);
-        
-        const converted = Math.round(targetAudience * (currentSect.orthodoxy / 100) * 0.25 * intensity);
-        const fervorGain = Math.round(3 * intensity);
-        
-        currentSect.followersCount += converted;
-        currentSect.fervor = clamp(currentSect.fervor + fervorGain, 0, 100);
-        currentSect.updatedAt = clockNow('theology:preach');
-
-        if (WA.store && typeof WA.store.transact === 'function') {
-          WA.store.transact(function (draft) {
-            const s = getStore(draft);
-            if (s && s.sects[sid]) {
-              s.sects[sid] = currentSect;
-              s.log.push({ op: 'preach', sid, converted, at: clockNow() });
-            }
-          });
-        }
-
-        return {
-          ok: true,
-          op: 'preach',
-          sectId: sid,
-          converted,
-          newFollowers: currentSect.followersCount,
-          newFervor: currentSect.fervor
-        };
+        let out;
+        const tx = WA.store?.transact(draft => {
+          const state = getStore(draft);
+          if (!state?.sects[sid]) return false;
+          out = preachDraft(state, sid, targetAudience, intensity, clockNow('theology:preach'));
+        }, 'theology:preach');
+        if (!tx?.ok) return { ok: false, reason: 'transaction-failed' };
+        stat.preaches++;
+        return out;
       }
 
       case 'ritual': {
@@ -400,6 +404,7 @@
     saveSettings,
     registerSect,
     conductTheologyOp,
+    applyObservedPreach,
     getSect,
     listSects,
     buildBlock,

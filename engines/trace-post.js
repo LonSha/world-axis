@@ -108,12 +108,18 @@
     const items = [];
     let missed = 0;
     list().forEach(function (x) {
-      if (!x || x.hidden === true) return;
-      if (Number(x.expireAt) <= r) { missed++; return; }
+      if (!x || x.hidden === true || x.visibility === 'hidden') return;
+      if (!Number.isFinite(x.expireAt) || x.expireAt <= r) { missed++; return; }
       const d = x.discover && typeof x.discover === 'object' ? x.discover : {};
-      const samePlace = !place || !x.place || x.place === place || x.discover.place === place;
-      if (!samePlace && s.seeking !== true) return;
-      if (!samePlace && s.seeking === true) { /* 主动搜寻可跨地点，但只给「有人动过」不给他物 */ }
+      if ((d.time > r) || (d.seek && s.seeking !== true) || (d.relation && s.relation !== true)) return;
+      const target = d.place || x.place;
+      if (target && !place) return;
+      if (target && target !== place) {
+        if (s.seeking === true && !items.some(function (it) { return it.hint === true; })) {
+          items.push({ hint: true, what: '似乎有人动过什么，但你看不清。' });
+        }
+        return;
+      }
       items.push({ id: x.id, what: x.title, kind: x.traceKind, place: x.place, round: x.round });
       stat.found++;
     });
@@ -121,10 +127,10 @@
     return { ok: true, items: items.slice(0, cfg.blockLimit), missed: missed,
       reason: items.length ? 'found' : (missed ? 'only-missed' : 'nothing') };
   }
-  function buildBlock() {
+  function buildBlock(place) {
     const cfg = settings();
     if (!cfg.enabled) return '';
-    const r = find({});
+    const r = find({ place: place });
     if (!r.items.length) return '';
     return '[你能察觉到的痕迹]\n' + r.items.map(function (x) {
       return '- ' + (x.place ? '在' + x.place + '，' : '') + x.what;

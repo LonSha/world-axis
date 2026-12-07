@@ -187,6 +187,8 @@ function runNegative(a) {
   const DEF_ANCHOR = 'life: true, intel: true, org: true, longline: true';
   const NAME_ANCHOR = "life: '人物生活',";
   const GATE_ANCHOR = 'vis.life && WA.life';
+  const TRIP_GATE_ANCHOR = 'vis.people && vis.life && vis.world && WA.world?.sceneTrips';
+  const TRIP_WITHOUT_LIFE = 'vis.people && vis.world && WA.world?.sceneTrips';
 
   // N1：把「源守卫读开关」还原成「只判模块存在」（旧缺陷形态）⇒ A2/B 必须现形
   {
@@ -196,7 +198,13 @@ function runNegative(a) {
     a(broken !== F.inject, 'v2560: [N1b] 破坏确实改写了源码');
     const jb = judge(broken, F.panel);
     a(jb.moduleOnly.indexOf('life') >= 0, 'v2560: [N1c] 破坏后 [A2] 现形（源守卫不读开关）');
-    a(jb.unread.indexOf('life') >= 0, 'v2560: [N1d] 破坏后 [B] 现形（开关读取点消失）');
+    a(jb.unread.indexOf('life') < 0, 'v2560: [N1d] 只移除生活分支开关时，行踪投影仍是有效读取点');
+    const tn = F.inject.split(TRIP_GATE_ANCHOR).length - 1;
+    a(tn === 1, 'v2560: [N1f] 行踪投影开关锚点在真源码中恰中 1 次（实 ' + tn + ' 次）');
+    const withoutAnyLifeGate = broken.replace(TRIP_GATE_ANCHOR, TRIP_WITHOUT_LIFE);
+    a(withoutAnyLifeGate !== broken, 'v2560: [N1g] 第二处开关确实被移除');
+    const jt = judge(withoutAnyLifeGate, F.panel);
+    a(jt.unread.indexOf('life') >= 0, 'v2560: [N1h] 两处开关都移除后 [B] 现形（开关读取点消失）');
     const jg = judge(F.inject, F.panel);
     a(jg.moduleOnly.indexOf('life') < 0 && jg.unread.indexOf('life') < 0, 'v2560: [N1e] 原版上同款判据仍成立（双向自证：不是把判据写死）');
   }

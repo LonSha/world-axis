@@ -1055,6 +1055,10 @@
       }
       return { ok: false, reason: 'unsupported' };
     },
+    'routine.confirmTrip': function (o) {
+      return WA.routinePacing && typeof WA.routinePacing.confirmTrip === 'function'
+        ? WA.routinePacing.confirmTrip(o) : { ok: false, reason: 'unsupported' };
+    },
     'routine.advanceSlot': function (o) {
       if (WA.routinePacing && typeof WA.routinePacing.advanceSlot === 'function') {
         return WA.routinePacing.advanceSlot(o);

@@ -270,15 +270,31 @@
   /**
    * ① 今天在哪。
    *   来源优先级：
-   *     a) absolute 域日程里「此刻命中」那一条的 location（最具体：他此刻在这件事的场地）；
+   *     a0) 已确认行程优先：在途/中止不回落到排班；已到达地仍过可见性闸；
+   *     a) 无行程时才参考 absolute 域「此刻命中」的排班地点；
    *     b) `people.<id>.location`（既有引擎写的当前位置，demographic-flow / action-desk 的写点）；
    *     c) clock 域日程 ⇒ 判不了此刻，但可答「今天排在哪几处」（**换一种说法**，不是同一句）；
    *     d) 都没有 ⇒ none。
    */
   function segWhere(person, dom, now, b, opt) {
+    const pos = safe(function () {
+      if (!WA.world || !WA.world.getSettings().enabled) return null;
+      return WA.world.where(opt.who);
+    }, null);
+    // A confirmed journey outranks the schedule. A halted journey must not fall back to a planned place.
+    if (pos && (pos.inTransit || pos.reason === 'halted')) {
+      return { state: 'known', text: pos.inTransit ? '今天已经动身，去处不显示' : '行程已经中止，位置未确认',
+        why: '', basis: pos.inTransit ? 'journey-in-transit' : 'journey-halted', place: '' };
+    }
+    // Scene-only arrivals must be local before ordinary perception can name the place.
+    // Reachability/perception can include other locations; hidePlace is a user preference.
+    if (pos?.arrived && !opt.hidePlace && opt.trip?.sceneOnly && opt.scene !== pos.place) {
+      return { state: 'known', text: '今天在别处，地点未公开',
+        why: 'scene-only', basis: 'scene-withheld', place: '' };
+    }
     const hit = onScheduleNow(dom, now);
-    let place = '', basis = '';
-    if (hit) { place = txt(hit.location, 40); basis = 'schedule-now'; }
+    let place = pos && pos.arrived ? txt(pos.place, 40) : '', basis = place ? 'journey-arrived' : '';
+    if (!place && hit) { place = txt(hit.location, 40); basis = 'schedule-now'; }
     if (!place) { const loc = txt(person && person.location, 40); if (loc) { place = loc; basis = 'person-location'; } }
     if (place) {
       const st = placeState(place, b, opt.hidePlace);
@@ -426,6 +442,8 @@
     const picked = roster.slice(0, cap);
     const dropped = roster.length - picked.length;
 
+    const trips = new Map((snap.world?.journeys || []).filter(j => j?.person).map(j => [j.person, j]));
+    const scene = safe(function () { return WA.sceneNarrative?.currentScene?.()?.place; }, null);
     const rows = [];
     let anyKnown = false;
     picked.forEach(function (nm) {
@@ -443,7 +461,7 @@
       else if (dom.state !== 'none') __stat.scheduleUnjudgeable++;
       const myBooked = (dayBooked.list || []).filter(function (x) { return txt(x && x.who, 30) === nm; });
       const segs = {
-        where: segWhere(person, dom, now, b, { hidePlace: cfg.hidePlace }),
+        where: segWhere(person, dom, now, b, { hidePlace: cfg.hidePlace, who: nm, trip: trips.get(nm), scene: scene }),
         did: segDid(person, lifeOn, myBooked),
         next: segNext(person, lifeOn, myBooked, cfg)
       };

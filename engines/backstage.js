@@ -75,11 +75,79 @@
   }
 
   // ── 串行推演链 ──
+  const replyEvidence = new WeakMap();
+  const EVIDENCE_CHARS = 1200;
+  const liveChat = () => WA.store.chatId();
+  const liveEpoch = () => WA.store.epoch?.();
+  function assistantText(anchor) {
+    const m = getCtx()?.chat?.[anchor.idx];
+    if (!m || m.is_user || m.is_system || (m.swipe_id || 0) !== anchor.swipe) return null;
+    return typeof m.mes === 'string' ? m.mes : null;
+  }
+  function bindReply(anchor, ctx) {
+    const rec = ctx?.settleRec;
+    if (!rec || rec.chatId !== liveChat() || rec.floor !== anchor.idx || rec.swipe !== anchor.swipe) return;
+    const raw = assistantText(anchor);
+    const observed = ctx.replyDisplayText ?? raw;
+    if (!raw || WA.settleGuard?.fnv1a(observed) !== rec.hash || observed.length !== rec.mesLen) return;
+    replyEvidence.set(anchor, { raw, text: observed, sig: rec.sig, done: ctx.replyBatchDone });
+  }
+  function bindingStillValid(anchor, binding) {
+    const live = assistantText(anchor);
+    return live !== null && (live === binding.raw || live === binding.text);
+  }
+  function evidenceText(value, min, max) {
+    return typeof value === 'string' && value.length >= min && value.length <= max && value.trim() === value && !/[\r\n\u0000-\u001f<>]/.test(value);
+  }
+  function applyObserved(draft, rows, anchor, now, binding) {
+    if (!binding || !Array.isArray(rows) || !rows.length) return;
+    const prev = draft.meta?.lastObservedAdvance;
+    const chatId = liveChat();
+    if (prev?.chatId === chatId && prev.floor >= anchor.idx) return;
+    const seen = new Set();
+    const sentences = text => new Set(text.split(/\r?\n/).flatMap(line => line.match(/[^。！？!?]+[。！？!?]?/g) || [])
+      .flatMap(s => [s.trim(), s.trim().replace(/[。！？!?]$/, '')]));
+    const evidence = sentences(binding.text);
+    const excerpt = binding.text.slice(0, EVIDENCE_CHARS);
+    let writes = 0;
+    for (const row of rows.slice(0, 6)) {
+      if (!row || !evidenceText(row.quote, 8, 240) || !evidenceText(row.id, 1, 64)) continue;
+      const { kind, id, quote } = row;
+      if (!excerpt.includes(quote)) continue;
+      // An exact substring alone can omit a preceding denial, rumor or plan.
+      // Require the whole containing sentence and reject explicit speculative markers.
+      if (!evidence.has(quote)) continue;
+      if (/传言|听说|谣言|据称|否认|尚未|未曾|未在|没有|不曾|不会|并未|未能|计划|打算|准备|拟于|即将|如果|倘若|回忆|传说|假设|梦见|rumou?r|allegedly|denied|never|not yet|plans? to/i.test(quote)) continue;
+      const key = kind + ':' + id;
+      if (seen.has(key)) continue;
+      let ok = false;
+      if (kind === 'preach') {
+        const audience = row.audience;
+        if (row.public === true && Number.isSafeInteger(audience) && audience > 0 && audience <= 99999) {
+          ok = WA.theologyCult?.applyObservedPreach(draft, id, audience, quote, now);
+        }
+      } else if (kind === 'schism') {
+        const { leader, name, force } = row;
+        if (row.public === true && evidenceText(leader, 1, 30) && evidenceText(name, 1, 30)) {
+          ok = WA.factionSchism?.applyObservedSplit(draft, id, leader, name, force, quote, now);
+        }
+      } else if (kind === 'develop') {
+        const cue = row.cue;
+        if (evidenceText(cue, 2, 30) && quote.includes(cue)) {
+          const ref = WA.timeline?.captureRange(anchor.idx, anchor.idx)?.[0];
+          ok = WA.foreshadow?.applyObservedDevelopment(draft, id, cue, now, ref);
+        }
+      }
+      if (ok) { seen.add(key); writes++; }
+    }
+    if (writes) (draft.meta ||= {}).lastObservedAdvance = { chatId, floor: anchor.idx, swipe: anchor.swipe, writes };
+  }
+
   let currentTask = null;
   let pendingAnchor = null;
   function queueNext(anchor, reason, manual) {
     if (pendingAnchor?.finish) pendingAnchor.finish({ ok: false, reason: 'superseded' });
-    const next = { anchor, reason, chat: WA.store.chatId() };
+    const next = { anchor, reason, chat: liveChat(), epoch: liveEpoch() };
     pendingAnchor = next;
     __simMark('skipped', 'queued', anchor.idx);
     const reply = { ok: true, queued: true };
@@ -321,7 +389,7 @@
       return '世界推演失败了（' + h.reason + (when ? '，' + when : '') + '）：下一轮回复后会自动重试。';
     },
 
-    requestSimulate(reason) {
+    requestSimulate(reason, ctx) {
       const st = loadSettings();
       // v2.4.0: 布尔配置归一化。此前 `!st.autoSimulate` 把 undefined（旧存档缺该子键）
       //   与字符串 'false' 一并判为「关」，自动推演被静默关停且用户看不到任何开关变化。
@@ -337,6 +405,10 @@
       }
       const anchor = latestAnchor();
       if (!anchor) return __simSkip('no-chat', anchor && anchor.idx);
+      if (reason === 'after-reply') {
+        bindReply(anchor, ctx);
+        if (ctx?.replyBatchDone && !replyEvidence.has(anchor)) return __simSkip('stale', anchor.idx);
+      }
       if (currentTask) return queueNext(anchor, reason, false);
       return this._start(anchor, reason);
     },
@@ -350,6 +422,9 @@
     },
 
     async _start(anchor, reason) {
+      const ownerChat = liveChat(), ownerEpoch = liveEpoch();
+      const binding = replyEvidence.get(anchor);
+      if (binding && !bindingStillValid(anchor, binding)) return __simSkip('stale', anchor.idx);
       let changeBefore=null;
       try { if(WA.worldChanges) changeBefore=WA.worldChanges.capture(); } catch(e) { WA.log('warn','世界变化基线异常',e&&e.message); }
       const id = ++taskSeq;
@@ -380,8 +455,19 @@
         const sgTicket = (sgBegin && sgBegin.ok === true && typeof sgBegin.ticket === 'string' && sgBegin.ticket)
           ? sgBegin.ticket : null;
         const result = await this._runInference(anchor, ac.signal);
+        // The model can return before the reply batch saves (e.g. a local model).
+        const replyCommitted = !binding?.done || await binding.done;
         if (ac.signal.aborted) { __simMark('failed', 'aborted', anchor && anchor.idx); return { ok: false, aborted: true }; }
         if (result) {
+          const last = WA.store.get()?.meta?.lastSettle;
+          if (!replyCommitted || ownerChat !== liveChat() || ownerEpoch !== liveEpoch()
+              || (binding?.done && WA.store.batchDepth?.() > 0)
+              || (binding && (!bindingStillValid(anchor, binding)
+                || (binding.done && (last?.chatId !== ownerChat || last.sig !== binding.sig))))) {
+            __simMark('failed', 'stale', anchor.idx);
+            WA.emit('backstage:failed', { id, anchor, reason: 'stale' });
+            return { ok: false, stale: true, reason: 'stale' };
+          }
           // 落地前问「还算数吗」：**拒收即丢弃整份结果**（不写库、不落人格），
           //   并把拒收写进日志 —— 「推演没生效」与「模型没给」必须能分开读。
           if (WA.staleGuard && typeof WA.staleGuard.verdict === 'function' && sgTicket) {
@@ -432,6 +518,12 @@
             if (tx && tx.reused === true) WA.log('info', '世界推演重复提交被拒（opId=' + __cb.key + ' 已有回执，世界不再写一次）');
           } else {
             tx = WA.store.transact(draft => { this.applyResult(draft, clamped, anchor); });
+          }
+          if (binding && tx?.ok && tx.persisted === false) {
+            __simMark('failed', 'store-save-failed', anchor.idx);
+            const failure = { ok: false, persisted: false, reason: 'transaction-failed' };
+            WA.emit('backstage:failed', { id, anchor, ...failure });
+            return failure;
           }
           if (tx && tx.ok) {
             WA.log('info', '世界推演结算完成 anchor=m' + anchor.idx);
@@ -549,7 +641,7 @@
                 if (pendingAnchor) {
           const p = pendingAnchor;
           pendingAnchor = null;
-          if (p.chat !== WA.store.chatId()) {
+          if (p.chat !== liveChat() || p.epoch !== liveEpoch()) {
             p.finish?.({ ok: false, reason: 'chat-changed' });
           } else {
             const run = this._start(p.anchor, p.reason || 'catch-up');
@@ -568,6 +660,13 @@
       const st = loadSettings();
       const s = WA.store.get();
       const snap = compactState(s, st.npcBudget);
+      const bound = replyEvidence.get(anchor);
+      if (bound) {
+        snap.advanceTargets = {
+          sects: WA.theologyCult?.settings().enabled ? WA.theologyCult.listSects().slice(0, 30).map(x => ({ id: x.sectId, name: x.name })) : [],
+          factions: (s.evolution?.factions || []).slice(0, 16).map(x => ({ id: x.id, name: x.name }))
+        };
+      }
       // v0.8: 预设覆写（默认全null时使用内置段）
       const ov = WA.preset ? WA.preset.getSegmentOverrides() : {};
       const segEngineRole = ov['engine-role'] || '你是「世界背面」推演引擎：镜头之外，世界仍在继续。你不续写正文，只做世界结算。';
@@ -642,8 +741,10 @@
          ' "entities": {"organization":[{"name":"...","aliases":[],"desc":"..."}],"object":[],"ability":[],"location":[]}或省略,',
         ' "events_create": [{"title":"事件名≤30字","type":"conflict|progress","level":1-4,"desc":"≤50字","stage":"该类型合法阶段(可空,缺省为首阶段)"}],',
         ' "events_update": [{"title":"要更新的已有事件名（改名不换链）","name":"改名后的新名（可选）","stage":"该类型合法阶段","desc":"≤50字","stall":true|false,"stallReason":"停滞原因"}],',
-        ' "next_turn_injection": {"required":[],"conditional":[],"suppress":[]}',
+        ' "next_turn_injection": {"required":[],"conditional":[],"suppress":[]}' + (bound ? ',' : ''),
+        bound ? ' "observed_advance": [{"kind":"preach|schism|develop","id":"已登记的教派/母势力/伏笔 ID","quote":"锚楼中的一个完整原句，8–240字符","public":true,"audience":20,"cue":"伏笔与正文均出现的具体线索词","leader":"已登记领袖名","name":"新势力名","force":80}]' : '',
         '}',
+        bound ? 'observed_advance 可省略；最多 6 条。只结算当前锚楼明确已经发生的新事实。传言、否认、回忆、未发生的计划不填。preach 要有公开布道和阿拉伯数字听众人数；schism 要有公开脱离、已登记领袖、新势力名和正文明确写出的百分制离心力（例如离心力85或离心力85%）；不要把同一新势力重复放进 factions。只有前两类用 public=true，且不把仅私下知悉的事实公开。develop 只为既有 waiting 伏笔标记本楼有直接关联的新线索，cue 必须逐字出现于原伏笔内容和引句，不兑现、不改写其内容；没有依据就不填。' : '',
         // v2.403.0 冷启动起线：规则5 本来就把「正文」列为合法 cause 源，但旧尾句「宁缺毋滥：无变化就给空数组」
         //   在空世界开局时被模型读成「没有既有状态 ⇒ 没有变化 ⇒ 全给空数组」—— 世界永远起不了线（自锁）。
         //   改写：空数组只许用于「确无变化」，不许用于「不敢起线」；并把起线义务写成硬条款。
@@ -687,7 +788,8 @@
         //   是结论不是逐楼覆盖。补读块只**点名楼层号**，内容由调用方现取，不编造原文。
         (WA.readingBookmark && WA.readingBookmark.catchUpBlock ? WA.readingBookmark.catchUpBlock(anchor) : ''),
         '【近期正文（最新锚点=m' + anchor.idx + '）】',
-        recentText(8)
+        recentText(8),
+        bound ? '【本次自动结算唯一引证楼 m' + anchor.idx + '】' + bound.text.slice(0, EVIDENCE_CHARS) : ''
       ].join('\n');
       return [
         { role: 'system', content: sys },
@@ -764,6 +866,13 @@
       __applyStat.chanPersona = 0; __applyStat.chanRelation = 0;
       const now = clockNow('backstage');
       const LIMITS = { people: 12, currents_new: 6, knowledge: 20, chronicle: 8, foreshadows: 5 };
+
+      const binding = replyEvidence.get(anchor);
+      // Resolve IDs against the existing draft, not entities invented by this model response.
+      const autoSettings = binding && loadSettings();
+      if (autoSettings && WA.settingsBus.toBool(autoSettings.autoSimulate, __REG_B.def.autoSimulate) && autoSettings.simulationMode !== 'manual') {
+        applyObserved(draft, r.observed_advance, anchor, now, binding);
+      }
 
       // 时钟
       if (r.clock && typeof r.clock === 'string' && r.clock.trim()) {
@@ -914,21 +1023,6 @@
         draft.chronicle.push({ id: WA.rand.id('ch', 4, 'id'), kind: c.kind || 'event', title: c.title, summary: c.summary || '', at: now, refs: cRefs });
       });
 
-      // 伏笔生命周期
-      (r.foreshadows || []).slice(0, LIMITS.foreshadows).forEach(f => {
-        if (!f || !f.id) return;
-        const old = (draft.memory.foreshadows || []).find(x => WA.store.sameId(x.id, f.id)); // v2.30.0 P1-1 收口
-        // v0.8.0: 伏笔 links 生产方补齐——推演结果未给 links 时捕获当前楼层溯源
-        const links = (Array.isArray(f.links) && f.links.length)
-          ? f.links
-          : ((WA.timeline && WA.timeline.captureRange) ? WA.timeline.captureRange(Math.max(0, (anchor && anchor.idx) || 0), (anchor && anchor.idx) || 0) : []);
-        if (old) {
-          old.status = f.status || old.status; old.content = f.content || old.content;
-          if (links.length) old.links = WA.timeline && WA.timeline.unionRefs ? WA.timeline.unionRefs([old.links || [], links]) : (old.links || []).concat(links);
-        }
-        else (draft.memory.foreshadows = draft.memory.foreshadows || []).push({ id: f.id, content: f.content || '', status: f.status || 'waiting', links, at: now });
-      });
-
       // v2.2.0: 推演事件链入账 —— 此前 events_create / events_update 被完全丢弃：
       //   提示词要求 AI 输出它们、limits 为它们写了截断与「改名不换链/type禁改」稳定契约，
       //   但 applyResult 没有消费端 → AI 宣告的「将要发生的事件」全部消失，
@@ -995,7 +1089,12 @@
 
       // 演化系统入账（势力/声誉/经济/风声/影响链）
       if (WA.evolution) {
-        if (r.factions) WA.evolution.applyFactions(draft, r.factions);
+        if (r.factions) {
+          // A proposed split cannot sneak in through the generic faction list on the same reply.
+          const claimedSplinters = binding && Array.isArray(r.observed_advance)
+            ? new Set(r.observed_advance.slice(0, 6).filter(row => row?.kind === 'schism').map(row => row.name)) : null;
+          WA.evolution.applyFactions(draft, claimedSplinters ? r.factions.filter(f => !claimedSplinters.has(f?.name)) : r.factions);
+        }
         if (r.reputation) WA.evolution.applyReputation(draft, r.reputation);
         if (r.economy) WA.evolution.applyEconomy(draft, r.economy);
         if (r.influenceChain) WA.evolution.applyInfluenceChain(draft, r.influenceChain);
@@ -1014,6 +1113,23 @@
         if (r.worldTrends) WA.enemies.applyWorldTrends(draft, r.worldTrends);
       }
       // 区域突发事件入账
+      // 伏笔生命周期（普通回复推进既有伏笔只能走上面的有据路径）。
+      (WA.foreshadow?.getSettings().enabled === false ? [] : r.foreshadows || []).slice(0, LIMITS.foreshadows).forEach(f => {
+        if (!f || !f.id) return;
+        const old = (draft.memory.foreshadows || []).find(x => WA.store.sameId(x.id, f.id)); // v2.30.0 P1-1 收口
+        // v0.8.0: 伏笔 links 生产方补齐——推演结果未给 links 时捕获当前楼层溯源
+        const links = (Array.isArray(f.links) && f.links.length)
+          ? f.links
+          : ((WA.timeline && WA.timeline.captureRange) ? WA.timeline.captureRange(Math.max(0, (anchor && anchor.idx) || 0), (anchor && anchor.idx) || 0) : []);
+        if (old) {
+          if (binding || WA.foreshadow?.TERMINAL.includes(old.status)) return;
+          old.status = f.status || old.status; old.content = f.content || old.content;
+          if (links.length) old.links = WA.timeline && WA.timeline.unionRefs ? WA.timeline.unionRefs([old.links || [], links]) : (old.links || []).concat(links);
+        }
+        else (draft.memory.foreshadows = draft.memory.foreshadows || []).push({ id: f.id, content: f.content || '', status: binding ? 'waiting' : f.status || 'waiting', links, at: now });
+      });
+
+
       if (WA.regional && r.regionalIncident) WA.regional.applyIncident(draft, r.regionalIncident);
       // 实体记忆入账（v0.8 entities引擎）
       if (WA.entities && r.entities) WA.entities.applyEntities(draft, r.entities);
@@ -1162,6 +1278,6 @@
   WA.workflow.register({
     id: 'backstage.simulate', chain: 'after', order: 20, critical: false,
     label: '世界推演（后台）',
-    async run(ctx) { WA.backstage.requestSimulate('after-reply'); }
+    async run(ctx) { WA.backstage.requestSimulate('after-reply', ctx); }
   });
 })();

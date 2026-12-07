@@ -112,11 +112,28 @@
     if (!label) return { ok: true, known: false, reason: 'no-calendar' };
     return { ok: true, known: true, label: label };
   }
-  /** 期限压迫：agenda.upcoming 里最近的一条。 */
+  /** 轮次期限只读玩家尚未赴约的窗口末点；agenda 的日期/毫秒不换算成轮。 */
   function deadline() {
-    const rows = safe(function () { return WA.agenda && WA.agenda.upcoming ? WA.agenda.upcoming({ limit: 6 }) : null; }, null);
-    const list = rows && Array.isArray(rows.items) ? rows.items : (Array.isArray(rows) ? rows : []);
-    const near = list.filter(function (x) { return x && Number.isFinite(x.inRounds) && x.inRounds <= 2; });
+    const list = safe(function () {
+      if (!(WA.appointment && WA.appointment.getSettings().enabled && WA.evolution && WA.store)) return [];
+      const state = WA.store.get();
+      const r = WA.evolution.roundOf(state);
+      if (!Number.isInteger(r) || r < 0) return [];
+      const name = safe(function () { return WA.mainWin.SillyTavern.getContext().name1; }, '');
+      const isPlayer = function (who) { return who === '你' || (typeof name === 'string' && !!name && who === name); };
+      const candidates = [];
+      Object.values(state.actors || {}).forEach(function (a) {
+        if (!a || !Array.isArray(a.appointments)) return;
+        a.appointments.forEach(function (x) {
+          if (!x || x.result !== '未到' || !isPlayer(x.who) && !isPlayer(x.withWhom)) return;
+          if (!Number.isInteger(x.from) || !Number.isInteger(x.to) || x.from < 0 || x.to < x.from || x.to < r) return;
+          const title = clean(x.place, 40);
+          if (title) candidates.push({ title: title, inRounds: x.to - r });
+        });
+      });
+      return candidates.sort(function (a, b) { return a.inRounds - b.inRounds; });
+    }, []);
+    const near = list.filter(function (x) { return x.inRounds <= 2; });
     return { ok: true, near: near, all: list.length,
       reason: near.length ? 'pressure' : (list.length ? 'later' : 'nothing') };
   }
@@ -165,7 +182,8 @@
         + '，不要用「次日／三天后」代替');
     }
     (dl.near || []).slice(0, 2).forEach(function (x) {
-      lines.push('- 快到期限：' + clean(x.title || x.name, 40) + '（还 ' + x.inRounds + ' 轮）');
+      lines.push(x.inRounds === 0 ? '- 到期：' + x.title + '（本轮）'
+        : '- 快到期限：' + x.title + '（还 ' + x.inRounds + ' 轮）');
     });
     return lines.length ? '[时间与期限]\n' + lines.join('\n') : '';
   }

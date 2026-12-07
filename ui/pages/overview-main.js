@@ -505,10 +505,11 @@
         if (!rows.length) {
           return '<div class="wa-dim" id="wa-brief-block">世界简报：六源全部核对不到（引擎未加载）</div>';
         }
+        const roundTitle = Number.isInteger(v.round) && v.round >= 0 ? '第 ' + esc(String(v.round)) + ' 轮' : '轮次未知';
         if (v.firstRound === true) {
           return '<div class="wa-brief wa-brief-live" id="wa-brief-block">'
-            + '<div class="wa-brief-line" style="font-weight:600;margin-bottom:3px;">今日世界简报（第 1 轮 · 基线建立）</div>'
-            + '<div class="wa-dim">开局第一轮只建立基线，不报流水 —— 播种存量的数字会在下一轮的差分里出现。</div>'
+            + '<div class="wa-brief-line" style="font-weight:600;margin-bottom:3px;">今日世界简报（' + roundTitle + ' · 基线建立）</div>'
+            + '<div class="wa-dim">首次快照只建立基线，不把已有存量算作本轮写入。后续简报才显示写入差分。</div>'
             + '</div>';
         }
         const lineTxt = function (r) {
@@ -517,7 +518,7 @@
           return '<div class="wa-brief-line">' + esc(r.label) + '：' + esc(d) + state + '</div>';
         };
         return '<div class="wa-brief wa-brief-live" id="wa-brief-block">'
-          + '<div class="wa-brief-line" style="font-weight:600;margin-bottom:3px;">今日世界简报（第 ' + esc(String(v.round)) + ' 轮 · 共写入 ' + esc(String(v.written)) + ' 笔）</div>'
+          + '<div class="wa-brief-line" style="font-weight:600;margin-bottom:3px;">今日世界简报（' + roundTitle + ' · 共写入 ' + esc(String(v.written)) + ' 笔）</div>'
           + rows.slice(0, v.maxRows || 8).map(lineTxt).join('')
           + (v.quiet === true ? '<div class="wa-dim">这一轮没有新写入（世界在消化存量）</div>' : '')
           + '</div>';
