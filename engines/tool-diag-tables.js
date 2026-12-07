@@ -45,6 +45,9 @@
     'engines/knowledge-map.js': 'knowledgeMap',   // 2.651.0: V38-B2 EXV38-04 认知地图
     'engines/hearsay-trace.js': 'hearsayTrace',   // 2.651.0: V38-B2 EXV38-05 传闻溯源
     'engines/probe-write.js': 'probeWrite',   // 2.651.0: V38-B2 EXV38-06 打探/辟谣写口
+    'engines/crowd-flow.js': 'crowdFlow',   // 2.651.0: V38-B3 EXV38-07 人群态势
+    'engines/capacity-read.js': 'capacityRead',   // 2.651.0: V38-B3 EXV38-08 场所承载
+    'engines/assemble-write.js': 'assembleWrite',   // 2.651.0: V38-B3 EXV38-09 聚散/征用写口
     'engines/beast-will.js': 'beastWill',   // 2.524.0: OPV29-25 脚手架生成
     'engines/inheritance-event.js': 'inheritanceEvent',   // 2.524.0: OPV29-25 脚手架生成
     'engines/affection-decay.js': 'affectionDecay',   // 2.524.0: OPV29-25 脚手架生成

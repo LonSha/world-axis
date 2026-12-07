@@ -240,6 +240,7 @@
       + '</div>';
 
     return '<section><h3>人在哪</h3>' + peopleBoard() + '</section>'
+      + '<section><h3>这地方装得下什么</h3>' + capacityBoard() + '</section>'
       + '<section><h3>地方图志</h3>' + localGazette() + '</section>'
       + '<section><h3>路网与断点</h3>' + roadBoard() + '</section>' + head + bar + setBar + out + stat
       + '<div id="wa-map-canvas" class="wa-map-canvas" style="height:420px;overflow:auto;border:1px solid rgba(255,255,255,0.08);border-radius:6px;margin-top:8px">' + canvas + '</div>'
@@ -364,6 +365,49 @@
       };
     }
     return { ok: true, bound: { gen: !!bGen, scan: !!bScan, plan: !!bPlan, check: !!bCheck, clear: !!bClear, set: !!bSet, export: !!bExport } };
+  }
+
+  /** 这地方装得下什么（v2.651.0 · OPV38-09 接 EXV38-08 capacity-read）。
+   *   为什么在这里：地图页已经有「人在哪 / 地方图志 / 路网与断点」，唯独没有「这处场所
+   *   此刻缺什么服务」—— 而 `service-network` 与 `environmental-capacity` 早就在算。
+   *   三条纪律：
+   *     ① 只读：只调 capacityRead.view()，不碰 store、不落盘、不改任何设施；
+   *     ② 名字从文档来：地名取自 map-editor 的文档（不自己拼一份「猜的地名」）；
+   *     ③ cap/used 的语义照念引擎的注：**服务位**，不是人数上限。
+   */
+  function capacityBoard() {
+    if (!WA.capacityRead || typeof WA.capacityRead.view !== 'function') {
+      return '<div class="wa-dim" id="wa-cap-absent">承载读口缺席（engines/capacity-read.js 未装载）—— 这不是「这里不缺东西」，是读数缺口</div>';
+    }
+    let names = [];
+    try {
+      const d = (WA.mapEditor && typeof WA.mapEditor.doc === 'function') ? WA.mapEditor.doc() : null;
+      const push = function (x) {
+        const nm = x && x.name ? String(x.name).trim() : '';
+        if (nm && names.indexOf(nm) < 0) names.push(nm);
+      };
+      ['regions', 'subs', 'pois'].forEach(function (k) {
+        if (d && Array.isArray(d[k])) d[k].forEach(push);
+      });
+    } catch (e) { names = []; }
+    if (!names.length) {
+      return '<div class="wa-dim" id="wa-cap-empty">这张图上还没有带名字的地方 —— 先有地方，才谈「装得下什么」</div>';
+    }
+    const rows = names.slice(0, 5).map(function (nm) {
+      let r = null;
+      try { r = WA.capacityRead.view(nm); } catch (e) { r = null; }
+      if (!r || typeof r !== 'object') return '<li><b>' + esc(nm) + '</b><span class="wa-dim">读不出来（不是空的）</span></li>';
+      if (r.ok === false) return '<li><b>' + esc(nm) + '</b><span class="wa-dim">拒收：' + esc(String(r.reason || '?')) + '</span></li>';
+      const bits = [];
+      if (r.cap !== null && r.cap !== undefined) bits.push('服务位 ' + n(r.cap) + ' / 在运转 ' + n(r.used));
+      if (Array.isArray(r.shortOf) && r.shortOf.length) bits.push('缺：' + r.shortOf.join('、'));
+      if (Array.isArray(r.tight) && r.tight.length) bits.push('余量见底：' + r.tight.join('、'));
+      return '<li><b>' + esc(nm) + '</b><span class="wa-dim">' + esc(bits.join(' · ') || '什么都还没立') + '</span></li>';
+    }).join('');
+    return '<div class="wa-dim">（数来自 <code>WA.capacityRead.view()</code>：cap / used 是**服务位**，不是人数上限；'
+      + '压力档与缺口逐条念 owner 的读数，本页不自算阈值）</div>'
+      + '<ul class="wa-list wa-cap-list">' + rows + '</ul>'
+      + (names.length > 5 ? '<div class="wa-dim">只列前 5 处（这张图上一共 ' + names.length + ' 个带名字的地方）。</div>' : '');
   }
 
   WA.panelMapPage = {

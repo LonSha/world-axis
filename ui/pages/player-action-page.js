@@ -173,10 +173,10 @@
       const bst = beastBlock(s, esc, sec, who);
       if (!total) {
         return empty('行动桌在册 0 项 —— 六族来源此刻都没有可办的事（不是读不到）。') + off + pur + bar + heal + suc + bst
-          + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who);
+          + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who) + assembleBlock(s, esc, sec, who);
       }
       return empty('行动桌在册 ' + total + ' 项，但一行都没投影出来（投影面缺口）。') + off + pur + bar + heal + suc + bst
-        + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who);
+        + disguiseBlock(s, esc, sec, who) + probeBlock(s, esc, sec, who) + assembleBlock(s, esc, sec, who);
     }
 
     // 按三档分组。引擎给的顺序是族顺序，这里按「能做 → 要准备 → 做不了」重排，
@@ -232,6 +232,7 @@
     html += beastBlock(s, esc, sec, who);
     html += disguiseBlock(s, esc, sec, who);
     html += probeBlock(s, esc, sec, who);
+    html += assembleBlock(s, esc, sec, who);
     return html;
   }
 
@@ -847,6 +848,56 @@
       + '写口回执里如实写着 rebroadcast=pending。</p>';
     return sec(TITLE, out);
   }
+/**
+   * 聚散 · 征用（v2.651.0 · OPV38-08，接 EXV38-09 assemble-write）。
+   *   它治的缺口：`mob-stampede.setCrowdDensity` / `quellMob` 与
+   *   `envCapacity.withdraw` 在引擎里都能调，ui/ 引用数为 0 —— 玩家不能聚众、不能疏散、
+   *   不能征用一处场所的物资。
+   *   三条边界（与 disguiseBlock / probeBlock 同规）：
+   *   ① 本页零写：写全在 ui/journal.js 的点击分派；
+   *   ② 截断不瞒：超过场地服务位上限时，回执带着 capped 与 cap，分派照念；
+   *   ③ 不猜增量：疏散必须给**目标人数**（「散一半」在不同场地是不同的数）。
+   */
+  function assembleBlock(s, esc, sec, who) {
+    const TITLE = '聚散 · 征用';
+    if (!WA.assembleWrite || typeof WA.assembleWrite.assemble !== 'function') {
+      return sec(TITLE, '<p class="wj-hint">聚散写口缺席（engines/assemble-write.js 未装载）'
+        + ' —— 这不是「没人可聚」，是接线缺口。</p>');
+    }
+    const me = String(who || '你');
+    let v = null;
+    try { v = WA.assembleWrite.view(); } catch (e) { v = null; }
+    if (!v || v.wired === false || v.wired && v.wired.crowd === false) {
+      const why = (v && v.text) ? String(v.text) : '读口没给接线态';
+      return sec(TITLE, '<p class="wj-hint">' + esc(why) + '</p>');
+    }
+    if (v.enabled === false) {
+      return sec(TITLE, '<p class="wj-hint">聚散/征用这一层在设置里被关掉了（enabled = false）'
+        + ' —— 关掉不等于没人可聚，只是不再落人数。</p>');
+    }
+    let out = '<p class="wj-hint">人数记在 mob-stampede 的现场账上；超过这地方的服务位上限会被截断，'
+      + '回执会明说「只来了多少」。</p>';
+    out += '<ul class="wj-list">'
+      + '<li><b>叫人来</b><span>往一处地方加人（不是「全体集合」—— 得点名去哪儿）。</span><span>'
+      + '<input class="wj-input" type="text" data-wd-field="aplace" data-wd-who="' + esc(me) + '" placeholder="' + esc('去哪儿（地名）') + '" aria-label="聚众地点">'
+      + '<input class="wj-input" type="text" data-wd-field="aadd" data-wd-who="' + esc(me) + '" placeholder="' + esc('来多少人') + '" aria-label="聚众人数">'
+      + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-assemble" data-who="' + esc(me) + '" aria-label="聚众">叫人来</button>'
+      + '</span></li>'
+      + '<li><b>把人散了</b><span>给**目标人数**（散到多少），不猜「散一半」。</span><span>'
+      + '<input class="wj-input" type="text" data-wd-field="dplace" data-wd-who="' + esc(me) + '" placeholder="' + esc('哪儿（地名）') + '" aria-label="疏散地点">'
+      + '<input class="wj-input" type="text" data-wd-field="dto" data-wd-who="' + esc(me) + '" placeholder="' + esc('散到多少人') + '" aria-label="疏散后人数">'
+      + '<input class="wj-input" type="text" data-wd-field="dquell" data-wd-who="' + esc(me) + '" placeholder="' + esc('写「压」则同时压下骚动') + '" aria-label="是否压下骚动">'
+      + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-disperse" data-who="' + esc(me) + '" aria-label="疏散">把人散了</button>'
+      + '</span></li>'
+      + '<li><b>征用</b><span>征走一处场所的物资 —— 存量与压力由 environmental-capacity 记账。</span><span>'
+      + '<input class="wj-input" type="text" data-wd-field="rres" data-wd-who="' + esc(me) + '" placeholder="' + esc('征什么（资源 id）') + '" aria-label="征用资源">'
+      + '<input class="wj-input" type="text" data-wd-field="ramt" data-wd-who="' + esc(me) + '" placeholder="' + esc('征多少') + '" aria-label="征用数量">'
+      + ' <button type="button" class="wj-btn wj-btn-sm" data-wj="do-requisition" data-who="' + esc(me) + '" aria-label="征用">征用</button>'
+      + '</span></li></ul>';
+    out += '<p class="wj-hint">写口回执里 capped / cap 一起回 —— 玩家才知道「来的不是全部」，而不是以为人没传到。</p>';
+    return sec(TITLE, out);
+  }
+
 /**
    * 打听·辟谣（v2.651.0 · OPV38-05）。
    *   它治的缺口：`hearsay-ledger` 能记版本、能按人读、能对质，**但玩家不能主动打听，

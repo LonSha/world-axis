@@ -298,7 +298,7 @@ console.log('E 注入面');
   a(/缺注入符号/.test(html) && /接线缺口/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说接线缺口');
   a(!/<section>/.test(html), 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerWorldPage.VERSION === '2.631.0', 'E3 页面自述版本 = 2.631.0');
-  a(Array.isArray(WA.playerWorldPage.IDS) && WA.playerWorldPage.IDS.length === 16, 'E4 IDS 导出十五块 id（v2.647.0 起含 seats / repair）');
+  a(Array.isArray(WA.playerWorldPage.IDS) && WA.playerWorldPage.IDS.length === 17, 'E4 IDS 导出十七块 id（v2.647.0 起含 seats / repair；v2.651.0 起含 faces38 / crowd38）');
 }
 
 // ══════════════ N 负控制（真源码破坏，两向） ══════════════

@@ -118,8 +118,8 @@ node tools/desk-coverage.js  | head -20   # → routable 242 / wired 364 / reado
 
 | 批 | 引擎（3） | 玩家面（3） | 主题 | 状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| **B1** | EXV38-01/02/03 | OPV38-01/02/03 | 形象与身份：你在别人眼里不是一串属性 | **引擎 3/3 已交付**（`identity-read` / `standing` / `disguise-write`，各带专锁）；**玩家面 1/3**（形象与观感块已上人物页；换装·易容按钮、单人行观感仍待接） |
-| **B2** | EXV38-04/05/06 | OPV38-04/05/06 | 传闻与认知：知道有时间、有来路、会过期 | 未启 |
+| **B1** | EXV38-01/02/03 | OPV38-01/02/03 | 形象与身份：你在别人眼里不是一串属性 | **已交付 6/6**（引擎 `identity-read` / `standing` / `disguise-write`；玩家面 形象块 + 行动桌换装·易容三按钮 + 人物页「谁眼里的我」；六把专锁 41/43/51/30/25 项全绿） |
+| **B2** | EXV38-04/05/06 | OPV38-04/05/06 | 传闻与认知：知道有时间、有来路、会过期 | **已交付 6/6**（引擎 `knowledge-map` / `hearsay-trace` / `probe-write`；玩家面 记忆页「谁知道什么」+ 行动桌「打听·辟谣」+ 检索页「传闻来路」；六把专锁 43/37/40/29/29/26 项全绿） |
 | **B3** | EXV38-07/08/09 | OPV38-07/08/09 | 群体与场所：人一多规则就变 | 未启 |
 | **B4** | EXV38-10/11/12 | OPV38-10/11/12 | 行动与演练：先试算再落子 | 未启 |
 | **B5** | EXV38-13/14/15 | OPV38-13/14/15 | 节奏与悬念：张弛能看见能调 | 未启 |
@@ -159,3 +159,22 @@ node tools/desk-coverage.js  | head -20   # → routable 242 / wired 364 / reado
 `tests/dead-export-ledger.json` 与 `tests/consumer-ledger.json`（+3 条 getSettings，如实登记为 settings-registry-only）走 `--update` / `--register` 重建，未手改。
 
 **顺带跟位（并如实记账，不掩盖）**：`tests/segment-extract-v2400.js` 的四条读数（测试文件面 773 → 808、面板面 19925 → 19962、panel.js 17258 → 17295、run.js 阈值 1583 → 1506）与 `tests/u4-export-lifecycle-v2191.js` 的 `KNOWN_OVERDUE_DEBT` 460 → 488 —— 其中大部分差额**发生在 HEAD 上**（V37 交付批落了文件但本锁未跟位），本批一次按实测跟到位，理由逐条写在常量上方。
+
+### B2 · 传闻与认知（v2.651.0）
+
+| 项 | 交付物 | 现场读数（可复算） |
+| :--- | :--- | :--- |
+| EXV38-04 | `engines/knowledge-map.js` + `tests/v38-ex04-v2651.js`（43 项，4 条负控制） | 把 `sharedAwareness.meta` 与 `chronicle` 的 `kind:'hearsay'` 两处来源摊成「人 × 事实」表：每格带 `since / age / certainty / evidences[]`；同一格两来源合并时 **certainty 取更弱那档**（confirmed+heard ⇒ heard）；meta 的键**只读字段不拆字符串**（缺 `other` 就跳过，不按 key 猜人名）；`fact-age` 在惰性档缺席时一律 `unclassified` 且 `levelOwner` 点名文件；零 transact、合读前后 store 快照逐字节相同 |
+| EXV38-05 | `engines/hearsay-trace.js` + `tests/v38-ex05-v2651.js`（37 项，3 条负控制） | 按 `(eventRef, listener)` 定位版本 → **链只认 owner** 的 `hearsayLedger.trace({id})`（本模块零重写链规则）→ 翻成「你 → 源头」并逐跳算失真 `{changed, driftChars}`；`unheard / missing-fields / owner-absent / owner-threw / chain-broken` 五态各自可辨，缺环原样转发 `brokenAt`；不放话「谁在撒谎」（K3 留 V39）；零 transact |
+| EXV38-06 | `engines/probe-write.js` + `tests/v38-ex06-v2651.js`（40 项，3 条负控制） | `probe({asker,target,eventRef})` 先 `heard()` 再 `version()`：对方没听说过回 `target-unheard` **且一条都不写**；同一版回 `identical` 不落盘（幂等）；`deny({who,eventRef,text,audience})` 落本人否认并逐人广播（跳过自己、超上限 `capped` 如实报）；源码零 transact / 零 draft，store 快照 `Object.freeze` 仍跑通（自己不写） |
+| OPV38-04 | `ui/pages/player-know-page.js` 的 `knowledgeBlock`（第四节「谁知道什么」） | 记忆页新增人×事实表：逐人一行、每人最多 3 件（多的写「还有 N 件没列」）、每格标来路（我以为了解 / 听来的）+ 几轮前 + 老化档，「你」单独标出；老化档缺席时**明写未装载且说明「未分档 ≠ 很旧」**；页面零写零控件 |
+| OPV38-05 | `ui/pages/player-action-page.js` 的 `probeBlock`（三处返回路径都挂）+ `ui/journal.js` 的 `do-probe` / `do-deny` 分派 | 行动桌新增「打听 · 辟谣」两块（五个 `data-wd-field` 输入 + 两个按钮）；**页面零写**，写全在 journal 分派；五种拒收（target-unheard / missing-fields / owner-absent / disabled / too-many-versions）各一句回话，三种成功（identical / probed / denied）各一句；`rebroadcast:'pending'` 照实说；广播名单按中文逗号 / 顿号 / 空格拆 |
+| OPV38-06 | `ui/panel.js` 检索页新增「传闻来路」一节（`wa-ht-ev/who/go/list/out`）+ 两处绑定 | 检索页填「哪件事 + 谁听说的」即可追出一条链：逐跳念（第几轮 / 在哪 / 听谁说 / 比源头差几字）、头部给「源头 + 共几跳 + 几人改口」；`unheard` 与 `chain-broken` 分开说，缺环带断点（第几轮、谁）并明写「不替你补一个」；真调用写全限定名（`WA.hearsayTrace.trace({`）以便引用面认定 |
+
+**装载面跟位**（本轮真动到的读数，逐条取法可复算）：
+`tests/module-registry-ledger.json` → loadOrderCount 716 / lazyCount 63 / loadedCount 730 / nsCount 738 / loadEdges 692 / callRefs 1099；
+`tests/opv29-z1-04-v2529.js`（eager 716 / 契约面 730 = 716 − 49 + 63）、`tests/settle-v2830.js`（nsCount 738 / loaded 730 / loadEdges 692 / callRefs 1099）同步跟位；
+`tests/consumer-ledger.json` +2 条（`knowledgeMap.version` / `hearsayTrace.version`，如实登记为 version-const）、`tests/dead-export-ledger.json`（dead 2264 → 2277，走 `--update` 重建，未手改）。
+
+**顺带跟位（并如实记账，不掩盖）**：`tests/segment-extract-v2400.js` 四条（测试文件面 810 → 816、面板面 19962 → 20028、panel.js 17295 → 17361、run.js 阈值 1502 → 1490）；`tests/reject-v2780.js` 新增五条见证（`probed` / `denied` / `target-unheard` / `owner-absent` / `owner-threw`），见证里把 store 读口换成内存夹具并逐字还原 —— 种子版本不落真存档。
+**B1 尾批补记**：OPV38-02 / OPV38-03 在本轮一并交付（行动桌三按钮 + 人物页「谁眼里的我」逐人前 3 位 + 3/N 覆盖数），B1 因此从 1/3 变为 3/3。

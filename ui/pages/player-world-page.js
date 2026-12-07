@@ -423,6 +423,48 @@
     return paint(ctx, counts ? cfg.title + '（' + counts.map(function (c) { return c[1]; }).join(' / ') + '）' : cfg.title, body);
   }
 
+  /**
+   * 人群态势（v2.651.0 · OPV38-07，接 EXV38-07 crowd-flow）。
+   *   它治的缺口：`mob-stampede` 把 crowdCount / panicLevel / isRioting 记在 store 里，
+   *   **但玩家只在踩踏发生之后从叙事里读到结果**。这一块把「现在挤不挤、还差多少溃决」
+   *   摆到世界页上，四句话分开说：读口缺席 / 一处都没记过 / 记过但没人 / 有人且分档。
+   */
+  function blockV38Crowd(ctx) {
+    const esc = ctx.esc;
+    const TITLE = '此刻的人群';
+    if (!WA.crowdFlow || typeof WA.crowdFlow.view !== 'function') {
+      return ctx.sec(TITLE, ctx.empty('人群读口缺席（engines/crowd-flow.js 未装载）—— 这不是「街上没人」，是接线缺口。'));
+    }
+    let v = null;
+    try { v = WA.crowdFlow.view(); } catch (e) { v = null; }
+    if (!v || typeof v !== 'object') {
+      return ctx.sec(TITLE, ctx.empty('人群读口没有返回值 —— 这是读不出来，不是没有人。'));
+    }
+    if (v.enabled === false) {
+      return ctx.sec(TITLE, ctx.empty('人群这一层在设置里被关掉了（enabled = false）—— 关掉不等于没人。'));
+    }
+    const rows = Array.isArray(v.rows) ? v.rows : [];
+    if (!rows.length) {
+      const t = String(v.text || '');
+      return ctx.sec(TITLE, ctx.empty(t.indexOf('接线缺口') >= 0 ? t
+        : '还没有一处地方记过人群 —— 人聚起来，才有得看。'));
+    }
+    const items = rows.slice(0, 5).map(function (r) {
+      const bits = [];
+      bits.push(String(r.crowd) + ' 人');
+      bits.push('恐慌 ' + String(r.panic));
+      if (r.toRiot === null || r.toRiot === undefined) bits.push('溃决阈值读不到');
+      else if (r.riot) bits.push('已溃决');
+      else bits.push('还差 ' + String(r.toRiot) + ' 点溃决（档 ' + String(r.risk) + '）');
+      if (r.barricaded) bits.push('闭锁');
+      return '<li><b>' + esc(String(r.placeId)) + '</b><span>' + esc(bits.join(' · ')) + '</span></li>';
+    }).join('');
+    return ctx.sec(TITLE + '（' + rows.length + ' 处）',
+      '<ul class="wj-list">' + items + '</ul>'
+      + '<p class="wj-hint">' + esc('这五行来自 mob-stampede 记的现场；「会不会溃决」由它判，本页只念「还差多少」。'
+        + (rows.length > 5 ? '（只列前 5 处，共 ' + rows.length + ' 处）' : '')) + '</p>');
+  }
+
   function page(s, ctx) {
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
@@ -439,6 +481,7 @@
     html += blockSeats(ctx);
     html += blockRepair(ctx);
     html += blockV38Faces(ctx);
+    html += blockV38Crowd(ctx);
     html += '<p class="wj-hint">这一页把城里正在发生、而玩家一直看不到的十六件事摆出来，'
       + '每一块只读一条读口：不替你算、不替你选、不写世界。</p>';
     return html;
@@ -450,6 +493,6 @@
   //  v2.647.0（V37 B2 残项收口）：'repair' 是第十五块（制度与修复，接 EXV37-05）。
   //  它补的是 B2 收口时留下的那一处：institution-repair 有读口、有写口、真在跑，
   //  但玩家面零引用 —— 也就是「制度会烂、也能修」这件事在界面上不存在。
-  const IDS = BLOCKS.map(function (b) { return b.id; }).concat(['aftermath', 'folklore', 'agenda', 'custom', 'routine', 'seats', 'repair', 'faces38']);
+  const IDS = BLOCKS.map(function (b) { return b.id; }).concat(['aftermath', 'folklore', 'agenda', 'custom', 'routine', 'seats', 'repair', 'faces38', 'crowd38']);
   WA.playerWorldPage = { VERSION: VERSION, page: page, BLOCKS: BLOCKS, IDS: IDS };
 })();

@@ -1,14 +1,14 @@
 {
  "version": "2.650.0",
- "loadOrderCount": 716,
+ "loadOrderCount": 719,
  "lazyCount": 63,
- "loadedCount": 730,
+ "loadedCount": 733,
  "uiCount": 49,
- "nsCount": 738,
+ "nsCount": 741,
  "totals": {
-  "loadEdges": 692,
+  "loadEdges": 698,
   "hardEdges": 0,
-  "callRefs": 1099,
+  "callRefs": 1105,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -60,6 +60,7 @@
     "engines/arc-phase.js",
     "engines/archive-hide.js",
     "engines/artifice-degradation.js",
+    "engines/assemble-write.js",
     "engines/atlas.js",
     "engines/auto-hide.js",
     "engines/autobiography-epiphany.js",
@@ -92,6 +93,7 @@
     "engines/call-timeline.js",
     "engines/campaign.js",
     "engines/capacity-audit.js",
+    "engines/capacity-read.js",
     "engines/card-file.js",
     "engines/care-chain.js",
     "engines/cartography-survey.js",
@@ -126,6 +128,7 @@
     "engines/counterfactual-sandbox.js",
     "engines/covenant-sanction.js",
     "engines/covert-espionage.js",
+    "engines/crowd-flow.js",
     "engines/ctx-boundary.js",
     "engines/day-route.js",
     "engines/deep-clean.js",
@@ -658,12 +661,14 @@
     "engines/appointment.js",
     "engines/arc-phase.js",
     "engines/artifice-degradation.js",
+    "engines/assemble-write.js",
     "engines/backstage.js",
     "engines/betrothal-alliance.js",
     "engines/branch-continuity.js",
     "engines/branch-transplant.js",
     "engines/bridge.js",
     "engines/calendar.js",
+    "engines/capacity-read.js",
     "engines/cartography-survey.js",
     "engines/cascade-bus.js",
     "engines/celestial-omens.js",
@@ -680,6 +685,7 @@
     "engines/cost-guard.js",
     "engines/counterfactual-echo.js",
     "engines/courier-dispatch.js",
+    "engines/crowd-flow.js",
     "engines/dilemma-bargain.js",
     "engines/direct-event.js",
     "engines/director-plan-log.js",
@@ -868,6 +874,7 @@
     "engines/arc-phase.js",
     "engines/archive-hide.js",
     "engines/artifice-degradation.js",
+    "engines/assemble-write.js",
     "engines/atlas.js",
     "engines/auto-hide.js",
     "engines/autobiography-epiphany.js",
@@ -897,6 +904,7 @@
     "engines/call-timeline.js",
     "engines/campaign.js",
     "engines/capacity-audit.js",
+    "engines/capacity-read.js",
     "engines/card-file.js",
     "engines/care-chain.js",
     "engines/cartography-survey.js",
@@ -929,6 +937,7 @@
     "engines/counterfactual-sandbox.js",
     "engines/covenant-sanction.js",
     "engines/covert-espionage.js",
+    "engines/crowd-flow.js",
     "engines/ctx-boundary.js",
     "engines/day-route.js",
     "engines/deep-clean.js",
@@ -13891,6 +13900,75 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_probe_write_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/crowd-flow.js": {
+   "ns": [
+    "crowdFlow"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_crowd_flow_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/capacity-read.js": {
+   "ns": [
+    "capacityRead"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_capacity_read_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/assemble-write.js": {
+   "ns": [
+    "assembleWrite"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_assemble_write_settings_v1"
    ],
    "consumedBy": []
   },

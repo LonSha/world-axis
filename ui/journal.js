@@ -1498,6 +1498,57 @@
       }
       return;
     }
+    // 聚散 · 征用（OPV38-08，v2.651.0）：与 do-probe 同规 —— 页面零写，写发生在这层。
+    //   ⚠ 截断要念：回执带 capped 时明说「只来了多少人」，否则玩家会以为人没传到。
+    //   ⚠ 疏散必须给目标人数（引擎的 missing-target 就是为这件事设的）。
+    if (a === 'do-assemble' || a === 'do-disperse' || a === 'do-requisition') {
+      e.preventDefault();
+      if (!WA.assembleWrite || typeof WA.assembleWrite.assemble !== 'function') {
+        toast('聚散写口不在场（assembleWrite 未装载）—— 接线缺口，不是没人可聚。');
+        return;
+      }
+      const who = String(t.dataset.who || '你');
+      if (t.disabled) { return; }
+      t.disabled = true;
+      let r = null;
+      if (a === 'do-assemble') {
+        const placeId = disguiseFieldOf(t, 'aplace', who);
+        const add = Number(disguiseFieldOf(t, 'aadd', who));
+        r = WA.assembleWrite.assemble({ placeId: placeId, add: add });
+      } else if (a === 'do-disperse') {
+        const placeId = disguiseFieldOf(t, 'dplace', who);
+        const toRaw = disguiseFieldOf(t, 'dto', who);
+        const quell = /压|压下去|镇压/.test(disguiseFieldOf(t, 'dquell', who));
+        r = WA.assembleWrite.disperse({ placeId: placeId, to: toRaw === '' ? NaN : Number(toRaw), quell: quell });
+      } else {
+        const resourceId = disguiseFieldOf(t, 'rres', who);
+        const amount = Number(disguiseFieldOf(t, 'ramt', who));
+        r = WA.assembleWrite.requisition({ resourceId: resourceId, amount: amount });
+      }
+      t.disabled = false;
+      render();
+      if (!r || r.ok !== true) {
+        const why = String((r && (r.reason || r.refusal)) || 'no-return');
+        if (why === 'missing-place') { toast('没办成：没写去哪儿 —— 聚散都得点名一处地方。'); }
+        else if (why === 'bad-amount') { toast('没办成：人数 / 数量得是一个大于 0 的数。'); }
+        else if (why === 'missing-target') { toast('没办成：疏散要给**散到多少人**（不猜「散一半」）。'); }
+        else if (why === 'missing-resource') { toast('没办成：要写征什么（资源 id）。'); }
+        else if (why === 'owner-absent') { toast('写口没接上：' + String((r && r.file) || 'engines/mob-stampede.js') + ' 不在场。'); }
+        else if (why === 'disabled') { toast('这一层被关掉了（enabled = false）—— 打开开关才谈聚散。'); }
+        else { toast('没办成：' + why); }
+        return;
+      }
+      if (r.reason === 'assembled') {
+        toast(String(r.hint || '人来了。'));
+      } else if (r.reason === 'dispersed') {
+        toast(String(r.hint || '散了。'));
+      } else if (r.reason === 'requisitioned') {
+        toast(String(r.hint || '征到了。'));
+      } else {
+        toast('办成了。');
+      }
+      return;
+    }
     if (a === 'do-bargain') {
       e.preventDefault();
       const mode = String(t.dataset.mode || '');

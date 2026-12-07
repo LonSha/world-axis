@@ -1962,6 +1962,13 @@
     'engines/knowledge-map.js',   // EXV38-04 认知地图（人×事实，只读派生）
     'engines/hearsay-trace.js',   // EXV38-05 传闻溯源（派生链 + 失真字数）
     'engines/probe-write.js',     // EXV38-06 打探/辟谣写口（透传 owner）
+    // v2.651.0（V38-B3）：群体与场所三台。同样进首帧档 —— 世界页 / 行动桌 / 地图页三块真读它们。
+    //   crowd-flow 只读 mob-stampede 落的 owner 状态（store 顶层 mobStampede.places）；
+    //   capacity-read 合读 service-network 与 environmental-capacity；
+    //   assemble-write 的写全部转发 owner（零 transact、零 draft）。
+    'engines/crowd-flow.js',      // EXV38-07 人群态势（只读派生）
+    'engines/capacity-read.js',   // EXV38-08 场所承载（只读合读）
+    'engines/assemble-write.js',  // EXV38-09 聚散/征用写口（透传 owner）
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的

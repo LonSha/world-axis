@@ -566,6 +566,34 @@ function runWitness(WA, opts) {
       });
     }
   }
+  // ── v2.651.0（V38 B3）：assemble-write 的三个码 ──────────────────────
+  //   为什么要见证：聚散写口的成功面（dispersed / requisitioned）与缺字段拒收
+  //   （missing-resource）都只有一条路径能跑到；不跑一次，就分不清「码在纸上」与「码在流程里」。
+  //   做法：把两个 owner 临时换成记账桩（写完**逐字还原**），不碰真存档。
+  {
+    const AW = WA.assembleWrite;
+    if (AW && typeof AW.disperse === 'function') {
+      const keptCrowd = WA.mobStampede;
+      const keptEnv = WA.envCapacity;
+      want('dispersed', 'V38 B3：疏散按目标人数落盘（写转发 owner，回 dispersed）');
+      trip('dispersed', function () {
+        try {
+          WA.mobStampede = { setCrowdDensity: function (p, n) { return { ok: true, placeId: p, crowdCount: n }; },
+            quellMob: function () { return { ok: true }; } };
+          return AW.disperse({ placeId: '见证广场', to: 3 }).reason;
+        } finally { WA.mobStampede = keptCrowd; }
+      });
+      want('missing-resource', 'V38 B3：不写征什么 ⇒ 如实拒收（不猜一个资源 id）');
+      trip('missing-resource', function () { return AW.requisition({ amount: 2 }).reason; });
+      want('requisitioned', 'V38 B3：征用转发 envCapacity.withdraw 并回 requisitioned');
+      trip('requisitioned', function () {
+        try {
+          WA.envCapacity = { withdraw: function () { return { ok: true, stock: 1 }; } };
+          return AW.requisition({ resourceId: '见证粮', amount: 2 }).reason;
+        } finally { WA.envCapacity = keptEnv; }
+      });
+    }
+  }
   // v2.645.0（R338）：静默期拒收的码。**它原本叫 `quiet`** —— 与成功面既有的 `quiet`
   //   （`engines/day-route.js` 的「这一段真的没人动」= 正常态）**同名异义**。全量回归当场
   //   把它从成功面拽到拒收面（同一符号有 falseSites 就整条算拒收），于是 `explain('quiet')`

@@ -1324,6 +1324,10 @@ const LOAD = [
   'engines/knowledge-map.js',
   'engines/hearsay-trace.js',
   'engines/probe-write.js',
+  // v2.651.0（V38-B3）：群体与场所三台（与 index.js LOAD_ORDER 同序）。
+  'engines/crowd-flow.js',
+  'engines/capacity-read.js',
+  'engines/assemble-write.js',
   // v2.624.0（MY-1）：跨簿翻阅器。与 index.js LOAD_ORDER 同批 —— 排在 deck 之后，
   //   否则本文件装载期虽不读 deck，首次渲染会拿到空清单（engine-absent）。
   'engines/player-ledger.js',
@@ -23878,6 +23882,13 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v38-op04-v2651.js');  // OPV38-04 认知地图（人×事实表上记忆页）
     await runScript('./v38-op05-v2651.js');  // OPV38-05 打探/辟谣（行动桌两个按钮 + 五种拒收逐条回话）
     await runScript('./v38-op06-v2651.js');  // OPV38-06 传闻来路（检索页逐跳念 + 断点）
+    // V38 B3（v2.651.0）：群体与场所三台 + 三个玩家面块（EXV38-07/08/09 · OPV38-07/08/09）。
+    await runScript('./v38-ex07-v2651.js');   // EXV38-07 人群态势（还差多少溃决 / 阈值读不到就留空）
+    await runScript('./v38-ex08-v2651.js');   // EXV38-08 场所承载（服务位 / 缺口点名到原因）
+    await runScript('./v38-ex09-v2651.js');   // EXV38-09 聚散/征用写口（截断要报 / 疏散给目标人数）
+    await runScript('./v38-op07-v2651.js');   // OPV38-07 人群态势上世界页
+    await runScript('./v38-op08-v2651.js');   // OPV38-08 聚散/征用上行动桌（三按钮 + 六种拒收）
+    await runScript('./v38-op09-v2651.js');   // OPV38-09 承载力上地图页（缺什么连原因一起念）
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');

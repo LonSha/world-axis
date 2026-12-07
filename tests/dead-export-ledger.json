@@ -858,6 +858,38 @@
       "tref": 1,
       "own": 3
     },
+    "assembleWrite.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/assemble-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "assembleWrite.reset": {
+      "reason": "self-only",
+      "detail": "engines/assemble-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/assemble-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "assembleWrite.setSettings": {
+      "reason": "self-only",
+      "detail": "engines/assemble-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/assemble-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "assembleWrite.stat": {
+      "reason": "self-only",
+      "detail": "engines/assemble-write.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/assemble-write.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 49
+    },
     "attireState.canChange": {
       "reason": "self-only",
       "detail": "engines/attire-state.js 内部自用、外部零引用（过度导出）",
@@ -2089,6 +2121,38 @@
       "refs": 0,
       "tref": 2,
       "own": 3
+    },
+    "capacityRead.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/capacity-read.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "capacityRead.reset": {
+      "reason": "self-only",
+      "detail": "engines/capacity-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/capacity-read.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "capacityRead.setSettings": {
+      "reason": "self-only",
+      "detail": "engines/capacity-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/capacity-read.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "capacityRead.stat": {
+      "reason": "self-only",
+      "detail": "engines/capacity-read.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/capacity-read.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 13
     },
     "cartographySurvey.getSettings": {
       "reason": "unwired",
@@ -3769,6 +3833,38 @@
       "refs": 0,
       "tref": 0,
       "own": 3
+    },
+    "crowdFlow.getSettings": {
+      "reason": "self-only",
+      "detail": "engines/crowd-flow.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-flow.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "crowdFlow.reset": {
+      "reason": "self-only",
+      "detail": "engines/crowd-flow.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-flow.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "crowdFlow.setSettings": {
+      "reason": "self-only",
+      "detail": "engines/crowd-flow.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-flow.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "crowdFlow.stat": {
+      "reason": "self-only",
+      "detail": "engines/crowd-flow.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-flow.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 11
     },
     "crowdPanic.resetAll": {
       "reason": "self-only",
@@ -9106,14 +9202,6 @@
       "tref": 1,
       "own": 3
     },
-    "mobStampede.getSettings": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
-      "src": "engines/mob-stampede.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 1
-    },
     "mobStampede.quellMob": {
       "reason": "test-only",
       "detail": "engines/mob-stampede.js 内部自用、外部零引用（过度导出）",
@@ -9128,14 +9216,6 @@
       "src": "engines/mob-stampede.js",
       "refs": 0,
       "tref": 1,
-      "own": 3
-    },
-    "mobStampede.setCrowdDensity": {
-      "reason": "test-only",
-      "detail": "engines/mob-stampede.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/mob-stampede.js",
-      "refs": 0,
-      "tref": 2,
       "own": 3
     },
     "modelCatalog.getSettings": {
@@ -18270,6 +18350,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1055
+    "dataOnly": 1058
   }
 }
