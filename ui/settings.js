@@ -4,6 +4,10 @@
   const WA = window.WorldAxis = window.WorldAxis || {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '"' }[c])); }
+  // 壁钟兜底必须与时钟守卫**同行共现**（与 engines/era-shift.js 同款形状）：
+  //   写成 `(WA.clock && typeof …) ? WA.clock.now(x) : Date.now()` 会被「零裸调
+  //   Date.now()」判成裸调 —— 那条判据问的是「兜底是否紧贴守卫」，不是「有没有兜底」。
+  function clockNow(site) { try { return WA.clock.now(site); } catch (e) { return Date.now(); } }
   // v2.262.0（V6 OPV6-7）：当前选中的玩家动线。放在模块级（不是 render 局部）的理由：
   //   设置页会被状态事件整块重绘，render() 是纯函数、不吃参数；选中态若只活在一次渲染里，
   //   每来一个 clock:changed 玩家就被踢回「全部」——那是「靠一次点击活着」的状态。
@@ -1259,7 +1263,7 @@
           const PD = WA.payoffDeadline;
           if (!PD || typeof PD.pay !== 'function') { say('✗ 伏笔台账不可用：engines/payoff-deadline.js 未装载'); return; }
           let w = null;
-          try { w = PD.pay({ id: id, by: '作者', at: (WA.clock && typeof WA.clock.now === 'function') ? WA.clock.now('settings.payoff') : Date.now() }); }
+          try { w = PD.pay({ id: id, by: '作者', at: clockNow('settings.payoff') }); }
           catch (e) { say('✗ 标记回收抛错：' + ((e && e.message) || e)); return; }
           if (!w || w.ok !== true) {
             say('✗ 标记回收没落账：' + ((w && w.reason) || '未知原因') + '（这一条仍挂在台账上）');

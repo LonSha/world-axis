@@ -38,9 +38,11 @@
     return String(v == null ? '' : v).slice(0, max || 40);
   }
   function numOf(v) { const n = Number(v); return isFinite(n) ? n : null; }
+  // 壁钟兜底必须与时钟守卫**同行共现**（与 engines/era-shift.js 同款形状）：
+  //   写成三元式会被「零裸调 Date.now()」判成裸调，而判据要问的是
+  //   「这个兜底是不是紧贴时钟守卫」，不是「有没有 Date.now」—— 兜底本身是必要的。
   function nowAt() {
-    try { return (WA.clock && typeof WA.clock.now === 'function') ? WA.clock.now('eventCollision') : Date.now(); }
-    catch (e) { return Date.now(); }
+    try { return WA.clock.now('eventCollision'); } catch (e) { return Date.now(); }
   }
   function readAll() {
     try {

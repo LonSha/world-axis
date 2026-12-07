@@ -41,6 +41,13 @@
       schemaVersion: SCHEMA_VERSION,
       memoryWear: { "items": {} },   // 2.648.0（EXV37-12）：可磨损记忆条目；上限 200（见 __BOUNDED_CAPS / evict.SITES）
       memeContagion: { "memes": {} },   // 2.648.0（EXV37-11）：种子念头容器；上限 40 条（见 __BOUNDED_CAPS / evict.SITES）
+      //   v2.650.0（V37 B5/B6 引擎侧）：三台引擎各有一份只属于自己的现场账。
+      //   登记 ≠ 物化这条纪律的反面同样成立 —— **物化先行**：写完才发现在骨架外，
+      //   `tests/world-state-materialization-regression.js` 会在第一次 transact 就断言失败
+      //   （实测：`engines/era-shift.js::eraShift` 直接 ERR_ASSERTION 把进程带走）。
+      eraShift: {},                          // 时代切换：{ current, shifts[] }（上限见引擎 maxShifts，写入侧自裁剪）
+      intervention: {},                      // 干预账：{ denominat, numerator, ratio }（比率 0÷0 ⇒ null，不许冒充 0）
+      payoffDeadline: {},                    // 埋了就要还：{ rows[], stat }（上限 maxRows，写入侧自裁剪）
       injuryState: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
       haulRisk: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
       insolvency: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
