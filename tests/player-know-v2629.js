@@ -146,10 +146,9 @@ function critNullVsZeroBlock(code) {
   } catch (e) { return false; }
 }
 function critNoNameNotSameAsNoBelief(code) {
-  try {
-    const r = render(code, { name: '' });
-    return /拿不到你的名字/.test(r.html) && !/没有你还没纠正的判断/.test(r.html);
-  } catch (e) { return false; }
+  const r = render(code, { name: '' });
+  return r.WA.misbelief.calls === 0 && /误信账是按人取的/.test(r.html)
+    && /拿不到你的名字/.test(r.html) && !/没有你还没纠正的判断/.test(r.html);
 }
 function critActorMissingReadsCode(code) {
   try {
@@ -349,8 +348,10 @@ function withBroken(mutator, fn) {
     critNullVsZeroBlock);
   a(r3.changed, 'N3a 破坏锚点（block=null 那一支）命中');
   a(r3.out === false, 'N3 破坏后 C14「没构建过 ≠ 提了 0 条」判据必须现形');
+  a(critNoNameNotSameAsNoBelief(read(PAGE_REL)), 'N4 基线：无姓名时说明误信账不可查，且不查询');
+  // 其他区块也有 if (!me)；用误信账标题限定要改的分支。
   const r4 = withBroken(
-    src => src.replace('if (!me) {', 'if (false) {'),
+    src => src.replace(/if \(!me\)(?=\s*\{\s*html \+= sec\('你以为的')/, 'if (false)'),
     critNoNameNotSameAsNoBelief);
   a(r4.changed, 'N4a 破坏锚点（拿不到名字那一支）命中');
   a(r4.out === false, 'N4 破坏后 C12/C13「拿不到名字 ≠ 没有误信」判据必须现形');
