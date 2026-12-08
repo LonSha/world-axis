@@ -161,9 +161,9 @@
       assert.ok(line.indexOf(tok) >= 0, rel + ':' + ln + ' 丢掉了主体词 ' + tok);
     });
   });
-  ok('B4 占位示例不报（现场 1 条：ui/console.js 的 engines/xxx.js）', function () {
-    assert.strictEqual(LIVE.placeholder.length, 1, '占位条数 ' + LIVE.placeholder.length);
-    assert.ok(LIVE.placeholder[0].ref.indexOf('xxx') >= 0);
+  ok('B4 只认控制台和手札的两个引擎占位示例', function () {
+    assert.deepStrictEqual(LIVE.placeholder.map(x => x.site.replace(/:\d+$/, '') + ':' + x.ref).sort(),
+      ['ui/console.js:engines/xxx.js', 'ui/journal.js:engines/xxx.js']);
   });
   ok('B5 历史引用不报（现场 2 条：clock 的 core/replay.js 与 index 的 engines/inspector.js）', function () {
     assert.strictEqual(LIVE.history.length, 2, '历史条数 ' + LIVE.history.length);

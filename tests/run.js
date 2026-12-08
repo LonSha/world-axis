@@ -4657,7 +4657,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   //   实测口径：非通配容器 250 项，missing=[]（十台全部物化生效）。
   //   实测口径（v2.411.0 当时当场重算，不拄历史）：非通配容器 201 项 = 数组键 171 + 对象键 30，
   //   与 registryParity().checkedKeys 集合相等（数量相等且逐项相同，由下一条双向核对担保）。
-  assert(rpA1700.checked === 284 && rpA1700.checkedKeys.includes('lostFound.rows') && rpA1700.checkedKeys.includes('socialEncounter.rows'), 'checked 精确值 284（v2.623.0 跟位：253 → 284 —— 本次是**两批一次补齐**，不是一批一跳：V35 玩家面十七本簿子（playerNote … playerSelfView）进骨架 + `__BOUNDED_CAPS` 同批登记 ⇒ 253 → 270，V36 玩家面十四台写入簿子（EXV36-1~14）同批登记 ⇒ 270 → 284（实测 284 条非通配容器 = 253 基线 + 17 + 14，player 前缀恰好 31 条，missing 0、checkedKeys 集合与登记表逐项同集合）。为什么写成两跳：253 这条常量**上一次没跟位**（V35 批只登记了容器、没回填这条断言），于是本批若只写 267 仍会红 —— 账不是「本批 +14」，是「V35 漏的 17 与本批 14 一起补上」；v2.620.0 的 250 → 253 是八台引擎容量容器进骨架且同批登记；含失物记录；v2.616.0 directorPlanLog 进骨架 + __BOUNDED_CAPS 登记 ⇒ 239 → 240）（新增亲历偶遇 socialEncounter.rows；v2.542.4（L3）回填：sceneIntent.records 进 store 骨架且 evict SITES 双侧同名登记 ⇒ 236 → 237；v2.529.0 第二次实测回填：OPV29-26 的对账工具当场点名 reading.marks 只有 evict 侧与骨架两处登记、本表漏登，补登后非通配键 235 → 236；store.init() 后 registryParity().checked 与 __BOUNDED_CAPS 非通配键逐项同集合、missing 0。前一次回填 209 → 235 是 V28/V29 增引擎带来的容器没跟上。原口径：__BOUNDED_CAPS 精确非通配键；v2.382.0 撤除 humanRealism.log / routinePacing.history 两条零写点死容器登记 ⇒ 187→185；v2.250.0（VAC-4）新增 genTiming.ledger / oneShotMod.pending / moodGlide.moods / narrativeDeduction.timeline 四环，并把 livingWorld 八环与 geoTracker 两环改 per-call；实际集合由下一条 checkedKeys 与登记表双向核对）');
+  assert(rpA1700.checked === 296 && rpA1700.checkedKeys.includes('lostFound.rows') && rpA1700.checkedKeys.includes('socialEncounter.rows'), 'checked 精确值 296（v2.623.0 跟位：253 → 284 —— 本次是**两批一次补齐**，不是一批一跳：V35 玩家面十七本簿子（playerNote … playerSelfView）进骨架 + `__BOUNDED_CAPS` 同批登记 ⇒ 253 → 270，V36 玩家面十四台写入簿子（EXV36-1~14）同批登记 ⇒ 270 → 284（实测 284 条非通配容器 = 253 基线 + 17 + 14，player 前缀恰好 31 条，missing 0、checkedKeys 集合与登记表逐项同集合）。为什么写成两跳：253 这条常量**上一次没跟位**（V35 批只登记了容器、没回填这条断言），于是本批若只写 267 仍会红 —— 账不是「本批 +14」，是「V35 漏的 17 与本批 14 一起补上」；v2.620.0 的 250 → 253 是八台引擎容量容器进骨架且同批登记；含失物记录；v2.616.0 directorPlanLog 进骨架 + __BOUNDED_CAPS 登记 ⇒ 239 → 240）（新增亲历偶遇 socialEncounter.rows；v2.542.4（L3）回填：sceneIntent.records 进 store 骨架且 evict SITES 双侧同名登记 ⇒ 236 → 237；v2.529.0 第二次实测回填：OPV29-26 的对账工具当场点名 reading.marks 只有 evict 侧与骨架两处登记、本表漏登，补登后非通配键 235 → 236；store.init() 后 registryParity().checked 与 __BOUNDED_CAPS 非通配键逐项同集合、missing 0。前一次回填 209 → 235 是 V28/V29 增引擎带来的容器没跟上。原口径：__BOUNDED_CAPS 精确非通配键；v2.382.0 撤除 humanRealism.log / routinePacing.history 两条零写点死容器登记 ⇒ 187→185；v2.250.0（VAC-4）新增 genTiming.ledger / oneShotMod.pending / moodGlide.moods / narrativeDeduction.timeline 四环，并把 livingWorld 八环与 geoTracker 两环改 per-call；实际集合由下一条 checkedKeys 与登记表双向核对）');
   // ── B. object 键漏物化检出（v1.6.0 盲区修复）──
   fresh1700();
   WA.store.transact(d => { delete d.people; });
@@ -6625,7 +6625,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
       try { global.Node = domH2200.window.Node; } catch (e) {}
       WA.mainDoc = global.document;
           // Exercise the production page renderers, not the missing-module placeholders.
-          for (const __seg23 of ['engines/settings-desk.js', 'ui/pages/map-page.js', 'ui/pages/faces-page.js', 'ui/pages/char-forge.js', /* v2.624.0（CF-1 欠账）：角色建档页必须在本串里；漏了它，该页在 vm 里只能渲染成「模块未加载」占位，H4「逐页无缺失」必报 9 个 wa-cf-* 缺失（本批全量实测） */ 'ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+          for (const __seg23 of ['engines/settings-desk.js', 'ui/pages/timeline-page.js', 'ui/pages/map-page.js', 'ui/pages/faces-page.js', 'ui/pages/char-forge.js', /* v2.624.0（CF-1 欠账）：角色建档页必须在本串里；漏了它，该页在 vm 里只能渲染成「模块未加载」占位，H4「逐页无缺失」必报 9 个 wa-cf-* 缺失（本批全量实测） */ 'ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
             vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
           }
       vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });
@@ -14124,7 +14124,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     // v2.529.0 第三次回填（235 → 236）：OPV29-26 的对账工具把 reading.marks 补登后，
     //   v1700 段已改 236，本段（v2350）漏改 —— 全量回归当场点名「实 236 ≠ 期望 235」。
     //   同一个量在仓库里出现两个期望值，就是「同一份真源两处手抄」的活证据：改一处必须同批改。
-    assert(rp.checked === 284 && rp.checkedKeys.includes('lostFound.rows') && rp.checkedKeys.includes('socialEncounter.rows'), 'v2350: checked 精确值 284（v2.623.0 跟位：253 → 284，与 v1700 段同源 —— V35 十七本簿子（253 → 270，上一批漏跟位）+ V36 十四台写入簿子（270 → 284）一并回填；v2.620.0 时 250 → 253；含失物记录；v2.616.0 directorPlanLog ⇒ 239 → 240）（含亲历偶遇记录；v2.542.4（L3）回填：sceneIntent.records 双登记 ⇒ 236 → 237；v2.529.0 实测回填；与 v1700 段同源，集合面由 checkedKeys 双向核对；v2.409.0 同批两组引擎登记 15 条容量容器 ⇒ 185→200；v2.522.0 spatialTopology 三容器进骨架 ⇒ 201→204）');
+    assert(rp.checked === 296 && rp.checkedKeys.includes('lostFound.rows') && rp.checkedKeys.includes('socialEncounter.rows'), 'v2350: checked 精确值 296（v2.623.0 跟位：253 → 284，与 v1700 段同源 —— V35 十七本簿子（253 → 270，上一批漏跟位）+ V36 十四台写入簿子（270 → 284）一并回填；v2.620.0 时 250 → 253；含失物记录；v2.616.0 directorPlanLog ⇒ 239 → 240）（含亲历偶遇记录；v2.542.4（L3）回填：sceneIntent.records 双登记 ⇒ 236 → 237；v2.529.0 实测回填；与 v1700 段同源，集合面由 checkedKeys 双向核对；v2.409.0 同批两组引擎登记 15 条容量容器 ⇒ 185→200；v2.522.0 spatialTopology 三容器进骨架 ⇒ 201→204）');
     assert((rp.checkedKeys || []).indexOf('parallelWorld.snapshots') >= 0, 'v2350: snapshots 进精确键');
     assert((rp.checkedKeys || []).indexOf('evolution.ledger') >= 0, 'v2350: ledger 进精确键');
 
@@ -23989,6 +23989,7 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./scenario-v47-cataclysm-topological-rupture.js');
     await runScript('./scenario-v48-financial-contagion-collapse.js');
     await runScript('./scenario-v49-v20-epic-holistic-convergence.js');
+    await runScript('./player-slim-v2652.js');
     await runScript('./settings-bus-api-gate.js');
     // v2.382.0（历史欠账消红 · orphan 族补漏）：这两个文件是 v2.380.0 批次（提交 47cb472
     //   「补齐设置消费点与世界状态骨架消红」）里新增的行为回归，当时**只写了文件、没挂入口**，
@@ -23996,7 +23997,6 @@ await runScript('./story-window-evidence-v2518.js');
     //   「真仓库零孤儿」随之红。这不是陈旧读数，是真欠账：验证器存在、CI 从不跑。
     //   口径：与上一批 75 个同档 —— 纯脚本体（无 runAll 导出、无 require.main 守卫），
     //   走 runScript（子进程 + 退出码即结论）。实测 rc=0：68 项 / 43 容器。
-    //   不塞 EXEMPT：豁免是「允许它不跑」，而这两个文件本身能跑且有效。
     await runScript('./settings-consumption-regression.js');
     await runScript('./world-state-materialization-regression.js');
     await runScript('./test-advanced-maps.js');

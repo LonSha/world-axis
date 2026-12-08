@@ -3,7 +3,7 @@
  *
  * ── 它治什么（缺口，开工前实测）──────────────────────────────────────
  *   `engines/collateral-rupture.js` 只判「抵押物爆没爆」，`engines/credit-ledger.js`
- *   只记「谁欠谁多少」，`engines/debt.js` 只管催。三台之间**没有清算**：
+ *   只记「谁欠谁多少」，`engines/blackmarket-usury.js` 处理高利贷追偿。三台之间**没有清算**：
  *   实测 `grep -rn 'liquidate\|清算\|bankrupt' engines/*.js` 只在杂项表里命中过字面，
  *   没有任何一台真的「把东西拿走、按顺序分掉、然后给人一个说法」。
  *   后果三条：

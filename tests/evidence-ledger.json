@@ -4,9 +4,9 @@
   "counts": {
     "total": 837,
     "verified": 28,
-    "wired": 752,
+    "wired": 753,
     "consumed": 7,
-    "unwired": 50,
+    "unwired": 49,
     "browser": 0,
     "headlessGate": 30,
     "headlessLock": 465,
@@ -4985,7 +4985,7 @@
     },
     {
       "file": "tests/module-cycle-gate-v2107.js",
-      "sha": "5c1bd069f667",
+      "sha": "21aa8047f0ee",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2107",
@@ -6755,7 +6755,7 @@
     },
     {
       "file": "tests/path-face-v2609.js",
-      "sha": "45ebe9d5061a",
+      "sha": "16f2593f206a",
       "version": "2.609.0",
       "versionSource": "title",
       "fileAnchor": "2609",
@@ -7305,12 +7305,15 @@
       "versionSource": "title",
       "fileAnchor": "2652",
       "commit": "87f067dd",
-      "wired": null,
+      "wired": {
+        "form": "runScript",
+        "line": 23992
+      },
       "consumedBy": [],
       "env": "headless-script",
       "runnable": false,
       "runnableExports": [],
-      "acceptance": "unwired"
+      "acceptance": "wired"
     },
     {
       "file": "tests/player-stitch-v2643.js",
@@ -11028,7 +11031,7 @@
     },
     {
       "file": "tests/segment-extract-v2400.js",
-      "sha": "46a1c9560b05",
+      "sha": "d2f20a3f1733",
       "version": "2.400.0",
       "versionSource": "title",
       "fileAnchor": "2400",
@@ -11097,7 +11100,7 @@
       "commit": "47cb4729",
       "wired": {
         "form": "runScript",
-        "line": 23992
+        "line": 23993
       },
       "consumedBy": [],
       "env": "headless-gate",
