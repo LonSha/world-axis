@@ -6625,7 +6625,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
       try { global.Node = domH2200.window.Node; } catch (e) {}
       WA.mainDoc = global.document;
           // Exercise the production page renderers, not the missing-module placeholders.
-          for (const __seg23 of ['engines/settings-desk.js', 'ui/pages/timeline-page.js', 'ui/pages/map-page.js', 'ui/pages/faces-page.js', 'ui/pages/char-forge.js', /* v2.624.0（CF-1 欠账）：角色建档页必须在本串里；漏了它，该页在 vm 里只能渲染成「模块未加载」占位，H4「逐页无缺失」必报 9 个 wa-cf-* 缺失（本批全量实测） */ 'ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+          for (const __seg23 of ['engines/settings-desk.js'].concat(uiFilesH.filter(f => f.startsWith('ui/pages/')))) {
             vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
           }
       vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });

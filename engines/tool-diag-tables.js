@@ -1237,7 +1237,8 @@
     ];
 
   const UI_BINDINGS = [
-    { page: 'map', ids: ['wa-map-gen','wa-map-scan','wa-map-plan','wa-map-check','wa-map-clear','wa-map-set','wa-map-w','wa-map-h','wa-map-export','wa-map-json'], cond: ['wa-map-last','wa-map-out','wa-map-absent','wa-map-empty','wa-map-noviewport','wa-map-canvas','wa-map-page-absent'] },
+    { page: 'map', ids: ['wa-map-gen','wa-map-scan','wa-map-plan','wa-map-check','wa-map-clear','wa-map-set','wa-map-w','wa-map-h','wa-map-export','wa-map-json'],
+      cond: ['wa-map-last','wa-map-out','wa-map-absent','wa-map-empty','wa-map-noviewport','wa-map-canvas','wa-map-page-absent','wa-cap-absent','wa-cap-empty'] },
     { page: 'faces', ids: ['wa-faces-apply','wa-faces-kw','wa-faces-limit','wa-faces-only','wa-faces-reload'], cond: ['wa-faces-out','wa-faces-absent','wa-faces-head','wa-faces-dup','wa-faces-list','wa-faces-count','wa-faces-page-absent'] },
     // v2.624.0（CF-1）：角色建档台。ids = 9 个真控件（2 textarea / 3 input / 4 button）；
     //   cond = 缺席与结果出口（只有引擎/页面缺席或按下按钮后才出现的节点）。
@@ -1545,7 +1546,7 @@
       // v2.87.0 B7：题材规则组合区。题材模块未加载时整段不渲染（空占位），故同样归入 cond层：
       //   存在时必须渲染且必须有绑定（否则「控件在、点了没反应」在新出口上无人发现）。
       'wa-theme-preview', 'wa-theme-apply', 'wa-theme-clear', 'wa-theme-out'],
-      cond: ['wa-beat-next', 'wa-plan-clear'] },
+      cond: ['wa-beat-next', 'wa-plan-clear', 'wa-pw-absent', 'wa-pw-out'] },
     // v2.87.0 B6：因果工作台区（事件页因果区末）。四个只读口 + 干预预览：
     //   stateView / rehearse / conflicts / evidence / previewIntervention 均由本区真消费，
     //   这是它们不是死导出的唯一理由。
@@ -1750,7 +1751,8 @@
       // v2.278.0（V7 OPV7-3）：驱动者台账的两枚 —— 一枚只读（每台机制归到哪一档、凭什么），
       //   一枚是总开关（关掉后这一栏不参与任何面）。开关不改任何引擎的 enabled，只决定
       //   「要不要读这份台账」，开关面归 capabilityTier 管。本版补登记（v2.278 漏登）。
-      'wa-bt-driver', 'wa-bt-driver-sw'],
+      'wa-bt-driver', 'wa-bt-driver-sw', 'wa-tc-sample', 'wa-tc-curve', 'wa-tc-out'],
+      cond: ['wa-tc-absent'],
       dynamic: ['wa-bt-out'] },
     // v2.199.0（Y2）：章节生成工作台六枚控件。同口径「渲染 + 绑定 + 守卫登记」三件齐做。
     //   id 前缀 `wa-chw-` 是**独占**的：v2.87.0 的因果工作台已占 `wa-cw-*`
@@ -2020,7 +2022,11 @@
       //   是玩家面稳定的出口。把它们放进 ids 会让「逐页无缺失」在开发者模式下恒假，
       //   放进 cond 又会让「这三种东西为什么有时不在」失去可分辨性。故单列一层。
       player: ['wa-set-devmode', 'wa-set-simple-mode', 'wa-set-simple-save'],
-      cond: ['wa-set-tier-rollback', 'wa-prm-find', 'wa-prm-repl', 'wa-prm-add', 'wa-prm-reset', 'wa-prm-import', 'wa-prm-json', 'wa-prm-out'] },
+      cond: ['wa-set-tier-rollback', 'wa-prm-find', 'wa-prm-repl', 'wa-prm-add', 'wa-prm-reset', 'wa-prm-import', 'wa-prm-json', 'wa-prm-out',
+        'wa-set-use-absent', 'wa-set-use-hot', 'wa-set-use-cold', 'wa-set-use-advice',
+        'wa-set-diff-absent', 'wa-set-diff-threw', 'wa-set-diff-off', 'wa-set-diff-unsettled', 'wa-set-diff-span', 'wa-set-diff-lines', 'wa-set-diff-same',
+        'wa-set-payoff-absent', 'wa-set-payoff-threw', 'wa-set-payoff-off', 'wa-set-payoff-counts',
+        'wa-set-payoff-overdue', 'wa-set-payoff-none', 'wa-set-payoff-unmeasured'] },
     // v2.33.0: 记忆页 / 注入页——本版把「能力面」第一次接到「呈现面」：memory（92 方法，
     //   全库最大单体）与 timeline（记忆溯源）此前产品 UI 零入口。两页控件一并纳管，
     //   否则「渲染了但绑定写错 id」这类断裂在新增出口上无人发现（同 v2.2.0 设置页教训）。
@@ -2029,11 +2035,19 @@
     //   它们由 `ui/pages/timeline-page.js` 的 `bind()` 按 id 取（刷新 / 只看缺口 /
     //   幕间推进 / 幕间天数），B6 把「插曲推进」接到这一页时漏登记 ——
     //   `tools/ledger-audit.js` 的 UI_BINDINGS 面在 OPV37-10/11 收口时逮到。
-    { page: 'timeline', ids: ['wa-tl-refresh', 'wa-tl-gaps', 'wa-tl-interlude-run', 'wa-tl-interlude-days'] },
+    { page: 'timeline', ids: ['wa-tl-refresh', 'wa-tl-gaps', 'wa-tl-root', 'wa-tl-last',
+        'wa-era-cycle', 'wa-era-region', 'wa-era-paths', 'wa-era-read', 'wa-era-stat', 'wa-era-reset', 'wa-era-out'],
+      // 只看缺口时不渲染幕间区；纪元读块由 panel 在页面主体之后独立挂载。
+      cond: ['wa-tl-page-absent', 'wa-era-absent', 'wa-tl-interlude-run', 'wa-tl-interlude-days', 'wa-tl-ledger-off',
+        'wa-tl-cols', 'wa-tl-verdict', 'wa-tl-story', 'wa-tl-season', 'wa-tl-era-now', 'wa-tl-rail-empty',
+        'wa-tl-rail', 'wa-tl-rail-count', 'wa-tl-payoff', 'wa-tl-payoff-list', 'wa-tl-interlude-out',
+        'wa-tl-interlude', 'wa-tl-gaps-list', 'wa-tl-gaps-none'] },
+    { page: 'world', ids: [], cond: ['wa-wc-block-absent', 'wa-wc-meter', 'wa-wc-empty', 'wa-wc-unranked', 'wa-wc-cut-note'] },
     { page: 'enemies', ids: ['wa-en-out'] },
     // v2.34.0: 平行世界页（静态控件；data-pwnrm/data-pwmod 为数据驱动动态按钮，随渲染数量变化，不入静态守卫）
-    { page: 'parallel', ids: ['wa-pw-enable', 'wa-pw-mode', 'wa-pw-int', 'wa-pw-dice', 'wa-pw-detail', 'wa-pw-save', 'wa-pw-advance', 'wa-pw-prompt', 'wa-pw-block', 'wa-pw-npc-name', 'wa-pw-npc-goal', 'wa-pw-npc-add', 'wa-pw-out', 'wa-pw-snap-label', 'wa-pw-snap-save'],
-      cond: [] },
+    { page: 'parallel', ids: ['wa-pw-enable', 'wa-pw-mode', 'wa-pw-int', 'wa-pw-dice', 'wa-pw-detail', 'wa-pw-save', 'wa-pw-advance', 'wa-pw-prompt', 'wa-pw-block', 'wa-pw-npc-name', 'wa-pw-npc-goal', 'wa-pw-npc-add', 'wa-pw-out', 'wa-pw-snap-label', 'wa-pw-snap-save',
+        'wa-xd-here', 'wa-xd-there', 'wa-xd-decision', 'wa-xd-read', 'wa-xd-stat', 'wa-xd-reset', 'wa-xd-out'],
+      cond: ['wa-xd-absent'] },
     // v2.45.0: 条目路由控件纳入守卫（否则新控件游离在「渲染↔绑定」一致性校验之外）
     { page: 'inject', ids: ['wa-inj-refresh', 'wa-inj-diag', 'wa-inj-out',
       'wa-er-id', 'wa-er-cond', 'wa-er-add', 'wa-er-clear', 'wa-er-out',
@@ -2155,7 +2169,8 @@
     //   v2.227.0 收口:本页那只读数出口 wa-bd-out 此前未登记(它是动态层,不是按钮 ——
     //   与 wa-wl-out / wa-rp-out 同规格,落 dynamic 而非静态 ids)。
     { page: 'branchdiff', ids: ['wa-bd-enabled', 'wa-bd-history', 'wa-bd-a', 'wa-bd-b', 'wa-bd-diff',
-      'wa-bd-base', 'wa-bd-tri', 'wa-bd-cat', 'wa-bd-src', 'wa-bd-dst', 'wa-bd-classes', 'wa-bd-plan', 'wa-bd-stat'],
+      'wa-bd-base', 'wa-bd-tri', 'wa-bd-cat', 'wa-bd-src', 'wa-bd-dst', 'wa-bd-classes', 'wa-bd-plan', 'wa-bd-stat',
+      'wa-tw-actor', 'wa-tw-branch', 'wa-tw-fact', 'wa-tw-depth', 'wa-tw-draft', 'wa-tw-commit', 'wa-tw-rc', 'wa-tw-undo', 'wa-tw-out'], cond: ['wa-tw-absent'],
       dynamic: ['wa-bd-out'] },
     // v2.227.0(N9):三项目剧情事件闭环。**三件齐做** —— 引擎落盘 + 面板渲染 + 面板绑定**还不够**:
     //   控件还必须进**这张守卫表**。谓词:渲染 + 绑定 + 登记三件缺一,「id 写错 / 绑定写错页」这类
@@ -2168,7 +2183,8 @@
     //   本页九枚: 一枚复选框(onchange) + 六枚按钮(onclick) + 两个输入框;
     //   两个动态面(边契约行与读数出口)落 dynamic。
     { page: 'retrieval', ids: ['wa-rt-enabled', 'wa-rt-contracts', 'wa-rt-audit', 'wa-rt-stat', 'wa-rt-reset',
-      'wa-rt-text', 'wa-rt-cand', 'wa-rt-key', 'wa-rt-history'], dynamic: ['wa-rt-out', 'wa-rt-edges'] },
+      'wa-rt-text', 'wa-rt-cand', 'wa-rt-key', 'wa-rt-history', 'wa-sr-read', 'wa-sr-out'],
+      cond: ['wa-sr-absent'], dynamic: ['wa-rt-out', 'wa-rt-edges'] },
     { page: 'tools', ids: ['wa-wl-enabled', 'wa-wl-a', 'wa-wl-b', 'wa-wl-run', 'wa-wl-arms',
       'wa-wl-diff', 'wa-wl-export', 'wa-wl-discard', 'wa-wl-catalog', 'wa-wl-diag',
       // v2.203.0（Y9）：推几轮 / 沙盒推进 / 结果报告 / 采纳第几条 / 采纳这一条 / 拍引擎推演
@@ -2211,7 +2227,7 @@
     //   「不写 store / 不产生写入」这条承诺由 Y6 专锁 C 段判。
     { page: 'find', ids: ['wa-hs-q', 'wa-hs-go', 'wa-hs-count', 'wa-hs-face',
       'wa-hs-limit', 'wa-hs-remember', 'wa-hs-recent', 'wa-hs-clear',
-      'wa-hs-filters', 'wa-hs-jumpface', 'wa-hs-diag'],
+      'wa-hs-filters', 'wa-hs-jumpface', 'wa-hs-diag', 'wa-ht-ev', 'wa-ht-who', 'wa-ht-go', 'wa-ht-list', 'wa-ht-out'],
       dynamic: ['wa-hs-out'] },
     // ── v2.202.0（Y7）：图谱页（graph）──────────────────────────────────
     //   「地图与关系可视化」—— 三类节点（人物 / 组织 / 地点）+ 三条边来源
