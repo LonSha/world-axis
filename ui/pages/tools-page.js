@@ -235,10 +235,10 @@
         <button class="wa-btn" id="wa-orphan-view" title="设置键：未登记却已落盘的幽灵设置">设置键</button>
         <button class="wa-btn" id="wa-cfg-view" title="配置包：整包导出/导入设置家族键，含 schema 版本、备份环与失败不污染">配置包</button>
         <button class="wa-btn" id="wa-settle-view" title="结算守卫：同一楼层是否被重复结算">结算守卫</button>
-        <button class="wa-btn" id="wa-claim-view" title="异步写回票据：摘要/记忆/档案/舆情的迟到结果被放行还是拒收，以及拒收归因（只看已发生的读数）">写回票据</button>
+        <button class="wa-btn" id="wa-claim-view" title="异步写回票据：摘要/记忆/档案/舆情的迟到结果被放行还是拒收，以及失败原因（只看已发生的读数）">写回票据</button>
         <button class="wa-btn" id="wa-compat-view" title="宿主兼容层：当前宿主提供了哪些能力、缺哪些">宿主兼容层</button>
         <button class="wa-btn" id="wa-net-view" title="跨插件互操作：宿主能力 / 上游证据读取 / 手机侧交互执行，三伙伴五态分列（只读，不驱动对方重建快照）">跨插件面</button>
-        <button class="wa-btn" id="wa-net-freeze" title="协议冻结面：三座桥的 id 与契约版本、诊断节键、拒收码词表——外部读者认的就是这些字符串">协议冻结面</button>
+        <button class="wa-btn" id="wa-net-freeze" title="协议冻结面：三座桥的 id 与契约版本、诊断节键、错误代码词表——外部读者认的就是这些字符串">协议冻结面</button>
         <button class="wa-btn" id="wa-perf-view" title="性能面：分层耗时 P50/P95、四个耗时分列、脏集与复用计数（只念已发生的读数，不触发基准）">性能面</button>
         <button class="wa-btn" id="wa-perf-bench" title="基准面：真跑冷启（四面各一遍）与热启（按脏集复用），并复核复用值是否等于现算值">基准面</button>
         <button class="wa-btn" id="wa-perf-partial" title="增量面：按每一面自己的输入（世界步进 stateRev）决定重算还是复用——同一世界步进下重复读取应为 0 重算；改过世界再点则如实重算">增量面</button>
@@ -290,13 +290,13 @@
         一个「自己会开新局」的引擎在长局里不可接受。此刻：<b>${wsOn() ? '开' : '关'}</b>（关闭时提取／保存／播种一并拒收，
         读数会一直空 —— 这与「还没存过种子」不是一回事）。</div>
       <label class="wa-row"><input id="wa-ws-enabled" type="checkbox" ${wsOn() ? 'checked' : ''}/> 启用世界种子库</label>
-      <div class="wa-row"><input id="wa-ws-name" class="wa-input" placeholder="种子名（如：三足鼎立·第一次）"/><input id="wa-ws-tags" class="wa-input" placeholder="标签，逗号分隔（三国鼎立 / 都市商战 / 田园 / 门派 / other）"/><button class="wa-btn" id="wa-ws-save" title="写口：把上一次提取的种子存进库（一次 transact、只写 worldSeed.library）。同结构不存两份（duplicate-seed 带已有 id）、库满拒收 library-full —— 不静默挤掉旧种子。去重靠签名不靠名字">保存种子</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-ws-extract" title="纯读：从当前世界提取结构种子（势力/关系网/地理/时代）。四张表全空时拒收 nothing-to-extract —— 不产空种子">提取种子</button><button class="wa-btn" id="wa-ws-list" title="只读：库内清单（名字/标签/签名/各面条数）">种子清单</button><button class="wa-btn" id="wa-ws-stat" title="只读：提取/保存/播种次数、库上限与拒收归因">台账</button></div>
-      <div class="wa-row"><input id="wa-ws-id" class="wa-input" placeholder="种子 id（如 ws_1a2b3c4d_5e6f）"/><button class="wa-btn" id="wa-ws-get" title="只读：取一个种子（含结构面与签名）">取种子</button><button class="wa-btn" id="wa-ws-drop" title="写口：从库内删掉一个种子（只动 worldSeed.library 这一格）">删种子</button></div>
+      <div class="wa-row"><input id="wa-ws-name" class="wa-input" placeholder="种子名（如：三足鼎立·第一次）"/><input id="wa-ws-tags" class="wa-input" placeholder="标签，逗号分隔（三国鼎立 / 都市商战 / 田园 / 门派 / other）"/><button class="wa-btn" id="wa-ws-save" title="把上一次提取的种子存进库（一次 transact、只写 worldSeed.library）。同结构不存两份（duplicate-seed 带已有 id）、库满拒收 library-full —— 不静默挤掉旧种子。去重靠签名不靠名字">保存种子</button></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-ws-extract" title="从当前世界提取结构种子（势力/关系网/地理/时代）。四张表全空时拒收 nothing-to-extract —— 不产空种子">提取种子</button><button class="wa-btn" id="wa-ws-list" title="库内清单（名字/标签/签名/各面条数）">种子清单</button><button class="wa-btn" id="wa-ws-stat" title="提取/保存/播种次数、库上限与失败原因">台账</button></div>
+      <div class="wa-row"><input id="wa-ws-id" class="wa-input" placeholder="种子 id（如 ws_1a2b3c4d_5e6f）"/><button class="wa-btn" id="wa-ws-get" title="取一个种子（含结构面与签名）">取种子</button><button class="wa-btn" id="wa-ws-drop" title="从库内删掉一个种子（只动 worldSeed.library 这一格）">删种子</button></div>
       <div class="wa-row"><input id="wa-ws-variance" class="wa-input" placeholder="变异度 0–100（留空=0）"/><button class="wa-btn" id="wa-ws-sow" title="只读推导：给一个种子的播种计划（骨头 + 进度归零）。变异度越界拒收 bad-value（不静默夹住）—— 「你要的变异度」与「真发生的变异度」长得一样是最坏的读数">播种计划</button></div>
       <!-- v2.158.0（S3 + SP6）：种子转移与初始化四控件（转移包 / 包粘贴 / 导入 / 预览 / 确认）。 -->
-      <div class="wa-row"><button class="wa-btn" id="wa-ws-pack" title="转移包：把库里一颗种子打包成可跨聊天转移的 JSON（带格式版本/来源/结构签名/容量界限）。全选复制到目标聊天的「导入转移包」即可">打转移包</button><input id="wa-ws-packin" class="wa-input" placeholder="粘贴转移包 JSON（目标聊天导入用）"/><button class="wa-btn" id="wa-ws-import" title="写口：白名单校验接收转移包（bad-pack-ver / bad-seed-keys / duplicate-seed / library-full 四道门，整批交付或整批拒收）">导入转移包</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-ws-init" title="初始化预览：把种子映射到现有状态字段（id 映射 + 引用完整性 + 保留层级说明）。变异在此生成一次，确认应用同一份（不重抽）">初始化预览</button><button class="wa-btn" id="wa-ws-confirm" title="写口（大）：一次事务装完整结构（势力/关系网/地名/时代），进度归零，写 meta.initFrom。只作用于空新局 —— 非空目标拒收 not-empty">初始化确认</button></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-ws-pack" title="转移包：把库里一颗种子打包成可跨聊天转移的 JSON（带格式版本/来源/结构签名/容量界限）。全选复制到目标聊天的「导入转移包」即可">打转移包</button><input id="wa-ws-packin" class="wa-input" placeholder="粘贴转移包 JSON（目标聊天导入用）"/><button class="wa-btn" id="wa-ws-import" title="白名单校验接收转移包（bad-pack-ver / bad-seed-keys / duplicate-seed / library-full 四道门，整批交付或整批拒收）">导入转移包</button></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-ws-init" title="初始化预览：把种子映射到现有状态字段（id 映射 + 引用完整性 + 保留层级说明）。变异在此生成一次，确认应用同一份（不重抽）">初始化预览</button><button class="wa-btn" id="wa-ws-confirm" title="一次事务装完整结构（势力/关系网/地名/时代），进度归零，写 meta.initFrom。只作用于空新局 —— 非空目标拒收 not-empty">初始化确认</button></div>
 
       <div id="wa-ws-out" class="wa-out"></div>
 
@@ -310,11 +310,11 @@
         安装只作用于<b>空新局</b>：非空目标拒收 not-empty，不覆盖既有存档。此刻：<b>${bpOn() ? '开' : '关'}</b>
         （关闭时导出／保存／预览／安装一并拒收，读数会一直空 —— 这与「还没导出过」不是一回事）。</div>
       <label class="wa-row"><input id="wa-bp-enabled" type="checkbox" ${bpOn() ? 'checked' : ''}/> 启用世界蓝图</label>
-      <div class="wa-row"><input id="wa-bp-name" class="wa-input" placeholder="蓝图名（如：三足鼎立·完整版）"/><input id="wa-bp-tags" class="wa-input" placeholder="标签，逗号分隔（三国鼎立 / 都市商战 / 田园）"/><button class="wa-btn" id="wa-bp-save" title="写口：把上一次导出的蓝图存进库（一次 transact、只写 blueprint.library）。同结构不存两份（duplicate-blueprint 带已有 id）、库满拒收 library-full —— 不静默挤掉旧蓝图。去重靠签名不靠名字">保存蓝图</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-bp-export" title="纯读：从当前世界导出完整结构蓝图（白名单提取）。四张表全空时拒收 empty-blueprint —— 不产空蓝图。导出后当场自检引用完整性，悬空即报 dangling-ref（问题出在导出侧而非导入侧）">导出蓝图</button><button class="wa-btn" id="wa-bp-list" title="只读：库内清单（名字/标签/签名/各面条数）">蓝图清单</button><button class="wa-btn" id="wa-bp-stat" title="只读：导出/保存/预览/安装次数、库上限与拒收归因">台账</button></div>
-      <div class="wa-row"><input id="wa-bp-id" class="wa-input" placeholder="蓝图 id（如 bp_1a2b3c4d_5e6f）"/><button class="wa-btn" id="wa-bp-get" title="只读：取一张蓝图（含结构与签名）">取蓝图</button><button class="wa-btn" id="wa-bp-drop" title="写口：从库内删掉一张蓝图（只动 blueprint.library 这一格）">删蓝图</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-bp-check" title="纯读：对库内一张蓝图跑引用完整性三判据（重复 ID / 悬空引用 / 未知顶层键）—— 这是安装前的**独立**校验口，与安装侧共用同一份判据，不另写一套">校验蓝图</button><button class="wa-btn" id="wa-bp-empty" title="纯读：当前世界是不是空新局（12 项逐格清点：人物/地点/道路/势力/轮次/纪事/暗流/回声/事实/货品/初始化来源/蓝图安装留痕）。答的是「现在能不能装」，不是「装过没有」">目标空局检查</button></div>
-      <div class="wa-row"><input id="wa-bp-keep" class="wa-input" placeholder="保留层级 structure / roster / mech（留空=roster）"/><button class="wa-btn" id="wa-bp-preview" title="纯读预览：把库内一张蓝图映射到现有状态字段（六道门：版本/形状/白名单键/重复 ID/悬空引用/容量 + 目标非空）。预览只做一次映射，确认应用同一份">导入预览</button><button class="wa-btn" id="wa-bp-import" title="写口（大）：一次事务装完整结构（势力/人物/关系/地点/道路/时代），进度归零，写 blueprint.installed。只作用于空新局 —— 非空目标拒收 not-empty；无预览拒收 no-preview">安装蓝图</button></div>
+      <div class="wa-row"><input id="wa-bp-name" class="wa-input" placeholder="蓝图名（如：三足鼎立·完整版）"/><input id="wa-bp-tags" class="wa-input" placeholder="标签，逗号分隔（三国鼎立 / 都市商战 / 田园）"/><button class="wa-btn" id="wa-bp-save" title="把上一次导出的蓝图存进库（一次 transact、只写 blueprint.library）。同结构不存两份（duplicate-blueprint 带已有 id）、库满拒收 library-full —— 不静默挤掉旧蓝图。去重靠签名不靠名字">保存蓝图</button></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-bp-export" title="从当前世界导出完整结构蓝图（白名单提取）。四张表全空时拒收 empty-blueprint —— 不产空蓝图。导出后当场自检引用完整性，悬空即报 dangling-ref（问题出在导出侧而非导入侧）">导出蓝图</button><button class="wa-btn" id="wa-bp-list" title="库内清单（名字/标签/签名/各面条数）">蓝图清单</button><button class="wa-btn" id="wa-bp-stat" title="导出/保存/预览/安装次数、库上限与失败原因">台账</button></div>
+      <div class="wa-row"><input id="wa-bp-id" class="wa-input" placeholder="蓝图 id（如 bp_1a2b3c4d_5e6f）"/><button class="wa-btn" id="wa-bp-get" title="取一张蓝图（含结构与签名）">取蓝图</button><button class="wa-btn" id="wa-bp-drop" title="从库内删掉一张蓝图（只动 blueprint.library 这一格）">删蓝图</button></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-bp-check" title="对库内一张蓝图跑引用完整性三判据（重复 ID / 悬空引用 / 未知顶层键）—— 这是安装前的**独立**校验口，与安装侧共用同一份判据，不另写一套">校验蓝图</button><button class="wa-btn" id="wa-bp-empty" title="当前世界是不是空新局（12 项逐格清点：人物/地点/道路/势力/轮次/纪事/暗流/回声/事实/货品/初始化来源/蓝图安装留痕）。答的是「现在能不能装」，不是「装过没有」">目标空局检查</button></div>
+      <div class="wa-row"><input id="wa-bp-keep" class="wa-input" placeholder="保留层级 structure / roster / mech（留空=roster）"/><button class="wa-btn" id="wa-bp-preview" title="纯读预览：把库内一张蓝图映射到现有状态字段（六道门：版本/形状/白名单键/重复 ID/悬空引用/容量 + 目标非空）。预览只做一次映射，确认应用同一份">导入预览</button><button class="wa-btn" id="wa-bp-import" title="一次事务装完整结构（势力/人物/关系/地点/道路/时代），进度归零，写 blueprint.installed。只作用于空新局 —— 非空目标拒收 not-empty；无预览拒收 no-preview">安装蓝图</button></div>
       <div id="wa-bp-out" class="wa-out"></div>
       <!-- v2.281.0（V7 OPV7-6）：开局即喂。装完蓝图会自动播种，这里给的是
            「播了什么／有几行取不到实词」的读数与一个补播入口（补播为幂等）。 -->
@@ -330,24 +330,17 @@
       <label class="wa-row"><input id="wa-seed-enabled" type="checkbox" ${seedOn() ? 'checked' : ''}/> 启用开局播种（关掉时「补播」直接回 disabled，读数一直空 —— 这与「装了蓝图但一行都没播」不是一回事）</label>
       <div class="wa-dim" id="wa-seed-line"></div>
       <div class="wa-row">
-        <button class="wa-btn" id="wa-seed-replay" title="补播：按当前已安装的玩法蓝图再播一次结构化位（目标 / 日程 / 关系 / 势力归属）。幂等 —— 已有的行不会重复写；取不到实词的行不播并如实报，绝不编一句填进去">补播</button>
-        <button class="wa-btn" id="wa-seed-view" title="只读：要播几行、各是哪一类、有没有取不到实词的行、逐条拒因是什么">播种读数</button>
+        <button class="wa-btn" id="wa-seed-replay" title="补播：按当前已安装的玩法蓝图再播一次结构化位（目标 / 日程 / 关系 / 势力归属）。已有的行不会重复写；取不到实词的行不播并如实报，绝不编一句填进去">补播</button>
+        <button class="wa-btn" id="wa-seed-view" title="要播几行、各是哪一类、有没有取不到实词的行、逐条拒因是什么">播种读数</button>
       </div>
       <div id="wa-seed-out" class="wa-out"></div>
       `)}
       ${foldSec('tools', 'depcheck', '依赖体检与迁移助手</div><div class="wa-dim">（运行环境与依赖完整性检查）', () => `
-      <div class="wa-dim">蓝图 / 种子 / 转移包 / 存档信封四类可搬物，粘进来逐项体检：<b>缺什么</b>（外部依赖 / 机制开关 / 配方真源）、
-        <b>会降级什么</b>（损失面<b>逐字取自各导入侧真源</b>，本面不重写）、<b>能不能迁移</b>（走 checkpoints 的迁移链）。
-        三态分列：<code>present</code>（在）/ <code>absent</code>（确实缺）/ <code>unknown</code>（<b>探不出</b>）。
-        <code>unknown</code> 与 <code>absent</code> 处置相反 —— 「不知道有没有」要你去核实，「没有」要你去找那份依赖。
-        对<b>所有</b>可搬物都一样的探不出（本仓无媒体资产登记面）另归 <code>envLimited</code>，不参与总判。
-        <b>本面是纯读的</b>：零 store 写、零文件写，也<b>不驱动任何模块干活</b> —— 迁移助手只出<b>计划</b>，
-        原文件一个字不动（回带源指纹可核对）。此刻：<b>${dcOn() ? '开' : '关'}</b>（关闭时体检与计划一并拒收，
-        读数一直空 —— 这与「还没体检过」不是一回事）。</div>
+      <div class="wa-dim">检查蓝图、种子、转移包或存档是否能导入。缺少的内容和暂时无法确认的内容会分开列出。迁移只生成计划，不会修改原文件。当前：<b>${dcOn() ? '已启用' : '已关闭'}</b>。</div>
       <label class="wa-row"><input id="wa-dc-enabled" type="checkbox" ${dcOn() ? 'checked' : ''}/> 启用依赖体检</label>
       <div class="wa-row">
         <input id="wa-dc-kind" class="wa-input" placeholder="体裁（留空=自动判：blueprint / seed / pack / checkpoint）"/>
-        <button class="wa-btn" id="wa-dc-catalog" title="只读：可体检的四类体裁、三类依赖、三种状态与四种总判的封闭集（念的就是引擎那一份，不另写一遍）">体检口径</button>
+        <button class="wa-btn" id="wa-dc-catalog" title="可体检的四类体裁、三类依赖、三种状态与四种总判的封闭集（念的就是引擎那一份，不另写一遍）">体检口径</button>
       </div>
       <div class="wa-row">
         <textarea id="wa-dc-in" class="wa-input" rows="3" placeholder="粘贴可搬物 JSON（蓝图 / 种子 / 转移包 / 存档信封）"></textarea>
@@ -358,36 +351,30 @@
       </div>
       <div class="wa-row">
         <button class="wa-btn" id="wa-dc-plan" title="迁移助手（纯读）：只出计划，不动原文件。不能迁移时报 not-migratable 并回带源指纹">迁移计划</button>
-        <button class="wa-btn" id="wa-dc-diag" title="自证面：四处版本真源各读得到吗、迁移链现状、体检台账（四种总判计数 + 拒收归因）">诊断</button>
+        <button class="wa-btn" id="wa-dc-diag" title="自证面：四处版本原始记录各读得到吗、迁移链现状、体检台账（四种总判计数 + 失败原因）">诊断</button>
       </div>
       <div id="wa-dc-out" class="wa-out"></div>
       `)}
       ${foldSec('tools', 'rulepack', '规则包与自动化模板</div><div class="wa-dim">（保存当前规则设定与自动化动作模板）', () => `
-      <div class="wa-dim">把<b>当前规则面</b>（你启用的题材与相关设置）存成一个<b>命名包</b>：换一局、换一个人设时一键切回，
-        也能导出给别人。<b>本面只记录设置与启用面，一个字都不改世界状态</b> ——
-        写盘唯一走 <code>settingsBus</code>（与题材 / 预设 / 配方同一条路）。<br/>
-        自动化模板是<b>封闭词表</b>：动作只能是那五口已存在的<b>只读</b>读口，模板声明<b>预算</b>与<b>失败策略</b>，
-        跑满即停、被拒如实带回执。<b>不执行任何脚本</b>（零依赖仓库不跑用户脚本）。
-        此刻：<b>${rpOn() ? '开' : '关'}</b>（关闭时保存 / 切换 / 导入 / 跑模板一并拒收，
-        读数一直空 —— 这与「还没存过包」不是一回事）。</div>
+      <div class="wa-dim">规则包保存题材和相关设置，不改变世界进度。自动化模板只能查询，不执行脚本。当前：<b>${rpOn() ? '已启用' : '已关闭'}</b>。</div>
       <label class="wa-row"><input id="wa-rp-enabled" type="checkbox" ${rpOn() ? 'checked' : ''}/> 启用规则包</label>
       <div class="wa-row">
         <input id="wa-rp-name" class="wa-input" placeholder="包名（如：悬疑·高难）"/>
-        <button class="wa-btn" id="wa-rp-save" title="写口（设置族）：把当前规则面存成命名包。同名覆盖会明确报 replaced —— 不静默顶掉旧包">存当前规则面</button>
-        <button class="wa-btn" id="wa-rp-list" title="只读：包清单（名字 / 键数 / 指纹 / 是否导入来的）">包清单</button>
+        <button class="wa-btn" id="wa-rp-save" title="把当前规则面存成命名包。同名覆盖会明确报 replaced —— 不静默顶掉旧包">存当前规则面</button>
+        <button class="wa-btn" id="wa-rp-list" title="包清单（名字 / 键数 / 指纹 / 是否导入来的）">包清单</button>
       </div>
       <div class="wa-row">
-        <button class="wa-btn" id="wa-rp-apply" title="写口（设置族）：切到某个包。逐键经 settingsBus 写回，部分成功会如实报 partial（不谎报「切干净了」）">切到这个包</button>
-        <button class="wa-btn" id="wa-rp-drop" title="写口（设置族）：删掉一个包（只动包清单，不碰世界）">删包</button>
-        <button class="wa-btn" id="wa-rp-export" title="纯读：把一个包导出成可搬运 JSON（带格式版本与源指纹）">导出包</button>
-        <button class="wa-btn" id="wa-rp-import" title="写口（设置族）：导入一个包（格式 / 版本 / 键登记三道门；未知键如实列出、不进包 —— 不静默丢弃）">导入包</button>
+        <button class="wa-btn" id="wa-rp-apply" title="切到某个包。逐键经 settingsBus 写回，部分成功会如实报 partial（不谎报「切干净了」）">切到这个包</button>
+        <button class="wa-btn" id="wa-rp-drop" title="删掉一个包（只动包清单，不碰世界）">删包</button>
+        <button class="wa-btn" id="wa-rp-export" title="把一个包导出成可搬运 JSON（带格式版本与源指纹）">导出包</button>
+        <button class="wa-btn" id="wa-rp-import" title="导入一个包（格式 / 版本 / 键登记三道门；未知键如实列出、不进包 —— 不静默丢弃）">导入包</button>
       </div>
       <div class="wa-row">
         <textarea id="wa-rp-tpl" class="wa-input" rows="3" placeholder="模板 JSON 数组，如 [{'id':'t1','action':'pending.sweep','every':3,'budget':2,'failPolicy':'skip'}]"></textarea>
-        <button class="wa-btn" id="wa-rp-tpl-list" title="只读：已登记模板（动作 / 每 N 轮 / 已用次数 / 预算 / 失败策略）">模板清单</button>
-        <button class="wa-btn" id="wa-rp-tpl-run" title="写口：按预算跑一轮（在**设置面**上登记模板，动作只调既有只读读口；预算跑满即停并如实报 budget-exhausted）">设模板</button>
-         <button class="wa-btn" id="wa-rp-catalog" title="只读：封闭集口径（可进包的模块 / 五口动作及其真读口 / 失败策略 / 容量区间）">口径</button>
-         <button class="wa-btn" id="wa-rp-diag" title="自证面：settingsBus / inputGuard / 各相关引擎在不在、词表逐口现场核对结果、台账（保存/切换/导入/模板次数 + 拒收归因）">诊断</button>
+        <button class="wa-btn" id="wa-rp-tpl-list" title="已登记模板（动作 / 每 N 轮 / 已用次数 / 预算 / 失败策略）">模板清单</button>
+        <button class="wa-btn" id="wa-rp-tpl-run" title="按预算跑一轮（在**设置面**上登记模板，动作只调既有只读读取方式；预算跑满即停并如实报 budget-exhausted）">设模板</button>
+         <button class="wa-btn" id="wa-rp-catalog" title="封闭集口径（可进包的模块 / 五口动作及其真读取方式 / 失败策略 / 容量区间）">口径</button>
+         <button class="wa-btn" id="wa-rp-diag" title="自证面：settingsBus / inputGuard / 各相关引擎在不在、词表逐口现场核对结果、台账（保存/切换/导入/模板次数 + 失败原因）">诊断</button>
        </div>
        <div class="wa-dim">v2.203.0（Y8）四件事：<b>给包写一句说明</b>（随包导出/导入，覆盖同名时沿用旧说明）、
          <b>查冲突</b>（同键两处写 / 两条政策互斥 / 两题材叠加 —— <b>只报不判</b>，不做「后启用的赢」）、
@@ -396,14 +383,14 @@
          回滚前后世界摘要一致是<b>实测</b>的）。</div>
        <div class="wa-row">
          <input id="wa-rp-note" class="wa-input" placeholder="包说明（人读的一行，如：悬疑局用的那套）"/>
-         <button class="wa-btn" id="wa-rp-check" title="只读：查冲突。三类逐条带理由；判不了的那一类单独标出来（engine-absent ≠ 没有冲突）。名称框留空则比「当前面 vs 当前面」">查冲突</button>
-         <button class="wa-btn" id="wa-rp-compose" title="只读：开档定档 —— 规则包 + 预设世界配起来是什么样（不切规则、不种世界）">开档定档</button>
+         <button class="wa-btn" id="wa-rp-check" title="查冲突。三类逐条带理由；判不了的那一类单独标出来（engine-absent ≠ 没有冲突）。名称框留空则比「当前面 vs 当前面」">查冲突</button>
+         <button class="wa-btn" id="wa-rp-compose" title="开档定档 —— 规则包 + 预设世界配起来是什么样（不切规则、不种世界）">开档定档</button>
        </div>
        <div class="wa-row">
-         <button class="wa-btn" id="wa-rp-admit" title="只读：这一包现在切得进去吗（写盘之前先问一句）—— 有冲突即拒并指出是哪两条">能不能启用</button>
+         <button class="wa-btn" id="wa-rp-admit" title="这一包现在切得进去吗（写盘之前先问一句）—— 有冲突即拒并指出是哪两条">能不能启用</button>
          <button class="wa-btn" id="wa-rp-force" title="强制启用（明知有冲突）：仅你明说这么配时才走。判据不变 —— 回执里逐条带回冲突，不做「后启用的赢」">强制启用</button>
-         <button class="wa-btn" id="wa-rp-rollback" title="写口（设置族）：把栈顶那一份规则面写回。写的是键值而不是「切到某个包」，故上一次切换前的手改值也回得去">回滚一步</button>
-         <button class="wa-btn" id="wa-rp-history" title="只读：回滚栈（深度 / 上限 / 每步是从哪来的、几键、指纹）—— 只报形状不报值">回滚栈</button>
+         <button class="wa-btn" id="wa-rp-rollback" title="把栈顶那一份规则面写回。写的是键值而不是「切到某个包」，故上一次切换前的手改值也回得去">回滚一步</button>
+         <button class="wa-btn" id="wa-rp-history" title="回滚栈（深度 / 上限 / 每步是从哪来的、几键、指纹）—— 只报形状不报值">回滚栈</button>
        </div>
        <div id="wa-rp-out" class="wa-out"></div>
       `)}
@@ -422,13 +409,13 @@
       </div>
       <div class="wa-row">
         <button class="wa-btn" id="wa-wl-run" title="跑一次实验（纯读 world）：三条路径落在同一份起点上，全部在隔离副本里跑。跑前跑后各取一次 live 摘要自证零写入">跑三条路径</button>
-        <button class="wa-btn" id="wa-wl-arms" title="只读：逐臂读数（步数 / 跑成与被拒 / 副本事务数 / 因果落地 / 指纹）。过期会标出来">逐臂读数</button>
-        <button class="wa-btn" id="wa-wl-diff" title="只读：逐项差异，标 same / diff / unknown 并带来源。三臂全缺可比读数时报 not-comparable（不回一个「全相同」）">差异对比</button>
+        <button class="wa-btn" id="wa-wl-arms" title="逐臂读数（步数 / 跑成与被拒 / 副本事务数 / 因果落地 / 指纹）。过期会标出来">逐臂读数</button>
+        <button class="wa-btn" id="wa-wl-diff" title="逐项差异，标 same / diff / unknown 并带来源。三臂全缺可比读数时报 not-comparable（不回一个「全相同」）">差异对比</button>
       </div>
       <div class="wa-row">
-        <button class="wa-btn" id="wa-wl-export" title="纯读：把**起点世界**导出为一份真蓝图（交依赖体检核）。蓝图里不含任何反事实结果 —— 那份副本从来不是真世界">导出起点为蓝图</button>
+        <button class="wa-btn" id="wa-wl-export" title="把**起点世界**导出为一份真蓝图（交依赖体检核）。蓝图里不含任何反事实结果 —— 那份副本从来不是真世界">导出起点为蓝图</button>
         <button class="wa-btn" id="wa-wl-discard" title="丢弃读数（副本本来就不落任何地方，故无残留可清）。本模块没有任何一条把副本写回 live 的路径">丢弃实验</button>
-         <button class="wa-btn" id="wa-wl-catalog" title="只读：三条路径 / 差异行及各自来源 / 动作词表（逐字取自 rehearsal）/ 边界口径">口径</button>
+         <button class="wa-btn" id="wa-wl-catalog" title="三条路径 / 差异行及各自来源 / 动作词表（逐字取自 rehearsal）/ 边界口径">口径</button>
          <button class="wa-btn" id="wa-wl-diag" title="自证面：rehearsal / exec / store / blueprint 在不在、当前实验是否过期、live 有没有被改到、台账">诊断</button>
        </div>
        <div class="wa-dim">v2.203.0（Y9）四件事：<b>沙盒推进</b>（在<b>同一份</b>副本上连着往前推 N 轮 —— 第 3 轮看到的是第 1、2 轮改过的那份世界），
@@ -439,12 +426,12 @@
        <div class="wa-row">
          <input id="wa-wl-rounds" class="wa-input" placeholder="推几轮（默认 3，上限 12；超限会夹住并回带 clamped）"/>
          <button class="wa-btn" id="wa-wl-sim" title="沙盒推进（纯读 world）：在同一份隔离副本上累积推进 N 轮。跑前跑后各取一次 live 摘要自证零写入">沙盒推进</button>
-         <button class="wa-btn" id="wa-wl-report" title="只读：结果报告 —— 每一处变化拆成一条原因并标来源；无法落成事实的空轮不在「可采纳」之列">结果报告</button>
+         <button class="wa-btn" id="wa-wl-report" title="结果报告 —— 每一处变化拆成一条原因并标来源；无法落成事实的空轮不在「可采纳」之列">结果报告</button>
        </div>
        <div class="wa-row">
          <input id="wa-wl-index" class="wa-input" placeholder="采纳第几条（报告里可采纳条目的序号，从 0 起）"/>
-         <button class="wa-btn" id="wa-wl-adopt" title="写口（世界事实 · 走 U2 统一提交）：把报告里那一条落成真世界事件。只追加**一条** worldFacts；失败则世界一格不动">采纳这一条</button>
-         <button class="wa-btn" id="wa-wl-beats" title="只读：拍引擎推演 —— 当前结构下给的是只读投影（拍引擎族一律直调 store.transact、不走 exec），不落拍由拍账摘要实测">拍引擎推演</button>
+         <button class="wa-btn" id="wa-wl-adopt" title="把报告里那一条落成真世界事件。只追加**一条** worldFacts；失败则世界一格不动">采纳这一条</button>
+         <button class="wa-btn" id="wa-wl-beats" title="拍引擎推演 —— 当前结构下给的是只读投影（拍引擎族一律直调 store.transact、不走 exec），不落拍由拍账摘要实测">拍引擎推演</button>
        </div>
        <div class="wa-row">
          <button class="wa-btn" id="wa-wl-adapters" title="只读:逐模块隔离判定 —— 在**真副本**上把这一类真调一次(哨兵拦下直写、副本承接 exec 写)。四档处置:supported 能推进 / read-only 只观测 / skipped-absent 缺席或缺主体 / skipped-unsafe 隔离不可用。范围只是本模块**声明的** 5 类,不冒充「扫过全仓引擎」">适配器表</button>
@@ -770,7 +757,7 @@
             + esc(String(tb.yearDays == null ? 0 : tb.yearDays)) + ' 日'
             + ((tb.badItems || 0) > 0 ? '，坏项 ' + esc(String(tb.badItems)) : '')
             + '（月名一个都不出——那是你的设定，可能含剧情）</div>',
-          '<div class="wa-dim">· 写口：' + ((bp.unguarded || []).length
+          '<div class="wa-dim">· 写入操作：' + ((bp.unguarded || []).length
             ? '<b>绕过开关</b>：' + esc((bp.unguarded || []).join(' / '))
             : '都受开关约束')
             + '（静态判源码文本，不真调）</div>'
@@ -778,7 +765,7 @@
         return '<div class="wa-dim" id="wa-cal-line">' + esc(cal.lineOf(a0)) + '</div>' + rows
           + '<div class="wa-dim">' + esc((cal.diagnose().fixes || []).join(' ； ')) + '</div>'
           + '<div class="wa-dim">本面只量：<b>不调 setMonths / clear</b>（它们会写盘）、<b>不调 label / labelNow</b>（它们会改 stat 的标签/待确认计数，体检把计数改掉之后读出来的就不是现场）、不写盘。'
-          + '“写口是否受开关约束”是读函数源码文本得出的，因为真调一次 clear 就会把月表清空。'
+          + '“写入操作是否受开关约束”是读函数源码文本得出的，因为真调一次 clear 就会把月表清空。'
           + '“没设过月表”与“设过又清空”与“开关关着”在这台引擎的自有读数上完全同形 —— '
           + '本面把它们拆成七态。'
           + '</div>';
@@ -831,13 +818,13 @@
       `)}
       ${foldSec('tools', 'capacity', '存储压力面与义务清点</div><div class="wa-dim">（O4：仓库还剩多少、哪些不能丢、能不能搬走）', () => `
       <div class="wa-dim">区分<b>可回收历史</b>与<b>不可丢义务</b>（在途货物 / 待履约条款 / 未结阶段 / 回执去重索引）——
-        义务不静默挤出。水位来自 <code>store.sizeCaps()</code>（唯一真源），与「容量」页同源不另起一份。
+        义务不静默挤出。水位来自 <code>store.sizeCaps()</code>（原始记录），与「容量」页同源不另起一份。
         此刻：<b>${capOn() ? '开' : '关'}</b>（关闭时四栏一并拒收，读数一直空 —— 这与「还没跑过清点」不是一回事）。</div>
       <label class="wa-row"><input id="wa-cap-enabled" type="checkbox" ${capOn() ? 'checked' : ''}/> 启用存储压力面</label>
       <div class="wa-row">
-        <button class="wa-btn" id="wa-cap-oblig" title="义务清点：十二源的未完成项（读口优先 —— 各模块自己的 pending()/overdue() 才是真源）">义务清点</button>
+        <button class="wa-btn" id="wa-cap-oblig" title="义务清点：十二源的未完成项（读取方式优先 —— 各模块自己的 pending()/overdue() 才是原始记录）">义务清点</button>
         <button class="wa-btn" id="wa-cap-water" title="水位栏：逐容器实占 / 声明上限 / 占比 / 站点。capDeclared 缺登记时如实报 null，不猜一个上限出来">水位</button>
-        <button class="wa-btn" id="wa-cap-reclaim" title="可回收面：哪些容器里的行可以被挤出（历史类），哪些不行（义务类/在途/幂等真源）。只报不改">可回收</button>
+        <button class="wa-btn" id="wa-cap-reclaim" title="可回收面：哪些容器里的行可以被挤出（历史类），哪些不行（义务类/在途/重复执行不会叠加原始记录）。只报不改">可回收</button>
         <button class="wa-btn" id="wa-cap-migrate" title="迁移预检：格式版本、未知顶层键、必填键缺失、陈旧站点 —— 只报不改，不改存档">迁移预检</button>
         <button class="wa-btn" id="wa-cap-diag" title="自证面：store / sizeCaps / evict / storageForecast 四源是否齐备">诊断</button>
       </div>
@@ -877,13 +864,13 @@
         <button class="wa-btn" id="wa-ct-rollback" title="退回上一档：栈里只装「启用面」的变更（不含玩家手动操作），最多 12 步，与规则包同规格">退回上一档</button>
       </div>
       <div class="wa-row">
-        <button class="wa-btn" id="wa-ct-view" title="只读：三档各自的名单规模与当前开着的个数，以及下一档还差几步（gap 是「离下一档还差几个要开的」，不是「离下一档有多远」这种模糊说法）">档位总览</button>
-        <button class="wa-btn" id="wa-ct-list" title="只读：谁在跑 / 谁没跑 / 关着但有 buildBlock 的是哪些（点开会有内容的那些）">清单</button>
-        <button class="wa-btn" id="wa-ca-audit" title="只读：关着的每一个为什么关着，三档归因 —— 出厂就没开 / 你自己关的 / 压根没有 buildBlock。判据直接读磁盘落盘原值，不经过 def 合并（否则「没表过态」与「表过态 false」分不开）">为什么关着</button>
-        <button class="wa-btn" id="wa-ca-dormant" title="只读：关着、但开了会有内容的那批（不含 no-builder）—— 这是「你还能加多少能力」的实际可加量">可加能力</button>
+        <button class="wa-btn" id="wa-ct-view" title="三档各自的名单规模与当前开着的个数，以及下一档还差几步（gap 是「离下一档还差几个要开的」，不是「离下一档有多远」这种模糊说法）">档位总览</button>
+        <button class="wa-btn" id="wa-ct-list" title="谁在跑 / 谁没跑 / 关着但有 buildBlock 的是哪些（点开会有内容的那些）">清单</button>
+        <button class="wa-btn" id="wa-ca-audit" title="关着的每一个为什么关着，三档归因 —— 出厂就没开 / 你自己关的 / 压根没有 buildBlock。判据直接读磁盘落盘原值，不经过 def 合并（否则「没表过态」与「表过态 false」分不开）">为什么关着</button>
+        <button class="wa-btn" id="wa-ca-dormant" title="关着、但开了会有内容的那批（不含 no-builder）—— 这是「你还能加多少能力」的实际可加量">可加能力</button>
       </div>
       <div class="wa-row">
-        <button class="wa-btn" id="wa-ca-preview" title="只读：摘要长什么样 —— 勾上「带一行摘要」之后，每轮注入末尾会多这一行。先看再决定占不占额度">摘要预览</button>
+        <button class="wa-btn" id="wa-ca-preview" title="摘要长什么样 —— 勾上「带一行摘要」之后，每轮注入末尾会多这一行。先看再决定占不占额度">摘要预览</button>
         <button class="wa-btn" id="wa-ct-stat" title="自证面：两个引擎各自被调了多少次、失败几次、写了多少次盘 —— 这些数由引擎自己数，面板只转述（面板不另算一份）">引擎自证</button>
       </div>
       <label class="wa-row"><input id="wa-ca-summary" type="checkbox" ${capSummaryOn() ? 'checked' : ''}/> 在每轮注入末尾带一行启用面摘要<span class="wa-dim">（默认关 —— 摘要本身也占上下文，占不占由你定）</span></label>
@@ -897,7 +884,7 @@
     // 本卡会被单独调用（只读路由 / 测试），不能依赖 bind() 注入的 esc —— 未注入时它是恒等函数。
     const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     const RA = WA.requestAttrib;
-    if (!RA || typeof RA.view !== 'function') return '<div class="wa-dim" data-wa-reqattrib="absent">请求归因模块未装载（engines/request-attrib.js）—— 这是读数缺口，不是「没有请求」。</div>';
+    if (!RA || typeof RA.view !== 'function') return '<div class="wa-dim" data-wa-reqattrib="absent">请求归因模块未装载（engines/request-attrib.js）—— 这是未能读取的项目，不是「没有请求」。</div>';
     if (!RA.getSettings().enabled) return '<div class="wa-dim" data-wa-reqattrib="off">请求归因已关闭（设置页可开）。</div>';
     let r = null, scope = '最近';
     try {

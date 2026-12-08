@@ -174,7 +174,7 @@ function critNoFabricatedEntry(code) {
 function critNamesEngineWhenAbsent(code) {
   try {
     const r = render(code, null);
-    return /core\/unified-pending\.js/.test(r.html) && /这一面没接上/.test(r.html)
+    return /core\/unified-pending\.js/.test(r.html) && /这项功能暂不可用/.test(r.html)
       && !/没有待办/.test(r.html) && !/等你 /.test(r.html);
   } catch (e) { return false; }
 }
@@ -315,14 +315,14 @@ console.log('C 缺口面');
 {
   const r1 = render(pageCode, null);
   a(/core\/unified-pending\.js/.test(r1.html), 'C1 聚合器缺席 ⇒ 点名 core/unified-pending.js');
-  a(/这一面没接上/.test(r1.html), 'C2 并说明这是这一面没接上');
+  a(/这项功能暂不可用/.test(r1.html), 'C2 并说明这是这项功能暂不可用');
   a(!/没有待办/.test(r1.html) && !/暂无/.test(r1.html),
     'C3 缺席时**不得**说「没有待办 / 暂无」（「没装载」与「真没事」必须长得不一样）');
   a(!/世界在等你/.test(r1.html), 'C4 缺席时不做半渲染');
   const r2 = render(pageCode, makePending({ throwing: true }));
-  a(/读取时抛错/.test(r2.html) && /boom-collect/.test(r2.html),
-    'C5 collect 抛错 ⇒ 报「读取时抛错」并带原始错误文本');
-  a(/不是没有事要办/.test(r2.html), 'C6 抛错时明说「这是读不出来」');
+  a(/待办中心读取失败/.test(r2.html) && /boom-collect/.test(r2.html),
+    'C5 collect 抛错 ⇒ 报「待办中心读取失败」并带原始错误文本');
+  a(/不是没有事要办/.test(r2.html), 'C6 抛错时明说「这是读取失败」');
   const r3 = render(pageCode, makePending({ ret: 'not-an-object' }));
   a(/没有返回值/.test(r3.html), 'C7 返回非对象 ⇒ 报「没有返回值」而不是当成没事');
   const r4 = render(pageCode, makePending({
@@ -357,8 +357,8 @@ console.log('D 零写面');
 console.log('E 注入面');
 {
   const r = render(pageCode, makePending(), { ctx: {} });
-  a(/缺注入符号/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
-  a(/这一面没接上/.test(r.html), 'E2 并说明这是这一面没接上');
+  a(/页面未能加载/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
+  a(/这项功能暂不可用/.test(r.html), 'E2 并说明这是这项功能暂不可用');
   a(!/世界在等你/.test(r.html), 'E3 降级时不做半渲染');
 }
 

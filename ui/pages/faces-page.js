@@ -82,7 +82,7 @@
   function render() {
     const viewDesk = WA.settingsDesk;
     if (!viewDesk || typeof viewDesk.list !== 'function') {
-      return '<div class="wa-dim" id="wa-faces-absent">设置面台模块缺席（engines/settings-desk.js 未装载）—— 这不是「没有设置面」，是读数缺口</div>';
+      return '<div class="wa-dim" id="wa-faces-absent">设置面台模块缺席（engines/settings-desk.js 未装载）—— 这不是「没有设置面」，是未能读取的项目</div>';
     }
     const dg = (typeof viewDesk.diagnose === 'function') ? viewDesk.diagnose() : null;
     const l = viewDesk.list({ only: VIEW.only, kw: VIEW.kw, limit: VIEW.limit });

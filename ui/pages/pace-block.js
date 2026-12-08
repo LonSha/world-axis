@@ -56,7 +56,7 @@
   function render() {
     if (!has()) {
       return '<div class="wa-dim" id="wa-pw-absent">调张弛缺席（engines/pace-write.js 未装载）'
-        + ' —— 这不是「此刻手感刚好」，是读数缺口</div>';
+        + ' —— 这不是「此刻手感刚好」，是未能读取的项目</div>';
     }
     const p = (typeof WA.paceWrite.plan === 'function') ? (WA.paceWrite.plan() || {}) : {};
     const rows = (p.rows || []).map(function (r) {
@@ -102,7 +102,7 @@
             + (x.why ? '<div class="wa-dim">为什么：' + esc(x.why) + '</div>' : '') + '</div>';
         }).join('');
         set('wa-pw-out', '<div class="wa-log wa-log-ok">' + esc(res.text) + '</div>'
-          + '<div class="wa-dim">真源：story-tone 的行表（本台账只是本进程的交互痕迹，重开就空）</div>'
+          + '<div class="wa-dim">原始记录：story-tone 的行表（本台账只是本进程的交互痕迹，重开就空）</div>'
           + (rows || ''));
       });
     });

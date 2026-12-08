@@ -53,7 +53,7 @@
     const C = r.counts || {};
     const head = '<div class="wa-log wa-log-info">' + esc(r.text) + '</div>';
     const absent = (r.absent || []).length
-      ? ('<div class="wa-dim">读数缺口（逐条点名）：' + (r.absent || []).map(esc).join('；') + '</div>')
+      ? ('<div class="wa-dim">未能读取的项目（逐条点名）：' + (r.absent || []).map(esc).join('；') + '</div>')
       : '';
     const secA = '<div class="wa-sec">该催的（按逾期排，熬夜最多的在前）</div>'
       + rows(r.overdue, [[function (x) { return x.who; }, '谁'],
@@ -74,7 +74,7 @@
   function render() {
     if (!has()) {
       return '<div class="wa-dim" id="wa-sr-absent">未爆的雷缺席（engines/suspense-read.js 未装载）'
-        + ' —— 这不是「没有埋线」，是读数缺口</div>';
+        + ' —— 这不是「没有埋线」，是未能读取的项目</div>';
     }
     const v = (typeof WA.suspenseRead.view === 'function') ? (WA.suspenseRead.view() || {}) : {};
     const st = v.stat || {};

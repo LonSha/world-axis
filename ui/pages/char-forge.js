@@ -63,7 +63,7 @@
 
   function render() {
     if (!WA.charForge || typeof WA.charForge.describe !== 'function') {
-      return '<div class="wa-dim" id="wa-cf-absent">角色建档台模块缺席（engines/char-forge.js 未装载）—— 这不是「没有可建的人」，是读数缺口</div>';
+      return '<div class="wa-dim" id="wa-cf-absent">角色建档台模块缺席（engines/char-forge.js 未装载）—— 这不是「没有可建的人」，是未能读取的项目</div>';
     }
     const d = WA.charForge.describe();
     const pub = (d.fields && d.fields.public) || [];

@@ -53,7 +53,7 @@
   function render() {
     if (!has()) {
       return '<div class="wa-dim" id="wa-tc-absent">张力曲线缺席（engines/tension-curve.js 未装载）'
-        + ' —— 这不是「最近很平」，是读数缺口</div>';
+        + ' —— 这不是「最近很平」，是未能读取的项目</div>';
     }
     const v = (typeof WA.tensionCurve.view === 'function') ? (WA.tensionCurve.view() || {}) : {};
     const c = WA.tensionCurve.curve() || {};

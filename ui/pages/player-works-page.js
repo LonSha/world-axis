@@ -36,7 +36,7 @@
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';
     const miss = (needFns || ['view']).filter(function (f) { return typeof ns[f] !== 'function'; });
-    if (miss.length) return '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（装载面残缺）';
+    if (miss.length) return '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（功能加载不完整）';
     return null;
   }
   function paint(ctx, title, body) { return ctx.sec(title, body); }
@@ -82,10 +82,10 @@
   function blockClock(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有时辰来源，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有时辰来源，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.worldClock.view(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有时辰来源。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有时辰来源。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有时辰来源。'));
     const order = Array.isArray(v.authorityOrder) ? v.authorityOrder : [];
     let body = '';
@@ -99,10 +99,10 @@
   function blockPortal(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有门，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有门，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.portal.view(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有门。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有门。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有门。'));
     const ch = Array.isArray(v.channels) ? v.channels : [];
     const labelOf = v.channelLabel && typeof v.channelLabel === 'object' ? v.channelLabel : {};
@@ -117,10 +117,10 @@
   function blockLiaison(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没人牵线，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没人牵线，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.liaison.view({ limit: 5 }); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没人牵线。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没人牵线。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没人牵线。'));
     if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没人牵线。'));
     const recent = Array.isArray(v.recent) ? v.recent : [];
@@ -140,10 +140,10 @@
   function blockChapter(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有章回，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有章回，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.arcPhase.view(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有章回。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有章回。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有章回。'));
     const recs = Array.isArray(v.records) ? v.records : [];
     let body = hint(ctx, '章：' + (v.chapter ? String(v.chapter) : '（还没定）') + ' · 悬着的债 ' + nz(v.debt)
@@ -159,10 +159,10 @@
   function blockFact(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没对过账，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没对过账，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.factContinuity.view(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没对过账。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没对过账。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没对过账。'));
     const rules = Array.isArray(v.proseRules) ? v.proseRules : [];
     const stat = v.stat && typeof v.stat === 'object' ? v.stat : {};
@@ -177,10 +177,10 @@
   function blockBranch(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有分叉，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有分叉，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.branchContinuity.view(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有分叉。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有分叉。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有分叉。'));
     const pri = v.priority && typeof v.priority === 'object' ? v.priority : {};
     const keys = Object.keys(pri);
@@ -194,10 +194,10 @@
   function blockIndex(ctx) {
     const cf = BLOCKS[6];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有设置，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有设置，是这项功能暂不可用。'));
     let cov = null, grp = null, err = '';
     try { cov = WA.settingsIndex.coverage(); grp = WA.settingsIndex.groups(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有设置。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有设置。'));
     if (!cov || typeof cov !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有设置。'));
     let body = hint(ctx, '条目 ' + nz(cov.total) + ' · 有名字 ' + nz(cov.named) + ' · 缺名 ' + nz(cov.nameMissing));
     const groups = Array.isArray(grp) ? grp : (grp && typeof grp === 'object' ? Object.keys(grp).map(function (k) { return k + '：' + (Array.isArray(grp[k]) ? grp[k].length : grp[k]); }) : []);
@@ -209,10 +209,10 @@
   function blockCurve(ctx) {
     const cf = BLOCKS[7];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没量过，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没量过，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.saveCurve.report(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没量过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没量过。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没量过。'));
     if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没量到」，不是没量过。'));
     const samples = Array.isArray(v.samples) ? v.samples : [];
@@ -232,10 +232,10 @@
   function blockEpoch(ctx) {
     const cf = BLOCKS[8];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有纪元，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有纪元，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.worldSingularity.getSingularityState(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有纪元。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有纪元。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有纪元。'));
     if (v.ok === false) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没有纪元。'));
     const body = hint(ctx, '纪元 ' + nz(v.epoch) + ' · 张力 ' + nz(v.tension)
@@ -246,10 +246,10 @@
   function blockLoop(ctx) {
     const cf = BLOCKS[9];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没记过，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没记过，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.worldLoopLog.view(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没记过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没记过。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没记过。'));
     let body = '';
     if (v.enabled === false) body += hint(ctx, '这一层被关掉（settings 里关的）—— 关掉是选择，不是没记过。');
@@ -261,10 +261,10 @@
   function blockPreset(ctx) {
     const cf = BLOCKS[10];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有预设，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有预设，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.narrativePreset.view(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有预设。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有预设。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有预设。'));
     const narr = Array.isArray(v.narrative) ? v.narrative : [];
     let body = '';
@@ -278,10 +278,10 @@
   function blockCost(ctx) {
     const cf = BLOCKS[11];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没花过，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没花过，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.costGuard.view(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没花过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没花过。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没花过。'));
     const stat = v.stat && typeof v.stat === 'object' ? v.stat : {};
     let body = '';
@@ -299,8 +299,8 @@
   function page(s, ctx) {
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
-      return '<div class="wj-empty">「运转」这一页缺注入符号（esc / sec / empty 由 ui/journal.js 提供）'
-        + ' —— 这是这一面没接上，不是这城不转。</div>';
+      return '<div class="wj-empty">「运转」这一页页面未能加载（esc / sec / empty 由 ui/journal.js 提供）'
+        + ' —— 这是这项功能暂不可用，不是这城不转。</div>';
     }
     let html = '';
     PAINTERS.forEach(function (fn) { html += fn(ctx); });

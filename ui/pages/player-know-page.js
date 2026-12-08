@@ -82,7 +82,7 @@
     if (!ns) return { absent: '`' + file + '` 未装载' };
     const miss = needFns.filter(function (f) { return typeof ns[f] !== 'function'; });
     if (miss.length) {
-      return { absent: '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（装载面残缺）' };
+      return { absent: '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（功能加载不完整）' };
     }
     return null;
   }
@@ -126,7 +126,7 @@
     const a1 = absenceOf('memoryTiers', 'engines/memory-tiers.js', ['view']);
     if (a1) {
       html += sec('我知道什么 · 记忆分几层', empty('记忆分层这一项没装上：' + a1.absent
-        + ' —— 这不是你什么都没记住，是这一面没接上。'));
+        + ' —— 这不是你什么都没记住，是这项功能暂不可用。'));
     } else {
       const tv = tryCall(function () { return WA.memoryTiers.view(); }, null);
       if (!tv || typeof tv !== 'object') {
@@ -149,12 +149,12 @@
 
     const a2 = absenceOf('memoryWear', 'engines/memory-wear.js', ['list']);
     if (a2) {
-      html += sec('我知道什么 · 记忆会淡', empty('「记忆磨损」这一层缺席：' + a2.absent
-        + ' —— 这不是你记性好，是这一面没接上。'));
+      html += sec('我知道什么 · 记忆会淡', empty('「记忆磨损」此功能不可用：' + a2.absent
+        + ' —— 这不是你记性好，是这项功能暂不可用。'));
     } else {
       const wv = tryCall(function () { return WA.memoryWear.list(); }, null);
       if (!wv || wv.ok !== true) {
-        html += sec('我知道什么 · 记忆会淡', empty('「记忆磨损」读不出来（reason: '
+        html += sec('我知道什么 · 记忆会淡', empty('「记忆磨损」读取失败（reason: '
           + esc(String((wv && wv.reason) || 'no-return')) + '）—— 这是读不出来，不是记忆没淡。'));
       } else if (!wv.count) {
         html += sec('我知道什么 · 记忆会淡', empty('暂时还没有会淡忘的事。'));
@@ -179,15 +179,15 @@
 
     const a3 = absenceOf('memeContagion', 'engines/meme-contagion.js', ['list', 'read']);
     if (a3) {
-      html += sec('我知道什么 · 你信着的念头', empty('「念头传染」这一层缺席：' + a3.absent
-        + ' —— 这不是你没听信什么，是这一面没接上。'));
+      html += sec('我知道什么 · 你信着的念头', empty('「念头传染」此功能不可用：' + a3.absent
+        + ' —— 这不是你没听信什么，是这项功能暂不可用。'));
     } else if (!me) {
       html += sec('我知道什么 · 你信着的念头', empty('拿不到你的名字（宿主上下文里没有 name1）'
         + ' —— 念头是按人取的，没有名字就查不了；这既不是「你没被传过」，也不是「传的都收回了」。'));
     } else {
       const ml = tryCall(function () { return WA.memeContagion.list(); }, null);
       if (!ml || ml.ok !== true) {
-        html += sec('我知道什么 · 你信着的念头', empty('「念头传染」读不出来（reason: '
+        html += sec('我知道什么 · 你信着的念头', empty('「念头传染」读取失败（reason: '
           + esc(String((ml && ml.reason) || 'no-return')) + '）—— 这是读不出来，不是你没被传过。'));
       } else {
         const mine = [];
@@ -211,8 +211,8 @@
 
     const a4 = absenceOf('psycheDissociation', 'engines/psyche-dissociation.js', ['view']);
     if (a4) {
-      html += sec('我知道什么 · 记忆可不可信', empty('「心智解离」这一层缺席：' + a4.absent
-        + ' —— 这不是你的记忆一定可靠，是这一面没接上。'));
+      html += sec('我知道什么 · 记忆可不可信', empty('「心智解离」此功能不可用：' + a4.absent
+        + ' —— 这不是你的记忆一定可靠，是这项功能暂不可用。'));
     } else if (!me) {
       html += sec('我知道什么 · 记忆可不可信', empty('拿不到你的名字 —— 解离读数按人取，没有名字就查不了。'));
     } else {
@@ -258,21 +258,21 @@
     // 只要求**本页真调的那一个口**：多要一个用不到的 view 会把「有表可看」误判成装载残缺。
     const a = absenceOf('knowledgeMap', 'engines/knowledge-map.js', ['sheet']);
     if (a) {
-      return sec('谁知道什么', empty('「认知地图」这一层缺席：' + a.absent
-        + ' —— 这不是谁都不知道，是这一面没接上（人×事实表缺了半边）。'));
+      return sec('谁知道什么', empty('「认知地图」此功能不可用：' + a.absent
+        + ' —— 这不是谁都不知道，是这项功能暂不可用（人×事实表缺了半边）。'));
     }
     const v = tryCall(function () { return WA.knowledgeMap.sheet({}); }, null);
     if (!v || typeof v !== 'object') {
       return sec('谁知道什么', empty('「认知地图」没有返回值 —— 这是读不出来，不是没人知道。'));
     }
     if (v.enabled === false) {
-      return sec('谁知道什么', empty('「认知地图」在设置里被关掉了（enabled = false）'
+      return sec('谁知道什么', empty('「认知地图」在设置里被关掉了'
         + ' —— 关掉不等于谁都不知道，只是不再摊表。'));
     }
     const people = Array.isArray(v.people) ? v.people : [];
     if (!v.total) {
       const t = String(v.text || '');
-      return sec('谁知道什么', empty(t.indexOf('这一面没接上') >= 0 ? t
+      return sec('谁知道什么', empty(t.indexOf('这项功能暂不可用') >= 0 ? t
         : '这世上还没有「谁知道什么」可摊 —— 先有人听说、先有人以为对方知道，才有这张表。'));
     }
     const me = playerName();
@@ -315,8 +315,8 @@
   function page(s, ctx) {
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
-      return '<div class="wj-empty">「所知」这一页缺注入符号（esc / sec / empty 由 ui/journal.js 提供）'
-        + ' —— 这是这一面没接上，不是你知道得少。</div>';
+      return '<div class="wj-empty">「所知」这一页页面未能加载（esc / sec / empty 由 ui/journal.js 提供）'
+        + ' —— 这是这项功能暂不可用，不是你知道得少。</div>';
     }
     const esc = ctx.esc, sec = ctx.sec, empty = ctx.empty;
     let html = '';
@@ -324,18 +324,18 @@
     // ── ① 暗线阶梯 ──────────────────────────────────────────────────
     const a1 = absenceOf('dormantLadder', 'engines/dormant-ladder.js', ['view']);
     if (a1) {
-      html += sec('你知道的线', empty('「暗线阶梯」这一层缺席：' + a1.absent
-        + ' —— 这不是你什么都不知道，是这一面没接上。'));
+      html += sec('你知道的线', empty('「暗线阶梯」此功能不可用：' + a1.absent
+        + ' —— 这不是你什么都不知道，是这项功能暂不可用。'));
     } else {
       let v = null, err = '';
       try { v = WA.dormantLadder.view(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
       if (err) {
-        html += sec('你知道的线', empty('「暗线阶梯」读不出来（' + esc(err) + '）—— 这是读不出来，不是没有线。'));
+        html += sec('你知道的线', empty('「暗线阶梯」读取失败（' + esc(err) + '）—— 这是读不出来，不是没有线。'));
       } else if (!v || typeof v !== 'object') {
         html += sec('你知道的线', empty('「暗线阶梯」没有返回值 —— 这是读不出来，不是没有线。'));
       } else if (v.enabled === false) {
         // 被关掉 ≠ 没有线：这一层关着时，本页不能替它说「你没听说什么」。
-        html += sec('你知道的线', empty('「暗线阶梯」这一层在设置里被关掉了（enabled = false）'
+        html += sec('你知道的线', empty('「暗线阶梯」这一层在设置里被关掉了'
           + ' —— 关掉不等于你没有线，只是它不再投影。'));
       } else {
         const items = Array.isArray(v.items) ? v.items : [];
@@ -368,8 +368,8 @@
     // ── ② 我以为的 ──────────────────────────────────────────────────
     const a2 = absenceOf('misbelief', 'engines/misbelief.js', ['view']);
     if (a2) {
-      html += sec('你以为的', empty('「误信账」这一层缺席：' + a2.absent
-        + ' —— 这不是你判断都对，是这一面没接上。'));
+      html += sec('你以为的', empty('「误信账」此功能不可用：' + a2.absent
+        + ' —— 这不是你判断都对，是这项功能暂不可用。'));
     } else {
       const me = playerName();
       if (!me) {
@@ -379,7 +379,7 @@
         let mv = null, merr = '';
         try { mv = WA.misbelief.view({ id: me }); } catch (e) { merr = String((e && (e.message || e)) || 'unknown'); }
         if (merr) {
-          html += sec('你以为的', empty('「误信账」读不出来（' + esc(merr) + '）—— 这是读不出来，不是你没有误信。'));
+          html += sec('你以为的', empty('「误信账」读取失败（' + esc(merr) + '）—— 这是读不出来，不是你没有误信。'));
         } else if (!mv || typeof mv !== 'object' || mv.ok !== true) {
           // actor-missing 等拒收码原样念：它说的是「这一层里没有你的记录」，不是「你没有误信」。
           const why = mv && mv.reason ? String(mv.reason) : 'no-return';

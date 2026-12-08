@@ -92,18 +92,18 @@
     // ③ 注入契约：缺注入必须当场说缺了什么 —— 静默抛 TypeError 会让整页白屏，
     //   而白屏与「这一页没内容」在玩家眼里一样。
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
-      return '<div class="wj-empty">待办这一页缺注入符号（esc / sec / empty 由 ui/journal.js 提供）'
-        + ' —— 这是这一面没接上，不是没有事要办。</div>';
+      return '<div class="wj-empty">待办这一页页面未能加载（esc / sec / empty 由 ui/journal.js 提供）'
+        + ' —— 这是这项功能暂不可用，不是没有事要办。</div>';
     }
     const esc = ctx.esc, sec = ctx.sec, empty = ctx.empty;
     // ② 聚合器缺席 ⇒ 点名。绝不能渲染成「暂无待办」。
     if (!WA.unifiedPending || typeof WA.unifiedPending.collect !== 'function') {
-      return empty('待办这一页缺席（core/unified-pending.js 未装载）—— 这不是世界上没有事等你，是这一面没接上。');
+      return empty('待办这一页缺席（core/unified-pending.js 未装载）—— 这不是世界上没有事等你，是这项功能暂不可用。');
     }
     // ① 纯读。抛错也不能被吞成「没事」：读面坏了要看得见。
     let r = null;
     try { r = WA.unifiedPending.collect(); } catch (e) {
-      return empty('待办中心读取时抛错（' + esc(String((e && (e.message || e)) || 'unknown'))
+      return empty('待办中心读取失败（' + esc(String((e && (e.message || e)) || 'unknown'))
         + '）—— 这是读不出来，不是没有事要办。');
     }
     if (!r || typeof r !== 'object') {
@@ -228,13 +228,13 @@
       });
       const dead = e.fns.filter(function (fn) { return alive.indexOf(fn) < 0; });
       rows.push('<li><b>' + esc(modName(m)) + '</b><span>' + esc(e.verb) + '</span>'
-        + '<em>' + esc(alive.length ? alive.join(' / ') : '（写口一个都不在）') + '</em>'
+        + '<em>' + esc(alive.length ? alive.join(' / ') : '（写入操作一个都不在）') + '</em>'
         + (dead.length ? '<i>' + esc('缺 ' + dead.join(' / ')) + '</i>' : '') + '</li>');
     });
     if (!rows.length) return '';
     return sec('这些事怎么动（手札暂不带表单，得在扩展面板里做）',
       '<ul class="wj-list">' + rows.join('') + '</ul>'
-      + '<p class="wj-hint">本条只做点名：七源的写口参数各不相同（选项 label / 阶段 / '
+      + '<p class="wj-hint">本条只做点名：七源的写入操作参数各不相同（选项 label / 阶段 / '
       + '金额 / 条款），本页不代玩家猜选项。</p>');
   }
   /**
@@ -250,7 +250,7 @@
     const TITLE = '登记过的方案（就按这个来）';
     if (!WA.setupCommit || typeof WA.setupCommit.history !== 'function') {
       return sec(TITLE, '<p class="wj-hint">计划账缺席（engines/setup-commit.js 未装载）'
-        + ' —— 这不是「还没提交过方案」，是这一面没接上。</p>');
+        + ' —— 这不是「还没提交过方案」，是这项功能暂不可用。</p>');
     }
     let h = null;
     try { h = WA.setupCommit.history(8); } catch (e) { h = null; }

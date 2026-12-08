@@ -18,7 +18,7 @@
  *     名字 / 范围中文 / 时间 / 自动标 / 父链；空表说「库读得出来，是空的」。
  *   C 缺口面（最要紧的一组）：引擎缺席 ⇒ 点名 engines/checkpoints.js 且不得说
  *     「还没有存档」；stat 抛错 / list 抛错 / list 返回非对象 / ls.ok=false 带 err
- *     —— 四种「读不出来」各自有话说，且都不落进「空表」的口径。
+ *     —— 四种「读取失败」各自有话说，且都不落进「空表」的口径。
  *   D 零写面：page() 期间 save / restore / remove 调用数全 0、store 未被碰、
  *     stat 与 list 各恰好 1 次。
  *   E 注入面：ctx 缺 esc/sec/empty ⇒ 可见降级行，不抛 TypeError、不半渲染。
@@ -27,9 +27,9 @@
  *   N 负控制（真源码破坏 ⇒ 在同一份副本上重跑真判据）：
  *     N1 删掉引擎缺席守卫 ⇒ C1 现形；
  *     N2 把 gate() 改成恒返 'run'（一步就换世界）⇒ F 现形；
- *     N3 删掉「库读不出来」那段 ⇒ C5 现形；
+ *     N3 删掉「库读取失败」那段 ⇒ C5 现形；
  *     N4 关掉超额手动档提示 ⇒ F11 现形；
- *     N5 让「库读不出来」的空表落回「还没有存档」⇒ C10 现形。
+ *     N5 让「库读取失败」的空表落回「还没有存档」⇒ C10 现形。
  */
 const fs = require('fs');
 const path = require('path');
@@ -146,7 +146,7 @@ function critOverWarned(code) {
   } catch (e) { return false; }
 }
 
-// C10 的同源判据：库读不出来且表是空的 —— 不许说「还没有存档」，必须另有一句话。
+// C10 的同源判据：库读取失败且表是空的 —— 不许说「还没有存档」，必须另有一句话。
 function critUnreadableNotEmpty(code) {
   try {
     const r = render(code, makeCk({
@@ -293,7 +293,7 @@ console.log('C 缺口面');
   }));
   a(/暂时读不到存档列表/.test(r5.html) && !/parse-threw/.test(r5.html), 'C8 存档读取失败');
   a(/请稍后再试/.test(r5.html), 'C9 读取失败提示重试');
-  a(!/还没有存档/.test(r5.html), 'C10 读不出来不得落进「还没有存档」的口径');
+  a(!/还没有存档/.test(r5.html), 'C10 读取失败不得落进「还没有存档」的口径');
   a(/存档数量可能不准确/.test(r5.html), 'C11 标出不可信的数量');
 }
 
@@ -394,22 +394,22 @@ function withBroken(mutator, fn) {
       "if (st.libErr) {",
       "if (false) {"),
     critLibErrShown);
-  a(r3.changed, 'N3a 破坏锚点（库读不出来那段）命中');
-  a(r3.out === false, 'N3 破坏后 C8「库读不出来」判据必须现形');
+  a(r3.changed, 'N3a 破坏锚点（库读取失败那段）命中');
+  a(r3.out === false, 'N3 破坏后 C8「库读取失败」判据必须现形');
 
   const r4 = withBroken(
     src => src.replace("if (over > 0) {", 'if (false) {'),
     critOverWarned);
   a(r4.changed, 'N4a 破坏锚点（超额手动档提示）命中');
   a(r4.out === false, 'N4 破坏后 F11「超额如实提示」判据必须现形');
-  // 空表两分那一段：把「读不出来」的守卫关掉，它就会落回「还没有存档」。
+  // 空表两分那一段：把「读取失败」的守卫关掉，它就会落回「还没有存档」。
   const r5 = withBroken(
     src => src.replace(
       "if (ls.ok !== true || (st && st.libErr)) {",
       "if (false) {"),
     critUnreadableNotEmpty);
   a(r5.changed, 'N5a 破坏锚点（空表两分）命中');
-  a(r5.out === false, 'N5 破坏后 C10「读不出来不得说没存过」判据必须现形');
+  a(r5.out === false, 'N5 破坏后 C10「读取失败不得说没存过」判据必须现形');
 }
 // ══════════════ 汇总 ══════════════
 console.log('\n通过 ' + PASS + ' / 失败 ' + FAIL);

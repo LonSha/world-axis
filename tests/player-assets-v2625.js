@@ -18,7 +18,7 @@
  *     且不得把它渲染成 0 —— 「服务没开」与「你没有钱」必须长得不一样。
  *   D 零写面：page() 调完后 store 逐字未变、settings 逐字未变。
  *   E 注入面：ctx 缺 esc / sec ⇒ 返回可见的降级行，不自带 esc 兜底。
- *   F 拒收面：引擎读口抛错 / 返回 ok:false ⇒ 页面写「读不出来」+ 原样 reason，不吞。
+ *   F 拒收面：引擎读口抛错 / 返回 ok:false ⇒ 页面写「读取失败」+ 原样 reason，不吞。
  *   N 负控制（真源码破坏 ⇒ 在同一份副本上重跑真判据）：
  *     N1 把「缺口显式列出」改成「静默跳过」⇒ C 组必须现形；
  *     N2 把 money() 的「读不出」改成回落到 0 ⇒ C 组的「不是 0」判据必须现形；
@@ -254,7 +254,7 @@ console.log('C 缺口面（缺席 ≠ 零）');
   const WA3 = loadPage(pageCode);
   const h3 = WA3.playerAssetsPage.page({}, makeCtx());
   a(/一台都没装载/.test(h3), 'C8 六台全缺时明确说「一台都没装载」');
-  a(/读数缺口/.test(h3), 'C9 并说明这是读数缺口，不是「你没有身家」');
+  a(/未能读取的项目/.test(h3), 'C9 并说明这是未能读取的项目，不是「你没有身家」');
 }
 
 // ══════════════ D 零写面 ══════════════
@@ -284,8 +284,8 @@ console.log('E 注入面');
   const e = makeEngines();
   Object.keys(e).forEach(k => { WA[k] = e[k]; });
   const h = WA.playerAssetsPage.page({}, {});
-  a(/缺注入符号/.test(h), 'E1 ctx 缺 esc/sec ⇒ 可见降级行');
-  a(/这一面没接上/.test(h), 'E2 并说明这是这一面没接上');
+  a(/页面未能加载/.test(h), 'E1 ctx 缺 esc/sec ⇒ 可见降级行');
+  a(/这项功能暂不可用/.test(h), 'E2 并说明这是这项功能暂不可用');
   a(!/结余/.test(h), 'E3 降级时不做半渲染（不出一半数据）');
 }
 
@@ -297,7 +297,7 @@ console.log('F 拒收面');
   const e = makeEngines({ pawnRedemption: 'throw' });
   Object.keys(e).forEach(k => { WA[k] = e[k]; });
   const h = WA.playerAssetsPage.page({}, makeCtx());
-  a(/当票读不出来/.test(h), 'F1 这一面抛错 ⇒ 写「读不出来」');
+  a(/当票读不出来/.test(h), 'F1 这一面抛错 ⇒ 写「读取失败」');
   a(/threw/.test(h), 'F2 原样带出 reason（threw）');
   a(!/在押当票/.test(h), 'F3 抛错时不出一半数据');
 
@@ -306,7 +306,7 @@ console.log('F 拒收面');
   const e2 = makeEngines({ creditLedger: 'refuse' });
   Object.keys(e2).forEach(k => { WA2[k] = e2[k]; });
   const h2 = WA2.playerAssetsPage.page({}, makeCtx());
-  a(/借据读不出来/.test(h2), 'F4 ok:false ⇒ 写「读不出来」');
+  a(/借据读不出来/.test(h2), 'F4 ok:false ⇒ 写「读取失败」');
   a(/engine-absent/.test(h2), 'F5 原样带出引擎的 reason（不翻译成「失败」）');
 }
 

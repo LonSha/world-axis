@@ -94,7 +94,7 @@
     return `<details class='wa-details' data-player-entries style='margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;'>`
       + `<summary style='cursor:pointer;opacity:0.75;font-size:12px;'>📓 玩家面：逐本记一条（` + SLOTS.length + ` 本）</summary>`
       + `<div style='padding-top:6px;' data-player-entry-body>` + listHtml() + `</div>`
-      + `<div class='wa-hint'>这本簿子只属于你：内容在世界侧<b>没有副本</b>。每一行是独立写入口，只调该簿子自己的 <b>add()</b>；引擎拒了就原样回显理由（不代答）。<br>只读台（褪色 / 对冲 / 结账 / 台面 / 台面索引）没有写口，所以没有控件 —— 它们算的是别的簿子的账。</div>`
+      + `<div class='wa-hint'>这本簿子只属于你：内容在世界侧<b>没有副本</b>。每一行是独立写入口，只调该簿子自己的 <b>add()</b>；引擎拒了就原样回显理由（不代答）。<br>只读台（褪色 / 对冲 / 结账 / 台面 / 台面索引）没有写入操作，所以没有控件 —— 它们算的是别的簿子的账。</div>`
       + `</details>`;
   }
 

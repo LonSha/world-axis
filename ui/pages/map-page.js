@@ -129,7 +129,7 @@
   function roadBoard() {
     const rr = WA.routeRecompute;
     if (!rr || typeof rr.roads !== 'function') {
-      return '<p class="wa-dim" data-wa-road="absent">路网读不到（engines/route-recompute.js 未装载）—— 这不是「没有路」，是读数缺口。</p>';
+      return '<p class="wa-dim" data-wa-road="absent">路网读不到（engines/route-recompute.js 未装载）—— 这不是「没有路」，是未能读取的项目。</p>';
     }
     let rd = null, bl = null;
     try { rd = rr.roads(); } catch (e) { rd = { ok: false, reason: 'threw' }; }
@@ -187,7 +187,7 @@
 
     const bar = '<div class="wa-row">'
       + '<button class="wa-btn" id="wa-map-gen" title="按世界书素材生成一张底图（先清空再落）">生成底图</button>'
-      + '<button class="wa-btn wa-mini" id="wa-map-scan" title="只读：看这份卡里能抽出哪些地名，一个字节都不落">素材体检</button>'
+      + '<button class="wa-btn wa-mini" id="wa-map-scan" title="看这份卡里能抽出哪些地名，一个字节都不落">素材体检</button>'
       + '<button class="wa-btn wa-mini" id="wa-map-plan" title="只算不落：看会生成多少几何，文档不变">预演</button>'
       + '<button class="wa-btn wa-mini" id="wa-map-check" title="纯函数冲突检查（重名/退化/重叠），不改文档">校验</button>'
       + '<button class="wa-btn wa-mini" id="wa-map-clear" title="文档回到空白（撤销栈同时清空）">清空</button>'
@@ -210,7 +210,7 @@
 
     let canvas;
     if (!viewEditor) {
-      canvas = '<div class="wa-dim" id="wa-map-absent">地图编辑模块缺席（engines/map-editor.js 未装载）—— 这不是「没有地图」，是读数缺口</div>';
+      canvas = '<div class="wa-dim" id="wa-map-absent">地图编辑模块缺席（engines/map-editor.js 未装载）—— 这不是「没有地图」，是未能读取的项目</div>';
     } else if (!doc || !total) {
       canvas = '<div class="wa-dim" id="wa-map-empty">底图还是空的（世界坐标 ' + (doc ? (n(doc.width) + '×' + n(doc.height)) : '未建文档') + '）。'
         + '点「生成底图」按卡内素材落一张；也可以在编辑器 JSON 面板导入。</div>';
@@ -225,7 +225,7 @@
         canvas = '<div class="wa-dim">渲染失败：' + esc(String((e && e.message) || e)) + '</div>';
       }
     } else {
-      canvas = '<div class="wa-dim" id="wa-map-noviewport">渲染模块缺席（render/map-viewport.js 未装载）—— 几何在，画不出来是读数缺口</div>';
+      canvas = '<div class="wa-dim" id="wa-map-noviewport">渲染模块缺席（render/map-viewport.js 未装载）—— 几何在，画不出来是未能读取的项目</div>';
     }
 
     const stat = '<div class="wa-dim">当前文档：'
@@ -377,7 +377,7 @@
    */
   function capacityBoard() {
     if (!WA.capacityRead || typeof WA.capacityRead.view !== 'function') {
-      return '<div class="wa-dim" id="wa-cap-absent">承载读口缺席（engines/capacity-read.js 未装载）—— 这不是「这里不缺东西」，是读数缺口</div>';
+      return '<div class="wa-dim" id="wa-cap-absent">承载读取方式缺席（engines/capacity-read.js 未装载）—— 这不是「这里不缺东西」，是未能读取的项目</div>';
     }
     let names = [];
     try {
@@ -396,7 +396,7 @@
     const rows = names.slice(0, 5).map(function (nm) {
       let r = null;
       try { r = WA.capacityRead.view(nm); } catch (e) { r = null; }
-      if (!r || typeof r !== 'object') return '<li><b>' + esc(nm) + '</b><span class="wa-dim">读不出来（不是空的）</span></li>';
+      if (!r || typeof r !== 'object') return '<li><b>' + esc(nm) + '</b><span class="wa-dim">读取失败（不是空的）</span></li>';
       if (r.ok === false) return '<li><b>' + esc(nm) + '</b><span class="wa-dim">拒收：' + esc(String(r.reason || '?')) + '</span></li>';
       const bits = [];
       if (r.cap !== null && r.cap !== undefined) bits.push('服务位 ' + n(r.cap) + ' / 在运转 ' + n(r.used));

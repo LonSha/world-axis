@@ -14,9 +14,9 @@
  *        faults 必须按「码×次数」摊开，**不许求和成一个数**（求和会掩掉是哪个码在刷）；
  *     ③ 拒收两向：refused/blocked > 0 时念双值与 lastReason，没有就明说没有；
  *     ④ 零写：页面对 store 写面的调用一次都没有；
- *     ⑤ **本页必须有「被关掉了」分支**（八台都有总开关）—— 这与 R320「余绪」页
+ *     ⑤ **本页必须有「此项已关闭」分支**（八台都有总开关）—— 这与 R320「余绪」页
  *        正好互为反例：那边八台无开关、刻意无此分支，照抄过来就是漏一整个分支；
- *     ⑥ 读不出来 / 读口无返回 / 装载面残缺 / 被关掉 / 在场但空 五种形态**互不冒充**。
+ *     ⑥ 读取失败 / 读口无返回 / 功能加载不完整 / 被关掉 / 在场但空 五种形态**互不冒充**。
  *
  * ── 负控制为何两向 ──
  *   每条判据先断「原版为真」，再断「破坏后为假」；否则「判据通过」可能只是它什么都没看。
@@ -111,7 +111,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /\u8fd9\u9879\u529f\u80fd\u6682\u4e0d\u53ef\u7528/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -146,7 +146,7 @@ function critSwitchHonoured(code) {
     const all = makeAll();
     all.redactLayer.getSettings = function () { return { enabled: false }; };
     const r = render(code, { all: all });
-    return /\u88ab\u5173\u6389\u4e86/.test(r.html) && !/\u76d6\u4f4f\u7684\u79d8\u5bc6 3/.test(r.html);
+    return /\u6b64\u9879\u5df2\u5173\u95ed/.test(r.html) && !/\u76d6\u4f4f\u7684\u79d8\u5bc6 3/.test(r.html);
   } catch (e) { return false; }
 }
 function critDeltaSwitch(code) {
@@ -154,7 +154,7 @@ function critDeltaSwitch(code) {
     const all = makeAll();
     all.injectDelta.settings = function () { return { enabled: false }; };
     const r = render(code, { all: all });
-    return /\u88ab\u5173\u6389\u4e86/.test(r.html) && !/\u91cf\u8fc7 4/.test(r.html);
+    return /\u6b64\u9879\u5df2\u5173\u95ed/.test(r.html) && !/\u91cf\u8fc7 4/.test(r.html);
   } catch (e) { return false; }
 }
 // ===== A 接线面 =====
@@ -216,8 +216,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' \u21d2 点名 ' + c[1] + ' 且说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /\u8fd9\u9879\u529f\u80fd\u6682\u4e0d\u53ef\u7528/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' \u21d2 点名 ' + c[1] + ' 且说这项功能暂不可用');
   });
   const r0 = render(code, { all: null });
   a(!/\u8fd9\u4e00\u5c40\u8fd8\u6ca1\u62d2\u6536\u8fc7/.test(r0.html) && !/\u8fd8\u6ca1\u8bb0\u8fc7\u6545\u969c\u7801/.test(r0.html),
@@ -225,26 +225,26 @@ console.log('C 缺口面');
   const thr = makeAll();
   thr.soloVoice.stat = function () { throw new Error('boom-solo'); };
   const r1 = render(code, { all: thr });
-  a(/boom-solo/.test(r1.html) && /\u8bfb\u4e0d\u51fa\u6765/.test(r1.html), 'C10 stat 抛错 \u21d2 念错误文本且明说读不出来');
+  a(/boom-solo/.test(r1.html) && /\u8bfb\u53d6\u5931\u8d25/.test(r1.html), 'C10 stat 抛错 \u21d2 念错误文本且明说读取失败');
   const raw = makeAll();
   raw.observeSlice.stat = function () { return null; };
   const r2 = render(code, { all: raw });
-  a(r2.html.includes('这一面没有返回内容'), 'C11 stat 返回 null 时提示未读到内容');
+  a(r2.html.includes('暂时无法读取这项记录'), 'C11 stat 返回 null 时提示未读到内容');
   const part = makeAll();
   part.lengthPolicy = { getSettings: function () { return { enabled: true }; } };
   const r3 = render(code, { all: part });
-  a(/\u88c5\u8f7d\u9762\u6b8b\u7f3a/.test(r3.html) && /stat/.test(r3.html), 'C12 命名空间在但缺 stat \u21d2 说「装载面残缺」并点名方法');
+  a(/\u529f\u80fd\u52a0\u8f7d\u4e0d\u5b8c\u6574/.test(r3.html) && /stat/.test(r3.html), 'C12 命名空间在但缺 stat \u21d2 说「功能加载不完整」并点名方法');
   const off = makeAll();
   off.prefilterGate.getSettings = function () { return { enabled: false }; };
   const r4 = render(code, { all: off });
   const seg13 = segOf(r4.html, '前置筛选');
-  a(/\u88ab\u5173\u6389\u4e86/.test(seg13) && !/\u8fd9\u4e00\u5c40\u8fd8\u6ca1\u62d2\u6536\u8fc7/.test(seg13),
-    'C13 被关掉 ⇒ 该块只说「被关掉了」，不当成跑过（不说「没拒收过」）');
+  a(/\u6b64\u9879\u5df2\u5173\u95ed/.test(seg13) && !/\u8fd9\u4e00\u5c40\u8fd8\u6ca1\u62d2\u6536\u8fc7/.test(seg13),
+    'C13 被关掉 ⇒ 该块只说「此项已关闭」，不当成跑过（不说「没拒收过」）');
   const off2 = makeAll();
   off2.injectDelta.settings = function () { return { enabled: false }; };
   const r5 = render(code, { all: off2 });
-  a(/\u88ab\u5173\u6389\u4e86/.test(r5.html) && !/\u91cf\u8fc7 4/.test(r5.html),
-    'C14 注入增量也有开关（settings() 而非 getSettings()）\u21d2 同样说被关掉了');
+  a(/\u6b64\u9879\u5df2\u5173\u95ed/.test(r5.html) && !/\u91cf\u8fc7 4/.test(r5.html),
+    'C14 注入增量也有开关（settings() 而非 getSettings()）\u21d2 同样说此项已关闭');
   const emp = makeAll();
   emp.redactLayer.stat = function () { return { calls: 0, secrets: 0, headers: 0, fallback: 0, depthCut: 0, cycles: 0, refused: 0, blocked: 0, lastReason: '', faults: {} }; };
   const r6 = render(code, { all: emp });
@@ -260,14 +260,14 @@ console.log('D 零写面');
   a(!/store\.transact/.test(code) && !/\.set\s*\(/.test(code), 'D2 页面源码里没有 transact / set 写口');
   a(!/createElement|appendChild|addEventListener/.test(code), 'D3 页面不建 DOM、不挂事件（零控件）');
   const n = (code.match(/if \(set && set\.enabled === false\)/g) || []).length;
-  a(n === 8, 'D4 八块每块都有「被关掉了」分支（真分支 ' + n + ' 处；八台都有总开关，漏一就是漏一整个分支）');
+  a(n === 8, 'D4 八块每块都有「此项已关闭」分支（真分支 ' + n + ' 处；八台都有总开关，漏一就是漏一整个分支）');
 }
 // ===== E 注入面 =====
 console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerSurfacePage.page({}, {});
-  a(/\u7f3a\u6ce8\u5165\u7b26\u53f7/.test(html), 'E1 ctx 缺 esc/sec/empty \u21d2 可见降级行');
+  a(/\u9875\u9762\u672a\u80fd\u52a0\u8f7d/.test(html), 'E1 ctx 缺 esc/sec/empty \u21d2 可见降级行');
   a(html.indexOf('\u601d\u8003\u6bb5\u5265\u79bb') < 0, 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerSurfacePage.VERSION === '2.636.0', 'E3 页面自述版本 = 2.636.0');
   a(Array.isArray(WA.playerSurfacePage.IDS) && WA.playerSurfacePage.IDS.length === 8
@@ -288,8 +288,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a', '\u7f3a\u4ef6', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
+  const b1 = brokenAll('\u8fd9\u9879\u529f\u80fd\u6682\u4e0d\u53ef\u7528', '\u7f3a\u4ef6', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这项功能暂不可用');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = broken("const parts = ks.sort().map(function (k) { return k + '\u00d7' + f[k]; });", "const parts = [String(ks.reduce(function (s, k) { return s + Number(f[k]); }, 0))];");
   a(critFaultsSpread(code) === true, 'N2a 原版：故障码按「码\u00d7次数」摊开，不求和');
@@ -302,11 +302,11 @@ console.log('N 负控制');
   a(critEscActuallyUsed(code) === true, 'N4a 原版：故障码真的过 esc');
   a(critEscActuallyUsed(b4) === false, 'N4b 破坏后：转义判据必须红（注入口真的会被咬住）');
   const b5 = brokenAll('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 8);
-  a(critSwitchHonoured(code) === true, 'N5a 原版：总开关关掉时说被关掉了');
+  a(critSwitchHonoured(code) === true, 'N5a 原版：总开关关掉时说此项已关闭');
   a(critSwitchHonoured(b5) === false, 'N5b 破坏后：七块开关判据必须红');
-  const b6 = broken("if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '\u8fd9\u6761\u7ba1\u9053\u88ab\u5173\u6389\u4e86\uff08settings().enabled === false\uff09\uff1b\u5173\u6389\u4e86\uff0c\u4e0d\u662f\u6ca1\u8dd1\u8fc7\u3002'));\n    let body = nums",
+  const b6 = broken("if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '\u6b64\u9879\u5df2\u5173\u95ed\uff08settings().enabled === false\uff09\uff1b\u5173\u6389\u4e86\uff0c\u4e0d\u662f\u6ca1\u8dd1\u8fc7\u3002'));\n    let body = nums",
                      "let body = nums");
-  a(critDeltaSwitch(code) === true, 'N6a 原版：注入增量的 settings() 开关也念被关掉了');
+  a(critDeltaSwitch(code) === true, 'N6a 原版：注入增量的 settings() 开关也念此项已关闭');
   a(critDeltaSwitch(b6) === false, 'N6b 破坏后：注入增量那一块开关判据必须红');
   const b7 = broken("id: 'delta', ns: 'injectDelta'", "id: 'deltaX', ns: 'injectDelta'");
   const WA7 = loadPage(b7);

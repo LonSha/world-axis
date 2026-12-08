@@ -67,7 +67,7 @@ function render(code, opt) {
 function critNames(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这一面没接上/.test(r.html) && CELLS.every(c => r.html.indexOf(c[2]) >= 0);
+    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这项功能暂不可用/.test(r.html) && CELLS.every(c => r.html.indexOf(c[2]) >= 0);
   } catch (e) { return false; }
 }
 /** 只五块有开关：关掉后那五块说关着，其余三块照常；且三块无开关的块永不出开关行。 */
@@ -77,8 +77,8 @@ function critFiveOff(code) {
     const r0 = render(code, { all: makeAll(false) });
     CELLS.forEach(c => {
       const body = bodyOf(segOf(r0.html, c[2]));
-      if (c[3]) { if (!/当前是关着的/.test(body)) ok = false; }
-      else { if (/当前是关着的/.test(body)) ok = false; if (/\d/.test(body) === false) ok = false; }
+      if (c[3]) { if (!/当前已关闭/.test(body)) ok = false; }
+      else { if (/当前已关闭/.test(body)) ok = false; if (/\d/.test(body) === false) ok = false; }
     });
     return ok;
   } catch (e) { return false; }
@@ -136,7 +136,7 @@ console.log('B 渲染面');
   a(/离开过 1/.test(r.html) && /压过时 1/.test(r.html), 'B15 边界分开念');
   a(/抽过 8/.test(r.html) && /保底 1/.test(r.html), 'B16 抽签分开念');
   a(/拉过 3/.test(r.html) && /冷却跳过 4/.test(r.html), 'B17 主动拉取分开念');
-  a(!/当前是关着的/.test(r.html), 'B18 默认开着不出关断行');
+  a(!/当前已关闭/.test(r.html), 'B18 默认开着不出关断行');
 }
 console.log('C 缺口与开关面');
 {
@@ -160,10 +160,10 @@ console.log('C 缺口与开关面');
   a(/boom-yield/.test(render(code, { all: thr }).html), 'C14 抛错念错误文本');
   const nul = makeAll(true);
   nul.worldBounds.stat = () => null;
-  a(/这一面没有返回内容/.test(render(code, { all: nul }).html), 'C15 null ⇒ 这一面没有返回内容');
+  a(/暂时无法读取这项记录/.test(render(code, { all: nul }).html), 'C15 null ⇒ 暂时无法读取这项记录');
   const part = makeAll(true);
   part.proactive = {};
-  a(/装载面残缺/.test(render(code, { all: part }).html), 'C16 缺 stat ⇒ 装载面残缺');
+  a(/功能加载不完整/.test(render(code, { all: part }).html), 'C16 缺 stat ⇒ 功能加载不完整');
 }
 console.log('D 零写面');
 {
@@ -181,7 +181,7 @@ console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerRehearsePage.page({}, {});
-  a(/缺注入符号/.test(html), 'E1 降级行');
+  a(/页面未能加载/.test(html), 'E1 降级行');
   a(html.indexOf('假如') < 0, 'E2 不半渲染');
   a(WA.playerRehearsePage.VERSION === '2.645.0', 'E3 版本');
   a(WA.playerRehearsePage.IDS.length === 8 && WA.playerRehearsePage.FILES.length === 8, 'E4 IDS/FILES');
@@ -196,7 +196,7 @@ console.log('N 负控制');
     a(n >= (min || 1), 'N0 锚点命中 ' + n + ' 次（期望 >= ' + (min || 1) + '）');
     return code.split(from).join(to);
   }
-  a(critNames(code) === true && critNames(bad('这一面没接上', '缺件', 8)) === false, 'N1 点名判据两向');
+  a(critNames(code) === true && critNames(bad('这项功能暂不可用', '缺件', 8)) === false, 'N1 点名判据两向');
   a(critFiveOff(code) === true && critFiveOff(bad('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 5)) === false, 'N2 关断判据两向');
   a(critRefusalsName(code) === true && critRefusalsName(bad("'拒绝过 ' + n + ' 次。'", "['拒收过 ' + n + ' 次。'")) === false, 'N3 refusals 措辞两向');
   a(critNoTimestamp(code) === true && critNoTimestamp(bad("['拉过', st.pulls]", "['拉过', st.lastPullAt]")) === false, 'N4 时间戳两向');

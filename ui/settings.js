@@ -690,7 +690,7 @@
             <label class="wa-node"><input type="checkbox" id="wa-rc-longtrend" ${rc.showLongTrend ? 'checked' : ''}/><span class="wa-node-label">附带长期耗时趋势（注意：那是全窗样本，不是本轮读数）</span></label>
             <button class="wa-btn" id="wa-rc-save">保存单轮成本卡设置</button>
             <div id="wa-rc-out" class="wa-out"></div>
-            <div class="wa-dim">独占复用三处既有读口（预算裁决 / 注入价值 / 性能台账），不重算、不落新容器；只读存储，绝不结算。</div>`;
+            <div class="wa-dim">独占复用三处既有读取方式（预算裁决 / 注入价值 / 性能台账），不重算、不落新容器；只读存储，绝不结算。</div>`;
         })()}
         <div class="wa-sec" data-wa-lane="world" data-wa-sec="存档体检">存档体检<span class="wa-dim">（这局还能跑多久、建议先做什么）</span></div>
         ${(() => {

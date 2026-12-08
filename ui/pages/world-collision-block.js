@@ -99,7 +99,7 @@
     const IM = WA.interventionMeter;
     if (!IM || typeof IM.read !== 'function') {
       return gap('wa-wc-meter-absent',
-        '可干预度读不到（engines/intervention-meter.js 未装载）—— 这不是「说了都算数」，是读数缺口。');
+        '可干预度读不到（engines/intervention-meter.js 未装载）—— 这不是「说了都算数」，是未能读取的项目。');
     }
     const r = safe(function () { return IM.read(); }, null);
     if (!r || r.ok !== true) return gap('wa-wc-meter-refused', '可干预度拒读：' + ((r && r.reason) || 'unknown'));
@@ -123,7 +123,7 @@
     if (!c.ok) {
       if (c.reason === 'parallel-absent') {
         return html + gap('wa-wc-parallel-absent',
-          '并行事件引擎缺席（engines/parallel-events.js 未装载）—— 这不是「这几天没同时发生什么」，是读数缺口')
+          '并行事件引擎缺席（engines/parallel-events.js 未装载）—— 这不是「这几天没同时发生什么」，是未能读取的项目')
           + interventionLine();
       }
       return html + gap('wa-wc-refused', '并行事件读数拒读：' + c.reason

@@ -50,8 +50,8 @@
     if (!has()) return '';
     if (!canSet()) {
       return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
-        + '<div class="wa-dim" id="wa-tw-set-absent">搬运引擎的读写口缺席'
-        + '（getSettings / setSettings 未导出）—— 这不是「设置都合适」，是入口缺口</div>';
+        + '<div class="wa-dim" id="wa-tw-set-absent">搬运引擎的设置暂不可用'
+        + '—— 暂时无法修改此设置</div>';
     }
     let cfg = null;
     try { cfg = WA.transplantWrite.getSettings(); } catch (e) { cfg = null; }
@@ -72,7 +72,7 @@
       <div class="wa-set-row"><span>回执账最多留 <b id="wa-tw-set-maxhistoryv">${esc(cfg.maxHistory)}</b> 条</span><input type="range" min="${mh[0]}" max="${mh[1]}" value="${esc(cfg.maxHistory)}" aria-label="回执账最多留几条" id="wa-tw-set-maxhistory" class="wa-range"/></div>
       <div class="wa-set-row"><span>撤回减回 <b id="wa-tw-set-undostepv">${esc(cfg.undoStep)}</b> 点 dissonance</span><input type="range" min="${us[0]}" max="${us[1]}" value="${esc(cfg.undoStep)}" aria-label="撤回减回几点失调" id="wa-tw-set-undostep" class="wa-range"/></div>
       <div class="wa-set-row"><span>撤回窗口 <b id="wa-tw-set-undowindowv">${esc(cfg.undoWindowMin)}</b> 分钟</span><input type="range" min="${uw[0]}" max="${uw[1]}" value="${esc(cfg.undoWindowMin)}" aria-label="撤回窗口多少分钟" id="wa-tw-set-undowindow" class="wa-range"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-tw-set-save" title="保存本台设置（唯一写口 transplantWrite.setSettings；失败会如实报）">保存本台设置</button></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-tw-set-save" title="保存当前设置">保存本台设置</button></div>
       <div id="wa-tw-set-out" class="wa-out"></div>`;
   }
   function val(id) {
@@ -101,18 +101,18 @@
         + (r.undone ? '<span class="wa-dim">（已撤）</span>' : '')
         + '<div class="wa-dim">回执 ' + esc(r.id) + ' · 清晰度 ' + esc(r.clarity === null ? '?' : r.clarity)
         + ' · ' + esc(r.undoBy) + '</div></div>';
-    }).join('') || '<div class="wa-empty">还没有搬过（本台账只记本台搬的，重开就空 —— 真源在角色记忆池里）</div>';
+    }).join('') || '<div class="wa-empty">还没有搬过（本台账只记本台搬的，重开就空 —— 原始记录在角色记忆池里）</div>';
   }
 
   function render() {
     if (!has()) {
       return '<div class="wa-dim" id="wa-tw-absent">搬运与撤回缺席（engines/transplant-write.js 未装载）'
-        + ' —— 这不是「没什么可搬」，是读数缺口</div>';
+        + ' —— 这不是「没什么可搬」，是未能读取的项目</div>';
     }
     const r = LAST;
     return `<div class="wa-sec">搬运与撤回<span class="wa-dim">（把另一条线的一件事搬进某人脑子 · 可撤）</span></div>
       <div class="wa-dim">先「对照」看代价（清晰度 / dissonance / 占一格记忆），再「搬这一支」落笔。
-        落笔仍走 <b>branch-transplant</b> 自己的写口（本台不另立一套植入逻辑）。
+        落笔仍走 <b>branch-transplant</b> 自己的写入操作（本台不另立一套植入逻辑）。
         <b>撤回</b>是精确摘回那条记忆并把 dissonance 减回 —— 它<b>不</b>回滚世界线，
         已写进正文的因果不会因此消失。</div>
       <div class="wa-row">
@@ -217,7 +217,7 @@
     env.on('#wa-tw-set-save', function () {
       const say = function (html) { set('wa-tw-set-out', html); };
       if (!canSet()) {
-        say('<div class="wa-log wa-log-err">保存失败：搬运引擎的读写口缺席（getSettings / setSettings 未导出）</div>');
+        say('<div class="wa-log wa-log-err">保存失败：搬运引擎的设置暂不可用</div>');
         return;
       }
       const g = function (id) {

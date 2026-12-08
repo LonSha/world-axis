@@ -17,7 +17,7 @@
  *     且不得落到「没有…」的空态句上 —— 这是全仓反复治过的那个谎。
  *   D 零写面：page() 期间 store.transact 一次不调；store.get 只在 cityFolklore 那块被读。
  *   E 注入面：ctx 缺 esc/sec/empty ⇒ 可见降级行，不抛、不半渲染。
- *   F 四态面：缺席 / 被关掉 / 读不出来 / 在场但没有 —— 四句各不相同。
+ *   F 四态面：缺席 / 被关掉 / 读取失败 / 在场但没有 —— 四句各不相同。
  *   N 负控制：真源码破坏后在副本上重跑**同款**判据；每条两向（先断锚点恰中 1 次）。
  */
 const fs = require('fs');
@@ -172,7 +172,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这一面没接上/.test(r.html);
+    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这项功能暂不可用/.test(r.html);
   } catch (e) { return false; }
 }
 function critRejectCodeShown(code) {
@@ -263,8 +263,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /这项功能暂不可用/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这项功能暂不可用');
   });
   // 缺席时不得落进空态句（全页面 13 块都缺席 ⇒ 不应出现任何「引擎在场」类句子）
   const r0 = render(code, { all: null });
@@ -295,7 +295,7 @@ console.log('E 注入面');
   const code = read(PAGE_REL);
   const WA = loadPage(code);
   const html = WA.playerWorldPage.page({}, {});
-  a(/缺注入符号/.test(html) && /这一面没接上/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说这一面没接上');
+  a(/页面未能加载/.test(html) && /这项功能暂不可用/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说这项功能暂不可用');
   a(!/<section>/.test(html), 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerWorldPage.VERSION === '2.631.0', 'E3 页面自述版本 = 2.631.0');
   a(Array.isArray(WA.playerWorldPage.IDS) && WA.playerWorldPage.IDS.length === 17, 'E4 IDS 导出十七块 id（v2.647.0 起含 seats / repair；v2.651.0 起含 faces38 / crowd38）');
@@ -316,9 +316,9 @@ console.log('N 负控制');
     return code.split(from).join(to);
   }
   // N1：删掉「接线缺口」字样 ⇒ 缺席判据必须变红
-  const b1 = brokenAll('这一面没接上', '缺件', 7);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十三台引擎 + 说这一面没接上');
-  a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红（缺「这一面没接上」不再被认）');
+  const b1 = brokenAll('这项功能暂不可用', '缺件', 7);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十三台引擎 + 说这项功能暂不可用');
+  a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红（缺「这项功能暂不可用」不再被认）');
   // N2：删掉 ok!==true 分支 ⇒ 拒收码判据必须变红
   //   v2.647.0：锚点从 `if (v.ok !== true) {` 收窄成「那一行 + 紧跟的 why 取法」两行 ——
   //   第十四块（势力席位）里也有一处同形的 `if (v.ok !== true) {`，只看单行会命中 2 次，

@@ -13,9 +13,9 @@
  *        五台有 badInput。所以本页不许把两者合并成「异常数」，也不许给没有
  *        refused 的块编一个拒收行 —— 谁有念谁、谁没有不许编；
  *     ③ 八台**都没有公开的开关读口** ⇒ 页面里一个 getSettings / settings 调用都不许有；
- *        照抄 R321「文面」页的「被关掉了」分支就是死码；
+ *        照抄 R321「文面」页的「此项已关闭」分支就是死码；
  *     ④ 零写：页面对 store 写面的调用一次都没有，且不碰 register / breach / set / rank；
- *     ⑤ 读不出来 / 读口无返回 / 装载面残缺 / 在场但空 四形态**互不冒充**。
+ *     ⑤ 读取失败 / 读口无返回 / 功能加载不完整 / 在场但空 四形态**互不冒充**。
  *
  * ── 负控制为何两向 ──
  *   每条判据先断「原版为真」，再断「破坏后为假」；否则「判据通过」可能只是它什么都没看。
@@ -91,7 +91,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /\u8fd9\u9879\u529f\u80fd\u6682\u4e0d\u53ef\u7528/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -188,8 +188,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' \u21d2 点名 ' + c[1] + ' 且说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /\u8fd9\u9879\u529f\u80fd\u6682\u4e0d\u53ef\u7528/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' \u21d2 点名 ' + c[1] + ' 且说这项功能暂不可用');
   });
   const r0 = render(code, { all: null });
   a(!/\u8fd9\u4e00\u5c40\u8fd8\u6ca1\u62d2\u6536\u8fc7/.test(r0.html) && !/\u8fd8\u6ca1\u6709\u4eba\u7ed9\u9519\u8fc7\u53c2\u6570/.test(r0.html),
@@ -197,21 +197,21 @@ console.log('C 缺口面');
   const thr = makeAll();
   thr.habitTell.stat = function () { throw new Error('boom-habit'); };
   const r1 = render(code, { all: thr });
-  a(/boom-habit/.test(r1.html) && /\u8bfb\u4e0d\u51fa\u6765/.test(r1.html), 'C10 stat 抛错 \u21d2 念错误文本且明说读不出来');
+  a(/boom-habit/.test(r1.html) && /\u8bfb\u53d6\u5931\u8d25/.test(r1.html), 'C10 stat 抛错 \u21d2 念错误文本且明说读取失败');
   const raw = makeAll();
   raw.floorOrder.stat = function () { return null; };
   const r2 = render(code, { all: raw });
-  a(r2.html.includes('这一面没有返回内容'), 'C11 stat 返回 null 时提示未读到内容');
+  a(r2.html.includes('暂时无法读取这项记录'), 'C11 stat 返回 null 时提示未读到内容');
   const part = makeAll();
   part.overhearSplit = {};
   const r3 = render(code, { all: part });
-  a(/\u88c5\u8f7d\u9762\u6b8b\u7f3a/.test(r3.html) && /stat/.test(r3.html), 'C12 命名空间在但缺 stat \u21d2 说「装载面残缺」并点名方法');
+  a(/\u529f\u80fd\u52a0\u8f7d\u4e0d\u5b8c\u6574/.test(r3.html) && /stat/.test(r3.html), 'C12 命名空间在但缺 stat \u21d2 说「功能加载不完整」并点名方法');
   const emp = makeAll();
   emp.addressForm.stat = function () { return { set: 0, checked: 0, overFamiliar: 0, overFormal: 0, noRecord: 0, badInput: 0 }; };
   const r4 = render(code, { all: emp });
   a(/\u5b9a\u8fc7\u79f0\u547c\u7684 0/.test(r4.html) && r4.html.indexOf('engines/address-form.js') < 0,
     'C13 在场但空 \u21d2 只念 0，不点名文件（空态与缺席不同形）');
-  a(!/\u88ab\u5173\u6389\u4e86/.test(render(code, {}).html), 'C14 八台都没有公开开关 \u21d2 页面上不出现「被关掉了」（照抄 R321 就是死码）');
+  a(!/\u6b64\u9879\u5df2\u5173\u95ed/.test(render(code, {}).html), 'C14 八台都没有公开开关 \u21d2 页面上不出现「此项已关闭」（照抄 R321 就是死码）');
 }
 // ===== D 零写面 =====
 console.log('D 零写面');
@@ -230,7 +230,7 @@ console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerBearingPage.page({}, {});
-  a(/\u7f3a\u6ce8\u5165\u7b26\u53f7/.test(html), 'E1 ctx 缺 esc/sec/empty \u21d2 可见降级行');
+  a(/\u9875\u9762\u672a\u80fd\u52a0\u8f7d/.test(html), 'E1 ctx 缺 esc/sec/empty \u21d2 可见降级行');
   a(html.indexOf('\u793c\u6570') < 0, 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerBearingPage.VERSION === '2.637.0', 'E3 页面自述版本 = 2.637.0');
   a(Array.isArray(WA.playerBearingPage.IDS) && WA.playerBearingPage.IDS.length === 8
@@ -251,8 +251,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a', '\u7f3a\u4ef6', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
+  const b1 = brokenAll('\u8fd9\u9879\u529f\u80fd\u6682\u4e0d\u53ef\u7528', '\u7f3a\u4ef6', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这项功能暂不可用');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = broken("if (!(n > 0)) return hint(ctx, '\u8fd9\u4e00\u5c40\u8fd8\u6ca1\u62d2\u6536\u8fc7\u3002');", 'if (false) return hint(ctx, 1);');
   a(critRefusedScoped(code) === true, 'N2a 原版：拒收只在有 refused 的块里念');
@@ -266,7 +266,7 @@ console.log('N 负控制');
   const b5 = broken("id: 'subtext', ns: 'subtextTension'", "id: 'subtextX', ns: 'subtextTension'");
   const WA5 = loadPage(b5);
   a(WA5.playerBearingPage.IDS.indexOf('subtext') < 0, 'N5 改块 id \u21d2 IDS 立即跟变');
-  const b6 = broken("if (typeof ns.stat !== 'function') return '`' + file + '` \u5728\u573a\u4f46\u7f3a\u5c11 stat\uff08\u88c5\u8f7d\u9762\u6b8b\u7f3a\uff09';", '');
+  const b6 = broken("if (typeof ns.stat !== 'function') return '`' + file + '` \u5728\u573a\u4f46\u7f3a\u5c11 stat\uff08\u529f\u80fd\u52a0\u8f7d\u4e0d\u5b8c\u6574\uff09';", '');
   const WA6 = loadPage(b6);
   a(WA6.playerBearingPage !== undefined, 'N6 破坏装载面判据 \u21d2 仍可装载（证明该分支是运行时判据而非语法必需）');
 }

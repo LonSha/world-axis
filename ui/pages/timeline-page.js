@@ -48,7 +48,7 @@
   function threeClockBlock(L) {
     if (!hasLedger()) {
       return gap('wa-tl-ledger-absent',
-        '时间账缺席（engines/time-ledger.js 未装载）—— 这不是「三钟一致」，是读数缺口');
+        '时间账缺席（engines/time-ledger.js 未装载）—— 这不是「三钟一致」，是未能读取的项目');
     }
     if (!L || L.ok !== true) {
       return gap('wa-tl-ledger-refused',
@@ -158,7 +158,7 @@
     const PD = WA.payoffDeadline;
     if (!PD || typeof PD.read !== 'function') {
       return gap('wa-tl-payoff-absent',
-        '伏笔催收读不到（engines/payoff-deadline.js 未装载）—— 这不是「都还清了」，是读数缺口。');
+        '伏笔催收读不到（engines/payoff-deadline.js 未装载）—— 这不是「都还清了」，是未能读取的项目。');
     }
     const r = safe(function () { return PD.read(); }, null);
     if (!r || r.ok !== true) return gap('wa-tl-payoff-refused', '伏笔催收拒读：' + ((r && r.reason) || 'unknown'));

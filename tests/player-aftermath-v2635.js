@@ -15,7 +15,7 @@
  *     ③ 拒收：refused > 0 时念次数与 lastReason，没拒收过就明说没拒收过（两向）；
  *     ④ 零写：页面对 store 写面的调用一次都没有；且本页**没有**「被关掉」分支
  *        （八台引擎都无总开关，照抄「底账」页就是死码）；
- *     ⑤ 读不出来 / 读口无返回 / 装载面残缺 三种形态**不同形**（不互相冒充）。
+ *     ⑤ 读取失败 / 读口无返回 / 功能加载不完整 三种形态**不同形**（不互相冒充）。
  *
  * ── 负控制为何两向 ──
  *   每条判据先断「原版为真」，再断「破坏后为假」；否则「判据通过」可能只是它什么都没看。
@@ -102,7 +102,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这项功能暂不可用/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -194,8 +194,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /这项功能暂不可用/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这项功能暂不可用');
   });
   const r0 = render(code, { all: null });
   a(!/还没拒收过/.test(r0.html), 'C9 八块全缺席时一句「还没拒收过」都不许出现（那是跑过的证词）');
@@ -215,7 +215,7 @@ console.log('C 缺口面');
   const part = makeAll();
   part.posthumous = { MEM_CAP: 24, remembrance: function () { return { ok: true, remembered: 0, forgotten: 0, rows: [] }; } };
   const r4 = render(code, { all: part });
-  a(/装载面残缺/.test(r4.html) && /stat/.test(r4.html), 'C13 命名空间在但缺 stat ⇒ 说「装载面残缺」并点名方法');
+  a(/功能加载不完整/.test(r4.html) && /stat/.test(r4.html), 'C13 命名空间在但缺 stat ⇒ 说「功能加载不完整」并点名方法');
   const emp = makeAll();
   emp.looseEnds.stat = function () { return { added: 0, closed: 0, rejected: 0, badInput: 0 }; };
   const r5 = render(code, { all: emp });
@@ -238,7 +238,7 @@ console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerAftermathPage.page({}, {});
-  a(/缺注入符号/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
+  a(/页面未能加载/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
   a(html.indexOf('埋下的伏笔') < 0, 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerAftermathPage.VERSION === '2.635.0', 'E3 页面自述版本 = 2.635.0');
   a(Array.isArray(WA.playerAftermathPage.IDS) && WA.playerAftermathPage.IDS.length === 8
@@ -259,8 +259,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('这一面没接上', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
+  const b1 = brokenAll('这项功能暂不可用', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这项功能暂不可用');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = brokenAll('未以 ok 回报', 'empty', 3);
   a(critOkGuard(code) === true, 'N2a 原版：行集口不以 ok 回报时说未以 ok 回报');

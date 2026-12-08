@@ -59,20 +59,20 @@
       .map(b => ({ id: b.dataset.cat, label: b.textContent.trim() }));
   }
   const DESC = {
-    overview: '世界是否在转、哪里卡住——启用面、体检与开局引导',
+    overview: '当前进度、待办事项与运行状态',
     world: '世界钟、地点、道路、背景与远方地图',
-    people: 'NPC 档案、知识账本、关系、成长与物件',
+    people: '人物档案、见闻、关系与持有物',
     memory: '事实版本、伏笔生命周期、阶段纪要',
     enemies: '仇敌与对立关系',
     parallel: '分支世界与平行线',
-    inject: '本轮进了正文什么、多少、为什么',
-    sediment: '长线沉积：被时间压实的世界层',
-    offline: '跨会话记忆锚与离线推进',
-    net: '传说进出与四本账自洽审计',
-    health: '接下来 / 已经 / 此刻卡在哪',
+    inject: '本轮发给模型的内容、长度和选用原因',
+    sediment: '长期事件给世界留下的变化',
+    offline: '上次离开后发生的事',
+    net: '传说的导入、导出与记录核对',
+    health: '近期变化与需要处理的问题',
     beat: '叙事节拍控制',
     chapter: '章节起止与章节回顾',
-    todo: '待办：引擎提出的跟进项',
+    todo: '尚待跟进的事项',
     port: '快照导入导出、蓝图互转',
     find: '跨会话旧事检索',
     graph: '实体关系图谱',
@@ -80,16 +80,16 @@
     supply: '供应链与物流',
     evidence: '证据板：结论与其来源',
     branchdiff: '两条分支的差异',
-    storyloop: '事件从起因到回收的闭环',
+    storyloop: '事件的起因、进展与结果',
     retrieval: '留存：什么被记住、什么被淘汰',
     actiondesk: '行动桌：可执行的世界动作',
     events: '冲突阶段、势力、声誉与经济',
     director: '导演视角、剧情参谋与分支推演',
     settings: '机制开关、强度档位与设置检索',
-    connect: 'API 通道（default / inference …）',
-    desk: '写口台：悬空引擎的手动写入',
-    boot: '开局：给空世界立骨架',
-    drive: '轮次驱动器',
+    connect: '模型连接与服务设置',
+    desk: '按功能查看并执行操作',
+    boot: '选择开局方案',
+    drive: '每轮运行了哪些功能，哪些没有成功',
     assistant: '内置助手',
     tools: '快照、存档槽、自检、审计、实验室',
     logs: '运行日志（可只看错误）'
@@ -244,7 +244,7 @@
     const p = panel(); const head = p.querySelector('.wa-head'); if (!head || head.querySelector('.wc-tools')) return;
     const box = doc.createElement('span'); box.className = 'wc-tools';
     box.innerHTML = '<button class="wc-hbtn" data-wc="pal" title="跳转（Ctrl/⌘+K）">' + icon('k') + '<span>跳转</span><kbd>⌘K</kbd></button>'
-      + '<button class="wc-hbtn' + (pref.tidy ? ' on' : '') + '" data-wc="tidy" title="精简显示（折叠段落、收拢未装载提示、弱化版本号）">' + icon('tidy') + '</button>'
+      + '<button class="wc-hbtn' + (pref.tidy ? ' on' : '') + '" data-wc="tidy" title="折叠次要信息">' + icon('tidy') + '</button>'
       + '<button class="wc-hbtn wc-only-desk" data-wc="wide" title="宽屏 / 标准">' + icon('expand') + '</button>';
     const close = head.querySelector('.wa-close'); head.insertBefore(box, close);
   }

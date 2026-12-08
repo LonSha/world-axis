@@ -17,7 +17,7 @@
  *     ④ 拒收四套名字：refused（推进/令牌）/ rejected（名册）/ badInput（场面）/ blocked（跟进），
  *        逐块按真字段写，不合并；
  *     ⑤ 零写：不碰 begin / commit / match / admit / note / fire 这些写口；
- *     ⑥ 读不出来 / 读口无返回 / 装载面残缺 / 在场但空 四形态**互不冒充**。
+ *     ⑥ 读取失败 / 读口无返回 / 功能加载不完整 / 在场但空 四形态**互不冒充**。
  */
 const fs = require('fs');
 const path = require('path');
@@ -117,7 +117,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这项功能暂不可用/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -266,8 +266,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /这项功能暂不可用/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这项功能暂不可用');
   });
   const r0 = render(code, { all: null });
   a(!/被关掉了/.test(r0.html) && !/这一局还没拒收过/.test(r0.html),
@@ -275,15 +275,15 @@ console.log('C 缺口面');
   const thr = makeAll();
   thr.faultContext.stat = function () { throw new Error('boom-fault'); };
   const r1 = render(code, { all: thr });
-  a(/boom-fault/.test(r1.html) && /读不出来/.test(r1.html), 'C10 stat 抛错 ⇒ 念错误文本且明说读不出来');
+  a(/boom-fault/.test(r1.html) && /读取失败/.test(r1.html), 'C10 stat 抛错 ⇒ 念错误文本且明说读取失败');
   const raw = makeAll();
   raw.tokenBudget.stat = function () { return null; };
   const r2 = render(code, { all: raw });
-  a(/这一面没有返回内容/.test(r2.html), 'C11 stat 返回 null ⇒ 说「这一面没有返回内容」而不是 0');
+  a(/暂时无法读取这项记录/.test(r2.html), 'C11 stat 返回 null ⇒ 说「暂时无法读取这项记录」而不是 0');
   const part = makeAll();
   part.planRoster = {};
   const r3 = render(code, { all: part });
-  a(/装载面残缺/.test(r3.html) && /stat/.test(r3.html), 'C12 命名空间在但缺 stat ⇒ 说「装载面残缺」并点名方法');
+  a(/功能加载不完整/.test(r3.html) && /stat/.test(r3.html), 'C12 命名空间在但缺 stat ⇒ 说「功能加载不完整」并点名方法');
   const emp = makeAll();
   emp.identityMatch.stat = function () { return { matches: 0, matched: 0, ambiguous: 0, unknown: 0, dropped: 0, calibrated: 0 }; };
   const r4 = render(code, { all: emp });
@@ -318,7 +318,7 @@ console.log('C2 mock 形态与真源同形');
 {
   // v2.644.0 教训：上一版本锁把 sourceReconcile / planRoster 的读数口写成 `stat`，
   //   而真源导出的是 `stats` —— 页面照 mock 写，专锁 70 项全绿，真宿主里那两块却永远
-  //   落进「读不出来（... is not a function）」。判据测的是假引擎，假引擎又是照着
+  //   落进「读取失败（... is not a function）」。判据测的是假引擎，假引擎又是照着
   //   「我以为它会怎么写」造的，于是锁绿而功能死。这条把假引擎钉回真源。
   const mock2 = makeAll();
   CELLS.forEach(function (c, i) {
@@ -336,7 +336,7 @@ console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerGatekeepPage.page({}, {});
-  a(/缺注入符号/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
+  a(/页面未能加载/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
   a(html.indexOf('推进重复不叠加') < 0, 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerGatekeepPage.VERSION === '2.640.0', 'E3 页面自述版本 = 2.640.0');
   a(Array.isArray(WA.playerGatekeepPage.IDS) && WA.playerGatekeepPage.IDS.length === 8
@@ -357,8 +357,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('这一面没接上', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台 + 说这一面没接上');
+  const b1 = brokenAll('这项功能暂不可用', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台 + 说这项功能暂不可用');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = brokenAll('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 7);
   a(critOffSeven(code) === true, 'N2a 原版：七台各自关掉都只影响自己，fault 块照常');

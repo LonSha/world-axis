@@ -8,10 +8,10 @@
  *   历史批读 / 存档节流 / 历史戳记 / 模型回执 / 模型钉住 / 调用时间线 / 降级审计 / 来源提示。
  *   本锁钉五件事：
  *     ① 八块**逐个拔掉**都要点名自己的 engines/*.js 并说「接线缺口」；
- *     ② **被关掉 ≠ 没跑过**：enabled === false 时必须说「被关掉了」；
+ *     ② **被关掉 ≠ 没跑过**：enabled === false 时必须说「此项已关闭」；
  *     ③ 拒收：refused > 0 时念次数与 lastReason，没拒收过就明说没拒收过（两向）；
  *     ④ 零写：页面对 store 写面的调用一次都没有；
- *     ⑤ 读不出来 / 读口无返回 / 装载面残缺 三种形态**不同形**（不互相冒充）。
+ *     ⑤ 读取失败 / 读口无返回 / 功能加载不完整 三种形态**不同形**（不互相冒充）。
  *
  * ── 负控制为何两向 ──
  *   每条判据先断「原版为真」，再断「破坏后为假」；否则「判据通过」可能只是它什么都没看。
@@ -89,7 +89,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这项功能暂不可用/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -98,7 +98,7 @@ function critOffIsNotUnrun(code) {
     const all = makeAll();
     all.historyBatch.getSettings = function () { return { enabled: false }; };
     const r = render(code, { all: all });
-    return /被关掉了/.test(r.html) && !/在账的批读计划/.test(r.html);
+    return /此项已关闭/.test(r.html) && !/在账的批读计划/.test(r.html);
   } catch (e) { return false; }
 }
 function critRefusedBothWays(code) {
@@ -178,15 +178,15 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /这项功能暂不可用/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这项功能暂不可用');
   });
   const r0 = render(code, { all: null });
   a(!/还没拒收过/.test(r0.html), 'C9 八块全缺席时一句「还没拒收过」都不许出现（那是跑过的证词）');
   const off = makeAll();
   off.saveThrottle.getSettings = function () { return { enabled: false }; };
   const r1 = render(code, { all: off });
-  a(/被关掉了/.test(r1.html) && !/记过的脏键/.test(r1.html), 'C10 enabled=false ⇒ 说被关掉了，且一个计数都不上屏');
+  a(/此项已关闭/.test(r1.html) && !/记过的脏键/.test(r1.html), 'C10 enabled=false ⇒ 说此项已关闭，且一个计数都不上屏');
   const thr = makeAll();
   thr.historyProv.stat = function () { throw new Error('boom-prov'); };
   const r2 = render(code, { all: thr });
@@ -198,7 +198,7 @@ console.log('C 缺口面');
   const part = makeAll();
   part.callTimeline = { getSettings: function () { return { enabled: true }; } };
   const r4 = render(code, { all: part });
-  a(/装载面残缺/.test(r4.html) && /stat/.test(r4.html), 'C13 命名空间在但缺 stat ⇒ 说「装载面残缺」并点名方法');
+  a(/功能加载不完整/.test(r4.html) && /stat/.test(r4.html), 'C13 命名空间在但缺 stat ⇒ 说「功能加载不完整」并点名方法');
 }
 // ===== D 零写面 =====
 console.log('D 零写面');
@@ -214,7 +214,7 @@ console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerLedgerPage.page({}, {});
-  a(/缺注入符号/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
+  a(/页面未能加载/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
   a(html.indexOf('历史批读') < 0, 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerLedgerPage.VERSION === '2.634.0', 'E3 页面自述版本 = 2.634.0');
   a(Array.isArray(WA.playerLedgerPage.IDS) && WA.playerLedgerPage.IDS.length === 8
@@ -235,11 +235,11 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('这一面没接上', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
+  const b1 = brokenAll('这项功能暂不可用', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这项功能暂不可用');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = brokenAll('set.enabled === false', 'false', 8);
-  a(critOffIsNotUnrun(code) === true, 'N2a 原版：被关掉就说被关掉了');
+  a(critOffIsNotUnrun(code) === true, 'N2a 原版：被关掉就说此项已关闭');
   a(critOffIsNotUnrun(b2) === false, 'N2b 破坏后：被关掉的判据必须红');
   const b3 = broken("if (!(n > 0)) return hint(ctx, '这一局还没拒收过。');", 'if (false) return hint(ctx, 1);');
   a(critRefusedBothWays(code) === true, 'N3a 原版：拒收两向都对');

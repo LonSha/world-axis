@@ -80,8 +80,8 @@ function runAll(a) {
 function runNegative(a) {
   const src = fs.readFileSync(PANEL, 'utf8');
   // N1 把 no-facts 文案改成与 no-session 相同 ⇒ V2 必须判红
-  const broken = src.replace("'no-facts': '开了但没事实：写口台（🎛）录目标/日程/羁绊/名册，或注入页看六源开关'",
-    "'no-facts': '没开局：去开局页（🌱）一键立骨架，或写口台手动喂第一批事实'");
+  const broken = src.replace("'no-facts': '开了但没事实：在「手动操作」（🎛）录目标/日程/羁绊/名册，或去「模型上下文」看六源开关'",
+    "'no-facts': '没开局：去开局页（🌱）一键立骨架，或在「手动操作」里喂第一批事实'");
   a(broken !== src, 'v11vac: [N1] 破坏副本已生成（文案塌陷可注入）');
   let red = false;
   try {

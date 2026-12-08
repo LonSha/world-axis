@@ -36,7 +36,7 @@
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';
     const miss = (needFns || ['stat']).filter(function (f) { return typeof ns[f] !== 'function'; });
-    if (miss.length) return '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（装载面残缺）';
+    if (miss.length) return '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（功能加载不完整）';
     return null;
   }
   function paint(ctx, title, body) { return ctx.sec(title, body); }
@@ -65,10 +65,10 @@
   function blockForeshadow(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没埋过，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没埋过，是这项功能暂不可用。'));
     let st = null, err = '';
     try { st = WA.foreshadowTree.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没埋过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没埋过。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没埋过。'));
     const line = nums(ctx, [
       ['在账的树', st.totalTrees], ['还睡着', st.activeDormant],
@@ -83,10 +83,10 @@
   function blockLoose(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没记过线头，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没记过线头，是这项功能暂不可用。'));
     let st = null, err = '';
     try { st = WA.looseEnds.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没记过线头。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没记过线头。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没记过线头。'));
     const line = nums(ctx, [
       ['记过', st.added], ['交代完的', st.closed], ['有上限', WA.looseEnds.CAP]
@@ -99,10 +99,10 @@
   function blockFinale(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没判过，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没判过，是这项功能暂不可用。'));
     let st = null, sm = null, err = '';
     try { st = WA.finale.stat(); sm = WA.finale.state(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没判过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没判过。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没判过。'));
     let body = nums(ctx, [
       ['判过', st.checked], ['能收了', st.ready], ['还差东西', st.notReady], ['完结后限产查过', st.gated]
@@ -119,10 +119,10 @@
   function blockQuiet(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没静过，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没静过，是这项功能暂不可用。'));
     let st = null, err = '';
     try { st = WA.quietRound.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没静过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没静过。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没静过。'));
     const line = nums(ctx, [
       ['判过', st.judged], ['冷场', st.quiet], ['最长连着', st.longest], ['记载上限', WA.quietRound.HIST_CAP]
@@ -133,10 +133,10 @@
   function blockInterrupt(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没被打断过，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没被打断过，是这项功能暂不可用。'));
     let st = null, err = '';
     try { st = WA.interruptCost.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没被打断过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没被打断过。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没被打断过。'));
     const line = nums(ctx, [
       ['打断过', st.cuts], ['原谅冲淡的', st.forgiven], ['压了话的', st.blocked],
@@ -148,10 +148,10 @@
   function blockExit(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没人退场，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没人退场，是这项功能暂不可用。'));
     let st = null, l = null, err = '';
     try { st = WA.exitRite.stat(); l = WA.exitRite.list(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没人退场。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没人退场。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没人退场。'));
     let body = nums(ctx, [
       ['记过的退场', st.rites], ['交代手续的', st.handoffs], ['有上限', WA.exitRite.CAP]
@@ -165,16 +165,16 @@
         });
         body += hint(ctx, '已退场 ' + nz(l.count) + ' 人：' + rows.join('；'));
       }
-    } else body += hint(ctx, '退场名单读不出来（这一面未以 ok 回报）。');
+    } else body += hint(ctx, '退场名单读取失败（这一面未以 ok 回报）。');
     return paint(ctx, cf.title, body);
   }
   function blockPast(ctx) {
     const cf = BLOCKS[6];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没带过东西，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没带过东西，是这项功能暂不可用。'));
     let st = null, r = null, err = '';
     try { st = WA.pastLife.stat(); r = WA.pastLife.residue(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没带过东西。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没带过东西。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没带过东西。'));
     let body = nums(ctx, [
       ['摊到过', st.offered], ['选了', st.chosen], ['没选', st.declined], ['最多带', WA.pastLife.CAP]
@@ -186,16 +186,16 @@
         const items = (r.items || []).map(function (it) { return (it && it.text) ? it.text : '—' });
         body += hint(ctx, '从' + from + '带来 ' + nz(r.count) + ' 样：' + items.join('；') + '（这些不是这一世发生的事）');
       }
-    } else body += hint(ctx, '前世包袱读不出来（这一面未以 ok 回报）。');
+    } else body += hint(ctx, '前世包袱读取失败（这一面未以 ok 回报）。');
     return paint(ctx, cf.title, body);
   }
   function blockPosthumous(ctx) {
     const cf = BLOCKS[7];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没人记着，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这层缺席：' + a + ' —— 不是没人记着，是这项功能暂不可用。'));
     let st = null, m = null, err = '';
     try { st = WA.posthumous.stat(); m = WA.posthumous.remembrance(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没人记着。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没人记着。'));
     if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没人记着。'));
     let body = nums(ctx, [
       ['留下过遗言的', st.wills], ['被背弃的', st.breached], ['翻过来的', st.overturned],
@@ -209,13 +209,13 @@
         body += hint(ctx, '还记着的 ' + nz(m.remembered) + ' 位：' + (who.length ? who.join('；') : '—'));
         if (gone > 0) body += hint(ctx, '已经忘了的 ' + nz(m.forgotten) + ' 位——忘了不是没发生过。');
       }
-    } else body += hint(ctx, '身后名录读不出来（这一面未以 ok 回报）。');
+    } else body += hint(ctx, '身后名录读取失败（这一面未以 ok 回报）。');
     return paint(ctx, cf.title, body);
   }
   const PAINTERS = [blockForeshadow, blockLoose, blockFinale, blockQuiet, blockInterrupt, blockExit, blockPast, blockPosthumous];
   function page(s, ctx) {
     if (!ctx || typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
-      return '<section class="wj-sec"><h3>「余绪」这一页缺席</h3><p>缺注入符号（esc / sec / empty）—— 这不是余绪不存在，是页面装载面残缺。</p></section>';
+      return '<section class="wj-sec"><h3>「余绪」这一页缺席</h3><p>页面未能加载（esc / sec / empty）—— 这不是余绪不存在，是页面未能加载完整。</p></section>';
     }
     return PAINTERS.map(function (p) { return p(ctx); }).join('');
   }

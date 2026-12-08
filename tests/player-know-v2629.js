@@ -17,7 +17,7 @@
  *   C 缺口面（最要紧的一组）：
  *     · 引擎缺席 ⇒ 点名 engines/*.js 且不得说「没有内容」；
  *     · 被关掉（enabled=false）⇒ 明说被关掉，不得说「你没有线」；
- *     · view 抛错 / 返回非对象 ⇒ 各自的「读不出来」；
+ *     · view 抛错 / 返回非对象 ⇒ 各自的「读取失败」；
  *     · `block === null`（没构建过）与 `picked: 0`（构建过、一条没提）**不许同形**；
  *     · 拿不到 name1 ⇒ 明说拿不到，不得说「你没有误信」；
  *     · misbelief 的 actor-missing ⇒ 拒收码原样念。
@@ -127,14 +127,14 @@ function critNamesEnginesWhenAbsent(code) {
   try {
     const r = render(code, { ladder: null, mis: null });
     return /engines\/dormant-ladder\.js/.test(r.html) && /engines\/misbelief\.js/.test(r.html)
-      && /这一面没接上/.test(r.html) && !/没有你能看见的暗线/.test(r.html)
+      && /这项功能暂不可用/.test(r.html) && !/没有你能看见的暗线/.test(r.html)
       && !/没有你还没纠正的判断/.test(r.html);
   } catch (e) { return false; }
 }
 function critDisabledNotSameAsEmpty(code) {
   try {
     const r = render(code, { ladder: makeLadder({ ret: { enabled: false, ladder: [], items: [], stat: {}, block: null } }) });
-    return /被关掉/.test(r.html) && /enabled = false/.test(r.html) && !/没有你能看见的暗线/.test(r.html);
+    return /被关掉/.test(r.html) && /关掉不等于/.test(r.html) && !/没有你能看见的暗线/.test(r.html);
   } catch (e) { return false; }
 }
 function critNullVsZeroBlock(code) {
@@ -250,18 +250,18 @@ console.log('C 缺口面');
   const r1 = render(read(PAGE_REL), { ladder: null, mis: null });
   a(/engines\/dormant-ladder\.js/.test(r1.html), 'C1 暗线引擎缺席 ⇒ 点名 engines/dormant-ladder.js');
   a(/engines\/misbelief\.js/.test(r1.html), 'C2 误信引擎缺席 ⇒ 点名 engines/misbelief.js');
-  a(/这一面没接上/.test(r1.html), 'C3 并说明这是这一面没接上');
+  a(/这项功能暂不可用/.test(r1.html), 'C3 并说明这是这项功能暂不可用');
   a(!/没有你能看见的暗线/.test(r1.html) && !/没有你还没纠正的判断/.test(r1.html),
     'C4 缺席时**不得**说「没有…」（「没装载」与「是空的」必须长得不一样）');
   const r2 = render(read(PAGE_REL), { ladder: makeLadder({ ret: { enabled: false, items: [], block: null } }) });
-  a(/被关掉/.test(r2.html) && /enabled = false/.test(r2.html), 'C5 被关掉 ⇒ 明说关掉了');
+  a(/被关掉/.test(r2.html) && /关掉不等于/.test(r2.html), 'C5 被关掉 ⇒ 明说关掉了');
   a(!/没有你能看见的暗线/.test(r2.html), 'C6 被关掉不得说「你没有线」（关掉 ≠ 没有）');
   const r3 = render(read(PAGE_REL), { ladder: makeLadder({ throws: true }) });
-  a(/读不出来/.test(r3.html) && /boom-ladder/.test(r3.html), 'C7 view 抛错 ⇒ 报「读不出来」带原文');
+  a(/读取失败/.test(r3.html) && /boom-ladder/.test(r3.html), 'C7 view 抛错 ⇒ 报「读取失败」带原文');
   const r4 = render(read(PAGE_REL), { ladder: makeLadder({ ret: null }) });
   a(/没有返回值/.test(r4.html), 'C8 view 返回非对象 ⇒ 报「没有返回值」');
   const r5 = render(read(PAGE_REL), { mis: makeMis({ throws: true }) });
-  a(/读不出来/.test(r5.html) && /boom-mis/.test(r5.html), 'C9 误信 view 抛错 ⇒ 报「读不出来」带原文');
+  a(/读取失败/.test(r5.html) && /boom-mis/.test(r5.html), 'C9 误信 view 抛错 ⇒ 报「读取失败」带原文');
   const r6 = render(read(PAGE_REL), { mis: makeMis({ ret: { ok: false, reason: 'actor-missing' } }) });
   a(/actor-missing/.test(r6.html), 'C10 拒绝原因原样念（actor-missing）');
   a(/不是「你想的都对」/.test(r6.html), 'C11 并明说这不是「你想的都对」');
@@ -290,8 +290,8 @@ console.log('D 零写面');
 console.log('E 注入面');
 {
   const r = render(read(PAGE_REL), { ctx: {} });
-  a(/缺注入符号/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
-  a(/这一面没接上/.test(r.html), 'E2 并说明这是这一面没接上');
+  a(/页面未能加载/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
+  a(/这项功能暂不可用/.test(r.html), 'E2 并说明这是这项功能暂不可用');
   a(!/你知道的线/.test(r.html), 'E3 降级时不做半渲染');
 }
 // ══════════════ F 两向面 ══════════════

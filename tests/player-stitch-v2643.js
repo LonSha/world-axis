@@ -68,7 +68,7 @@ function render(code, opt) {
 function critNames(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这一面没接上/.test(r.html) && CELLS.every(c => r.html.indexOf(c[2]) >= 0);
+    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这项功能暂不可用/.test(r.html) && CELLS.every(c => r.html.indexOf(c[2]) >= 0);
   } catch (e) { return false; }
 }
 /** 七块有开关、一块没有：关掉后七块说关着，无开关那块照常念账且永不出开关行。 */
@@ -78,8 +78,8 @@ function critSevenOff(code) {
     const r0 = render(code, { all: makeAll(false) });
     CELLS.forEach(c => {
       const body = bodyOf(segOf(r0.html, c[2]));
-      if (c[3]) { if (!/当前是关着的/.test(body)) ok = false; }
-      else { if (/当前是关着的/.test(body)) ok = false; if (/\d/.test(body) === false) ok = false; }
+      if (c[3]) { if (!/当前已关闭/.test(body)) ok = false; }
+      else { if (/当前已关闭/.test(body)) ok = false; if (/\d/.test(body) === false) ok = false; }
     });
     return ok;
   } catch (e) { return false; }
@@ -156,7 +156,7 @@ console.log('B 渲染面');
   a(/落过幕 3/.test(r.html) && /留过痕 6/.test(r.html), 'B15 场面叙述分开念');
   a(/出过简报 2/.test(r.html) && /写过行 9/.test(r.html), 'B16 简报分开念');
   a(/校过 4/.test(r.html) && /改过节奏 2/.test(r.html), 'B17 节奏分开念');
-  a(!/当前是关着的/.test(r.html), 'B18 默认开着不出关断行');
+  a(!/当前已关闭/.test(r.html), 'B18 默认开着不出关断行');
   a(/mask-overflow×1/.test(r.html), 'B19 faults 按「码 × 次数」摊开');
 }
 console.log('C 缺口与开关面');
@@ -180,10 +180,10 @@ console.log('C 缺口与开关面');
   a(/boom-tempo/.test(render(code, { all: thr }).html), 'C15 抛错念错误文本');
   const nul = makeAll(true);
   nul.sceneNarrative.stat = () => null;
-  a(/这一面没有返回内容/.test(render(code, { all: nul }).html), 'C16 null ⇒ 这一面没有返回内容');
+  a(/暂时无法读取这项记录/.test(render(code, { all: nul }).html), 'C16 null ⇒ 暂时无法读取这项记录');
   const part = makeAll(true);
   part.worldBrief = {};
-  a(/装载面残缺/.test(render(code, { all: part }).html), 'C17 缺 stat ⇒ 装载面残缺');
+  a(/功能加载不完整/.test(render(code, { all: part }).html), 'C17 缺 stat ⇒ 功能加载不完整');
   a(code.indexOf('sceneNarrative.getSettings') < 0, 'C18 无开关那台不编 getSettings（源码面）');
 }
 console.log('D 零写面');
@@ -202,7 +202,7 @@ console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerStitchPage.page({}, {});
-  a(/缺注入符号/.test(html), 'E1 降级行');
+  a(/页面未能加载/.test(html), 'E1 降级行');
   a(html.indexOf('场外排队') < 0, 'E2 不半渲染');
   a(WA.playerStitchPage.VERSION === '2.645.0', 'E3 版本');
   a(WA.playerStitchPage.IDS.length === 8 && WA.playerStitchPage.FILES.length === 8, 'E4 IDS/FILES');
@@ -218,7 +218,7 @@ console.log('N 负控制');
     a(n >= (min || 1), 'N0 锚点命中 ' + n + ' 次（期望 >= ' + (min || 1) + '）');
     return code.split(from).join(to);
   }
-  a(critNames(code) === true && critNames(bad('这一面没接上', '缺件', 8)) === false, 'N1 点名判据两向');
+  a(critNames(code) === true && critNames(bad('这项功能暂不可用', '缺件', 8)) === false, 'N1 点名判据两向');
   a(critSevenOff(code) === true && critSevenOff(bad('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 7)) === false, 'N2 关断判据两向');
   a(critFaultsOpen(code) === true
     && critFaultsOpen(bad("return k + '×' + nz(f[k]);", "return String(Number(f[k]));")) === false, 'N3 faults 摊开两向（改成只报次数即塌）');

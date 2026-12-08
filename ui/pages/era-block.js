@@ -60,8 +60,8 @@
     if (!has()) return '';
     if (!canSet()) {
       return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
-        + '<div class="wa-dim" id="wa-era-set-absent">纪元引擎的读写口缺席'
-        + '（getSettings / setSettings 未导出）—— 这不是「设置都合适」，是入口缺口</div>';
+        + '<div class="wa-dim" id="wa-era-set-absent">纪元引擎的设置暂不可用'
+        + '—— 暂时无法修改此设置</div>';
     }
     let cfg = null;
     try { cfg = WA.eraRead.getSettings(); } catch (e) { cfg = null; }
@@ -78,7 +78,7 @@
       <label class="wa-node"><input type="checkbox" id="wa-era-set-enabled" aria-label="纪元与换档读数开关" ${cfg.enabled ? 'checked' : ''}/><span class="wa-node-label">本台读数开关（关掉后「读一次」会如实报没读）</span></label>
       <div class="wa-set-row"><span>变更最多显示 <b id="wa-era-set-maxchangedv">${esc(cfg.maxChanged)}</b> 处</span><input type="range" min="${mc[0]}" max="${mc[1]}" value="${esc(cfg.maxChanged)}" aria-label="变更最多显示几处" id="wa-era-set-maxchanged" class="wa-range"/></div>
       <div class="wa-set-row"><span>通路最多核 <b id="wa-era-set-maxpathsv">${esc(cfg.maxPaths)}</b> 条</span><input type="range" min="${mp[0]}" max="${mp[1]}" value="${esc(cfg.maxPaths)}" aria-label="通路最多核几条" id="wa-era-set-maxpaths" class="wa-range"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-era-set-save" title="保存本台设置（唯一写口 eraRead.setSettings；失败会如实报）">保存本台设置</button></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-era-set-save" title="保存当前设置">保存本台设置</button></div>
       <div id="wa-era-set-out" class="wa-out"></div>`;
   }
 
@@ -104,7 +104,7 @@
   function render() {
     if (!has()) {
       return '<div class="wa-dim" id="wa-era-absent">纪元与换档缺席（engines/era-read.js 未装载）'
-        + ' —— 这不是「时间线只有一种时间」，是读数缺口</div>';
+        + ' —— 这不是「时间线只有一种时间」，是未能读取的项目</div>';
     }
     const r = LAST;
     const changed = (r && Array.isArray(r.changed)) ? r.changed : [];
@@ -128,15 +128,15 @@
       <div class="wa-row">${r ? stageLine(r) : '换档：<span class="wa-dim">还没读过</span>'}</div>
       <div class="wa-sec" style="font-weight:600">变了什么（${changed.length}）</div>
       <div class="wa-list">${rows || '<div class="wa-empty">没有变更读数（或还没读过）—— 这与「扫过没问题」不是一回事</div>'}</div>
-      ${absent ? ('<div class="wa-sec" style="font-weight:600">读数缺口（' + absentCount + '）</div>' + absent) : ''}
+      ${absent ? ('<div class="wa-sec" style="font-weight:600">未能读取的项目（' + absentCount + '）</div>' + absent) : ''}
       <div class="wa-row">
-        <input id="wa-era-cycle" class="wa-input" placeholder="周期名（era-cycle.read 的入参，可空）" maxlength="40"/>
-        <input id="wa-era-region" class="wa-input" placeholder="地区 id（phase-transition.history 的入参，可空）" maxlength="60"/>
+        <input id="wa-era-cycle" class="wa-input" placeholder="周期名（选填）" maxlength="40"/>
+        <input id="wa-era-region" class="wa-input" placeholder="地区 id（选填）" maxlength="60"/>
         <input id="wa-era-paths" class="wa-input" placeholder="通路 id 列表（逗号分隔，可空）" maxlength="200"/>
       </div>
       <div class="wa-row">
         <button class="wa-btn" id="wa-era-read" title="读一次：纪元 + 换档 + 变更 + 缺口（本按钮零世界写）">读一次</button>
-        <button class="wa-btn wa-mini" id="wa-era-stat" title="只读：本台读取次数 / 拒读次数 / 各口故障计数">台账</button>
+        <button class="wa-btn wa-mini" id="wa-era-stat" title="本台读取次数 / 拒读次数 / 各口故障计数">台账</button>
         <button class="wa-btn wa-mini" id="wa-era-reset" title="清零本台统计（不动任何世界数据）">清台账</button>
       </div>
       <div id="wa-era-out" class="wa-out"></div>
@@ -173,7 +173,7 @@
       const faults = Object.keys(s.faults || {}).map(function (k) { return k + '×' + s.faults[k]; }).join('、') || '无';
       set('wa-era-out', '<div class="wa-log wa-log-info">读取 ' + esc(s.reads || 0) + ' 次 / 拒读 '
         + esc(s.refusals || 0) + ' 次 / 最近 ' + esc(s.lastReason || '—') + '</div>'
-        + '<div class="wa-dim">各口故障：' + esc(faults) + '（本台账只是计数，真源是四台 owner 自己的读数）</div>');
+        + '<div class="wa-dim">各口故障：' + esc(faults) + '（本台账只是计数，原始记录是四台 owner 自己的读数）</div>');
     });
     env.on('#wa-era-reset', function () {
       if (!has() || typeof WA.eraRead.reset !== 'function') { set('wa-era-out', '<div class="wa-log wa-log-err">纪元引擎未装载</div>'); return; }
@@ -197,7 +197,7 @@
     env.on('#wa-era-set-save', function () {
       const say = function (html) { set('wa-era-set-out', html); };
       if (!canSet()) {
-        say('<div class="wa-log wa-log-err">保存失败：纪元引擎的读写口缺席（getSettings / setSettings 未导出）</div>');
+        say('<div class="wa-log wa-log-err">保存失败：纪元引擎的设置暂不可用</div>');
         return;
       }
       const g = function (id) {

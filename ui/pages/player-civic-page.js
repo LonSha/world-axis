@@ -32,7 +32,7 @@
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';
     const miss = (needFns || ['view']).filter(function (f) { return typeof ns[f] !== 'function'; });
-    if (miss.length) return '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（装载面残缺）';
+    if (miss.length) return '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（功能加载不完整）';
     return null;
   }
   function paint(ctx, title, body) { return ctx.sec(title, body); }
@@ -63,10 +63,10 @@
   function blockPeople(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是城里没人，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是城里没人，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.demographicFlow.demographicProjection(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是城里没人。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是城里没人。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是城里没人。'));
     if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没读到」，不是城里没人。'));
     const body = nums(ctx, [
@@ -78,10 +78,10 @@
   function blockCommons(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有公产，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有公产，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.commonsGovernance.commonsProjection(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有公产。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有公产。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有公产。'));
     if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没量到」，不是没有公产。'));
     return paint(ctx, cf.title, nums(ctx, [
@@ -93,10 +93,10 @@
   function blockCraft(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没人会手艺，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没人会手艺，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.knowledgePractice.knowledgePracticeProjection(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没人会手艺。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没人会手艺。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没人会手艺。'));
     if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没量到」，不是没人会手艺。'));
     return paint(ctx, cf.title, nums(ctx, [
@@ -107,10 +107,10 @@
   function blockMutual(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没人互助，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没人互助，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.riskPooling.riskPoolingProjection(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没人互助。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没人互助。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没人互助。'));
     if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没量到」，不是没人互助。'));
     const rows = (Array.isArray(v.pools) ? v.pools : []).map(function (p) {
@@ -123,10 +123,10 @@
   function blockSplit(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没人一身两役，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没人一身两役，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.roleConflict.roleConflictProjection(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没人一身两役。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没人一身两役。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没人一身两役。'));
     if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没量到」，不是没人一身两役。'));
     return paint(ctx, cf.title, nums(ctx, [
@@ -137,10 +137,10 @@
   function blockCharter(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这一层缺席：' + a + ' —— 不是没有章程，是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('此功能不可用：' + a + ' —— 不是没有章程，是这项功能暂不可用。'));
     let v = null, err = '';
     try { v = WA.institutionalInertia.institutionalInertiaProjection(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有章程。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有章程。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有章程。'));
     if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没读到」，不是没有章程。'));
     const rows = (Array.isArray(v.charters) ? v.charters : []).map(function (c) {
@@ -155,7 +155,7 @@
 
   function page(s, ctx) {
     if (!ctx || typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
-      return '<section class="wj-sec"><h3>「世道」这一页缺席</h3><p>缺注入符号（esc / sec / empty）—— 这不是世道不存，是这一面没接上。</p></section>';
+      return '<section class="wj-sec"><h3>「世道」这一页缺席</h3><p>页面未能加载（esc / sec / empty）—— 这不是世道不存，是这项功能暂不可用。</p></section>';
     }
     return PAINTERS.map(function (p) { return p(ctx); }).join('');
   }

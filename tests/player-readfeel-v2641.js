@@ -8,7 +8,7 @@
  *  ② 八台**全是 getSettings()** ⇒ 开关分支恰 8 处、`getSettings()` 恰 8 处、`.settings()` 0 处；
  *  ③ **七台默认关（DEF.enabled=false）**：enabled=false 时页面念「当前是关着的」，
  *     并补「这台默认就关」；archiveHide 默认开，它被关时**不得**补那句 —— 两种关必须可分辨；
- *  ④ **全页 HTML 不出现「被关掉了」**（措辞即判据：默认关不能诬告成「你关的」）；
+ *  ④ **全页 HTML 不出现「此项已关闭」**（措辞即判据：默认关不能诬告成「你关的」）；
  *  ⑤ faults 八台都有 ⇒ 按「码 × 次数」摊开、不求和；lastAt 一律**不渲染**；
  *  ⑥ 零写：不碰 score / note / compose / plan / hide 这些写口。
  */
@@ -83,11 +83,11 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这项功能暂不可用/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
-/** 默认关语义：八台都关时，七台带「默认就关」，archiveHide 不带；且全页无「被关掉了」。 */
+/** 默认关语义：八台都关时，七台带「默认就关」，archiveHide 不带；且全页无「此项已关闭」。 */
 function critDefaultOffDistinct(code) {
   try {
     const r = render(code, { all: makeAll(false) });
@@ -99,7 +99,7 @@ function critDefaultOffDistinct(code) {
       if (c[3] && !hasDef) ok = false;
       if (!c[3] && hasDef) ok = false;
     });
-    if (/被关掉了/.test(r.html)) ok = false;
+    if (/此项已关闭/.test(r.html)) ok = false;
     return ok;
   } catch (e) { return false; }
 }
@@ -183,11 +183,11 @@ console.log('C 缺口面');
     const all = makeAll(true);
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html), 'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名并说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /这项功能暂不可用/.test(r.html), 'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名并说这项功能暂不可用');
   });
   const r0 = render(code, { all: null });
-  a(!/当前是关着的/.test(r0.html) && !/被关掉了/.test(r0.html), 'C9 八块全缺席时两种措辞都不许出现');
-  a(critDefaultOffDistinct(code) === true, 'C10 默认关：七台带「这台默认就关」、archiveHide 不带，且全页无「被关掉了」');
+  a(!/当前是关着的/.test(r0.html) && !/此项已关闭/.test(r0.html), 'C9 八块全缺席时两种措辞都不许出现');
+  a(critDefaultOffDistinct(code) === true, 'C10 默认关：七台带「这台默认就关」、archiveHide 不带，且全页无「此项已关闭」');
   a(critOpenAll(code) === true, 'C11 全开时八块都念账，且不出现「当前是关着的」');
   const one = makeAll(true);
   one.archiveHide.getSettings = function () { return { enabled: false }; };
@@ -198,13 +198,13 @@ console.log('C 缺口面');
   const thr = makeAll(true);
   thr.recallCue.stat = function () { throw new Error('boom-recall'); };
   const r2 = render(code, { all: thr });
-  a(/boom-recall/.test(r2.html) && /读不出来/.test(r2.html), 'C13 stat 抛错 ⇒ 念错误文本且明说读不出来');
+  a(/boom-recall/.test(r2.html) && /读取失败/.test(r2.html), 'C13 stat 抛错 ⇒ 念错误文本且明说读取失败');
   const nul = makeAll(true);
   nul.jargonDebt.stat = function () { return null; };
-  a(/这一面没有返回内容/.test(render(code, { all: nul }).html), 'C14 stat 返回 null ⇒ 说这一面没有返回内容');
+  a(/暂时无法读取这项记录/.test(render(code, { all: nul }).html), 'C14 stat 返回 null ⇒ 说暂时无法读取这项记录');
   const part = makeAll(true);
   part.threadVisibility = {};
-  a(/装载面残缺/.test(render(code, { all: part }).html), 'C15 缺 stat ⇒ 说装载面残缺');
+  a(/功能加载不完整/.test(render(code, { all: part }).html), 'C15 缺 stat ⇒ 说功能加载不完整');
 }
 // ===== D 零写面 =====
 console.log('D 零写面');
@@ -219,14 +219,14 @@ console.log('D 零写面');
   a(gs === 8 && st === 0, 'D5 八台全是 getSettings ⇒ 8 / 0（实 ' + gs + '/' + st + '）');
   const off = (code.match(/set\.enabled === false/g) || []).length;
   a(off === 8, 'D6 开关分支恰 8 处（实 ' + off + '）');
-  a(!/被关掉了/.test(code), 'D7 源码里也不写「被关掉了」（默认关不能诬告成「你关的」；注释里也不留）');
+  a(!/此项已关闭/.test(code), 'D7 源码里也不写「此项已关闭」（默认关不能诬告成「你关的」；注释里也不留）');
 }
 // ===== E 注入面 =====
 console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerReadfeelPage.page({}, {});
-  a(/缺注入符号/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
+  a(/页面未能加载/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
   a(html.indexOf('注意力') < 0, 'E2 降级时不半渲染');
   a(WA.playerReadfeelPage.VERSION === '2.641.0', 'E3 页面自述版本 = 2.641.0');
   a(WA.playerReadfeelPage.IDS.length === 8 && WA.playerReadfeelPage.FILES.length === 8, 'E4 IDS/FILES 各 8 项');
@@ -247,8 +247,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏命中 ' + n + ' 次（期望 >= ' + min + '）');
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('这一面没接上', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true && critNamesAllWhenAbsent(b1) === false, 'N1 这一面没接上破坏 ⇒ 点名判据必红');
+  const b1 = brokenAll('这项功能暂不可用', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true && critNamesAllWhenAbsent(b1) === false, 'N1 这项功能暂不可用破坏 ⇒ 点名判据必红');
   const b2 = brokenAll('offLine(ctx, cf.defOff)', 'offLine(ctx, false)', 8);
   a(critDefaultOffDistinct(code) === true && critDefaultOffDistinct(b2) === false,
     'N2 把 defOff 恒写 false ⇒ 七台「默认就关」全丢 ⇒ 默认关判据必红');

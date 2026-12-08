@@ -17,7 +17,7 @@
  *        ⇒ 逐块按真字段写，谁有念谁、谁没有不许编，且**不合并**；
  *     ④ faults 只有研究收束一台有 ⇒ 按「码 × 次数」摊开，不求和；
  *     ⑤ 零写：不碰 advance / bindLegacyOath / open / close / verifyPrereq 这些写口；
- *     ⑥ 读不出来 / 读口无返回 / 装载面残缺 / 在场但空 四形态**互不冒充**。
+ *     ⑥ 读取失败 / 读口无返回 / 功能加载不完整 / 在场但空 四形态**互不冒充**。
  *
  * ── 负控制为何两向 ──
  *   每条判据先断「原版为真」，再断「破坏后为假」；否则「判据通过」可能只是它什么都没看。
@@ -100,7 +100,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这项功能暂不可用/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -234,8 +234,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /这项功能暂不可用/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这项功能暂不可用');
   });
   const r0 = render(code, { all: null });
   a(!/被关掉了/.test(r0.html) && !/这一局还没拒收过/.test(r0.html),
@@ -243,15 +243,15 @@ console.log('C 缺口面');
   const thr = makeAll();
   thr.narrativeDeduction.stat = function () { throw new Error('boom-ded'); };
   const r1 = render(code, { all: thr });
-  a(/boom-ded/.test(r1.html) && /读不出来/.test(r1.html), 'C10 stat 抛错 ⇒ 念错误文本且明说读不出来');
+  a(/boom-ded/.test(r1.html) && /读取失败/.test(r1.html), 'C10 stat 抛错 ⇒ 念错误文本且明说读取失败');
   const raw = makeAll();
   raw.civilizationRelic.stat = function () { return null; };
   const r2 = render(code, { all: raw });
-  a(/这一面没有返回内容/.test(r2.html), 'C11 stat 返回 null ⇒ 说「这一面没有返回内容」而不是 0');
+  a(/暂时无法读取这项记录/.test(r2.html), 'C11 stat 返回 null ⇒ 说「暂时无法读取这项记录」而不是 0');
   const part = makeAll();
   part.legacyOath = {};
   const r3 = render(code, { all: part });
-  a(/装载面残缺/.test(r3.html) && /stat/.test(r3.html), 'C12 命名空间在但缺 stat ⇒ 说「装载面残缺」并点名方法');
+  a(/功能加载不完整/.test(r3.html) && /stat/.test(r3.html), 'C12 命名空间在但缺 stat ⇒ 说「功能加载不完整」并点名方法');
   const emp = makeAll();
   emp.aging.stat = function () { return { registered: 0, advanced: 0, yearsUp: 0, clamped: 0, badInput: 0 }; };
   const r4 = render(code, { all: emp });
@@ -285,7 +285,7 @@ console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerOriginPage.page({}, {});
-  a(/缺注入符号/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
+  a(/页面未能加载/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
   a(html.indexOf('年岁') < 0, 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerOriginPage.VERSION === '2.639.0', 'E3 页面自述版本 = 2.639.0');
   a(Array.isArray(WA.playerOriginPage.IDS) && WA.playerOriginPage.IDS.length === 8
@@ -306,8 +306,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('这一面没接上', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
+  const b1 = brokenAll('这项功能暂不可用', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这项功能暂不可用');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = brokenAll('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 2);
   a(critOffOnlyTwo(code) === true, 'N2a 原版：开关只在两块，各关各的互不串');

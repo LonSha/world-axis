@@ -120,7 +120,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这一面没接上/.test(r.html);
+    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这项功能暂不可用/.test(r.html);
   } catch (e) { return false; }
 }
 /** 「在场但空」与「缺席」必须不同形：有句空态、不点名文件。 */
@@ -219,8 +219,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
+    a(r.html.indexOf(c[1]) >= 0 && /这项功能暂不可用/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这项功能暂不可用');
   });
   const r0 = render(code, { all: null });
   a(!/引擎在场|还没有记下/.test(r0.html), 'C13 十二块全缺席时不许出现「在场但空」的空态句');
@@ -258,7 +258,7 @@ console.log('E 注入面');
   const code = read(PAGE_REL);
   const WA = loadPage(code);
   const html = WA.playerWorksPage.page({}, {});
-  a(/缺注入符号/.test(html) && /这一面没接上/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说这一面没接上');
+  a(/页面未能加载/.test(html) && /这项功能暂不可用/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说这项功能暂不可用');
   a(!/<section>/.test(html), 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerWorksPage.VERSION === '2.632.0', 'E3 页面自述版本 = 2.632.0');
   a(Array.isArray(WA.playerWorksPage.IDS) && WA.playerWorksPage.IDS.length === 12
@@ -279,8 +279,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 ≥ ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('这一面没接上', '缺件', 12);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十二台引擎 + 说这一面没接上');
+  const b1 = brokenAll('这项功能暂不可用', '缺件', 12);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十二台引擎 + 说这项功能暂不可用');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const rejLine = "if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没人牵线。'";
   const b2 = broken(rejLine, rejLine.replace('if (v.ok !== true)', 'if (false)'));

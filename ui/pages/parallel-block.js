@@ -48,8 +48,8 @@
     if (!has()) return '';
     if (!canSet()) {
       return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
-        + '<div class="wa-dim" id="wa-xd-set-absent">并排对照引擎的读写口缺席'
-        + '（getSettings / setSettings 未导出）—— 这不是「设置都合适」，是入口缺口</div>';
+        + '<div class="wa-dim" id="wa-xd-set-absent">并排对照引擎的设置暂不可用'
+        + '—— 暂时无法修改此设置</div>';
     }
     let cfg = null;
     try { cfg = WA.parallelDiff.getSettings(); } catch (e) { cfg = null; }
@@ -64,7 +64,7 @@
         原先由实现替你定死（设置键注册了但没有入口）。保存走 <code>parallelDiff.setSettings</code>。</div>
       <label class="wa-node"><input type="checkbox" id="wa-xd-set-enabled" aria-label="并排对照读数开关" ${cfg.enabled ? 'checked' : ''}/><span class="wa-node-label">本台读数开关（关掉后「并排读」会如实报没读）</span></label>
       <div class="wa-set-row"><span>回声最多留 <b id="wa-xd-set-maxrowsv">${esc(cfg.maxRows)}</b> 行</span><input type="range" min="${mr[0]}" max="${mr[1]}" value="${esc(cfg.maxRows)}" aria-label="回声最多留几行" id="wa-xd-set-maxrows" class="wa-range"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-xd-set-save" title="保存本台设置（唯一写口 parallelDiff.setSettings；失败会如实报）">保存本台设置</button></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-xd-set-save" title="保存当前设置">保存本台设置</button></div>
       <div id="wa-xd-set-out" class="wa-out"></div>`;
   }
   function val(id) {
@@ -95,7 +95,7 @@
   function render() {
     if (!has()) {
       return '<div class="wa-dim" id="wa-xd-absent">并排对照缺席（engines/parallel-diff.js 未装载）'
-        + ' —— 这不是「两边一样」，是读数缺口</div>';
+        + ' —— 这不是「两边一样」，是未能读取的项目</div>';
     }
     const r = LAST;
     const delta = (r && Array.isArray(r.delta)) ? r.delta : [];
@@ -121,7 +121,7 @@
       </div>
       <div class="wa-row">
         <button class="wa-btn" id="wa-xd-read" title="并排读一次：四面对照 + 差异 + 回声（本按钮零世界写）">并排读</button>
-        <button class="wa-btn wa-mini" id="wa-xd-stat" title="只读：本台读取次数 / 拒读次数 / 各口故障计数">台账</button>
+        <button class="wa-btn wa-mini" id="wa-xd-stat" title="本台读取次数 / 拒读次数 / 各口故障计数">台账</button>
         <button class="wa-btn wa-mini" id="wa-xd-reset" title="清零本台统计（不动任何世界数据）">清台账</button>
       </div>
       <div class="wa-sec" style="font-weight:600">四面对照</div>
@@ -132,7 +132,7 @@
       }).join('') || '<div class="wa-empty">没有可比且不同的面（或缺值未计入）</div>'}</div>
       <div class="wa-sec" style="font-weight:600">未走之路的回声（${echoes.length}）</div>
       <div class="wa-list">${echoRows || '<div class="wa-empty">没有回声读数（没给决定 id，或 path-echo 没这号决定）</div>'}</div>
-      ${absent ? ('<div class="wa-sec" style="font-weight:600">读数缺口（' + absentCount + '）</div>' + absent) : ''}
+      ${absent ? ('<div class="wa-sec" style="font-weight:600">未能读取的项目（' + absentCount + '）</div>' + absent) : ''}
       <div id="wa-xd-out" class="wa-out"></div>
       ${settingsHtml()}`;
   }
@@ -165,7 +165,7 @@
       const faults = Object.keys(s.faults || {}).map(function (k) { return k + '×' + s.faults[k]; }).join('、') || '无';
       set('wa-xd-out', '<div class="wa-log wa-log-info">读取 ' + esc(s.reads || 0) + ' 次 / 拒读 '
         + esc(s.refusals || 0) + ' 次 / 最近 ' + esc(s.lastReason || '—') + '</div>'
-        + '<div class="wa-dim">各口故障：' + esc(faults) + '（本台账只是计数，真源是 elsewhere / path-echo 自己的读数）</div>');
+        + '<div class="wa-dim">各口故障：' + esc(faults) + '（本台账只是计数，原始记录是 elsewhere / path-echo 自己的读数）</div>');
     });
     env.on('#wa-xd-reset', function () {
       if (!has() || typeof WA.parallelDiff.reset !== 'function') { set('wa-xd-out', '<div class="wa-log wa-log-err">并排对照引擎未装载</div>'); return; }
@@ -186,7 +186,7 @@
     env.on('#wa-xd-set-save', function () {
       const say = function (html) { set('wa-xd-set-out', html); };
       if (!canSet()) {
-        say('<div class="wa-log wa-log-err">保存失败：并排对照引擎的读写口缺席（getSettings / setSettings 未导出）</div>');
+        say('<div class="wa-log wa-log-err">保存失败：并排对照引擎的设置暂不可用</div>');
         return;
       }
       const g = function (id) {

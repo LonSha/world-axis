@@ -187,7 +187,7 @@ function critOnlyReadyHasButton(code) {
 function critNamesEngineWhenAbsent(code) {
   try {
     const r = render(code, null);
-    return /engines\/action-desk\.js/.test(r.html) && /这一面没接上/.test(r.html)
+    return /engines\/action-desk\.js/.test(r.html) && /这项功能暂不可用/.test(r.html)
       && !/暂无可用行动/.test(r.html) && !/现在能做/.test(r.html);
   } catch (e) { return false; }
 }
@@ -381,14 +381,14 @@ console.log('C 缺口面（缺席 ≠ 没事可做）');
   // C1–C4：actionDesk 整个不在场
   const r1 = render(pageCode, null);
   a(/engines\/action-desk\.js/.test(r1.html), 'C1 缺席时**点名**引擎文件');
-  a(/这一面没接上/.test(r1.html), 'C2 并说明这是这一面没接上');
+  a(/这项功能暂不可用/.test(r1.html), 'C2 并说明这是这项功能暂不可用');
   a(!/现在能做/.test(r1.html) && !/做不了/.test(r1.html), 'C3 缺席时不出任何档位段');
   a(!/暂无可用行动|没有可做的事/.test(r1.html), 'C4 绝不渲染成「暂无可用行动」（把缺口伪装成好消息）');
 
   // C5–C7：board 返回 ok:false
   const r2 = render(pageCode, makeDesk({ board: { ok: false, reason: 'no-ledger' } }));
   a(/no-ledger/.test(r2.html), 'C5 board 拒收 ⇒ reason 原样念出');
-  a(/读不出来/.test(r2.html) || /没给出读数/.test(r2.html), 'C6 说清是「读不出来」而不是「没事可做」');
+  a(/读取失败/.test(r2.html) || /没给出读数/.test(r2.html), 'C6 说清是「读取失败」而不是「没事可做」');
   a(!/现在能做/.test(r2.html), 'C7 拒收时不出档位段');
 
   // C8：board 抛错
@@ -440,8 +440,8 @@ console.log('D 零写面');
 console.log('E 注入面');
 {
   const r = render(pageCode, makeDesk(), { ctx: {} });
-  a(/缺注入符号/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
-  a(/这一面没接上/.test(r.html), 'E2 并说明这是这一面没接上');
+  a(/页面未能加载/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
+  a(/这项功能暂不可用/.test(r.html), 'E2 并说明这是这项功能暂不可用');
   a(!/现在能做/.test(r.html), 'E3 降级时不做半渲染（不出一半数据）');
 }
 
@@ -505,7 +505,7 @@ console.log('G 打点面（追查链 + 账本）');
   // G1–G3：追查链缺席 ⇒ 点名引擎，且绝不渲染成「没人查你」
   const g0 = render(pageCode, makeDesk(), { livelihood: makeLivelihood(100) });
   a(/engines\/pursuit-chain\.js/.test(g0.html), 'G1 追查链缺席 ⇒ 点名 engines/pursuit-chain.js');
-  a(/这一面没接上/.test(g0.html), 'G2 并说明这是这一面没接上（不是没人盯着你）');
+  a(/这项功能暂不可用/.test(g0.html), 'G2 并说明这是这项功能暂不可用（不是没人盯着你）');
   a(!/此刻一条追查链都没有/.test(g0.html), 'G3 缺席时不说「一条链都没有」（把缺口伪装成平安）');
 
   // G4–G8：正常现场（一条在查 + 一条已收网 / 结余 100 / 单价 10）
@@ -539,7 +539,7 @@ console.log('G 打点面（追查链 + 账本）');
 
   // G20–G22：读口故障三种现场都要说出来
   const g3 = render(pageCode, makeDesk(), { pursuit: makePursuit({ read: 'throw' }), livelihood: makeLivelihood(100) });
-  a(/追查链读不出来（no-return）/.test(g3.html), 'G19 read() 抛错 ⇒ 降级行带 no-return（不白屏）');
+  a(/追查链读取失败（no-return）/.test(g3.html), 'G19 read() 抛错 ⇒ 降级行带 no-return（不白屏）');
   const g4 = render(pageCode, makeDesk(), { pursuit: makePursuit({ read: { ok: false, reason: 'store-unavailable' } }), livelihood: makeLivelihood(100) });
   a(/store-unavailable/.test(g4.html), 'G20 read() 拒收 ⇒ reason 原样念（不翻译成「没人查你」）');
   const g5 = render(pageCode, makeDesk(), {
@@ -549,8 +549,8 @@ console.log('G 打点面（追查链 + 账本）');
     }),
     livelihood: makeLivelihood(100)
   });
-  a(/链「货栈失火」读不出来（missing）/.test(g5.html) && !/data-wj="do-cover"/.test(g5.html),
-    'G21 列表念得出、详情念不出 ⇒ 点名这条链读不出来，且不摆打点（半接线现场要看得见）');
+  a(/链「货栈失火」读取失败（missing）/.test(g5.html) && !/data-wj="do-cover"/.test(g5.html),
+    'G21 列表念得出、详情念不出 ⇒ 点名这条链读取失败，且不摆打点（半接线现场要看得见）');
 
   // G23：空表 ⇒ 真的没有链（这一句只有在 read 成功空表时才许出现）
   const g6 = render(pageCode, makeDesk(), {

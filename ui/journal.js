@@ -1126,7 +1126,7 @@
       })();
       if (!fresh || fresh.ok !== true) {
         t.disabled = false;
-        toast('行动桌读不出来（' + ((fresh && fresh.reason) || 'no-return') + '），先不动手。');
+        toast('行动桌读取失败（' + ((fresh && fresh.reason) || 'no-return') + '），先不动手。');
         return;
       }
       const row = (Array.isArray(fresh.rows) ? fresh.rows : []).find(function (x) {
@@ -1195,7 +1195,7 @@
       try { fresh = WA.pursuitChain.read({ chain: chain }); } catch (err) { fresh = null; }
       if (!fresh || fresh.ok !== true) {
         t.disabled = false;
-        toast('追查链读不出来（' + String((fresh && fresh.reason) || 'no-return') + '），先不动手。');
+        toast('追查链读取失败（' + String((fresh && fresh.reason) || 'no-return') + '），先不动手。');
         return;
       }
       if (fresh.status === 'netted') {
@@ -1293,7 +1293,7 @@
       try { cur = WA.injuryState.read({ who: who }); } catch (err) { cur = null; }
       if (!cur || cur.ok !== true) {
         t.disabled = false; render();
-        toast('伤情读不出来（' + String((cur && cur.reason) || 'no-return') + '），先不开口。');
+        toast('伤情读取失败（' + String((cur && cur.reason) || 'no-return') + '），先不开口。');
         return;
       }
       const row = (Array.isArray(cur.rows) ? cur.rows : []).filter(function (x) { return x && String(x.part) === part; })[0];
@@ -1309,7 +1309,7 @@
       try { tri = WA.surgicalTriage.view(); } catch (err) { tri = null; }
       if (!tri || tri.ok !== true) {
         t.disabled = false;
-        toast('分诊台读不出来（' + String((tri && tri.reason) || 'no-return') + '），先不开口。');
+        toast('分诊台读取失败（' + String((tri && tri.reason) || 'no-return') + '），先不开口。');
         return;
       }
       if (tri.enabled === false) {
@@ -1599,7 +1599,7 @@
         else if (why === 'missing-target') { toast('没办成：疏散要给**散到多少人**（不猜「散一半」）。'); }
         else if (why === 'missing-resource') { toast('没办成：要写征什么（资源 id）。'); }
         else if (why === 'owner-absent') { toast('暂时无法变更人手。'); }
-        else if (why === 'disabled') { toast('这一层被关掉了（enabled = false）—— 打开开关才谈聚散。'); }
+        else if (why === 'disabled') { toast('这一层被关掉了—— 打开开关才谈聚散。'); }
         else { toast('没办成：' + why); }
         return;
       }
@@ -1634,7 +1634,7 @@
         if (why === 'action-not-found') { toast('没这条行动了（可能刚被结算掉）—— 预演不拿别的顶替。'); }
         else if (why === 'owner-absent') { toast('暂时无法判断能否进行这项行动。'); }
         else if (why === 'exec-absent') { toast('这次未能预演，行动没有执行。'); }
-        else if (why === 'disabled') { toast('预演被关掉了（enabled = false）—— 打开开关才谈试算。'); }
+        else if (why === 'disabled') { toast('预演被关掉了—— 打开开关才谈试算。'); }
         else if (why === 'missing-action-id') { toast('要试算哪一条？这条按钮没带行动 id。'); }
         else { toast('预演没跑成：' + why); }
         return;
@@ -1666,7 +1666,7 @@
       if (!r || r.ok !== true) {
         const why = String((r && r.reason) || 'no-return');
         if (why === 'empty-plan') { toast('这份方案是空的：不登记。'); }
-        else if (why === 'disabled') { toast('计划落地被关掉了（enabled = false）。'); }
+        else if (why === 'disabled') { toast('计划落地被关掉了。'); }
         else if (why === 'no-hash') { toast('缺指纹算法（core/store.js 的 fnv1a）—— 不拿第二套 hash 顶替。'); }
         else { toast('没登记成：' + why); }
         return;
@@ -1714,7 +1714,7 @@
         try { b = WA.stall && typeof WA.stall.board === 'function' ? WA.stall.board(place) : null; } catch (err) { b = null; }
         if (!b || b.ok !== true) {
           t.disabled = false;
-          toast('摊板读不出来（' + String((b && b.reason) || 'no-return') + '），先不开口。');
+          toast('摊板读取失败（' + String((b && b.reason) || 'no-return') + '），先不开口。');
           return;
         }
         // 重查这一条货单：摊主、货名都对得上，且摊主还在摊上。
@@ -1756,7 +1756,7 @@
       try { fresh = WA.bargainSession.read({ id: id }); } catch (err) { fresh = null; }
       if (!fresh || fresh.ok !== true) {
         t.disabled = false; render();
-        toast('这一场读不出来（' + String((fresh && fresh.reason) || 'no-return') + '），先不动手。');
+        toast('这一场读取失败（' + String((fresh && fresh.reason) || 'no-return') + '），先不动手。');
         return;
       }
       // ②「重新谈」：谈崩是终态，重开是唯一出路（重开前再确认它确实不在谈了）。

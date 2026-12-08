@@ -39,7 +39,7 @@
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';
     const miss = (needFns || ['stat']).filter(function (f) { return typeof ns[f] !== 'function'; });
-    if (miss.length) return '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（装载面残缺）';
+    if (miss.length) return '`' + file + '` 在场但缺少 ' + miss.join(' / ') + '（功能加载不完整）';
     return null;
   }
   function paint(ctx, title, body) { return ctx.sec(title, body); }
@@ -78,12 +78,12 @@
   function blockThink(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, set = null, err = '';
     try { set = WA.reasoningStrip.getSettings(); st = WA.reasoningStrip.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
-    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）；关掉了，不是没跑过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
+    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '此项已关闭；关掉了，不是没跑过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['过手', st.calls], ['带思考段的', st.had], ['扣住未闭合的', st.held], ['剥掉的字数', st.chars]
     ]) + faultsLine(ctx, st) + refusedLine(ctx, st));
@@ -91,12 +91,12 @@
   function blockScope(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, set = null, err = '';
     try { set = WA.scopeTag.getSettings(); st = WA.scopeTag.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
-    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）；关掉了，不是没跑过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
+    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '此项已关闭；关掉了，不是没跑过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['解过', st.parsed], ['解出的段', st.spans], ['出圈的字数', st.plainChars], ['标签不成对的', st.bad]
     ]) + faultsLine(ctx, st) + refusedLine(ctx, st));
@@ -104,12 +104,12 @@
   function blockPrefilter(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, set = null, err = '';
     try { set = WA.prefilterGate.getSettings(); st = WA.prefilterGate.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
-    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）；关掉了，不是没跑过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
+    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '此项已关闭；关掉了，不是没跑过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['筛过', st.screened], ['认下的', st.picked], ['挡下的', st.dropped], ['截短的', st.truncated]
     ]) + faultsLine(ctx, st) + refusedLine(ctx, st));
@@ -117,12 +117,12 @@
   function blockSlice(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, set = null, err = '';
     try { set = WA.observeSlice.getSettings(); st = WA.observeSlice.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
-    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）；关掉了，不是没跑过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
+    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '此项已关闭；关掉了，不是没跑过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['切过', st.slices], ['真看到的', st.perceived], ['同场的', st.coPresent]
     ]) + faultsLine(ctx, st) + refusedLine(ctx, st));
@@ -130,12 +130,12 @@
   function blockSolo(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, set = null, err = '';
     try { set = WA.soloVoice.getSettings(); st = WA.soloVoice.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
-    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）；关掉了，不是没跑过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
+    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '此项已关闭；关掉了，不是没跑过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['给过提示的', st.briefs], ['查过', st.checked], ['漏了设定的', st.leaked],
       ['超长的', st.overlong], ['提问过多', st.questions], ['标签堆砌', st.labelHeavy]
@@ -144,12 +144,12 @@
   function blockLength(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, set = null, err = '';
     try { set = WA.lengthPolicy.getSettings(); st = WA.lengthPolicy.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
-    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）；关掉了，不是没跑过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
+    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '此项已关闭；关掉了，不是没跑过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['解过', st.parsed], ['落到档上的', st.hit], ['没指定的', st.unspecified],
       ['低于下限的', st.belowMin], ['数目不对的', st.badNumber]
@@ -158,12 +158,12 @@
   function blockRedact(ctx) {
     const cf = BLOCKS[6];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, set = null, err = '';
     try { set = WA.redactLayer.getSettings(); st = WA.redactLayer.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
-    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）；关掉了，不是没跑过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
+    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '此项已关闭；关掉了，不是没跑过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['过手', st.calls], ['盖住的秘密', st.secrets], ['盖住的头部', st.headers],
       ['降级兜底', st.fallback], ['深度截断', st.depthCut], ['循环引用', st.cycles]
@@ -172,12 +172,12 @@
   function blockDelta(ctx) {
     const cf = BLOCKS[7];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, set = null, err = '';
     try { set = WA.injectDelta.settings(); st = WA.injectDelta.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
-    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（settings().enabled === false）；关掉了，不是没跑过。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
+    if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '此项已关闭（settings().enabled === false）；关掉了，不是没跑过。'));
     let body = nums(ctx, [
       ['量过', st.measures], ['最近一次重复率', st.lastDupRate],
       ['最近一次来源数', st.lastSources], ['关着的时候被调过', st.off]
@@ -188,7 +188,7 @@
   const PAINTERS = [blockThink, blockScope, blockPrefilter, blockSlice, blockSolo, blockLength, blockRedact, blockDelta];
   function page(s, ctx) {
     if (!ctx || typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
-      return '<section class="wj-sec"><h3>「文面」这一页缺席</h3><p>缺注入符号（esc / sec / empty）；这不是文面不存在，是页面装载面残缺。</p></section>';
+      return '<section class="wj-sec"><h3>「文面」这一页缺席</h3><p>页面未能加载（esc / sec / empty）；这不是文面不存在，是页面未能加载完整。</p></section>';
     }
     return PAINTERS.map(function (p) { return p(ctx); }).join('');
   }

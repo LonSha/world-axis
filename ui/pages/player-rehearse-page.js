@@ -30,7 +30,7 @@
   function absenceOf(nsName, file) {
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';
-    if (typeof ns.stat !== 'function') return '`' + file + '` 在场但缺少 stat（装载面残缺）';
+    if (typeof ns.stat !== 'function') return '`' + file + '` 在场但缺少 stat（功能加载不完整）';
     return null;
   }
   function paint(ctx, title, body) { return ctx.sec(title, body); }
@@ -41,7 +41,7 @@
     return hint(ctx, pairs.map(function (p) { return p[0] + ' ' + nz(p[1]); }).join(' · '));
   }
   function offLine(ctx) {
-    return hint(ctx, '当前是关着的（enabled = false）；关着不等于没跑过。');
+    return hint(ctx, '当前已关闭，历史记录仍会保留。');
   }
   /** 拒收行：排练 / 让位 / 抽签叫 refused。 */
   function refusedLine(ctx, st) {
@@ -68,11 +68,11 @@
   function blockSandbox(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, err = '';
     try { st = WA.counterfactualSandbox.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['开过分叉', st.forks], ['跑过推演', st.simulations], ['比过差异', st.diffs]
     ]));
@@ -80,16 +80,16 @@
   function blockRehearse(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let set = null;
     try { set = WA.simRehearsal.getSettings(); } catch (e) {
-      return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
+      return paint(ctx, cf.title, ctx.empty('开关读取失败（' + ctx.esc(errOf(e)) + '）。'));
     }
     if (set && set.enabled === false) return paint(ctx, cf.title, offLine(ctx));
     let st = null, err = '';
     try { st = WA.simRehearsal.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['排过', st.plans], ['走过步', st.steps], ['落定', st.commits], ['中弃', st.aborts], ['悬空', st.unresolvedHits]
     ]) + refusedLine(ctx, st));
@@ -97,16 +97,16 @@
   function blockYield(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let set = null;
     try { set = WA.takeoverYield.getSettings(); } catch (e) {
-      return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
+      return paint(ctx, cf.title, ctx.empty('开关读取失败（' + ctx.esc(errOf(e)) + '）。'));
     }
     if (set && set.enabled === false) return paint(ctx, cf.title, offLine(ctx));
     let st = null, err = '';
     try { st = WA.takeoverYield.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['占着', st.holds], ['已让出', st.released], ['过期命中', st.staleHits]
     ]) + refusedLine(ctx, st));
@@ -114,16 +114,16 @@
   function blockObserve(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let set = null;
     try { set = WA.observationProjection.settings(); } catch (e) {
-      return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
+      return paint(ctx, cf.title, ctx.empty('开关读取失败（' + ctx.esc(errOf(e)) + '）。'));
     }
     if (set && set.enabled === false) return paint(ctx, cf.title, offLine(ctx));
     let st = null, err = '';
     try { st = WA.observationProjection.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['投过', st.projects], ['给了席位', st.seats], ['遮过', st.redacted], ['降过级', st.degraded], ['挡下', st.blocked]
     ]) + (Number(st.blocked) > 0
@@ -133,16 +133,16 @@
   function blockGrade(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let set = null;
     try { set = WA.successGrade.settings(); } catch (e) {
-      return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
+      return paint(ctx, cf.title, ctx.empty('开关读取失败（' + ctx.esc(errOf(e)) + '）。'));
     }
     if (set && set.enabled === false) return paint(ctx, cf.title, offLine(ctx));
     let st = null, err = '';
     try { st = WA.successGrade.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['定过级', st.graded], ['说不准', st.unknown], ['最近档位', st.lastBand]
     ]) + (Number(st.badInput) > 0
@@ -152,11 +152,11 @@
   function blockBounds(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, err = '';
     try { st = WA.worldBounds.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['离开过', st.aways], ['回来过', st.returns], ['暂停过', st.pauses], ['继续过', st.resumes],
       ['下过令', st.orders], ['压过时', st.compresses]
@@ -165,16 +165,16 @@
   function blockDraw(ctx) {
     const cf = BLOCKS[6];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let set = null;
     try { set = WA.weightedDraw.settings(); } catch (e) {
-      return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
+      return paint(ctx, cf.title, ctx.empty('开关读取失败（' + ctx.esc(errOf(e)) + '）。'));
     }
     if (set && set.enabled === false) return paint(ctx, cf.title, offLine(ctx));
     let st = null, err = '';
     try { st = WA.weightedDraw.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['抽过', st.draws], ['平抽', st.plain], ['运气好', st.lucked], ['保底', st.pitied]
     ]) + (Number(st.badWeights) > 0
@@ -184,11 +184,11 @@
   function blockProactive(ctx) {
     const cf = BLOCKS[7];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('无法读取：' + a + '；这是这项功能暂不可用。'));
     let st = null, err = '';
     try { st = WA.proactive.stat(); } catch (e) { err = errOf(e); }
-    if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
+    if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('暂时无法读取这项记录。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['拉过', st.pulls], ['冷却跳过', st.skippedCooldown], ['关着跳过', st.skippedDisabled], ['没榨干跳过', st.skippedNotDrained]
     ]) + (st.lastReason ? hint(ctx, '最近一次理由：' + nz(st.lastReason)) : hint(ctx, '还没拉过。')));
@@ -196,7 +196,7 @@
   const PAINTERS = [blockSandbox, blockRehearse, blockYield, blockObserve, blockGrade, blockBounds, blockDraw, blockProactive];
   function page(s, ctx) {
     if (!ctx || typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
-      return '<section class="wj-sec"><h3>「推演」这一页缺席</h3><p>缺注入符号（esc / sec / empty）；这不是推演不存在，是页面装载面残缺。</p></section>';
+      return '<section class="wj-sec"><h3>「推演」这一页缺席</h3><p>页面未能加载（esc / sec / empty）；这不是推演不存在，是页面未能加载完整。</p></section>';
     }
     return PAINTERS.map(function (p) { return p(ctx); }).join('');
   }

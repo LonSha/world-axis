@@ -58,7 +58,7 @@
   function page(state, ctx) {
     const c = ctx || {};
     if (typeof c.esc !== 'function' || typeof c.sec !== 'function') {
-      return '<div class="wj-empty">「身家」这一页缺注入符号（esc/sec 未注入）—— 这不是没有钱，是这一面没接上。</div>';
+      return '<div class="wj-empty">「身家」这一页页面未能加载（esc/sec 未注入）—— 这不是没有钱，是这项功能暂不可用。</div>';
     }
     const esc = c.esc;
     const sec = c.sec;
@@ -213,7 +213,7 @@
       : '';
 
     if (!out.length) {
-      return empty('六台管钱的引擎一台都没装载 —— 这不是「你没有身家」，是读数缺口。')
+      return empty('六台管钱的引擎一台都没装载 —— 这不是「你没有身家」，是未能读取的项目。')
         + (gapHtml ? gapHtml : '') + priceGapHtml;
     }
     return out.join('') + gapHtml + priceGapHtml;
@@ -288,7 +288,7 @@
         const why = (b && b.reason) || 'no-return';
         out.push(statRow(esc, '摊上的价', why === 'empty'
           ? ('「' + at.place + '」此刻没有摆出来的摊（是没摊，不是读不出）')
-          : ('摊板读不出来（' + why + '）'), '摊板'));
+          : ('摊板读取失败（' + why + '）'), '摊板'));
       } else {
         // 按物聚合：同物多卖主 ⇒ 逐卖主列价（不并成「市场价」）
         const byRes = {};
