@@ -1669,7 +1669,7 @@ const digest = ev.worldDigest;
         })()}
       </div>
       </div>
-      <div class="wa-sec">行动调度（动机 / 计划 / 行动闭环）</div>
+      <div class="wa-sec">行动流程调度（动机 / 计划 / 行动）</div>
       <div class="wa-item">
         <div class="wa-dim">人物有目标、目标有计划步、行动有回执——回执驱动步结算，不是定时器自动推。<b>不凭空造</b>：目标 / 计划 / 行动各自是唯一写者的产物，本模块只协调。</div>
         ${(() => {

@@ -94,6 +94,18 @@ function collectToggles(env) {
       const id = m[1] || m[4], label = (m[2] !== undefined ? m[2] : (m[3] || ''));
       rows.push({ page: page, id: id, label: label.trim(), kw: moduleKeyword(label), section: ownerOf(secs, m.index) });
     }
+    // v2.653.0：开关标签文本可能落在 `<span class="wa-node-label">` 里（「本台设置」四块就是这形态），
+    //   EN_RE 的文本组只吃 `<input>` 后紧跟的纯文本 ⇒ 采到 id 但 kw 为空，A 面就会静默放行。
+    //   这里对 kw 为空的行回到 label 块内取文本再算一次模块名；取不到仍旧为空（由 [A2] 报出来）。
+    rows.filter(function (r) { return r.page === page && !r.kw; }).forEach(function (r) {
+      const re = new RegExp('<label[^>]*>(?:(?!<\\/label>)[\\s\\S])*?id="' + r.id
+        + '"(?:(?!<\\/label>)[\\s\\S])*?<\\/label>');
+      const mm = re.exec(html);
+      if (!mm) return;
+      const txt = stripTags(mm[0]).trim();
+      r.label = txt;
+      r.kw = moduleKeyword(txt);
+    });
   });
   return rows;
 }
@@ -145,6 +157,10 @@ function runAll(a) {
   a(j.rows.length >= 3, 'v2570: [C] 渲染出 ' + j.rows.length + ' 个模块总开关（≥3：判据不在空集合上恒真）');
   a(j.titleViolations.length === 0, 'v2570: [A] 每个模块总开关都处于含其模块名的分区下（违规: ' + (j.titleViolations.join('；') || '无') + '）');
   a(j.sharedViolations.length === 0, 'v2570: [B] 无两模块共用同一分区标题（违规: ' + (j.sharedViolations.join('；') || '无') + '）');
+  // v2.653.0：三块「本台设置」的总开关必须真采到模块名 —— 否则 [A] 会在空 kw 上静默放行（假绿）。
+  const needKw = ['wa-era-set-enabled', 'wa-xd-set-enabled', 'wa-tw-set-enabled'];
+  const noKw = needKw.filter(function (id) { return !j.rows.some(function (r) { return r.id === id && r.kw; }); });
+  a(noKw.length === 0, 'v2570: [A2] 三块「本台设置」的总开关都采到了模块名（缺：' + JSON.stringify(noKw) + '）');
   // A 的负向自证前提：模块名剥噪音词确实生效（否则「长线伏笔提醒」会假报违规）
   const ll = j.rows.filter(function (r) { return r.id.indexOf('longline') >= 0 || r.kw === '长线伏笔'; })[0];
   a(!ll || ll.kw === '长线伏笔', 'v2570: [A] 开关标签噪音词已剥离（实 kw=' + (ll ? ll.kw : '(无该开关)') + '）');

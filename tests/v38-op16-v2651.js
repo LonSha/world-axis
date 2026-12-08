@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // WorldAxis tests/v38-op16-v2651.js (v2.651.0) — OPV38-16 纪元与换档（时间轴页）专锁
 //   咬四件事：① 时间轴页上真挂着这一节（挂载是字面读点，不是动态取值）；
-//   ② 缺席被渲染成「读数缺口」而不是空白；③ 缺口逐条渲染（只核了 N 条 ≠ 全都通）；
+//   ② 缺席被渲染成「未能读取的项目」而不是空白；③ 缺口逐条渲染（只核了 N 条 ≠ 全都通）；
 //   ④ 负控制：引擎缺席 / 读拒时不许打成功样式。
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -87,7 +87,7 @@ function bindFake(B) {
   a(snap.nextAt === null && snap.nextIn === 7, 'D11: snapshot 里 nextIn/nextAt 分开记');
   const html = h.B.render();
   a(html.indexOf('变了什么（2）') >= 0, 'D12: 重渲染后「变了什么」带条数');
-  a(html.indexOf('读数缺口（1）') >= 0, 'D13: 缺口段单独成节并带条数');
+  a(html.indexOf('未能读取的项目（1）') >= 0, 'D13: 缺口段单独成节并带条数');
   a(html.indexOf('只核了你点名的 1 条通路') >= 0, 'D14: 缺口原文上屏（不吞掉「只核了 N 条」）');
   a(html.indexOf('通路 p1：通 → 断') >= 0, 'D15: 断路按通路形态念出来');
 }
@@ -163,7 +163,7 @@ function bindFake(B) {
   const h = load({ noEngine: true });
   const html = h.B.render();
   a(html.indexOf('wa-era-absent') >= 0, 'N1: 负控制 —— 引擎缺席 ⇒ 降级行带 id');
-  a(html.indexOf('读数缺口') >= 0, 'N2: 负控制 —— 文案明写「读数缺口」而不是空白');
+  a(html.indexOf('未能读取的项目') >= 0, 'N2: 负控制 —— 文案明写「未能读取的项目」而不是空白');
   a(html.indexOf('wa-era-read') < 0, 'N3: 负控制 —— 缺席时不出现可点按钮（不装作能读）');
   const snap = h.B.snapshot();
   a(snap.has === false && snap.readYet === false, 'N4: 负控制 —— snapshot 如实说没有引擎');

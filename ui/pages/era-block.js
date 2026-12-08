@@ -59,23 +59,23 @@
   function settingsHtml() {
     if (!has()) return '';
     if (!canSet()) {
-      return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
+      return '<div class="wa-sec" style="font-weight:600">本台设置（纪元与换档读数）</div>'
         + '<div class="wa-dim" id="wa-era-set-absent">纪元引擎的设置暂不可用'
         + '—— 暂时无法修改此设置</div>';
     }
     let cfg = null;
     try { cfg = WA.eraRead.getSettings(); } catch (e) { cfg = null; }
     if (!cfg) {
-      return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
+      return '<div class="wa-sec" style="font-weight:600">本台设置（纪元与换档读数）</div>'
         + '<div class="wa-dim" id="wa-era-set-absent">读设置失败（getSettings 抛错）'
         + ' —— 拿不到现值就不给控件，免得拖一下就写错数</div>';
     }
     const mc = boundsOf(LS_KEY, 'maxChanged', [2, 40]);
     const mp = boundsOf(LS_KEY, 'maxPaths', [1, 24]);
-    return `<div class="wa-sec" style="font-weight:600">本台设置</div>
+    return `<div class="wa-sec" style="font-weight:600">本台设置（纪元与换档读数）</div>
       <div class="wa-dim">这两条是<b>内容取舍</b>：变更多少处就截断、数几条通路 ——
         原先由实现替你定死（设置键注册了但没有入口）。保存走 <code>eraRead.setSettings</code>。</div>
-      <label class="wa-node"><input type="checkbox" id="wa-era-set-enabled" aria-label="纪元与换档读数开关" ${cfg.enabled ? 'checked' : ''}/><span class="wa-node-label">本台读数开关（关掉后「读一次」会如实报没读）</span></label>
+      <label class="wa-node"><input type="checkbox" id="wa-era-set-enabled" aria-label="纪元与换档读数开关" ${cfg.enabled ? 'checked' : ''}/><span class="wa-node-label">纪元与换档读数（关掉后「读一次」会如实报没读）</span></label>
       <div class="wa-set-row"><span>变更最多显示 <b id="wa-era-set-maxchangedv">${esc(cfg.maxChanged)}</b> 处</span><input type="range" min="${mc[0]}" max="${mc[1]}" value="${esc(cfg.maxChanged)}" aria-label="变更最多显示几处" id="wa-era-set-maxchanged" class="wa-range"/></div>
       <div class="wa-set-row"><span>通路最多核 <b id="wa-era-set-maxpathsv">${esc(cfg.maxPaths)}</b> 条</span><input type="range" min="${mp[0]}" max="${mp[1]}" value="${esc(cfg.maxPaths)}" aria-label="通路最多核几条" id="wa-era-set-maxpaths" class="wa-range"/></div>
       <div class="wa-row"><button class="wa-btn" id="wa-era-set-save" title="保存当前设置">保存本台设置</button></div>

@@ -108,6 +108,15 @@ function playerPages(ov) {
   return m[1].split(',').map(function (x) { return x.trim().replace(/^['"]|['"]$/g, ''); }).filter(Boolean);
 }
 /** 从 ui/journal.js 读玩家手札的页签（单一真源：README 的「界面」节讲的就是这组页签）。 */
+function tabsAll(){ try {
+  // v2.653.0：TABS **全集**（不按 PLAYER_TABS 裁剪）。README 的「二十四页一句话」与
+  //   PLAYER_GUIDE 同一节都列全部页签，需要这一口径；玩家可见十页仍走 journalTabs()。
+  const src = rd('ui/journal.js');
+  const out = [];
+  const re = /\{\s*id:\s*'([a-z]+)',\s*label:\s*'([^']+)'\s*\}/g;
+  let mm; while ((mm = re.exec(src)) !== null) out.push({ id: mm[1], label: mm[2] });
+  return out;
+} catch (e) { return []; } }
 function journalTabs(){ try {
   const src = rd('ui/journal.js');
   const out = [];
@@ -270,7 +279,9 @@ function runD(a) {
   a(TABS.length >= 3, 'v2256/D3a: ui/journal.js 的 TABS 读到 ≥3 个页签（实 ' + TABS.length + '）');
   const tabLabels = TABS.map(function (t) { return t.label; });
   const uiLine = lines.filter(function (l) {
-    return tabLabels.every(function (lb) { return l.indexOf(lb) >= 0; });
+    // v2.653.0：README 还有一行 24 页总表（也含这十个页名）——那一行不是「玩家看到的十页」，
+    //   故用第 11 个页签名（世间，玩家档不显示）把总表排除，否则破坏十页行也会被它兜住。
+    return l.indexOf('世间') < 0 && tabLabels.every(function (lb) { return l.indexOf(lb) >= 0; });
   })[0];
   a(!!uiLine, 'v2256/D3b: README 界面节逐字给出玩家手札页签（与 ui/journal.js 的 TABS 同源）');
   if (uiLine) {
@@ -344,7 +355,8 @@ function runNegative(a) {
     : snap[README].replace('线索', '连接');
   a(mismatch !== snap[README], 'v2256/N4a: README 页名破坏真的改动了文本');
   const uiLineN = mismatch.split('\n').filter(function (l) {
-    return labelsN.length > 0 && labelsN.every(function (lb) { return l.indexOf(lb) >= 0; });
+    return labelsN.length > 0 && l.indexOf('世间') < 0
+      && labelsN.every(function (lb) { return l.indexOf(lb) >= 0; });
   })[0];
   a(!uiLineN, 'v2256/N4b: 破坏版少了一个页签名 ⇒ D3b 现形（原版逐条对上）');
 
@@ -359,6 +371,7 @@ function runNegative(a) {
 }
 
 module.exports = {
+  tabsAll: tabsAll,
   runAll: require('./lock-assert.js').restoring(function (a) { runA(a); runB(a); runC(a); runD(a); }),
   runNegative: require('./lock-assert.js').restoring(runNegative),
   RETIRED: RETIRED, TRIMMED: TRIMMED, REQ_SECTIONS: REQ_SECTIONS,

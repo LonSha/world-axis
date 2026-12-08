@@ -167,7 +167,7 @@ const PROBE = `(function(){
   out.control.absentShown = !!g('wa-era-set-absent');
   out.control.absentNoFakeSave = !g('wa-era-set-save');
   out.control.absentNoFakeSlider = !g('wa-era-set-maxchanged');
-  out.control.absentWording = (function () { const t = txt('wa-era-set-absent'); return t.indexOf('缺口') >= 0; })();
+  out.control.absentWording = (function () { const t = txt('wa-era-set-absent'); return t.indexOf('暂不可用') >= 0 || t.indexOf('读设置失败') >= 0; })();
   W.eraRead.getSettings = keepGet;
   W.eraRead.setSettings = keepSet3;
   // 恢复：重绘一次，确认控件回来（否则本锁自己把面板留在缺口态）

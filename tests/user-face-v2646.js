@@ -81,8 +81,13 @@ function tabTable(text) {
 }
 function tabLabels() {
   // 单一真源：页签表来自 ui/journal.js 的 TABS（解析器复用 readme-slim 的那一份，不写第二份）。
+  // v2.653.0：本段比的是「二十四页一句话」那一节 —— 它列的是**全部**页签，故必须用 TABS 全集；
+  //   玩家档只显示十页（PLAYER_TABS）是另一条口径，用后者比 24 行表必然红（行数 24 vs 10）。
   try {
     const slim = require(path.join(BASE, 'tests', 'readme-slim-v2256.js'));
+    if (typeof slim.tabsAll === 'function') {
+      return slim.tabsAll().map(function (t) { return t.label; });
+    }
     if (typeof slim.journalTabs === 'function') {
       return slim.journalTabs().map(function (t) { return t.label; });
     }

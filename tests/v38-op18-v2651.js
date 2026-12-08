@@ -198,7 +198,7 @@ const VALS = { 'wa-tw-actor': 'a1', 'wa-tw-branch': 'src-7', 'wa-tw-fact': '他�
 {
   const h = load({ noEngine: true });
   const html = h.B.render();
-  a(html.indexOf('wa-tw-absent') >= 0 && html.indexOf('读数缺口') >= 0, 'N1: 负控制 —— 引擎缺席 ⇒ 降级行明写读数缺口');
+  a(html.indexOf('wa-tw-absent') >= 0 && html.indexOf('未能读取的项目') >= 0, 'N1: 负控制 —— 引擎缺席 ⇒ 降级行明写未能读取的项目');
   a(html.indexOf('wa-tw-commit') < 0, 'N2: 负控制 —— 缺席时不出现「搬」按钮（不装作能写）');
   const f = bindFake(h.WA.panelTransplantBlock);
   f.handlers['#wa-tw-commit']();

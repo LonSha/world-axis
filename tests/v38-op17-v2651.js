@@ -95,7 +95,7 @@ function bindFake(B) {
   a(html.indexOf('北屋 → 南巷') >= 0, 'D12: 差异带两侧真值');
   a(html.indexOf('未走之路的回声（1）') >= 0, 'D13: 回声道单独成节');
   a(html.indexOf('他以为会活着回来') >= 0, 'D14: 回声念出当事人的读数');
-  a(html.indexOf('读数缺口（2）') >= 0, 'D15: 缺口段带条数');
+  a(html.indexOf('未能读取的项目（2）') >= 0, 'D15: 缺口段带条数');
   a(html.indexOf('1 人没收到这条消息') >= 0, 'D16: 盲区人数上屏');
   const snap = h.B.snapshot();
   a(snap.has === true && snap.readYet === true && snap.delta === 1 && snap.comparable === 3, 'D17: snapshot 记下可比面数与差异数');
@@ -160,7 +160,7 @@ function bindFake(B) {
 {
   const h = load({ noEngine: true });
   const html = h.B.render();
-  a(html.indexOf('wa-xd-absent') >= 0 && html.indexOf('读数缺口') >= 0, 'N1: 负控制 —— 引擎缺席 ⇒ 降级行明写读数缺口');
+  a(html.indexOf('wa-xd-absent') >= 0 && html.indexOf('未能读取的项目') >= 0, 'N1: 负控制 —— 引擎缺席 ⇒ 降级行明写未能读取的项目');
   a(html.indexOf('wa-xd-read') < 0, 'N2: 负控制 —— 缺席时不出现可点按钮');
   a(h.B.snapshot().has === false, 'N3: 负控制 —— snapshot 如实说没有引擎');
 }

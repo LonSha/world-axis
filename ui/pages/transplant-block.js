@@ -49,24 +49,24 @@
   function settingsHtml() {
     if (!has()) return '';
     if (!canSet()) {
-      return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
+      return '<div class="wa-sec" style="font-weight:600">本台设置（搬运读数）</div>'
         + '<div class="wa-dim" id="wa-tw-set-absent">搬运引擎的设置暂不可用'
         + '—— 暂时无法修改此设置</div>';
     }
     let cfg = null;
     try { cfg = WA.transplantWrite.getSettings(); } catch (e) { cfg = null; }
     if (!cfg) {
-      return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
+      return '<div class="wa-sec" style="font-weight:600">本台设置（搬运读数）</div>'
         + '<div class="wa-dim" id="wa-tw-set-absent">读设置失败（getSettings 抛错）'
         + ' —— 拿不到现值就不给控件，免得一按就写成默认值</div>';
     }
     const mh = boundsOf(LS_KEY, 'maxHistory', [5, 80]);
     const us = boundsOf(LS_KEY, 'undoStep', [0, 20]);
     const uw = boundsOf(LS_KEY, 'undoWindowMin', [1, 1440]);
-    return `<div class="wa-sec" style="font-weight:600">本台设置</div>
+    return `<div class="wa-sec" style="font-weight:600">本台设置（搬运读数）</div>
       <div class="wa-dim">这三条是<b>风险取舍</b>：「未对照就落笔」要不要拦、回撤把 dissonance 减回多少、
         多久之后不再允许撤回 —— 原先由实现替你定死。保存走 <code>transplantWrite.setSettings</code>。</div>
-      <label class="wa-node"><input type="checkbox" id="wa-tw-set-enabled" aria-label="搬运读数开关" ${cfg.enabled ? 'checked' : ''}/><span class="wa-node-label">本台开关（关掉后对照与落笔都会如实报没开）</span></label>
+      <label class="wa-node"><input type="checkbox" id="wa-tw-set-enabled" aria-label="搬运读数开关" ${cfg.enabled ? 'checked' : ''}/><span class="wa-node-label">搬运读数（关掉后对照与落笔都会如实报没开）</span></label>
       <label class="wa-node"><input type="checkbox" id="wa-tw-set-confirm" aria-label="未对照必须确认" ${cfg.requireConfirm ? 'checked' : ''}/><span class="wa-node-label">未对照过的输入必须再点一次才落笔（requireConfirm）</span></label>
       <label class="wa-node"><input type="checkbox" id="wa-tw-set-dryrun" aria-label="默认只对照不落笔" ${cfg.dryRunByDefault ? 'checked' : ''}/><span class="wa-node-label">默认只出对照、不真写（dryRunByDefault；宁可多点一下）</span></label>
       <div class="wa-set-row"><span>回执账最多留 <b id="wa-tw-set-maxhistoryv">${esc(cfg.maxHistory)}</b> 条</span><input type="range" min="${mh[0]}" max="${mh[1]}" value="${esc(cfg.maxHistory)}" aria-label="回执账最多留几条" id="wa-tw-set-maxhistory" class="wa-range"/></div>
