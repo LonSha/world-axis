@@ -947,7 +947,7 @@
     let v = null;
     try { v = WA.assembleWrite.view(); } catch (e) { v = null; }
     if (!v || v.wired === false || v.wired && v.wired.crowd === false) {
-      const why = (v && v.text) ? String(v.text) : '这一面没给接线态';
+      const why = (v && v.text) ? String(v.text) : '这一面暂时没有给出状态说明';
       return sec(TITLE, '<p class="wj-hint">' + esc(why) + '</p>');
     }
     if (v.enabled === false) {
@@ -999,7 +999,7 @@
     let v = null;
     try { v = WA.probeWrite.view(); } catch (e) { v = null; }
     if (!v || v.wired === false) {
-      const why = (v && v.text) ? String(v.text) : '这一面没给接线态';
+      const why = (v && v.text) ? String(v.text) : '这一面暂时没有给出状态说明';
       return sec(TITLE, '<p class="wj-hint">' + esc(why) + '</p>');
     }
     if (v.enabled === false) {

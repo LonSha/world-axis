@@ -1677,11 +1677,11 @@ const digest = ev.worldDigest;
           if (!AG) return '<div class="wa-dim">行动调度未加载</div>';
           const ar = panelEl.dataset.agOut || '';
           const agOn = (WA.agency.getSettings && WA.agency.getSettings().enabled) ? true : false;
-return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-ag-enabled" type="checkbox" ${agOn ? 'checked' : ''}/> 启用行动闭环</label></div><div class="wa-row">`
+return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-ag-enabled" type="checkbox" ${agOn ? 'checked' : ''}/> 启用行动流程</label></div><div class="wa-row">`
             + `<input id="wa-ag-person" class="wa-input" aria-label="人物名" placeholder="人物名"/>`
             + `<button class="wa-btn wa-mini" id="wa-ag-schedule" aria-label="调度行动" title="调度行动：读该人物当前目标与计划步 → 检查前置 → 准入一个行动。无计划时返回 need-steps（本模块不编步骤，步骤由 AI 文本经结构预检产生或由预设模板提供）">调度行动</button>`
             + `<button class="wa-btn wa-mini" id="wa-ag-receipts" aria-label="处理回执" title="处理回执：读已完成的行动台帐 → 结算步 → 更新目标进度。行动回执驱动步结算——不是定时器自动推进步">处理回执</button>`
-            + `<button class="wa-btn wa-mini" id="wa-ag-diag" aria-label="诊断" title="诊断：检查 life / plan / act 三模块均在 + 闭环完整性。自证面汇报模块出席与接线状况">诊断</button>`
+            + `<button class="wa-btn wa-mini" id="wa-ag-diag" aria-label="诊断" title="诊断：检查三处功能都加载了、流程首尾相接。这里只报告加载情况与哪一步没接上">诊断</button>`
             + `</div><div id="wa-ag-out" class="wa-out wa-dim">${esc(ar)}</div>`;
         })()}
       </div>
@@ -1707,7 +1707,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
             + '<button class="wa-btn wa-mini" id="wa-fr-cancel" aria-label="取消" title="取消：退货至源、损运费">取消</button>'
             + '<button class="wa-btn wa-mini" id="wa-fr-reroute" aria-label="改道" title="改道：换路线、重估ETA">改道</button>'
             + '<button class="wa-btn wa-mini" id="wa-fr-view" aria-label="查看" title="查看：单笔货运守恒校验">查看</button>'
-            + '<button class="wa-btn wa-mini" id="wa-fr-diag" aria-label="诊断" title="诊断：economy+store双在+闭环完整性">诊断</button>'
+            + '<button class="wa-btn wa-mini" id="wa-fr-diag" aria-label="诊断" title="诊断：收支与存档两处都在、流程首尾相接">诊断</button>'
             + '</div><div id="wa-fr-out" class="wa-out wa-dim">' + esc(fr) + '</div>';
         })()}
       </div>
