@@ -28,7 +28,7 @@ const BASE = path.join(__dirname, '..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'wa2114-codes-'));
 const TOOL_REL = 'tools/gen-error-codes.js';
 const DOC_REL = 'docs/ERROR_CODES.md';
-const FACES = ['collect', 'build', 'check', 'DOC_REL'];
+const FACES = ['collect', 'build', 'check', 'checkText', 'DOC_REL'];
 // 相对依赖白名单：本工具的全部**函数内**相对 require（生成源三源 + 宿主 mock）。
 //   新增一项就必须改这里 —— 这正是「生成源不许暗中长成第二份码表」的静态面。
 const REL_DEPS = ['mock.js', 'reject-code-gate.js', 'reject-v2780.js', 'reject-code-ledger.json'];
@@ -62,17 +62,22 @@ function writeInject() {
     "const g = require(process.argv[2]);",
     "const real = fs.readFileSync(process.argv[3], 'utf8');",
     "const MODES = ['real', 'empty', 'drop', 'add'];\nconst out = {};",
+    "const snapshot = g.collect();",
     "MODES.forEach(function (mode) {",
     "  let text = real;",
     "  if (mode === 'empty') text = '';",
     "  else if (mode === 'drop') text = real.split('\\n').filter(function (l) { return l.indexOf('`adopt-throw`') < 0; }).join('\\n');",
     "  else if (mode === 'add') text = real.replace('\\n## ', '\\n| `zzz-not-a-code` | 注入 | 注入 |\\n\\n## ');",
-    "  const r = g.check({ docText: text });",
+    "  const r = g.checkText(snapshot, text);",
     "  out[mode] = { ok: r.ok, total: r.total, byTier: r.byTier,",
     "    missing: r.missing.slice(0, 3), missingN: r.missing.length,",
     "    extra: r.extra.slice(0, 3), extraN: r.extra.length };",
     "});",
-    "console.log('WA2114 ' + JSON.stringify(out));"
+    "if (process.argv[4] === 'original') {",
+    "  const r = g.check({ docText: '' });",
+    "  if (r.ok || r.total !== snapshot.total || r.missing.length !== r.total) throw Error('check ignored injected document');",
+    "}",
+    "process.stdout.write('WA2114 ' + JSON.stringify(out) + String.fromCharCode(10), () => process.exit(0));"
   ].join('\n'));
 }
 
@@ -81,22 +86,18 @@ const MODES = ['real', 'empty', 'drop', 'add'];
 function inject(toolAbs, mode) {
   const key = toolAbs + '|' + mode;
   if (!CACHE[key]) {
-    // 一次子进程跑完全部四模式。原实现每模式各起一个 node 进程，而每次 check 都要
-    // 重新装载 119 个模块（实测单次约 65s）⇒ 串行四趟约 260s；全仓并发时单趟会击穿
-    // 180s 硬超时，被 SIGKILL 后读数退化成空数组，断言就以「多一行却报 0 个多余码」
-    // 的假红出现（现场 ZlU8ar 实测）。合并成一次装载既省 3/4 时间，也让读数不再随
-    // 机器负载漂移。**判据本身一条没让步**：四组 missing/extra 仍逐条计算与原样断言。
+    // 每份源码独立采集一次，同一现场比四份文档。原版额外核验公开入口接收注入文本。
     const r = cp.spawnSync(process.execPath,
-      [INJECT, toolAbs, path.join(BASE, DOC_REL)],
+      [INJECT, toolAbs, path.join(BASE, DOC_REL), toolAbs === path.join(BASE, TOOL_REL) ? 'original' : 'mirror'],
       { cwd: BASE, encoding: 'utf8', timeout: 600000, killSignal: 'SIGKILL' });
     let parsed = null;
     if (!r.error && r.status === 0) {
       const line = String(r.stdout).trim().split('\n').filter(function (l) { return l.indexOf('WA2114 ') === 0; }).pop();
       if (line) { try { parsed = JSON.parse(line.slice(7)); } catch (e) { parsed = null; } }
     }
-    const bad = { ok: false, total: -1, byTier: {}, missing: [], missingN: -1, extra: [], extraN: -1,
-      raw: String((r.stderr || '') + (r.error ? r.error.message : '')).slice(0, 240), status: r.status };
-    MODES.forEach(function (m) { CACHE[toolAbs + '|' + m] = (parsed && parsed[m]) ? parsed[m] : bad; });
+    if (!parsed || !MODES.every(m => parsed[m])) throw new Error('拒收码专项未得到完整读数：'
+      + (r.error ? r.error.message : 'status=' + r.status + ' signal=' + r.signal) + ' ' + String(r.stderr || '').slice(-600));
+    MODES.forEach(function (m) { CACHE[toolAbs + '|' + m] = parsed[m]; });
   }
   return CACHE[key];
 }
@@ -186,8 +187,8 @@ function runNegative(a) {
   writeInject();
   const src = srcOf(TOOL_REL);
   const tool = path.join(BASE, TOOL_REL);
-  const M_MISS = "const missing = text === null ? [] : d.rows.filter(function (r) { return !inDoc[r.code]; }).map(function (r) { return r.code; });";
-  const M_EXTRA = "const extra = text ? Object.keys(inDoc).filter(function (c) { return !d.rows.some(function (r) { return r.code === c; }); }) : [];";
+  const M_MISS = 'const missing = text === null ? [] : Array.from(codes).filter(c => !inDoc.has(c));';
+  const M_EXTRA = 'const extra = Array.from(inDoc).filter(c => !codes.has(c));';
 
   // N1. 摘掉 missing 计算 ⇒ 「文档落后于源码」不再现形
   const n1 = hit(src, M_MISS);

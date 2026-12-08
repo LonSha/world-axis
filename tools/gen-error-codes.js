@@ -109,19 +109,22 @@ function build() {
 /** 双向校验：文档缺失码 / 文档多余码 / 未分类码 */
 function check(opts) {
   const o = opts || {};
-  const d = collect();
   const abs = path.join(BASE, DOC_REL);
   let text = null;
   if (typeof o.docText === 'string') text = o.docText;
   else try { text = fs.readFileSync(abs, 'utf8'); } catch (e) { text = null; }
-  const inDoc = {};
+  return checkText(collect(), text);
+}
+function checkText(d, text) {
+  const inDoc = new Set();
   if (text) {
     const re = /^\| `([^`]+)` \|/gm;
     let m;
-    while ((m = re.exec(text)) !== null) inDoc[m[1]] = true;
+    while ((m = re.exec(text)) !== null) inDoc.add(m[1]);
   }
-  const missing = text === null ? [] : d.rows.filter(function (r) { return !inDoc[r.code]; }).map(function (r) { return r.code; });
-  const extra = text ? Object.keys(inDoc).filter(function (c) { return !d.rows.some(function (r) { return r.code === c; }); }) : [];
+  const codes = new Set(d.rows.map(r => r.code));
+  const missing = text === null ? [] : Array.from(codes).filter(c => !inDoc.has(c));
+  const extra = Array.from(inDoc).filter(c => !codes.has(c));
   return {
     ok: !!text && !missing.length && !extra.length && !d.byTier.unclassified,
     docExists: !!text, total: d.total, byTier: d.byTier,
@@ -129,7 +132,7 @@ function check(opts) {
   };
 }
 
-module.exports = { collect: collect, build: build, check: check, DOC_REL: DOC_REL };
+module.exports = { collect: collect, build: build, check: check, checkText: checkText, DOC_REL: DOC_REL };
 
 if (require.main === module) {
   const argv = process.argv.slice(2);

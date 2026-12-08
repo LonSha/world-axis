@@ -355,6 +355,24 @@ const pageCode = read(PAGE_REL);
     'B13 board 收到 person=林砚 / place=城南（实 ' + JSON.stringify(desk.calls.board[0]) + '）');
   a(/class="wj-list"/.test(h), 'B14 列表容器 class=wj-list（样式钩子与手札同款）');
   a(!/undefined/.test(h), 'B15 渲染串里不出现 undefined（缺字段不拼成字面 undefined）');
+  // 行动页在手札覆盖层，不在主面板的 a11y 轮转里。启用四种读面再检查实际控件。
+  const view = () => ({ enabled: true, wired: true });
+  const noWrite = () => { throw new Error('render must not write'); };
+  Object.assign(r.WA, { disguiseWrite: { setMask: noWrite, view },
+    probeWrite: { probe: noWrite, view }, assembleWrite: { assemble: noWrite, view },
+    actPreflight: { preflight: noWrite, candidates: () => ({ rows: [] }), view: () => ({ last: {} }) } });
+  const doc = new (require('./ui-dom.js').JSDOMShim)('').window.document;
+  const root = doc.createElement('div');
+  root.innerHTML = r.WA.playerActionPage.page({}, makeCtx());
+  const gate = require('./ui-a11y-gate.js');
+  const actual = new Set(Array.from(root.querySelectorAll(gate.CONTROL_SEL), el => gate.accName(el))
+    .filter(x => x.how === 'aria-label').map(x => x.name));
+  const expected = ['面具口径', '面具露馅', '戴上这张脸', '卸下面具', '淋雨：衣服脏了', '就按这个来',
+    '聚众地点', '聚众人数', '聚众', '疏散地点', '疏散后人数', '是否压下骚动', '疏散', '征用资源', '征用数量', '征用',
+    '打听对象', '打听哪件事', '去打听', '否认哪件事', '否认的话', '广播名单', '当众否认'];
+  const missing = expected.filter(name => !actual.has(name));
+  a(!missing.length, 'B16 行动页写入控件有可访问名（缺：' + missing.join('、') + '）');
+
 }
 
 // ══════════════ C 缺口面（最要紧）══════════════

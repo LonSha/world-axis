@@ -7034,7 +7034,7 @@
     },
     {
       "file": "tests/player-action-v2626.js",
-      "sha": "b2df8287f062",
+      "sha": "b869e9c0d78d",
       "version": "2.626.0",
       "versionSource": "head",
       "fileAnchor": "2626",
@@ -12520,7 +12520,7 @@
     },
     {
       "file": "tests/tools-v2114.js",
-      "sha": "be68c0a73073",
+      "sha": "67dc5119d735",
       "version": "2.114.0",
       "versionSource": "title",
       "fileAnchor": "2114",
@@ -12649,7 +12649,7 @@
     },
     {
       "file": "tests/ui-a11y-gate.js",
-      "sha": "51ec5e5e0e83",
+      "sha": "6ff2fcf9ba40",
       "version": "2.109.0",
       "versionSource": "title",
       "fileAnchor": null,
@@ -12658,7 +12658,9 @@
         "form": "require",
         "line": 17268
       },
-      "consumedBy": [],
+      "consumedBy": [
+        "tests/player-action-v2626.js"
+      ],
       "env": "headless-gate",
       "runnable": false,
       "runnableExports": [
@@ -12719,6 +12721,7 @@
       },
       "consumedBy": [
         "tests/dependency-guard-v2103.js",
+        "tests/player-action-v2626.js",
         "tests/ui-gate-sync.js"
       ],
       "env": "headless-script",

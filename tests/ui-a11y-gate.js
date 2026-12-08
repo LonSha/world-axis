@@ -301,6 +301,7 @@ const SELF_MOUNTED = {
   //   永远数不到它，把「名源两侧同宽」顶成 201 vs 202（恒红）。
   //   判据没写错：错的是「哪些名不进 #wa-panel」这张清单漏了一份。清单不会自己长 —— 这是本仓
   //   第三次在同一处踩到「手写登记表 + 新增页面」的组合（v2.409.0 补登 world-reader 同病）。
+  'ui/pages/player-action-page.js': '手札行动页由 ui/journal.js 渲染进 #wa-journal',
   'ui/pages/player-saves-page.js': '手札「存档」页签：渲染进 journal 的自挂载覆盖层 #wa-journal，不在 #wa-panel 内'
 };
 function srcLabelNames(root) {

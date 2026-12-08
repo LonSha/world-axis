@@ -17308,8 +17308,8 @@ const LEGAL_GHOST_2390 = "core/rx-kit.js:3,engines/anti-omniscience.js:1,engines
     //   才把「都数错」这条路堵上（合成名在源面静态解析不出，只能单独量）。
     const srcNames = a11y.srcLabelNames(BASE);
     const alSrc = Object.keys(srcNames.names).length;
-    const domNames = Object.keys(ad.ariaLabelNames || {}).length;
-    assert(ad.ariaLabelIds === alSrc && domNames === alSrc,
+    const domNames = Object.keys(ad.ariaLabelNames || {});
+    assert(ad.ariaLabelIds === alSrc && domNames.length === alSrc && domNames.every(k => Object.hasOwn(srcNames.names, k)),
       'v2109/a11y: 名源两侧同宽（DOM 归一名 ' + (ad.ariaLabelIds || 0)
       + ' / 源面归一名 ' + alSrc + '；逐出现处：DOM ' + (ad.byHow['aria-label'] || 0)
       + ' / 源面 ' + srcNames.sites + '，累计量口径不同宽故不作判据）'
@@ -17317,9 +17317,9 @@ const LEGAL_GHOST_2390 = "core/rx-kit.js:3,engines/anti-omniscience.js:1,engines
     // v2.542.0：自挂载 UI 文件（journal / console）的名不进上面的同宽集合（前提不成立：它们
     //   不渲染进 #wa-panel）。但「排除」必须可分辨于「没扫到」—— 故另立一条非空断言：
     //   两文件的名只允许走 selfMounted 这一组，且组内必须有名字。
-    assert(srcNames.selfMounted && Object.keys(srcNames.selfMounted.files).length === 4 /* v2.624.0（MY-1）：第三份 = 手札「我的」页；v2.645.0（R330）：第四份 = 手札「存档」页（同为 journal 覆盖层内，不进 #wa-panel） */
-      && srcNames.selfMounted.sites >= 3 && Object.keys(srcNames.selfMounted.names).length >= 2,
-      'v2109/a11y: 自挂载两文件的名单独成组、未被静默丢弃（实文件 '
+    assert(srcNames.selfMounted && ['ui/journal.js', 'ui/console.js', 'ui/pages/journal-ledger-page.js', 'ui/pages/player-saves-page.js', 'ui/pages/player-action-page.js'].every(f => Object.hasOwn(srcNames.selfMounted.files, f))
+      && srcNames.selfMounted.sites >= 3 && ['存档名字', '面具口径', '当众否认'].every(k => Object.hasOwn(srcNames.selfMounted.names, k)),
+      'v2109/a11y: 自挂载控件的名单独成组、未被静默丢弃（实文件 '
       + Object.keys((srcNames.selfMounted || {}).files || {}).join(',')
       + ' · 出现处 ' + ((srcNames.selfMounted || {}).sites || 0)
       + ' · 归一唯一名 ' + Object.keys(((srcNames.selfMounted || {}).names) || {}).length + '）');
