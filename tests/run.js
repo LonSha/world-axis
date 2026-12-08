@@ -23930,6 +23930,13 @@ await runScript('./story-window-evidence-v2518.js');
     await runScript('./v38-op16-v2651.js');   // OPV38-16 纪元上时间轴页（缺口段单独成节）
     await runScript('./v38-op17-v2651.js');   // OPV38-17 并排对照上平行页（不可比 ≠ 不同）
     await runScript('./v38-op18-v2651.js');   // OPV38-18 搬运与撤回上分支页（两步确认）
+    // v2.652.0（V38 设置口收口）：三块「本台设置」的**真浏览器**验收。
+    //   v38-op16/17/18 的 S 段跑在 mini-DOM 上：能证明 handler 调到了 setSettings，
+    //   证明不了 `<input type="range">` 在真 Chromium 里拖得动、`checked` 是真布尔、
+    //   真 `localStorage` 真落盘（设置链最常死在这一跳）。
+    //   本锁 tier≠full 时输出 `skipped` 并 exit 0（降档不是产品失败），但也**不放绿**：
+    //   任何机器上都不会把「没跑」说成「通过」。
+    await runScript('./v38-settings-live-v2652.js');
     await runScript('./member-surface-gate.js');
     await runScript('./motive-preview-regression.js');
     await runScript('./persona-schedule-evidence-regression.js');
