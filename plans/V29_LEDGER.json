@@ -1,7 +1,7 @@
 {
   "tool": "plan-ledger",
   "schema": 1,
-  "version": "2.645.0",
+  "version": "2.651.0",
   "sourceDigest": "288890dd294323c3fc5148d43c2a7658f6941a459874e15fcf8eabe9cc40892e",
   "sourceCommits": 37,
   "total": 36,
