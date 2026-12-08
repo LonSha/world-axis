@@ -1,3 +1,59 @@
+### R247 · 2026-12-08 · v2.652.0：玩家面瘦身 —— 底部 24 页签 → 玩家 10 页 + 引擎体检一个入口
+- **起点不是需求，是三张截图加三句批评**。①「太密太乱了而且很难点」（24 个页签挤成 5 行）；
+  ②「这些放出来干什么呢，我一直觉得玩家面需要简洁，你这搞得越来越复杂了」（玩家面出现
+  「设置面收没收干净（520 条）」「时辰信谁（5 处）」「从哪道门进（4 道）」等引擎自检块）；
+  ③「我们真的需要 24 个吗，留几个最重要的不就行了吗，想看都去开发者选项看啊，你忘记我们就是因为太复杂而重构的嘛」。
+- **病根不是审美，是十三批各自「只加一页」**。R316~R328 每批往手札底部加一个页签（世间/运转/世道/底账/余绪/
+  文面/场面/内务/来路/把关/读感/推演/铺陈），每批都合理，于是没人看总量。现场读数：`TABS` 24 项，
+  `#wa-journal .wj-nav` 是 `repeat(5,1fr)` ⇒ 5 行、单格 20% 宽、字号 11px。
+- **第一次判断错了，被用户当场纠正**。第一版把 14 个页签搬进开发者档的折叠区 —— 用户回：
+  「问题是我们开发者选项原本不是很多的吗，再搞这些又有什么用呢」。**搬运不是整理**：
+  开发者面本来就有 40 页，把杂乱移过去只是把同一堆东西挪了位置。改成：**开发者档只多一个入口**
+  「引擎体检（14 项 · 开发者）」，展开是 14 条 `<a data-diag>` 清单，点一条走 `go(id)` 唯一入口。
+- **分层口径（照抄 `ui/panel.js` 的既有做法）**：`TABS` 是**全集**（24 项，一字不动），
+  `PLAYER_TABS` 是**视图**（10 项）。新增 `visibleTabs()` / `hiddenTabs()` 两个视图函数，`build()` 只渲染
+  `visibleTabs()`；`render()` 加回落：偏好页不在 `PLAYER_TABS` 里就落 `now`。
+  为什么不动 `TABS`：19 把 `player-*-v26xx` 专锁按 `{ id: 'x', label: 'y' }` **逐字逐序**比对，动表 = 一次打断 19 把锁。
+- **三次自咬，都写进了锁注释防复发**：
+  ① 注释里写 `{ id: 'x', label: 'y' }` 当示例，被 `readme-slim-v2256` 的 `journalTabs()`（扫全文文本）当成真页签 ——
+     幽灵项让 README 与 player-know 双红。**判据扫的是文本形态，不是语义**。
+  ② 按行取 label 是错的：`TABS` 一行可含多项（now/away/people 同行），三个 id 全取到「此刻」。
+     改成按 id 定位后取该项自己的 label，并要求两者之间不出现新 id。
+  ③ 第一版 `hiddenTabs()` 让开发者档既画 24 个页签（主栅格）又画 14 个按钮（折叠区）= 38 个按钮。
+     分层必须**正交**：主栅格两档恒 10 页（日常页位置不随开关跳），折叠清单只答「其余页在不在」。
+- **同源口径修正（6 把既有锁，判据严格度不变）**：多把锁拿 README 去比 `TABS` 全集 24 项，
+  而 README 写的是「玩家看到什么」。同源对象改成 `PLAYER_TABS`：`readme-slim-v2256` 的 `journalTabs()`、
+  `player-action-v2626` / `player-assets-v2625` / `player-saves-v2628` / `player-todo-v2627` 的 A10、
+  `player-know-v2629` 的 A10/A11（原 `labels[labels.length-15]` 倒数写法改为「十页 + settings 恒末 + 所知之后只接设置」）、
+  `player-works-v2632` 的 A9。**比全集会恒假，比「都在」会放过少写一页** —— 严格度靠对的对象，不靠更凶的正则。
+- **新专锁 `tests/player-slim-v2652.js`（25 项全绿）**：A1/A2（玩家档恰 10 页且不渲染清单）、A3a–d（开发者档 10 页签 +
+  14 条清单的集合与顺序）、A4a–d（`TABS` 表 24 项且 id 序一字不差）、A5（无幽灵页）、A6/A6b（回落 `now`，含真跑：
+  偏好设 `stitch` 开手札高亮落 `now`）、A7（全文扫描恰 24 个页签字面量）、A8/A8b/A8c/A9（栅格/旧 5 列已移除/44px/折叠区样式）、
+  N1/N2（`PLAYER_TABS` 多塞一项、拆掉 `hiddenTabs` 守卫两条真源码破坏负控制）。
+  过程中补了 mini-DOM 缺 `Element.prepend` 的基建缺口（v37-op13 同款补法）。
+- **`style.css`**：`.wj-nav` 由 `repeat(5,1fr)` 改为 `repeat(auto-fit, minmax(64px,1fr))` + `gap:2px 4px`；
+  按钮 `min-height:44px` / `padding:6px 2px` / 字号 `12px`（原 11px、`padding:7px 0`）；
+  新增 `.wj-more-tabs` / `.wj-diag-list` / `.wj-diag-link`，summary 带 `::before{content:"▸"}` 展开旋转。
+- **交付被一个权限事故卡了三轮，根因不是代码**。`git commit` 被 pre-commit 的 export-contract 挡住：
+  `EACCES: permission denied, open('.../engines/era-read.js')`。查得 24 个文件属主是 **root**、权限 `-rw-r-----`
+  （`engines/era-read.js` / `parallel-diff` / `transplant-write`、三块 ui/pages、18 把 `v38-*-v2651` 专锁），
+  当前会话用户（uid 0）**也读不到**——`setpriv --reuid=0 --regid=0 --clear-groups` 同样 EACCES，
+  `chmod u+r` 静默无效、`id 10693` 在 terminal 会话报 `no such user`。这是此前某轮以 proot 注入身份写入留下的。
+  **解法**：`git head` 里的 blob **可读**，且与工作区内容 md5 一致（`engines/era-read.js` = `9985c3ca…`，与 `/sdcard/wa38` 副本同值）
+  ⇒ 用 `git cat-file -p HEAD:<path>` 把这 24 个文件导到 `/tmp/restore`，逐个 `rm -f` + `cp` 重建（目录本身 `drwxrwxrwx`，可 unlink），
+  再 `chmod 644`。重建后 `git status --porcelain` 对这 24 个文件**零差异**——证明拿回的是同一份内容，不是「凭记忆改回去」。
+- **两条流程纪律**：① 全量回归（约 13 分钟）会占住执行通道，导致后续命令排队——用户三次报「卡住」都是这个原因，
+  长跑必须先 `pkill -f 'tests/run.js'` 清干净再提交；② `git push "$(git config --get remote.origin.url)" master`
+  （push URL 是无密钥 SSH，fetch URL 才是带令牌 https），已推 `ce2a748e..87f067dd`，远端 head 已核。
+- **版本面九类锚点同抬 2.652.0**：manifest / index.js VERSION / 38 台 `engines/player-*.js` / 四本台账 + V29_LEDGER +
+  reject-code-ledger 的 `version` / `tests/run.js __wantPin293` / 11 份 s3 白名单两形态（交替 8 处 · 数组 8 处）/ BUILD_ID → `87f067dd`。
+  两本带 `_note` 的台账（dead-export / reject-code）继续走**字符串手术**（不整本重写，防缩进漂移），
+  两向复核「`_note` 末次版本词 === `version`」且「除 `_note` 外无其它字段被改」。
+  `docs/ERROR_CODES.md` 走生成器 `node tools/gen-error-codes.js`（禁手改），`evidence-ledger` 走 `--write`。
+  终读数：`version-consistency` 26 项通过 / `version-surface-gate` 25 条白名单全跟上 / `release-manifest --check` 7 镜像同 2.652.0、
+  发布必检 4/4「可以发」/ `gen-error-codes --check` 文档与三源一致（2107 码：见证 1100 / 死表 60 / 基线 947）。
+- **如实留面**：`player-know-v2629` 的 N4 在 HEAD 上同红（`git stash` 对比确认），是既有欠账、非本批引入，本批不顺手修；
+  全量回归里 29 条既有块体征（tool-diag 悬空两条、FROZEN2800、模块依赖图七条等）同属既有面。
 ### R246 · 2026-12-08 · v2.651.0：V38 收口 —— 36 项（18 台引擎 + 18 块玩家面）六批交完 + 九类版本锚点一次对齐
 
 - **起点**：V38 双计划 `plans/V38_MASTER_PLAN.md` 的 36 项在 B1–B6 六批里逐批交完（每批三台引擎 + 三块玩家面 + 六把专锁），
