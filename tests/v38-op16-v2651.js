@@ -42,6 +42,12 @@ function load(o) {
       stat: function () { return { reads: 2, refusals: 1, lastReason: 'ok', faults: { 'era-cycle-read': 1 } }; },
       reset: function () { return { ok: true }; }
     };
+    // v2.652.0：本台设置读写口的默认桩（与引擎真实导出同名同形）。
+    //   `noSet` 用来造「读写口缺席」的现场 —— 那时本块必须写明入口缺口而不是给假控件。
+    if (!o.noSet) {
+      WA.eraRead.getSettings = function () { return { enabled: true, maxChanged: 12, maxPaths: 8 }; };
+      WA.eraRead.setSettings = function () { return { ok: true }; };
+    }
   }
   const ctx = { window: { WorldAxis: WA }, console: { log: function () {} }, document: { getElementById: function (id) {
       return { value: (o.vals && o.vals[id]) || '' };
@@ -95,7 +101,63 @@ function bindFake(B) {
   a((f.outs['wa-era-out'] || '').indexOf('一条没动') >= 0, 'D18: 清台账明说世界数据没动');
   a(h.B.snapshot().readYet === false, 'D19: 清台账同时清掉上一次读数（不拿旧读数冒充现场）');
 }
-
+// ── S 本台设置（v2.652.0）──────────────────────────────────────────────
+//   为什么单列一段：设置区是「引擎设置键 → 玩家手」的唯一通路。它红的方式很安静 ——
+//   控件渲染不出来、绑错了 id、写口没被调到、失败却打成功样式，其中任何一种都会让
+//   「设置存在但改不到」原样保留，而上方所有读数断言照旧全绿（读数不经过设置区）。
+{
+  const h = load({});
+  const html = h.B.render();
+  a(html.indexOf('id="wa-era-set-save"') >= 0, 'S1: 本台设置区渲染出保存按钮（入口在页上）');
+  a(html.indexOf('id="wa-era-set-maxchanged"') >= 0 && html.indexOf('id="wa-era-set-maxpaths"') >= 0,
+    'S2: 两条内容取舍各有一个控件（变更上限 / 通路上限）');
+  a(html.indexOf('id="wa-era-set-enabled"') >= 0, 'S3: 读数开关也在（关掉要能关掉）');
+  a(html.indexOf('min="2"') >= 0 && html.indexOf('max="40"') >= 0,
+    'S4: 滑块区间取自登记表声明（界面能拖到的范围 == 引擎接受的契约）');
+}
+{
+  // 正路：点保存 ⇒ 真的走到 setSettings，且回显按**回读**结果而不是提交值。
+  const h = load({});
+  let saved = null, reads = 0;
+  h.WA.eraRead.getSettings = function () {
+    reads += 1;
+    return reads > 1 ? { enabled: true, maxChanged: 7, maxPaths: 3 } : { enabled: true, maxChanged: 12, maxPaths: 8 };
+  };
+  h.WA.eraRead.setSettings = function (next) { saved = Object.assign({}, next); return { ok: true }; };
+  h.WA.settingsBus = { boundsOf: function () { return { maxChanged: [2, 40], maxPaths: [1, 24] }; } };
+  // 先渲染一次（页面在屏上时 settingsHtml 会读一次现值），再点保存 ⇒ 回读是第 2 次。
+  //   这样「提交值 vs 回读值」才分得开：提交 12，回读 7 —— 报 7 才算按真实结果回显。
+  h.B.render();
+  const f = bindFake(h.B);
+  a(!!f.handlers['#wa-era-set-save'], 'S5: bind 装出「保存本台设置」handler（不是只有按钮没接线）');
+  f.handlers['#wa-era-set-save']();
+  a(saved && saved.maxChanged === 12 && saved.maxPaths === 8, 'S6: 保存真的调到 setSettings（写口只此一条）');
+  a(reads >= 2, 'S7: 回显走的是**回读** getSettings（不是把提交值当已生效）');
+  a((f.outs['wa-era-set-out'] || '').indexOf('已保存') >= 0
+    && (f.outs['wa-era-set-out'] || '').indexOf('变更最多 7 处') >= 0,
+    'S8: 回显按真实结果（回读 7 就报 7，不是提交的 12）');
+  a((f.outs['wa-era-set-out'] || '').indexOf('世界数据一条没动') >= 0,
+    'S9: 保存回执明说世界数据没动（改设置 ≠ 改世界）');
+}
+{
+  // 负控制：写口拒收 ⇒ 必须报失败，不许打成功样式（「恒报已保存」是本仓踩过的坑）。
+  const h = load({});
+  h.WA.eraRead.getSettings = function () { return { enabled: true, maxChanged: 12, maxPaths: 8 }; };
+  h.WA.eraRead.setSettings = function () { return { ok: false, reason: 'bounds-rejected' }; };
+  const f = bindFake(h.B);
+  f.handlers['#wa-era-set-save']();
+  const out = f.outs['wa-era-set-out'] || '';
+  a(out.indexOf('保存失败') >= 0 && out.indexOf('bounds-rejected') >= 0,
+    'S10: 负控制 —— 写口拒收 ⇒ 如实报失败并带上拒收理由');
+  a(out.indexOf('wa-log-ok') < 0, 'S11: 负控制 —— 失败时不打成功样式');
+}
+{
+  // 负控制：读写口缺席 ⇒ 写明是入口缺口，且**不给假控件**（给了就是让人拖一个不改事的滑块）。
+  const h = load({ noSet: true });
+  const html = h.B.render();
+  a(html.indexOf('wa-era-set-absent') >= 0, 'S12: 负控制 —— 读写口缺席 ⇒ 写明入口缺口');
+  a(html.indexOf('id="wa-era-set-save"') < 0, 'S13: 负控制 —— 读写口缺席时不渲染假控件');
+}
 // ── N 负控制 ──
 {
   const h = load({ noEngine: true });

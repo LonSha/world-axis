@@ -2036,7 +2036,13 @@
     //   幕间推进 / 幕间天数），B6 把「插曲推进」接到这一页时漏登记 ——
     //   `tools/ledger-audit.js` 的 UI_BINDINGS 面在 OPV37-10/11 收口时逮到。
     { page: 'timeline', ids: ['wa-tl-refresh', 'wa-tl-gaps', 'wa-tl-root', 'wa-tl-last',
-        'wa-era-cycle', 'wa-era-region', 'wa-era-paths', 'wa-era-read', 'wa-era-stat', 'wa-era-reset', 'wa-era-out'],
+        'wa-era-cycle', 'wa-era-region', 'wa-era-paths', 'wa-era-read', 'wa-era-stat', 'wa-era-reset', 'wa-era-out',
+        // v2.652.0：本台设置区（滑块 / 保存按钮）。此前纪元引擎的 getSettings/setSettings
+        //   在产品面零调用 —— 设置键注册了、玩家改不到，正是 o8 门禁 B1 报的那一类。
+        //   入口补在本页（设置与读数同页），控件跟着进守卫表，否则「渲染了但绑定写错 id」
+        //   这类断裂在这三枚上永远看不见。
+        'wa-era-set-enabled', 'wa-era-set-maxchanged', 'wa-era-set-maxchangedv',
+        'wa-era-set-maxpaths', 'wa-era-set-maxpathsv', 'wa-era-set-save', 'wa-era-set-out'],
       // 只看缺口时不渲染幕间区；纪元读块由 panel 在页面主体之后独立挂载。
       cond: ['wa-tl-page-absent', 'wa-era-absent', 'wa-tl-interlude-run', 'wa-tl-interlude-days', 'wa-tl-ledger-off',
         'wa-tl-cols', 'wa-tl-verdict', 'wa-tl-story', 'wa-tl-season', 'wa-tl-era-now', 'wa-tl-rail-empty',
@@ -2046,8 +2052,11 @@
     { page: 'enemies', ids: ['wa-en-out'] },
     // v2.34.0: 平行世界页（静态控件；data-pwnrm/data-pwmod 为数据驱动动态按钮，随渲染数量变化，不入静态守卫）
     { page: 'parallel', ids: ['wa-pw-enable', 'wa-pw-mode', 'wa-pw-int', 'wa-pw-dice', 'wa-pw-detail', 'wa-pw-save', 'wa-pw-advance', 'wa-pw-prompt', 'wa-pw-block', 'wa-pw-npc-name', 'wa-pw-npc-goal', 'wa-pw-npc-add', 'wa-pw-out', 'wa-pw-snap-label', 'wa-pw-snap-save',
-        'wa-xd-here', 'wa-xd-there', 'wa-xd-decision', 'wa-xd-read', 'wa-xd-stat', 'wa-xd-reset', 'wa-xd-out'],
-      cond: ['wa-xd-absent'] },
+        'wa-xd-here', 'wa-xd-there', 'wa-xd-decision', 'wa-xd-read', 'wa-xd-stat', 'wa-xd-reset', 'wa-xd-out',
+        // v2.652.0：本台设置区（同 timeline 页的纪元块）。并排对照引擎的 getSettings/setSettings
+        //   此前产品面零调用 —— 回声上限那条内容取舍由实现替玩家定死。
+        'wa-xd-set-enabled', 'wa-xd-set-maxrows', 'wa-xd-set-maxrowsv', 'wa-xd-set-save', 'wa-xd-set-out'],
+      cond: ['wa-xd-absent', 'wa-xd-set-absent'] },
     // v2.45.0: 条目路由控件纳入守卫（否则新控件游离在「渲染↔绑定」一致性校验之外）
     { page: 'inject', ids: ['wa-inj-refresh', 'wa-inj-diag', 'wa-inj-out',
       'wa-er-id', 'wa-er-cond', 'wa-er-add', 'wa-er-clear', 'wa-er-out',
@@ -2170,7 +2179,13 @@
     //   与 wa-wl-out / wa-rp-out 同规格,落 dynamic 而非静态 ids)。
     { page: 'branchdiff', ids: ['wa-bd-enabled', 'wa-bd-history', 'wa-bd-a', 'wa-bd-b', 'wa-bd-diff',
       'wa-bd-base', 'wa-bd-tri', 'wa-bd-cat', 'wa-bd-src', 'wa-bd-dst', 'wa-bd-classes', 'wa-bd-plan', 'wa-bd-stat',
-      'wa-tw-actor', 'wa-tw-branch', 'wa-tw-fact', 'wa-tw-depth', 'wa-tw-draft', 'wa-tw-commit', 'wa-tw-rc', 'wa-tw-undo', 'wa-tw-out'], cond: ['wa-tw-absent'],
+      'wa-tw-actor', 'wa-tw-branch', 'wa-tw-fact', 'wa-tw-depth', 'wa-tw-draft', 'wa-tw-commit', 'wa-tw-rc', 'wa-tw-undo', 'wa-tw-out',
+      // v2.652.0：本台设置区。搬运引擎的这几个开关直接决定「点一下会不会真写进某人脑子」
+      //   （requireConfirm / dryRunByDefault）—— 风险取舍不能由实现定死、更不该没有入口。
+      'wa-tw-set-enabled', 'wa-tw-set-confirm', 'wa-tw-set-dryrun',
+      'wa-tw-set-maxhistory', 'wa-tw-set-maxhistoryv', 'wa-tw-set-undostep', 'wa-tw-set-undostepv',
+      'wa-tw-set-undowindow', 'wa-tw-set-undowindowv', 'wa-tw-set-save', 'wa-tw-set-out'],
+      cond: ['wa-tw-absent', 'wa-tw-set-absent'],
       dynamic: ['wa-bd-out'] },
     // v2.227.0(N9):三项目剧情事件闭环。**三件齐做** —— 引擎落盘 + 面板渲染 + 面板绑定**还不够**:
     //   控件还必须进**这张守卫表**。谓词:渲染 + 绑定 + 登记三件缺一,「id 写错 / 绑定写错页」这类

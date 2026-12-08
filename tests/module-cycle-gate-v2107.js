@@ -810,7 +810,12 @@ function runAll(A) {
   // v2.644.0（R320 余绪页）：653 + 4843 = 5496 -> 653 + 4852 = 5505（装载期一分不动，调用期 +9：
 //   八台引擎各一条边 + journal -> playerAftermathPage 一条；同一 ns 的
 //   stat() 与行集口（list/residue/remembrance）多次调用只算一条 ns 边，故不是 +16）。
-  A(a.edgesLoad === 704 && a.edgesCall === 5239 && a.edgesAll === 5943 && a.identityOk,
+  A(a.edgesLoad === 704 && a.edgesCall === 5242 && a.edgesAll === 5946 && a.identityOk,
+  // v2.652.0（本轮 · O8 设置口收口）：5239 + 5943 → 5242 + 5946（装载期一分不动，调用期 +3：
+  //   三块新面各自新增一条 `settingsBus` 边 —— era-block / parallel-block / transplant-block
+  //   在 render 的设置区里读 `WA.settingsBus.boundsOf(key)`（区间取自登记表声明），
+  //   三块各算一条 (file, ns) 边。同一文件里 setSettings/getSettings 多次调用只算一条，
+  //   故不是 +6 或 +9。装载期不动是因为本块仍不读任何 ns 的成员做装载期求值。）
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'

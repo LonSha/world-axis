@@ -30,6 +30,43 @@
     });
   }
   function has() { return !!(WA.parallelDiff && typeof WA.parallelDiff.read === 'function'); }
+  function canSet() { return !!(WA.parallelDiff && typeof WA.parallelDiff.getSettings === 'function'
+    && typeof WA.parallelDiff.setSettings === 'function'); }
+  /** 登记表声明的区间 → 控件 min/max（界面能拖到的范围 == 引擎接受的契约）。 */
+  function boundsOf(key, k, fb) {
+    try {
+      if (WA.settingsBus && typeof WA.settingsBus.boundsOf === 'function') {
+        const b = WA.settingsBus.boundsOf(key) || {};
+        if (Array.isArray(b[k])) return b[k];
+      }
+    } catch (e) { /* 读不到区间就退回面板默认 —— 不假装「任意值都收」 */ }
+    return fb;
+  }
+  const LS_KEY = 'worldaxis_paralleldiff_settings_v1';
+  /** 本台设置区（v2.652.0）。缺口同 era-block：设置键注册了、产品面零调用 ⇒ 玩家改不到。 */
+  function settingsHtml() {
+    if (!has()) return '';
+    if (!canSet()) {
+      return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
+        + '<div class="wa-dim" id="wa-xd-set-absent">并排对照引擎的读写口缺席'
+        + '（getSettings / setSettings 未导出）—— 这不是「设置都合适」，是入口缺口</div>';
+    }
+    let cfg = null;
+    try { cfg = WA.parallelDiff.getSettings(); } catch (e) { cfg = null; }
+    if (!cfg) {
+      return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
+        + '<div class="wa-dim" id="wa-xd-set-absent">读设置失败（getSettings 抛错）'
+        + ' —— 拿不到现值就不给控件，免得拖一下就写错数</div>';
+    }
+    const mr = boundsOf(LS_KEY, 'maxRows', [2, 40]);
+    return `<div class="wa-sec" style="font-weight:600">本台设置</div>
+      <div class="wa-dim">回声最多留几行是<b>内容取舍</b>（未走之路的回声整表截断）——
+        原先由实现替你定死（设置键注册了但没有入口）。保存走 <code>parallelDiff.setSettings</code>。</div>
+      <label class="wa-node"><input type="checkbox" id="wa-xd-set-enabled" aria-label="并排对照读数开关" ${cfg.enabled ? 'checked' : ''}/><span class="wa-node-label">本台读数开关（关掉后「并排读」会如实报没读）</span></label>
+      <div class="wa-set-row"><span>回声最多留 <b id="wa-xd-set-maxrowsv">${esc(cfg.maxRows)}</b> 行</span><input type="range" min="${mr[0]}" max="${mr[1]}" value="${esc(cfg.maxRows)}" aria-label="回声最多留几行" id="wa-xd-set-maxrows" class="wa-range"/></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-xd-set-save" title="保存本台设置（唯一写口 parallelDiff.setSettings；失败会如实报）">保存本台设置</button></div>
+      <div id="wa-xd-set-out" class="wa-out"></div>`;
+  }
   function val(id) {
     try {
       const el = document.getElementById(id);
@@ -96,7 +133,8 @@
       <div class="wa-sec" style="font-weight:600">未走之路的回声（${echoes.length}）</div>
       <div class="wa-list">${echoRows || '<div class="wa-empty">没有回声读数（没给决定 id，或 path-echo 没这号决定）</div>'}</div>
       ${absent ? ('<div class="wa-sec" style="font-weight:600">读数缺口（' + absentCount + '）</div>' + absent) : ''}
-      <div id="wa-xd-out" class="wa-out"></div>`;
+      <div id="wa-xd-out" class="wa-out"></div>
+      ${settingsHtml()}`;
   }
 
   function readOnce(set) {
@@ -135,6 +173,53 @@
       LAST = null;
       set('wa-xd-out', '<div class="wa-log wa-log-ok">本台统计已清零（世界数据一条没动）</div>');
     });
+    // ── 本台设置（v2.652.0）：滑块只改屏上数字，「保存」才是唯一写口。 ──
+    const link = function (id, vid) {
+      const el = typeof document !== 'undefined' && document.getElementById ? document.getElementById(id) : null;
+      if (!el) return;
+      el.oninput = function () {
+        const v = document.getElementById(vid);
+        if (v) v.textContent = el.value;
+      };
+    };
+    link('wa-xd-set-maxrows', 'wa-xd-set-maxrowsv');
+    env.on('#wa-xd-set-save', function () {
+      const say = function (html) { set('wa-xd-set-out', html); };
+      if (!canSet()) {
+        say('<div class="wa-log wa-log-err">保存失败：并排对照引擎的读写口缺席（getSettings / setSettings 未导出）</div>');
+        return;
+      }
+      const g = function (id) {
+        const el = typeof document !== 'undefined' && document.getElementById ? document.getElementById(id) : null;
+        return el || null;
+      };
+      const en = g('wa-xd-set-enabled');
+      const mr = g('wa-xd-set-maxrows');
+      let r = null;
+      try {
+        r = WA.parallelDiff.setSettings({
+          enabled: en ? !!en.checked : true,
+          maxRows: +((mr && mr.value) || 12) || 12
+        });
+      } catch (e) {
+        say('<div class="wa-log wa-log-err">保存失败：setSettings 抛错（'
+          + esc(String(e && e.message || e)) + '）—— 改动未生效</div>');
+        return;
+      }
+      if (r && r.ok === false) {
+        say('<div class="wa-log wa-log-err">保存失败：' + esc(r.reason || '未落盘') + '（改动未生效）</div>');
+        return;
+      }
+      let now = null;
+      try { now = WA.parallelDiff.getSettings(); } catch (e2) { now = null; }
+      if (!now) {
+        say('<div class="wa-log wa-log-warn">已提交，但回读失败 —— 不敢说已生效</div>');
+        return;
+      }
+      say('<div class="wa-log wa-log-ok">✓ 已保存（回声最多 ' + esc(now.maxRows) + ' 行'
+        + (now.enabled ? '' : ' · 本台读数已关') + '）</div>'
+        + '<div class="wa-dim">下一次「并排读」就按新上限截断（世界数据一条没动）。</div>');
+    });
     BOUND = true;
     return { ok: true, bound: true };
   }
@@ -147,6 +232,7 @@
       const r = LAST;
       return {
         has: has(), bound: BOUND, readYet: !!r,
+        settings: canSet(),
         facets: r ? (r.facets || []).map(function (f) { return f.key; }) : [],
         comparable: r ? (r.facets || []).filter(function (f) { return f.comparable === true; }).length : 0,
         delta: r ? (r.delta || []).length : 0,

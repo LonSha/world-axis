@@ -30,6 +30,18 @@
     });
   }
   function has() { return !!(WA.paceWrite && typeof WA.paceWrite.setPace === 'function'); }
+  /**
+   * 三档按钮的 id 唯一派生点（v2.652.0）。
+   *   渲染与绑定都读它 —— 这样「拼出来的 id」只存在于一处，静态面因此能看见**真 id**，
+   *   而不是看见一个前缀碎片（详见 bind() 里那段注释）。
+   *   取值为三枚字面量，防止有人把它又改回字符串拼接而不自知：门禁只认字面量。
+   */
+  function btnId(key) {
+    if (key === 'loosen') return 'wa-pw-loosen';
+    if (key === 'steady') return 'wa-pw-steady';
+    if (key === 'tighten') return 'wa-pw-tighten';
+    return 'wa-pw-' + String(key == null ? '' : key);   // 未知档位：不猜，也不冒充三档之一
+  }
 
   function curLine() {
     if (!has() || typeof WA.paceWrite.current !== 'function') return '此刻读不到（pace-write 未装载）';
@@ -48,7 +60,7 @@
     }
     const p = (typeof WA.paceWrite.plan === 'function') ? (WA.paceWrite.plan() || {}) : {};
     const rows = (p.rows || []).map(function (r) {
-      return '<button class="wa-btn" id="wa-pw-' + esc(r.key) + '" title="' + esc(r.why) + '">' + esc(r.cn) + '</button>';
+      return '<button class="wa-btn" id="' + esc(btnId(r.key)) + '" title="' + esc(r.why) + '">' + esc(r.cn) + '</button>';
     }).join('');
     const ex = (p.excluded || []).map(function (x) {
       return esc(x.tone) + '：' + esc(x.why);
@@ -68,7 +80,16 @@
     const set = (typeof env.set === 'function') ? env.set : function () {};
     const plan = (has() && typeof WA.paceWrite.plan === 'function') ? (WA.paceWrite.plan() || {}) : {};
     (plan.rows || []).forEach(function (r) {
-      env.on('#wa-pw-' + r.key, function () {
+      // v2.652.0：选择器由**拼接**改成**与渲染共用一个派生函数**。
+      //   病（现场读数）：`env.on('#wa-pw-' + r.key, …)` 是拼接字符串，而
+      //   `tests/ui-wire-audit.js` 的引用面是**字面量**正则 `'#([\w-]+)'` —— 它把前缀
+      //   `wa-pw-` 当成一个 id 收进引用面。于是两个后果同时成立，而且互相掩护：
+      //     ① 引用面多出一个永不存在的控件 `wa-pw-`（UI_BINDINGS 报「未登记」恒红）；
+      //     ② 真渲染出来的三枚 `wa-pw-loosen / steady / tighten` **从不出现在引用面**，
+      //        于是「渲染了但没登记」在这一页上永远查不出来 —— 而门禁能抓别页漏登记，
+      //        靠的正是「引用面写成字面量」这条前提。
+      //   故 id 由 `btnId()` 一处派生：渲染与绑定都读它，拼接只在这一个函数里。
+      env.on('#' + btnId(r.key), function () {
         if (!has()) { set('wa-pw-out', '<div class="wa-log wa-log-err">调张弛引擎未装载</div>'); return; }
         const res = WA.paceWrite.setPace({ pace: r.key });
         if (!res || res.ok !== true) {

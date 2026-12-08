@@ -50,6 +50,11 @@ function load(o) {
       stat: function () { return { reads: 3, refusals: 0, lastReason: 'ok', faults: { 'elsewhere-card': 1 } }; },
       reset: function () { return { ok: true }; }
     };
+    // v2.652.0：本台设置读写口的默认桩（`noSet` 造「读写口缺席」现场）。
+    if (!o.noSet) {
+      WA.parallelDiff.getSettings = function () { return { enabled: true, maxRows: 12 }; };
+      WA.parallelDiff.setSettings = function () { return { ok: true }; };
+    }
   }
   const ctx = { window: { WorldAxis: WA }, console: { log: function () {} }, document: { getElementById: function (id) {
       return { value: (o.vals && o.vals[id]) || '' };
@@ -105,6 +110,52 @@ function bindFake(B) {
   a(h.B.snapshot().readYet === false, 'D20: 清台账同时清掉上一次读数');
 }
 
+// ── S 本台设置（v2.652.0）──────────────────────────────────────────────
+//   与 v38-op16 的 S 段同规：设置区是「设置键 → 玩家手」的唯一通路，红的方式很安静。
+{
+  const h = load({});
+  const html = h.B.render();
+  a(html.indexOf('id="wa-xd-set-save"') >= 0, 'S1: 本台设置区渲染出保存按钮');
+  a(html.indexOf('id="wa-xd-set-maxrows"') >= 0, 'S2: 回声上限有控件（内容取舍不是实现说了算）');
+  a(html.indexOf('id="wa-xd-set-enabled"') >= 0, 'S3: 读数开关也在');
+  a(html.indexOf('min="2"') >= 0 && html.indexOf('max="40"') >= 0,
+    'S4: 滑块区间取自登记表声明（拖得到的范围 == 引擎接受的契约）');
+}
+{
+  const h = load({});
+  let saved = null, reads = 0;
+  h.WA.parallelDiff.getSettings = function () {
+    reads += 1;
+    return reads > 1 ? { enabled: true, maxRows: 6 } : { enabled: true, maxRows: 12 };
+  };
+  h.WA.parallelDiff.setSettings = function (next) { saved = Object.assign({}, next); return { ok: true }; };
+  h.WA.settingsBus = { boundsOf: function () { return { maxRows: [2, 40] }; } };
+  h.B.render();                       // 页面在屏：先读一次现值
+  const f = bindFake(h.B);
+  a(!!f.handlers['#wa-xd-set-save'], 'S5: bind 装出保存 handler（不是只有按钮没接线）');
+  f.handlers['#wa-xd-set-save']();
+  a(saved && saved.maxRows === 12, 'S6: 保存真的调到 setSettings');
+  a(reads >= 2, 'S7: 回显走**回读**（不是把提交值当已生效）');
+  a((f.outs['wa-xd-set-out'] || '').indexOf('回声最多 6 行') >= 0,
+    'S8: 回显按真实结果（回读 6 就报 6，不是提交的 12）');
+}
+{
+  const h = load({});
+  h.WA.parallelDiff.getSettings = function () { return { enabled: true, maxRows: 12 }; };
+  h.WA.parallelDiff.setSettings = function () { return { ok: false, reason: 'bounds-rejected' }; };
+  const f = bindFake(h.B);
+  f.handlers['#wa-xd-set-save']();
+  const out = f.outs['wa-xd-set-out'] || '';
+  a(out.indexOf('保存失败') >= 0 && out.indexOf('bounds-rejected') >= 0,
+    'S9: 负控制 —— 写口拒收 ⇒ 如实报失败并带理由');
+  a(out.indexOf('wa-log-ok') < 0, 'S10: 负控制 —— 失败时不打成功样式');
+}
+{
+  const h = load({ noSet: true });
+  const html = h.B.render();
+  a(html.indexOf('wa-xd-set-absent') >= 0, 'S11: 负控制 —— 读写口缺席 ⇒ 写明入口缺口');
+  a(html.indexOf('id="wa-xd-set-save"') < 0, 'S12: 负控制 —— 读写口缺席时不渲染假控件');
+}
 // ── N 负控制 ──
 {
   const h = load({ noEngine: true });

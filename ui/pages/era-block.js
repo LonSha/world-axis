@@ -14,6 +14,18 @@
  *   ③ **输入即真源**：周期名 / 地区 / 通路列表由玩家填；不填就不猜
  *      （引擎的 read 也是这么定的，本块不替它编默认值）。
  *   ④ **零世界写**：全文件无 `store.transact`、无 `draft.` 写入、无 localStorage。
+ *
+ * ── v2.652.0（本轮）：补上「本台设置」入口 ─────────────────────────────
+ *   缺口不是猜的，是门禁读数：`tests/o8-consumer-gate-v2187.js` 的 B1 报
+ *   「未登记的无消费者导出数 = 6」，其中两枚就是 `eraRead.getSettings / setSettings`。
+ *   形态与 `actPreflight.getSettings` 同族（`settings-registry-only`）：模块把设置键
+ *   注册进了 settingsBus（可落盘、可程序化读写），**但产品面没有任何一处调用这两口**
+ *   —— 于是 `maxChanged`（变更多少处就截断）与 `maxPaths`（数几条通路）这两条
+ *   **内容取舍**由实现替玩家定死，玩家改不到。本仓对这类形态已判过很多次：
+ *   「设置存在但改不到，等同不可用」。故本区把读口接到控件、写口接到按钮：
+ *     · 只发动作：写盘走 `eraRead.setSettings`（引擎内唯一写路径，含 bounds 归一）；
+ *     · 回显按真实结果：`ok:false` 就报失败，不假装已保存；
+ *     · 区间取自登记表声明（`settingsBus.boundsOf`），界面能拖到的范围 == 引擎接受的契约。
  */
 (function () {
   'use strict';
@@ -30,6 +42,46 @@
     });
   }
   function has() { return !!(WA.eraRead && typeof WA.eraRead.read === 'function'); }
+  function canSet() { return !!(WA.eraRead && typeof WA.eraRead.getSettings === 'function'
+    && typeof WA.eraRead.setSettings === 'function'); }
+  /** 登记表声明的区间 → 控件 min/max（界面能拖到的范围 == 引擎接受的契约）。 */
+  function boundsOf(key, k, fb) {
+    try {
+      if (WA.settingsBus && typeof WA.settingsBus.boundsOf === 'function') {
+        const b = WA.settingsBus.boundsOf(key) || {};
+        if (Array.isArray(b[k])) return b[k];
+      }
+    } catch (e) { /* 读不到区间就退回面板默认 —— 不假装「任意值都收」 */ }
+    return fb;
+  }
+  const LS_KEY = 'worldaxis_eraread_settings_v1';
+  /** 本台设置区。引擎缺席 / 读写口缺席时**不渲染假控件**，而是写明缺口。 */
+  function settingsHtml() {
+    if (!has()) return '';
+    if (!canSet()) {
+      return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
+        + '<div class="wa-dim" id="wa-era-set-absent">纪元引擎的读写口缺席'
+        + '（getSettings / setSettings 未导出）—— 这不是「设置都合适」，是入口缺口</div>';
+    }
+    let cfg = null;
+    try { cfg = WA.eraRead.getSettings(); } catch (e) { cfg = null; }
+    if (!cfg) {
+      return '<div class="wa-sec" style="font-weight:600">本台设置</div>'
+        + '<div class="wa-dim" id="wa-era-set-absent">读设置失败（getSettings 抛错）'
+        + ' —— 拿不到现值就不给控件，免得拖一下就写错数</div>';
+    }
+    const mc = boundsOf(LS_KEY, 'maxChanged', [2, 40]);
+    const mp = boundsOf(LS_KEY, 'maxPaths', [1, 24]);
+    return `<div class="wa-sec" style="font-weight:600">本台设置</div>
+      <div class="wa-dim">这两条是<b>内容取舍</b>：变更多少处就截断、数几条通路 ——
+        原先由实现替你定死（设置键注册了但没有入口）。保存走 <code>eraRead.setSettings</code>。</div>
+      <label class="wa-node"><input type="checkbox" id="wa-era-set-enabled" aria-label="纪元与换档读数开关" ${cfg.enabled ? 'checked' : ''}/><span class="wa-node-label">本台读数开关（关掉后「读一次」会如实报没读）</span></label>
+      <div class="wa-set-row"><span>变更最多显示 <b id="wa-era-set-maxchangedv">${esc(cfg.maxChanged)}</b> 处</span><input type="range" min="${mc[0]}" max="${mc[1]}" value="${esc(cfg.maxChanged)}" aria-label="变更最多显示几处" id="wa-era-set-maxchanged" class="wa-range"/></div>
+      <div class="wa-set-row"><span>通路最多核 <b id="wa-era-set-maxpathsv">${esc(cfg.maxPaths)}</b> 条</span><input type="range" min="${mp[0]}" max="${mp[1]}" value="${esc(cfg.maxPaths)}" aria-label="通路最多核几条" id="wa-era-set-maxpaths" class="wa-range"/></div>
+      <div class="wa-row"><button class="wa-btn" id="wa-era-set-save" title="保存本台设置（唯一写口 eraRead.setSettings；失败会如实报）">保存本台设置</button></div>
+      <div id="wa-era-set-out" class="wa-out"></div>`;
+  }
+
   function val(id) {
     try {
       const el = document.getElementById(id);
@@ -87,7 +139,8 @@
         <button class="wa-btn wa-mini" id="wa-era-stat" title="只读：本台读取次数 / 拒读次数 / 各口故障计数">台账</button>
         <button class="wa-btn wa-mini" id="wa-era-reset" title="清零本台统计（不动任何世界数据）">清台账</button>
       </div>
-      <div id="wa-era-out" class="wa-out"></div>`;
+      <div id="wa-era-out" class="wa-out"></div>
+      ${settingsHtml()}`;
   }
 
   function readOnce(set) {
@@ -128,6 +181,59 @@
       LAST = null;
       set('wa-era-out', '<div class="wa-log wa-log-ok">本台统计已清零（世界数据一条没动）</div>');
     });
+    // ── 本台设置 ───────────────────────────────────────────────────────
+    //   滑块拖动只改屏上数字（不回写）——「保存」才是唯一写口，与 wa-wd-save 同规：
+    //   拖动一下就把设置写盘会让「我只是想看看范围」变成「我改了设置」。
+    const link = function (id, vid) {
+      const el = typeof document !== 'undefined' && document.getElementById ? document.getElementById(id) : null;
+      if (!el) return;
+      el.oninput = function () {
+        const v = document.getElementById(vid);
+        if (v) v.textContent = el.value;
+      };
+    };
+    link('wa-era-set-maxchanged', 'wa-era-set-maxchangedv');
+    link('wa-era-set-maxpaths', 'wa-era-set-maxpathsv');
+    env.on('#wa-era-set-save', function () {
+      const say = function (html) { set('wa-era-set-out', html); };
+      if (!canSet()) {
+        say('<div class="wa-log wa-log-err">保存失败：纪元引擎的读写口缺席（getSettings / setSettings 未导出）</div>');
+        return;
+      }
+      const g = function (id) {
+        const el = typeof document !== 'undefined' && document.getElementById ? document.getElementById(id) : null;
+        return el || null;
+      };
+      const en = g('wa-era-set-enabled');
+      const mc = g('wa-era-set-maxchanged');
+      const mp = g('wa-era-set-maxpaths');
+      let r = null;
+      try {
+        r = WA.eraRead.setSettings({
+          enabled: en ? !!en.checked : true,
+          maxChanged: +((mc && mc.value) || 12) || 12,
+          maxPaths: +((mp && mp.value) || 8) || 8
+        });
+      } catch (e) {
+        say('<div class="wa-log wa-log-err">保存失败：setSettings 抛错（'
+          + esc(String(e && e.message || e)) + '）—— 改动未生效</div>');
+        return;
+      }
+      if (r && r.ok === false) {
+        say('<div class="wa-log wa-log-err">保存失败：' + esc(r.reason || '未落盘') + '（改动未生效）</div>');
+        return;
+      }
+      // 回显按**真实结果**：重新读一次设置，而不是把提交值当成已生效。
+      let now = null;
+      try { now = WA.eraRead.getSettings(); } catch (e2) { now = null; }
+      if (!now) {
+        say('<div class="wa-log wa-log-warn">已提交，但回读失败 —— 不敢说已生效</div>');
+        return;
+      }
+      say('<div class="wa-log wa-log-ok">✓ 已保存（变更最多 ' + esc(now.maxChanged) + ' 处 · 通路最多核 '
+        + esc(now.maxPaths) + ' 条' + (now.enabled ? '' : ' · 本台读数已关') + '）</div>'
+        + '<div class="wa-dim">下一次「读一次」就按新上限截断（世界数据一条没动）。</div>');
+    });
     BOUND = true;
     return { ok: true, bound: true };
   }
@@ -140,6 +246,7 @@
       const r = LAST;
       return {
         has: has(), bound: BOUND, readYet: !!r,
+        settings: canSet(),
         era: r && r.era ? { key: r.era.key, label: r.era.label } : null,
         stage: r && r.stage ? { name: r.stage.name, key: r.stage.key } : null,
         changed: r ? (r.changed || []).length : 0,

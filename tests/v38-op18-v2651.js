@@ -60,9 +60,24 @@ function load(o) {
           clarity: 25, at: 1000, undone: !!o.undone, undoBy: 'container' }] };
       }
     };
+    // v2.652.0：本台设置读写口的默认桩（`noSet` 造「读写口缺席」现场）。
+    //   缺省值与引擎 DEF 同形；本台这几个开关决定「点一下会不会真写进某人脑子」，
+    //   故夹具必须能造出「可写 / 拒写 / 无口」三种现场。
+    if (!o.noSet) {
+      WA.transplantWrite.getSettings = function () {
+        return o.settings || { enabled: true, requireConfirm: true, dryRunByDefault: false,
+          maxHistory: 20, undoStep: 5, undoWindowMin: 60 };
+      };
+      WA.transplantWrite.setSettings = function () { return o.setFail ? { ok: false, reason: 'bounds-rejected' } : { ok: true }; };
+    }
   }
   const ctx = { window: { WorldAxis: WA }, console: { log: function () {} }, document: { getElementById: function (id) {
-      return { value: (o.vals && o.vals[id]) || '' };
+      // v2.652.0：桩要覆盖复选框的 `checked` —— 本台设置区有两枚风险开关，
+      //   只给 `value` 会让「按屏上现值提交」这条判据读成 undefined（假红）。
+      //   `o.checks` 用来指定屏上状态；未指定时按 id 取本台默认姿态。
+      const chk = (o.checks && Object.prototype.hasOwnProperty.call(o.checks, id)) ? o.checks[id]
+        : (id === 'wa-tw-set-enabled' || id === 'wa-tw-set-confirm');
+      return { value: (o.vals && o.vals[id]) || '', checked: chk === true };
     } }, Object: Object, Array: Array, Math: Math, String: String, Number: Number, JSON: JSON, Date: Date, Error: Error };
   vm.createContext(ctx);
   vm.runInContext(SRC, ctx, { filename: REL });
@@ -128,6 +143,57 @@ const VALS = { 'wa-tw-actor': 'a1', 'wa-tw-branch': 'src-7', 'wa-tw-fact': '他�
   a((f.outs['wa-tw-out'] || '').indexOf('wa-log-ok') < 0, 'D23: 撤回被拒时不打成功样式');
 }
 
+// ── S 本台设置（v2.652.0）──────────────────────────────────────────────
+//   本台的设置区比另两块更要紧：`requireConfirm` / `dryRunByDefault` 直接决定
+//   「点一下会不会真写进某人脑子」。它们是**风险取舍**，不能由实现定死、更不能没有入口。
+{
+  const h = load({});
+  const html = h.B.render();
+  a(html.indexOf('id="wa-tw-set-save"') >= 0, 'S1: 本台设置区渲染出保存按钮');
+  a(html.indexOf('id="wa-tw-set-confirm"') >= 0 && html.indexOf('id="wa-tw-set-dryrun"') >= 0,
+    'S2: 两个风险开关都在（未对照需确认 / 默认只对照）');
+  a(html.indexOf('id="wa-tw-set-maxhistory"') >= 0 && html.indexOf('id="wa-tw-set-undostep"') >= 0
+    && html.indexOf('id="wa-tw-set-undowindow"') >= 0, 'S3: 回撤三条（账上限 / 减回点数 / 窗口）都在');
+  a(html.indexOf('min="5"') >= 0 && html.indexOf('max="80"') >= 0
+    && html.indexOf('min="0"') >= 0 && html.indexOf('max="20"') >= 0,
+    'S4: 区间取自登记表声明（界面能拖到的范围 == 引擎接受的契约）');
+}
+{
+  // 正路：保存真的调到 setSettings，且**开关值原样带上**（这决定会不会真写）。
+  const h = load({});
+  let saved = null;
+  h.WA.transplantWrite.setSettings = function (next) { saved = Object.assign({}, next); return { ok: true }; };
+  h.WA.settingsBus = { boundsOf: function () { return { maxHistory: [5, 80], undoStep: [0, 20], undoWindowMin: [1, 1440] }; } };
+  h.B.render();
+  const f = bindFake(h.B);
+  a(!!f.handlers['#wa-tw-set-save'], 'S5: bind 装出保存 handler');
+  f.handlers['#wa-tw-set-save']();
+  a(saved && saved.requireConfirm === true && saved.dryRunByDefault === false,
+    'S6: 风险开关按屏上现值提交（不是写死默认值）');
+  a(saved && saved.maxHistory === 20 && saved.undoStep === 5 && saved.undoWindowMin === 60,
+    'S7: 回撤三条也按现值提交');
+  a((f.outs['wa-tw-set-out'] || '').indexOf('已保存') >= 0
+    && (f.outs['wa-tw-set-out'] || '').indexOf('未对照需确认') >= 0,
+    'S8: 回执把风险姿态念出来（玩家看得见自己选了哪种）');
+}
+{
+  // 负控制：写口拒收 ⇒ 报失败、不打成功样式。
+  const h = load({ setFail: true });
+  const f = bindFake(h.B);
+  f.handlers['#wa-tw-set-save']();
+  const out = f.outs['wa-tw-set-out'] || '';
+  a(out.indexOf('保存失败') >= 0 && out.indexOf('bounds-rejected') >= 0,
+    'S9: 负控制 —— 写口拒收 ⇒ 如实报失败并带理由');
+  a(out.indexOf('wa-log-ok') < 0, 'S10: 负控制 —— 失败时不打成功样式');
+}
+{
+  // 负控制：读写口缺席 ⇒ 写明入口缺口，不给假控件（一个不改事的风险开关比没有更坏）。
+  const h = load({ noSet: true });
+  const html = h.B.render();
+  a(html.indexOf('wa-tw-set-absent') >= 0, 'S11: 负控制 —— 读写口缺席 ⇒ 写明入口缺口');
+  a(html.indexOf('id="wa-tw-set-save"') < 0 && html.indexOf('id="wa-tw-set-confirm"') < 0,
+    'S12: 负控制 —— 读写口缺席时不渲染假的风险开关');
+}
 // ── N 负控制 ──
 {
   const h = load({ noEngine: true });
