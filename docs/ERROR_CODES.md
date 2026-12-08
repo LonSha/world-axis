@@ -3,13 +3,13 @@
 > 台账 version：`2.652.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2107** 个内联拒收码：见证 1100 / 死表 60 / 基线 947
+共 **2108** 个内联拒收码：见证 1101 / 死表 60 / 基线 947
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
 **基线**=存量未分类（新增未分类码即红灯）。
 
-## 见证（可执行）（1100）
+## 见证（可执行）（1101）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -55,7 +55,7 @@
 | `already-linked` | engines/phone-bridge.js | phoneBridge.linkChain：已接过别的链**不覆盖**（静默改写会让「这条链的因」事后被换掉而没人知道，v2.97.0 X5） |
 | `already-live` | engines/thread-sprout.js | V28 EXV28-12：同一条线接第二次 ⇒ already-live（不重复占版面） |
 | `already-netted` | engines/pursuit-chain.js | V37 B3：已收网的链再落一条线索 ⇒ 拒收 already-netted |
-| `already-open` | engines/bargain-session.js, engines/hazard.js | hazard.weatherTrigger 同地同天气**不堆行**（只累加触发计数，v2.138.0 E7） |
+| `already-open` | engines/hazard.js | hazard.weatherTrigger 同地同天气**不堆行**（只累加触发计数，v2.138.0 E7） |
 | `already-paid` | engines/payoff-deadline.js | V37 EXV37-16：同一条种子回收两次 ⇒ 第二次报 already-paid（不重记账） |
 | `already-ran` | engines/rule-pack.js | N6：同轮重复调用 ⇒ already-ran（lastRound 落盘去重，做过就是做过） |
 | `already-recording` | core/rand.js | 录制中拒绝再开一卷（防一卷覆盖一卷、前一卷静默丢失） |
@@ -285,7 +285,7 @@
 | `contrast-failed` | render/inject.js | render.themeContrast：对照返回空 ⇒ 如实归因 contrast-failed（不把它读成「一致」）（X7） |
 | `contrast-thrown` | render/inject.js | render.themeContrast：模块级对照抛错 ⇒ 不吞掉，如实记为 contrast-thrown（X7） |
 | `coordinate-unavailable` | engines/action-desk-routes.js | action-desk 路由「coordinate.anchorAdd」在 owner coordinate 缺席时如实归因 coordinate-unavailable |
-| `corrected` | engines/meme-contagion.js, engines/misbelief.js | V37 B4：已纠偏的念头再 spread ⇒ 拒收 corrected（不死灰复燃） |
+| `corrected` | engines/misbelief.js | V37 B4：已纠偏的念头再 spread ⇒ 拒收 corrected（不死灰复燃） |
 | `cost-recorded` | engines/misbelief.js | V28 EXV28-07：把代价记在他错信的那一条上 ⇒ cost-recorded |
 | `cost-short` | engines/haul-risk.js, engines/institution-repair.js, engines/pursuit-chain.js | V37 B3：修的代价不够 ⇒ 整笔拒收 cost-short 并报 need/short（不许修一半） |
 | `court-capacity` | engines/court-intrigue.js | 朝堂数量闸：maxCourts 被读进 registerCourt ⇒ 超限报 court-capacity，同 id 可更新 |
@@ -913,6 +913,7 @@
 | `self-origin` | engines/world-bridge.js | worldBridge.importLegends：本世界自己的包回灌 ⇒ 硬拒收（「拒收」退化成「导入 0 条」，就与「别处刚好传了空的」长得一样） |
 | `self-parent` | engines/world.js | 地点不得以自己为父级（v2.85.0 B2） |
 | `sent` | engines/appointment.js, engines/letter-post.js | V28 EXV28-32：发信只写「在途」并给出到达轮次 ⇒ sent |
+| `session-already-open` | engines/bargain-session.js | V37 B3：同一物同一卖主已有议价开着 ⇒ 拒收 session-already-open（与 hazard 成功面的 already-open 分名，v2.652.0 拆名） |
 | `settings-bus-absent` | core/rx-kit.js, engines/arc-guide-bridge.js, engines/arc-phase.js, engines/branch-continuity.js, engines/character-drive.js, engines/director-plan-log.js, engines/director-redline.js, engines/director-review.js, engines/director.js, engines/fact-continuity.js, engines/inject-tier.js, engines/jargon-debt.js, engines/pacing-fatigue.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/reading-bookmark.js, engines/recall-cue.js, engines/reward-lag.js, engines/rule-pack.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/settings-desk.js, engines/summarizer-adapter.js, engines/thread-visibility.js | E7：切换包时发现写入口缺席 ⇒ 不逐键半写，先整体拒收 |
 | `settle-failed` | core/commit.js, engines/agency.js | commit.settle：事务外补记回执时写盘失败 ⇒ 拒收 settle-failed（如实报「补账没成功」，不粉饰成 ok） |
 | `settle-not-here` | engines/liaison.js | liaison.advance：终档不许从推进面走 ⇒ 结算只有一个出口（拓展⑧） |

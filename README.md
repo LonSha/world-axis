@@ -76,4 +76,6 @@
 [`docs/attribution.md`](docs/attribution.md)。
 
 ---
-License: 各源项目机制参考（非商业缝合），详见 [`docs/attribution.md`](docs/attribution.md)。
+License: **本仓目前未授予开源许可，保留所有权利**（发版前须换成真正的许可协议，见 [`LICENSE`](LICENSE)）。
+机制缝合自 14 个上游，逐条许可状态见 [`docs/attribution.md`](docs/attribution.md)
+（19 行中 18 行仍为 `未核对`，1 行为 AGPL-3.0 `已读许可` —— 这是本仓已登记的真实缺口，不是已清理完的事项）。
