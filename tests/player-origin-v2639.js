@@ -100,7 +100,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /接线缺口/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -234,8 +234,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /接线缺口/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
   });
   const r0 = render(code, { all: null });
   a(!/被关掉了/.test(r0.html) && !/这一局还没拒收过/.test(r0.html),
@@ -247,7 +247,7 @@ console.log('C 缺口面');
   const raw = makeAll();
   raw.civilizationRelic.stat = function () { return null; };
   const r2 = render(code, { all: raw });
-  a(/读口没有返回值/.test(r2.html), 'C11 stat 返回 null ⇒ 说「读口没有返回值」而不是 0');
+  a(/这一面没有返回内容/.test(r2.html), 'C11 stat 返回 null ⇒ 说「这一面没有返回内容」而不是 0');
   const part = makeAll();
   part.legacyOath = {};
   const r3 = render(code, { all: part });
@@ -262,7 +262,7 @@ console.log('C 缺口面');
   onlyOath.legacyOath.getSettings = function () { return { enabled: false }; };
   const r5 = render(code, { all: onlyOath });
   a(!/被关掉了/.test(r5.html) && /绑过 4/.test(segOf(r5.html, '遗誓')),
-    'C14 给遗誓硬塞一个 getSettings ⇒ 页面照样念账（它本就没有开关读口，不得为它编分支）');
+    'C14 给遗誓硬塞一个 getSettings ⇒ 页面照样念账（它本就没有开关这一面，不得为它编分支）');
 }
 // ===== D 零写面 =====
 console.log('D 零写面');
@@ -276,7 +276,7 @@ console.log('D 零写面');
   a(!/createElement|appendChild|addEventListener/.test(code), 'D4 页面不建 DOM、不挂事件（零控件）');
   const gs = (code.match(/WA\.\w+\.getSettings\(\)/g) || []).length;
   const st = (code.match(/\.settings\(\)/g) || []).length;
-  a(gs === 2 && st === 0, 'D5 只有两块有开关读口 ⇒ getSettings() 恰 2 处、settings() 0 处（实 ' + gs + '/' + st + '）');
+  a(gs === 2 && st === 0, 'D5 只有两块有开关这一面 ⇒ getSettings() 恰 2 处、settings() 0 处（实 ' + gs + '/' + st + '）');
   const off = (code.match(/set\.enabled === false/g) || []).length;
   a(off === 2, 'D6 「被关掉了」分支恰 2 处（实 ' + off + '）—— 与「文面」8 处、「场面」0 处都不同');
 }
@@ -306,8 +306,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('接线缺口', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说接线缺口');
+  const b1 = brokenAll('这一面没接上', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = brokenAll('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 2);
   a(critOffOnlyTwo(code) === true, 'N2a 原版：开关只在两块，各关各的互不串');

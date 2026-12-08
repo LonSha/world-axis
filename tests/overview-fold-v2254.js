@@ -189,14 +189,14 @@ function runB(a) {
   //   v2.517.0（V26 修欠账）：八块 → 九块（v24CivilBlock 同走折叠壳）。
 a(folds.length === 12, 'B1: 概览页有 12 个折叠壳（实 ' + folds.length + '）—— 十二块只读面板全部折起（v2.623.0：V36 玩家面块与 V35 玩家面块同走 foldCard，不是任何一块的复制品）');
   a(!!foldByLabel(body, 'V22 制度读数'), 'B1b: 第七块是 V22 制度读数（v22OmensBlock，不是任何一块的复制品）');
-    a(!!foldByLabel(body, 'V23 缝合线'), 'B1c: 第八块是 V23 缝合线（v23StitchBlock，不是任何一块的复制品）');
+    a(!!foldByLabel(body, '聊天记录'), 'B1c: 第八块是聊天记录（v23StitchBlock，不是任何一块的复制品）');
     a(!!foldByLabel(body, 'V24 民生日志'), 'B1d: 第九块是 V24 民生日志（v24CivilBlock，不是任何一块的复制品）');
     //   v2.519.0（局部网格接线）：10 块。同上口径补第十块身份。
     a(!!foldByLabel(body, '局部网格'), 'B1e: 第十块是局部网格（localGridBlock，不是任何一块的复制品）');
     a(!!foldByLabel(body, 'V36 玩家面'), 'B1f: 第十一块是 V36 玩家面（v36PlayerBlock，不是任何一块的复制品）');
     a(!!foldByLabel(body, 'V35 玩家面'), 'B1g: 第十二块是 V35 玩家面（v35PlayerBlock，不是任何一块的复制品）');
   // 每块都有 summary，且摘要含真读数（不是空壳）
-  const labels = ['引擎心跳', '容量收纳', '随机源', '时间源', '对外桥', '记忆桥', 'V22 制度读数', 'V23 缝合线', 'V24 民生日志', '局部网格', 'V36 玩家面', 'V35 玩家面'];
+  const labels = ['引擎心跳', '容量收纳', '随机源', '时间源', '对外桥', '记忆桥', 'V22 制度读数', '聊天记录', 'V24 民生日志', '局部网格', 'V36 玩家面', 'V35 玩家面'];
   labels.forEach(function (lb) {
     const f = foldByLabel(body, lb);
     a(!!f, 'B2: 「' + lb + '」块在树中且带独立摘要');

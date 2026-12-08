@@ -89,17 +89,17 @@
       if (always) return ' disabled';
       return (WA[ns] && typeof WA[ns].setSettings === 'function') ? '' : ' disabled';
     };
-    return '<div class="wa-sec" data-wa-lane="power" data-wa-sec="缝合引擎总开关">缝合引擎总开关（v2.129.0 · A1–A10）<span class="wa-dim">（十项默认全关；模块未装载时置灰）</span></div>'
+    return '<div class="wa-sec" data-wa-lane="power" data-wa-sec="故事选项">故事选项</div>'
       + '<label class="wa-row" title="用户亲手改定的条目，自动推演不得静默覆盖"><input type="checkbox" id="wa-sw-userlock" data-sw-ns="userlock"' + (ini('userlock') ? ' checked' : '') + dis('userlock') + '/> 用户锁定记忆</label>'
-      + '<label class="wa-row" title="走 rewrite 通道改写文本（instruction 必填，失败一律回原文）"><input type="checkbox" id="wa-sw-rewriter" data-sw-ns="rewriter"' + (ini('rewriter') ? ' checked' : '') + dis('rewriter') + '/> AI 改写命中内容</label>'
+      + '<label class="wa-row" title="按你的要求改写文字，改写失败时保留原文"><input type="checkbox" id="wa-sw-rewriter" data-sw-ns="rewriter"' + (ini('rewriter') ? ' checked' : '') + dis('rewriter') + '/> AI 改写命中内容</label>'
       + '<label class="wa-row" title="要求每楼正文产出自描述时间标签，供与「世界钟」对账"><input type="checkbox" id="wa-sw-storyclock" data-sw-ns="storyclock"' + (ini('storyclock') ? ' checked' : '') + dis('storyclock') + '/> 正文时间锚点</label>'
       + '<label class="wa-row" title="蓄势/保持/释放/停顿单向推进相位，并管叙事手法冷却"><input type="checkbox" id="wa-sw-rhythmloop" data-sw-ns="rhythmLoop"' + (ini('rhythmLoop') ? ' checked' : '') + dis('rhythmLoop') + '/> 呼吸式节奏环</label>'
       + '<label class="wa-row" title="登记意象使用次数；窗口内用过头即报「已过量」"><input type="checkbox" id="wa-sw-motif" data-sw-ns="motif"' + (ini('motif') ? ' checked' : '') + dis('motif') + '/> 文体档案</label>'
       + '<label class="wa-row" title="未到达的蓝图节拍一个字都不许提前写（只报计数，不给内容）"><input type="checkbox" id="wa-sw-beatmask" data-sw-ns="beatMask"' + (ini('beatMask') ? ' checked' : '') + dis('beatMask') + '/> 信息迷雾</label>'
       + '<label class="wa-row" title="开聊前先写设定（存本模块自己的键，不进世界状态）"><input type="checkbox" id="wa-sw-presetworld" data-sw-ns="presetWorld"' + (ini('presetWorld') ? ' checked' : '') + dis('presetWorld') + '/> 静态设定缓存</label>'
-      + '<label class="wa-row" title="给对手钉战力区间，防「三流打手变五五开」的机械膨胀"><input type="checkbox" id="wa-sw-poweranchor" data-sw-ns="powerAnchor"' + (ini('powerAnchor') ? ' checked' : '') + dis('powerAnchor') + '/> 战力锚</label>'
+      + '<label class="wa-row" title="让对手的实力保持在设定范围内"><input type="checkbox" id="wa-sw-poweranchor" data-sw-ns="powerAnchor"' + (ini('powerAnchor') ? ' checked' : '') + dis('powerAnchor') + '/> 对手实力范围</label>'
       + '<label class="wa-row" title="落账最近若干份发往副 API 的报文（密钥打码，只存内存不写盘）"><input type="checkbox" id="wa-sw-requestviewer" data-sw-ns="requestViewer"' + (ini('requestViewer') ? ' checked' : '') + dis('requestViewer') + '/> 请求报文预览器</label>'
-      + '<label class="wa-row" title="按标题/关键词/正文三面搜索条目缓存（纯读，恒开）"><input type="checkbox" id="wa-sw-wbsearch" data-sw-ns="wbSearch"' + (ini('wbSearch', true) ? ' checked' : '') + ' disabled/> 世界书即时搜索 <span class="wa-dim">（恒开：只读一份内存数组，关掉无收益）</span></label>'
+      + '<label class="wa-row" title="按标题/关键词/正文三面搜索条目缓存（纯读，恒开）"><input type="checkbox" id="wa-sw-wbsearch" data-sw-ns="wbSearch"' + (ini('wbSearch', true) ? ' checked' : '') + ' disabled/> 世界书即时搜索 <span class="wa-dim">（始终开启）</span></label>'
       // v2.130.0（拓展计划 A1..A4 / B1 / C1 / C2 / D1..D4）：十二个新引擎的总开关（同
       //   v2.129.0 理由：渲染 + 绑定 + 守卫登记三件齐做，否则 id 写错无人发现）。
       //   控件 id 一律**字面量**写死（不走变量拼接）：门禁 H2 用 /id="(wa-[a-z0-9\-]+)"/
@@ -228,7 +228,7 @@
             return s.calls + '次/' + (la.problemCount ? (la.problemCount + '项问题') : '0项问题');
           })
         ];
-        return '<div class="wa-dim" id="wa-eng-ledger-view">缝合件台账：' + esc(parts.join('｜')) + '</div>';
+        return '<div class="wa-dim" id="wa-eng-ledger-view">联动读数：' + esc(parts.join('｜')) + '</div>';
       })()
       // 群聊拒绝是**只读问路器**（无总开关）：控件恒开且置灰，仅作“当前是不是群聊”的可见读数。
       + '<label class="wa-row" title="本扩展只支持单主角对话；群聊下世界推演与写入一律拒绝并阻止写世界书"><input type="checkbox" id="wa-sw-grouprefuse"' + ((WA.groupGuard && typeof WA.groupGuard.isGroup === 'function' && WA.groupGuard.isGroup()) ? ' checked' : '') + ' disabled/> 群聊拒绝 <span class="wa-dim">（恒开：只读问路器）</span></label>'
@@ -368,7 +368,7 @@
     { lane: 'world', label: '世界怎么转', hint: '推演尺度 / 区域 / 舆情 / 演化 / 随机事件' },
     { lane: 'people', label: '人怎么活', hint: '记忆采样与人物侧' },
     { lane: 'story', label: '故事怎么讲', hint: '叙事工艺 / 净化规则 / 自定义指令' },
-    { lane: 'power', label: '我有多少控制权', hint: '世界规模档位 / 缝合引擎总开关' },
+    { lane: 'power', label: '我有多少控制权', hint: '世界规模档位 / 故事选项' },
     { lane: 'ui', label: '界面', hint: '开发者模式' }
   ];
   /**
@@ -387,7 +387,7 @@
       + '<button class="wa-btn wa-mini" id="wa-lane-world" data-wa-lane-go="world" title="推演尺度 / 区域 / 舆情 / 演化 / 随机事件">世界怎么转</button>'
       + '<button class="wa-btn wa-mini" id="wa-lane-people" data-wa-lane-go="people" title="记忆采样与人物侧">人怎么活</button>'
       + '<button class="wa-btn wa-mini" id="wa-lane-story" data-wa-lane-go="story" title="叙事工艺 / 净化规则 / 自定义指令">故事怎么讲</button>'
-      + '<button class="wa-btn wa-mini" id="wa-lane-power" data-wa-lane-go="power" title="世界规模档位 / 缝合引擎总开关">我有多少控制权</button>'
+      + '<button class="wa-btn wa-mini" id="wa-lane-power" data-wa-lane-go="power" title="世界规模档位 / 故事选项">我有多少控制权</button>'
       + '<button class="wa-btn wa-mini" id="wa-lane-ui" data-wa-lane-go="ui" title="开发者模式">界面</button>'
       + '</div>'
       + '<div class="wa-dim" id="wa-lane-note">按玩家动线分组：切一条动线只看这一路；'
@@ -1164,7 +1164,7 @@
         <div class="wa-sec" data-wa-lane="story" data-wa-sec="自定义推演指令">自定义推演指令（追加到系统提示）</div>
         <textarea id="wa-set-custom" class="wa-ta" placeholder="例如：本世界魔法衰退，推演时注意时代背景…">${esc(bs.customInstruction)}</textarea>
         <button class="wa-btn" id="wa-set-save">保存推演设置</button>
-        <div class="wa-sec" data-wa-lane="story" data-wa-sec="输出净化规则">输出净化规则（缝合 Veridis 规则引擎）</div>
+        <div class="wa-sec" data-wa-lane="story" data-wa-sec="输出净化规则">输出净化规则</div>
         ${(() => {
           // v2.2.0: 规则治理口（此前 addRule/removeRule/setEnabled/loadPreset 全零调用，
           //   用户只能去 localStorage 手改 JSON —— 规则引擎有治理能力却无治理入口）

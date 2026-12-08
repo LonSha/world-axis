@@ -114,7 +114,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /接线缺口/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -221,8 +221,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /接线缺口/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
   });
   const r0 = render(code, { all: null });
   a(!/被关掉了/.test(r0.html) && !/这一局还没拒收过/.test(r0.html),
@@ -234,7 +234,7 @@ console.log('C 缺口面');
   const raw = makeAll();
   raw.ephemeralScrub.stat = function () { return null; };
   const r2 = render(code, { all: raw });
-  a(/读口没有返回值/.test(r2.html), 'C11 stat 返回 null ⇒ 说「读口没有返回值」而不是 0');
+  a(/这一面没有返回内容/.test(r2.html), 'C11 stat 返回 null ⇒ 说「这一面没有返回内容」而不是 0');
   const part = makeAll();
   part.choiceBoard = {};
   const r3 = render(code, { all: part });
@@ -265,7 +265,7 @@ console.log('D 零写面');
   a(!/\.(apply|scan|prepare|review|freeze|digest|mount|unmount|choose|push|ack|mark|revoke|scrub|clear|register|stamp|schedule)\s*\(/.test(code),
     'D3 页面不调任何写口（apply / scan / mount / scrub / push / register 等）');
   a(!/createElement|appendChild|addEventListener/.test(code), 'D4 页面不建 DOM、不挂事件（零控件）');
-  a(critSwMix(code) === true, 'D5 开关读口分两种形态：getSettings() 恰 4 处、settings() 恰 4 处（照抄「场面」页的「一个都不许有」就是全页死码）');
+  a(critSwMix(code) === true, 'D5 开关这一面分两种形态：getSettings() 恰 4 处、settings() 恰 4 处（照抄「场面」页的「一个都不许有」就是全页死码）');
 }
 // ===== E 注入面 =====
 console.log('E 注入面');
@@ -293,8 +293,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('接线缺口', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说接线缺口');
+  const b1 = brokenAll('这一面没接上', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = brokenAll('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 8);
   a(critOffBranch(code) === true, 'N2a 原版：关掉哪台，哪块念「被关掉了」且不念数字');

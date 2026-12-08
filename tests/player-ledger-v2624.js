@@ -291,7 +291,7 @@ function runD(a) {
   const P = g.WorldAxis.journalLedgerPage;
   a(!!P && typeof P.page === 'function', 'D1 页面导出 page');
   const de = P.page({}, null);
-  a(typeof de === 'string' && de.indexOf('接线缺口') >= 0, 'D2 缺注入 ⇒ 可见降级行（不是空串）');
+  a(typeof de === 'string' && de.includes('「我的」暂时打不开') && !/缺注入|esc\/sec/.test(de), 'D2 缺注入 ⇒ 可见降级行（不是空串）');
 
   const ctx = {
     esc: escStub,
@@ -299,7 +299,7 @@ function runD(a) {
     empty: function (t) { return '<div>' + t + '</div>'; }
   };
   const noEng = P.page({}, ctx);
-  a(noEng.indexOf('读数缺口') >= 0, 'D3 引擎缺席 ⇒ 报读数缺口');
+  a(noEng.includes('暂时读不到你的簿子') && !/\.js|你还没记下什么/.test(noEng), 'D3 引擎缺席 ⇒ 区分加载失败和空簿子');
 
   const mk = makeStub();
   const r = boot(SRC, mk.stub);

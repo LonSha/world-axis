@@ -115,7 +115,7 @@
     //   会让整个页签白屏，而白屏与「这一页没内容」在玩家眼里一样。
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
       return '<div class="wj-empty">行动这一页缺注入符号（esc / sec / empty 由 ui/journal.js 提供）'
-        + ' —— 这是接线缺口，不是没有事可做。</div>';
+        + ' —— 这是这一面没接上，不是没有事可做。</div>';
     }
     const esc = ctx.esc, sec = ctx.sec, empty = ctx.empty;
 
@@ -123,7 +123,7 @@
     // ② 引擎缺席 ⇒ 点名。这是本页最要紧的一条：
     //   「行动桌没装载」绝不能渲染成「你没有可做的事」。
     if (!WA.actionDesk || typeof WA.actionDesk.board !== 'function') {
-      return empty('行动这一页缺席（engines/action-desk.js 未装载）—— 这不是你没有事可做，是接线缺口。');
+      return empty('行动这一页缺席（engines/action-desk.js 未装载）—— 这不是你没有事可做，是这一面没接上。');
     }
 
     // 玩家名与地点：与 people-page / now-page 同源（SillyTavern 的 name1）。
@@ -291,7 +291,7 @@
     // ② 缺席即点名（与整页同规）：绝不说「没人查你」。
     if (!WA.pursuitChain || typeof WA.pursuitChain.read !== 'function') {
       return sec(TITLE, '<p class="wj-hint">追查链缺席（engines/pursuit-chain.js 未装载）'
-        + ' —— 这不是没人盯着你，是接线缺口。</p>');
+        + ' —— 这不是没人盯着你，是这一面没接上。</p>');
     }
     let r = null;
     try { r = WA.pursuitChain.read(); } catch (e) { r = null; }
@@ -411,7 +411,7 @@
     // 缺席即点名（与整页同规）：绝不说「没人肯跟你讲价」。
     if (!WA.bargainSession || typeof WA.bargainSession.read !== 'function') {
       return sec(TITLE, '<p class="wj-hint">讨价还价缺席（engines/bargain-session.js 未装载）'
-        + ' —— 这不是「没人肯跟你讲价」，是接线缺口。</p>');
+        + ' —— 这不是「没人肯跟你讲价」，是这一面没接上。</p>');
     }
     let r = null;
     try { r = WA.bargainSession.read(); } catch (e) { r = null; }
@@ -598,7 +598,7 @@
     // 缺席即点名（与整页同规）：绝不说「你家里没出事」。
     if (!WA.inheritanceEvent || typeof WA.inheritanceEvent.view !== 'function') {
       return sec(TITLE, '<p class="wj-hint">继承账缺席（engines/inheritance-event.js 未装载）'
-        + ' —— 这不是你家里没出事，是接线缺口。</p>');
+        + ' —— 这不是你家里没出事，是这一面没接上。</p>');
     }
     let v = null;
     try { v = WA.inheritanceEvent.view(); } catch (e) { v = null; }
@@ -716,7 +716,7 @@
     const TITLE = '差遣与兽契';
     if (!WA.beastWill || typeof WA.beastWill.view !== 'function') {
       return sec(TITLE, '<p class="wj-hint">兽契听取缺席（engines/beast-will.js 未装载）'
-        + ' —— 这不是你身边没有兽，是接线缺口。</p>');
+        + ' —— 这不是你身边没有兽，是这一面没接上。</p>');
     }
     let v = null;
     try { v = WA.beastWill.view(); } catch (e) { v = null; }
@@ -819,14 +819,14 @@
     const TITLE = '改自己的样子';
     if (!WA.disguiseWrite || typeof WA.disguiseWrite.setMask !== 'function') {
       return sec(TITLE, '<p class="wj-hint">易容写口缺席（engines/disguise-write.js 未装载）'
-        + ' —— 这不是「你不用易容」，是接线缺口。</p>');
+        + ' —— 这不是「你不用易容」，是这一面没接上。</p>');
     }
     const me = String(who || '你');
     let v = null;
     try { v = WA.disguiseWrite.view(me); } catch (e) { v = null; }
     const now = (v && v.ok === true && v.text) ? String(v.text) : '读不出来（不是没面具、不是没衣着）';
     let out = '<p class="wj-hint">此刻：' + esc(now)
-      + '。写口的校验 / 裁剪 / 拒收码都在 owner（masks · attire-state）里，这一页只递钥匙。</p>';
+      + '。写口的校验 / 裁剪 / 拒绝原因都在 owner（masks · attire-state）里，这一页只递钥匙。</p>';
     out += '<ul class="wj-list">'
       + '<li><b>戴上一张脸</b>'
       + '<span>口径是演给人看的，露馅是藏不住的；两者相同会被拒收。</span><span>'
@@ -868,14 +868,14 @@
     const TITLE = '预演 · 先试算再落子';
     if (!WA.actPreflight || typeof WA.actPreflight.preflight !== 'function') {
       return sec(TITLE, '<p class="wj-hint">预演口缺席（engines/act-preflight.js 未装载）'
-        + ' —— 这不是「没什么可试算」，是接线缺口。</p>');
+        + ' —— 这不是「没什么可试算」，是这一面没接上。</p>');
     }
     const me = String(who || '你');
     let cand = null;
     try { cand = WA.actPreflight.candidates(6); } catch (e) { cand = null; }
     let v = null;
     try { v = WA.actPreflight.view(); } catch (e) { v = null; }
-    let out = '<p class="wj-hint">' + esc((cand && cand.text) ? String(cand.text) : '读口没给可试算清单') + '</p>';
+    let out = '<p class="wj-hint">' + esc((cand && cand.text) ? String(cand.text) : '这一面没给可试算清单') + '</p>';
     const rows = (cand && Array.isArray(cand.rows)) ? cand.rows : [];
     if (rows.length) {
       out += '<ul class="wj-list">' + rows.map(function (r) {
@@ -914,7 +914,7 @@
       out += '<p class="wj-hint">'
         + '<button type="button" class="wj-btn wj-btn-sm" data-wj="do-setup-commit"'
         + ' data-who="' + esc(me) + '" aria-label="就按这个来">就按这个来</button>'
-        + '<em> 只登记这份方案（幂等，重复点不会叠加）；改世界的事不由这个按钮做。</em></p>';
+        + '<em> 只登记这份方案（重复不叠加，重复点不会叠加）；改世界的事不由这个按钮做。</em></p>';
     }
     if (!(v && v.last) && v && v.text) {
       // 还没预演过也要说一句：空着会让玩家以为「这个功能坏了」。
@@ -941,13 +941,13 @@
     const TITLE = '聚散 · 征用';
     if (!WA.assembleWrite || typeof WA.assembleWrite.assemble !== 'function') {
       return sec(TITLE, '<p class="wj-hint">聚散写口缺席（engines/assemble-write.js 未装载）'
-        + ' —— 这不是「没人可聚」，是接线缺口。</p>');
+        + ' —— 这不是「没人可聚」，是这一面没接上。</p>');
     }
     const me = String(who || '你');
     let v = null;
     try { v = WA.assembleWrite.view(); } catch (e) { v = null; }
     if (!v || v.wired === false || v.wired && v.wired.crowd === false) {
-      const why = (v && v.text) ? String(v.text) : '读口没给接线态';
+      const why = (v && v.text) ? String(v.text) : '这一面没给接线态';
       return sec(TITLE, '<p class="wj-hint">' + esc(why) + '</p>');
     }
     if (v.enabled === false) {
@@ -993,13 +993,13 @@
     const TITLE = '打听 · 辟谣';
     if (!WA.probeWrite || typeof WA.probeWrite.probe !== 'function') {
       return sec(TITLE, '<p class="wj-hint">打探写口缺席（engines/probe-write.js 未装载）'
-        + ' —— 这不是「没人可问」，是接线缺口。</p>');
+        + ' —— 这不是「没人可问」，是这一面没接上。</p>');
     }
     const me = String(who || '你');
     let v = null;
     try { v = WA.probeWrite.view(); } catch (e) { v = null; }
     if (!v || v.wired === false) {
-      const why = (v && v.text) ? String(v.text) : '读口没给接线态';
+      const why = (v && v.text) ? String(v.text) : '这一面没给接线态';
       return sec(TITLE, '<p class="wj-hint">' + esc(why) + '</p>');
     }
     if (v.enabled === false) {

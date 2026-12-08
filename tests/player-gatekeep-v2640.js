@@ -95,7 +95,7 @@ function makeAll() {
   };
 }
 const CELLS = [
-  ['advanceIdem', 'engines/advance-idempotence.js', '推进幂等'],
+  ['advanceIdem', 'engines/advance-idempotence.js', '推进重复不叠加'],
   ['identityMatch', 'engines/identity-match.js', '身份核实'],
   ['sourceReconcile', 'engines/source-reconcile.js', '来源对账'],
   ['planRoster', 'engines/plan-roster.js', '计划名册'],
@@ -117,7 +117,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /接线缺口/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -165,7 +165,7 @@ function critRefusedScoped(code) {
     const all = makeAll();
     all.advanceIdem.stat = function () { return { begins: 1, dups: 0, commits: 0, aborts: 0, refused: 3, lastReason: 'dupe' }; };
     const r = render(code, { all: all });
-    const hit = /拒收过 3 次/.test(segOf(r.html, '推进幂等'));
+    const hit = /拒收过 3 次/.test(segOf(r.html, '推进重复不叠加'));
     const leak = /拒收/.test(segOf(r.html, '身份核实')) || /拒收/.test(segOf(r.html, '故障上下文'));
     const zero = render(code, {});
     return hit && !leak && /这一局还没拒收过/.test(segOf(zero.html, '令牌预算'));
@@ -177,7 +177,7 @@ function critRejectedScoped(code) {
     all.planRoster.stats = function () { return { admits: 1, rejected: 4, picks: 0, knownBys: 0, lastReason: 'no-slot' }; };
     const r = render(code, { all: all });
     const hit = /名册拒过 4 次/.test(segOf(r.html, '计划名册'));
-    const leak = /名册拒过/.test(segOf(r.html, '推进幂等')) || /名册拒过/.test(segOf(r.html, '跟进闸'));
+    const leak = /名册拒过/.test(segOf(r.html, '推进重复不叠加')) || /名册拒过/.test(segOf(r.html, '跟进闸'));
     const zero = render(code, {});
     return hit && !leak && /这一局还没拒过名册/.test(segOf(zero.html, '计划名册'));
   } catch (e) { return false; }
@@ -199,7 +199,7 @@ function critBlockedScoped(code) {
     all.followupGate.stat = function () { return { dues: 3, fires: 1, blocked: 5, evicted: 0, lastReason: 'too-soon' }; };
     const r = render(code, { all: all });
     const hit = /闸门拦过 5 次/.test(segOf(r.html, '跟进闸'));
-    const leak = /闸门拦过/.test(segOf(r.html, '推进幂等')) || /闸门拦过/.test(segOf(r.html, '场面预算'));
+    const leak = /闸门拦过/.test(segOf(r.html, '推进重复不叠加')) || /闸门拦过/.test(segOf(r.html, '场面预算'));
     const zero = render(code, {});
     return hit && !leak && /这一局还没被拦过/.test(segOf(zero.html, '跟进闸'));
   } catch (e) { return false; }
@@ -248,11 +248,11 @@ console.log('B 渲染面');
   const r = render(code, {});
   a(CELLS.length === 8, 'B1 八块清单长度 = 8（实 ' + CELLS.length + '）');
   CELLS.forEach(function (c, i) { a(r.html.indexOf(c[2]) >= 0, 'B' + (i + 2) + ' 块渲染：' + c[2]); });
-  a(/开过 5/.test(r.html) && /重了 2/.test(r.html), 'B10 推进幂等：开过与重了分开念');
+  a(/开过 5/.test(r.html) && /重了 2/.test(r.html), 'B10 推进重复不叠加：开过与重了分开念');
   a(/核过 7/.test(r.html) && /说不准 1/.test(r.html), 'B11 身份核实：核过与说不准分开念');
   a(/收过 6/.test(r.html) && /对过账 3/.test(r.html), 'B12 来源对账：收过与对过账分开念');
   a(/收进名册 4/.test(r.html) && /选中 3/.test(r.html), 'B13 计划名册：收进与选中分开念');
-  a(critStructured(code) === true, 'B14 故障上下文：结构化读口渲染成人话（含环上限与可重试两类）');
+  a(critStructured(code) === true, 'B14 故障上下文：结构化这一面渲染成人话（含环上限与可重试两类）');
   a(/看过 8/.test(r.html) && /裁过 3/.test(r.html), 'B15 令牌预算：看过与裁过分开念');
   a(/记过 6/.test(r.html) && /押过 1/.test(r.html), 'B16 场面预算：记过与押过分开念');
   a(/到期过 5/.test(r.html) && /真放行 4/.test(r.html), 'B17 跟进闸：到期与真放行分开念');
@@ -266,8 +266,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /接线缺口/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
   });
   const r0 = render(code, { all: null });
   a(!/被关掉了/.test(r0.html) && !/这一局还没拒收过/.test(r0.html),
@@ -279,7 +279,7 @@ console.log('C 缺口面');
   const raw = makeAll();
   raw.tokenBudget.stat = function () { return null; };
   const r2 = render(code, { all: raw });
-  a(/读口没有返回值/.test(r2.html), 'C11 stat 返回 null ⇒ 说「读口没有返回值」而不是 0');
+  a(/这一面没有返回内容/.test(r2.html), 'C11 stat 返回 null ⇒ 说「这一面没有返回内容」而不是 0');
   const part = makeAll();
   part.planRoster = {};
   const r3 = render(code, { all: part });
@@ -311,7 +311,7 @@ console.log('D 零写面');
   a(!/createElement|appendChild|addEventListener/.test(code), 'D4 页面不建 DOM、不挂事件（零控件）');
   a(critSwMix(code) === true, 'D5 开关是 2 + 5：getSettings() 恰 2 处、settings() 恰 5 处');
   const off = (code.match(/set\.enabled === false/g) || []).length;
-  a(off === 7, 'D6 「被关掉了」分支恰 7 处（实 ' + off + '）—— faultContext 无开关读口，不许编第 8 处');
+  a(off === 7, 'D6 「被关掉了」分支恰 7 处（实 ' + off + '）—— faultContext 无开关这一面，不许编第 8 处');
 }
 // ===== C2 形态同源 =====
 console.log('C2 mock 形态与真源同形');
@@ -328,7 +328,7 @@ console.log('C2 mock 形态与真源同形');
     a(keys.length === 1, 'C2.' + (i + 1) + 'a ' + ns + ' 假引擎恰有一个读数口（实 ' + JSON.stringify(keys) + '）');
     if (keys.length !== 1) return;
     a(src.indexOf(keys[0] + ':') >= 0,
-      'C2.' + (i + 1) + 'b ' + ns + ' 的读口名 ' + keys[0] + ' 在真源 ' + rel + ' 中存在（不许凭印象造接口）');
+      'C2.' + (i + 1) + 'b ' + ns + ' 的这一面名 ' + keys[0] + ' 在真源 ' + rel + ' 中存在（不许凭印象造接口）');
   });
 }
 // ===== E 注入面 =====
@@ -337,7 +337,7 @@ console.log('E 注入面');
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerGatekeepPage.page({}, {});
   a(/缺注入符号/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
-  a(html.indexOf('推进幂等') < 0, 'E2 降级时不半渲染（一块都不出）');
+  a(html.indexOf('推进重复不叠加') < 0, 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerGatekeepPage.VERSION === '2.640.0', 'E3 页面自述版本 = 2.640.0');
   a(Array.isArray(WA.playerGatekeepPage.IDS) && WA.playerGatekeepPage.IDS.length === 8
     && Array.isArray(WA.playerGatekeepPage.FILES) && WA.playerGatekeepPage.FILES.length === 8,
@@ -357,8 +357,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('接线缺口', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台 + 说接线缺口');
+  const b1 = brokenAll('这一面没接上', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台 + 说这一面没接上');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = brokenAll('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 7);
   a(critOffSeven(code) === true, 'N2a 原版：七台各自关掉都只影响自己，fault 块照常');

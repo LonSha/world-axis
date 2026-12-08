@@ -70,11 +70,11 @@
   function blockEtiquette(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let st = null, err = '';
     try { st = WA.etiquette.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['守住的', st.hit], ['破过的', st.breached], ['漏过的', st.missed], ['学到的', st.learned]
     ]) + badInputLine(ctx, st));
@@ -82,11 +82,11 @@
   function blockAddress(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let st = null, err = '';
     try { st = WA.addressForm.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['定过称呼的', st.set], ['查过', st.checked], ['叫得太亲', st.overFamiliar],
       ['叫得太生', st.overFormal], ['还没记录的', st.noRecord]
@@ -95,11 +95,11 @@
   function blockHabit(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let st = null, err = '';
     try { st = WA.habitTell.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['登记过的', st.registered], ['掷过', st.rolled], ['露出来的', st.shown],
       ['收住的', st.hidden], ['被认出的', st.identified]
@@ -108,11 +108,11 @@
   function blockOverhear(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let st = null, err = '';
     try { st = WA.overhearSplit.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['拆过', st.splits], ['听到的人次', st.listeners], ['空场', st.empty]
     ]) + badInputLine(ctx, st));
@@ -120,11 +120,11 @@
   function blockFloor(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let st = null, err = '';
     try { st = WA.floorOrder.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['排过', st.ranked], ['降过位', st.demoted], ['空场', st.empty]
     ]) + badInputLine(ctx, st));
@@ -132,11 +132,11 @@
   function blockRepute(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let st = null, err = '';
     try { st = WA.reputationAfter.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['记过', st.noted], ['改过口', st.revised]
     ]) + refusedLine(ctx, st) + badInputLine(ctx, st));
@@ -144,11 +144,11 @@
   function blockFaction(ctx) {
     const cf = BLOCKS[6];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let st = null, err = '';
     try { st = WA.factionChronicle.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['归档过', st.archived], ['对过口径', st.compared], ['找到豁免条款', st.exemptionsFound]
     ]) + refusedLine(ctx, st));
@@ -156,11 +156,11 @@
   function blockSubtext(ctx) {
     const cf = BLOCKS[7];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let st = null, err = '';
     try { st = WA.subtextTension.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['评过', st.assessed], ['编成潜台词', st.encoded], ['解出来', st.decoded],
       ['挡住的空话', st.platitudesBlocked]

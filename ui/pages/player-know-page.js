@@ -125,14 +125,14 @@
 
     const a1 = absenceOf('memoryTiers', 'engines/memory-tiers.js', ['view']);
     if (a1) {
-      html += sec('我知道什么 · 记忆分几层', empty('「记忆分层」这一层缺席：' + a1.absent
-        + ' —— 这不是你什么都没记住，是接线缺口。'));
+      html += sec('我知道什么 · 记忆分几层', empty('记忆分层这一项没装上：' + a1.absent
+        + ' —— 这不是你什么都没记住，是这一面没接上。'));
     } else {
       const tv = tryCall(function () { return WA.memoryTiers.view(); }, null);
       if (!tv || typeof tv !== 'object') {
-        html += sec('我知道什么 · 记忆分几层', empty('「记忆分层」没有返回值 —— 这是读不出来，不是没有记忆。'));
+        html += sec('我知道什么 · 记忆分几层', empty('记忆分层这一项没有返回值 —— 这是读不出来，不是没有记忆。'));
       } else if (tv.enabled === false) {
-        html += sec('我知道什么 · 记忆分几层', empty('「记忆分层」在设置里被关掉了（enabled = false）'
+        html += sec('我知道什么 · 记忆分几层', empty('记忆分层在设置里被关掉了'
           + ' —— 关掉不等于你没有记忆，只是它不再分层。'));
       } else {
         const order = ['shallow', 'middle', 'deep'];
@@ -150,14 +150,14 @@
     const a2 = absenceOf('memoryWear', 'engines/memory-wear.js', ['list']);
     if (a2) {
       html += sec('我知道什么 · 记忆会淡', empty('「记忆磨损」这一层缺席：' + a2.absent
-        + ' —— 这不是你记性好，是接线缺口。'));
+        + ' —— 这不是你记性好，是这一面没接上。'));
     } else {
       const wv = tryCall(function () { return WA.memoryWear.list(); }, null);
       if (!wv || wv.ok !== true) {
         html += sec('我知道什么 · 记忆会淡', empty('「记忆磨损」读不出来（reason: '
           + esc(String((wv && wv.reason) || 'no-return')) + '）—— 这是读不出来，不是记忆没淡。'));
       } else if (!wv.count) {
-        html += sec('我知道什么 · 记忆会淡', empty('引擎在场，但还没有登记过任何可磨损的记忆。'));
+        html += sec('我知道什么 · 记忆会淡', empty('暂时还没有会淡忘的事。'));
       } else {
         const rows = (wv.rows || []).map(function (r) {
           if (!r || typeof r !== 'object') return '';
@@ -180,7 +180,7 @@
     const a3 = absenceOf('memeContagion', 'engines/meme-contagion.js', ['list', 'read']);
     if (a3) {
       html += sec('我知道什么 · 你信着的念头', empty('「念头传染」这一层缺席：' + a3.absent
-        + ' —— 这不是你没听信什么，是接线缺口。'));
+        + ' —— 这不是你没听信什么，是这一面没接上。'));
     } else if (!me) {
       html += sec('我知道什么 · 你信着的念头', empty('拿不到你的名字（宿主上下文里没有 name1）'
         + ' —— 念头是按人取的，没有名字就查不了；这既不是「你没被传过」，也不是「传的都收回了」。'));
@@ -204,15 +204,15 @@
         }).join('');
         html += sec('我知道什么 · 你信着的念头（' + mine.length + '）',
           (rows ? '<ul class="wj-list wj-know">' + rows + '</ul>'
-            : empty('引擎在场，也没有一条传到你这里的念头。'))
-          + '<p class="wj-hint">「第 N 手」是它离源头隔了几层 —— 越远越可能是听来的，不是见过的。</p>');
+            : empty('还没有一个念头传到你这里。'))
+          + '<p class="wj-hint">「第几手」是它离源头隔了几层 —— 越远越可能是听来的，不是见过的。</p>');
       }
     }
 
     const a4 = absenceOf('psycheDissociation', 'engines/psyche-dissociation.js', ['view']);
     if (a4) {
       html += sec('我知道什么 · 记忆可不可信', empty('「心智解离」这一层缺席：' + a4.absent
-        + ' —— 这不是你的记忆一定可靠，是接线缺口。'));
+        + ' —— 这不是你的记忆一定可靠，是这一面没接上。'));
     } else if (!me) {
       html += sec('我知道什么 · 记忆可不可信', empty('拿不到你的名字 —— 解离读数按人取，没有名字就查不了。'));
     } else {
@@ -259,7 +259,7 @@
     const a = absenceOf('knowledgeMap', 'engines/knowledge-map.js', ['sheet']);
     if (a) {
       return sec('谁知道什么', empty('「认知地图」这一层缺席：' + a.absent
-        + ' —— 这不是谁都不知道，是接线缺口（人×事实表缺了半边）。'));
+        + ' —— 这不是谁都不知道，是这一面没接上（人×事实表缺了半边）。'));
     }
     const v = tryCall(function () { return WA.knowledgeMap.sheet({}); }, null);
     if (!v || typeof v !== 'object') {
@@ -272,7 +272,7 @@
     const people = Array.isArray(v.people) ? v.people : [];
     if (!v.total) {
       const t = String(v.text || '');
-      return sec('谁知道什么', empty(t.indexOf('接线缺口') >= 0 ? t
+      return sec('谁知道什么', empty(t.indexOf('这一面没接上') >= 0 ? t
         : '这世上还没有「谁知道什么」可摊 —— 先有人听说、先有人以为对方知道，才有这张表。'));
     }
     const me = playerName();
@@ -316,7 +316,7 @@
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
       return '<div class="wj-empty">「所知」这一页缺注入符号（esc / sec / empty 由 ui/journal.js 提供）'
-        + ' —— 这是接线缺口，不是你知道得少。</div>';
+        + ' —— 这是这一面没接上，不是你知道得少。</div>';
     }
     const esc = ctx.esc, sec = ctx.sec, empty = ctx.empty;
     let html = '';
@@ -325,7 +325,7 @@
     const a1 = absenceOf('dormantLadder', 'engines/dormant-ladder.js', ['view']);
     if (a1) {
       html += sec('你知道的线', empty('「暗线阶梯」这一层缺席：' + a1.absent
-        + ' —— 这不是你什么都不知道，是接线缺口。'));
+        + ' —— 这不是你什么都不知道，是这一面没接上。'));
     } else {
       let v = null, err = '';
       try { v = WA.dormantLadder.view(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
@@ -360,7 +360,7 @@
             + '<span>' + esc(meta.filter(Boolean).join(' · ')) + '</span></li>';
         }).join('');
         html += sec('你知道的线（' + items.length + '）',
-          (rows ? '<ul class="wj-list wj-know">' + rows + '</ul>' : empty('引擎在场，但没有你能看见的暗线。'))
+          (rows ? '<ul class="wj-list wj-know">' + rows + '</ul>' : empty('眼下没有你看得见暗线。'))
           + '<p class="wj-hint">' + esc(quota) + '</p>');
       }
     }
@@ -369,7 +369,7 @@
     const a2 = absenceOf('misbelief', 'engines/misbelief.js', ['view']);
     if (a2) {
       html += sec('你以为的', empty('「误信账」这一层缺席：' + a2.absent
-        + ' —— 这不是你判断都对，是接线缺口。'));
+        + ' —— 这不是你判断都对，是这一面没接上。'));
     } else {
       const me = playerName();
       if (!me) {
@@ -384,7 +384,7 @@
           // actor-missing 等拒收码原样念：它说的是「这一层里没有你的记录」，不是「你没有误信」。
           const why = mv && mv.reason ? String(mv.reason) : 'no-return';
           html += sec('你以为的', empty('「误信账」没有给出你的条目（reason: ' + esc(why) + '）'
-            + ' —— 引擎按人说事，这条拒收码说的是「没记过你」，不是「你想的都对」。'));
+            + ' —— 引擎按人说事，这条拒绝原因说的是「没记过你」，不是「你想的都对」。'));
         } else {
           const all = Array.isArray(mv.beliefs) ? mv.beliefs : [];
           const live = all.filter(function (x) { return x && !x.corrected; });
@@ -400,7 +400,7 @@
           }).join('');
           html += sec('你以为的（' + live.length + '）',
             (rows ? '<ul class="wj-list wj-know">' + rows + '</ul>'
-              : empty('引擎在场，也没有你还没纠正的判断。'))
+              : empty('你目前没有还没纠正的判断。'))
             + '<p class="wj-hint">其中 ' + esc(String(wrong)) + ' 条已被证实是错的'
             + '（错的只剩还没被纠正的才会列在上面）。</p>');
         }

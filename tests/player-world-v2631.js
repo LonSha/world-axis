@@ -172,7 +172,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /接线缺口/.test(r.html);
+    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这一面没接上/.test(r.html);
   } catch (e) { return false; }
 }
 function critRejectCodeShown(code) {
@@ -180,7 +180,7 @@ function critRejectCodeShown(code) {
     const all = makeAll();
     all.festivalFair = stdView({ ret: { ok: false, reason: 'store-unavailable' } });
     const r = render(code, { all: all });
-    return /store-unavailable/.test(r.html) && !/引擎在场，这城里没摆过摊/.test(r.html);
+    return /store-unavailable/.test(r.html) && !/这城里没摆过摊。/.test(r.html);
   } catch (e) { return false; }
 }
 function critEscActuallyUsed(code) {
@@ -263,17 +263,17 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /接线缺口/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
   });
   // 缺席时不得落进空态句（全页面 13 块都缺席 ⇒ 不应出现任何「引擎在场」类句子）
   const r0 = render(code, { all: null });
-  a(!/引擎在场/.test(r0.html), 'C16 十五块全缺席时一句「引擎在场」都不许出现');
+  a(!/这城里没摆过摊。/.test(r0.html), 'C16 十五块全缺席时不许出现「在场但空」的空态句（缺席与空态不同形）');
   // 在场但空 ⇒ 空态句（与缺席区分）
   const allEmpty = makeAll();
   allEmpty.festivalFair = stdView({ base: { stalls: 0, open: 0, rows: [] } });
   const r1 = render(code, { all: allEmpty });
-  a(/引擎在场，这城里没摆过摊/.test(r1.html) && !/festival-fair\.js/.test(r1.html),
+  a(/这城里没摆过摊。/.test(r1.html) && !/festival-fair\.js/.test(r1.html),
     'C17 在场但空 ⇒ 空态句，且不点名文件（缺席与空态不同形）');
 }
 
@@ -295,7 +295,7 @@ console.log('E 注入面');
   const code = read(PAGE_REL);
   const WA = loadPage(code);
   const html = WA.playerWorldPage.page({}, {});
-  a(/缺注入符号/.test(html) && /接线缺口/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说接线缺口');
+  a(/缺注入符号/.test(html) && /这一面没接上/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说这一面没接上');
   a(!/<section>/.test(html), 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerWorldPage.VERSION === '2.631.0', 'E3 页面自述版本 = 2.631.0');
   a(Array.isArray(WA.playerWorldPage.IDS) && WA.playerWorldPage.IDS.length === 17, 'E4 IDS 导出十七块 id（v2.647.0 起含 seats / repair；v2.651.0 起含 faces38 / crowd38）');
@@ -316,17 +316,17 @@ console.log('N 负控制');
     return code.split(from).join(to);
   }
   // N1：删掉「接线缺口」字样 ⇒ 缺席判据必须变红
-  const b1 = brokenAll('接线缺口', '缺件', 7);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十三台引擎 + 说接线缺口');
-  a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红（缺「接线缺口」不再被认）');
+  const b1 = brokenAll('这一面没接上', '缺件', 7);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十三台引擎 + 说这一面没接上');
+  a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红（缺「这一面没接上」不再被认）');
   // N2：删掉 ok!==true 分支 ⇒ 拒收码判据必须变红
   //   v2.647.0：锚点从 `if (v.ok !== true) {` 收窄成「那一行 + 紧跟的 why 取法」两行 ——
   //   第十四块（势力席位）里也有一处同形的 `if (v.ok !== true) {`，只看单行会命中 2 次，
   //   「恰中 1 次」这条自我核对就失效了。收窄后仍只中一次，判据的力度不变。
   const b2 = broken("if (v.ok !== true) {\n      const why = v.reason || v.hint || 'no-return';",
     "if (false) {\n      const why = v.reason || v.hint || 'no-return';");
-  a(critRejectCodeShown(code) === true, 'N2a 原版：拒收码原样念');
-  a(critRejectCodeShown(b2) === false, 'N2b 破坏后：拒收码判据必须红');
+  a(critRejectCodeShown(code) === true, 'N2a 原版：拒绝原因原样念');
+  a(critRejectCodeShown(b2) === false, 'N2b 破坏后：拒绝原因判据必须红');
   // N3：把 listOf 的 esc 去掉 ⇒ 转义判据必须变红
   const b3 = broken("'<li><b>' + esc(String(t == null", "'<li><b>' + String(t == null");
   a(critEscActuallyUsed(code) === true, 'N3a 原版：行标题真的过 esc');
@@ -360,18 +360,18 @@ console.log('N 负控制');
   //   读口补齐后要判的正是三件事：念得出数／念不出数（如实说念不出）／没有读口（旧话还在）。
   const scFull = { view: function () { return { ok: true, agents: 2, exposed: 1, exposureThreshold: 80, deadDrops: 1, pendingLetters: 3, lettersDropped: 5, lettersRetrieved: 2 }; } };
   const hM1 = render(code, { all: Object.assign({}, makeAll(), { shadowCouncil: scFull }) }).html;
-  a(/密议：代理 2 名/.test(hM1), 'M1 有读口：代理数原样搬（代理 2 名）');
-  a(/越线 1 \/ 阈 80/.test(hM1), 'M1b 有读口：越线数与阈值原样搬（越线 1 / 阈 80）');
-  a(/死信箱 1 处 · 待取密信 3 封/.test(hM1), 'M1c 有读口：死信箱与待取密信原样搬（1 处 / 3 封）');
-  a(!/没有读口/.test(hM1), 'M1d 有读口时不再念「没有读口」那句缺口话（旧话只在真缺时出现）');
+  a(/密议：代理 2 名/.test(hM1), 'M1 有这一面：代理数原样搬（代理 2 名）');
+  a(/越线 1 \/ 阈 80/.test(hM1), 'M1b 有这一面：越线数与阈值原样搬（越线 1 / 阈 80）');
+  a(/死信箱 1 处 · 待取密信 3 封/.test(hM1), 'M1c 有这一面：死信箱与待取密信原样搬（1 处 / 3 封）');
+  a(!/没有这一面/.test(hM1), 'M1d 有这一面时不再念「没有这一面」那句缺口话（旧话只在真缺时出现）');
   const scThrow = { view: function () { throw new Error('boom'); } };
   const hM2 = render(code, { all: Object.assign({}, makeAll(), { shadowCouncil: scThrow }) }).html;
   // M2 的负控制判的是「不拿零冒充读数」，不是「不含那句诚实文案」——
   //   后者会跟页面自己写的「不是「还没有密议」」自咬（首版就是这么假红的）。
-  a(/读口念不出数/.test(hM2) && !/代理 [0-9]+ 名/.test(hM2), 'M2 读口抛错：明说念不出数，且 html 里不出现任何代理数（零不许冒充读数）');
+  a(/这一面念不出数/.test(hM2) && !/代理 [0-9]+ 名/.test(hM2), 'M2 这一面抛错：明说念不出数，且 html 里不出现任何代理数（零不许冒充读数）');
   const scWriteOnly = { infiltrateAgent: function () { return { ok: true }; } };
   const hM3 = render(code, { all: Object.assign({}, makeAll(), { shadowCouncil: scWriteOnly }) }).html;
-  a(/没有读口/.test(hM3), 'M3 只有写口：仍如实念「在场但没有读口」（缺口不因为补了口就假装从没存在）');
+  a(/没有这一面/.test(hM3), 'M3 只有写口：仍如实念「在场但没有这一面」（缺口不因为补了口就假装从没存在）');
   a(/代理 2 名/.test(hM1) && !/代理 2 名/.test(hM2), 'M4 三态互斥：同一句文案不会在两种状态下同时成立（否则判据恒真）');
 }
 

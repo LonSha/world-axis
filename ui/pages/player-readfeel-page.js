@@ -69,7 +69,7 @@
   function blockAttention(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.readerAttention.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -78,7 +78,7 @@
     let st = null, err = '';
     try { st = WA.readerAttention.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['算过', st.scored], ['挡下', st.refused], ['挤出去', st.evicted], ['最近档位', st.lastBand]
     ]) + faultsLine(ctx, st));
@@ -86,7 +86,7 @@
   function blockConfusion(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.readerConfusion.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -95,7 +95,7 @@
     let st = null, err = '';
     try { st = WA.readerConfusion.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['改过口', st.switched], ['重了', st.dup], ['挡下', st.refused], ['探过', st.probes], ['最近档位', st.lastBand]
     ]) + faultsLine(ctx, st));
@@ -103,7 +103,7 @@
   function blockRecall(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.recallCue.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -112,7 +112,7 @@
     let st = null, err = '';
     try { st = WA.recallCue.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['拼过', st.composed], ['挡下', st.refused], ['没盖到', st.uncovered], ['丢掉', st.dropped], ['最近条数', st.lastCount]
     ]) + faultsLine(ctx, st));
@@ -120,7 +120,7 @@
   function blockReward(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.rewardLag.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -129,7 +129,7 @@
     let st = null, err = '';
     try { st = WA.rewardLag.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['记过', st.noted], ['重了', st.dup], ['挡下', st.refused], ['探过', st.probes], ['最近档位', st.lastBand]
     ]) + faultsLine(ctx, st));
@@ -137,7 +137,7 @@
   function blockThread(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.threadVisibility.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -146,7 +146,7 @@
     let st = null, err = '';
     try { st = WA.threadVisibility.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['算过', st.scored], ['挡下', st.refused], ['探过', st.probes], ['最近等级', st.lastGrade]
     ]) + faultsLine(ctx, st));
@@ -154,7 +154,7 @@
   function blockJargon(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.jargonDebt.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -163,7 +163,7 @@
     let st = null, err = '';
     try { st = WA.jargonDebt.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['记过', st.noted], ['重了', st.dup], ['挡下', st.refused], ['查过', st.queries], ['最近欠账', st.lastDebt]
     ]) + faultsLine(ctx, st));
@@ -171,7 +171,7 @@
   function blockDirector(ctx) {
     const cf = BLOCKS[6];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.directorPlanLog.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -180,7 +180,7 @@
     let st = null, err = '';
     try { st = WA.directorPlanLog.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['记过', st.noted], ['重了', st.dup], ['挡下', st.refused], ['挤出去', st.evicted], ['读过楼层', st.readFloors]
     ]) + faultsLine(ctx, st));
@@ -188,7 +188,7 @@
   function blockArchive(ctx) {
     const cf = BLOCKS[7];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.archiveHide.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -197,7 +197,7 @@
     let st = null, err = '';
     try { st = WA.archiveHide.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['计划过', st.plans], ['能藏', st.hideable], ['留下了', st.kept], ['挡下', st.blocked]
     ]) + faultsLine(ctx, st));

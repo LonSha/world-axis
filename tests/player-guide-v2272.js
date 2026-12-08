@@ -44,7 +44,7 @@ const MAINTAINER_WORDS = [
   { re: /module\.exports/g, why: '内部模块机制' },
   { re: /\bWA\.[A-Za-z]/g, why: 'WA.* 命名空间是内部接口' },
   { re: /settingsBus|transact|localStorage|sizeAudit|injectBudget|capabilityTier/g, why: '内部实现名' },
-  { re: /冻结面|导出面|门禁|专锁|账本|基线表|拒收码/g, why: '维护者术语' },
+  { re: /冻结面|导出面|门禁|专锁|账本|基线表|拒绝原因/g, why: '维护者术语' },
   { re: /\bARTIFACT|FROZEN\d|MAX_HISTORY\b/g, why: '内部常量' }
 ];
 

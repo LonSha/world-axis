@@ -92,7 +92,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /接线缺口/.test(r.html)
+    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这一面没接上/.test(r.html)
       && CELLS.every(c => r.html.indexOf(c[2]) >= 0);
   } catch (e) { return false; }
 }
@@ -101,7 +101,7 @@ function critRejectCodeShown(code) {
     const all = makeAll();
     all.commonsGovernance = { commonsProjection: function () { return { ok: false, reason: 'bucket-unavailable' }; } };
     const r = render(code, { all: all });
-    return /bucket-unavailable/.test(r.html) && !/引擎在场，但/.test(r.html);
+    return /bucket-unavailable/.test(r.html) && !/还没有一处互助会立起来/.test(r.html);
   } catch (e) { return false; }
 }
 function critEmptyNotAbsent(code) {
@@ -109,7 +109,7 @@ function critEmptyNotAbsent(code) {
     const all = makeAll();
     all.riskPooling = { riskPoolingProjection: function () { return { ok: true, poolCount: 0, totalCapital: 0, totalPaidOut: 0, pools: [] }; } };
     const r = render(code, { all: all });
-    return /引擎在场，但一处互助会也没立/.test(r.html) && !/risk-pooling\.js/.test(r.html);
+    return /还没有一处互助会立起来/.test(r.html) && !/risk-pooling\.js/.test(r.html);
   } catch (e) { return false; }
 }
 function critEscActuallyUsed(code) {
@@ -183,23 +183,23 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /接线缺口/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
   });
   const r0 = render(code, { all: null });
-  a(!/引擎在场/.test(r0.html), 'C7 六块全缺席时一句「引擎在场」都不许出现');
+  a(!/还没有一处互助会立起来|还没有一部章程立起来/.test(r0.html), 'C7 六块全缺席时不许出现「在场但空」的空态句');
   const allReject = makeAll();
   allReject.roleConflict = { roleConflictProjection: function () { return { ok: false, reason: 'ledger-unavailable' }; } };
   const r3 = render(code, { all: allReject });
-  a(/ledger-unavailable/.test(r3.html), 'C8 拒收码原样念（不翻译成「没有」）');
+  a(/ledger-unavailable/.test(r3.html), 'C8 拒绝原因原样念（不翻译成「没有」）');
   const allThrow = makeAll();
   allThrow.knowledgePractice = { knowledgePracticeProjection: function () { throw new Error('boom-craft'); } };
   const r4 = render(code, { all: allThrow });
-  a(/boom-craft/.test(r4.html) && /不是没人会手艺/.test(r4.html), 'C9 读口抛错 ⇒ 念错误文本且仍说「不是没人会手艺」');
+  a(/boom-craft/.test(r4.html) && /不是没人会手艺/.test(r4.html), 'C9 这一面抛错 ⇒ 念错误文本且仍说「不是没人会手艺」');
   const allRaw = makeAll();
   allRaw.commonsGovernance = { commonsProjection: function () { return null; } };
   const r5 = render(code, { all: allRaw });
-  a(/读口没有返回值/.test(r5.html) && /不是没有公产/.test(r5.html), 'C10 返回 null ⇒ 说「读口没有返回值」而不是 0');
+  a(/这一面没有返回内容/.test(r5.html) && /不是没有公产/.test(r5.html), 'C10 返回 null ⇒ 说「这一面没有返回内容」而不是 0');
   const allPartial = makeAll();
   allPartial.commonsGovernance = { /* 少了 commonsProjection */ };
   const r6 = render(code, { all: allPartial });
@@ -219,7 +219,7 @@ console.log('E 注入面');
 {
   const WA = loadPage(read(PAGE_REL));
   const html = WA.playerCivicPage.page({}, {});
-  a(/缺注入符号/.test(html) && /接线缺口/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说接线缺口');
+  a(/缺注入符号/.test(html) && /这一面没接上/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说这一面没接上');
   a(html.indexOf('人口与劳力') < 0, 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerCivicPage.VERSION === '2.633.0', 'E3 页面自述版本 = 2.633.0');
   a(Array.isArray(WA.playerCivicPage.IDS) && WA.playerCivicPage.IDS.length === 6
@@ -240,18 +240,18 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 ≥ ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('接线缺口', '缺件', 6);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名六台引擎 + 说接线缺口');
+  const b1 = brokenAll('这一面没接上', '缺件', 6);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名六台引擎 + 说这一面没接上');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
-  const rejLine = "if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('读口拒收（' + ctx.esc(nz(v.reason)) + '）—— 这条拒收码说的是「没量到」，不是没有公产。'";
+  const rejLine = "if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没量到」，不是没有公产。'";
   const b2 = broken(rejLine, rejLine.replace('if (v.ok !== true)', 'if (false)'));
-  a(critRejectCodeShown(code) === true, 'N2a 原版：拒收码原样念');
-  a(critRejectCodeShown(b2) === false, 'N2b 破坏后：拒收码判据必须红');
+  a(critRejectCodeShown(code) === true, 'N2a 原版：拒绝原因原样念');
+  a(critRejectCodeShown(b2) === false, 'N2b 破坏后：拒绝原因判据必须红');
   const b3 = broken("return '<li>' + ctx.esc(String(x == null ? '—' : x)) + '</li>';",
     "return '<li>' + String(x == null ? '—' : x) + '</li>';");
   a(critEscActuallyUsed(code) === true, 'N3a 原版：清单行真的过 esc');
   a(critEscActuallyUsed(b3) === false, 'N3b 破坏后：转义判据必须红（注入口真的会被咬住）');
-  const b4 = broken('引擎在场，但一处互助会也没立。', '引擎在场。');
+  const b4 = broken('还没有一处互助会立起来。', '还没有互助会。');
   a(critEmptyNotAbsent(code) === true, 'N4a 原版：在场但空 ⇒ 空态句且不点名文件');
   a(critEmptyNotAbsent(b4) === false, 'N4b 破坏后：空态判据必须红（缺席与空态不同形）');
   const b5 = broken("id: 'charter', ns: 'institutionalInertia'", "id: 'charterX', ns: 'institutionalInertia'");

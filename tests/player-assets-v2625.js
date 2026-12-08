@@ -60,7 +60,7 @@ function makeEngines(over) {
   const o = over || {};
   const mk = (name, api, payload) => {
     if (o[name] === false) return null;               // 缺席
-    if (o[name] === 'throw') {                        // 读口抛错
+    if (o[name] === 'throw') {                        // 这一面抛错
       const t = {};
       Object.keys(api).forEach(k => { t[k] = function () { throw new Error('boom-' + name); }; });
       return t;
@@ -285,7 +285,7 @@ console.log('E 注入面');
   Object.keys(e).forEach(k => { WA[k] = e[k]; });
   const h = WA.playerAssetsPage.page({}, {});
   a(/缺注入符号/.test(h), 'E1 ctx 缺 esc/sec ⇒ 可见降级行');
-  a(/接线缺口/.test(h), 'E2 并说明这是接线缺口');
+  a(/这一面没接上/.test(h), 'E2 并说明这是这一面没接上');
   a(!/结余/.test(h), 'E3 降级时不做半渲染（不出一半数据）');
 }
 
@@ -297,7 +297,7 @@ console.log('F 拒收面');
   const e = makeEngines({ pawnRedemption: 'throw' });
   Object.keys(e).forEach(k => { WA[k] = e[k]; });
   const h = WA.playerAssetsPage.page({}, makeCtx());
-  a(/当票读不出来/.test(h), 'F1 读口抛错 ⇒ 写「读不出来」');
+  a(/当票读不出来/.test(h), 'F1 这一面抛错 ⇒ 写「读不出来」');
   a(/threw/.test(h), 'F2 原样带出 reason（threw）');
   a(!/在押当票/.test(h), 'F3 抛错时不出一半数据');
 
@@ -367,7 +367,7 @@ function withBroken(mutator, fn) {
     "if (!WA.playerAssetsPage || typeof WA.playerAssetsPage.page !== 'function') {",
     "if (false) {");
   a(brokenJ !== jr, 'N3 破坏锚点（journal 的 pageAssets 守卫）命中');
-  a(/身家这一页缺席/.test(jr), 'N3b 原源码里守卫的降级文案在位');
+  a(/return empty\('身家暂时打不开，请稍后再试。'\)/.test(jr), 'N3b 缺少身家页时提示重试');
   const shaJ1 = crypto.createHash('sha256').update(read(JOURNAL_REL)).digest('hex');
   a(shaJ0 === shaJ1, 'N3c journal 真源码 sha256 还原');
 }

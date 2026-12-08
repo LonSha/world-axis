@@ -78,7 +78,7 @@
   function blockDeep(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.deepClean.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -87,7 +87,7 @@
     let st = null, err = '';
     try { st = WA.deepClean.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['冻结过', st.frozen], ['扫过', st.scanned], ['备过', st.prepared],
       ['审过', st.reviewed], ['落过', st.applied], ['挡下', st.blocked]
@@ -96,7 +96,7 @@
   function blockHide(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.autoHide.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -105,7 +105,7 @@
     let st = null, err = '';
     try { st = WA.autoHide.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['计划过', st.planned], ['藏过', st.hidden], ['撤回过', st.revoked],
       ['挤出去', st.evicted], ['挡下', st.blocked]
@@ -114,7 +114,7 @@
   function blockNote(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.communityNote.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -123,7 +123,7 @@
     let st = null, err = '';
     try { st = WA.communityNote.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['贴过', st.pushed], ['送到', st.delivered], ['有人看过', st.acked],
       ['覆盖过', st.covered], ['挤出去', st.evicted], ['挡下', st.blocked]
@@ -132,7 +132,7 @@
   function blockBoard(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.choiceBoard.getSettings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -141,7 +141,7 @@
     let st = null, err = '';
     try { st = WA.choiceBoard.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['挂上', st.mounts], ['卸下', st.unmounts], ['点过', st.clicks],
       ['确认过', st.confirms], ['选中', st.chosen], ['落过', st.applied]
@@ -152,7 +152,7 @@
   function blockCompact(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.compactTiming.settings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -161,7 +161,7 @@
     let st = null, err = '';
     try { st = WA.compactTiming.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['算过时机', st.plans], ['折过', st.folds], ['押着', st.holds], ['没到', st.nones]
     ]) + (Number(st.bad) > 0
@@ -171,7 +171,7 @@
   function blockDefer(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.deferToken.settings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -180,7 +180,7 @@
     let st = null, err = '';
     try { st = WA.deferToken.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['排上', st.scheduled], ['真跑了', st.fired], ['已过期', st.stale],
       ['被取消', st.cancelled], ['抛了', st.threw], ['排成序', st.serialed]
@@ -189,7 +189,7 @@
   function blockDream(ctx) {
     const cf = BLOCKS[6];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.dreamSettle.settings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -198,7 +198,7 @@
     let st = null, err = '';
     try { st = WA.dreamSettle.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['筛过', st.screened], ['太短', st.tooShort], ['只会套模板', st.templateOnly],
       ['能过', st.passed], ['盖过印', st.stamped]
@@ -209,7 +209,7 @@
   function blockScrub(ctx) {
     const cf = BLOCKS[7];
     const a = absenceOf(cf.ns, cf.file);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + '；这是这一面没接上。'));
     let set = null;
     try { set = WA.ephemeralScrub.settings(); } catch (e) {
       return paint(ctx, cf.title, ctx.empty('开关读不出来（' + ctx.esc(errOf(e)) + '）；这是读不出来。'));
@@ -218,7 +218,7 @@
     let st = null, err = '';
     try { st = WA.ephemeralScrub.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）；这是读不出来。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值；这是读不出来。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容；这是读不出来。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['登记过', st.registered], ['扫过', st.scrubs], ['去掉的字数', st.removedTotal],
       ['没找到的', st.missingTotal], ['多扫的', st.overMatchTotal], ['挤出去', st.evicted]

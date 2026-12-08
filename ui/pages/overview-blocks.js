@@ -533,8 +533,7 @@
     };
 
     READERS.forEach(function (sp) {
-      let sum = '未装载';
-      let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
+      let sum, note;
       // v2.623.0 实测修复（首帧窗口）：文档写着「缺席即缺席」，但首版**无条件调 read()**，
       //   引擎不在场时抛出 TypeError，被下面的 catch 兜成「读取失败 + JS 报错原文」——
       //   玩家在惰性档补装前那几十毫秒看到的是
@@ -545,8 +544,8 @@
       var __eng = WA[sp.ns];
       if (!__eng || typeof __eng.view !== 'function') {
         bad = true;
-        sum = '未装载';
-        note = 'WA.' + sp.ns + ' 不在场（首帧惰性档尚未补装）：如实写缺席，不补默认读数';
+        sum = '暂不可用';
+        note = '稍后再来查看。';
       } else try {
         const v = sp.read();
         const r = FORMAT[sp.ns](v);
@@ -554,7 +553,7 @@
       } catch (e) {
         bad = true;
         sum = '读取失败';
-        note = esc(e && e.message ? e.message : String(e));
+        note = '暂时读不到这项记录。';
       }
       const cls = /休眠|未|无/.test(sum) ? 'wa-dim' : '';
       rows.push('<div class="wa-kv"><span>' + esc(sp.label) + '</span>'
@@ -611,29 +610,29 @@
     // 每行怎么从 view() 的读数里说一句话。取不到就如实写「未…」，不编。
     const FORMAT = {
       stageSession: function (v) {
-        if (!v.enabled) return { sum: '休眠', note: '开关关着（action-desk 的 stage.* 路由仍可调用）' };
-        if (!v.sessions.length) return { sum: '未开场', note: '还没有 begin 过任何小剧场' };
+        if (!v.enabled) return { sum: '休眠', note: '已在设置中关闭' };
+        if (!v.sessions.length) return { sum: '未开场', note: '还没有开始小剧场' };
         const a = v.active;
         const arch = v.sessions.filter(function (s) { return s.state === 'archived'; }).length;
         return {
           sum: a ? ('演绎中：' + a.title) : '无进行中',
           note: '会话 ' + v.sessions.length + ' 段 · 已存档 ' + arch
-            + ' · 回收索引 ' + v.trash.count
+            + ' · 已移入回收站 ' + v.trash.count
             + (a ? (' · 已进行 ' + a.blocks + ' 块') : '')
         };
       },
       memoryRelay: function (v) {
-        if (!v.enabled) return { sum: '休眠', note: '开关关着（action-desk 的 relay.* 路由仍可调用）' };
+        if (!v.enabled) return { sum: '休眠', note: '已在设置中关闭' };
         const targets = Object.keys(v.attached || {});
         const n = targets.reduce(function (a, k) { return a + v.attached[k].length; }, 0);
-        if (!v.relays || !v.relays.length) return { sum: '无摘要', note: '还没有 compose 过跨聊天摘要' };
+        if (!v.relays || !v.relays.length) return { sum: '无摘要', note: '还没有聊天摘要' };
         return {
-          sum: '摘要 ' + v.relays.length + ' 条 / 挂载 ' + n,
-          note: '挂到 ' + targets.length + ' 段聊天 · <b>只传摘要，不合并原文</b>'
+          sum: '摘要 ' + v.relays.length + ' 条 · 已分享 ' + n,
+          note: '已分享给 ' + targets.length + ' 段聊天 · <b>只传摘要，不合并原文</b>'
         };
       },
       chatRecycle: function (v) {
-        if (!v.enabled) return { sum: '休眠', note: '开关关着（action-desk 的 recycle.* 路由仍可调用）' };
+        if (!v.enabled) return { sum: '休眠', note: '已在设置中关闭' };
         const locked = v.items.filter(function (it) { return it.locked; }).length;
         if (!v.count) return { sum: '回收站空', note: '没有移入过聊天文件' };
         return {
@@ -649,8 +648,8 @@
     };
 
     READERS.forEach(function (sp) {
-      let sum = '未装载';
-      let note = 'WA.' + sp.ns + ' 不在场：本块如实写缺席，不补默认读数';
+      let sum = '暂不可用';
+      let note = '稍后再来查看。';
       // v2.623.0 实测修复（首帧窗口）：文档写着「缺席即缺席」，但首版**无条件调 read()**，
       //   引擎不在场时抛出 TypeError，被下面的 catch 兜成「读取失败 + JS 报错原文」——
       //   玩家在惰性档补装前那几十毫秒看到的是
@@ -661,8 +660,8 @@
       var __eng = WA[sp.ns];
       if (!__eng || typeof __eng.view !== 'function') {
         bad = true;
-        sum = '未装载';
-        note = 'WA.' + sp.ns + ' 不在场（首帧惰性档尚未补装）：如实写缺席，不补默认读数';
+        sum = '暂不可用';
+        note = '稍后再来查看。';
       } else try {
         const v = sp.read();
         const r = FORMAT[sp.ns](v);
@@ -670,7 +669,7 @@
       } catch (e) {
         bad = true;
         sum = '读取失败';
-        note = esc(e && e.message ? e.message : String(e));
+        note = '暂时读不到' + esc(sp.label) + '的记录。';
       }
       const cls = /休眠|未|无/.test(sum) ? 'wa-dim' : '';
       rows.push('<div class="wa-kv"><span>' + esc(sp.label) + '</span>'
@@ -678,15 +677,10 @@
         + '<div class="wa-dim" style="font-size:11px;margin:-2px 0 4px 0;">' + note + '</div>');
     });
 
-    return foldCard('V23 缝合线', rows.length + ' 项 <span class="wa-dim">（三缝同屏 · 只读）</span>',
-      '<div class="wa-card"><div class="wa-card-h">V23 缝合线：异空间三缝读数（只读）</div>'
+    return foldCard('聊天记录', rows.length + ' 项',
+      '<div class="wa-card">'
       + rows.join('')
-      + '<div class="wa-hint">三件事各自答一个问题：<b>现在在演哪一段</b>（小剧场会话）、'
-      + '<b>这段聊天知道多少别处的事</b>（跨聊天摘要）、<b>回收站还能再装几个</b>（文件上限 10）。<br>'
-      + '三件都必须说清的两条硬边界：<b>记忆互通只传摘要，不合并两份完整聊天</b>；'
-      + '<b>回收站超限时最旧且未锁定的会被彻底删除</b> —— 所以重要聊天请先在列表里锁定，'
-      + '而本块<b>只负责读数，不替你锁定、也不替你删除</b>。<br>'
-      + '「休眠」是开关关着（设置页可开），「未装载」是模块本身不在场 —— 两件事分开写。</div></div>', bad);
+      + '<div class="wa-hint">聊天间只分享摘要，不合并原文。回收站超限时，最旧且未锁定的聊天会被彻底删除。</div></div>', bad);
   }
 
   // v2.416.0（EXV24 十项同屏）：V24 民生日志聚合块。与 v23StitchBlock 同一条契约逐字同源：
@@ -908,8 +902,8 @@
           const pr = dg.present || {};
           const on = ['localGrid', 'spatialTopology', 'geoTracker', 'atlas'].filter(function (k) { return pr[k]; });
           const mg = dg.mirror || {};
-          bridgeLine = '<div class="wa-kv"><span>缝合层</span><span>' + on.length + '/4 引擎在场'
-            + (mg.absent ? ' · 拓扑缺席' : ' · 已投影 ' + (mg.venues || 0) + ' 场所 / ' + (mg.nodes || 0) + ' 节点')
+          bridgeLine = '<div class="wa-kv"><span>空间连通</span><span>' + on.length + '/4 项可用'
+            + (mg.absent ? ' · 暂无地点关系' : ' · 已记录 ' + (mg.venues || 0) + ' 场所 / ' + (mg.nodes || 0) + ' 节点')
             + '</span></div>';
         }
       } catch (e3) { bridgeLine = ''; }

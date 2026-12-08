@@ -127,7 +127,7 @@ function critNamesEnginesWhenAbsent(code) {
   try {
     const r = render(code, { ladder: null, mis: null });
     return /engines\/dormant-ladder\.js/.test(r.html) && /engines\/misbelief\.js/.test(r.html)
-      && /接线缺口/.test(r.html) && !/没有你能看见的暗线/.test(r.html)
+      && /这一面没接上/.test(r.html) && !/没有你能看见的暗线/.test(r.html)
       && !/没有你还没纠正的判断/.test(r.html);
   } catch (e) { return false; }
 }
@@ -209,8 +209,8 @@ console.log('A 接线面');
   a(/const WA = window\.WorldAxis = window\.WorldAxis \|\| \{\};/.test(pg),
     'A12 页面用标准别名形态（module-cycle 的 ALIAS_RE 只认这个写法）');
   a(/WA\.playerKnowPage = \{/.test(pg) && /page: page/.test(pg), 'A13 导出面是 { VERSION, page }');
-  a(/WA\.dormantLadder\.view\(\)/.test(pg), 'A14 暗线读口走字面形态 WA.dormantLadder.view()');
-  a(/WA\.misbelief\.view\(\{ id: me \}\)/.test(pg), 'A15 误信读口走字面形态 WA.misbelief.view({ id: me })');
+  a(/WA\.dormantLadder\.view\(\)/.test(pg), 'A14 暗线这一面走字面形态 WA.dormantLadder.view()');
+  a(/WA\.misbelief\.view\(\{ id: me \}\)/.test(pg), 'A15 误信这一面走字面形态 WA.misbelief.view({ id: me })');
   a(!/store\.transact/.test(pg) && !/registerModule/.test(pg),
     'A16 页面不写 store、不登记模块（零写的最硬一条）');
   a(!/localStorage/.test(pg), 'A17 页面不裸碰 localStorage');
@@ -250,7 +250,7 @@ console.log('C 缺口面');
   const r1 = render(read(PAGE_REL), { ladder: null, mis: null });
   a(/engines\/dormant-ladder\.js/.test(r1.html), 'C1 暗线引擎缺席 ⇒ 点名 engines/dormant-ladder.js');
   a(/engines\/misbelief\.js/.test(r1.html), 'C2 误信引擎缺席 ⇒ 点名 engines/misbelief.js');
-  a(/接线缺口/.test(r1.html), 'C3 并说明这是接线缺口');
+  a(/这一面没接上/.test(r1.html), 'C3 并说明这是这一面没接上');
   a(!/没有你能看见的暗线/.test(r1.html) && !/没有你还没纠正的判断/.test(r1.html),
     'C4 缺席时**不得**说「没有…」（「没装载」与「是空的」必须长得不一样）');
   const r2 = render(read(PAGE_REL), { ladder: makeLadder({ ret: { enabled: false, items: [], block: null } }) });
@@ -263,7 +263,7 @@ console.log('C 缺口面');
   const r5 = render(read(PAGE_REL), { mis: makeMis({ throws: true }) });
   a(/读不出来/.test(r5.html) && /boom-mis/.test(r5.html), 'C9 误信 view 抛错 ⇒ 报「读不出来」带原文');
   const r6 = render(read(PAGE_REL), { mis: makeMis({ ret: { ok: false, reason: 'actor-missing' } }) });
-  a(/actor-missing/.test(r6.html), 'C10 拒收码原样念（actor-missing）');
+  a(/actor-missing/.test(r6.html), 'C10 拒绝原因原样念（actor-missing）');
   a(/不是「你想的都对」/.test(r6.html), 'C11 并明说这不是「你想的都对」');
   const r7 = render(read(PAGE_REL), { name: '' });
   a(/拿不到你的名字/.test(r7.html), 'C12 拿不到 name1 ⇒ 明说拿不到');
@@ -280,9 +280,9 @@ console.log('D 零写面');
 {
   const lad = makeLadder(), mis = makeMis();
   const r = render(read(PAGE_REL), { ladder: lad, mis: mis });
-  a(lad.calls === 1, 'D1 暗线读口恰好调 1 次（实 ' + lad.calls + '）');
-  a(mis.calls === 1, 'D2 误信读口恰好调 1 次（实 ' + mis.calls + '）');
-  a(!!mis.lastSpec && mis.lastSpec.id === '旅人', 'D3 误信读口拿到的是玩家名（不是空 id）');
+  a(lad.calls === 1, 'D1 暗线这一面恰好调 1 次（实 ' + lad.calls + '）');
+  a(mis.calls === 1, 'D2 误信这一面恰好调 1 次（实 ' + mis.calls + '）');
+  a(!!mis.lastSpec && mis.lastSpec.id === '旅人', 'D3 误信这一面拿到的是玩家名（不是空 id）');
   a(!/store\.get|store\.transact/.test(read(PAGE_REL)), 'D4 源码里没有 store 调用点');
   a(!/wj-btn/.test(read(PAGE_REL)), 'D5 全页零控件（只读，不给「标记/纠正」按钮）');
 }
@@ -291,7 +291,7 @@ console.log('E 注入面');
 {
   const r = render(read(PAGE_REL), { ctx: {} });
   a(/缺注入符号/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
-  a(/接线缺口/.test(r.html), 'E2 并说明这是接线缺口');
+  a(/这一面没接上/.test(r.html), 'E2 并说明这是这一面没接上');
   a(!/你知道的线/.test(r.html), 'E3 降级时不做半渲染');
 }
 // ══════════════ F 两向面 ══════════════
@@ -310,7 +310,7 @@ console.log('F 两向面');
   const r3 = render(read(PAGE_REL), {
     mis: makeMis({ ret: { ok: true, id: '旅人', wrong: 0, beliefs: [] } })
   });
-  a(/没有你还没纠正的判断/.test(r3.html), 'F5 真的空表才说「没有」（与缺席分开）');
+  a(/你目前没有还没纠正的判断/.test(r3.html), 'F5 真的空表才说「没有」（与缺席分开）');
   a(/其中 0 条已被证实是错的/.test(r3.html), 'F6 0 条也明说（不给读者留空）');
   const r4 = render(read(PAGE_REL), { ladder: makeLadder({ ret: { enabled: true, items: [{ id: 'y', title: '没来路的线', state: '听闻' }], block: null } }) });
   a(/没标来路/.test(r4.html), 'F7 side 缺失 ⇒ 说「没标来路」而不是编一个');
@@ -358,8 +358,8 @@ function withBroken(mutator, fn) {
   const r5 = withBroken(
     src => src.replace("const why = mv && mv.reason ? String(mv.reason) : 'no-return';", "const why = 'no-return';"),
     critActorMissingReadsCode);
-  a(r5.changed, 'N5a 破坏锚点（拒收码原样念）命中');
-  a(r5.out === false, 'N5 破坏后 C10「拒收码原样念」判据必须现形');
+  a(r5.changed, 'N5a 破坏锚点（拒绝原因原样念）命中');
+  a(r5.out === false, 'N5 破坏后 C10「拒绝原因原样念」判据必须现形');
 }
 // ══════════════ 汇总 ══════════════
 console.log('\n通过 ' + PASS + ' / 失败 ' + FAIL);

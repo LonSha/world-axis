@@ -81,32 +81,29 @@
   function page(s, ctx) {
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
-      return '<div class="wj-empty">存档这一页缺注入符号（esc / sec / empty 由 ui/journal.js 提供）'
-        + ' —— 这是接线缺口，不是你没有存过档。</div>';
+      return '<div class="wj-empty">存档页暂时打不开，请稍后再试。</div>';
     }
     const esc = ctx.esc, sec = ctx.sec, empty = ctx.empty;
     // ② 引擎缺席 ⇒ 点名。绝不能渲染成「还没有存档」。
     if (!WA.checkpoints || typeof WA.checkpoints.list !== 'function' || typeof WA.checkpoints.save !== 'function') {
-      return empty('存档这一页缺席（engines/checkpoints.js 未装载）—— 这不是你没有存过档，是接线缺口。');
+      return empty('存档功能暂不可用，请稍后再试。');
     }
     // ── 水位（stat 是只读面；抛错不吞）──
     let st = null;
     try { st = (typeof WA.checkpoints.stat === 'function') ? WA.checkpoints.stat() : null; }
     catch (e) {
-      return empty('存档水位读不出来（' + esc(String((e && (e.message || e)) || 'unknown'))
-        + '）—— 这是读不出来，不是没有存档。');
+      return empty('暂时读不到存档数量，请稍后再试。');
     }
     // ── 槽位表 ──
     let ls = null;
     try { ls = WA.checkpoints.list(); }
     catch (e) {
-      return empty('存档列表读取时抛错（' + esc(String((e && (e.message || e)) || 'unknown'))
-        + '）—— 这是读不出来，不是没有存档。');
+      return empty('暂时读不到存档列表，请稍后再试。');
     }
-    if (!ls || typeof ls !== 'object') {
-      return empty('存档列表没有返回值 —— 这是读不出来，不是没有存档。');
+    if (!ls || !Array.isArray(ls.slots)) {
+      return empty('存档列表暂时无法显示。');
     }
-    const slots = Array.isArray(ls.slots) ? ls.slots : [];
+    const slots = ls.slots;
 
     let html = '';
     // ── 水位行：三件事分开报（「满了」与「还剩几格」是两句不同的话）──
@@ -121,35 +118,32 @@
       if (over > 0) {
         // 历史超额手动档（旧口径挤进来的、或玩家把上限改小了）：不静默清理，如实报。
         html += '<p class="wj-hint wj-hint-hot">有 ' + esc(String(over))
-          + ' 份手动档超出上限（旧版遗留或上限被改小）—— 引擎不替你删，请自己决定删哪份。</p>';
+          + ' 份手动档超出上限。不会自动删除，请自己决定删哪份。</p>';
       }
       if (st.libErr) {
-        html += '<p class="wj-hint wj-hint-hot">存档库读取出错（' + esc(String(st.libErr))
-          + '）—— 下面的表可能不是真相。</p>';
+        html += '<p class="wj-hint wj-hint-hot">存档数量可能不准确。</p>';
       }
     }
     // ls.ok === false 且带 err：库读不出来（与「库是空的」不同）
-    if (ls.ok !== true && ls.err) {
-      html += '<p class="wj-hint wj-hint-hot">存档库读不出来（' + esc(String(ls.err))
-        + '）—— 这不是你没有存过档。</p>';
+    if (ls.ok !== true && slots.length) {
+      html += '<p class="wj-hint wj-hint-hot">存档列表可能不完整。</p>';
     }
 
     // ── 存一档：名字交给引擎判（本页不校验空名，引擎的 missing-fields 更准）──
     html += sec('存一档',
       '<div class="wj-field"><input class="wj-input" id="wj-sv-name" type="text" maxlength="' + MAX_NAME
-      + '" placeholder="这一档叫什么（最多 ' + MAX_NAME + ' 字）" aria-label="存档名字"/>'
+      + '" placeholder="存档名称（最多 ' + MAX_NAME + ' 字）" aria-label="存档名字"/>'
       + '<button type="button" class="wj-btn" data-wj="save-now">存</button></div>'
-      + '<p class="wj-hint">存档写在独立库里（不在世界状态里）—— 恢复世界不会连带抹掉这份清单。</p>');
+      + '<p class="wj-hint">恢复进度后，其他存档仍会保留。</p>');
 
     // ── 槽位表 ──
     if (!slots.length) {
       // 空表**有两种**：库读得出来（真没存过）与库读不出来（不知道有没有）。
       // 后者落进「还没有存档」就是骗人 —— 玩家会以为自己没存过，去重存一份把证据盖掉。
-      if (ls.ok !== true && ls.err) {
-        html += sec('存档', empty('存档表读不出来（' + esc(String(ls.err))
-          + '）—— 这不是你没有存过档，是这张表没拿到。'));
+      if (ls.ok !== true || (st && st.libErr)) {
+        html += sec('存档', empty('暂时读不到存档列表，请稍后再试。'));
       } else {
-        html += sec('存档', empty('还没有存档（库读得出来，是空的）。'));
+        html += sec('存档', empty('还没有存档。'));
       }
     } else {
       const rows = slots.map(function (x) {
@@ -174,15 +168,14 @@
         return '<li><b>' + esc(name) + '</b>'
           + (x.auto === true ? '<em class="wj-tag">自动</em>' : '')
           + '<span>' + esc(meta.join(' · ')) + '</span>'
-          + (id ? '' : '<i>（这一档没有 id，本页动不了它）</i>')
+          + (id ? '' : '<i>（这份存档暂时无法恢复或删除）</i>')
           + btns + '</li>';
       }).join('');
       html += sec('存档（' + slots.length + '）', '<ul class="wj-list wj-saves">' + rows + '</ul>');
     }
 
     // ── 知会玩家：这一页不做什么 ──
-    html += '<p class="wj-hint">恢复会换掉当前世界，删掉不可撤销 —— 两个都要点两次（第一次只上膛）。'
-      + '分支 / 两档对比 / 导出导入 / 版本迁移不在这一页，在完整面板的存档区。</p>';
+    html += '<p class="wj-hint">恢复会换掉当前世界。删除后无法找回，两个操作都需要再次确认。</p>';
     return html;
   }
   // v2.644.0：把「哪一档」的取数口收回到**渲染方**。原先 ui/journal.js 自己

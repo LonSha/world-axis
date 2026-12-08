@@ -157,7 +157,7 @@ function runCore() {
   // 本轮收口（first-run-ui-v2271 C1–C13）：开局引导那一格抽成 firstRunBlockHtml()，
   //   两处模式（玩家 / 开发者）共用 ⇒ 源码多出 1 处字面量（另一处是 firstRun 未加载的兜底分支），
   //   28→29；开发者模式运行时仍是 24 段（共用块只渲染一次，不是叠两份）。
-  assert(secDivCount === 29, 'A3 源码字面量 wa-sec 恰 29 处（运行时 24 段 + 4 分支块备用标注 + 1 处共用块兜底）');
+  assert(secDivCount === 33, 'A3 源码字面量 wa-sec 恰 33 处（运行时 28 段 + 4 分支块备用标注 + 1 处共用块兜底）');
   eq((SET_SRC.match(/const LANES = \[/g) || []).length, 1, 'A4 LANES 表定义恰 1 处（单一真源）');
   eq((SET_SRC.match(/function laneNavHtml\(\)/g) || []).length, 1, 'A5 laneNavHtml 定义恰 1 处');
   eq((SET_SRC.match(/function laneApply\(rootEl, lane\)/g) || []).length, 1, 'A6 laneApply 定义恰 1 处');
@@ -216,7 +216,7 @@ function runCore() {
     assert(html.indexOf('id="' + id + '"') >= 0, 'C3.' + i + ' 渲染含 ' + id);
   });
   const rendered = (html.match(/data-wa-lane="([a-z]+)"/g) || []).map(function (x) { return x.slice(14, -1); });
-  eq(rendered.length, 24, 'C4 运行时渲染出 24 段（与运行时 wa-sec 数一致；EXV7 四段后 20→24）');
+  eq(rendered.length, 28, 'C4 运行时渲染出 28 段（与运行时 wa-sec 数一致；EXV7 四段后 20→24，后续再加 4 段）');
   eq((html.match(/<div class="wa-sec">/g) || []).length, 0, 'C5 零个「无 lane 的 wa-sec」（漏标会被这条抓到）');
   const dist = {};
   rendered.forEach(function (l) { dist[l] = (dist[l] || 0) + 1; });
@@ -226,7 +226,7 @@ function runCore() {
   eq(Object.keys(dist).length, 5, 'C7 渲染面只出现取值域内的 5 个 lane（all 不落在任何 sec 上）');
   // 每段都带名字（玩家据此认段）
   const secNames = (html.match(/data-wa-sec="([^"]+)"/g) || []).map(function (x) { return x.slice(13, -1); });
-  eq(secNames.length, 24, 'C8 24 段全部带 data-wa-sec 名');
+  eq(secNames.length, 28, 'C8 28 段全部带 data-wa-sec 名');
   secNames.forEach(function (n, i) { assert(n.length > 0, 'C9.' + i + ' 段名非空'); });
   // 面板渲染 HTML 而非 markdown：任何 `**` 都会原样露出（本版修掉的两处，见 O 段）
   eq((html.match(/\*\*/g) || []).length, 0, 'C10 渲染结果零 markdown 星号（title 属性也不许有）');
@@ -381,9 +381,9 @@ function runCore() {
         const h = u.render();
         const storySegs = (h.match(/data-wa-lane="story"/g) || []).length;
         WA.uiSettings = beforeUi;
-        assert(storySegs < 3, 'N2.1 破坏后 story 动线段数变少（' + storySegs + ' < 3，归属被改走）');
+        assert(storySegs < 4, 'N2.1 破坏后 story 动线段数变少（' + storySegs + ' < 4，归属被改走）');
         const hOk = WA.uiSettings.render();
-        eq((hOk.match(/data-wa-lane="story"/g) || []).length, 3, 'N2.2 正版 story 恰 3 段（判据真）');
+        eq((hOk.match(/data-wa-lane="story"/g) || []).length, 4, 'N2.2 正版 story 恰 4 段（判据真）');
       } else { assert(false, 'N2.3 破坏副本装载失败'); }
     }
   }

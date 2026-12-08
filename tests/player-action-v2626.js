@@ -187,7 +187,7 @@ function critOnlyReadyHasButton(code) {
 function critNamesEngineWhenAbsent(code) {
   try {
     const r = render(code, null);
-    return /engines\/action-desk\.js/.test(r.html) && /接线缺口/.test(r.html)
+    return /engines\/action-desk\.js/.test(r.html) && /这一面没接上/.test(r.html)
       && !/暂无可用行动/.test(r.html) && !/现在能做/.test(r.html);
   } catch (e) { return false; }
 }
@@ -299,9 +299,9 @@ console.log('A 接线面');
       'A15 只对 ready 动手（别的档位当场不执行 —— 点了才知道不行比先告诉更伤）');
     a(/idempotencyKey/.test(blk) && /mode: 'execute'/.test(blk), 'A16 带 idempotencyKey 调 workbench execute');
     a(/const key = 'wj:' \+ stamp \+ ':' \+ who \+ ':' \+ actionId;/.test(blk),
-      'A17 幂等键是「世界刻度 + who + actionId」的稳定拼法（随机数会让重试变成第二笔世界写）');
+      'A17 重复不叠加键是「世界刻度 + who + actionId」的稳定拼法（随机数会让重试变成第二笔世界写）');
     a(!/Math\.random\(/.test(blk), 'A18 分支内不用随机数做键');
-    a(/r\.duplicated === true/.test(blk), 'A19 幂等回执（duplicated）显式告知玩家');
+    a(/r\.duplicated === true/.test(blk), 'A19 重复不叠加回执（duplicated）显式告知玩家');
     a(/reason \|\| r\.refusal/.test(blk), 'A20 拒收原样念码（reason / refusal 都不翻译）');
     a(/r\.phrase/.test(blk), 'A21 actFromScene 层的人话（phrase）也带出来');
     // A22–A24：写入口必须是**导出面**上的那一个。这是 inventory 门禁现场咬出的真缺陷：
@@ -381,7 +381,7 @@ console.log('C 缺口面（缺席 ≠ 没事可做）');
   // C1–C4：actionDesk 整个不在场
   const r1 = render(pageCode, null);
   a(/engines\/action-desk\.js/.test(r1.html), 'C1 缺席时**点名**引擎文件');
-  a(/接线缺口/.test(r1.html), 'C2 并说明这是接线缺口');
+  a(/这一面没接上/.test(r1.html), 'C2 并说明这是这一面没接上');
   a(!/现在能做/.test(r1.html) && !/做不了/.test(r1.html), 'C3 缺席时不出任何档位段');
   a(!/暂无可用行动|没有可做的事/.test(r1.html), 'C4 绝不渲染成「暂无可用行动」（把缺口伪装成好消息）');
 
@@ -441,7 +441,7 @@ console.log('E 注入面');
 {
   const r = render(pageCode, makeDesk(), { ctx: {} });
   a(/缺注入符号/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
-  a(/接线缺口/.test(r.html), 'E2 并说明这是接线缺口');
+  a(/这一面没接上/.test(r.html), 'E2 并说明这是这一面没接上');
   a(!/现在能做/.test(r.html), 'E3 降级时不做半渲染（不出一半数据）');
 }
 
@@ -505,7 +505,7 @@ console.log('G 打点面（追查链 + 账本）');
   // G1–G3：追查链缺席 ⇒ 点名引擎，且绝不渲染成「没人查你」
   const g0 = render(pageCode, makeDesk(), { livelihood: makeLivelihood(100) });
   a(/engines\/pursuit-chain\.js/.test(g0.html), 'G1 追查链缺席 ⇒ 点名 engines/pursuit-chain.js');
-  a(/接线缺口/.test(g0.html), 'G2 并说明这是接线缺口（不是没人盯着你）');
+  a(/这一面没接上/.test(g0.html), 'G2 并说明这是这一面没接上（不是没人盯着你）');
   a(!/此刻一条追查链都没有/.test(g0.html), 'G3 缺席时不说「一条链都没有」（把缺口伪装成平安）');
 
   // G4–G8：正常现场（一条在查 + 一条已收网 / 结余 100 / 单价 10）
@@ -656,7 +656,7 @@ function withBroken(mutator, fn) {
   const bj = jr.replace(
     "const key = 'wj:' + stamp + ':' + who + ':' + actionId;",
     "const key = 'wj:' + Math.random();");
-  a(bj !== jr, 'N4a 破坏锚点（稳定幂等键）命中');
+  a(bj !== jr, 'N4a 破坏锚点（稳定重复不叠加键）命中');
   a(/Math\.random\(/.test(bj), 'N4b 破坏版里出现随机数 ⇒ A17/A18 判据会现形');
 
   // ── N5–N8：OPV37-09（打点面）的四条负控制 ───────────────────────────

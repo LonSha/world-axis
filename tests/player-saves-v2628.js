@@ -111,10 +111,10 @@ function render(code, ck, opt) {
   return { WA: WA, html: WA.playerSavesPage.page({}, o.ctx || makeCtx()) };
 }
 // ══════════════ 判据（同时被 N 组复用）：真源码版应满足 ══════════════
-function critNamesEngineWhenAbsent(code) {
+function critUnavailable(code) {
   try {
     const r = render(code, null);
-    return /engines\/checkpoints\.js/.test(r.html) && /接线缺口/.test(r.html)
+    return /存档功能暂不可用/.test(r.html) && !/engines|未装载/.test(r.html)
       && !/还没有存档/.test(r.html) && !/手动档 /.test(r.html);
   } catch (e) { return false; }
 }
@@ -133,7 +133,7 @@ function critLibErrShown(code) {
       stat: { slots: 0, manual: 0, autoSlotsUsed: 0, manualLimit: 12, manualFree: 12, manualOver: 0, libErr: 'parse-threw' },
       list: { ok: false, err: 'parse-threw', count: 0, slots: [] }
     }));
-    return /存档库读不出来/.test(r.html) && /parse-threw/.test(r.html);
+    return /存档数量可能不准确/.test(r.html) && !/parse-threw/.test(r.html);
   } catch (e) { return false; }
 }
 function critOverWarned(code) {
@@ -153,7 +153,7 @@ function critUnreadableNotEmpty(code) {
       stat: { slots: 0, manual: 0, autoSlotsUsed: 0, manualLimit: 12, manualFree: 12, manualOver: 0, libErr: 'parse-threw' },
       list: { ok: false, err: 'parse-threw', count: 0, slots: [] }
     }));
-    return !/还没有存档/.test(r.html) && /存档表读不出来/.test(r.html);
+    return !/还没有存档/.test(r.html) && /暂时读不到存档列表/.test(r.html);
   } catch (e) { return false; }
 }
 // ══════════════ A 接线面 ══════════════
@@ -213,7 +213,7 @@ console.log('A 接线面');
   a(/const WA = window\.WorldAxis = window\.WorldAxis \|\| \{\};/.test(pg),
     'A13 页面用标准别名形态（module-cycle-gate 的 ALIAS_RE 只认这一种）');
   a(/WA\.checkpoints\.list\(\)/.test(pg) && /WA\.checkpoints\.stat\(\)/.test(pg),
-    'A14 只调 stat() / list() 两个读口（字面形态）');
+    'A14 只调 stat() / list() 两个这一面（字面形态）');
   a(!/\.transact\(|setItem\(|saveSettings\(/.test(pg), 'A15 页面不写 store / 不落盘 / 不改设置');
   a(!/checkpoints\.save\(|checkpoints\.restore\(|checkpoints\.remove\(/.test(pg),
     'A16 页面自己不调三个写口（写全在接线层，渲染零副作用）');
@@ -238,7 +238,7 @@ console.log('A 接线面');
       'A23 第一次点只上膛（不调引擎），第二次才执行');
     a(/WA\.checkpoints\.restore\(id, \{\}\)/.test(b), 'A24 恢复走导出面 restore(id, opts)');
     a(/WA\.checkpoints\.remove\(id\)/.test(b), 'A25 删除走导出面 remove(id)');
-    a(/reason\) \|\| 'unknown'/.test(b), 'A26 拒收码原样念（不翻译成「失败了」）');
+    a(/reason\) \|\| 'unknown'/.test(b), 'A26 拒绝原因原样念（不翻译成「失败了」）');
     a(/orphans/.test(b), 'A27 删档后如实报悬空父链（引擎不替你补，本层也不瞒）');
   }
 }
@@ -266,7 +266,7 @@ const pageCode = read(PAGE_REL);
   // 空表：库读得出来、就是没档
   const r2 = render(pageCode, makeCk({ stat: { slots: 0, manual: 0, autoSlotsUsed: 0, manualLimit: 12, manualFree: 12, manualOver: 0, libErr: null },
     list: { ok: true, err: null, count: 0, slots: [] } }));
-  a(/还没有存档（库读得出来，是空的）/.test(r2.html), 'B12 空表说「库读得出来，是空的」（与缺席 / 读不出区分）');
+  a(/还没有存档。/.test(r2.html), 'B12 读取成功且列表为空');
   a(/手动档 0 \/ 12/.test(r2.html), 'B13 空表也给水位');
 }
 
@@ -274,27 +274,27 @@ const pageCode = read(PAGE_REL);
 console.log('C 缺口面');
 {
   const r1 = render(pageCode, null);
-  a(/engines\/checkpoints\.js/.test(r1.html), 'C1 引擎缺席 ⇒ 点名 engines/checkpoints.js');
-  a(/接线缺口/.test(r1.html), 'C2 并说明这是接线缺口');
+  a(critUnavailable(pageCode), 'C1 存档功能不可用');
+  a(!/engines|未装载/.test(r1.html), 'C2 不显示实现细节');
   a(!/还没有存档/.test(r1.html) && !/暂无/.test(r1.html),
     'C3 缺席时**不得**说「还没有存档 / 暂无」（「没装载」与「库是空的」必须长得不一样）');
   a(!/手动档 /.test(r1.html), 'C4 缺席时不做半渲染');
   const r2 = render(pageCode, makeCk({ statThrows: true }));
-  a(/存档水位读不出来/.test(r2.html) && /boom-stat/.test(r2.html),
-    'C5 stat 抛错 ⇒ 报「水位读不出来」并带原始错误文本');
+  a(/暂时读不到存档数量/.test(r2.html) && !/boom-stat/.test(r2.html),
+    'C5 计数异常时说明数量不可读');
   const r3 = render(pageCode, makeCk({ listThrows: true }));
-  a(/存档列表读取时抛错/.test(r3.html) && /boom-list/.test(r3.html),
-    'C6 list 抛错 ⇒ 报「读取时抛错」并带原文');
+  a(/暂时读不到存档列表/.test(r3.html) && !/boom-list/.test(r3.html),
+    'C6 列表异常时说明列表不可读');
   const r4 = render(pageCode, makeCk({ list: 'nope' }));
-  a(/没有返回值/.test(r4.html), 'C7 list 返回非对象 ⇒ 报「没有返回值」');
+  a(/存档列表暂时无法显示/.test(r4.html), 'C7 无效列表不冒充空列表');
   const r5 = render(pageCode, makeCk({
     stat: { slots: 0, manual: 0, autoSlotsUsed: 0, manualLimit: 12, manualFree: 12, manualOver: 0, libErr: 'parse-threw' },
     list: { ok: false, err: 'parse-threw', count: 0, slots: [] }
   }));
-  a(/存档库读不出来（parse-threw）/.test(r5.html), 'C8 ls.ok=false 带 err ⇒ 报「库读不出来」');
-  a(/这不是你没有存过档/.test(r5.html), 'C9 并明说这不是「没存过」');
+  a(/暂时读不到存档列表/.test(r5.html) && !/parse-threw/.test(r5.html), 'C8 存档读取失败');
+  a(/请稍后再试/.test(r5.html), 'C9 读取失败提示重试');
   a(!/还没有存档/.test(r5.html), 'C10 读不出来不得落进「还没有存档」的口径');
-  a(/下面的表可能不是真相/.test(r5.html), 'C11 stat.libErr 时提醒表可能不是真相');
+  a(/存档数量可能不准确/.test(r5.html), 'C11 标出不可信的数量');
 }
 
 // ══════════════ D 零写面 ══════════════
@@ -316,8 +316,8 @@ console.log('D 零写面');
 console.log('E 注入面');
 {
   const r = render(pageCode, makeCk(), { ctx: {} });
-  a(/缺注入符号/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
-  a(/接线缺口/.test(r.html), 'E2 并说明这是接线缺口');
+  a(/存档页暂时打不开/.test(r.html), 'E1 页面无法显示');
+  a(!/缺注入|未装载|ui[/]/.test(r.html), 'E2 不显示内部名称');
   a(!/手动档 /.test(r.html), 'E3 降级时不做半渲染');
 }
 
@@ -337,7 +337,7 @@ console.log('F 两向面');
     list: { ok: true, err: null, count: 1, slots: [{ name: '没有 id 的孤儿档', scope: 'global', at: 0 }] }
   }));
   a(/没有 id 的孤儿档/.test(r1.html), 'F6 缺 id 的槽位照列（不静默吞掉）');
-  a(/本页动不了它/.test(r1.html), 'F7 缺 id 时如实说明动不了');
+  a(/暂时无法恢复或删除/.test(r1.html), 'F7 无标识时说明不能操作');
   a(!/data-wj="restore-save"/.test(r1.html) && !/data-wj="remove-save"/.test(r1.html),
     'F8 缺 id 不给按钮（点了也只会拿到 reason:missing-fields）');
   // 集合外的 scope 原样回显
@@ -379,7 +379,7 @@ function withBroken(mutator, fn) {
 {
   const r1 = withBroken(
     src => src.replace("if (!WA.checkpoints || typeof WA.checkpoints.list !== 'function' || typeof WA.checkpoints.save !== 'function') {", 'if (false) {'),
-    critNamesEngineWhenAbsent);
+    critUnavailable);
   a(r1.changed, 'N1a 破坏锚点（引擎缺席守卫）命中');
   a(r1.out === false, 'N1 破坏后 C1「点名引擎」判据必须现形');
 
@@ -391,8 +391,8 @@ function withBroken(mutator, fn) {
 
   const r3 = withBroken(
     src => src.replace(
-      "if (ls.ok !== true && ls.err) {\n      html += '<p class=\"wj-hint wj-hint-hot\">存档库读不出来（'",
-      "if (false) {\n      html += '<p class=\"wj-hint wj-hint-hot\">存档库读不出来（'"),
+      "if (st.libErr) {",
+      "if (false) {"),
     critLibErrShown);
   a(r3.changed, 'N3a 破坏锚点（库读不出来那段）命中');
   a(r3.out === false, 'N3 破坏后 C8「库读不出来」判据必须现形');
@@ -405,8 +405,8 @@ function withBroken(mutator, fn) {
   // 空表两分那一段：把「读不出来」的守卫关掉，它就会落回「还没有存档」。
   const r5 = withBroken(
     src => src.replace(
-      "      if (ls.ok !== true && ls.err) {\n        html += sec('存档', empty('存档表读不出来（'",
-      "      if (false) {\n        html += sec('存档', empty('存档表读不出来（'"),
+      "if (ls.ok !== true || (st && st.libErr)) {",
+      "if (false) {"),
     critUnreadableNotEmpty);
   a(r5.changed, 'N5a 破坏锚点（空表两分）命中');
   a(r5.out === false, 'N5 破坏后 C10「读不出来不得说没存过」判据必须现形');

@@ -63,7 +63,7 @@
   function page(state, ctx) {
     const c = ctx || {};
     if (typeof c.esc !== 'function' || typeof c.sec !== 'function') {
-      return '<div class="wj-empty">「我的」这一页缺注入符号（esc/sec 未注入）—— 这不是没有内容，是接线缺口。</div>';
+      return '<div class="wj-empty">「我的」暂时打不开，请稍后再试。</div>';
     }
     const esc = c.esc;
     const sec = c.sec;
@@ -73,15 +73,15 @@
     //      tests/module-cycle-gate.js 的读面只认字面形态，用中间变量会被判成「产品源没人读」，
     //      报「ns 面漂移（未登记的一对一差）：playerLedger（static-only）」。
     if (!WA.playerLedger || typeof WA.playerLedger.entries !== 'function') {
-      return empty('玩家簿子还没装载（engines/player-ledger.js 不在场）—— 这不是「你什么都没记」，是读数缺口。');
+      return empty('暂时读不到你的簿子，请稍后再试。');
     }
     const st = (typeof WA.playerLedger.stats === 'function') ? WA.playerLedger.stats() : null;
     if (st && st.ok === false && st.reason === 'engine-absent') {
-      return empty('簿子台面不在场（player-deck 未装载）：连该翻哪几本都问不到。');
+      return empty('暂时读不到簿子清单，请稍后再试。');
     }
     const e = WA.playerLedger.entries({ limit: PER_PAGE });
     if (!e || e.ok === false) {
-      return empty('簿子读不出来（' + esc((e && e.reason) || 'unknown') + '）。');
+      return empty('暂时读不到簿子里的记录。');
     }
 
     const total = Number(e.total) || 0;
@@ -91,11 +91,11 @@
     // 抬头：这一页答「我这一路记了多少东西、哪几本还活着」。
     const hero = '<div class="wj-hero wj-hero-sm"><div class="wj-kicker">我的簿子</div>'
       + '<div class="wj-title">共 ' + esc(total) + ' 条'
-      + (st && st.ok ? '，' + esc(st.filled) + ' 本活着' : '') + '</div></div>';
+      + (st && st.ok ? '，' + esc(st.filled) + ' 本有记录' : '') + '</div></div>';
 
     const listHtml = rows.length
       ? rows.map(function (x) { return rowHtml(x, esc); }).join('')
-      : empty('你还没记下什么。「此刻」页的输入行可以开始记 —— 待办、线索、记仇、心愿都能写。');
+      : failed.length ? '' : empty('你还没记下什么。「此刻」页的输入行可以开始记 —— 待办、线索、记仇、心愿都能写。');
 
     const moreHtml = total > rows.length
       ? '<p class="wj-hint">还有 ' + esc(total - rows.length) + ' 条没在这一屏（一次最多 ' + esc(PER_PAGE) + ' 条）。</p>'
@@ -107,9 +107,7 @@
       : '';
 
     const failHtml = failed.length
-      ? '<p class="wj-hint">这几本读不出来：'
-        + esc(failed.map(function (f) { return f.book + '（' + f.reason + '）'; }).join('、'))
-        + ' —— 其余照常显示。</p>'
+      ? '<p class="wj-hint">有 ' + failed.length + ' 本簿子暂时读不到，其余照常显示。</p>'
       : '';
 
     // v2.625.0（R305 SNS-4 / OP-8·OP-9）：叙事现场三行 —— 读数与工具诊断面同源

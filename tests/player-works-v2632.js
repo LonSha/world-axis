@@ -120,7 +120,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /接线缺口/.test(r.html);
+    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这一面没接上/.test(r.html);
   } catch (e) { return false; }
 }
 /** 「在场但空」与「缺席」必须不同形：有句空态、不点名文件。 */
@@ -129,7 +129,7 @@ function critEmptyNotAbsent(code) {
     const all = makeAll();
     all.worldClock = { view: function () { return { enabled: true, authorityOrder: [] }; } };
     const r = render(code, { all: all });
-    return /引擎在场，但没登记任何时辰来源/.test(r.html) && !/world-clock\.js/.test(r.html);
+    return /还没有记下任何时辰来源/.test(r.html) && !/world-clock\.js/.test(r.html);
   } catch (e) { return false; }
 }
 function critRejectCodeShown(code) {
@@ -137,7 +137,7 @@ function critRejectCodeShown(code) {
     const all = makeAll();
     all.liaison = { view: function () { return { ok: false, reason: 'store-unavailable' }; } };
     const r = render(code, { all: all });
-    return /store-unavailable/.test(r.html) && !/引擎在场，这会儿没人在两处之间牵线/.test(r.html);
+    return /store-unavailable/.test(r.html) && !/这会儿没人在两处之间牵线/.test(r.html);
   } catch (e) { return false; }
 }
 function critEscActuallyUsed(code) {
@@ -219,15 +219,15 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /接线缺口/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
   });
   const r0 = render(code, { all: null });
-  a(!/引擎在场/.test(r0.html), 'C13 十二块全缺席时一句「引擎在场」都不许出现');
+  a(!/引擎在场|还没有记下/.test(r0.html), 'C13 十二块全缺席时不许出现「在场但空」的空态句');
   const allEmpty = makeAll();
   allEmpty.worldClock = { view: function () { return { enabled: true, authorityOrder: [] }; } };
   const r1 = render(code, { all: allEmpty });
-  a(/引擎在场，但没登记任何时辰来源/.test(r1.html) && !/world-clock\.js/.test(r1.html),
+  a(/还没有记下任何时辰来源/.test(r1.html) && !/world-clock\.js/.test(r1.html),
     'C14 在场但空 ⇒ 空态句，且不点名文件（缺席与空态不同形）');
   const allOff = makeAll();
   allOff.portal = { view: function () { return { enabled: false, channels: [], channelLabel: {} }; } };
@@ -236,11 +236,11 @@ console.log('C 缺口面');
   const allReject = makeAll();
   allReject.worldSingularity = { getSingularityState: function () { return { ok: false, refusal: 'owner-store-unavailable' }; } };
   const r3 = render(code, { all: allReject });
-  a(/owner-store-unavailable/.test(r3.html), 'C16 纪元块的拒收码原样念（ownerCall 拒收不翻译成好消息）');
+  a(/owner-store-unavailable/.test(r3.html), 'C16 纪元块的拒绝原因原样念（ownerCall 拒收不翻译成好消息）');
   const allThrow = makeAll();
   allThrow.costGuard = { view: function () { throw new Error('boom-cost'); } };
   const r4 = render(code, { all: allThrow });
-  a(/boom-cost/.test(r4.html) && /不是没花过/.test(r4.html), 'C17 读口抛错 ⇒ 念错误文本且仍说「不是没花过」');
+  a(/boom-cost/.test(r4.html) && /不是没花过/.test(r4.html), 'C17 这一面抛错 ⇒ 念错误文本且仍说「不是没花过」');
 }
 // ══════════════ D 零写面 ══════════════
 console.log('D 零写面');
@@ -258,7 +258,7 @@ console.log('E 注入面');
   const code = read(PAGE_REL);
   const WA = loadPage(code);
   const html = WA.playerWorksPage.page({}, {});
-  a(/缺注入符号/.test(html) && /接线缺口/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说接线缺口');
+  a(/缺注入符号/.test(html) && /这一面没接上/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行 + 说这一面没接上');
   a(!/<section>/.test(html), 'E2 降级时不半渲染（一块都不出）');
   a(WA.playerWorksPage.VERSION === '2.632.0', 'E3 页面自述版本 = 2.632.0');
   a(Array.isArray(WA.playerWorksPage.IDS) && WA.playerWorksPage.IDS.length === 12
@@ -279,17 +279,17 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 ≥ ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('接线缺口', '缺件', 12);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十二台引擎 + 说接线缺口');
+  const b1 = brokenAll('这一面没接上', '缺件', 12);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十二台引擎 + 说这一面没接上');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
-  const rejLine = "if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('读口拒收（' + ctx.esc(nz(v.reason || v.refusal)) + '）—— 这条拒收码说的是「没读到」，不是没人牵线。'";
+  const rejLine = "if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没人牵线。'";
   const b2 = broken(rejLine, rejLine.replace('if (v.ok !== true)', 'if (false)'));
-  a(critRejectCodeShown(code) === true, 'N2a 原版：拒收码原样念');
-  a(critRejectCodeShown(b2) === false, 'N2b 破坏后：拒收码判据必须红');
+  a(critRejectCodeShown(code) === true, 'N2a 原版：拒绝原因原样念');
+  a(critRejectCodeShown(b2) === false, 'N2b 破坏后：拒绝原因判据必须红');
   const b3 = broken("'<li><b>' + esc(String(t == null", "'<li><b>' + String(t == null");
   a(critEscActuallyUsed(code) === true, 'N3a 原版：行标题真的过 esc');
   a(critEscActuallyUsed(b3) === false, 'N3b 破坏后：转义判据必须红');
-  const b4 = broken('引擎在场，但没登记任何时辰来源。', '引擎在场。');
+  const b4 = broken('还没有记下任何时辰来源。', '还没记下任何时辰来源。');
   a(critEmptyNotAbsent(code) === true, 'N4a 原版：在场但空 ⇒ 空态句且不点名文件');
   a(critEmptyNotAbsent(b4) === false, 'N4b 破坏后：空态判据必须红（缺席与空态不同形）');
   const b5 = broken("id: 'cost', ns: 'costGuard'", "id: 'costX', ns: 'costGuard'");

@@ -174,7 +174,7 @@ function critNoFabricatedEntry(code) {
 function critNamesEngineWhenAbsent(code) {
   try {
     const r = render(code, null);
-    return /core\/unified-pending\.js/.test(r.html) && /接线缺口/.test(r.html)
+    return /core\/unified-pending\.js/.test(r.html) && /这一面没接上/.test(r.html)
       && !/没有待办/.test(r.html) && !/等你 /.test(r.html);
   } catch (e) { return false; }
 }
@@ -261,7 +261,7 @@ console.log('A 接线面');
     'A13 页面用标准别名形态（module-cycle-gate 的 ALIAS_RE 只认这一种；用 typeof 三元会让静态图看不见）');
   a(!/data-wj=/.test(pg), 'A14 页面文件里零 data-wj 写控件（本页只读 —— 这是契约①）');
   a(/WA\.unifiedPending\.collect\(\)/.test(pg),
-    'A15 只调 collect()（字面形态，且是纯读口）');
+    'A15 只调 collect()（字面形态，且是纯这一面）');
   a(!/\.transact\(|setItem\(|saveSettings\(/.test(pg), 'A16 页面不写 store / 不落盘 / 不改设置');
 }
 
@@ -278,7 +278,7 @@ const pageCode = read(PAGE_REL);
   a(/故事分支（1）/.test(h), 'B3 按源分组，组标题带条数与中文源名');
   a(/岔路/.test(h) && /往左还是往右/.test(h), 'B4 条目带 title 与 summary');
   a(/要紧/.test(h) && /该办/.test(h), 'B5 urgency 翻成中文标签（要紧 / 该办）');
-  a(/已接通（3）/.test(h), 'B6 hands 名单单列');
+  a(/现在能做（3）/.test(h), 'B6 hands 名单单列');
   a(/没接上（1）/.test(h) && /absent/.test(h) && /WA\.aftermath 不存在/.test(h),
     'B7 skipped 名单带 reason 与 detail（absent ≠ no-entry，不翻译）');
   // 组内排序：同一源里 medium 在前、high 在后 ⇒ 渲染必须 high 先
@@ -307,7 +307,7 @@ const pageCode = read(PAGE_REL);
   }));
   a(/世界此刻没有待办/.test(r4.html) && /2 个模块都接通/.test(r4.html),
     'B10 empty 态说「N 个模块都接通且正常读回，只是都没产出」');
-  a(/已接通（2）/.test(r4.html), 'B11 empty 态也给 hands 名单（三张名单不分态）');
+  a(/现在能做（2）/.test(r4.html), 'B11 empty 态也给 hands 名单（三张名单不分态）');
 }
 
 // ══════════════ C 缺口面 ══════════════
@@ -315,7 +315,7 @@ console.log('C 缺口面');
 {
   const r1 = render(pageCode, null);
   a(/core\/unified-pending\.js/.test(r1.html), 'C1 聚合器缺席 ⇒ 点名 core/unified-pending.js');
-  a(/接线缺口/.test(r1.html), 'C2 并说明这是接线缺口');
+  a(/这一面没接上/.test(r1.html), 'C2 并说明这是这一面没接上');
   a(!/没有待办/.test(r1.html) && !/暂无/.test(r1.html),
     'C3 缺席时**不得**说「没有待办 / 暂无」（「没装载」与「真没事」必须长得不一样）');
   a(!/世界在等你/.test(r1.html), 'C4 缺席时不做半渲染');
@@ -358,7 +358,7 @@ console.log('E 注入面');
 {
   const r = render(pageCode, makePending(), { ctx: {} });
   a(/缺注入符号/.test(r.html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
-  a(/接线缺口/.test(r.html), 'E2 并说明这是接线缺口');
+  a(/这一面没接上/.test(r.html), 'E2 并说明这是这一面没接上');
   a(!/世界在等你/.test(r.html), 'E3 降级时不做半渲染');
 }
 

@@ -77,7 +77,7 @@ function renderIn(dev) {
   if (orb && typeof orb.toggleAttribute !== 'function') orb.toggleAttribute = function () { };
   env.WA.mainDoc = dom;
   env.WA.ui = { devMode: function () { return dev; }, goPage: function () { } };
-  try { global.localStorage.setItem('worldaxis_journal_v1', JSON.stringify({ tab: 'people', tone: 'ink', size: 'm' })); } catch (e) { }
+  try { global.localStorage.setItem('worldaxis_journal_v1', JSON.stringify({ tab: 'people', tone: 'ink', size: 'l' })); } catch (e) { }
   const ctx = {
     window: { WorldAxis: env.WA }, document: dom, console: { log: function () { }, warn: function () { } },
     setTimeout: setTimeout, clearTimeout: clearTimeout, setInterval: setInterval, clearInterval: clearInterval,
@@ -106,6 +106,7 @@ let P = null, D = null;
 try { P = renderIn(false); } catch (e) { console.log('  ! 玩家档渲染抛错：' + (e && e.message)); }
 try { D = renderIn(true); } catch (e) { console.log('  ! 开发者档渲染抛错：' + (e && e.message)); }
 
+a(!!P && P.root.dataset.tone === 'paper' && P.root.dataset.size === 'l', '旧墨色偏好回到纸色，保留原有大字号');
 a(!!P && P.main === 10, 'A1 玩家档主栅格恰好 10 个（实 ' + (P ? P.main : 'null') + '）');
 a(!!P && P.more.length === 0, 'A2 玩家档不渲染折叠区（实 ' + (P ? P.more.length : 'null') + '）');
 a(!!D && D.main === 10, 'A3a 开发者档主栅格仍是 10 个（实 ' + (D ? D.main : 'null') + '）—— 日常页位置不随开关跳');

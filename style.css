@@ -1804,9 +1804,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
    暖墨底 · 纸色卡 · 单一灯火琥珀 · 衬线讲故事 · 无发光无玻璃
    ========================================================================== */
 #wa-journal{
-  --wj-ink:#15120e; --wj-paper:#1e1a15; --wj-paper-2:#29241d; --wj-line:rgba(232,220,200,.08); --wj-line-2:rgba(232,220,200,.14);
-  --wj-text:#ede5d7; --wj-text-2:#b0a491; --wj-text-3:#7d7262;
-  --wj-lamp:#d9a35b; --wj-lamp-dim:rgba(217,163,91,.12); --wj-ochre:#c06b4e; --wj-moss:#93a374;
+  --wj-ink:#f3ecdf; --wj-paper:#ebe2d2; --wj-paper-2:#ded2bc; --wj-line:rgba(60,45,25,.12); --wj-line-2:rgba(60,45,25,.22);
+  --wj-text:#1f1a13; --wj-text-2:#453b2e; --wj-text-3:#635745; --wj-lamp:#8f5518; --wj-lamp-dim:rgba(143,85,24,.14); --wj-ochre:#8f3d22; --wj-moss:#4c5738; color-scheme:light;
   --wj-serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,Georgia,serif;
   --wj-sans:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --wj-fs:13.5px; --wj-ease:cubic-bezier(.2,.8,.2,1);
@@ -1814,15 +1813,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
   -webkit-font-smoothing:antialiased;
 }
 #wa-journal[data-size="s"]{--wj-fs:12.5px} #wa-journal[data-size="l"]{--wj-fs:15px}
-#wa-journal[data-tone="paper"]{
-  --wj-ink:#f3ecdf; --wj-paper:#ebe2d2; --wj-paper-2:#e0d5c1; --wj-line:rgba(60,45,25,.10); --wj-line-2:rgba(60,45,25,.18);
-  --wj-text:#2b241b; --wj-text-2:#5e5242; --wj-text-3:#8d7f6b; --wj-lamp:#a8692a; --wj-lamp-dim:rgba(168,105,42,.12); --wj-ochre:#a4472c;
-}
 #wa-journal.wj-hidden{display:none}
 #wa-journal *{box-sizing:border-box}
 #wa-journal button{font:inherit; color:inherit}
 #wa-journal :focus-visible{outline:2px solid var(--wj-lamp); outline-offset:2px; border-radius:6px}
-#wa-journal .wj-scrim{position:absolute; inset:0; background:rgba(8,6,4,.5); animation:wj-fade .2s ease}
+#wa-journal .wj-scrim{position:absolute; inset:0; background:rgba(60,45,25,.24); animation:wj-fade .2s ease}
 #wa-journal .wj-sheet{position:absolute; right:20px; top:50%; transform:translateY(-50%);
   width:min(420px,calc(100vw - 32px)); height:min(700px,calc(100vh - 48px));
   background:var(--wj-ink); border:1px solid var(--wj-line-2); border-radius:16px;
@@ -1928,6 +1923,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 #wa-journal .wj-search{width:100%; margin-top:14px; padding:10px 14px; border-radius:10px; border:1px solid var(--wj-line); background:var(--wj-paper); color:var(--wj-text); font:inherit; outline:none}
 #wa-journal .wj-search:focus{border-color:var(--wj-lamp)}
 #wa-journal .wj-search::placeholder{color:var(--wj-text-3)}
+/* v2.652.1：`.wj-input` / `.wj-ta` 此前**一条样式规则都没有**（现场 grep 零命中），
+   于是输入框继承宿主（SillyTavern 深色主题）的底与字色 —— 纸色手札里冒出一块黑框。
+   这里按手札自己的纸色变量钉死底/边/字/占位，不再依赖宿主的 form 默认值。 */
+#wa-journal .wj-input,#wa-journal .wj-ta{flex:1 1 auto; min-width:0; width:100%; padding:9px 12px; border-radius:10px;
+  border:1px solid var(--wj-line-2); background:var(--wj-ink); color:var(--wj-text); font:inherit; outline:none;
+  -webkit-appearance:none; appearance:none; box-shadow:none}
+#wa-journal .wj-input:focus,#wa-journal .wj-ta:focus{border-color:var(--wj-lamp)}
+#wa-journal .wj-input::placeholder,#wa-journal .wj-ta::placeholder{color:var(--wj-text-3); opacity:1}
+#wa-journal .wj-ta{min-height:64px; resize:vertical; line-height:1.7}
+#wa-journal .wj-field > .wj-input{flex:1 1 auto; min-width:0}
+#wa-journal .wj-field > .wj-btn{width:auto; flex:none; margin:0 0 0 8px; padding:9px 16px; justify-content:center}
 #wa-journal .wj-card{background:var(--wj-paper); border:1px solid var(--wj-line); border-radius:12px; margin-bottom:8px; transition:border-color .15s}
 #wa-journal .wj-card[open]{border-color:var(--wj-line-2)}
 #wa-journal .wj-card summary{list-style:none; display:flex; align-items:center; gap:12px; padding:12px; cursor:pointer}
@@ -2004,9 +2010,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
    所有规则限定在 #wa-panel.wc 下：console.js 未装载时原样式不受影响。
    ========================================================================== */
 #wa-panel.wc{
-  --wc-ink:#14110d; --wc-side:#18140f; --wc-paper:#1e1a15; --wc-paper-2:#28231c; --wc-line:rgba(232,220,200,.08); --wc-line-2:rgba(232,220,200,.15);
-  --wc-text:#ece4d6; --wc-text-2:#ada18e; --wc-text-3:#7a6f60;
-  --wc-lamp:#d9a35b; --wc-lamp-dim:rgba(217,163,91,.12); --wc-ochre:#c06b4e; --wc-moss:#93a374; --wc-sky:#8fb3c4;
+  /* v2.652.1：面板与手札统一纸色 —— 此前面板是整块深墨（--wc-ink #14110d），从纸色手札点进面板会像「屏幕突然变深」。
+     同一处也把输入框的 !important 黑底解开（见下方 .wa-input 段），两处是同一个病。 */
+  --wc-ink:#f3ecdf; --wc-side:#ebe2d2; --wc-paper:#f7f1e6; --wc-paper-2:#e2d7c3; --wc-line:rgba(60,45,25,.12); --wc-line-2:rgba(60,45,25,.22);
+  --wc-text:#241d15; --wc-text-2:#514536; --wc-text-3:#6f6250;
+  --wc-lamp:#8f5518; --wc-lamp-dim:rgba(143,85,24,.14); --wc-ochre:#a4472c; --wc-moss:#4c5738; --wc-sky:#3f6b80;
   --wc-serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,Georgia,serif;
   --wc-sans:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --wc-mono:"JetBrains Mono","Cascadia Code",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -2015,7 +2023,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
   width:var(--wc-w) !important; height:var(--wc-h) !important; max-height:none !important;
   top:50% !important; left:50% !important; right:auto !important; bottom:auto !important; transform:translate(-50%,-50%);
   background:var(--wc-ink) !important; border:1px solid var(--wc-line-2) !important; border-radius:14px !important;
-  box-shadow:0 30px 90px rgba(0,0,0,.55) !important; backdrop-filter:none !important;
+  box-shadow:0 24px 60px rgba(60,45,25,.28) !important; backdrop-filter:none !important;
   display:grid !important; grid-template-columns:188px 1fr; grid-template-rows:auto auto auto 1fr;
   grid-template-areas:"head head" "side nav" "side search" "side body"; overflow:hidden; padding:0 !important;
 }

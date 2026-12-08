@@ -67,11 +67,11 @@
   function blockBatch(ctx) {
     const cf = BLOCKS[0];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没跑过，是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没跑过，是这一面没接上。'));
     let st = null, set = null, err = '';
     try { set = WA.historyBatch.getSettings(); st = WA.historyBatch.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没跑过。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是没跑过。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没跑过。'));
     if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）—— 关掉了，不是没跑过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['在账的批读计划', st.plans], ['真读过的段', st.reads],
@@ -81,11 +81,11 @@
   function blockThrottle(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没存过，是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没存过，是这一面没接上。'));
     let st = null, set = null, err = '';
     try { set = WA.saveThrottle.getSettings(); st = WA.saveThrottle.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没存过。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是没存过。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没存过。'));
     if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）—— 关掉了，不是没存过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['记过的脏键', st.noted], ['并掉的写', st.merged], ['真落盘次数', st.flushes],
@@ -95,11 +95,11 @@
   function blockProv(ctx) {
     const cf = BLOCKS[2];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没戳过，是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没戳过，是这一面没接上。'));
     let st = null, set = null, err = '';
     try { set = WA.historyProv.getSettings(); st = WA.historyProv.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没戳过。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是没戳过。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没戳过。'));
     if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）—— 关掉了，不是没戳过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['盖过的戳', st.stamped], ['验过的戳', st.verified],
@@ -109,11 +109,11 @@
   function blockReceipt(ctx) {
     const cf = BLOCKS[3];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没回过执，是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没回过执，是这一面没接上。'));
     let st = null, set = null, err = '';
     try { set = WA.modelReceipt.getSettings(); st = WA.modelReceipt.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没回过执。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是没回过执。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没回过执。'));
     if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）—— 关掉了，不是没回过执。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['记下的回执', st.records], ['对不上的', st.drifts], ['没带模型名的', st.respModelAbsent]
@@ -122,11 +122,11 @@
   function blockPin(ctx) {
     const cf = BLOCKS[4];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没钉过，是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没钉过，是这一面没接上。'));
     let st = null, set = null, err = '';
     try { set = WA.modelPin.getSettings(); st = WA.modelPin.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没钉过。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是没钉过。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没钉过。'));
     if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）—— 关掉了，不是没钉过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['钉住过', st.pins], ['解开过', st.unpins], ['核过', st.checks],
@@ -136,11 +136,11 @@
   function blockTimeline(ctx) {
     const cf = BLOCKS[5];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没计过，是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没计过，是这一面没接上。'));
     let st = null, set = null, err = '';
     try { set = WA.callTimeline.getSettings(); st = WA.callTimeline.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没计过。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是没计过。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没计过。'));
     if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）—— 关掉了，不是没计过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['在账的轮次', st.rounds], ['记的跨度', st.spans],
@@ -150,11 +150,11 @@
   function blockDegrade(ctx) {
     const cf = BLOCKS[6];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没审过，是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没审过，是这一面没接上。'));
     let st = null, set = null, err = '';
     try { set = WA.degradeAudit.getSettings(); st = WA.degradeAudit.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没审过。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是没审过。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没审过。'));
     if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）—— 关掉了，不是没审过。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['基线', st.baselines], ['审过', st.audits], ['掉速的', st.tpsDrops],
@@ -164,11 +164,11 @@
   function blockHints(ctx) {
     const cf = BLOCKS[7];
     const a = absenceOf(cf.ns, cf.file, cf.need);
-    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没给过提示，是接线缺口。'));
+    if (a) return paint(ctx, cf.title, ctx.empty('这条管道缺席：' + a + ' —— 不是没给过提示，是这一面没接上。'));
     let st = null, set = null, err = '';
     try { set = WA.sourceHints.getSettings(); st = WA.sourceHints.stat(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没给过提示。'));
-    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是没给过提示。'));
+    if (!st || typeof st !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没给过提示。'));
     if (set && set.enabled === false) return paint(ctx, cf.title, hint(ctx, '这条管道被关掉了（getSettings().enabled === false）—— 关掉了，不是没给过提示。'));
     return paint(ctx, cf.title, nums(ctx, [
       ['扫过', st.scans], ['命中的', st.hits], ['上屏的', st.rendered]

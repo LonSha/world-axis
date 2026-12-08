@@ -119,12 +119,12 @@
   /** 四个定制块：读口形状与上面不同，各自如实处理。 */
   function blockAftermath(ctx) {
     const a = absenceOf('aftermathImpact', 'engines/aftermath-impact.js', ['listIncidents']);
-    if (a) return paint(ctx, '伤亡与善后', ctx.empty('这一层缺席：' + a + ' —— 不是没出过事，是接线缺口。'));
+    if (a) return paint(ctx, '伤亡与善后', ctx.empty('这一层缺席：' + a + ' —— 不是没出过事，是这一面没接上。'));
     let rows = null, err = '';
     try { rows = WA.aftermathImpact.listIncidents(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
     if (err) return paint(ctx, '伤亡与善后', ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没出过事。'));
-    if (!Array.isArray(rows)) return paint(ctx, '伤亡与善后', ctx.empty('读口没返回清单 —— 这是读不出来，不是没出过事。'));
-    if (!rows.length) return paint(ctx, '伤亡与善后', ctx.empty('引擎在场，也的确没记下过祸事。'));
+    if (!Array.isArray(rows)) return paint(ctx, '伤亡与善后', ctx.empty('这一面没返回清单 —— 这是读不出来，不是没出过事。'));
+    if (!rows.length) return paint(ctx, '伤亡与善后', ctx.empty('的确还没记下过祸事。'));
     const body = listOf(ctx, rows.slice(0, 5), function (r) {
       return r.title || r.kind || r.id || r.placeId;
     }, function (r) {
@@ -134,7 +134,7 @@
   }
   function blockFolklore(ctx) {
     const a = absenceOf('cityFolklore', 'engines/city-folklore.js', ['getTaboo']);
-    if (a) return paint(ctx, '城里的忌讳', ctx.empty('这一层缺席：' + a + ' —— 不是没忌讳，是接线缺口。'));
+    if (a) return paint(ctx, '城里的忌讳', ctx.empty('这一层缺席：' + a + ' —— 不是没忌讳，是这一面没接上。'));
     // 唯一一处「读 store 快照」：引擎没有「列全部禁忌」的导出，只有 getTaboo(id)。
     let bag = null;
     try {
@@ -142,7 +142,7 @@
       bag = st && st.cityFolklore && Array.isArray(st.cityFolklore.taboos) ? st.cityFolklore.taboos : null;
     } catch (e) { bag = null; }
     if (!bag) return paint(ctx, '城里的忌讳', ctx.empty('读不到方言簿（store 取不到或还没建过这一层）—— 这是读不出来，不是没有忌讳。'));
-    if (!bag.length) return paint(ctx, '城里的忌讳', ctx.empty('引擎在场，城里没立过忌讳。'));
+    if (!bag.length) return paint(ctx, '城里的忌讳', ctx.empty('城里还没立过忌讳。'));
     const rows = [];
     bag.slice(0, 5).forEach(function (t) {
       if (!t) return;
@@ -157,17 +157,17 @@
   }
   function blockAgenda(ctx) {
     const a = absenceOf('publicAgenda', 'engines/public-agenda.js', ['viewAgenda']);
-    if (a) return paint(ctx, '公议', ctx.empty('这一层缺席：' + a + ' —— 不是没有议题，是接线缺口。'));
+    if (a) return paint(ctx, '公议', ctx.empty('这一层缺席：' + a + ' —— 不是没有议题，是这一面没接上。'));
     let v = null, err = '';
     try { v = WA.publicAgenda.viewAgenda(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
     if (err) return paint(ctx, '公议', ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有议题。'));
     if (!v || typeof v !== 'object' || v.ok !== true) {
       const why = v && v.reason ? String(v.reason) : 'no-return';
-      return paint(ctx, '公议', ctx.empty('公议没有给出清单（reason: ' + ctx.esc(why) + '）—— 这条拒收码说的是「没读到」，不是「没人提过」。'));
+      return paint(ctx, '公议', ctx.empty('公议没有给出清单（reason: ' + ctx.esc(why) + '）—— 这条拒绝原因说的是「没读到」，不是「没人提过」。'));
     }
     const rows = Array.isArray(v.visibleProposals) ? v.visibleProposals : [];
     const redacted = Number(v.redactedCount || 0);
-    if (!rows.length && !redacted) return paint(ctx, '公议', ctx.empty('引擎在场，这会儿没人提过事。'));
+    if (!rows.length && !redacted) return paint(ctx, '公议', ctx.empty('这会儿没人提过事。'));
     const body = listOf(ctx, rows.slice(0, 5), function (r) { return r.title || r.id; }, function (r) {
       return [r.placeId, r.state || r.status, r.groupName || r.byGroup || ''];
     }, { total: rows.length, hint: redacted ? '另有 ' + redacted + ' 件密议：你不在允许旁听的圈子里（看不全，不是没有）。' : '' });
@@ -175,13 +175,13 @@
   }
   function blockCustom(ctx) {
     const a = absenceOf('customLax', 'engines/custom-lax.js', ['listPrecedents', 'listPromises']);
-    if (a) return paint(ctx, '惯例与承诺', ctx.empty('这一层缺席：' + a + ' —— 不是没成过惯例，是接线缺口。'));
+    if (a) return paint(ctx, '惯例与承诺', ctx.empty('这一层缺席：' + a + ' —— 不是没成过惯例，是这一面没接上。'));
     let pres = null, prom = null, err = '';
     try { pres = WA.customLax.listPrecedents(); prom = WA.customLax.listPromises(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
     if (err) return paint(ctx, '惯例与承诺', ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没成过惯例。'));
     const p1 = Array.isArray(pres) ? pres : [];
     const p2 = Array.isArray(prom) ? prom : [];
-    if (!p1.length && !p2.length) return paint(ctx, '惯例与承诺', ctx.empty('引擎在场，乡里还没成过惯例、也没人放过话。'));
+    if (!p1.length && !p2.length) return paint(ctx, '惯例与承诺', ctx.empty('乡里还没成过惯例、也没人放过话。'));
     let html = '';
     if (p1.length) {
       html += '<p class="wj-hint">惯例（' + p1.length + '）</p>' + listOf(ctx, p1.slice(0, 3), function (r) {
@@ -197,12 +197,12 @@
   }
   function blockRoutine(ctx) {
     const a = absenceOf('routinePacing', 'engines/routine-pacing.js', ['listActors']);
-    if (a) return paint(ctx, '各人在做什么', ctx.empty('这一层缺席：' + a + ' —— 不是没有动静，是接线缺口。'));
+    if (a) return paint(ctx, '各人在做什么', ctx.empty('这一层缺席：' + a + ' —— 不是没有动静，是这一面没接上。'));
     let rows = null, err = '';
     try { rows = WA.routinePacing.listActors(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
     if (err) return paint(ctx, '各人在做什么', ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没有动静。'));
-    if (!Array.isArray(rows)) return paint(ctx, '各人在做什么', ctx.empty('读口没返回清单 —— 这是读不出来。'));
-    if (!rows.length) return paint(ctx, '各人在做什么', ctx.empty('引擎在场，还没有人的作息被记下。'));
+    if (!Array.isArray(rows)) return paint(ctx, '各人在做什么', ctx.empty('这一面没返回清单 —— 这是读不出来。'));
+    if (!rows.length) return paint(ctx, '各人在做什么', ctx.empty('还没有人的作息被记下。'));
     const body = listOf(ctx, rows.slice(0, 5), function (r) { return r.name || r.id; }, function (r) {
       return [r.role, r.disposition || r.state, r.preset || ''];
     }, { total: rows.length });
@@ -218,14 +218,14 @@
    */
   function blockSeats(ctx) {
     const a = absenceOf('schismSeats', 'engines/schism-seats.js', ['read']);
-    if (a) return paint(ctx, '势力席位', ctx.empty('这一层缺席：' + a + ' —— 不是没分过席，是接线缺口。'));
+    if (a) return paint(ctx, '势力席位', ctx.empty('这一层缺席：' + a + ' —— 不是没分过席，是这一面没接上。'));
     let v = null, err = '';
     try { v = WA.schismSeats.read(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
     if (err) return paint(ctx, '势力席位', ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是没分过席。'));
-    if (!v || typeof v !== 'object') return paint(ctx, '势力席位', ctx.empty('读口没有返回值 —— 这是读不出来，不是没分过席。'));
+    if (!v || typeof v !== 'object') return paint(ctx, '势力席位', ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没分过席。'));
     if (v.ok !== true) {
       const why = v.reason || 'no-return';
-      return paint(ctx, '势力席位', ctx.empty('读口拒收（' + ctx.esc(String(why)) + '）—— 这条拒收码说的是「没读到」，不是没分过席。'));
+      return paint(ctx, '势力席位', ctx.empty('这一面没读到（' + ctx.esc(String(why)) + '）—— 这条拒绝原因说的是「没读到」，不是没分过席。'));
     }
     const rows = Array.isArray(v.rows) ? v.rows : [];
     const tail = (function () {
@@ -245,15 +245,15 @@
             + ' · 死信箱 ' + scv.deadDrops + ' 处 · 待取密信 ' + scv.pendingLetters + ' 封'
             + '（累计投递 ' + scv.lettersDropped + ' / 收取 ' + scv.lettersRetrieved + '）');
         } else {
-          out.push('`engines/shadow-council.js` 的读口念不出数（这一层现在没有读数，不是「还没有密议」）');
+          out.push('`engines/shadow-council.js` 的这一面念不出数（这一层现在没有读数，不是「还没有密议」）');
         }
       } else if (WA.shadowCouncil) {
-        out.push('`engines/shadow-council.js` 在场但**没有读口**（只有写口与设置）—— 所以密议席次这一层仍是接线缺口');
+        out.push('`engines/shadow-council.js` 在场但**没有这一面**（只有写口与设置）—— 所以密议席次这一层仍是这一面没接上');
       }
       return out.join('；');
     })();
     if (!rows.length) {
-      return paint(ctx, '势力席位', ctx.empty('引擎在场，还没有哪一派分过席 —— 裂开之后才会有席位账。')
+      return paint(ctx, '势力席位', ctx.empty('还没有哪一派分过席 —— 裂开之后才会有席位账。')
         + hint(ctx, tail));
     }
     const items = rows.slice(0, 5).map(function (r) {
@@ -294,18 +294,18 @@
    */
   function blockRepair(ctx) {
     const a = absenceOf('institutionRepair', 'engines/institution-repair.js', ['read']);
-    if (a) return paint(ctx, '制度与修复', ctx.empty('这一层缺席：' + a + ' —— 不是制度都好着，是接线缺口。'));
+    if (a) return paint(ctx, '制度与修复', ctx.empty('这一层缺席：' + a + ' —— 不是制度都好着，是这一面没接上。'));
     let v = null, err = '';
     try { v = WA.institutionRepair.read(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
     if (err) return paint(ctx, '制度与修复', ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是制度都好着。'));
-    if (!v || typeof v !== 'object') return paint(ctx, '制度与修复', ctx.empty('读口没有返回值 —— 这是读不出来，不是制度都好着。'));
+    if (!v || typeof v !== 'object') return paint(ctx, '制度与修复', ctx.empty('这一面没有返回内容 —— 这是读不出来，不是制度都好着。'));
     if (v.ok !== true) {
       const why = v.reason || 'no-return';
-      return paint(ctx, '制度与修复', ctx.empty('读口拒收（' + ctx.esc(String(why)) + '）—— 这条拒收码说的是「没读到」，不是制度都好着。'));
+      return paint(ctx, '制度与修复', ctx.empty('这一面没读到（' + ctx.esc(String(why)) + '）—— 这条拒绝原因说的是「没读到」，不是制度都好着。'));
     }
     const rows = Array.isArray(v.rows) ? v.rows : [];
     if (!rows.length) {
-      return paint(ctx, '制度与修复', ctx.empty('引擎在场，还没有任何制度被登记 —— 这是没登记，不是「制度都好着」。'));
+      return paint(ctx, '制度与修复', ctx.empty('还没有任何制度被登记 —— 这是没登记，不是「制度都好着」。'));
     }
     // 上限只认引擎导出的那一个（①）：导出面缺字段才退到 5，并把退让写在字面上。
     const maxDmg = (typeof WA.institutionRepair.MAX_DAMAGE === 'number' && WA.institutionRepair.MAX_DAMAGE > 0)
@@ -344,7 +344,7 @@
     // ① 形象合读（EXV38-01）
     (function () {
       const a = absenceOf('identityRead', 'engines/identity-read.js', ['view']);
-      if (a) { parts.push(ctx.empty('形象合读缺席：' + a + ' —— 这是接线缺口，不是没有人立像。')); return; }
+      if (a) { parts.push(ctx.empty('形象合读缺席：' + a + ' —— 这是这一面没接上，不是没有人立像。')); return; }
       let v = null, err = '';
       try { v = WA.identityRead.view(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
       if (err) { parts.push(ctx.empty('形象合读读不出来（' + ctx.esc(err) + '）—— 不是没有人立像。')); return; }
@@ -354,7 +354,7 @@
     // ② 观感 / 名声（EXV38-02）
     (function () {
       const a = absenceOf('standing', 'engines/standing.js', ['view']);
-      if (a) { parts.push(ctx.empty('观感缺席：' + a + ' —— 这是接线缺口，不是没有人有分量。')); return; }
+      if (a) { parts.push(ctx.empty('观感缺席：' + a + ' —— 这是这一面没接上，不是没有人有分量。')); return; }
       let v = null, err = '';
       try { v = WA.standing.view(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
       if (err) { parts.push(ctx.empty('观感读不出来（' + ctx.esc(err) + '）—— 不是没有人有分量。')); return; }
@@ -364,7 +364,7 @@
     // ③ 易容现行（EXV38-03 的只读面；写入口在行动桌）
     (function () {
       const a = absenceOf('disguiseWrite', 'engines/disguise-write.js', ['view']);
-      if (a) { parts.push(ctx.empty('易容缺席：' + a + ' —— 这是接线缺口，不是没人易过容。')); return; }
+      if (a) { parts.push(ctx.empty('易容缺席：' + a + ' —— 这是这一面没接上，不是没人易过容。')); return; }
       let v = null, err = '';
       try { v = WA.disguiseWrite.view(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
       if (err) { parts.push(ctx.empty('易容读不出来（' + ctx.esc(err) + '）—— 不是没人易过容。')); return; }
@@ -377,7 +377,7 @@
     //   点击展开留真宿主验收（已写进计划书的留面）。
     (function () {
       if (!WA.standing || typeof WA.standing.view !== 'function') {
-        parts.push(ctx.empty('谁眼里的我缺席：观感读口不在场（engines/standing.js）—— 这是接线缺口。'));
+        parts.push(ctx.empty('谁眼里的我缺席：观感这一面不在场（engines/standing.js）—— 这是这一面没接上。'));
         return;
       }
       let list = [];
@@ -402,22 +402,22 @@
   }
   function stdBlock(cfg, ctx) {
     const a = absenceOf(cfg.ns, cfg.file, ['view']);
-    if (a) return paint(ctx, cfg.title, ctx.empty('这一层缺席：' + a + ' —— 不是' + cfg.nothing + '，是接线缺口。'));
+    if (a) return paint(ctx, cfg.title, ctx.empty('这一层缺席：' + a + ' —— 不是「' + cfg.nothing + '」，是这一面没接上。'));
     let v = null, err = '';
     try { v = cfg.read(); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
-    if (err) return paint(ctx, cfg.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是' + cfg.nothing + '。'));
-    if (!v || typeof v !== 'object') return paint(ctx, cfg.title, ctx.empty('读口没有返回值 —— 这是读不出来，不是' + cfg.nothing + '。'));
+    if (err) return paint(ctx, cfg.title, ctx.empty('读不出来（' + ctx.esc(err) + '）—— 不是「' + cfg.nothing + '」。'));
+    if (!v || typeof v !== 'object') return paint(ctx, cfg.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是「' + cfg.nothing + '」。'));
     if (v.ok !== true) {
       const why = v.reason || v.hint || 'no-return';
-      return paint(ctx, cfg.title, ctx.empty('读口拒收（' + ctx.esc(String(why)) + '）—— 这条拒收码说的是「没读到」，不是' + cfg.nothing + '。'));
+      return paint(ctx, cfg.title, ctx.empty('这一面没读到（' + ctx.esc(String(why)) + '）—— 这条拒绝原因说的是「没读到」，不是「' + cfg.nothing + '」。'));
     }
     const counts = cfg.counts ? cfg.counts(v) : null;
     const rows = cfg.rows ? cfg.rows(v) : null;
-    if (!counts && !rows) return paint(ctx, cfg.title, ctx.empty('这个读口没有可显示的字段 —— 这是接线缺口。'));
+    if (!counts && !rows) return paint(ctx, cfg.title, ctx.empty('这个这一面没有可显示的字段 —— 这是这一面没接上。'));
     let body = '';
     if (counts) body += hint(ctx, counts.map(function (c) { return c[0] + ' ' + c[1]; }).join(' · '));
     if (Array.isArray(rows)) {
-      if (!rows.length) body += ctx.empty('引擎在场，' + cfg.nothing + '。');
+      if (!rows.length) body += ctx.empty(cfg.nothing + '。');
       else body += listOf(ctx, rows.slice(0, 5), cfg.rowTitle, cfg.rowMeta, { total: rows.length });
     }
     return paint(ctx, counts ? cfg.title + '（' + counts.map(function (c) { return c[1]; }).join(' / ') + '）' : cfg.title, body);
@@ -433,12 +433,12 @@
     const esc = ctx.esc;
     const TITLE = '此刻的人群';
     if (!WA.crowdFlow || typeof WA.crowdFlow.view !== 'function') {
-      return ctx.sec(TITLE, ctx.empty('人群读口缺席（engines/crowd-flow.js 未装载）—— 这不是「街上没人」，是接线缺口。'));
+      return ctx.sec(TITLE, ctx.empty('人群这一面缺席（engines/crowd-flow.js 未装载）—— 这不是「街上没人」，是这一面没接上。'));
     }
     let v = null;
     try { v = WA.crowdFlow.view(); } catch (e) { v = null; }
     if (!v || typeof v !== 'object') {
-      return ctx.sec(TITLE, ctx.empty('人群读口没有返回值 —— 这是读不出来，不是没有人。'));
+      return ctx.sec(TITLE, ctx.empty('人群这一面没有返回内容 —— 这是读不出来，不是没有人。'));
     }
     if (v.enabled === false) {
       return ctx.sec(TITLE, ctx.empty('人群这一层在设置里被关掉了（enabled = false）—— 关掉不等于没人。'));
@@ -446,7 +446,7 @@
     const rows = Array.isArray(v.rows) ? v.rows : [];
     if (!rows.length) {
       const t = String(v.text || '');
-      return ctx.sec(TITLE, ctx.empty(t.indexOf('接线缺口') >= 0 ? t
+      return ctx.sec(TITLE, ctx.empty(t.indexOf('这一面没接上') >= 0 ? t
         : '还没有一处地方记过人群 —— 人聚起来，才有得看。'));
     }
     const items = rows.slice(0, 5).map(function (r) {
@@ -469,7 +469,7 @@
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
       return '<div class="wj-empty">「世间」这一页缺注入符号（esc / sec / empty 由 ui/journal.js 提供）'
-        + ' —— 这是接线缺口，不是城里没事。</div>';
+        + ' —— 这是这一面没接上，不是城里没事。</div>';
     }
     let html = '';
     BLOCKS.forEach(function (cfg) { html += stdBlock(cfg, ctx); });
@@ -482,8 +482,8 @@
     html += blockRepair(ctx);
     html += blockV38Faces(ctx);
     html += blockV38Crowd(ctx);
-    html += '<p class="wj-hint">这一页把城里正在发生、而玩家一直看不到的十六件事摆出来，'
-      + '每一块只读一条读口：不替你算、不替你选、不写世界。</p>';
+    html += '<p class="wj-hint">这一页把城里正在发生、而玩家一直看不到的事摆出来，'
+      + '每一块只读一条这一面：不替你算、不替你选、不写世界。</p>';
     return html;
   }
 

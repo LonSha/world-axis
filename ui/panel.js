@@ -3311,7 +3311,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
             + '；名字对得上一律不算证据，抄对也不能证明身份。'
             + (d.last ? (' · 上次 ' + esc(d.last.status) + (d.last.reason ? ('（' + esc(d.last.reason) + '）') : '')) : ' · 还没点过探针'));
         }
-      } catch (e) { rows.push('缝合读数暂不可用（不影响 API 使用）'); }
+      } catch (e) { rows.push('联动读数暂不可用（不影响 API 使用）'); }
       return rows.length
         ? '<details class="wa-details" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">'
           + '<summary style="cursor:pointer;opacity:0.75;font-size:12px;">运行体检（读数只读 · 探针在通道卡片上手动点）</summary>'

@@ -68,7 +68,7 @@ function render(code, opt) {
 function critNames(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /接线缺口/.test(r.html) && CELLS.every(c => r.html.indexOf(c[2]) >= 0);
+    return CELLS.every(c => r.html.indexOf(c[1]) >= 0) && /这一面没接上/.test(r.html) && CELLS.every(c => r.html.indexOf(c[2]) >= 0);
   } catch (e) { return false; }
 }
 /** 七块有开关、一块没有：关掉后七块说关着，无开关那块照常念账且永不出开关行。 */
@@ -180,7 +180,7 @@ console.log('C 缺口与开关面');
   a(/boom-tempo/.test(render(code, { all: thr }).html), 'C15 抛错念错误文本');
   const nul = makeAll(true);
   nul.sceneNarrative.stat = () => null;
-  a(/读口没有返回值/.test(render(code, { all: nul }).html), 'C16 null ⇒ 读口没有返回值');
+  a(/这一面没有返回内容/.test(render(code, { all: nul }).html), 'C16 null ⇒ 这一面没有返回内容');
   const part = makeAll(true);
   part.worldBrief = {};
   a(/装载面残缺/.test(render(code, { all: part }).html), 'C17 缺 stat ⇒ 装载面残缺');
@@ -218,7 +218,7 @@ console.log('N 负控制');
     a(n >= (min || 1), 'N0 锚点命中 ' + n + ' 次（期望 >= ' + (min || 1) + '）');
     return code.split(from).join(to);
   }
-  a(critNames(code) === true && critNames(bad('接线缺口', '缺件', 8)) === false, 'N1 点名判据两向');
+  a(critNames(code) === true && critNames(bad('这一面没接上', '缺件', 8)) === false, 'N1 点名判据两向');
   a(critSevenOff(code) === true && critSevenOff(bad('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 7)) === false, 'N2 关断判据两向');
   a(critFaultsOpen(code) === true
     && critFaultsOpen(bad("return k + '×' + nz(f[k]);", "return String(Number(f[k]));")) === false, 'N3 faults 摊开两向（改成只报次数即塌）');

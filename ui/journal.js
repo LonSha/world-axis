@@ -8,7 +8,7 @@
  *      玩家看到传闻就能接着演，而不是看完就算。
  *   ③ 人物分组：同场 / 别处 / 久未露面；卡片显示与你的亲疏与信任。
  *   ④ 新手引导：世界还是空的时候，概览显示三步开局而不是一排「还没有记录」。
- *   ⑤ 阅读偏好：墨色/纸色两种底，三档字号；尊重减弱动效。
+ *   ⑤ 阅读偏好：纸色底，三档字号；尊重减弱动效。
  *   ⑥ 手势与无障碍：手机左右滑切页、Esc 关闭、页签带 aria 状态、焦点留在面板内。
  *   ⑦ 推演按钮有忙碌态，不能连点。
  *
@@ -211,7 +211,7 @@
   //   与迁移引擎；绕开它，用户「合上手札」在诊断里就变成「没有发生过」。
   const journalReg = {
     key: KEY,
-    def: { tab: 'now', tone: 'ink', size: 'm', seen: null },
+    def: { tab: 'now', tone: 'paper', size: 'm', seen: null },
     module: 'ui',
     // 三个枚举都是闭合集合：旧版本删掉某档后磁盘里会留一个永远切不过去的值，
     //   表现为「点了没反应」且零报错（与 ui/theme-switch.js 的 theme 同款理由）。
@@ -227,7 +227,7 @@
       // v2.628.0（R313）：'saves' 必须同批进枚举（闭合集合，漏了会被归一回缺省 'now' 且零报错）。
       // v2.629.0（R314）：'know' 同理（R310 漏过一次，专锁已钉）。
       tab: ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'saves', 'know', 'world', 'works', 'civic', 'ledger', 'aftermath', 'surface', 'bearing', 'housekeep', 'origin', 'gatekeep', 'readfeel', 'rehearse', 'stitch', 'settings'],
-      tone: ['ink', 'paper'],
+      tone: ['paper'],
       size: ['s', 'm', 'l']
     }
   };
@@ -235,15 +235,15 @@
   WA.__settingsRegs = (WA.__settingsRegs || []).filter(function (r) {
     return !r || r.key !== KEY;
   }).concat([journalReg]);
-  let pref = { tab: 'now', tone: 'ink', size: 'm', seen: null };
+  const pref = Object.assign({}, journalReg.def);
   try {
     if (WA.settingsBus && typeof WA.settingsBus.read === 'function') {
       const v = WA.settingsBus.read(journalReg);
-      if (v && typeof v === 'object') pref = Object.assign(pref, v);
+      if (v && typeof v === 'object') Object.assign(pref, v);
     }
   } catch (e) {}
   if (!TABS.some(x => x.id === pref.tab)) pref.tab = 'now';
-  if (['ink', 'paper'].indexOf(pref.tone) < 0) pref.tone = 'ink';
+  pref.tone = journalReg.def.tone; // 旧版也会保存默认墨色，只替换底色。
   if (['s', 'm', 'l'].indexOf(pref.size) < 0) pref.size = 'm';
   function save() {
     try {
@@ -554,7 +554,7 @@
   function pageSettings() {
     const seg = (key, opts) => '<div class="wj-seg" role="radiogroup">' + opts.map(o => '<button role="radio" aria-checked="' + (pref[key] === o[0]) + '" data-pref="' + key + ':' + o[0] + '">' + o[1] + '</button>').join('') + '</div>';
     return sec('推演', '<button class="wj-btn wj-btn-primary" data-wj="simulate">让世界走一步</button><p class="wj-hint">平时每轮回复后会自动推演，这里可以手动补一次。</p><div class="wj-out" id="wj-out" role="status"></div>')
-      + sec('阅读', '<div class="wj-field"><span>底色</span>' + seg('tone', [['ink', '墨'], ['paper', '纸']]) + '</div><div class="wj-field"><span>字号</span>' + seg('size', [['s', '小'], ['m', '中'], ['l', '大']]) + '</div>')
+      + sec('阅读', '<div class="wj-field"><span>字号</span>' + seg('size', [['s', '小'], ['m', '中'], ['l', '大']]) + '</div>')
       + sec('连接与机制', '<button class="wj-btn" data-wj="open-connect">配置 API 通道<span>›</span></button><button class="wj-btn" data-wj="open-settings">机制开关与强度<span>›</span></button>')
       + sec('高级', '<label class="wj-switch"><input type="checkbox" data-wj="dev" ' + (devMode() ? 'checked' : '') + '/><span></span>开发者模式</label>' + (devMode() ? '<button type="button" class="wj-btn" data-wj="open-full">打开完整面板<span>›</span></button>' : ''));
   }
@@ -568,7 +568,7 @@
     // ⚠ 字面形态（不先 `const p = WA.journalLedgerPage`）：module-cycle-gate 的读面只认
     //   `WA.<ns>.<mem>` 字面，中间变量会让提供方被判成 static-only。
     if (!WA.journalLedgerPage || typeof WA.journalLedgerPage.page !== 'function') {
-      return empty('玩家簿子这一页缺席（ui/pages/journal-ledger-page.js 未装载）—— 这不是没有内容，是接线缺口。');
+      return empty('玩家簿子暂时打不开，请稍后再试。');
     }
     return WA.journalLedgerPage.page(s, JCTX);
   }
@@ -579,7 +579,7 @@
     // ⚠ 字面形态：module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面，
     //   中间变量会让提供方被判成 static-only。
     if (!WA.playerAssetsPage || typeof WA.playerAssetsPage.page !== 'function') {
-      return empty('身家这一页缺席（ui/pages/player-assets-page.js 未装载）—— 这不是没有钱，是接线缺口。');
+      return empty('身家暂时打不开，请稍后再试。');
     }
     return WA.playerAssetsPage.page(s, JCTX);
   }
@@ -590,7 +590,7 @@
   function pageAct(s) {
     // ⚠ 字面形态：module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面。
     if (!WA.playerActionPage || typeof WA.playerActionPage.page !== 'function') {
-      return empty('行动这一页缺席（ui/pages/player-action-page.js 未装载）—— 这不是你没有事可做，是接线缺口。');
+      return empty('行动暂时打不开，请稍后再试。');
     }
     return WA.playerActionPage.page(s, JCTX);
   }
@@ -602,7 +602,7 @@
   function pageTodo(s) {
     // ⚠ 字面形态：module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面。
     if (!WA.playerTodoPage || typeof WA.playerTodoPage.page !== 'function') {
-      return empty('待办这一页缺席（ui/pages/player-todo-page.js 未装载）—— 这不是世界上没有事等你，是接线缺口。');
+      return empty('待办暂时打不开，请稍后再试。');
     }
     return WA.playerTodoPage.page(s, JCTX);
   }
@@ -613,7 +613,7 @@
   function pageSaves(s) {
     // ⚠ 字面形态：module-cycle-gate 的读面只认 `WA.<ns>.<mem>` 字面。
     if (!WA.playerSavesPage || typeof WA.playerSavesPage.page !== 'function') {
-      return empty('存档这一页缺席（ui/pages/player-saves-page.js 未装载）—— 这不是你没有存过档，是接线缺口。');
+      return empty('存档暂时打不开，请稍后再试。');
     }
     return WA.playerSavesPage.page(s, JCTX);
   }
@@ -623,7 +623,7 @@
     //   ⚠ 字面形态 `WA.playerKnowPage.page(s, JCTX)`：module-cycle-gate 的读面只认字面。
   function pageKnow(s) {
     if (!WA.playerKnowPage || typeof WA.playerKnowPage.page !== 'function') {
-      return empty('「所知」这一页缺席（ui/pages/player-know-page.js 未装载）—— 这不是你知道得少，是接线缺口。');
+      return empty('所知暂时打不开，请稍后再试。');
     }
     return WA.playerKnowPage.page(s, JCTX);
   }
@@ -632,91 +632,91 @@
   //   ⚠ 字面形态 `WA.playerWorldPage.page(s, JCTX)`：module-cycle-gate 的读面只认字面。
   function pageWorld(s) {
     if (!WA.playerWorldPage || typeof WA.playerWorldPage.page !== 'function') {
-      return empty('「世间」这一页缺席（ui/pages/player-world-page.js 未装载）—— 这不是城里没事，是接线缺口。');
+      return empty('世间暂时打不开，请稍后再试。');
     }
     return WA.playerWorldPage.page(s, JCTX);
   }
   /** v2.632.0（R317）：手札「运转」页 —— 十二台引擎一条读口一块。字面形态（module-cycle 的读面只认字面）。 */
   function pageWorks(s) {
     if (!WA.playerWorksPage || typeof WA.playerWorksPage.page !== 'function') {
-      return empty('「运转」这一页缺席（ui/pages/player-works-page.js 未装载）—— 这不是这城不转，是接线缺口。');
+      return empty('运转暂时打不开，请稍后再试。');
     }
     return WA.playerWorksPage.page(s, JCTX);
   }
   /** v2.644.0（R318）：手札「世道」页 —— 六台社会层引擎的投影口。字面形态（只认字面）。 */
   function pageCivic(s) {
     if (!WA.playerCivicPage || typeof WA.playerCivicPage.page !== 'function') {
-      return empty('「世道」这一页缺席（ui/pages/player-civic-page.js 未装载）—— 这不是世道不存，是接线缺口。');
+      return empty('世道暂时打不开，请稍后再试。');
     }
     return WA.playerCivicPage.page(s, JCTX);
   }
   /** v2.644.0（R319）：手札「底账」页 —— 八条宿主管道的 stat() 读口。字面形态（只认字面）。 */
   function pageLedger(s) {
     if (!WA.playerLedgerPage || typeof WA.playerLedgerPage.page !== 'function') {
-      return empty('「底账」这一页缺席（ui/pages/player-ledger-page.js 未装载）—— 这不是底账不存，是接线缺口。');
+      return empty('底账暂时打不开，请稍后再试。');
     }
     return WA.playerLedgerPage.page(s, JCTX);
   }
   /** v2.644.0（R320）：手扎「余绪」页 —— 八台叙事收束引擎的读口。字面形态（只认字面）。 */
   function pageAftermath(s) {
     if (!WA.playerAftermathPage || typeof WA.playerAftermathPage.page !== 'function') {
-      return empty('「余绪」这一页缺席（ui/pages/player-aftermath-page.js 未装载）—— 这不是余绪不存，是接线缺口。');
+      return empty('余绪暂时打不开，请稍后再试。');
     }
     return WA.playerAftermathPage.page(s, JCTX);
   }
   /** v2.644.0（R321）：手札「文面」页 —— 八台文面流水线引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageSurface(s) {
     if (!WA.playerSurfacePage || typeof WA.playerSurfacePage.page !== 'function') {
-      return empty('「文面」这一页缺席（ui/pages/player-surface-page.js 未装载）—— 这不是文面不存，是接线缺口。');
+      return empty('文面暂时打不开，请稍后再试。');
     }
     return WA.playerSurfacePage.page(s, JCTX);
   }
   /** v2.644.0（R322）：手札「场面」页 —— 八台「别人怎么待你」引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageBearing(s) {
     if (!WA.playerBearingPage || typeof WA.playerBearingPage.page !== 'function') {
-      return empty('「场面」这一页缺席（ui/pages/player-bearing-page.js 未装载）—— 这不是场面不存，是接线缺口。');
+      return empty('场面暂时打不开，请稍后再试。');
     }
     return WA.playerBearingPage.page(s, JCTX);
   }
   /** v2.644.0（R323）：手札「内务」页 —— 八台「房子里的卫生」引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageHousekeep(s) {
     if (!WA.playerHousekeepPage || typeof WA.playerHousekeepPage.page !== 'function') {
-      return empty('「内务」这一页缺席（ui/pages/player-housekeep-page.js 未装载）—— 这不是内务不存在，是接线缺口。');
+      return empty('内务暂时打不开，请稍后再试。');
     }
     return WA.playerHousekeepPage.page(s, JCTX);
   }
   /** v2.644.0（R324）：手札「来路」页 —— 八台「时间沉下来的东西」引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageOrigin(s) {
     if (!WA.playerOriginPage || typeof WA.playerOriginPage.page !== 'function') {
-      return empty('「来路」这一页缺席（ui/pages/player-origin-page.js 未装载）—— 这不是来路不存在，是接线缺口。');
+      return empty('来路暂时打不开，请稍后再试。');
     }
     return WA.playerOriginPage.page(s, JCTX);
   }
   /** v2.644.0（R325）：手札「把关」页 —— 八台「过不过得去」引擎的 stat() 读口。字面形态（只认字面）。 */
   function pageGatekeep(s) {
     if (!WA.playerGatekeepPage || typeof WA.playerGatekeepPage.page !== 'function') {
-      return empty('「把关」这一页缺席（ui/pages/player-gatekeep-page.js 未装载）—— 这不是把关不存在，是接线缺口。');
+      return empty('把关暂时打不开，请稍后再试。');
     }
     return WA.playerGatekeepPage.page(s, JCTX);
   }
   /** v2.644.0（R326）：手札「读感」页 —— 八台读者侧引擎的读口。字面形态（只认字面）。 */
   function pageReadfeel(s) {
     if (!WA.playerReadfeelPage || typeof WA.playerReadfeelPage.page !== 'function') {
-      return empty('「读感」这一页缺席（ui/pages/player-readfeel-page.js 未装载）—— 这不是读感不存在，是接线缺口。');
+      return empty('读感暂时打不开，请稍后再试。');
     }
     return WA.playerReadfeelPage.page(s, JCTX);
   }
   /** v2.644.0（R327）：手札「推演」页 —— 八台推演/沙盘引擎的读口。字面形态（只认字面）。 */
   function pageRehearse(s) {
     if (!WA.playerRehearsePage || typeof WA.playerRehearsePage.page !== 'function') {
-      return empty('「推演」这一页缺席（ui/pages/player-rehearse-page.js 未装载）—— 这不是推演不存在，是接线缺口。');
+      return empty('推演暂时打不开，请稍后再试。');
     }
     return WA.playerRehearsePage.page(s, JCTX);
   }
   /** v2.644.0（R328）：手札「铺陈」页 —— 八台「怎么铺开」引擎的读口。字面形态（只认字面）。 */
   function pageStitch(s) {
     if (!WA.playerStitchPage || typeof WA.playerStitchPage.page !== 'function') {
-      return empty('「铺陈」这一页缺席（ui/pages/player-stitch-page.js 未装载）—— 这不是铺陈不存在，是接线缺口。');
+      return empty('铺陈暂时打不开，请稍后再试。');
     }
     return WA.playerStitchPage.page(s, JCTX);
   }
@@ -802,7 +802,7 @@
       //   为什么不给 14 个页签：开发者面板本来就有 40 页，再把 14 个搬进去
       //   只是把杂乱从玩家面搬到开发者面 —— 搬运不是整理（用户原话点破过）。
       + (hiddenTabs().length
-        ? '<details class="wj-more-tabs"><summary>引擎体检（' + hiddenTabs().length + ' 项 · 开发者）</summary>'
+        ? '<details class="wj-more-tabs"><summary>更多读数（' + hiddenTabs().length + ' 项 · 开发者）</summary>'
           + '<div class="wj-diag-list">' + hiddenTabs().map(t => '<a class="wj-diag-link" href="javascript:void 0" data-diag="' + t.id + '">' + t.label + '</a>').join('') + '</div></details>'
         : '')
       + '<div class="wj-toast" role="status"></div></div>';
@@ -818,14 +818,10 @@
   //   真机（TauriTavern 2.4）实测：style.css 里 `#wa-journal{...}` 这一整条（--wj-* 变量、position、z-index、color）
   //   没有被应用，只有子选择器（#wa-journal .wj-sheet 之类）生效。后果是 sheet 的 background:var(--wj-ink)
   //   落空 ⇒ 底色是透明的（看到后面聊天），文字颜色继承宿主 ⇒ 纸色底上「浅字压浅底」看不清。
-  //   所以两套色板改为内联钉在 root 上，随 pref.tone 现写，不再依赖 stylesheet 的层叠结果。
-  const TONES = {
-    ink: { ink: '#15120e', paper: '#1e1a15', 'paper-2': '#29241d', line: 'rgba(232,220,200,.08)', 'line-2': 'rgba(232,220,200,.14)', text: '#f2eadc', 'text-2': '#c0b5a2', 'text-3': '#948873', lamp: '#d9a35b', 'lamp-dim': 'rgba(217,163,91,.12)', ochre: '#c06b4e', moss: '#93a374' },
-    paper: { ink: '#f3ecdf', paper: '#ebe2d2', 'paper-2': '#ded2bc', line: 'rgba(60,45,25,.12)', 'line-2': 'rgba(60,45,25,.22)', text: '#1f1a13', 'text-2': '#453b2e', 'text-3': '#635745', lamp: '#8f5518', 'lamp-dim': 'rgba(143,85,24,.14)', ochre: '#8f3d22', moss: '#4c5738' }
-  };
+  const PAPER = { ink: '#f3ecdf', paper: '#ebe2d2', 'paper-2': '#ded2bc', line: 'rgba(60,45,25,.12)', 'line-2': 'rgba(60,45,25,.22)', text: '#1f1a13', 'text-2': '#453b2e', 'text-3': '#635745', lamp: '#8f5518', 'lamp-dim': 'rgba(143,85,24,.14)', ochre: '#8f3d22', moss: '#4c5738' };
   function applyTone() {
     try {
-      const t = TONES[pref.tone] || TONES.ink;
+      const t = PAPER;
       Object.keys(t).forEach(function (k) { root.style.setProperty('--wj-' + k, t[k]); });
       root.style.setProperty('--wj-fs', pref.size === 's' ? '12.5px' : (pref.size === 'l' ? '15px' : '13.5px'));
       root.style.setProperty('color', 'var(--wj-text)');
@@ -837,7 +833,7 @@
         sh.style.setProperty('display', 'flex');
       }
       const sc = root.querySelector('.wj-scrim');
-      if (sc) sc.style.setProperty('background', 'rgba(8,6,4,.82)');
+      if (sc) sc.style.setProperty('background', 'rgba(60,45,25,.24)');
     } catch (e) {}
   }
   function render() {
@@ -1157,7 +1153,7 @@
       //   它是 action-desk-routes.js 工厂的入参，调 `WA.actionDesk.workbench` 会当场 undefined。
       if (!WA.actionDesk || typeof WA.actionDesk.actFromScene !== 'function') {
         t.disabled = false;
-        toast('这一版没有能干活的行动桌（actFromScene 未装载）—— 接线缺口，不是世界拒绝了你。');
+        toast("暂时无法执行这项行动。");
         return;
       }
       const r = WA.actionDesk.actFromScene({ actionId: actionId, mode: 'execute', who: who, place: place, idempotencyKey: key });
@@ -1189,7 +1185,7 @@
       if (!chain || !clue) { toast('这一条打点缺链名或线索名。'); return; }
       if (!WA.pursuitChain || typeof WA.pursuitChain.read !== 'function'
         || typeof WA.pursuitChain.cover !== 'function') {
-        toast('追查链不在场（pursuitChain.cover 未装载）—— 接线缺口，不是世界拒绝了你。');
+        toast("暂时无法处理这条线索。");
         return;
       }
       if (t.disabled) { return; }
@@ -1277,7 +1273,7 @@
     if (a === 'do-heal') {
       e.preventDefault();
       if (!WA.injuryState || typeof WA.injuryState.read !== 'function' || typeof WA.injuryState.treat !== 'function') {
-        toast('伤情引擎不在场（injuryState 未装载）—— 接线缺口，不是没人能治。');
+        toast("暂时读不到伤情，本次未扣费。");
         return;
       }
       const part = String(t.dataset.part || '');
@@ -1306,7 +1302,7 @@
       // ② 没医：分诊这一层在不在、开不开。
       if (!WA.surgicalTriage || typeof WA.surgicalTriage.view !== 'function') {
         t.disabled = false;
-        toast('这地方没有能下手的人（surgicalTriage 未装载）—— 不是「你这伤不用治」。');
+        toast("暂时无法诊治，本次未扣费。");
         return;
       }
       let tri = null;
@@ -1331,12 +1327,12 @@
       const fee = (typeof WA.injuryState.feeOf === 'function') ? WA.injuryState.feeOf(row.sev) : null;
       if (fee === null) {
         t.disabled = false;
-        toast('这个伤档次不在价目表上（feeOf 返回 null）—— 不替你估一个价。');
+        toast('暂时查不到这处伤的诊金，本次未扣费。');
         return;
       }
       if (!WA.economy || typeof WA.economy.charge !== 'function') {
         t.disabled = false;
-        toast('收款口不可用（economy.charge 未装载）—— 不说「收过了」但钱没动。');
+        toast("暂时无法收取诊金，本次未扣费，也未治疗。");
         return;
       }
       // ⑤ 真扣诊金：先扣款再治 —— 扣失败就不治（不许「治了没收钱」）。
@@ -1375,7 +1371,7 @@
     if (a === 'do-claim') {
       e.preventDefault();
       if (!WA.inheritanceEvent || typeof WA.inheritanceEvent.claim !== 'function') {
-        toast('继承账不在场（inheritanceEvent 未装载）—— 接线缺口，不是没有家可分。');
+        toast("暂时无法领取遗产。");
         return;
       }
       const oid = String(t.dataset.id || '');
@@ -1394,7 +1390,7 @@
           toast('没领成：这一栏已经归 ' + String((r && r.to) || '别人')
             + ' 了 —— 定过的栏不再接第二次领。');
         } else if (why === 'not-heir') {
-          toast('没领成：你不在这一单的继承人名单里（引擎列了名，不认口头自认）。');
+          toast('没领成：你不在这份遗产的继承人名单里。');
         } else if (why === 'no-heirs') {
           toast('没领成：这一单没有继承人，东西已经整体进了彼方池 —— 这里领不到。');
         } else {
@@ -1404,7 +1400,7 @@
       }
       render();
       toast('认下了「' + String(lab) + '」这一栏，归 ' + heir
-        + (r.was ? '（本来是空栏）' : '（引擎记的裁定就是这个名字）') + '。');
+        + '。');
       return;
     }
     // 差遣（OPV37-11）：与 do-claim 同规 —— 页面零写，令在这一层真下。
@@ -1415,7 +1411,7 @@
     if (a === 'do-order') {
       e.preventDefault();
       if (!WA.beastWill || typeof WA.beastWill.order !== 'function') {
-        toast('兽契听取不在场（beastWill 未装载）—— 接线缺口，不是它不听你的。');
+        toast("暂时无法下达指令。");
         return;
       }
       const beast = String(t.dataset.beast || '');
@@ -1433,7 +1429,7 @@
             + ' —— 在它那一行写下要它做什么，再点「差遣」。');
         } else if (why === 'missing') {
           toast('这一令没下成：兽契账里查不到「' + beast + '」的忠诚'
-            + ' —— 引擎不替你现编一个忠诚。');
+            + '记录。');
         } else {
           toast('这一令没下成：' + why);
         }
@@ -1449,7 +1445,7 @@
         toast('「' + beast + '」听错了 —— 它以为是「' + String(r.actual == null ? '?' : r.actual)
           + '」' + (r.why ? '，' + String(r.why) : '') + '。');
       } else {
-        toast('「' + beast + '」的判决引擎没给（' + v + '）。');
+        toast('「' + beast + '」有没有听从，暂时还不知道。');
       }
       return;
     }
@@ -1462,7 +1458,7 @@
     if (a === 'do-mask' || a === 'do-drop-mask' || a === 'do-attire') {
       e.preventDefault();
       if (!WA.disguiseWrite || typeof WA.disguiseWrite.setMask !== 'function') {
-        toast('易容写口不在场（disguiseWrite 未装载）—— 接线缺口，不是你改不了自己。');
+        toast("暂时无法更改装扮。");
         return;
       }
       const who = String(t.dataset.who || '你');
@@ -1512,7 +1508,7 @@
     if (a === 'do-probe' || a === 'do-deny') {
       e.preventDefault();
       if (!WA.probeWrite || typeof WA.probeWrite.probe !== 'function') {
-        toast('打探写口不在场（probeWrite 未装载）—— 接线缺口，不是没人可问。');
+        toast("暂时无法打听或澄清消息。");
         return;
       }
       const who = String(t.dataset.who || '你');
@@ -1536,13 +1532,13 @@
         const why = String((r && (r.reason || r.refusal)) || 'no-return');
         if (why === 'target-unheard') {
           toast('没打听到：「' + String((r && r.target) || '他') + '」也没听说过这件事'
-            + ' —— 这是引擎的原话，不是页面偷懒。');
+            + '。');
         } else if (why === 'missing-fields') {
           toast('没办成：缺字段 —— 打听要写「问谁」和「问哪件事」；否认要写「哪件事」和「怎么说」。');
         } else if (why === 'owner-absent') {
-          toast('写口没接上：hearsay-ledger 不在场（' + String((r && r.file) || 'engines/hearsay-ledger.js') + '）。');
+          toast('暂时记不下这条传闻。');
         } else if (why === 'disabled') {
-          toast('这一层被关掉了（enabled = false）—— 打开开关才谈打听与辟谣。');
+          toast('打听与辟谣已在设置中关闭。');
         } else if (why === 'too-many-versions') {
           toast('没办成：这件事的版本已经记满了 —— 先等旧的作废，再落新的。');
         } else {
@@ -1573,7 +1569,7 @@
     if (a === 'do-assemble' || a === 'do-disperse' || a === 'do-requisition') {
       e.preventDefault();
       if (!WA.assembleWrite || typeof WA.assembleWrite.assemble !== 'function') {
-        toast('聚散写口不在场（assembleWrite 未装载）—— 接线缺口，不是没人可聚。');
+        toast("暂时无法召集或遣散人手。");
         return;
       }
       const who = String(t.dataset.who || '你');
@@ -1602,7 +1598,7 @@
         else if (why === 'bad-amount') { toast('没办成：人数 / 数量得是一个大于 0 的数。'); }
         else if (why === 'missing-target') { toast('没办成：疏散要给**散到多少人**（不猜「散一半」）。'); }
         else if (why === 'missing-resource') { toast('没办成：要写征什么（资源 id）。'); }
-        else if (why === 'owner-absent') { toast('写口没接上：' + String((r && r.file) || 'engines/mob-stampede.js') + ' 不在场。'); }
+        else if (why === 'owner-absent') { toast('暂时无法变更人手。'); }
         else if (why === 'disabled') { toast('这一层被关掉了（enabled = false）—— 打开开关才谈聚散。'); }
         else { toast('没办成：' + why); }
         return;
@@ -1623,7 +1619,7 @@
     if (a === 'do-preflight') {
       e.preventDefault();
       if (!WA.actPreflight || typeof WA.actPreflight.preflight !== 'function') {
-        toast('预演口不在场（actPreflight 未装载）—— 接线缺口，不是没什么可试算。');
+        toast("暂时无法预演这项行动。");
         return;
       }
       if (t.disabled) { return; }
@@ -1636,8 +1632,8 @@
       if (!r || r.ok !== true) {
         const why = String((r && r.reason) || 'no-return');
         if (why === 'action-not-found') { toast('没这条行动了（可能刚被结算掉）—— 预演不拿别的顶替。'); }
-        else if (why === 'owner-absent') { toast('预演没接上：engines/act.js 不在场，准入判不了。'); }
-        else if (why === 'exec-absent') { toast('预演没接上：core/exec.js 不在场，没有沙箱就不许预演。'); }
+        else if (why === 'owner-absent') { toast('暂时无法判断能否进行这项行动。'); }
+        else if (why === 'exec-absent') { toast('这次未能预演，行动没有执行。'); }
         else if (why === 'disabled') { toast('预演被关掉了（enabled = false）—— 打开开关才谈试算。'); }
         else if (why === 'missing-action-id') { toast('要试算哪一条？这条按钮没带行动 id。'); }
         else { toast('预演没跑成：' + why); }
@@ -1650,7 +1646,7 @@
     if (a === 'do-setup-commit') {
       e.preventDefault();
       if (!WA.setupCommit || typeof WA.setupCommit.commit !== 'function') {
-        toast('计划账不在场（setupCommit 未装载）—— 接线缺口，方案没地方登记。');
+        toast("暂时无法保存计划。");
         return;
       }
       const v = (WA.actPreflight && typeof WA.actPreflight.view === 'function') ? WA.actPreflight.view() : null;
@@ -1682,7 +1678,7 @@
       e.preventDefault();
       const mode = String(t.dataset.mode || '');
       if (!WA.bargainSession || typeof WA.bargainSession.read !== 'function') {
-        toast('讨价还价不在场（bargainSession 未装载）—— 接线缺口，不是卖主不肯谈。');
+        toast("暂时无法开始议价。");
         return;
       }
       if (t.disabled) { return; }

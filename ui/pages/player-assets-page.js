@@ -58,7 +58,7 @@
   function page(state, ctx) {
     const c = ctx || {};
     if (typeof c.esc !== 'function' || typeof c.sec !== 'function') {
-      return '<div class="wj-empty">「身家」这一页缺注入符号（esc/sec 未注入）—— 这不是没有钱，是接线缺口。</div>';
+      return '<div class="wj-empty">「身家」这一页缺注入符号（esc/sec 未注入）—— 这不是没有钱，是这一面没接上。</div>';
     }
     const esc = c.esc;
     const sec = c.sec;

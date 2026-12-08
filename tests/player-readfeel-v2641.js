@@ -83,7 +83,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /接线缺口/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -183,7 +183,7 @@ console.log('C 缺口面');
     const all = makeAll(true);
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /接线缺口/.test(r.html), 'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名并说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html), 'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名并说这一面没接上');
   });
   const r0 = render(code, { all: null });
   a(!/当前是关着的/.test(r0.html) && !/被关掉了/.test(r0.html), 'C9 八块全缺席时两种措辞都不许出现');
@@ -201,7 +201,7 @@ console.log('C 缺口面');
   a(/boom-recall/.test(r2.html) && /读不出来/.test(r2.html), 'C13 stat 抛错 ⇒ 念错误文本且明说读不出来');
   const nul = makeAll(true);
   nul.jargonDebt.stat = function () { return null; };
-  a(/读口没有返回值/.test(render(code, { all: nul }).html), 'C14 stat 返回 null ⇒ 说读口没有返回值');
+  a(/这一面没有返回内容/.test(render(code, { all: nul }).html), 'C14 stat 返回 null ⇒ 说这一面没有返回内容');
   const part = makeAll(true);
   part.threadVisibility = {};
   a(/装载面残缺/.test(render(code, { all: part }).html), 'C15 缺 stat ⇒ 说装载面残缺');
@@ -247,8 +247,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏命中 ' + n + ' 次（期望 >= ' + min + '）');
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('接线缺口', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true && critNamesAllWhenAbsent(b1) === false, 'N1 接线缺口破坏 ⇒ 点名判据必红');
+  const b1 = brokenAll('这一面没接上', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true && critNamesAllWhenAbsent(b1) === false, 'N1 这一面没接上破坏 ⇒ 点名判据必红');
   const b2 = brokenAll('offLine(ctx, cf.defOff)', 'offLine(ctx, false)', 8);
   a(critDefaultOffDistinct(code) === true && critDefaultOffDistinct(b2) === false,
     'N2 把 defOff 恒写 false ⇒ 七台「默认就关」全丢 ⇒ 默认关判据必红');

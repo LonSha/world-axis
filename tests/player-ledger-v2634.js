@@ -89,7 +89,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /接线缺口/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /这一面没接上/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -178,8 +178,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /接线缺口/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /这一面没接上/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' ⇒ 点名 ' + c[1] + ' 且说这一面没接上');
   });
   const r0 = render(code, { all: null });
   a(!/还没拒收过/.test(r0.html), 'C9 八块全缺席时一句「还没拒收过」都不许出现（那是跑过的证词）');
@@ -194,7 +194,7 @@ console.log('C 缺口面');
   const raw = makeAll();
   raw.modelPin.stat = function () { return null; };
   const r3 = render(code, { all: raw });
-  a(/读口没有返回值/.test(r3.html) && /不是没钉过/.test(r3.html), 'C12 stat 返回 null ⇒ 说「读口没有返回值」而不是 0');
+  a(/这一面没有返回内容/.test(r3.html) && /不是没钉过/.test(r3.html), 'C12 stat 返回 null ⇒ 说「这一面没有返回内容」而不是 0');
   const part = makeAll();
   part.callTimeline = { getSettings: function () { return { enabled: true }; } };
   const r4 = render(code, { all: part });
@@ -235,8 +235,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('接线缺口', '缺件', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说接线缺口');
+  const b1 = brokenAll('这一面没接上', '缺件', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = brokenAll('set.enabled === false', 'false', 8);
   a(critOffIsNotUnrun(code) === true, 'N2a 原版：被关掉就说被关掉了');

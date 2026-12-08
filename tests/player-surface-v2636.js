@@ -111,7 +111,7 @@ function render(code, opt) {
 function critNamesAllWhenAbsent(code) {
   try {
     const r = render(code, { all: null });
-    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /\u63a5\u7ebf\u7f3a\u53e3/.test(r.html)
+    return CELLS.every(function (c) { return r.html.indexOf(c[1]) >= 0; }) && /\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a/.test(r.html)
       && CELLS.every(function (c) { return r.html.indexOf(c[2]) >= 0; });
   } catch (e) { return false; }
 }
@@ -216,8 +216,8 @@ console.log('C 缺口面');
     const all = makeAll();
     delete all[c[0]];
     const r = render(code, { all: all });
-    a(r.html.indexOf(c[1]) >= 0 && /\u63a5\u7ebf\u7f3a\u53e3/.test(r.html),
-      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' \u21d2 点名 ' + c[1] + ' 且说接线缺口');
+    a(r.html.indexOf(c[1]) >= 0 && /\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a/.test(r.html),
+      'C' + (i + 1) + ' 拔掉 ' + c[0] + ' \u21d2 点名 ' + c[1] + ' 且说这一面没接上');
   });
   const r0 = render(code, { all: null });
   a(!/\u8fd9\u4e00\u5c40\u8fd8\u6ca1\u62d2\u6536\u8fc7/.test(r0.html) && !/\u8fd8\u6ca1\u8bb0\u8fc7\u6545\u969c\u7801/.test(r0.html),
@@ -229,7 +229,7 @@ console.log('C 缺口面');
   const raw = makeAll();
   raw.observeSlice.stat = function () { return null; };
   const r2 = render(code, { all: raw });
-  a(/\u8bfb\u53e3\u6ca1\u6709\u8fd4\u56de\u503c/.test(r2.html), 'C11 stat 返回 null \u21d2 说「读口没有返回值」而不是 0');
+  a(r2.html.includes('这一面没有返回内容'), 'C11 stat 返回 null 时提示未读到内容');
   const part = makeAll();
   part.lengthPolicy = { getSettings: function () { return { enabled: true }; } };
   const r3 = render(code, { all: part });
@@ -288,8 +288,8 @@ console.log('N 负控制');
     a(n >= min, 'N0 多点破坏锚点命中 ' + n + ' 次（期望 >= ' + min + '）：' + from.slice(0, 20));
     return code.split(from).join(to);
   }
-  const b1 = brokenAll('\u63a5\u7ebf\u7f3a\u53e3', '\u7f3a\u4ef6', 8);
-  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说接线缺口');
+  const b1 = brokenAll('\u8fd9\u4e00\u9762\u6ca1\u63a5\u4e0a', '\u7f3a\u4ef6', 8);
+  a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名八台引擎 + 说这一面没接上');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
   const b2 = broken("const parts = ks.sort().map(function (k) { return k + '\u00d7' + f[k]; });", "const parts = [String(ks.reduce(function (s, k) { return s + Number(f[k]); }, 0))];");
   a(critFaultsSpread(code) === true, 'N2a 原版：故障码按「码\u00d7次数」摊开，不求和');
