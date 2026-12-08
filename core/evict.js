@@ -49,15 +49,15 @@
   //         kind: 'array'（默认）| 'object', why: 该容器为何必须有界 }
   // 站点名格式 模块.容器，与代码里的调用点字面量一一对应（门禁 G18 校验双向）。
   const SITES = {
-    'memoryWear.items': { path: 'memoryWear.items', cap: 200, kind: 'object', why: '可磨损记忆容器（EXV37-12）：remember() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
-    'memeContagion.memes': { path: 'memeContagion.memes', cap: 40, kind: 'object', why: '念头容器（EXV37-11）：seed() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
+    'memoryWear.items': { path: 'memoryWear.items', cap: 'per-call', kind: 'object', why: '可磨损记忆容器（EXV37-12）：remember() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
+    'memeContagion.memes': { path: 'memeContagion.memes', cap: 'per-call', kind: 'object', why: '念头容器（EXV37-11）：seed() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
     'injuryState.items': { path: 'injuryState.items', cap: 200, kind: 'object', why: 'injury-state 条目容器（OPV29-25 脚手架生成）' },
-    'haulRisk.items': { path: 'haulRisk.items', cap: 200, kind: 'object', why: 'haul-risk 条目容器（OPV29-25 脚手架生成）' },
+    'haulRisk.items': { path: 'haulRisk.items', cap: 'per-call', kind: 'object', why: 'haul-risk 条目容器（OPV29-25 脚手架生成）' },
     'insolvency.items': { path: 'insolvency.items', cap: 200, kind: 'object', why: 'insolvency 条目容器（OPV29-25 脚手架生成）' },
     'bargainSession.items': { path: 'bargainSession.items', cap: 200, kind: 'object', why: 'bargain-session 条目容器（OPV29-25 脚手架生成）' },
     'pursuitChain.items': { path: 'pursuitChain.items', cap: 200, kind: 'object', why: 'pursuit-chain 条目容器（OPV29-25 脚手架生成）' },
     'institutionRepair.items': { path: 'institutionRepair.items', cap: 200, kind: 'object', why: 'institution-repair 条目容器（OPV29-25 脚手架生成）' },
-    'schismSeats.items': { path: 'schismSeats.items', cap: 200, kind: 'object', why: 'schism-seats 条目容器（OPV29-25 脚手架生成）' },
+    'schismSeats.items': { path: 'schismSeats.items', cap: 'per-call', kind: 'object', why: 'schism-seats 条目容器（OPV29-25 脚手架生成）' },
     'beastWill.items': { path: 'beastWill.items', cap: 200, kind: 'object', why: 'beast-will 条目容器（OPV29-25 脚手架生成）' },
     'inheritanceEvent.items': { path: 'inheritanceEvent.items', cap: 200, kind: 'object', why: 'inheritance-event 条目容器（OPV29-25 脚手架生成）' },
     'affectionDecay.items': { path: 'affectionDecay.items', cap: 200, kind: 'object', why: 'affection-decay 条目容器（OPV29-25 脚手架生成）' },

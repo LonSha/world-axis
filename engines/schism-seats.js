@@ -34,7 +34,7 @@
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return null; } };
   const LS_KEY = 'worldaxis_schism_seats_settings_v1';
   const DEF = { enabled: true, maxFactions: 120 };
-  const __REG = { key: LS_KEY, def: DEF, module: 'schismSeats', bounds: { maxFactions: [8, 400] } };
+  const __REG = { key: LS_KEY, def: DEF, module: 'schismSeats', bounds: { maxFactions: [8, 200] } };
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
   let shadow = null;
   function settings() {
@@ -47,6 +47,7 @@
     return WA.settingsBus.saveOrThrow(__REG, WA.settingsBus.normalize(__REG, Object.assign({}, settings(), next || {})));
   }
   const CAP = 200;
+  function factionLimit() { return Math.max(8, Math.min(CAP, Math.floor(Number(settings().maxFactions) || DEF.maxFactions))); }
   /** 三源权重：威望最重（×2），血缘与地域各 ×1。系数写死在库里，锁里逐字复算。 */
   const W_PRESTIGE = 2, W_KIN = 1, W_REGION = 1;
   const stat = { splits: 0, rejoins: 0, blocked: 0, lastReason: '', faults: {} };
@@ -130,7 +131,11 @@
       };
       box.items[faction] = row;
       const keys = Object.keys(box.items);
-      if (keys.length > CAP && WA.evict) WA.evict.object(box.items, 'schismSeats.items', keys, CAP);
+      const limit = factionLimit();
+      if (keys.length > limit) {
+        if (WA.evict && typeof WA.evict.object === 'function') WA.evict.object(box.items, 'schismSeats.items', keys, limit);
+        else keys.slice(0, keys.length - limit).forEach(function (key) { delete box.items[key]; });
+      }
       out = { ok: true, faction: faction, seats: Object.assign({}, row.seats), stock: Object.assign({}, row.stock), weight: Object.assign({}, row.weight), zeroWeight: row.zeroWeight };
     }, 'schismSeats:split');
     if (out && out.ok) { stat.splits++; stat.lastReason = 'split'; }
@@ -179,7 +184,7 @@
     });
     return { ok: true, count: rows.length, rows: rows, split: rows.filter(function (r) { return r.state === 'split'; }).length };
   }
-  function statView() { return Object.assign({ factions: Object.keys(items()).length, cap: CAP, conserve: true }, stat, { faults: Object.assign({}, stat.faults) }); }
+  function statView() { return Object.assign({ factions: Object.keys(items()).length, cap: factionLimit(), conserve: true }, stat, { faults: Object.assign({}, stat.faults) }); }
   WA.schismSeats = {
     W_PRESTIGE: W_PRESTIGE, W_KIN: W_KIN, W_REGION: W_REGION,
     split: split, rejoin: rejoin, read: read, stat: statView,

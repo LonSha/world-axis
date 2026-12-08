@@ -810,7 +810,7 @@ function runAll(A) {
   // v2.644.0（R320 余绪页）：653 + 4843 = 5496 -> 653 + 4852 = 5505（装载期一分不动，调用期 +9：
 //   八台引擎各一条边 + journal -> playerAftermathPage 一条；同一 ns 的
 //   stat() 与行集口（list/residue/remembrance）多次调用只算一条 ns 边，故不是 +16）。
-  A(a.edgesLoad === 704 && a.edgesCall === 5237 && a.edgesAll === 5941 && a.identityOk,
+  A(a.edgesLoad === 704 && a.edgesCall === 5239 && a.edgesAll === 5943 && a.identityOk,
   //   恒等式 476 + 4012 = 4488 当场核对。
     'B2 边恒等式：装载期 ' + a.edgesLoad + ' + 调用期 ' + a.edgesCall + ' = ' + a.edgesAll
     + '（v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js /'

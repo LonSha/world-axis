@@ -159,7 +159,8 @@
       const ids = Object.keys(b.memes);
       if (ids.length > cfg.maxMemes) {
         ids.sort(function (x, y) { return (b.memes[x].seededAt || 0) - (b.memes[y].seededAt || 0); });
-        while (Object.keys(b.memes).length > cfg.maxMemes) delete b.memes[ids.shift()];
+        if (WA.evict && typeof WA.evict.object === 'function') WA.evict.object(b.memes, 'memeContagion.memes', ids, cfg.maxMemes);
+        else ids.slice(0, ids.length - cfg.maxMemes).forEach(function (key) { delete b.memes[key]; });
       }
       out = { ok: true, id: id, claim: claim, seedHost: from, depth: 0, count: 1 };
       return true;

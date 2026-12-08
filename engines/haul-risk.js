@@ -34,7 +34,7 @@
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return null; } };
   const LS_KEY = 'worldaxis_haul_risk_settings_v1';
   const DEF = { enabled: true, maxTrips: 120 };
-  const __REG = { key: LS_KEY, def: DEF, module: 'haulRisk', bounds: { maxTrips: [8, 400] } };
+  const __REG = { key: LS_KEY, def: DEF, module: 'haulRisk', bounds: { maxTrips: [8, 200] } };
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
   let shadow = null;
   function settings() {
@@ -46,7 +46,8 @@
     if (!WA.settingsBus) { shadow = Object.assign({}, settings(), next || {}); return { ok: true }; }
     return WA.settingsBus.saveOrThrow(__REG, WA.settingsBus.normalize(__REG, Object.assign({}, settings(), next || {})));
   }
-  const CAP = 200;                 // 与 __BOUNDED_CAPS / evict.SITES 同数
+  const CAP = 200;
+  function tripLimit() { return Math.max(8, Math.min(CAP, Math.floor(Number(settings().maxTrips) || DEF.maxTrips))); }
   // 地形基率：官道平（0）、驿道微、水路潮、山路陡、沙海迷、雪岭险。
   //   这张表是「高风险路必有损耗」的唯一口径 —— 加地形必须同时加进这里，否则 unknown-terrain。
   const TERRAIN = { '官道': 0, '驿道': 0.02, '水路': 0.05, '山路': 0.12, '沙海': 0.2, '雪岭': 0.25 };
@@ -144,7 +145,11 @@
         rate: p.rate, pursuit: p.pursuit.chains.slice()
       };
       const keys = Object.keys(box);
-      if (keys.length > CAP && WA.evict) WA.evict.object(box, 'haulRisk.items', keys, CAP);
+      const limit = tripLimit();
+      if (keys.length > limit) {
+        if (WA.evict && typeof WA.evict.object === 'function') WA.evict.object(box, 'haulRisk.items', keys, limit);
+        else keys.slice(0, keys.length - limit).forEach(function (key) { delete box[key]; });
+      }
       out = {
         ok: true, id: id, route: p.route, terrain: p.terrain, goods: goods,
         qtyIn: p.qty, qtyOut: qtyOut, lost: round2(lost), seized: p.seized,
@@ -179,7 +184,7 @@
     };
   }
   function statView() {
-    return Object.assign({ trips: Object.keys(items()).length, cap: CAP, terrains: Object.keys(TERRAIN), seizeAt: SEIZE_AT, fineUnit: SEIZE_FINE }, stat,
+    return Object.assign({ trips: Object.keys(items()).length, cap: tripLimit(), terrains: Object.keys(TERRAIN), seizeAt: SEIZE_AT, fineUnit: SEIZE_FINE }, stat,
       { faults: Object.assign({}, stat.faults) });
   }
   WA.haulRisk = {

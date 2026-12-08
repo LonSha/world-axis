@@ -134,7 +134,8 @@
       const ids = Object.keys(box.items);
       if (ids.length > cfg.maxItems) {
         ids.sort(function (x, y) { return (box.items[x].at || 0) - (box.items[y].at || 0); });
-        while (Object.keys(box.items).length > cfg.maxItems) delete box.items[ids.shift()];
+        if (WA.evict && typeof WA.evict.object === 'function') WA.evict.object(box.items, 'memoryWear.items', ids, cfg.maxItems);
+        else ids.slice(0, ids.length - cfg.maxItems).forEach(function (key) { delete box.items[key]; });
       }
       out = { ok: true, id: id, tier: tier, days: 0, fuzz: 0 };
       return true;

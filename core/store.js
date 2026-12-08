@@ -1897,15 +1897,15 @@
     return { state: target, filled: filled, conflicts: conflicts };
   }
   const __BOUNDED_CAPS = {
-    'memoryWear.items': { cap: 200, kind: 'object', site: 'memory-wear.js remember() 超限挤最旧' },   // 2.648.0（EXV37-12）
-    'memeContagion.memes': { cap: 40, kind: 'object', site: 'meme-contagion.js seed() 超限挤最旧' },   // 2.648.0（EXV37-11）
+    'memoryWear.items': { cap: 'per-call', kind: 'object', site: 'memory-wear.js remember() 超限挤最旧' },   // 2.648.0（EXV37-12）
+    'memeContagion.memes': { cap: 'per-call', kind: 'object', site: 'meme-contagion.js seed() 超限挤最旧' },   // 2.648.0（EXV37-11）
     'injuryState.items': { cap: 200, kind: 'object', site: 'injury-state.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
-    'haulRisk.items': { cap: 200, kind: 'object', site: 'haul-risk.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'haulRisk.items': { cap: 'per-call', kind: 'object', site: 'haul-risk.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'insolvency.items': { cap: 200, kind: 'object', site: 'insolvency.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'bargainSession.items': { cap: 200, kind: 'object', site: 'bargain-session.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'pursuitChain.items': { cap: 200, kind: 'object', site: 'pursuit-chain.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'institutionRepair.items': { cap: 200, kind: 'object', site: 'institution-repair.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
-    'schismSeats.items': { cap: 200, kind: 'object', site: 'schism-seats.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'schismSeats.items': { cap: 'per-call', kind: 'object', site: 'schism-seats.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'beastWill.items': { cap: 200, kind: 'object', site: 'beast-will.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'inheritanceEvent.items': { cap: 200, kind: 'object', site: 'inheritance-event.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'affectionDecay.items': { cap: 200, kind: 'object', site: 'affection-decay.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
