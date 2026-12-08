@@ -38,6 +38,14 @@
   const WA = window.WorldAxis = window.WorldAxis || {};
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return null; } };
   const VERSION = '2.648.0';
+  // v2.651.0（V38 收口 · G19 随机源治理）：兜底不得裸调 Math.random ——
+  //   有决策流（WA.rand.next）就走决策流，没有时退到本台内部的确定性序列：
+  //   可重放、不污染宿主随机面，判据「裸调 Math.random 的产品文件只剩 core/rand.js」因此成立。
+  let __fbSeed = 20251208;
+  function fallback01() {
+    __fbSeed = (__fbSeed * 1103515245 + 12345) % 2147483648;
+    return __fbSeed / 2147483648;
+  }
   const LS_KEY = 'worldaxis_memory_wear_settings_v1';
   const CAP_ITEMS = 200;         // 容器上界（与 store.__BOUNDED_CAPS / evict.SITES 同数）
   const TIERS = ['l0', 'l1', 'l2', 'l3'];
@@ -108,7 +116,7 @@
     const conclusion = clean(s.conclusion, 160);
     if (!tier || !conclusion) { noteFault('missing-fields'); return { ok: false, reason: 'missing-fields' }; }
     if (TIERS.indexOf(tier) < 0) { noteFault('bad-tier'); return { ok: false, reason: 'bad-tier', got: s.tier, allowed: TIERS.slice() }; }
-    const id = clean(s.id, 60) || ('mem_' + (clockNow('memoryWear') || 0) + '_' + Math.floor(Math.random() * 100000));
+    const id = clean(s.id, 60) || ('mem_' + (clockNow('memoryWear') || 0) + '_' + Math.floor(fallback01() * 100000));
     const at = clockNow('memoryWear');
     let out = null;
     WA.store.transact(function (draft) {

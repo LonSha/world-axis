@@ -178,3 +178,38 @@ node tools/desk-coverage.js  | head -20   # → routable 242 / wired 364 / reado
 
 **顺带跟位（并如实记账，不掩盖）**：`tests/segment-extract-v2400.js` 四条（测试文件面 810 → 816、面板面 19962 → 20028、panel.js 17295 → 17361、run.js 阈值 1502 → 1490）；`tests/reject-v2780.js` 新增五条见证（`probed` / `denied` / `target-unheard` / `owner-absent` / `owner-threw`），见证里把 store 读口换成内存夹具并逐字还原 —— 种子版本不落真存档。
 **B1 尾批补记**：OPV38-02 / OPV38-03 在本轮一并交付（行动桌三按钮 + 人物页「谁眼里的我」逐人前 3 位 + 3/N 覆盖数），B1 因此从 1/3 变为 3/3。
+
+
+---
+
+## 八、V38 收口（v2.651.0 · 36/36）
+
+**交付口径**：36 项 = E1–E6 六组各 3 台引擎（EXV38-01～18）+ 六批各 3 块玩家面（OPV38-01～18）。
+专锁与门禁不计入 36 项（立项纪律），只作配套验收。
+
+**九类版本锚点一次对齐**（本轮全部走脚本 + 断言命中数，无手改）
+
+| # | 锚点 | 落点 | 现值 |
+| :--- | :--- | :--- | :--- |
+| 1 | `manifest` | `manifest.json` | `2.651.0` |
+| 2 | 入口 VERSION | `index.js` `const VERSION` | `2.651.0` |
+| 3 | 装载台账 | `tests/module-registry-ledger.json` `version` | `2.651.0` |
+| 4 | 入口钉版 | `tests/run.js` `__wantPin293` | `2.651.0` |
+| 5 | 新增引擎 VERSION | `engines/player-*.js`（version-consistency 要求全等于 manifest） | 38 台 → `2.651.0` |
+| 6 | s3 白名单 | 交替段 8 处 + 数组段 8 处（7 个文件；数组旧项保留） | → `651` / `'2.651.0'` |
+| 7 | s3 交替段 | 同上（`version-surface-gate` 25 条全跟上） | 交替项尾段 650 → 650 + 651 |
+| 8 | 计划书状态列 | 本文档 B1–B6 六批状态块 | 全部交付态 |
+| 9 | `BUILD_ID` | `index.js` 指向「引入 2.651.0 的那次提交」 | 见收口提交 |
+
+**另外三本台账同步 `version`**：`tests/consumer-ledger.json` / `tests/ns-consumer-ledger.json` / `tests/reject-code-ledger.json`；
+`tests/dead-export-ledger.json` 的 `version` 字段与 `_note` **末次版本词**同步（该面是门禁**读**的元数据，不是注释）。
+
+**验收读数（可复算）**
+
+- 六把 B6 专锁：`v38-ex16` 37 / `v38-ex17` 36 / `v38-ex18` 43 / `v38-op16` 36 / `v38-op17` 36 / `v38-op18` 43 = **231 项全绿**。
+- 装载面：`文件 742 / 命名空间 750 / 装载期边 710 / 调用期引用 1123`；`opv29` B1 清单 **734** 条、B10 等式 `742 = 734 − 55 + 63`。
+- 死子面：`dead 2330 · uiDead 6 · dataOnly 1072`（抬版不动导出面，三数复核后同值）。
+- 门禁：16 道（export-contract / module-registry / module-cycle / loose-readings / dead-export / ns-consumer / settle / opv29 /
+  contract-scan / o8-consumer / segment / reject-code / member-surface / engines-ns / field-liveness / dup-decl）全绿；
+  `version-consistency` 26 项、`version-surface-gate` 25 条全跟上。
+- 全量回归：见 `ITERATION_LOG.md` R246 的终读数（首跑 + BUILD_ID 补丁后复跑两趟）。

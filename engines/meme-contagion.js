@@ -43,6 +43,14 @@
   const WA = window.WorldAxis = window.WorldAxis || {};
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return null; } };
   const VERSION = '2.648.0';
+  // v2.651.0（V38 收口 · G19 随机源治理）：兜底不得裸调 Math.random ——
+  //   有决策流（WA.rand.next）就走决策流，没有时退到本台内部的确定性序列：
+  //   可重放、不污染宿主随机面。
+  let __fbSeed = 20251208;
+  function fallback01() {
+    __fbSeed = (__fbSeed * 1103515245 + 12345) % 2147483648;
+    return __fbSeed / 2147483648;
+  }
   const LS_KEY = 'worldaxis_meme_contagion_settings_v1';
   const CAP_MEMES = 40;          // 同时存在的念头条数上界（与 store.__BOUNDED_CAPS / evict.SITES 同数）
   const CAP_CARRIERS = 80;       // 单条念头的携带者上界
@@ -82,7 +90,7 @@
   }
   function memes() { const b = readBox(state()); return (b && b.memes && typeof b.memes === 'object') ? b.memes : {}; }
   function newId(at) {
-    const noise = (WA.rand && typeof WA.rand.next === 'function') ? Math.floor(WA.rand.next('meme-contagion-id') * 100000) : Math.floor(Math.random() * 100000);
+    const noise = (WA.rand && typeof WA.rand.next === 'function') ? Math.floor(WA.rand.next('meme-contagion-id') * 100000) : Math.floor(fallback01() * 100000);
     return 'meme_' + (at || 0) + '_' + noise;
   }
   /** 关系边权重 → 传染概率。**下限写在这里**，页面只许调这个函数，不许自己乘。 */
@@ -119,7 +127,7 @@
   function rollBelow(chance) {
     const p = Math.max(0, Math.min(1, Number(chance) || 0));
     if (WA.rand && typeof WA.rand.next === 'function') return WA.rand.next('meme-contagion') < p;
-    return Math.random() < p;
+    return fallback01() < p;
   }
 
   /** 种下一颗念头：宿主是唯一携带者，深度 0。 */
