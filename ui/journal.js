@@ -148,6 +148,61 @@
     { id: 'stitch', label: '铺陈' },
     { id: 'settings', label: '设置' }
   ];
+  /**
+   * v2.652.0（R247 · 玩家面瘦身）：**玩家默认只看这 10 页**。
+   *
+   * ── 它治什么（这不是审美偏好，是一次实测的回归）───────────────
+   *   V36/V37/V38 三个批次每一批都往手札底部加页签：R316 世间 / R317 运转 / R318 世道 /
+   *   R319 底账 / R320 余绪 / R321 文面 / R322 场面 / R323 内务 / R324 来路 / R325 把关 /
+   *   R326 读感 / R327 推演 / R328 铺陈 —— 十三批各加一页，每批都「只加一个」，
+   *   于是没有人察觉到总数。现场读数：**24 个页签挤在 5 列网格里 = 5 行**，
+   *   单格宽 20%、字号 11px。真机截图里「此刻/远方/人物/线索/我的」与
+   *   「身家/行动/待办/存档/所知」两行还能读，往下三行（世间…铺陈）已经是
+   *   「一排字小得点不准」—— 而它们的**内容全是引擎体检读数**
+   *   （「时辰信谁」「从哪道门进」「设置面收没收干净（520 条）」），
+   *   玩家看不懂，也不需要看懂。
+   *
+   * ── 口径（三条，都不能省）─────────────────────────────
+   *   ① **TABS 表一个字不改**。有 19 把专锁按「id + label 两字段对象字面量」逐字逐序
+   *      比对 TABS（player-*-v26xx 的 A3 / A10 / A11）、README 的页名行也要逐字同源。
+   *      动表 = 当场打断 19 把锁与 README 三处同源；动**可见性**则不触碰任何判据。
+   *      「表是全集、可见性是视图」—— 这与 panel.js 的 PAGE_CAT 是同一个分层。
+   *   ② **被收起的页不是删了**。开发者模式打开后，底部导航下方出现「更多页（开发者）」
+   *      折叠区，16 个页签原样在里面，`data-tab` 不变、`go(id)` 照旧可切 —— 
+   *      凡是对这些页做过验收的人，验收路径一点没变。
+   *   ③ **当前页被收起时回落到此刻**。旧偏好存在磁盘上（settingsBus），
+   *      若停在被收起的页（比如升级前停在「铺陈」），开手札必须落到一个可见页，
+   *      否则是「底部没有任何一个高亮、正文却是那一页」的鬼状态。
+   *
+   * ── 为什么是这 10 个 ──────────────────────────────────
+   *   判据只有一条：**这一页读的是「我」还是「引擎」**。
+   *   此刻（现在几点、刚发生什么）/ 远方（口信、镜头外记事）/ 人物（谁记得我）/ 线索（未收的伏笔）/
+   * 我的（我自己记的）/ 身家（手头与欠账）/ 行动（现在能做什么）/ 待办（谁在等我）/ 所知（我知道什么）/
+   *   设置 —— 十个全部答「我」的问题，且正好铺满 5 列 × 2 行。
+   *   被收起的 14 页答的都是「引擎跑得怎么样」，那是开发者的问题。
+   */
+  const PLAYER_TABS = ['now', 'away', 'people', 'threads', 'mine', 'assets', 'act', 'todo', 'know', 'settings'];
+  /**
+   * 主栅格的页签：**两个档都是这十页**。
+   *
+   * 为什么不写成「开发者档就全画出来」：那会让被收起的 14 页同时出现在主栅格与折叠区
+   * （真踩过：开发者档渲染出 38 个按钮 = 24 + 14 重复）。分层要正交 ——
+   * 主栅格答「日常十页在哪」（位置不随开关跳），折叠区答「其余十四页在不在」。
+   */
+  function visibleTabs() {
+    return TABS.filter(function (t) { return PLAYER_TABS.indexOf(t.id) >= 0; });
+  }
+  /**
+   * 体检面收掉的页（仅开发者模式列出；玩家档恒空）。
+   *
+   * ⚠ 这些**不再是页签**：它们是 14 条引擎体检读数，只需要「一页看完」，
+   *   不需要 14 个底部入口（那正是把杂乱从玩家面搬到开发者面 —— 搬运不是整理）。
+   *   渲染见 build() 里的 `<details class="wj-more-tabs">`：一个入口，内部逐块排开。
+   */
+  function hiddenTabs() {
+    if (!devMode()) return [];
+    return TABS.filter(function (t) { return PLAYER_TABS.indexOf(t.id) < 0; });
+  }
   // ── 偏好与「已读刻度」：走 settingsBus 登记（**不裸调 localStorage**）──
   //   原稿直接 localStorage.getItem/setItem，回归实测两处红都打在这上面：
   //     ① 「（负向）没有新增旁路写文件」—— ui/journal.js 出现在旁路写点清单里；
@@ -739,7 +794,17 @@
       + '<input class="wj-search wj-search-all" type="search" placeholder="搜全部页面…" aria-label="搜索全部页面" data-wj="findall"/>'
       + '<button class="wj-icon" data-wj="close" aria-label="关闭">' + icon('close') + '</button></header>'
       + '<main class="wj-body"></main>'
-      + '<nav class="wj-nav" role="tablist">' + TABS.map(t => '<button role="tab" data-tab="' + t.id + '">' + icon(t.id) + '<span>' + t.label + '</span><i class="wj-dot"></i></button>').join('') + '</nav>'
+      // v2.652.0（R247 · 玩家面瘦身）：底部只画**可见页**；开发者模式下再追加折叠区。
+      //   TABS 表仍是全集（19 把专锁逐字比对它、README 也要同源），这里只做视图层过滤 ——
+      //   与 panel.js 的 `PAGE_CAT` 同一分层：表答「有哪些」，这里答「先给人看哪些」。
+      + '<nav class="wj-nav" role="tablist">' + visibleTabs().map(t => '<button role="tab" data-tab="' + t.id + '">' + icon(t.id) + '<span>' + t.label + '</span><i class="wj-dot"></i></button>').join('') + '</nav>'
+      // 开发者档再给**一个**入口：「引擎体检」把 14 条体检读数一页排开。
+      //   为什么不给 14 个页签：开发者面板本来就有 40 页，再把 14 个搬进去
+      //   只是把杂乱从玩家面搬到开发者面 —— 搬运不是整理（用户原话点破过）。
+      + (hiddenTabs().length
+        ? '<details class="wj-more-tabs"><summary>引擎体检（' + hiddenTabs().length + ' 项 · 开发者）</summary>'
+          + '<div class="wj-diag-list">' + hiddenTabs().map(t => '<a class="wj-diag-link" href="javascript:void 0" data-diag="' + t.id + '">' + t.label + '</a>').join('') + '</div></details>'
+        : '')
       + '<div class="wj-toast" role="status"></div></div>';
     doc.body.appendChild(root);
     root.addEventListener('click', onClick);
@@ -780,6 +845,9 @@
     root.dataset.tone = pref.tone; root.dataset.size = pref.size;
     applyTone();
     const body = root.querySelector('.wj-body');
+    // v2.652.0（R247）：当前页若被收起（升级前停在「铺陈」这类页），落到「此刻」。
+    //   旧偏好存在磁盘上，不回落就是「底部没有任何高亮、正文却是那一页」的鬼状态。
+    if (!devMode() && PLAYER_TABS.indexOf(pref.tab) < 0) { pref.tab = 'now'; allHit = null; }
     let html = '';
     try { const s = state(); openUnread = unread(s); html = allHit ? searchHtml(allHit) : PAGES[pref.tab](s); } catch (e) { html = empty('这一页暂时打不开。可以在设置里打开开发者模式看看原因。'); }
     if (pref.tab === 'now' && !allHit) html = (WA.panelNowPage?.render?.('pending') || '') + html;
@@ -920,6 +988,7 @@
     return '';
   }
   function onClick(e) {
+    diagPick(e);
     const t = e.target.closest('[data-tab],[data-wj],[data-cite],[data-pref],[data-pl]');
     if (!t) return;
     if (t.dataset.cite) { e.preventDefault(); citeToChat(t.dataset.cite); return; }
@@ -1807,6 +1876,15 @@
       show(r?.ok === true ? '本次推演已结算。' : ('未确认结算：' + (r?.reason || '没有回执')));
     }).catch(err => show('没走成：' + (err?.message || err)))
       .finally(() => { if (manualRequest === req) manualRequest = null; btn.disabled = false; btn.textContent = '让世界走一步'; });
+  }
+  /** v2.652.0（R247）：体检入口点击 ⇒ 走 go() 这个唯一切页口（不另开跳转路径）。
+   *  折叠区里的条目是 `<a data-diag="id">` 而不是 `<button data-tab="id">` 的原因：
+   *  它们是「口头清单」不是页签（页签只有 10 个），但点下去仍要能看到那块读数。 */
+  function diagPick(e) {
+    const el = e.target && e.target.closest && e.target.closest('[data-diag]');
+    if (!el) return;
+    const id = el.getAttribute('data-diag');
+    if (id) go(id);
   }
   function onChange(e) {
     if (e.target.dataset.wj !== 'dev') return;

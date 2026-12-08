@@ -113,7 +113,14 @@ function journalTabs(){ try {
   const out = [];
   const re = /\{\s*id:\s*'([a-z]+)',\s*label:\s*'([^']+)'\s*\}/g;
   let mm; while ((mm = re.exec(src)) !== null) out.push({ id: mm[1], label: mm[2] });
-  return out; } catch (e) { return []; }
+  // v2.652.0（R247）：README 描述的是**玩家手札看到的页签**。玩家可见页由
+  //   PLAYER_TABS 裁剪（十页），其余十四页只在开发者档以体检清单出现。
+  //   所以这里只返回裁剪后的那十页，与 TABS 全集（24）解耦 —— 不是放宽，是同源对象找准。
+  const ptM = src.match(/const PLAYER_TABS = \[([^\]]+)\]/);
+  if (!ptM) return out;
+  const ids = Array.from(ptM[1].matchAll(/'([a-z]+)'/g)).map(function (m) { return m[1]; });
+  return ids.map(function (id) { return out.filter(function (t) { return t.id === id; })[0]; }).filter(Boolean);
+} catch (e) { return []; }
 }
 
 // ── A 退役面登记 ───────────────────────────────────────────────────────

@@ -222,7 +222,22 @@ console.log('A 接线面');
   const tabsM = jr.match(/const TABS = \[([\s\S]*?)\];/);
   a(!!tabsM, 'A8 取到 TABS 表');
   if (tabsM) {
-    const labels = Array.from(tabsM[1].matchAll(/label: '([^']+)'/g)).map(m => m[1]);
+    // v2.652.0（R247）：README 描述的是玩家看到什么，故同源对象是 PLAYER_TABS
+    //   （玩家可见十页），不是 TABS 全集 24 项 —— 后者含 14 条只在开发者档
+    //   以体检清单出现的页。比全集会恒假，比「都在」会放过少写一页。
+    //   取值法：按 id 定位后再往后取该项自己的 label（一行可含多项，不能按行切）。
+    const ptM = jr.match(/const PLAYER_TABS = \[([^\]]+)\]/);
+    const ptIds = ptM ? Array.from(ptM[1].matchAll(/'([a-z]+)'/g)).map(function (m) { return m[1]; }) : [];
+    const labelOfId = function (id) {
+      const at = tabsM[1].search(new RegExp("id: '" + id + "'"));
+      if (at < 0) return '?' + id;
+      const rest = tabsM[1].slice(at);
+      const mm = rest.match(/label: '([^']+)'/);
+      const nxt = rest.slice(1).search(/id: '[a-z]+'/);
+      if (!mm) return '?' + id;
+      return (nxt >= 0 && nxt < mm.index) ? '?' + id : mm[1];
+    };
+    const labels = ptIds.map(labelOfId);
     const lineM = rd.match(/\*\*([^*]+)\*\*。\n在「此刻」/);
     a(!!lineM, 'A9 README 的页名行可定位');
     if (lineM) {

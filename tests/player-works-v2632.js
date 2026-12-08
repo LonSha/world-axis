@@ -167,12 +167,22 @@ console.log('A 接线面');
   a(/works: '<circle/.test(jr), 'A7 IC 表有 works 图标（缺 key 会渲染 undefined）');
   a(/WA\.playerWorksPage\.page\(s, JCTX\)/.test(jr), 'A8 pageWorks 用字面形态真调页面（读面只认字面）');
   const rd = read(README_REL);
+  // v2.652.0（R247）：README 与玩家可见页（PLAYER_TABS）同源 —— 这十四页是
+  //   引擎体检读数，收进开发者档，README 不再逐字列它们。
+  const ptM = jr.match(/const PLAYER_TABS = \[([^\]]+)\]/);
+  const ptIds = ptM ? Array.from(ptM[1].matchAll(/'([a-z]+)'/g)).map(function (m) { return m[1]; }) : [];
   const tabsIdx = jr.indexOf('const TABS');
-  const labels = (jr.slice(tabsIdx, jr.indexOf('];', tabsIdx)).match(/label: '([^']+)'/g) || [])
-    .map(x => x.replace(/label: '/, '').replace(/'$/, ''));
-  // v2.644.0（R318）：页签数 13 -> 14（新增「世道」）。
-  a(labels.length === 24 && rd.indexOf(labels.join(' / ')) >= 0,
-    'A9 README 页名与 TABS 逐字逐序（实 ' + labels.length + ' 个：' + labels.join('/') + '）');
+  const tabSrc = jr.slice(tabsIdx, jr.indexOf('];', tabsIdx));
+  const allTabs = (tabSrc.match(/\{\s*id: '([a-z]+)',\s*label: '([^']+)'\s*\}/g) || []).map(function (x) {
+    const idm = x.match(/id: '([a-z]+)'/), lm = x.match(/label: '([^']+)'/);
+    return { id: idm[1], label: lm[1] };
+  });
+  const labels = ptIds.map(function (id) {
+    const t = allTabs.filter(function (x) { return x.id === id; })[0];
+    return t ? t.label : ('?' + id);
+  });
+  a(labels.length === 10 && rd.indexOf(labels.join(' / ')) >= 0,
+    'A9 README 页名与玩家可见页逐字逐序（实 ' + labels.length + ' 个：' + labels.join('/') + '）');
   const copies = [
     ['tests/run.js', /'playerWorksPage'/],
     ['tests/export-contract.js', /'playerWorksPage'/],

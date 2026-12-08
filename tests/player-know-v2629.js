@@ -182,21 +182,29 @@ console.log('A 接线面');
   const tabsM = jr.match(/const TABS = \[([\s\S]*?)\];/);
   a(!!tabsM, 'A9 取到 TABS 表');
   if (tabsM) {
-    const labels = Array.from(tabsM[1].matchAll(/label: '([^']+)'/g)).map(m => m[1]);
-    // v2.632.0（R317）：后半段固定为 所知 / 世间 / 运转 / 设置（看一眼的三页连着，设置收尾）。
-    // v2.644.0（R322）：后半段再加「场面」⇒ 六个「看一眼」页连着，设置收尾
-    //   （R316 世间 / R317 运转 / R318 世道 / R319 底账 / R320 余绪 / R321 文面 / R322 场面）。
-    a(labels[labels.length - 15] === '所知' && labels[labels.length - 14] === '世间'
-      && labels[labels.length - 13] === '运转' && labels[labels.length - 12] === '世道'
-      && labels[labels.length - 11] === '底账' && labels[labels.length - 10] === '余绪'
-      && labels[labels.length - 9] === '文面' && labels[labels.length - 8] === '场面'
-      && labels[labels.length - 7] === '内务' && labels[labels.length - 6] === '来路'
-      && labels[labels.length - 5] === '把关' && labels[labels.length - 4] === '读感'
-      && labels[labels.length - 3] === '推演' && labels[labels.length - 2] === '铺陈'
-      && labels[labels.length - 1] === '设置',
-      'A10 「所知」之后连着「世间 / 运转 / 世道 / 底账 / 余绪 / 文面 / 场面 / 内务 / 来路」八页才接「设置」（实 ' + labels.join(' / ') + '）');
-    const line = labels.join(' / ');
-    a(rd.indexOf(line) > 0, 'A11 README 的页名行与 TABS 逐字一致');
+    // v2.652.0（R247）：原判据用 labels[labels.length - 15] 这类「从尾部倒数」
+    //   的写法，钉的是「所知之后连着 世间/运转/…/铺陈 再 设置」。玩家可见页
+    //   收成十页之后那个形状不存在了（尾部只剩「设置」）。
+    //   新判据盯**同一件事的可见后果**：玩家看到的十页按 PLAYER_TABS 序，
+    //   且「设置」永远在最后 —— 这才是玩家实际体验到的形状。
+    const ptM = jr.match(/const PLAYER_TABS = \[([^\]]+)\]/);
+    const ptIds = ptM ? Array.from(ptM[1].matchAll(/'([a-z]+)'/g)).map(function (m) { return m[1]; }) : [];
+    a(ptIds.length === 10, 'A10a 玩家可见页恰十页（实 ' + ptIds.length + '）');
+    a(ptIds[ptIds.length - 1] === 'settings', 'A10b 设置永远在最后（实 ' + ptIds[ptIds.length - 1] + '）');
+    a(ptIds.indexOf('know') >= 0, 'A10c 所知仍在可见页里');
+    a(ptIds.length - 1 - ptIds.indexOf('know') === 1,
+      'A10d 所知之后只接设置（实 ' + ptIds.slice(ptIds.indexOf('know')).join(' / ') + '）');
+    const labelOfId = function (id) {
+      const at = tabsM[1].search(new RegExp("id: '" + id + "'"));
+      if (at < 0) return '?' + id;
+      const rest = tabsM[1].slice(at);
+      const mm = rest.match(/label: '([^']+)'/);
+      const nxt = rest.slice(1).search(/id: '[a-z]+'/);
+      if (!mm) return '?' + id;
+      return (nxt >= 0 && nxt < mm.index) ? '?' + id : mm[1];
+    };
+    const line = ptIds.map(labelOfId).join(' / ');
+    a(rd.indexOf(line) > 0, 'A11 README 的页名行与玩家可见页逐字一致（实 ' + line + '）');
   }
   const pg = read(PAGE_REL);
   a(/const WA = window\.WorldAxis = window\.WorldAxis \|\| \{\};/.test(pg),
