@@ -2492,17 +2492,21 @@
     }
     return false;
   }
+  // 只缓存静态登记路径，不缓存可变存档的值或体检结果。
+  const capPaths = Object.keys(__BOUNDED_CAPS).map(function (key) {
+    return { key: key, parts: key.split('.'), meta: __BOUNDED_CAPS[key] };
+  });
+  const exactCaps = capPaths.filter(row => !row.meta.wildcard);
+  const wildcardCaps = capPaths.filter(row => row.meta.wildcard);
   function capsFor(pathStr) {
     if (!pathStr) return null;
     if (Object.prototype.hasOwnProperty.call(__BOUNDED_CAPS, pathStr)) return __BOUNDED_CAPS[pathStr];
     const norm = String(pathStr).replace(/\[(\d+)\]/g, '.$1');
     if (norm !== pathStr && Object.prototype.hasOwnProperty.call(__BOUNDED_CAPS, norm)) return __BOUNDED_CAPS[norm];
     const pSegs = norm.split('.');
-    const ks = Object.keys(__BOUNDED_CAPS);
-    for (let i = 0; i < ks.length; i++) {
-      const m = __BOUNDED_CAPS[ks[i]];
-      if (!m || !m.wildcard) continue;
-      if (matchWildcard(ks[i].split('.'), pSegs)) return m;
+    for (let i = 0; i < wildcardCaps.length; i++) {
+      const row = wildcardCaps[i];
+      if (matchWildcard(row.parts, pSegs)) return row.meta;
     }
     return null;
   }
@@ -2511,12 +2515,9 @@
   // object 键同时校验「未物化」与「类型错配」（v1.7.0：与 array 同构收口，此前整体 continue 是盲区）。
   function registryParity() {
     const missing = [];
-    const ks = Object.keys(__BOUNDED_CAPS);
-    for (let i = 0; i < ks.length; i++) {
-      const k = ks[i], meta = __BOUNDED_CAPS[k];
-      if (!meta || meta.wildcard) continue;
+    for (let i = 0; i < exactCaps.length; i++) {
+      const { key: k, meta, parts: segs } = exactCaps[i];
       const wantObj = meta.kind === 'object';
-      const segs = k.split('.');
       let cur = memCache, okPath = true;
       for (let j = 0; j < segs.length; j++) {
         if (cur === null || cur === undefined || typeof cur !== 'object' || !(segs[j] in cur)) { okPath = false; break; }
@@ -2529,7 +2530,7 @@
       } else if (!Array.isArray(cur)) { bad = true; reason = '类型错配（应为数组）'; }
       if (bad) missing.push({ path: k, cap: meta.cap, site: meta.site || '', kind: wantObj ? 'object' : 'array', reason: reason });
     }
-    const checkedKeys = ks.filter(k => !__BOUNDED_CAPS[k].wildcard);
+    const checkedKeys = exactCaps.map(row => row.key);
     return { checked: checkedKeys.length, checkedKeys: checkedKeys, missing: missing, ok: missing.length === 0 };
   }
   // v0.1.48: 派生逻辑单一实现——sizeAudit 与 sizeAuditFull 共用，防两处语义单边漂移
@@ -4936,6 +4937,7 @@ function rehearsePatch(path, value, before) {
             try { b = byteLen(JSON.stringify(node)); } catch (e) { b = -1; }
             arrays.push({ path: pathStr, len: Object.keys(node).length, bytes: b, bounded: true, cap: metaO.cap, site: metaO.site, kind: 'object' });
           }
+          if (depth >= maxDepth) return;
           const ks = Object.keys(node);
           for (let i = ks.length - 1; i >= 0; i--) pending.push(pathStr ? pathStr + '.' + ks[i] : ks[i]);
         }

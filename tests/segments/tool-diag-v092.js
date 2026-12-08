@@ -2975,8 +2975,10 @@ module.exports = async function toolDiagV092(ctx) {
   assert(ls145re.lastFix.conflicts >= 2, '类型冲突未自动修好则持续上报（不擅自改写用户数据）');
   assert(ls145re.shapeConflicts >= ls145c.shapeConflicts, '累计冲突数不回退');
   // ── sizeAudit 截断可见性 ──
-  const aNorm = WA.store.sizeAudit({ minBytes: 64 });
-  assert(aNorm.truncated === false && typeof aNorm.scannedNodes === 'number' && aNorm.nodeBudget === 800, '正常扫描不置 truncated');
+  const aNorm = WA.store.sizeAudit({ minBytes: 64, startCursor: ['memory'], topN: 5000 });
+  assert(!aNorm.truncated && aNorm.cursor === null && aNorm.nodeBudget === 800 && aNorm.arrays.some(x => x.path === 'memory.l1'), '默认预算能完整扫描已知 memory 子树');
+  const aWhole = WA.store.sizeAuditFull({ minBytes: 64 });
+  assert(aWhole.complete && aWhole.visitedNodes === WA.store.sizeAudit({ maxNodes: 100000 }).scannedNodes, '整份存档按默认分片扫描不漏节点');
   assert(aNorm.depthCap === 3, 'depthCap 透出实际生效值');
   const aTrunc = WA.store.sizeAudit({ minBytes: 64, maxNodes: 3 });
   assert(aTrunc.truncated === true, '预算耗尽时置 truncated=true（不再静默全绿）');
@@ -3077,6 +3079,8 @@ module.exports = async function toolDiagV092(ctx) {
   const shard146 = audit146({ startCursor: ['__deep.a'], maxNodes: 100000 });
   assert(shard146.arrays.length === 2 && shard146.arrays.every(function (x) { return x.path.indexOf('__deep.a.') === 0; }), 'startCursor 限定只扫指定子树（实得 ' + shard146.arrays.map(function (x) { return x.path; }).join('|') + '）');
   // maxDepth 生效性
+  const edge146 = audit146({ startCursor: ['__deep.a'], maxDepth: 2, maxNodes: 1 });
+  assert(!edge146.truncated && edge146.scannedNodes === 1 && edge146.cursor === null, '深度边界对象不把范围外的子键放进续扫游标');
   assert(audit146({ maxNodes: 100000, maxDepth: 1 }).arrays.every(function (x) { return x.path.indexOf('.') < 0; }), 'maxDepth=1 只看顶层数组');
   // 游标边界：空游标降级全量、非法游标不崩
   assert(Array.from(new Set(audit146({ maxNodes: 100000, resumeCursor: [] }).arrays.map(function (x) { return x.path; }))).sort().join(',') === fullPaths146.join(','), '空 resumeCursor 降级为全量扫描');
