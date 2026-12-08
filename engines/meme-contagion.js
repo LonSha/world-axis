@@ -196,7 +196,7 @@
       const b = boxIn(draft);
       const rec = b.memes[id];
       if (!rec) { out = { ok: false, reason: 'not-found', id: id }; return false; }
-      if (rec.corrected) { out = { ok: false, reason: 'corrected', id: id }; return false; }
+      if (rec.corrected) { out = { ok: false, reason: 'already-corrected', id: id }; return false; }
       const all = { sameScene: 0, bond: 0, service: 0, taken: 0, full: 0 };
       const lastWave = [];
       let prevWave = [];   // 上一轮的战果（stalled 时用来兜住它，别被本轮空 added 覆盖）

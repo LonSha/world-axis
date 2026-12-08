@@ -66,6 +66,16 @@
    *  （已在 NEUTRAL_REVIEW）、其余四条不在扫描面，**全部移除** ——
    *  工具侧 `coverage()` 的 stale 判据就是为了让这类凭印象登记当场现形。 */
   const OVERRIDES = {
+    // v2.653.0（发布前账目收敛）：两条此前无档的拒收面码。规则表给出的档是错的，
+    //   故显式覆盖 —— 归法**按语义，不按像谁**（本表既有口径）：
+    //     · maxed —— 分词 `max` 会被词表收成 retry/request-setup，可它既不是瞬时故障、
+    //       也不是缺前置：线索等级已经到顶，**再重试一百次也还是到顶**。该改的是输入
+    //       （换一条线索去查，或先把这条线索往下推）。故 adjust-input。
+    //     · owner-rejected —— refusals 计数 + 原样透传下层 owner 的判据（story-tone 的
+    //       set / 平行世界的 transplantFact）。本台不改它的判据，也不吞它的理由。
+    //       下层为什么拒是它自己的事，路径同 `thrown`（调用抛异常属瞬时）⇒ retry-same-input。
+    'maxed': { kind: 'adjust-input', why: '线索等级已到上限：换一条线索来查，或先把这条往下推 —— 重试同一输入不会变' },
+    'owner-rejected': { kind: 'retry-same-input', why: '下层 owner 自己拒了（理由随 detail / ownerReason 原样带回）：先看它说的原因，条件变了再同输入重试' },
     // v2.645.0（R338）：上一条同批的两条档位。规则表收不住它们（bad / impact / quiet
     //   / blocked 都不在词族里，实测 via:'rule' 给不出 kind）⇒ 显式覆盖，why 写清处置方向。
     'bad-impact': { kind: 'adjust-input', why: '震级越界是调用方给的输入错：改 impact 再提交，不是等一等' },
@@ -362,6 +372,24 @@
    *  两种合法登记：给一个档（`kind`），或明说它不在这份契约里（`out:true` + why）。
    *  **未登记的判不出面码一律算缺口**（边界 ③）。 */
   const NEUTRAL_REVIEW = {
+    // ── v2.653.0（发布前账目收敛）：判不出面的六条逐条人工判定 ──
+    //   判据同本表：它们**不在带 `ok` 的对象里**，机器判不出「这是拒绝还是正常态」。
+    //   逐条读源码后按语义归 —— 五条是**如实记进缺口 / 跳过**的状态说明（out:true：
+    //   世界没坏，只是这一环这轮没东西可算），一条是**可以动手补的前置**（request-setup）。
+    //     · elsewhere-absent（inheritance-event:196）：分身/别处在原型里缺席 ⇒ pooled 没开成。
+    //       这一条是**结构上的缺口读数**，不是玩家调用被拒 ⇒ out。
+    'elsewhere-absent': { out: true, why: '继承事件的原型「别处」缺席 ⇒ 归集池没开成。如实记缺口，不改玩家输入' },
+    //     · needs-rounds（interlude-tick:85）：伤病按轮推进，本轮没给轮数就没法换算天数。
+    //       缺的是调用方的入参 ⇒ 补上就能算，故 request-setup（同 no-adapter 一支）。
+    'needs-rounds': { kind: 'request-setup', why: '伤病按轮推进，这一拨没给轮数 ⇒ 天→轮换算不出来。补上轮数再算' },
+    //     · no-open-debt（interlude-tick:67）：信用账本里没有 open/overdue 的行 ⇒ 这一环无事可计。
+    'no-open-debt': { out: true, why: '信用账本没有在途/逾期的行 ⇒ 本环无事可计。不是出错，是不用算' },
+    //     · pending（pursuit-chain:151）：缉拿令还没落定（warrant.reason 初值），不是拒绝。
+    'pending': { out: true, why: '缉拿令尚未落定（warrant 的初态）⇒ 还没到问结果的时候' },
+    //     · unchanged（payoff-deadline:117）：幂等命中，同一「基准时刻 + 天数」重复设置不改账。
+    'unchanged': { out: true, why: '同一「基准时刻 + 天数」重复设置，按幂等不改账 —— 值本来就是你要的那个' },
+    //     · unmeasured（interlude-tick:110）：没定期限的种子不是「已还清」，如实列进缺口。
+    'unmeasured': { out: true, why: '这些伏笔没定期限 ⇒ 还谈不上逾期。如实列成缺口，不混进 overdue' },
     // ── v2.620.0（V34 收口）：上面三条判不出面的逐条人工判定（键集与 NEUTRAL_FACE 逐字相同，A7 咬这条）。
     'model-identity-mismatch': { kind: 'manual-review',
       why: '同端点 + 同模型名 + 同问法下数值指纹变了 ⇒ 服务端很可能换了同族模型。机器判得出「不一致」，但判不出「这是不是你要的那个模型」⇒ 交人核对（不是改输入就能好的事）' },
@@ -1258,6 +1286,25 @@
     //       char-forge 建档的字段面色（缺显式键 / 缺公开事实 / 缺样本 / 字段太少 / 键太多）。
     'bad-return', 'name-as-key', 'no-explicit-keys', 'no-public-facts', 'no-samples',
     'too-few-fields', 'too-many-keys', 'unknown-book',
+    // ── v2.653.0（发布前账目收敛）：本轮把「现场有、快照没有」的拒收面码一次性入面。
+    //   面值一律取 tools/reject-recovery.js 的现场复算（不按名字猜，也不手抄）。
+    //   其中两条是**拆名**而非改面（先例：v2.645.0 的 quiet → quiet-blocked）：
+    //     · corrected —— misbelief 侧是 ok:true 的「纠正成功」（成功面）；
+    //       meme-contagion 侧是 ok:false 的「这条已被纠正过、不能再传播」⇒ 拆成 already-corrected。
+    //     · already-open —— hazard 侧是 ok:true 的「行已在、只加计数」（成功面）；
+    //       bargain-session 侧是 ok:false 的「已有一场议价开着」⇒ 拆成 session-already-open。
+    //   同一符号两个相反意思，会让 explain() 给正常态配一句「去修点什么」——
+    //   那正是本表头注点名要治的错，也是 A9（三面两两不相交）存在的理由。
+    'owner-threw', 'bad-days', 'bad-cause', 'owner-absent', 'missing-resource', 'session-already-open', 'grudge-absent', 'grudge-threw',
+    'bad-offer', 'masks-unavailable', 'attire-unavailable', 'no-taboo', 'etiquette-absent', 'etiquette-threw', 'bad-epoch', 'same-epoch',
+    'lock-absent', 'floor-absent', 'floor-refused', 'interrupt-absent', 'no-persons', 'same-event', 'unknown-terrain', 'bad-pay',
+    'cost-short', 'bad-heirs', 'missing-columns', 'no-such-order', 'no-heirs', 'not-heir', 'bad-part', 'bad-sev',
+    'no-skip', 'already-hurt', 'bad-rounds', 'already-healed', 'not-negative', 'bad-damage', 'already-enrolled', 'already-sound',
+    'no-turn', 'too-many-orders', 'no-order-id', 'already-landed', 'missing-host', 'already-seeded', 'already-corrected', 'missing-corrector',
+    'missing-proof', 'bad-proof-kind', 'empty-proof-ref', 'owner-rejected', 'no-seeds', 'nothing-to-set', 'already-paid', 'source-closed',
+    'target-unheard', 'already-netted', 'maxed', 'not-ready', 'warrant-absent', 'warrant-threw', 'roads-absent', 'geo-absent',
+    'haul-risk-absent', 'no-terrain', 'bad-seats', 'bad-stock', 'bad-branches', 'already-split', 'already-rejoined', 'livelihood-absent',
+
   ];
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。
@@ -1362,6 +1409,8 @@
     //   dup（同一条被去重后照常成立）/ made（产出真落地）/ same-visit（同次到访不重复相遇，
     //   但「不重复」本身是成功结论）/ sent（信件已在途）。给它们配恢复动作就是造数据。
     'dup', 'made', 'same-visit', 'sent',
+    'denied', 'dispersed', 'probed', 'read', 'requisitioned', 'zero-days',
+
   ];
   /** 判不出面冻结快照（v2.192.0 现场实测 53 条），与 NEUTRAL_REVIEW 的键集**必须逐字相同**。 */
   const NEUTRAL_FACE = ['reader-tier',
@@ -1440,6 +1489,8 @@
     //   后者要改当事者登记（无 id / 重复 id / 角色不在该事件角色表里）。合成一条会让
     //   「你一次给了 13 个人」与「你把司机和乘客写反了」在读数上长得一样。
     'input-limit', 'invalid-participant',
+    'elsewhere-absent', 'needs-rounds', 'no-open-debt', 'pending', 'unchanged', 'unmeasured',
+
   ];
 
   WA.rejectRecoveryTables = {

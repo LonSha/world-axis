@@ -11348,9 +11348,17 @@ function runWitness(WA, opts) {
 
       // ── ④ bargain-session（EXV37-07）：还价的出价门与谈崩留痕两态 ──
       const BS = WA.bargainSession;
+      want('session-already-open', 'V37 B3：同一物同一卖主已有议价开着 ⇒ 拒收 session-already-open（与 hazard 成功面的 already-open 分名，v2.652.0 拆名）');
       want('bad-offer', 'V37 B3：出价给了 0 ⇒ 拒收 bad-offer（不按「白拿」处理）');
       want('grudge-absent', 'V37 B3：谈崩时仇恨簿缺席 ⇒ out.grudge 如实记 grudge-absent');
       want('grudge-threw', 'V37 B3：谈崩时仇恨簿抛错 ⇒ out.grudge 如实记 grudge-threw');
+      trip('session-already-open', function () {
+        const o = BS.open({ item: 'wit37-已开', seller: '王二', ask: 80, cost: 40, patience: 3 });
+        if (!o || o.ok !== true) return 'open-failed';
+        const r = BS.open({ item: 'wit37-已开', seller: '王二', ask: 80, cost: 40, patience: 3 });
+        BS.settle({ id: o.id, n: 80 });
+        return r && r.reason;
+      });
       trip('bad-offer', function () {
         const o = BS.open({ item: 'wit37-刀', seller: '王二', ask: 80, cost: 40, patience: 3 });
         if (!o || o.ok !== true) return 'open-failed';

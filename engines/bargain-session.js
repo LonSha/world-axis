@@ -107,7 +107,7 @@
       const box = boxOf(draft);
       const id = item + '·' + seller;
       const old = box[id];
-      if (old && old.state === 'open') { out = { ok: false, reason: 'already-open', id: id }; noteFault('already-open'); return false; }
+      if (old && old.state === 'open') { out = { ok: false, reason: 'session-already-open', id: id }; noteFault('session-already-open'); return false; }
       const p = intOf(s.patience == null ? settings().defaultPatience : s.patience);
       if (p == null || p < 1 || p > 6) { out = { ok: false, reason: 'missing-fields', field: 'patience', got: s.patience }; noteFault('missing-fields'); return false; }
       const at = clockNow('bargainSession');
