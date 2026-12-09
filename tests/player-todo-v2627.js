@@ -279,8 +279,10 @@ const pageCode = read(PAGE_REL);
   a(/岔路/.test(h) && /往左还是往右/.test(h), 'B4 条目带 title 与 summary');
   a(/要紧/.test(h) && /该办/.test(h), 'B5 urgency 翻成中文标签（要紧 / 该办）');
   a(/现在能做（3）/.test(h), 'B6 hands 名单单列');
-  a(/没接上（1）/.test(h) && /absent/.test(h) && /WA\.aftermath 不存在/.test(h),
-    'B7 skipped 名单带 reason 与 detail（absent ≠ no-entry，不翻译）');
+  a(/没接上（1）/.test(h) && /模块没装载/.test(h) && /地点后果 不存在/.test(h),
+    'B7 skipped 名单带原因与细节（absent ≠ no-entry 仍分两句说，但不再上英文原因码）');
+  a(!/WA\./.test(h) && !/\babsent\b/.test(h) && !/\bno-entry\b/.test(h),
+    'B7b 正文不出现 `WA.xxx` / `absent` / `no-entry` 这类英文标识符');
   // 组内排序：同一源里 medium 在前、high 在后 ⇒ 渲染必须 high 先
   const r2 = render(pageCode, makePending({
     ret: {
@@ -371,8 +373,8 @@ console.log('F 边界面');
       items: [{ id: 'x-1', module: 'mysteryModule', title: '来历不明的一条', urgency: 'urgent' }]
     }
   }));
-  a(/不认识的 state=stale/.test(r1.html), 'F1 集合外的 state 原样回显（不硬归三档）');
-  a(/urgency=urgent/.test(r1.html), 'F2 集合外的 urgency 原样回显（不猜成「不急」）');
+  a(/不认识的状态（原样：stale）/.test(r1.html), 'F1 集合外的 state 原值照留（不硬归三档），键名不上屏');
+  a(/原样 urgent/.test(r1.html), 'F2 集合外的 urgency 原值照留（不猜成「不急」），键名不上屏');
   a(/mysteryModule/.test(r1.html), 'F3 不认识的源用原名（不编中文名）');
   const r2 = render(pageCode, makePending({
     ret: { at: 1, state: 'ok', hands: [], skipped: [], faults: [], total: 1, highCount: 0, items: [null, { id: 'y-1', module: 'commission', title: '好的那条', urgency: 'low' }] }
@@ -411,8 +413,8 @@ console.log('F 边界面');
       items: [{ id: 'dp:1', module: 'diplomacy', title: '条款待答', urgency: 'high' }]
     }
   }), { absent: ['diplomacy'] });
-  a(/（写口一个都不在）|缺 /.test(r4.html),
-    'F10 引擎不在场时指路块如实说「写口一个都不在」（不假装可用）');
+  a(/（写入操作一个都不在）|少了 /.test(r4.html),
+    'F10 引擎不在场时指路块如实说「写入操作一个都不在」（不假装可用）');
 }
 
 // ══════════════ N 负控制 ══════════════

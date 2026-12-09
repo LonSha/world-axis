@@ -219,7 +219,8 @@
     //   不静默吞掉，而是当场看得见（与「不猜语义」同源）。
     if (unknown.length) {
       html += sec('档位不认识（' + unknown.length + '）', '<ul class="wj-list">' + unknown.map(function (r) {
-        return '<li><b>' + esc(String(r.label || r.id)) + '</b><span>' + esc('state=' + String(r.state)) + '</span></li>';
+        // 原值照留（不静默吞），但不把 `state=` 这种键名当界面文字。
+        return '<li><b>' + esc(String(r.label || r.id)) + '</b><span>' + esc('档位名（原样 ' + String(r.state) + '）') + '</span></li>';
       }).join('') + '</ul>');
     }
 

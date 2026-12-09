@@ -17,7 +17,7 @@
  *   最容易写成「源码里出现过某串」而永远为真，故 D1 专门喂一个「把计数挪到送达之前」
  *   的变异源，它必须被判红 —— 否则「试图注入」与「进过正文」在读数上同形。
  */
-(function () {
+function runAll() {
   const assert = require('assert');
   const fs = require('fs');
   const path = require('path');
@@ -306,5 +306,10 @@
   });
 
   console.log('\n' + (fail ? ('X 使用面读数专锁：' + pass + ' 通过 / ' + fail + ' 失败') : ('\u2713 使用面读数专锁全绿：' + pass + ' 项')));
-  process.exit(fail ? 1 : 0);
-})();
+  // v2.653.0：被 run.js 的 runLock require 时不许杀宿主进程 —— 那会让全量在第 188 节
+  //   静默结束（result 记 passed，实际只跑了 187/484 节）。失败时抛给挂载点，
+  //   成功时静默返回；只有当主模块直接跑才由自己决定退出码。
+  if (fail) throw new Error('使用面读数专锁：' + fail + ' 项失败');
+}
+if (require.main === module) runAll();
+module.exports = { runAll: runAll };

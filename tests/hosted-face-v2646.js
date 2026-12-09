@@ -20,7 +20,7 @@
  *   事件循环一起阻塞 ⇒ Promise 永不 resolve ⇒ 判据超时假红（首版就是这么错的）。
  *   故 B 段与 A3 正控制全部改走 `runNode()`：子进程做异步、父进程读退出码与输出。
  */
-(function () {
+function runAll() {
   const assert = require('assert');
   const fs = require('fs');
   const path = require('path');
@@ -228,5 +228,10 @@
   });
 
   console.log('\n' + (fail ? ('X 真宿主入口专锁：' + pass + ' 通过 / ' + fail + ' 失败') : ('\u2713 真宿主入口专锁全绿：' + pass + ' 项')));
-  process.exit(fail ? 1 : 0);
-})();
+  // v2.653.0：被 run.js 的 runLock require 时不许杀宿主进程 —— 那会让全量在第 188 节
+  //   静默结束（result 记 passed，实际只跑了 187/484 节）。失败时抛给挂载点，
+  //   成功时静默返回；只有当主模块直接跑才由自己决定退出码。
+  if (fail) throw new Error('真宿主入口专锁：' + fail + ' 项失败');
+}
+if (require.main === module) runAll();
+module.exports = { runAll: runAll };

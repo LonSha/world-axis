@@ -1804,8 +1804,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
    暖墨底 · 纸色卡 · 单一灯火琥珀 · 衬线讲故事 · 无发光无玻璃
    ========================================================================== */
 #wa-journal{
-  --wj-ink:#f3ecdf; --wj-paper:#ebe2d2; --wj-paper-2:#ded2bc; --wj-line:rgba(60,45,25,.12); --wj-line-2:rgba(60,45,25,.22);
-  --wj-text:#1f1a13; --wj-text-2:#453b2e; --wj-text-3:#635745; --wj-lamp:#8f5518; --wj-lamp-dim:rgba(143,85,24,.14); --wj-ochre:#8f3d22; --wj-moss:#4c5738; color-scheme:light;
+  /* v2.652.2：纸色**分三层**，不是一整片同色。
+     旧版把 --wj-paper 写成比 --wj-ink 更暗的 #ebe2d2，于是「卡片」是陷进底里的凹坑，
+     底/卡/内衬三档亮度只差 6% —— 现场观感就是「只剩一个颜色，全糊在一起」。
+     现在三档各有方向：
+       · --wj-ink   #f1e9d9  手札底（纸面）
+       · --wj-paper #fbf7ef  抬起（卡面 / 按钮 / 输入框）——比底**亮**
+       · --wj-paper-2 #e2d6bf 压下去（内凹 / 标签 / 进度槽）
+       · --wj-tray  #e9dfca  底部页签托盘 ——比底**暗**，把导航和内容分成两条带
+     分档只靠三档底色 + 边框 + 字重，不加发光、不加玻璃（沿用 v2.401.0 的边界）。 */
+  --wj-ink:#f1e9d9; --wj-paper:#fbf7ef; --wj-paper-2:#e2d6bf; --wj-tray:#e9dfca;
+  --wj-line:rgba(71,52,28,.14); --wj-line-2:rgba(71,52,28,.26);
+  --wj-text:#221c14; --wj-text-2:#4a3f2f; --wj-text-3:#6b5d49; --wj-lamp:#8a4f16; --wj-lamp-dim:rgba(138,79,22,.13); --wj-ochre:#93381f; --wj-moss:#465234; color-scheme:light;
   --wj-serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,Georgia,serif;
   --wj-sans:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --wj-fs:13.5px; --wj-ease:cubic-bezier(.2,.8,.2,1);
@@ -1993,6 +2003,83 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 #wa-orb[data-wj-state="busy"]::after{border-top-color:#d9a35b; animation:wj-spin 1.1s linear infinite}
 #wa-orb[data-wj-state="warn"]::after{border-color:#c06b4e}
 @keyframes wj-spin{to{transform:rotate(360deg)}}
+/* ==========================================================================
+   v2.652.2 手札三修 · 逐条对上现场三张截图
+   ① 层次：底 / 卡 / 内凹 三档 + 页签托盘 + 段落琥珀竖线（此前整片同一纸色，卡片还是「凹坑」）
+   ② 黑块：宿主主题给 code / pre / textarea / select / table 打的 !important 深底，
+           以及 `.wj-list` / `.wj-hint-hot` / `.wj-pre` **一条规则都没有**的元素 ——
+           它们不写死就现出宿主的黑。逐类钉死，不再继承宿主。
+   ③ 可点：可点控件触控区补到 ≥40px（此前 diag 细链 5px、引用角标 4px，真机点不准）
+   ========================================================================== */
+/* ① 层次：页签托盘压下去，卡片抬起来，段落用琥珀竖线分开 */
+#wa-journal .wj-nav{background:var(--wj-tray); border-top-color:var(--wj-line-2)}
+#wa-journal .wj-more-tabs{background:var(--wj-tray)}
+#wa-journal .wj-card,#wa-journal .wj-btn,#wa-journal .wj-digest,#wa-journal .wj-search{
+  background:var(--wj-paper); box-shadow:0 1px 0 rgba(255,255,255,.65) inset}
+#wa-journal .wj-sec h3{padding-left:9px; border-left:2px solid var(--wj-lamp-dim); line-height:1.35}
+#wa-journal .wj-row{padding:12px 0}
+#wa-journal .wj-sheet{box-shadow:0 24px 60px rgba(38,26,12,.42), 0 1px 0 rgba(255,255,255,.4) inset}
+
+/* ② 黑块：给「没有皮肤」的通用元素与三个裸类名配皮肤 */
+#wa-journal code,#wa-journal kbd,#wa-journal samp,#wa-journal .wj-code{
+  background:var(--wj-paper-2) !important; color:var(--wj-text) !important; border:0 !important;
+  padding:1px 6px; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.92em}
+#wa-journal pre,#wa-journal .wj-pre{
+  background:var(--wj-paper-2) !important; color:var(--wj-text) !important;
+  border:1px solid var(--wj-line) !important; border-radius:10px; padding:10px 12px; margin:8px 0 0;
+  overflow-x:auto; white-space:pre-wrap; word-break:break-word;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em; line-height:1.6; box-shadow:none !important}
+#wa-journal textarea,#wa-journal select,#wa-journal input:not([type=checkbox]):not([type=radio]):not([type=range]){
+  background:var(--wj-paper) !important; color:var(--wj-text) !important;
+  border:1px solid var(--wj-line-2) !important; border-radius:10px !important;
+  padding:9px 12px !important; font:inherit; box-shadow:none !important; outline:none}
+#wa-journal textarea:focus,#wa-journal select:focus,#wa-journal input:focus{border-color:var(--wj-lamp) !important}
+#wa-journal table{width:100%; border-collapse:collapse; background:var(--wj-paper) !important; color:var(--wj-text) !important}
+#wa-journal th,#wa-journal td{background:var(--wj-paper) !important; color:var(--wj-text) !important;
+  border:1px solid var(--wj-line) !important; padding:6px 8px; text-align:left}
+#wa-journal blockquote{background:var(--wj-paper-2) !important; color:var(--wj-text-2) !important;
+  border:0 !important; border-left:2px solid var(--wj-lamp-dim) !important; border-radius:0 8px 8px 0; margin:8px 0; padding:8px 12px}
+#wa-journal hr{border:0 !important; border-top:1px solid var(--wj-line-2) !important; background:none !important; height:0; margin:12px 0}
+#wa-journal a{color:var(--wj-lamp) !important; text-decoration:none; border-bottom:1px solid var(--wj-lamp-dim)}
+#wa-journal ::selection{background:var(--wj-lamp-dim); color:var(--wj-text)}
+
+/* 待办页的三张名单此前完全没有皮肤（`.wj-list` 全仓零规则）⇒ 走宿主 li 样式 */
+#wa-journal .wj-list{list-style:none; margin:0; padding:0}
+#wa-journal .wj-list li{display:flex; flex-direction:column; gap:2px; padding:11px 0; border-bottom:1px solid var(--wj-line); line-height:1.6}
+#wa-journal .wj-list li:last-child{border-bottom:0}
+#wa-journal .wj-list li b{font-weight:600}
+#wa-journal .wj-list li span{color:var(--wj-text-2); font-size:.95em}
+#wa-journal .wj-list li em{font-style:normal; color:var(--wj-text-3); font-size:.88em}
+#wa-journal .wj-list li i{font-style:normal; color:var(--wj-ochre); font-size:.88em}
+#wa-journal .wj-hint-hot{color:var(--wj-ochre); background:rgba(147,56,31,.07); border:1px solid rgba(147,56,31,.22);
+  border-radius:10px; padding:10px 12px; margin:8px 0 0; font-size:.9em; line-height:1.7}
+
+/* ③ 可点：所有可点控件补触控区（44px 是 iOS HIG / Material 的同口径下限） */
+#wa-journal .wj-icon{min-width:40px; min-height:40px; align-items:center; justify-content:center; padding:8px}
+#wa-journal .wj-cite{min-width:36px; min-height:36px; padding:9px; align-items:center; justify-content:center}
+#wa-journal .wj-nav button{padding:8px 4px; min-height:46px}
+#wa-journal .wj-more-tabs>summary{min-height:44px; padding:12px; box-sizing:border-box}
+#wa-journal .wj-diag-link{display:inline-flex; align-items:center; min-height:40px; padding:9px 2px; box-sizing:border-box}
+#wa-journal .wj-btn-sm{min-height:40px; padding:9px 16px; align-items:center}
+#wa-journal .wj-chip{padding:8px 13px; line-height:1.4}
+#wa-journal .wj-seg{padding:4px}
+#wa-journal .wj-seg button{min-height:36px; padding:9px 15px}
+#wa-journal .wj-switch{padding:10px 0}
+#wa-journal .wj-card summary{min-height:56px; padding:13px 12px; box-sizing:border-box}
+#wa-journal .wj-field{padding:10px 0}
+#wa-journal .wj-more summary{min-height:40px; display:flex; align-items:center; box-sizing:border-box}
+
+/* ④ 还有几个只出现在页面源码里、样式表里一条规则都没有的类名（grep 零命中）：
+     `.wj-dim` / `.wj-detail` / `.wj-blur` / `.wj-btn-danger` / `.wj-hit`。
+     它们现在靠宿主的通用标签样式撑着，真宿主一带深色主题就会走样，故一并配皮。 */
+#wa-journal .wj-dim{color:var(--wj-text-3); font-size:.9em}
+#wa-journal .wj-detail{color:var(--wj-text-2); font-size:.9em}
+#wa-journal .wj-blur{color:var(--wj-text-3); font-size:.9em; letter-spacing:.02em; opacity:.9}
+#wa-journal .wj-btn-danger{color:var(--wj-ochre); border-color:rgba(147,56,31,.35)}
+#wa-journal .wj-btn-danger:hover{background:rgba(147,56,31,.08); border-color:var(--wj-ochre)}
+#wa-journal .wj-hit{color:var(--wj-text-2); font-size:.95em; line-height:1.7; padding:7px 10px; margin-bottom:4px;
+  background:var(--wj-paper-2); border-left:2px solid var(--wj-lamp-dim); border-radius:0 8px 8px 0; word-break:break-word}
+
 /* 手机：底部抽屉 */
 @media (max-width:640px){
   #wa-journal .wj-sheet{left:0; right:0; bottom:0; top:auto; transform:none; width:100%; height:88vh; border-radius:18px 18px 0 0; border-bottom:0; animation:wj-up .28s var(--wj-ease)}
@@ -2010,11 +2097,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
    所有规则限定在 #wa-panel.wc 下：console.js 未装载时原样式不受影响。
    ========================================================================== */
 #wa-panel.wc{
-  /* v2.652.1：面板与手札统一纸色 —— 此前面板是整块深墨（--wc-ink #14110d），从纸色手札点进面板会像「屏幕突然变深」。
-     同一处也把输入框的 !important 黑底解开（见下方 .wa-input 段），两处是同一个病。 */
-  --wc-ink:#f3ecdf; --wc-side:#ebe2d2; --wc-paper:#f7f1e6; --wc-paper-2:#e2d7c3; --wc-line:rgba(60,45,25,.12); --wc-line-2:rgba(60,45,25,.22);
-  --wc-text:#241d15; --wc-text-2:#514536; --wc-text-3:#6f6250;
-  --wc-lamp:#8f5518; --wc-lamp-dim:rgba(143,85,24,.14); --wc-ochre:#a4472c; --wc-moss:#4c5738; --wc-sky:#3f6b80;
+  /* v2.652.2：**把墨色还给开发者面**。
+     上一版（v2.652.1）把这套变量翻成了纸色，理由是「从纸色手札点进面板像屏幕突然变深」。
+     那条理由是错的：开发者面的字色（--wc-text-2 / -3、语义色、wa-dim）全是按暖墨底定的浅色，
+     底一变亮，整面板的小字当场读不清 —— 要改就得把上百条字色规则一起重定，代价远大于收益。
+     所以这里回到暖墨底（#14110d），并保留纸色手札：两套皮肤各管一面，
+     「阅读面浅、工具面深」是刻意的层级，不是失误。
+     —— 玩家看到的黑块另有来源（宿主主题给 code/pre/input 打的 !important 底），
+        那几处已在手札段用 `--wj-*` 钉死，与本节无关。 */
+  --wc-ink:#14110d; --wc-side:#18140f; --wc-paper:#1e1a15; --wc-paper-2:#28231c; --wc-line:rgba(232,220,200,.08); --wc-line-2:rgba(232,220,200,.15);
+  --wc-text:#ece4d6; --wc-text-2:#ada18e; --wc-text-3:#8a7e6d;
+  --wc-lamp:#d9a35b; --wc-lamp-dim:rgba(217,163,91,.12); --wc-ochre:#c06b4e; --wc-moss:#93a374; --wc-sky:#8fb3c4;
   --wc-serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,Georgia,serif;
   --wc-sans:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --wc-mono:"JetBrains Mono","Cascadia Code",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -2023,7 +2116,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
   width:var(--wc-w) !important; height:var(--wc-h) !important; max-height:none !important;
   top:50% !important; left:50% !important; right:auto !important; bottom:auto !important; transform:translate(-50%,-50%);
   background:var(--wc-ink) !important; border:1px solid var(--wc-line-2) !important; border-radius:14px !important;
-  box-shadow:0 24px 60px rgba(60,45,25,.28) !important; backdrop-filter:none !important;
+  box-shadow:0 30px 90px rgba(0,0,0,.55) !important; backdrop-filter:none !important;
   display:grid !important; grid-template-columns:188px 1fr; grid-template-rows:auto auto auto 1fr;
   grid-template-areas:"head head" "side nav" "side search" "side body"; overflow:hidden; padding:0 !important;
 }
@@ -2233,3 +2326,28 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 #wa-panel.wc .wa-sec:first-of-type{margin-top:10px !important}
 #wa-panel.wc .wa-body > :last-child{margin-bottom:24px}
 @media (hover:none){#wa-panel.wc .wc-copy{opacity:.8}#wa-panel.wc .wa-btn{min-height:34px}#wa-panel.wc .wa-mini{min-height:28px}}
+
+/* ==========================================================================
+   v2.652.2 开发者面：墨色回归后的两处跟位（都只在 #wa-panel.wc 下生效）
+   ① `code / pre / .wa-pre` 此前只定了字体，没定底 —— 宿主主题若给它们打深底，
+      在已回归的暖墨面板上就是一块「比面板更黑」的补丁；这里按 --wc-* 自持。
+   ② 可点控件补触控区：页面里最常点的是页签、分类条、TOC 与行内小按钮，
+      此前 2px/3px 的内边距在真机上屡屡点空。
+   ========================================================================== */
+#wa-panel.wc code,#wa-panel.wc .wa-pre{background:var(--wc-paper-2) !important; color:var(--wc-text) !important;
+  border:1px solid var(--wc-line) !important; border-radius:5px !important; padding:1px 5px !important;
+  font-size:.92em; box-shadow:none !important}
+#wa-panel.wc pre,#wa-panel.wc .wa-pre{display:block; padding:9px 11px !important; margin:6px 0 !important;
+  white-space:pre-wrap; word-break:break-word; line-height:1.6 !important; background:var(--wc-ink) !important}
+#wa-panel.wc .wa-tab{min-height:32px; padding:8px 10px !important}
+#wa-panel.wc .wa-cat-btn{min-height:32px; padding:7px 11px !important}
+#wa-panel.wc .wc-hbtn{min-height:32px; padding:6px 10px}
+#wa-panel.wc .wa-close{min-width:34px; min-height:34px; display:flex; align-items:center; justify-content:center}
+#wa-panel.wc .wc-toc button{min-height:30px; padding:6px 11px}
+#wa-panel.wc .wa-btn{min-height:32px}
+#wa-panel.wc .wa-mini{min-height:26px}
+#wa-panel.wc .wa-node{padding:9px 0}
+#wa-panel.wc .wa-details > summary,#wa-panel.wc .wa-fold > summary,#wa-panel.wc .wa-summary{min-height:40px; display:flex; align-items:center; box-sizing:border-box}
+#wa-panel.wc #wa-nav-back,#wa-panel.wc #wa-nav-out:not(:empty){min-height:30px; padding:6px 10px !important}
+#wa-panel.wc .wa-viewsel{min-height:30px}
+#wa-panel.wc .wc-subnav button{min-height:34px; padding:8px 12px}

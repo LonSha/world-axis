@@ -83,9 +83,35 @@
     medium: { order: 1, label: '该办' },
     low: { order: 2, label: '不急' }
   };
+  // 写口名 → 玩家能读的动作名。**只用于显示**：`ENTRY.fns` 里保留英文原名是给专锁
+  // `tests/player-todo-v2627.js` 核对「该引擎导出面上真有这个函数」用的；
+  // 上屏一律走这张表 —— 玩家不该在待办页读到 `advance()` 这种函数名。
+  const FN_LABEL = {
+    confirm: '选定走向', advance: '往下推一程', settle: '结算', cancel: '取消',
+    investigate: '深入查', reveal: '定案揭示', inspect: '查看', repair: '复访修复',
+    disburse: '拨款', handover: '交接', deliver: '送达', heard: '记为已闻',
+    reply: '答复', sign: '签署'
+  };
+  // `core/unified-pending.js` 的原因码。absent ≠ no-entry 仍然是两回事，
+  // 只是不再把英文码直接甩到玩家脸上。
+  const WHY_LABEL = {
+    absent: '模块没装载', 'no-entry': '缺写入口', error: '读的时候出错', threw: '读的时候抛错'
+  };
+  function fnName(fn) { return FN_LABEL[fn] || '一个入口'; }
   function modName(m) {
     const k = String(m == null ? '' : m);
     return MOD_LABEL[k] || k || '（未知来源）';
+  }
+  // 引擎给的 detail 里混着英文标识符（`WA.aftermath 不存在` / `缺 advance()/settle()`）。
+  // 这里**只换字面，不动语义**：模块名翻成中文源名，函数名翻成动作名。
+  function plainDetail(detail, mod) {
+    let d = String(detail == null ? '' : detail);
+    if (!d) return '';
+    d = d.replace(/WA\.(\w+)/g, function (_s, k) { return MOD_LABEL[k] || modName(mod); });
+    d = d.replace(/(\w+)\(\)/g, function (_s, fn) { return fnName(fn); });
+    d = d.replace(/^缺 /, '少了 ');
+    d = d.replace(/\babsent\b/g, '没装载');
+    return d;
   }
   function page(s, ctx) {
     ctx = ctx || {};
@@ -121,7 +147,7 @@
     //   因为「有模块坏了」这件事不能被随后正常列表的观感盖过去。
     if (st === 'fault') {
       html += '<p class="wj-hint wj-hint-hot">待办读取有故障：'
-        + esc(String(faults.length)) + ' 个模块报错。下面列出来的只是**还能读到的**部分，'
+        + esc(String(faults.length)) + ' 个模块报错。下面列出来的只是还能读到的部分，'
         + '不完整 —— 这不是「世界没事」，是读面坏了。</p>';
     } else if (st === 'empty') {
       html += '<p class="wj-hint">世界此刻没有待办：' + esc(String(hands.length))
@@ -130,9 +156,9 @@
       html += '<p class="wj-hint">世界在等你 ' + esc(String(items.length)) + ' 件事'
         + (Number(r.highCount) > 0 ? '（其中要紧 ' + esc(String(r.highCount)) + ' 件）' : '') + '。</p>';
     } else {
-      // ⑤ 本页不认识的 state 原样回显 —— 引擎加第四态时这里必须现形。
-      html += '<p class="wj-hint wj-hint-hot">待办中心给了本页不认识的 state='
-        + esc(st || '（空）') + '，下面按原始字段照排。</p>';
+      // ⑤ 本页不认识的 state：原值照留（引擎加第四态时必须现形），但不拿英文键名当界面文字。
+      html += '<p class="wj-hint wj-hint-hot">待办中心给了一个本页不认识的状态（原样：'
+        + esc(st || '空') + '），下面按原始字段照排。</p>';
     }
 
     // ── 主体：按来源分组，组内按 urgency 排序 ──
@@ -159,12 +185,12 @@
           const title = it.title ? String(it.title) : (it.id ? String(it.id) : '（无标题）');
           const sum = it.summary ? String(it.summary) : '';
           const u = URG[it.urgency];
-          // 集合外的 urgency 原样回显（不吞、不猜成「不急」）。
-          const tag = u ? u.label : ('urgency=' + String(it.urgency == null ? '' : it.urgency));
+          // 集合外的 urgency 照留原值（不吞、不猜成「不急」），但不把 `urgency=` 这种键名摆上屏。
+          const tag = u ? u.label : ('要紧程度没标（原样 ' + String(it.urgency == null ? '空' : it.urgency) + '）');
           const id = it.id ? String(it.id) : '';
           return '<li><b>' + esc(title) + '</b>'
             + '<span>' + esc(tag) + (sum ? ' · ' + esc(sum) : '') + '</span>'
-            + (id ? '<em>' + esc(id) + '</em>' : '') + '</li>';
+            + (id ? '<em>' + esc('编号 ' + id) + '</em>' : '') + '</li>';
         }).join('');
         html += sec(modName(m) + '（' + list.length + '）', '<ul class="wj-list">' + rows + '</ul>');
       });
@@ -187,10 +213,11 @@
     if (skipped.length) {
       html += sec('没接上（' + skipped.length + '）', '<ul class="wj-list">' + skipped.map(function (x) {
         const m = x && x.module;
-        const why = x && x.reason ? String(x.reason) : 'unknown';
-        const detail = x && x.detail ? String(x.detail) : '';
-        // reason 原样念（absent ≠ no-entry），detail 是引擎给的人话 —— 都不翻译。
-        return '<li><b>' + esc(modName(m)) + '</b><span>' + esc(why) + (detail ? ' · ' + esc(detail) : '')
+        const why = x && x.reason ? String(x.reason) : '';
+        // 原因码翻成人话；集合外的码照留原值（不吞），但不再把 `no-entry` 直接上屏。
+        const whySay = WHY_LABEL[why] || (why ? '原因没标注（原样 ' + why + '）' : '原因没标注');
+        const detail = plainDetail(x && x.detail, m);
+        return '<li><b>' + esc(modName(m)) + '</b><span>' + esc(whySay) + (detail ? ' · ' + esc(detail) : '')
           + '</span></li>';
       }).join('') + '</ul>');
     }
@@ -201,7 +228,7 @@
         return '<li><b>' + esc(modName(m)) + '</b><span>' + esc(msg) + '</span></li>';
       }).join('') + '</ul>');
     }
-    if (!known) html += '<p class="wj-hint">state 不认识，本页不替它归类。</p>';
+    if (!known) html += '<p class="wj-hint">状态名本页不认识，不替它归类。</p>';
     html += planHistoryBlock(esc, sec);
     return html;
   }
@@ -228,8 +255,8 @@
       });
       const dead = e.fns.filter(function (fn) { return alive.indexOf(fn) < 0; });
       rows.push('<li><b>' + esc(modName(m)) + '</b><span>' + esc(e.verb) + '</span>'
-        + '<em>' + esc(alive.length ? alive.join(' / ') : '（写入操作一个都不在）') + '</em>'
-        + (dead.length ? '<i>' + esc('缺 ' + dead.join(' / ')) + '</i>' : '') + '</li>');
+        + '<em>' + esc(alive.length ? alive.map(fnName).join(' / ') : '（写入操作一个都不在）') + '</em>'
+        + (dead.length ? '<i>' + esc('少了 ' + dead.map(fnName).join(' / ')) + '</i>' : '') + '</li>');
     });
     if (!rows.length) return '';
     return sec('这些事怎么动（手札暂不带表单，得在扩展面板里做）',
@@ -267,7 +294,7 @@
           : '还没人去落';
         const tries = Number(r.tries) > 1 ? '（提交过 ' + String(r.tries) + ' 次，只记一行）' : '';
         return '<li><b>' + esc(head) + '</b><span>' + esc(st) + '</span>'
-          + '<em>' + esc(String(r.id || '')) + esc(tries) + '</em></li>';
+          + '<em>' + esc('方案 ' + String(r.id || '（无号）')) + esc(tries) + '</em></li>';
       }).join('') + '</ul>';
     }
     return sec(TITLE, out);

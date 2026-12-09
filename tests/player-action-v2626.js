@@ -457,7 +457,7 @@ console.log('F 边界面');
     }
   }));
   a(/档位不认识（1）/.test(r1.html), 'F1 集合外的 state ⇒ 单列「档位不认识」');
-  a(/state=queued/.test(r1.html), 'F2 原样回显 state（不吞、不猜语义）');
+  a(/档位名（原样 queued）/.test(r1.html), 'F2 原值照留（不吞、不猜语义），键名不上屏');
   a(!/data-action="x-1"/.test(r1.html), 'F3 不认识的档位不给按钮');
 
   // F4：total > rows ⇒ 截断提示
