@@ -219,7 +219,7 @@
    */
   const COVERAGE = {
     at: 'v2.610.0',
-    topKeys: 286,        // Object.keys(store.get())（现场真源，v2.624.0 全量回归现场复算：239 → 286，+47 是 v2.610.0 以来各批次引擎新登记的顶层键）。注：tests/field-liveness-ledger.json 的 schemaTopKeys 单独跟位（见该文件 v2.624.0 批注）
+    topKeys: 302,        // Object.keys(store.get())（现场真源，v2.653.1 全量回归现场复算：286 → 302，+16 是 V37/V38 各批新登记的顶层键 —— 先取读数、再跟常量，不是放宽判据）。注：tests/field-liveness-ledger.json 的 schemaTopKeys 单独跟位（见该文件 v2.624.0 批注）
     multiWriter: 27,     // 其中写者 >= 2 个的字段（产品面 624 个文件静态扫描）
     eatFields: 9,        // 其中含「吃掉现值」整块赋值站点的（= 必须进表的集合）
     declared: 11,        // 本表声明数（8 个吃掉型 + economy + customLax历史声明 + schemaVersion）

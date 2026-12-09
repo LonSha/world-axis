@@ -44,6 +44,9 @@ const SELF_REL = 'tests/s3-y4-v2202.js';
 function emptyOut(el) { return !!el && el.childNodes.length === 0; }
 function rd(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
 function cnt(s, n) { return s.split(n).length - 1; }
+/** 读数「附来源标注」的两种说法：13afdf1e 把界面上的「真源」改成「原始记录」——
+ *   判据问的是「读数有没有标明出处」，不是「用哪个词」；两种说法都算。 */
+function srcMark(s) { return cnt(s, '原始记录') + cnt(s, '真源'); }
 function j(x) { return JSON.stringify(x); }
 /** 破坏锚点：逐字取自产品源码，各恰 1 次（N0 验）。单行、无分号优先。 */
 const ANCHOR = {
@@ -146,7 +149,7 @@ function runAll(a) {
   a(bindCode.indexOf('读不出') >= 0 && bindCode.indexOf('不是「没有待办」') >= 0,
     'y4v2202/A7b: 「读不出」与「没有待办」在文案上分开 —— 验收 ①（单源不可读态如实呈现）');
   a(bindCode.indexOf('不可区分') >= 0, 'y4v2202/A7c: 不可区分的情形如实写「不可区分」（不猜成「没有待办」）');
-  a(cnt(bindCode, '真源') >= 4, 'y4v2202/A7d: 读数逐处标注「真源」（实 ' + cnt(bindCode, '真源') + ' 处）');
+  a(srcMark(bindCode) >= 4, 'y4v2202/A7d: 读数逐处标注来源（实 ' + srcMark(bindCode) + ' 处）');
   // ⑥ 验收 ③ 的**否定面**：不得出现「忽略即可」这类静默降级建议
   a(bindCode.indexOf('忽略') < 0 && renderCode.indexOf('忽略') < 0,
     'y4v2202/A7e: 本页**不出现「忽略」字样**（验收 ③：不得建议「忽略即可」）—— 实 bind=' + cnt(bindCode, '忽略') + ' render=' + cnt(renderCode, '忽略'));

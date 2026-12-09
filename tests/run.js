@@ -371,6 +371,16 @@ async function runLock(spec, method) {
     } catch (e) { return null; }
     return out;
   })();
+  // v2.653.1：**连存储对象本身一起快照**。
+  //   治的病（本轮全量实测 49 个红里的大半）：上面那段只快照「键 → 值」，假设 `global.localStorage`
+  //   这个对象在整个会话里是**同一个**。可本仓有一批锁会用 `global.localStorage = {…}` 换掉自己的假盘
+  //   （engines-ns-gate / linkage-verify / member-surface-gate / settings-bus-api-gate / wb-greengate …），
+  //   换上去的假盘**没有 `clear()`**。于是：
+  //     ① 键还原写进了假盘，真盘上的残留一条没清（后面几节的「净场：快照库为空（实 1 份）」就是它）；
+  //     ② 后续每一把调 `localStorage.clear()` 的锁当场抛 `clear is not a function`
+  //        （audit-vol-v2121 / demand-integrity-v2155 / exp10-action-desk-v2232 …全挂在这条上）。
+  //   这不是「测试真的失败」，是**挂载点收尾少做了一半**：换了对象就得还原对象，和换回来时的样子同规。
+  const lsObj2740 = (function () { try { return global.localStorage || null; } catch (e) { return null; } })();
   try { await require(spec)[m](assert); }
   catch (e) {
     fail++;
@@ -378,6 +388,20 @@ async function runLock(spec, method) {
     failures.push(msg);
     console.log('  \u2717 ' + msg);
   } finally {
+    // ① 先把**被换掉的存储对象**换回来 —— 这一步必须最先做，否则下面那段键还原会写进别人的假盘。
+    try {
+      if (global.localStorage !== lsObj2740) {
+        if (lsObj2740) global.localStorage = lsObj2740;
+        else delete global.localStorage;
+      }
+      // 同一批锁还会顺手改 `window.localStorage`（freshDisk 那类写法两处都设），一并归位。
+      if (global.window && global.window !== global && global.window.localStorage !== lsObj2740) {
+        if (lsObj2740) global.window.localStorage = lsObj2740;
+        else delete global.window.localStorage;
+      }
+    } catch (e) { /* 还原对象失败不该掩盖锁本身的结论，但要留下痕迹 */
+      try { console.log('  ! 存储对象未能还原（' + (e && e.message) + '）'); } catch (e2) {}
+    }
     if (lsSnap2740) {
       try {
         const LS = global.localStorage;
@@ -2131,7 +2155,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   const eeDel = WA.store.transact(d => WA.editorEvents.remove(d, 0)).result;
   assert(eeDel.ok === true && WA.store.get().evolution.events.length === 1, '事件删除成功');
 
-  // ─ inspector-state (v0.9.0) 
+  // ─ inspector-state (v0.9.0)
   section('engines/inspector-state v0.9.0');
   // 构造一个「多处违规」的状态，验证 checker 能全抓
   WA.store.transact(d => {
@@ -2180,7 +2204,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   WA.inspectorState.inspect(WA.store.get());
   assert(JSON.stringify(WA.store.get()) === snapshotBefore, '体检纯只读（state零改动）');
 
-  // ─ tools v0.9.1 
+  // ─ tools v0.9.1
   section('engines/tool-snapshot v0.9.1');
   WA.store.transact(d => {
     d.clock.label = '第5日·清晨';
@@ -14359,7 +14383,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     //   实测（去注释逐项数）168 条、无重复。处置仍是「入表而不是放宽」，不动判据本身。
     // v2.616.0（RTL-1）跟位：本批给 render/inject.js 真加了一条注入源 `directorRedline`（本场动态红线，
     //   见 2126 行 `if (vis.directorRedline && WA.directorRedline)` 真读 + engineCall 真调），
-    //   源表 172→173。按纪律「入表而不是放宽」：五处（源表 / def 默认值 / VIS_NAMES 显示名 / 
+    //   源表 172→173。按纪律「入表而不是放宽」：五处（源表 / def 默认值 / VIS_NAMES 显示名 /
     //   SRC_NAME 失败台账 / 注入分支）同批登记，判据本身一个字没改；实测 173 条、无重复。
     const registeredSources = W.render.SOURCES || [];
     assert(registeredSources.length === 175 && new Set(registeredSources).size === 175 && registeredSources.includes('socialEncounter') && registeredSources.includes('realityEngine'), 'v2380: SOURCES 为 175 个唯一项（已有 174，新增真实引擎 1 项）');
@@ -20657,7 +20681,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
   {
     const panelSrc2198 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
     // ① 页表 / 渲染器 / 守卫登记三处同源（加页而漏渲染器、或渲染了不登记，都当场现形）
-    assert(panelSrc2198.indexOf("{ id: 'beat', icon: '🎯', label: '拍' },") > 0,
+    assert(panelSrc2198.indexOf("{ id: 'beat', icon: '🎯', label: '叙事节奏' },") > 0,
       'v2200: 「拍」页已进 PAGES（页 id 纯小写 —— tests/run.js 的 C11 页清单解析器只认 [a-z]+）');
     assert(panelSrc2198.indexOf('beat: renderBeatCenter,') > 0,
       'v2200: RENDERERS 里有 beat → renderBeatCenter（页表与渲染器成对，ui-gate 的 checkPages 双向同名同数）');
@@ -20687,9 +20711,9 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     // ④ 三态话术与真源提示：关着 ≠ 没有（边界 ③），数字化一律附真源（边界 ④）
     assert(panelSrc2198.indexOf('拍账关着') > 0 && panelSrc2198.indexOf('拍账关') > 0,
       'v2200: 面板把「开 / 关」分开渲染（关着时读数一直空 —— 与「还没有拍」不是一回事）');
-    assert(panelSrc2198.indexOf('真源：<code>WA.beatLedger.view()') > 0
-      && panelSrc2198.indexOf('真源：<code>WA.beatFacade.blocked()') > 0,
-      'v2200: 面板对读数逐处标注真源（数字化显示一律附真源 —— 拍号来自引擎、不是面板缓存）');
+    assert(panelSrc2198.indexOf('原始记录：<code>WA.beatLedger.view()') > 0
+      && panelSrc2198.indexOf('原始记录：<code>WA.beatFacade.blocked()') > 0,
+      'v2200: 面板对读数逐处标注来源（数字化显示一律附来源 —— 拍号来自引擎、不是面板缓存）');
     // ⑤ 专锁（正 / 负两向，N 段走真源码破坏 + 两向跑产品）
     await runLock('./s3-y1-v2200.js');
     // ── v2.198.0（第二批 · Y2）：章节生成工作台（与 Y1 同批交付）────────────

@@ -44,10 +44,14 @@ const SELF_REL = 'tests/s3-y1-v2200.js';
 function emptyOut(el) { return !!el && el.childNodes.length === 0; }
 function rd(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
 function cnt(s, n) { return s.split(n).length - 1; }
+/** 读数「附来源标注」的两种说法：13afdf1e 把界面上的「真源」改成「原始记录」——
+ *   判据问的是「读数有没有标明出处」，不是「用哪个词」；两种说法都算。 */
+function srcMark(s) { return cnt(s, '原始记录') + cnt(s, '真源'); }
+
 function j(x) { return JSON.stringify(x); }
 /** 破坏锚点：逐字取自产品源码，各恰 1 次（N0 验）。 */
 const ANCHOR = {
-  page: "{ id: 'beat', icon: '🎯', label: '拍' },",
+  page: "{ id: 'beat', icon: '🎯', label: '叙事节奏' },",
   renderer: 'beat: renderBeatCenter,',
   out: "$('#wa-bt-out')",
   view: 'const v = WA.beatLedger.view();',
@@ -130,8 +134,8 @@ function runAll(a) {
   a(codeSeg.indexOf('WA.beatLedger.view()') >= 0 && codeSeg.indexOf('WA.genGate.view()') >= 0,
     'y1v2200/A5c: 去注释后真读口仍在（防「去注释把判据自己删了」这一类自我指涉）');
   // ④ 只读承诺与真源提示写在源码里（不是只在注释里）
-  a(cnt(segR, '真源') >= 1 && cnt(segB, '真源') >= 2,
-    'y1v2200/A6: 面板对读数逐处标注「真源」（渲染段 ' + cnt(segR, '真源') + ' / 绑定段 ' + cnt(segB, '真源') + ' 处）—— 数字化显示一律附真源');
+  a(srcMark(segR) >= 1 && srcMark(segB) >= 2,
+    'y1v2200/A6: 面板对读数逐处标注来源（渲染段 ' + srcMark(segR) + ' / 绑定段 ' + srcMark(segB) + ' 处）—— 数字化显示一律附来源');
   a(segR.indexOf('只读</b>') >= 0, 'y1v2200/A6b: 页面对玩家明写「本页只读」');
   // ⑤ 三态话术：关着 ≠ 没有（边界 3）
   a(segR.indexOf('拍账开') >= 0 && segR.indexOf('拍账关') >= 0,
@@ -220,7 +224,7 @@ function runAll(a) {
     a(onView.indexOf('第 ' + cur.no + ' 拍') >= 0 && onView.indexOf(cur.title) >= 0,
       'y1v2200/B2b: **面板显示值 == 引擎直调值**（同刻对照：面板含「第 ' + cur.no + ' 拍 · ' + cur.title + '」）—— 验收 ②');
     a(onView.indexOf('已落 1 / 共 3') >= 0, 'y1v2200/B2c: 已落拍数与引擎一致（1 / 3）');
-    a(onView.indexOf('WA.beatLedger') >= 0, 'y1v2200/B2d: 拍号附「真源」提示（数字化显示一律附真源）');
+    a(onView.indexOf('WA.beatLedger') >= 0, 'y1v2200/B2d: 拍号附来源提示（数字化显示一律附来源）');
 
     // ③ 上一拍判定（四值 + 明细）：判一次 reject 再读
     const rp = WA.beatReport.report({ verdict: 'setup', chapterKey: 'ch1', need: '先让信物到手' });
@@ -312,7 +316,7 @@ function runAll(a) {
   const CASES = [
     { n: 1, rel: PANEL_REL, key: 'page', to: '/* 页被删（负控制） */',
       why: '页表删掉 beat 页 ⇒ 页签不在场，B0 判据必须现形',
-      judge: function (src) { return src.indexOf("{ id: 'beat', icon: '🎯', label: '拍' },") < 0; },
+      judge: function (src) { return src.indexOf(ANCHOR.page) < 0; },
       check: 'A2' },
     { n: 2, rel: PANEL_REL, key: 'renderer', to: 'beat: renderLogs,',
       why: '把 beat 的渲染器接到 logs ⇒ 页里读不到它的专属标题（渲染器张冠李戴）',

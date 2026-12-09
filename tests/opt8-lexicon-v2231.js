@@ -84,7 +84,11 @@ const CONTRACT_SEG = {
   //   （`tests/export_contract.txt`）逐字回填，生成器不收那三个（货币/通道常量与价格带不在
   //   它的契约面里）。⇒ 教训：**冻结串只能由生成器写，不能由「我看现场有什么」写**。
   //   正确修法就是把这一段的 `stat` 补齐，与产物逐字相同。
-  economy: 'economy:RECIPES buildBlock buy craft declaredBase economySpec getSettings markRoute money price recipeKeys recipeOf route routeView setSettings shelf ship simulateTradeShock stat statView stock tick view',
+  // v2.653.1 跟位：冻结串新增了两个导出 `charge` 与 `purse`（economy 的收付口与钱袋口，
+  //   V37/V38 各批接进来的）。**照判据自带的纪律走**：冻结串是真源、本段是它的第二个读者 ——
+  //   所以这里逐字抄现场，不按「我觉得该有哪些」补（R331 那次照着 `Object.keys(WA.economy)`
+  //   补了 MONEY/LANES/bandOf，结果 86/123/124 三节立刻红：生成器不收那三个）。
+  economy: 'economy:RECIPES buildBlock buy charge craft declaredBase economySpec getSettings markRoute money price purse recipeKeys recipeOf route routeView setSettings shelf ship simulateTradeShock stat statView stock tick view',
   fate: 'fate:bigrams check deck dedupe evalArith evalFormula getSettings isArithmeticSyntax jaccard judgeView oversample parse reset resolveCount resolveDC roll setSettings stat stripHeader titleGate view',
   theme: 'theme:THEMES THEME_EXT activeModules apply contrast engineFace list preview separation statView'
 };

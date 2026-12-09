@@ -15,7 +15,14 @@ const {uiFiles,auditWire}=require('./ui-wire-audit');
 //      不属于任何 page 组（塞进某页 ids 会在别的页被判缺失 —— 判据方向反了）。
 //      H2 侧早就有 EXEMPT_H 豁免它们，本侧没有 ⇒ 同样是一件语义两个答案。
 //      豁免表**只收骨架**，且必须与 tests/run.js 的 EXEMPT_H 逐字同集（下条断言钉住）。
-const SKELETON_IDS = ['wa-panel', 'wa-orb', 'wa-search-bar', 'wa-overview-absent', 'wa-tools-absent'];
+//   v2.653.1 收口：与 tests/run.js 的 EXEMPT_H 逐字同批（v2.652.0 给四块「本台设置」
+//   补了三枚入口缺口降级行 wa-era-set-absent / wa-xd-set-absent / wa-tw-set-absent，
+//   H2 侧加了、本侧没加 —— 正是上面 ② 说的「同一份语义两个答案」再次长出来）。
+//   顺序也与 H2 一致：H2 把三枚 set-absent 放在 wa-overview-absent 之前，
+//   同集判据是逐字 JSON 比对，故这里的顺序必须跟着走，不能只求集合相等。
+const SKELETON_IDS = ['wa-panel', 'wa-orb', 'wa-search-bar',
+  'wa-era-set-absent', 'wa-xd-set-absent', 'wa-tw-set-absent',
+  'wa-overview-absent', 'wa-tools-absent'];
 // v2.524.0 收口：**宿主元素**白名单（与 SKELETON_IDS 同规格：列名字、不列豁免条件）。
 //   治的病：本工具把「ui/*.js 里出现的每个字面量 #id」都当成「我们的控件必须登记」，
 //   而 `#send_textarea` 是 **SillyTavern 宿主的消息输入框**：ui/panel.js 在「回到对话」

@@ -136,6 +136,18 @@
     // v2.620.0（V34 EX9）：三台委托/运营结算口有表单面真调用点 ⇒ 裁决出表（表单登记见 FORMS）。
     { api: 'campaign.advance', cls: 'entry', driver: null,
       reason: '战役推进需在场场景（零参拒 no-scene），场景由剧情层开启后才轮得到推进' },
+    // v2.653.1 补登：`interludeTick.tick` 一直是推进动词前缀的真零调用点（现场 40 / 表 39，
+    //   C2 报「真零调用且未裁决 1 条」）。为什么不裁 drive（它确实零参可调、且零参不写存档）：
+    //   零参时 `s.days` 缺省为 0，**函数第一件事就是返回 zero-days**（一条变化都不碰、
+    //   `stati.zeroDays++` 后直接 return）—— 每轮替它调一次，世界永远原地不动，
+    //   但读数上会变成「幕间推进每轮都在跑」。那是拿一个恒真调用冒充机制在工作。
+    //   天数只能由业务面给（幕间跨几天是叙事决定），故裁 entry；页面的唯一读面
+    //   `ui/pages/timeline-page.js` 调的是 `summary(spec)`（它内部才转 tick），
+    //   本锁口径只认 `ns.method(` 形态，summary 那条不计入 tick 的调用点。
+    { api: 'interludeTick.tick', cls: 'entry', driver: null,
+      reason: '幕间推进需天数入参（tick({days,at,rounds})）：零参时 days 缺省 0 ⇒ 当场返回 zero-days，'
+        + '轮次替它调就是「每轮都跑但一天都不走」。跨几天是叙事决定，只能由业务面给。'
+        + '产品读面（时间轴页）走的是 summary()，它内部才转 tick，故 tick 自身零调用点' },
     { api: 'modelCatalog.refresh', cls: 'entry', driver: null,
       reason: '模型清单刷新是异步网络口（refresh(spec) 返回 Promise），由设置面按需拉取，不进轮次' },
     // ── v2.542.8 补裁决（5 条）：第三批全量回归 C2 照出来的既存欠账 ──────────────

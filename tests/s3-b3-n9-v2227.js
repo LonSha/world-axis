@@ -81,7 +81,7 @@ const ANCHOR = {
   idxLoad: "\n    'engines/story-loop.js',",
   pRenderFn: "\n  function renderStoryLoop() {",
   pRenderer: "storyloop: renderStoryLoop",
-  pPage: "\n    { id: 'storyloop', icon: '🔗', label: '事件闭环' },",
+  pPage: "\n    { id: 'storyloop', icon: '🔗', label: '事件进展' },",
   pBind: "\n      on('#wa-sl-confirm', () => {",
   pSegGuard: "\n    if (currentPage === 'storyloop') {",
 };

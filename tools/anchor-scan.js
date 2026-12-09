@@ -139,6 +139,10 @@ const PATTERNS = [
     kind: 'pair',
     tgt: /\b(?:rel|file|engine|path)\s*:\s*(['"])([a-z][\w.-]*\/[\w.-]+(?:\/[\w.-]+)*\.js)\1/g,
     anc: /\b(?:anchor|copyAnchor|neu)\s*:\s*(['"`])((?:\\.|(?!\1)[\s\S])*)\1/g },
+  // v2.653.0：提取产品源码 replace/split 调用的原文参数，补齐真实源码变异锚点。
+  { id: 'source-mutation-arg', what: "SRC.replace/split('…', …)（源码变异调用原文）",
+    re: /\b(?:SRC|src|source|readme|guide|panelSrc|engineSrc)\.(?:replace|split)\(\s*(['"\x60])((?:\\.|(?!\1)[\s\S])*)\1/g,
+    kind: 'anchor', group: 2 },
   // ── 自由锚点形态（非记录） ──────────────────────────────────────────
   //   · style-craft-v2510：`const anchor = 'const PERSP_TEXT = {';`（局部锚点常量）
   //   · tools-v2110：`wreck(src23, '  if (existed && prev.indexOf(SIGN) < 0 …', …)`（破坏调用第 2 实参）

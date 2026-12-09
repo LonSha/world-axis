@@ -91,11 +91,15 @@ const A_GUARD = "'wa-set-devmode',";
 // ── PAGES 冻结清单（业务页签；分类条不属于页签）──
 // boot / drive 是真实开局与运行工具页，保留在 DOM 并仅由开发者模式显示。
 // v2.624.0 跟位（CF-1 角色建档页）：36 → 37，在 "faces" 之后插入 "charforge"。
+// v2.653.1 跟位：37 → 38，在 "map" 之后插入 "timeline"（时间轴页）。
+//   A9b 的锚位 pages[3..6]（memory / enemies / parallel / inject）在它之前，不受影响；
+//   插在 map 之后而不是尾部：时间轴与图谱、地图是同一族「把已有的事摆开看」的页，
+//   排在它们旁边读得出来，且不动机尾的 tools / logs 等开发面。
 //   为什么插在这里而不是别处：A9b 的锚位是 pages[3..6]（memory / enemies / parallel / inject），
 //   把一个新页插进前段会让那四个硬读数集体右移一格 —— 那不是「跟位」而是「抖动」。
 //   插在 faces（已有同族页：脸面 → 角色建档）之后，前段与玩家六页动线（overview/world/people/
 //   events/connect/settings）都不动；B1/B1b（玩家恰好 6 页）与 D5（玩家面是 PAGES 子集）照旧成立。
-const PAGES_FROZEN = ["overview","world","people","memory","enemies","parallel","inject","sediment","offline","net","health","beat","chapter","todo","port","find","graph","map","travel","supply","evidence","branchdiff","storyloop","retrieval","actiondesk","events","director","settings","faces","charforge","connect","desk","boot","drive","assistant","tools","logs"];
+const PAGES_FROZEN = ["overview","world","people","memory","enemies","parallel","inject","sediment","offline","net","health","beat","chapter","todo","port","find","graph","map","timeline","travel","supply","evidence","branchdiff","storyloop","retrieval","actiondesk","events","director","settings","faces","charforge","connect","desk","boot","drive","assistant","tools","logs"];
 // ── 环境：真实 UI 渲染路径 ───────────────────────────────────────────
 let gate = null;
 function envWith(ov) {

@@ -106,7 +106,7 @@ const ANCHOR = {
   diagMod: '\n    \'engines/branch-diff.js\': \'branchDiff\',',
   // v2.227.0(N9)补账:同 pRenderer 的理由 —— 此前锚点以 `'] },` 收尾,而本版给该条目
   //   补了 dynamic 层 ⇒ 收尾变形 ⇒ 0 命中。收窄到 branchdiff 段里唯一的那一截。
-  guardIds: "      'wa-bd-base', 'wa-bd-tri', 'wa-bd-cat', 'wa-bd-src', 'wa-bd-dst', 'wa-bd-classes', 'wa-bd-plan', 'wa-bd-stat'],",
+  guardIds: "      'wa-bd-base', 'wa-bd-tri', 'wa-bd-cat', 'wa-bd-src', 'wa-bd-dst', 'wa-bd-classes', 'wa-bd-plan', 'wa-bd-stat',",
 
   pRenderFn: '\n  function renderBranchDiff() {',
   // v2.227.0(N9)补账:此前锚点取的是整行 RENDERERS 字面量 —— N9 在 branchdiff 与
@@ -119,7 +119,7 @@ const ANCHOR = {
   pBindPlan: '\n      on(\'#wa-bd-plan\', () => {',
   pCallDiff: '\n        const r = WA.branchDiff.semanticDiff(A, B, {});',
   pCallPlan: '\n        const r = WA.branchDiff.transplant(wv(\'#wa-bd-src\'), wv(\'#wa-bd-dst\'), cl.length ? { classes: cl } : {});',
-  pOut: '\n      <div id="wa-bd-out" class="wa-out"></div>`;',
+  pOut: '\n      <div id="wa-bd-out" class="wa-out"></div>',
   segRenderEnd: '\n  function renderTools() {',
   segBindStart: '\n    // ── v2.224.0(N8):分支语义比较与选择性移植(engines/branch-diff.js,7 导出)──',
   segEnd: '\n    // v2.187.0（E6）：统一世界地图与关系视图的面板消费方。',

@@ -49,6 +49,9 @@ const SELF_REL = 'tests/s3-y7-v2205.js';
 function emptyOut(el) { return !!el && el.childNodes.length === 0; }
 function rd(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
 function cnt(s, n) { return s.split(n).length - 1; }
+/** 读数「附来源标注」的两种说法：13afdf1e 把界面上的「真源」改成「原始记录」——
+ *   判据问的是「读数有没有标明出处」，不是「用哪个词」；两种说法都算。 */
+function srcMark(s) { return cnt(s, '原始记录') + cnt(s, '真源'); }
 function j(x) { return JSON.stringify(x); }
 /**
  * 把「设置态」按各引擎**自己的**默认值显式写回。
@@ -214,8 +217,8 @@ function runAll(a) {
   //   只有 `WA.<ns>.setSettings(` 才算写口（与 A5c「读口带括号在场」同规）。
   a(!/WA\.[A-Za-z]+\.[A-Za-z]*[Ss]etSettings\s*\(/.test(codeSeg),
     'y7v2205/A5d: 本页**连一个写口都没有**（对比 find 页的「记进最近查询 / 清空」）—— 边界 ④ 的结构保证');
-  a(cnt(segR, '真源') >= 1 && cnt(segB, '真源') >= 3,
-    'y7v2205/A6: 读数逐处标注「真源」（渲染段 ' + cnt(segR, '真源') + ' / 绑定段 ' + cnt(segB, '真源') + ' 处）');
+  a(srcMark(segR) >= 1 && srcMark(segB) >= 3,
+    'y7v2205/A6: 读数逐处标注来源（渲染段 ' + srcMark(segR) + ' / 绑定段 ' + srcMark(segB) + ' 处）');
   a(segR.indexOf('视图') >= 0 && segR.indexOf('只标不删') >= 0 && segR.indexOf('零写入') >= 0,
     'y7v2205/A6b: 页面对玩家明写四条边界（视图不是新真源 / 降级不丢 / 只标不删 / 零写入）');
   a(segB.indexOf('与「本来就没有」是两件事') >= 0,
@@ -554,8 +557,8 @@ function runRest(a, C) {
     a(errs.length === 0, 'y7v2205/B12: 七枚按钮逐个真点零抛出（实 ' + (errs.join(' | ') || '无') + '）');
     a(BTN_IDS.every(function (id) { return texts[id].length > 60; }),
       'y7v2205/B12b: 七枚读数都**非空**（实长度 ' + j(BTN_IDS.map(function (id) { return texts[id].length; })) + '）—— 渲染了且写得出，不是写进空气');
-    a(BTN_IDS.every(function (id) { return texts[id].indexOf('真源') >= 0; }),
-      'y7v2205/B12c: 每处读数都标「真源 WA.worldGraph.*」（视图不冒充新真源 —— 边界①）');
+    a(BTN_IDS.every(function (id) { return srcMark(texts[id]) >= 1; }),
+      'y7v2205/B12c: 每处读数都标来源 WA.worldGraph.*（视图不冒充新的记录源 —— 边界①）');
     a(texts['wa-wg-locate-go'].indexOf('matchedBy') >= 0 || texts['wa-wg-locate-go'].indexOf('按 label 匹配') >= 0,
       'y7v2205/B12d: 定位读数把 matchedBy 写出来（实 ' + j(texts['wa-wg-locate-go'].slice(0, 90)) + '）——「我按什么找到的」界面上可读');
     a(texts['wa-wg-anom'].indexOf('只标不删') >= 0, 'y7v2205/B12e: 异常面写明**只标不删**（边界③ 的界面实现）');
@@ -803,7 +806,7 @@ function runRest(a, C) {
     a(threw === null, 'y7v2205/N15b: 两版都不抛到探针外（实 ' + j(threw) + '）');
     a(bad && bad.isFn === false && bad.txt.indexOf('diagnose 口') >= 0,
       'y7v2205/N15c: （两向）诊断口被摘后**真的**不是函数、面板如实报「图谱面（diagnose 口）」读不到（实 ' + j(bad && bad.txt.slice(0, 50)) + '）');
-    a(good && good.isFn === true && good.txt.indexOf('真源') >= 0,
+    a(good && good.isFn === true && srcMark(good.txt) >= 1,
       'y7v2205/N15d: （两向）原版上诊断口在、面板出读数（实 ' + j(good && good.txt.slice(0, 40)) + '）—— 两向区分得开');
   })();
   // N16：破坏版跑产品 —— **locate 只认 id** 后，玩家从画面上读到的名字**真的**定位不到（两向）。

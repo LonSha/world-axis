@@ -42,6 +42,9 @@ const SELF_REL = 'tests/s3-y6-v2204.js';
 function emptyOut(el) { return !!el && el.childNodes.length === 0; }
 function rd(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
 function cnt(s, n) { return s.split(n).length - 1; }
+/** 读数「附来源标注」的两种说法：13afdf1e 把界面上的「真源」改成「原始记录」——
+ *   判据问的是「读数有没有标明出处」，不是「用哪个词」；两种说法都算。 */
+function srcMark(s) { return cnt(s, '原始记录') + cnt(s, '真源'); }
 /**
  * 把「设置态」按各引擎**自己的**默认值显式写回。
  *
@@ -183,8 +186,8 @@ function runAll(a) {
     'y6v2204/A5b: 两段零 localStorage 直接读写（偏好键的唯一读写面在引擎里）');
   a(codeSeg.indexOf('WA.historySearch.search(') >= 0 && codeSeg.indexOf('WA.historySearch.remember(') >= 0,
     'y6v2204/A5c: 去注释后真读口与真写口**带括号**在场（防自我指涉：判据不许把自己删掉）');
-  a(cnt(segR, '真源') >= 1 && cnt(segB, '真源') >= 3,
-    'y6v2204/A6: 读数逐处标注「真源」（渲染段 ' + cnt(segR, '真源') + ' / 绑定段 ' + cnt(segB, '真源') + ' 处）');
+  a(srcMark(segR) >= 1 && srcMark(segB) >= 3,
+    'y6v2204/A6: 读数逐处标注来源（渲染段 ' + srcMark(segR) + ' / 绑定段 ' + srcMark(segB) + ' 处）');
   a(segR.indexOf('只读') >= 0 && segR.indexOf('不引入全文索引') >= 0 && segR.indexOf('必须') >= 0,
     'y6v2204/A6b: 页面对玩家明写四条边界（只读 / 不落索引 / 标来源）');
   a(segB.indexOf('没查全') >= 0 || segB.indexOf('读不到的面') >= 0,
@@ -437,8 +440,8 @@ function runRest(a, C) {
       a(errs.length === 0, 'y6v2204/B13: 七枚按钮逐个点过零抛出（实 ' + (errs.join(' | ') || '无') + '）');
       typeQ(dom, W);
       const goTxt = clickOut(dom, 'wa-hs-go');
-      a(goTxt && goTxt.indexOf('真源') >= 0 && goTxt.indexOf('命中') >= 0,
-        'y6v2204/B13b: 检索结果在读出口显示命中数与真源标注（实截 ' + j(String(goTxt).slice(0, 48)) + '）');
+      a(goTxt && srcMark(goTxt) >= 1 && goTxt.indexOf('命中') >= 0,
+        'y6v2204/B13b: 检索结果在读出口显示命中数与来源标注（实截 ' + j(String(goTxt).slice(0, 48)) + '）');
       a(goTxt && goTxt.indexOf('来源') >= 0, 'y6v2204/B13c: 每行在界面上带「来源」与「定位」（边界 3 对玩家可见）');
       typeQ(dom, '绝无此词zzz');
       const missTxt = clickOut(dom, 'wa-hs-go');

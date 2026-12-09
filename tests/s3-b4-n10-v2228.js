@@ -100,7 +100,9 @@ const ANCHOR = {
   idxLoad: "\n    'engines/retrieval.js',",
   pRenderFn: "\n  function renderRetrieval() {",
   pRenderer: "retrieval: renderRetrieval,",
-  pPage: "\n    { id: 'retrieval', icon: '\ud83d\udcdc', label: '留存' },",
+  // v2.653.1 跟位：页签文案「留存」→「记忆保留」（13afdf1e 去黑话那批改的读数面用词）。
+  //   判据没变（PAGES 里恰 1 处），变的是那一行文案 —— 锚点跟着现场走。
+  pPage: "\n    { id: 'retrieval', icon: '\ud83d\udcdc', label: '记忆保留' },",
   pBind: "\n      on('#wa-rt-contracts', () => {",
   pSegGuard: "\n    if (currentPage === 'retrieval') {",
 };

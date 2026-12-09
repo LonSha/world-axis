@@ -173,7 +173,13 @@ const A_DEF = "  const DEF = { tier: 'lite', granted: [], history: [] };";
 //   不出 buildBlock），4 台只读台同理；故「有注入面」的机制数不变。恒等式照旧：
 //   FULL_RUNNING = FULL_MECH + (BASE_ON − RUNNING0) = 138 + (333 − 132) = 339（实测 339）。
 //   这也是为什么 B8b 的「138 有注入面 + 201 出厂开着的观测型」逐字对得上。
-  const BASE_ON = 333;        // 本测试面：出厂就开着的带 enabled 引擎数（全开策略 v2.412.0）
+// v2.653.1 跟位：BASE_ON 333 → 364（+31）。V37/V38 各批新交付的引擎都在头部挂
+//   `WA.__settingsRegs` 登记且 `DEF.enabled = true`，出厂 on 集如实多了 31 个开关 ——
+//   这不是判据放宽，是「先取读数、再跟常量」。MECH / DORMANT / RUNNING0 / FULL_MECH
+//   一个数都不动：新增的 31 台不带头部 buildBlock（无注入面），故机制数不变；
+//   恒等式照旧成立：FULL_RUNNING = FULL_MECH + (BASE_ON − RUNNING0) = 138 + (364 − 132) = 370（实测 370），
+//   B8b 的「138 有注入面 + 232 出厂开着的观测型」也随之自洽。
+  const BASE_ON = 364;        // 本测试面：出厂就开着的带 enabled 引擎数（全开策略 v2.412.0）
 // v2.542.6 跟位：叙事脊柱 L1 的 sceneIntent **有 buildBlock（有注入面）但出厂 enabled:false**。
 //   为什么它必须是出厂关：L1 的零 token 边界——它被打开之前，注入字节必须与 v2.541.7 逐字节一致
 //   （判据见 tests/scene-intent-v2542.js 的 A 段）。于是它成为**第一个**「关着但有注入面」的机制，

@@ -41,10 +41,13 @@ const SELF_REL = 'tests/s3-y5-v2203.js';
 function emptyOut(el) { return !!el && el.childNodes.length === 0; }
 function rd(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
 function cnt(s, n) { return s.split(n).length - 1; }
+/** 读数「附来源标注」的两种说法：13afdf1e 把界面上的「真源」改成「原始记录」——
+ *   判据问的是「读数有没有标明出处」，不是「用哪个词」；两种说法都算。 */
+function srcMark(s) { return cnt(s, '原始记录') + cnt(s, '真源'); }
 function j(x) { return JSON.stringify(x); }
 /** 破坏锚点：逐字取自产品源码，各恰 1 次（N0 验）。 */
 const ANCHOR = {
-  page: "{ id: 'port', icon: '📦', label: '搬运' },",
+  page: "{ id: 'port', icon: '📦', label: '导入导出' },",
   renderer: 'port: renderPortCenter,',
   out: "$('#wa-wps-out')",
   guard: "    { page: 'port', ids:",
@@ -145,8 +148,8 @@ function runAll(a) {
     'y5v2203/A5b: 两段零 localStorage 直接读写（快照库的唯一读写面在引擎里）');
   a(codeSeg.indexOf('WA.worldSnapshot.exportSnapshot(') >= 0 && codeSeg.indexOf('WA.worldSnapshot.importSnapshot(') >= 0,
     'y5v2203/A5c: 去注释后真读口与真写口**带括号**在场（防自我指涉：判据不许把自己删掉）');
-  a(cnt(segR, '真源') >= 2 && cnt(segB, '真源') >= 5,
-    'y5v2203/A6: 读数逐处标注「真源」（渲染段 ' + cnt(segR, '真源') + ' / 绑定段 ' + cnt(segB, '真源') + ' 处）');
+  a(srcMark(segR) >= 2 && srcMark(segB) >= 5,
+    'y5v2203/A6: 读数逐处标注来源（渲染段 ' + srcMark(segR) + ' / 绑定段 ' + srcMark(segB) + ' 处）');
   a(segR.indexOf('导入默认不覆盖') >= 0, 'y5v2203/A6b: 页面对玩家明写「导入默认不覆盖」（边界 1 对玩家可见）');
   a(segB.indexOf('已新增') >= 0 && segB.indexOf('已覆盖') >= 0 && segB.indexOf('已跳过') >= 0 && segB.indexOf('已改名') >= 0,
     'y5v2203/A7: 四类处置（新增 / 覆盖 / 跳过 / 改名）逐条分开报，不合成一句');
@@ -210,8 +213,8 @@ function runRest(a, C) {
       });
       a(errs.length === 0, 'y5v2203/B2: 十二枚按钮逐个点过零抛出（实 ' + (errs.join(' | ') || '无') + '）');
       const snapTxt = portOut(dom, 'wa-wps-snap');
-      a(snapTxt.indexOf('快照已生成') >= 0 && snapTxt.indexOf('真源') >= 0,
-        'y5v2203/B2b: 出快照在读出口显示指纹与真源标注');
+      a(snapTxt.indexOf('快照已生成') >= 0 && srcMark(snapTxt) >= 1,
+        'y5v2203/B2b: 出快照在读出口显示指纹与来源标注');
       // ④ 密钥与宿主态剔除**逐项报答**（不是静默）
       a(snapTxt.indexOf('credentials') >= 0, 'y5v2203/B3: 密钥类键被剔除并**点名报出**（实含 credentials=' + (snapTxt.indexOf('credentials') >= 0) + '）');
       a(snapTxt.indexOf('lastInjection') >= 0 || snapTxt.indexOf('宿主态') >= 0,
@@ -403,7 +406,7 @@ function runRest(a, C) {
   const CASES = [
     { n: 1, k: 'page', to: '/* port 页被删 */', check: 'A2',
       why: '页表删掉 port ⇒ 页签不在场，B0 必须现形',
-      judge: function (s) { return s.indexOf("{ id: 'port', icon: '📦', label: '搬运' },") < 0; } },
+      judge: function (s) { return s.indexOf(ANCHOR.page) < 0; } },
     { n: 2, k: 'renderer', to: 'port: renderLogs,', check: 'A2c',
       why: '把 port 的渲染器接到 logs ⇒ 页里读不到搬运专属标题',
       judge: function (s) { return s.indexOf('port: renderPortCenter,') < 0; } },
