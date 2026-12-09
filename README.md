@@ -68,12 +68,3 @@
 
 > **隐私**：世界状态全部存在你本机 `localStorage`；扩展自身不发任何请求（唯一出站是你自己配的 LLM 通道）。
 
-## 缝合来源
-
-本仓的世界机制缝合自 14 个 SillyTavern 开源世界引擎项目，逐条来源与许可状态见
-[`docs/attribution.md`](docs/attribution.md)。
-
----
-License: **本仓目前未授予开源许可，保留所有权利**（发版前须换成真正的许可协议，见 [`LICENSE`](LICENSE)）。
-机制缝合自 14 个上游，逐条许可状态见 [`docs/attribution.md`](docs/attribution.md)
-（19 行中 18 行仍为 `未核对`，1 行为 AGPL-3.0 `已读许可` —— 这是本仓已登记的真实缺口，不是已清理完的事项）。
