@@ -43,6 +43,24 @@
     'engines/standing.js': 'standing',   // 2.651.0: V38-B1 EXV38-02 观感/名声
     'engines/disguise-write.js': 'disguiseWrite',   // 2.651.0: V38-B1 EXV38-03 换装/易容写口
     'engines/knowledge-map.js': 'knowledgeMap',   // 2.651.0: V38-B2 EXV38-04 认知地图
+    'engines/memory-entropy.js': 'memoryEntropy',   // 2.653.0: V39-E1 EXV39-01 记忆熵
+    'engines/testimony-drift.js': 'testimonyDrift',   // 2.653.0: V39-E1 EXV39-02 复述漂移
+    'engines/nostalgia-bias.js': 'nostalgiaBias',   // 2.653.0: V39-E1 EXV39-03 怀旧偏置
+    'engines/flashbulb-lock.js': 'flashbulbLock',   // 2.653.0: V39-E1 EXV39-04 闪光灯锁
+    'engines/record-decay.js': 'recordDecay',   // 2.653.0: V39-E1 EXV39-05 记载衰减
+    'engines/memory-conflict.js': 'memoryConflict',   // 2.653.0: V39-E1 EXV39-06 记忆冲突裁决
+    'engines/anonymous-mass.js': 'anonymousMass',   // 2.653.0: V39-E2 EXV39-07 无名之众
+    'engines/crowd-contagion.js': 'crowdContagion',   // 2.653.0: V39-E2 EXV39-08 人群传染
+    'engines/witness-pool.js': 'witnessPool',   // 2.653.0: V39-E2 EXV39-09 目击者池
+    'engines/rumor-weather.js': 'rumorWeather',   // 2.653.0: V39-E2 EXV39-10 谣言天气
+    'engines/stranger-face.js': 'strangerFace',   // 2.653.0: V39-E2 EXV39-11 陌生人脸
+    'engines/mass-memory.js': 'massMemory',   // 2.653.0: V39-E2 EXV39-12 众人之忆
+    'engines/coincidence-budget.js': 'coincidenceBudget',   // 2.653.0: V39-E3 EXV39-13 巧合配额
+    'engines/world-promise.js': 'worldPromise',   // 2.653.0: V39-E3 EXV39-14 世界承诺
+    'engines/time-density.js': 'timeDensity',   // 2.653.0: V39-E3 EXV39-15 时间密度
+    'engines/protagonist-gravity.js': 'protagonistGravity',   // 2.653.0: V39-E3 EXV39-16 主角引力
+    'engines/idle-fill.js': 'idleFill',   // 2.653.0: V39-E3 EXV39-17 空档填充
+    'engines/consequence-interest.js': 'consequenceInterest',   // 2.653.0: V39-E3 EXV39-18 后果的息
     'engines/hearsay-trace.js': 'hearsayTrace',   // 2.651.0: V38-B2 EXV38-05 传闻溯源
     'engines/probe-write.js': 'probeWrite',   // 2.651.0: V38-B2 EXV38-06 打探/辟谣写口
     'engines/crowd-flow.js': 'crowdFlow',   // 2.651.0: V38-B3 EXV38-07 人群态势

@@ -464,6 +464,29 @@ const NS_FIELD_MAP = {
   playerSupply: 'engines/player-supply.js',
   playerSelfView: 'engines/player-self-view.js',
   playerIndex: 'engines/player-index.js',
+  // v2.653.0（V39 E1 记忆的腐蚀）：四台新 ns。第五次同一条教训 ——
+  //   不登记 ⇒ 本门禁判「ns 面漂移（static-only）」4 条，读数上像接线断裂，其实只是四个新文件。
+  //   三处口径必须同批：本表 / index.js 与 tests/run.js 两份装载清单 / 各引擎的 registerModule。
+  //   ⚠ flashbulbLock 与 memoryEntropy 之间有**调用期**单向依赖（01 问 04），
+  //     故装载序里 flashbulb 在 entropy 之前（提供者在前），本条与本表顺序无关，仅作记录。
+  flashbulbLock: 'engines/flashbulb-lock.js',
+  memoryEntropy: 'engines/memory-entropy.js',
+  testimonyDrift: 'engines/testimony-drift.js',
+  nostalgiaBias: 'engines/nostalgia-bias.js',
+  recordDecay: 'engines/record-decay.js',
+  memoryConflict: 'engines/memory-conflict.js',
+  anonymousMass: 'engines/anonymous-mass.js',
+  crowdContagion: 'engines/crowd-contagion.js',
+  witnessPool: 'engines/witness-pool.js',
+  rumorWeather: 'engines/rumor-weather.js',
+  strangerFace: 'engines/stranger-face.js',
+  massMemory: 'engines/mass-memory.js',
+  coincidenceBudget: 'engines/coincidence-budget.js',
+  worldPromise: 'engines/world-promise.js',
+  timeDensity: 'engines/time-density.js',
+  protagonistGravity: 'engines/protagonist-gravity.js',
+  idleFill: 'engines/idle-fill.js',
+  consequenceInterest: 'engines/consequence-interest.js',
   // v2.623.0（V36 玩家面 EXV36-1~18）：十八台新 ns。第四次同一条教训 ——
   //   不登记 ⇒ 本门禁判「ns 面漂移（static-only）」18 条，读数上像接线断裂，其实只是十八个新文件。
   //   三处口径必须同批：本表 / index.js 与 tests/run.js 两份装载清单 / 各引擎的 registerModule。

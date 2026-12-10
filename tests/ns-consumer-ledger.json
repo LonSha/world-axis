@@ -184,6 +184,108 @@
       "provider": "engines/ctx-boundary.js",
       "evidence": "上下文边界剔除（parseRule / scrub / blankLines / stat）。**本仓无此病**：它剥的是「写给人看的块」（后台推演 / 系统指令 / 幕后摘要）在**回卷正文**里的起止标记，而本仓注入一律走 setExtensionPrompt、不写进 chat 正文，render/inject.js 里没有任何【幕后】/<!-- wa 之类的起止标记⇒ 没有可剥的对象；DEFAULTS 只有 maxMarkLen，规则必须由调用方提供，全仓无产品级规则来源。消费者是 tests（opv30-r2 押住 unmatched / 行数守恒 / 幂等三条判据）。改判触发器：一旦本仓开始往聊天正文写带起止标记的块（例如把后台推演写回 chat），本条改判 wired。",
       "recompute": "grep -n 'ctxBoundary\\.' engines/ctx-boundary.js tests/opv30-r2-ctx-boundary-v2530.js"
+    },
+    "memoryEntropy": {
+      "cls": "pending-wire",
+      "provider": "engines/memory-entropy.js",
+      "evidence": "V39 EXV39-01 记忆熵（四阶段降质 clear→drift→gist→mood，origin 永存）。当前消费者：tests/v39-ex01-v2653.js（46 项专锁）+ engines/flashbulb-lock.js 的反向读点（本台问 04，不反向）。**产品面尚未接线**：V39 的 OPV39 玩家面块还没做，届时记忆页/人物页会读 WA.memoryEntropy.view() 与 decay()。接线完成后必须删除本行（否则按纪律④判过期登记）。",
+      "recompute": "grep -rn 'WA.memoryEntropy' engines core ui render tests | head"
+    },
+    "testimonyDrift": {
+      "cls": "pending-wire",
+      "provider": "engines/testimony-drift.js",
+      "evidence": "V39 EXV39-02 口述漂移（同一人重复复述的三档单调偏移）。当前消费者：tests/v39-ex02-v2653.js（42 项专锁）。**产品面尚未接线**：OPV39 的「口供对照」块会读 trace()/view()。与 hearsay-trace（跨人链）、memory-entropy（脑内自烂）三者互不调用。接线后删本行。",
+      "recompute": "grep -rn 'WA.testimonyDrift' engines core ui render tests | head"
+    },
+    "nostalgiaBias": {
+      "cls": "pending-wire",
+      "provider": "engines/nostalgia-bias.js",
+      "evidence": "V39 EXV39-03 怀旧偏置（方向由 valence 定，中性是对照组，biasCap 封顶）。当前消费者：tests/v39-ex03-v2653.js（66 项专锁）。**产品面尚未接线**：OPV39 的「他记得的那件事」块会读 recall()/trace()。接线后删本行。",
+      "recompute": "grep -rn 'WA.nostalgiaBias' engines core ui render tests | head"
+    },
+    "recordDecay": {
+      "cls": "pending-wire",
+      "provider": "engines/record-decay.js",
+      "evidence": "V39 EXV39-05 记载衰减（stone 900 年 / paper 260 年 / oral 60 年三种半衰期，五档只删不增）。当前消费者：tests/v39-ex05-v2653.js（66 项专锁）。**产品面尚未接线**：OPV39 的「这块碑上还剩什么」块会读 read()/compare()/view()。注意它与 E1 前四台是**不同侧**：那四台是「人记错了」，本台是「物烂掉了」。接线后删本行。",
+      "recompute": "grep -rn 'WA.recordDecay' engines core ui render tests | head"
+    },
+    "memoryConflict": {
+      "cls": "pending-wire",
+      "provider": "engines/memory-conflict.js",
+      "evidence": "V39 EXV39-06 记忆冲突裁决（四因子打分：载体耐久 × 来源独立 × 细节具体 × 时间近远；只排序不合并，输的不许删）。当前消费者：tests/v39-ex06-v2653.js（65 项专锁）。**产品面尚未接线**：OPV39 的「同一天的五种说法」块会读 resolve()/trace()/view()。它是 E1 组的收口台：前五台各造坏账，本台回答「先信哪一份」。接线后删本行。",
+      "recompute": "grep -rn 'WA.memoryConflict' engines core ui render tests | head"
+    },
+    "anonymousMass": {
+      "cls": "pending-wire",
+      "provider": "engines/anonymous-mass.js",
+      "evidence": "V39 EXV39-07 无名之众（人群类计数：add/shift/drain/headcount；减法必须给理由、抽不满如实报 short、永不为负）。当前消费者：tests/v39-ex07-v2653.js（71 项专锁）。**产品面尚未接线**：OPV39 的「城里到底有多少人」块会读 headcount()/view()。它是 E2 组的地基：elsewhere 的门槛（无名者不建档）不动，本台补的是门槛之外的人群。接线后删本行。",
+      "recompute": "grep -rn 'WA.anonymousMass' engines core ui render tests | head"
+    },
+    "crowdContagion": {
+      "cls": "pending-wire",
+      "provider": "engines/crowd-contagion.js",
+      "evidence": "V39 EXV39-08 人群传染（逻辑斯蒂：感染率恒在 [0,1]、单调、密度影响速率、自持如实标且标为不可逆）。当前消费者：tests/v39-ex08-v2653.js（63 项专锁）。**产品面尚未接线**：OPV39 的「街头开始慌」块会读 state()/view()。它是 E2 的第二个维度：07 给分母、本台给比例。接线后删本行。",
+      "recompute": "grep -rn 'WA.crowdContagion' engines core ui render tests | head"
+    },
+    "witnessPool": {
+      "cls": "pending-wire",
+      "provider": "engines/witness-pool.js",
+      "evidence": "V39 EXV39-09 目击者池（场景开场/到场/离场/收场；在场人数决定可信度六档；收场后双向锁死、结论不可改写）。当前消费者：tests/v39-ex09-v2653.js（80 项专锁）。**产品面尚未接线**：OPV39 的「当时有几个人在」块会读 read()/view()。它是 E2 的第三个维度：07 给分母、08 给比例、本台给「谁看见了」。接线后删本行。",
+      "recompute": "grep -rn 'WA.witnessPool' engines core ui render tests | head"
+    },
+    "rumorWeather": {
+      "cls": "pending-wire",
+      "provider": "engines/rumor-weather.js",
+      "evidence": "V39 EXV39-10 谣言天气（一座城信什么的**气候**：reach = base × (0.35+0.65×dread) × (1−0.5×trust)，恒在 [0,1]；没定气候不默认太平年）。当前消费者：tests/v39-ex10-v2653.js（67 项专锁）。**产品面尚未接线**：OPV39 的「这座城现在容易信什么」块会读 climate()/view()。它与 hearsay-trace（一条传闻的链）、misbelief（一个人信了什么）分工不同：链是路径，人是单位，本台是背景。接线后删本行。",
+      "recompute": "grep -rn 'WA.rumorWeather' engines core ui render tests | head"
+    },
+    "strangerFace": {
+      "cls": "pending-wire",
+      "provider": "engines/stranger-face.js",
+      "evidence": "V39 EXV39-11 陌生人脸（**人先有脸，后有名字**：meet 记无名者 · name 升格不建档 · recall 凭一个记号 · match 逐记号打分且分母取并集）。当前消费者：tests/v39-ex11-v2653.js（79 项专锁）。**产品面尚未接线**：OPV39 的「那个有疤的人是谁」块会读 recall()/match()/view()。它与 elsewhere 的分工：elsewhere 管**有名字的人**，本台管**还没有名字的脸**；`name()` 只贴名不建档，门槛仍在 elsewhere。接线后删本行。",
+      "recompute": "grep -rn 'WA.strangerFace' engines core ui render tests | head"
+    },
+    "massMemory": {
+      "cls": "pending-wire",
+      "provider": "engines/mass-memory.js",
+      "evidence": "V39 EXV39-12 众人之忆（**一座城**的集体记忆：9 类载体记号 · 每代流失一处 · 文字载体免疫 / 上千人目击免疫 / 怕的少掉一半 / 忘到剩一处即停）。当前消费者：tests/v39-ex12-v2653.js（68 项专锁）。**产品面尚未接线**：OPV39 的「后世怎么记得这件事」块会读 read()/view()。它与 01 memory-entropy（一个人的降质）、world-autobiography（分章）三者分工不同。接线后删本行。",
+      "recompute": "grep -rn 'WA.massMemory' engines core ui render tests | head"
+    },
+    "coincidenceBudget": {
+      "cls": "pending-wire",
+      "provider": "engines/coincidence-budget.js",
+      "evidence": "V39 EXV39-13 巧合配额（**巧合有额度**：每场戏池 3 点 · light/heavy/absurd = 1/2/3 · 同场戏每花一次单价 +0.5 的冷却 · 余额不足即拒收绝不欠账 · 还款须给 why 且不许超过池上限）。当前消费者：tests/v39-ex13-v2653.js（73 项专锁）。**产品面尚未接线**：OPV39 的「这场戏巧了几次」块会读 check()/view()。它与 quota（伏笔几个）、scene-budget（字数）、consequence-schedule（应验条件）三者量的都不是同一件事。接线后删本行。",
+      "recompute": "grep -rn 'WA.coincidenceBudget' engines core ui render tests | head"
+    },
+    "worldPromise": {
+      "cls": "pending-wire",
+      "provider": "engines/world-promise.js",
+      "evidence": "V39 EXV39-14 世界承诺（**世界对读者许的诺**：assert/pay/breach/settle/debt 五个口 · 三档承重 casual/stated/loadbearing=1/2/3 · 容忍期 floor(base/load) · 违背必须留 why 且不可逆 · 兑现后不许再改口 · 承重只升不降）。当前消费者：tests/v39-ex14-v2653.js（83 项专锁）。**产品面尚未接线**：OPV39 的「世界还欠着什么」块会读 debt()/view()。它与 rx-promise-ledger（角色台词）、payoff-deadline（伏笔催收）三者量的是不同主体的欠账。接线后删本行。",
+      "recompute": "grep -rn 'WA.worldPromise' engines core ui render tests | head"
+    },
+    "timeDensity": {
+      "cls": "pending-wire",
+      "provider": "engines/time-density.js",
+      "evidence": "V39 EXV39-15 时间密度（**这段时间装得下几件事**：capacity = 分钟 ÷ 20 × 类型倍率，7 类时段 dialogue 1.6 … funeral 0.3 · 三档权重 light/normal/heavy=1/2/3 · 超装即拒收 · 改小时长如实报挤爆不清零）。当前消费者：tests/v39-ex15-v2653.js（85 项专锁）。**产品面尚未接线**：OPV39 的「这场戏时间够不够」块会读 check()/report()/view()。它与 storyclock（锚点）、time-ledger（三栏对读）、pace-write（张弛档）、playtime（游玩时长）四台量的都不是同一件事。接线后删本行。",
+      "recompute": "grep -rn 'WA.timeDensity' engines core ui render tests | head"
+    },
+    "protagonistGravity": {
+      "cls": "pending-wire",
+      "provider": "engines/protagonist-gravity.js",
+      "evidence": "V39 EXV39-16 主角引力（**世界为谁掉头**：cast 的代价 = 相关性 × (1 + 距离加成)，同城 0 → 天涯 2.5；offstage 按规模 1/2/3 抵账；净引力夹在 0 以上不许刷负）。当前消费者：tests/v39-ex16-v2653.js（66 项专锁）。**产品面尚未接线**：OPV39 的「这台戏有几个方向」块会读 balance()/report()/view()。它与 causal（谁导致谁）、focus/spotlight（镜头给谁）三者分工不同：本台量的是**引力**（世界为一个人掉头的代价）。接线后删本行。",
+      "recompute": "grep -rn 'WA.protagonistGravity' engines core ui render tests | head"
+    },
+    "idleFill": {
+      "cls": "pending-wire",
+      "provider": "engines/idle-fill.js",
+      "evidence": "V39 EXV39-17 空档填充（**没人要求的那段时间**：目标件数 = ceil(gapHours ÷ 6) · 只收 tiny/minor 的小事 · 过量即 over-filled · 空档收束时 empty 会被如实报成「这段时间不存在」）。当前消费者：tests/v39-ex17-v2653.js（72 项专锁）。**产品面尚未接线**：OPV39 的「那三天发生了什么」块会读 check()/view()。它与 interlude-tick（要有 tick）、offline-tick（要玩家回来）、elsewhere（要名有姓）三者不同：那三台都需要**一个触发**，本台管正文什么都没提的那段。接线后删本行。",
+      "recompute": "grep -rn 'WA.idleFill' engines core ui render tests | head"
+    },
+    "consequenceInterest": {
+      "cls": "pending-wire",
+      "provider": "engines/consequence-interest.js",
+      "evidence": "V39 EXV39-18 后果的息（**同一后果重复发生会衰减**：effective = base × 0.65^(times−1) · 夹在下限 0.05 以上绝不归零 · bind 成环即 cycle 拒收 · 绑定传播让并发后果加倍厌倦）。当前消费者：tests/v39-ex18-v2653.js（70 项专锁）。**产品面尚未接线**：OPV39 的「这一招用过几次」块会读 read()/view()。它是 K3 轴的收口：前四台管「巧几次 / 欠多少 / 装几件 / 绕谁转」，本台管「同一个后果用过几次还剩几两」。接线后删本行。",
+      "recompute": "grep -rn 'WA.consequenceInterest' engines core ui render tests | head"
     }
   },
   "_noteSuffix": " v2.619.0：版本面跟真源 index.js:VERSION 同升；V31 的 21 台（rx-scan/rx-kit/18 台/rx-craft-brief）都属于产品面与测试面**真读**的接口，故不入本表（本表只登记「产品面不读、为诊断复算而暴露」的成员）。"

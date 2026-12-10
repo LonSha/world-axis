@@ -522,6 +522,86 @@
       "tref": 1,
       "own": 3
     },
+    "anonymousMass.add": {
+      "reason": "self-only",
+      "detail": "engines/anonymous-mass.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "anonymousMass.clear": {
+      "reason": "self-only",
+      "detail": "engines/anonymous-mass.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "anonymousMass.drain": {
+      "reason": "self-only",
+      "detail": "engines/anonymous-mass.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "anonymousMass.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "anonymousMass.headcount": {
+      "reason": "self-only",
+      "detail": "engines/anonymous-mass.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "anonymousMass.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "anonymousMass.shift": {
+      "reason": "self-only",
+      "detail": "engines/anonymous-mass.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "anonymousMass.stat": {
+      "reason": "self-only",
+      "detail": "engines/anonymous-mass.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 43
+    },
+    "anonymousMass.sumOf": {
+      "reason": "self-only",
+      "detail": "engines/anonymous-mass.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 8
+    },
+    "anonymousMass.view": {
+      "reason": "self-only",
+      "detail": "engines/anonymous-mass.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/anonymous-mass.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "antiOmniscience.canCharacterKnow": {
       "reason": "self-only",
       "detail": "engines/anti-omniscience.js 内部自用、外部零引用（过度导出）",
@@ -2858,6 +2938,86 @@
       "tref": 0,
       "own": 4
     },
+    "coincidenceBudget.check": {
+      "reason": "self-only",
+      "detail": "engines/coincidence-budget.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "coincidenceBudget.clear": {
+      "reason": "self-only",
+      "detail": "engines/coincidence-budget.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "coincidenceBudget.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "coincidenceBudget.next": {
+      "reason": "self-only",
+      "detail": "engines/coincidence-budget.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "coincidenceBudget.priceOf": {
+      "reason": "self-only",
+      "detail": "engines/coincidence-budget.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 7
+    },
+    "coincidenceBudget.refund": {
+      "reason": "self-only",
+      "detail": "engines/coincidence-budget.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "coincidenceBudget.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "coincidenceBudget.spend": {
+      "reason": "self-only",
+      "detail": "engines/coincidence-budget.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "coincidenceBudget.stat": {
+      "reason": "self-only",
+      "detail": "engines/coincidence-budget.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 27
+    },
+    "coincidenceBudget.view": {
+      "reason": "self-only",
+      "detail": "engines/coincidence-budget.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/coincidence-budget.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "collab.active": {
       "reason": "self-only",
       "detail": "engines/collab.js 内部自用、外部零引用（过度导出）",
@@ -3001,6 +3161,94 @@
       "refs": 0,
       "tref": 0,
       "own": 3
+    },
+    "consequenceInterest.clear": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "consequenceInterest.fire": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "consequenceInterest.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "consequenceInterest.read": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "consequenceInterest.register": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "consequenceInterest.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "consequenceInterest.stat": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 38
+    },
+    "consequenceInterest.tie": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "consequenceInterest.view": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "consequenceInterest.weightOf": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 10
+    },
+    "consequenceInterest.wouldCycle": {
+      "reason": "self-only",
+      "detail": "engines/consequence-interest.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/consequence-interest.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
     },
     "consequenceSchedule.due": {
       "reason": "self-only",
@@ -3902,6 +4150,86 @@
       "reason": "self-only",
       "detail": "engines/credit-ledger.js 内部自用、外部零引用（过度导出）",
       "src": "engines/credit-ledger.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "crowdContagion.clear": {
+      "reason": "self-only",
+      "detail": "engines/crowd-contagion.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "crowdContagion.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "crowdContagion.runRounds": {
+      "reason": "self-only",
+      "detail": "engines/crowd-contagion.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "crowdContagion.seed": {
+      "reason": "self-only",
+      "detail": "engines/crowd-contagion.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "crowdContagion.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "crowdContagion.spread": {
+      "reason": "self-only",
+      "detail": "engines/crowd-contagion.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "crowdContagion.stat": {
+      "reason": "self-only",
+      "detail": "engines/crowd-contagion.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 26
+    },
+    "crowdContagion.state": {
+      "reason": "self-only",
+      "detail": "engines/crowd-contagion.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "crowdContagion.stepOnce": {
+      "reason": "self-only",
+      "detail": "engines/crowd-contagion.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-contagion.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "crowdContagion.view": {
+      "reason": "self-only",
+      "detail": "engines/crowd-contagion.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/crowd-contagion.js",
       "refs": 0,
       "tref": 0,
       "own": 3
@@ -6274,6 +6602,62 @@
       "tref": 0,
       "own": 20
     },
+    "flashbulbLock.clear": {
+      "reason": "self-only",
+      "detail": "engines/flashbulb-lock.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/flashbulb-lock.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "flashbulbLock.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/flashbulb-lock.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "flashbulbLock.lock": {
+      "reason": "self-only",
+      "detail": "engines/flashbulb-lock.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/flashbulb-lock.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "flashbulbLock.revoke": {
+      "reason": "self-only",
+      "detail": "engines/flashbulb-lock.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/flashbulb-lock.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 7
+    },
+    "flashbulbLock.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/flashbulb-lock.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "flashbulbLock.stat": {
+      "reason": "self-only",
+      "detail": "engines/flashbulb-lock.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/flashbulb-lock.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 28
+    },
+    "flashbulbLock.view": {
+      "reason": "self-only",
+      "detail": "engines/flashbulb-lock.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/flashbulb-lock.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "floorChanges.guardReconcile": {
       "reason": "self-only",
       "detail": "engines/floor-changes.js 内部自用、外部零引用（过度导出）",
@@ -7078,6 +7462,86 @@
       "reason": "self-only",
       "detail": "engines/idiosyncrasy.js 内部自用、外部零引用（过度导出）",
       "src": "engines/idiosyncrasy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "idleFill.check": {
+      "reason": "self-only",
+      "detail": "engines/idle-fill.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "idleFill.clear": {
+      "reason": "self-only",
+      "detail": "engines/idle-fill.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "idleFill.close": {
+      "reason": "self-only",
+      "detail": "engines/idle-fill.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "idleFill.fill": {
+      "reason": "self-only",
+      "detail": "engines/idle-fill.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "idleFill.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "idleFill.open": {
+      "reason": "self-only",
+      "detail": "engines/idle-fill.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "idleFill.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "idleFill.stat": {
+      "reason": "self-only",
+      "detail": "engines/idle-fill.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 38
+    },
+    "idleFill.targetOf": {
+      "reason": "self-only",
+      "detail": "engines/idle-fill.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/idle-fill.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "idleFill.view": {
+      "reason": "self-only",
+      "detail": "engines/idle-fill.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/idle-fill.js",
       "refs": 0,
       "tref": 0,
       "own": 3
@@ -8970,6 +9434,94 @@
       "tref": 0,
       "own": 15
     },
+    "massMemory.clear": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "massMemory.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "massMemory.hasTextual": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 10
+    },
+    "massMemory.hold": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "massMemory.pass": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "massMemory.read": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "massMemory.runGenerations": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "massMemory.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "massMemory.stat": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 25
+    },
+    "massMemory.view": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "massMemory.wordsOf": {
+      "reason": "self-only",
+      "detail": "engines/mass-memory.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/mass-memory.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 7
+    },
     "memeContagion.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -9008,6 +9560,182 @@
       "src": "engines/memory.js",
       "refs": 0,
       "tref": 6,
+      "own": 3
+    },
+    "memoryConflict.clear": {
+      "reason": "self-only",
+      "detail": "engines/memory-conflict.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "memoryConflict.detailOf": {
+      "reason": "self-only",
+      "detail": "engines/memory-conflict.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "memoryConflict.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "memoryConflict.resolve": {
+      "reason": "self-only",
+      "detail": "engines/memory-conflict.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "memoryConflict.scoreOf": {
+      "reason": "self-only",
+      "detail": "engines/memory-conflict.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "memoryConflict.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "memoryConflict.stat": {
+      "reason": "self-only",
+      "detail": "engines/memory-conflict.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 22
+    },
+    "memoryConflict.trace": {
+      "reason": "self-only",
+      "detail": "engines/memory-conflict.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "memoryConflict.view": {
+      "reason": "self-only",
+      "detail": "engines/memory-conflict.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "memoryConflict.whyOf": {
+      "reason": "self-only",
+      "detail": "engines/memory-conflict.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-conflict.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "memoryEntropy.blurNumbers": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 5
+    },
+    "memoryEntropy.clear": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 6
+    },
+    "memoryEntropy.decay": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "memoryEntropy.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "memoryEntropy.gistOf": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "memoryEntropy.moodWordOf": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "memoryEntropy.refresh": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "memoryEntropy.resistOf": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "memoryEntropy.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "memoryEntropy.stageIndexOf": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "memoryEntropy.stat": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 21
+    },
+    "memoryEntropy.view": {
+      "reason": "self-only",
+      "detail": "engines/memory-entropy.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/memory-entropy.js",
+      "refs": 0,
+      "tref": 0,
       "own": 3
     },
     "memoryRelay.detach": {
@@ -9814,6 +10542,110 @@
       "reason": "self-only",
       "detail": "engines/night-watch.js 内部自用、外部零引用（过度导出）",
       "src": "engines/night-watch.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "nostalgiaBias.appendRemark": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "nostalgiaBias.applyRounds": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "nostalgiaBias.clear": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "nostalgiaBias.diffOf": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "nostalgiaBias.dropSoften": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "nostalgiaBias.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "nostalgiaBias.numbersOf": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "nostalgiaBias.recall": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "nostalgiaBias.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "nostalgiaBias.stat": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 15
+    },
+    "nostalgiaBias.trace": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "nostalgiaBias.upgradeWord": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "nostalgiaBias.view": {
+      "reason": "self-only",
+      "detail": "engines/nostalgia-bias.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/nostalgia-bias.js",
       "refs": 0,
       "tref": 0,
       "own": 3
@@ -13018,6 +13850,86 @@
       "tref": 0,
       "own": 3
     },
+    "protagonistGravity.balance": {
+      "reason": "self-only",
+      "detail": "engines/protagonist-gravity.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "protagonistGravity.cast": {
+      "reason": "self-only",
+      "detail": "engines/protagonist-gravity.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 16
+    },
+    "protagonistGravity.clear": {
+      "reason": "self-only",
+      "detail": "engines/protagonist-gravity.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "protagonistGravity.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "protagonistGravity.netOf": {
+      "reason": "self-only",
+      "detail": "engines/protagonist-gravity.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 8
+    },
+    "protagonistGravity.offstage": {
+      "reason": "self-only",
+      "detail": "engines/protagonist-gravity.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "protagonistGravity.report": {
+      "reason": "self-only",
+      "detail": "engines/protagonist-gravity.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "protagonistGravity.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "protagonistGravity.stat": {
+      "reason": "self-only",
+      "detail": "engines/protagonist-gravity.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 21
+    },
+    "protagonistGravity.view": {
+      "reason": "self-only",
+      "detail": "engines/protagonist-gravity.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protagonist-gravity.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "psycheDissociation.confabulateMemory": {
       "reason": "test-only",
       "detail": "engines/psyche-dissociation.js 内部自用、外部零引用（过度导出）",
@@ -13777,6 +14689,150 @@
       "refs": 0,
       "tref": 0,
       "own": 32
+    },
+    "recordDecay.applyStage": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 5
+    },
+    "recordDecay.clausesOf": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 5
+    },
+    "recordDecay.clear": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "recordDecay.compare": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "recordDecay.fragment": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "recordDecay.gap": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "recordDecay.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "recordDecay.halfLifeOf": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 8
+    },
+    "recordDecay.isSubsequence": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "recordDecay.lacuna": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "recordDecay.lossOf": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 5
+    },
+    "recordDecay.oralGist": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "recordDecay.read": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "recordDecay.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "recordDecay.stat": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 17
+    },
+    "recordDecay.title": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "recordDecay.trace": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "recordDecay.view": {
+      "reason": "self-only",
+      "detail": "engines/record-decay.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/record-decay.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
     },
     "refine.normalize": {
       "reason": "self-only",
@@ -14734,6 +15790,86 @@
       "reason": "self-only",
       "detail": "engines/rumor.js 内部自用、外部零引用（过度导出）",
       "src": "engines/rumor.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "rumorWeather.blow": {
+      "reason": "self-only",
+      "detail": "engines/rumor-weather.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "rumorWeather.clear": {
+      "reason": "self-only",
+      "detail": "engines/rumor-weather.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "rumorWeather.climate": {
+      "reason": "self-only",
+      "detail": "engines/rumor-weather.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 6
+    },
+    "rumorWeather.climateWord": {
+      "reason": "self-only",
+      "detail": "engines/rumor-weather.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 7
+    },
+    "rumorWeather.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "rumorWeather.reachOf": {
+      "reason": "self-only",
+      "detail": "engines/rumor-weather.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "rumorWeather.set": {
+      "reason": "self-only",
+      "detail": "engines/rumor-weather.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "rumorWeather.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "rumorWeather.stat": {
+      "reason": "self-only",
+      "detail": "engines/rumor-weather.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/rumor-weather.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 23
+    },
+    "rumorWeather.view": {
+      "reason": "self-only",
+      "detail": "engines/rumor-weather.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/rumor-weather.js",
       "refs": 0,
       "tref": 0,
       "own": 3
@@ -16402,6 +17538,110 @@
       "tref": 0,
       "own": 16
     },
+    "strangerFace.clear": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "strangerFace.compare": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "strangerFace.faceWord": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 13
+    },
+    "strangerFace.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "strangerFace.match": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "strangerFace.meet": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "strangerFace.name": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 21
+    },
+    "strangerFace.read": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "strangerFace.recall": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "strangerFace.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "strangerFace.stat": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 29
+    },
+    "strangerFace.view": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "strangerFace.wordsOf": {
+      "reason": "self-only",
+      "detail": "engines/stranger-face.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/stranger-face.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 6
+    },
     "successGrade.checkMonotonic": {
       "reason": "self-only",
       "detail": "engines/success-grade.js 内部自用、外部零引用（过度导出）",
@@ -16842,6 +18082,102 @@
       "tref": 0,
       "own": 22
     },
+    "testimonyDrift.applyRounds": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "testimonyDrift.clear": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "testimonyDrift.diffOf": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "testimonyDrift.dropAdverbial": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "testimonyDrift.dropHedge": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "testimonyDrift.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "testimonyDrift.namePronoun": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "testimonyDrift.retell": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "testimonyDrift.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "testimonyDrift.stat": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 15
+    },
+    "testimonyDrift.trace": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "testimonyDrift.view": {
+      "reason": "self-only",
+      "detail": "engines/testimony-drift.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/testimony-drift.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "themeSwitch.close": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -17094,6 +18430,86 @@
       "reason": "self-only",
       "detail": "engines/time-axis-bridge.js 内部自用、外部零引用（过度导出）",
       "src": "engines/time-axis-bridge.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "timeDensity.capacityOf": {
+      "reason": "self-only",
+      "detail": "engines/time-density.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "timeDensity.check": {
+      "reason": "self-only",
+      "detail": "engines/time-density.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "timeDensity.clear": {
+      "reason": "self-only",
+      "detail": "engines/time-density.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "timeDensity.fill": {
+      "reason": "self-only",
+      "detail": "engines/time-density.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "timeDensity.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "timeDensity.report": {
+      "reason": "self-only",
+      "detail": "engines/time-density.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "timeDensity.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "timeDensity.slot": {
+      "reason": "self-only",
+      "detail": "engines/time-density.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 16
+    },
+    "timeDensity.stat": {
+      "reason": "self-only",
+      "detail": "engines/time-density.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/time-density.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 29
+    },
+    "timeDensity.view": {
+      "reason": "self-only",
+      "detail": "engines/time-density.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/time-density.js",
       "refs": 0,
       "tref": 0,
       "own": 3
@@ -18194,6 +19610,110 @@
       "tref": 0,
       "own": 8
     },
+    "witnessPool.attend": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "witnessPool.clear": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "witnessPool.close": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "witnessPool.credibilityOf": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 7
+    },
+    "witnessPool.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "witnessPool.intOf": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 6
+    },
+    "witnessPool.leave": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "witnessPool.open": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "witnessPool.read": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "witnessPool.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "witnessPool.stat": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 58
+    },
+    "witnessPool.sumOf": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 10
+    },
+    "witnessPool.view": {
+      "reason": "self-only",
+      "detail": "engines/witness-pool.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/witness-pool.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "wordBudget.getSettings": {
       "reason": "unwired",
       "detail": "产品与测试均零引用（能力未接线）",
@@ -18466,6 +19986,94 @@
       "tref": 1,
       "own": 6
     },
+    "worldPromise.assert": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "worldPromise.breach": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "worldPromise.clear": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "worldPromise.debt": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "worldPromise.getSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "worldPromise.pay": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "worldPromise.setSettings": {
+      "reason": "unwired",
+      "detail": "产品与测试均零引用（能力未接线）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 1
+    },
+    "worldPromise.settle": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "worldPromise.stat": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 57
+    },
+    "worldPromise.toleranceOf": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 7
+    },
+    "worldPromise.view": {
+      "reason": "self-only",
+      "detail": "engines/world-promise.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/world-promise.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "worldReader.renderHolographicGeoMap": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
@@ -18734,6 +20342,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1075
+    "dataOnly": 1132
   }
 }

@@ -1,14 +1,14 @@
 {
  "version": "2.652.0",
- "loadOrderCount": 734,
+ "loadOrderCount": 752,
  "lazyCount": 63,
- "loadedCount": 742,
+ "loadedCount": 760,
  "uiCount": 55,
- "nsCount": 750,
+ "nsCount": 768,
  "totals": {
-  "loadEdges": 710,
+  "loadEdges": 746,
   "hardEdges": 0,
-  "callRefs": 1123,
+  "callRefs": 1159,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -54,6 +54,7 @@
     "engines/alchemy-toxicology.js",
     "engines/anniversary-rites.js",
     "engines/anomaly-mutation.js",
+    "engines/anonymous-mass.js",
     "engines/api-vault.js",
     "engines/appointment.js",
     "engines/arc-guide-bridge.js",
@@ -111,11 +112,13 @@
     "engines/chronicle-view.js",
     "engines/city-folklore.js",
     "engines/civilization-relic.js",
+    "engines/coincidence-budget.js",
     "engines/commission.js",
     "engines/commodity-circulation.js",
     "engines/commons-governance.js",
     "engines/community-note.js",
     "engines/compare.js",
+    "engines/consequence-interest.js",
     "engines/consequence-schedule.js",
     "engines/contest.js",
     "engines/continuity-guard.js",
@@ -130,6 +133,7 @@
     "engines/counterfactual-sandbox.js",
     "engines/covenant-sanction.js",
     "engines/covert-espionage.js",
+    "engines/crowd-contagion.js",
     "engines/crowd-flow.js",
     "engines/ctx-boundary.js",
     "engines/day-route.js",
@@ -184,6 +188,7 @@
     "engines/financial-contagion.js",
     "engines/fire-watch.js",
     "engines/first-run.js",
+    "engines/flashbulb-lock.js",
     "engines/floor-census.js",
     "engines/floor-favorites.js",
     "engines/floor-hide.js",
@@ -210,6 +215,7 @@
     "engines/history-search.js",
     "engines/human-realism.js",
     "engines/identity-read.js",
+    "engines/idle-fill.js",
     "engines/import-kind.js",
     "engines/inheritance-event.js",
     "engines/inject-budget-tables.js",
@@ -255,7 +261,10 @@
     "engines/map-editor.js",
     "engines/map-generator.js",
     "engines/maritime-navigation.js",
+    "engines/mass-memory.js",
     "engines/meme-contagion.js",
+    "engines/memory-conflict.js",
+    "engines/memory-entropy.js",
     "engines/memory-relay.js",
     "engines/memory-tiers.js",
     "engines/memory-wear.js",
@@ -279,6 +288,7 @@
     "engines/narrow-consumers.js",
     "engines/night-watch.js",
     "engines/noesis.js",
+    "engines/nostalgia-bias.js",
     "engines/nursing-care.js",
     "engines/observe-slice.js",
     "engines/offline-return.js",
@@ -367,6 +377,7 @@
     "engines/probe-write.js",
     "engines/probe.js",
     "engines/production.js",
+    "engines/protagonist-gravity.js",
     "engines/psyche-dissociation.js",
     "engines/public-agenda.js",
     "engines/purify-scope-bridge.js",
@@ -384,6 +395,7 @@
     "engines/reasoning-strip.js",
     "engines/reasoning.js",
     "engines/recall-cue.js",
+    "engines/record-decay.js",
     "engines/redact-layer.js",
     "engines/refine-bridge.js",
     "engines/refine.js",
@@ -414,6 +426,7 @@
     "engines/ruin-mechanism.js",
     "engines/rule-pack.js",
     "engines/ruling.js",
+    "engines/rumor-weather.js",
     "engines/rx-action-verb.js",
     "engines/rx-adverb-load.js",
     "engines/rx-beat-density.js",
@@ -501,6 +514,7 @@
     "engines/story-window.js",
     "engines/storyclock.js",
     "engines/storyline-advance.js",
+    "engines/stranger-face.js",
     "engines/stream-gate.js",
     "engines/subtext-tension.js",
     "engines/summarizer-adapter.js",
@@ -516,9 +530,11 @@
     "engines/tension-curve.js",
     "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
+    "engines/testimony-drift.js",
     "engines/thread-sprout.js",
     "engines/thread-visibility.js",
     "engines/time-axis-bridge.js",
+    "engines/time-density.js",
     "engines/time-ledger.js",
     "engines/token-budget.js",
     "engines/tool-diag-tables.js",
@@ -535,6 +551,7 @@
     "engines/wb-search.js",
     "engines/whereabouts.js",
     "engines/whisper-backchannel.js",
+    "engines/witness-pool.js",
     "engines/word-budget.js",
     "engines/world-autobiography.js",
     "engines/world-blueprint.js",
@@ -550,6 +567,7 @@
     "engines/world-lab-tables.js",
     "engines/world-lab.js",
     "engines/world-loop-log.js",
+    "engines/world-promise.js",
     "engines/world-reader.js",
     "engines/world-seed.js",
     "engines/world-singularity.js",
@@ -668,6 +686,7 @@
     "engines/action-desk.js",
     "engines/action-methods.js",
     "engines/agency.js",
+    "engines/anonymous-mass.js",
     "engines/appointment.js",
     "engines/arc-phase.js",
     "engines/artifice-degradation.js",
@@ -686,8 +705,10 @@
     "engines/character-drive.js",
     "engines/chat-recycle.js",
     "engines/cognitive-poisoning.js",
+    "engines/coincidence-budget.js",
     "engines/collateral-rupture.js",
     "engines/commodity-circulation.js",
+    "engines/consequence-interest.js",
     "engines/consequence-schedule.js",
     "engines/continuity-guard.js",
     "engines/controllability.js",
@@ -696,6 +717,7 @@
     "engines/cost-preview.js",
     "engines/counterfactual-echo.js",
     "engines/courier-dispatch.js",
+    "engines/crowd-contagion.js",
     "engines/crowd-flow.js",
     "engines/dilemma-bargain.js",
     "engines/direct-event.js",
@@ -717,6 +739,7 @@
     "engines/faction-schism.js",
     "engines/far-account.js",
     "engines/farfield.js",
+    "engines/flashbulb-lock.js",
     "engines/foreshadow-germination.js",
     "engines/geophysical-reshaping.js",
     "engines/hazard.js",
@@ -724,6 +747,7 @@
     "engines/hearsay-trace.js",
     "engines/human-realism.js",
     "engines/identity-read.js",
+    "engines/idle-fill.js",
     "engines/inject-delta.js",
     "engines/inject-tier.js",
     "engines/institutional-schism.js",
@@ -740,6 +764,9 @@
     "engines/lingua-broker.js",
     "engines/living-world.js",
     "engines/local-grid.js",
+    "engines/mass-memory.js",
+    "engines/memory-conflict.js",
+    "engines/memory-entropy.js",
     "engines/memory-relay.js",
     "engines/memory.js",
     "engines/metabolism-clock.js",
@@ -748,6 +775,7 @@
     "engines/mortuary-rites.js",
     "engines/narrative-preset.js",
     "engines/narrow-consumers.js",
+    "engines/nostalgia-bias.js",
     "engines/offline-return.js",
     "engines/offstage-life.js",
     "engines/offstage-queue.js",
@@ -760,6 +788,7 @@
     "engines/postal-relay.js",
     "engines/proactive.js",
     "engines/probe-write.js",
+    "engines/protagonist-gravity.js",
     "engines/psyche-dissociation.js",
     "engines/reader-attention.js",
     "engines/reader-confusion.js",
@@ -768,6 +797,7 @@
     "engines/reader-memory.js",
     "engines/reality-engine.js",
     "engines/recall-cue.js",
+    "engines/record-decay.js",
     "engines/regional.js",
     "engines/reject-phrase.js",
     "engines/request-attrib.js",
@@ -775,6 +805,7 @@
     "engines/reward-lag.js",
     "engines/routine-pacing.js",
     "engines/rumor-cognition.js",
+    "engines/rumor-weather.js",
     "engines/rx-action-verb.js",
     "engines/rx-adverb-load.js",
     "engines/rx-beat-density.js",
@@ -826,19 +857,24 @@
     "engines/stage-session.js",
     "engines/standing.js",
     "engines/story-rhythm.js",
+    "engines/stranger-face.js",
     "engines/summarizer-adapter.js",
     "engines/summarizer.js",
     "engines/supply-choke.js",
+    "engines/testimony-drift.js",
     "engines/thread-sprout.js",
     "engines/thread-visibility.js",
+    "engines/time-density.js",
     "engines/time-ledger.js",
     "engines/trace-post.js",
     "engines/trust-repair.js",
     "engines/vitals.js",
     "engines/wb-inject.js",
     "engines/whisper-backchannel.js",
+    "engines/witness-pool.js",
     "engines/world-brief.js",
     "engines/world-loop-log.js",
+    "engines/world-promise.js",
     "engines/world-singularity.js",
     "render/purifier.js"
    ]
@@ -880,6 +916,7 @@
     "engines/alchemy-toxicology.js",
     "engines/anniversary-rites.js",
     "engines/anomaly-mutation.js",
+    "engines/anonymous-mass.js",
     "engines/api-vault.js",
     "engines/appointment.js",
     "engines/arc-guide-bridge.js",
@@ -932,11 +969,13 @@
     "engines/chronicle-view.js",
     "engines/city-folklore.js",
     "engines/civilization-relic.js",
+    "engines/coincidence-budget.js",
     "engines/commission.js",
     "engines/commodity-circulation.js",
     "engines/commons-governance.js",
     "engines/community-note.js",
     "engines/compare.js",
+    "engines/consequence-interest.js",
     "engines/consequence-schedule.js",
     "engines/contest.js",
     "engines/continuity-guard.js",
@@ -951,6 +990,7 @@
     "engines/counterfactual-sandbox.js",
     "engines/covenant-sanction.js",
     "engines/covert-espionage.js",
+    "engines/crowd-contagion.js",
     "engines/crowd-flow.js",
     "engines/ctx-boundary.js",
     "engines/day-route.js",
@@ -999,6 +1039,7 @@
     "engines/financial-contagion.js",
     "engines/fire-watch.js",
     "engines/first-run.js",
+    "engines/flashbulb-lock.js",
     "engines/floor-census.js",
     "engines/floor-favorites.js",
     "engines/floor-hide.js",
@@ -1024,6 +1065,7 @@
     "engines/history-search.js",
     "engines/human-realism.js",
     "engines/identity-read.js",
+    "engines/idle-fill.js",
     "engines/import-kind.js",
     "engines/inheritance-event.js",
     "engines/inject-budget-tables.js",
@@ -1067,7 +1109,10 @@
     "engines/map-editor.js",
     "engines/map-generator.js",
     "engines/maritime-navigation.js",
+    "engines/mass-memory.js",
     "engines/meme-contagion.js",
+    "engines/memory-conflict.js",
+    "engines/memory-entropy.js",
     "engines/memory-relay.js",
     "engines/memory-tiers.js",
     "engines/memory-wear.js",
@@ -1090,6 +1135,7 @@
     "engines/narrow-consumers.js",
     "engines/night-watch.js",
     "engines/noesis.js",
+    "engines/nostalgia-bias.js",
     "engines/nursing-care.js",
     "engines/observe-slice.js",
     "engines/offline-return.js",
@@ -1174,6 +1220,7 @@
     "engines/probe-write.js",
     "engines/probe.js",
     "engines/production.js",
+    "engines/protagonist-gravity.js",
     "engines/psyche-dissociation.js",
     "engines/public-agenda.js",
     "engines/purify-scope-bridge.js",
@@ -1191,6 +1238,7 @@
     "engines/reasoning-strip.js",
     "engines/reasoning.js",
     "engines/recall-cue.js",
+    "engines/record-decay.js",
     "engines/redact-layer.js",
     "engines/refine-bridge.js",
     "engines/refine.js",
@@ -1220,6 +1268,7 @@
     "engines/ruin-mechanism.js",
     "engines/rule-pack.js",
     "engines/ruling.js",
+    "engines/rumor-weather.js",
     "engines/rx-action-verb.js",
     "engines/rx-adverb-load.js",
     "engines/rx-beat-density.js",
@@ -1307,6 +1356,7 @@
     "engines/story-window.js",
     "engines/storyclock.js",
     "engines/storyline-advance.js",
+    "engines/stranger-face.js",
     "engines/stream-gate.js",
     "engines/subtext-tension.js",
     "engines/summarizer-adapter.js",
@@ -1321,9 +1371,11 @@
     "engines/tension-curve.js",
     "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
+    "engines/testimony-drift.js",
     "engines/thread-sprout.js",
     "engines/thread-visibility.js",
     "engines/time-axis-bridge.js",
+    "engines/time-density.js",
     "engines/time-ledger.js",
     "engines/token-budget.js",
     "engines/tool-diag-tables.js",
@@ -1339,6 +1391,7 @@
     "engines/wb-search.js",
     "engines/whereabouts.js",
     "engines/whisper-backchannel.js",
+    "engines/witness-pool.js",
     "engines/word-budget.js",
     "engines/world-autobiography.js",
     "engines/world-blueprint.js",
@@ -1354,6 +1407,7 @@
     "engines/world-lab-tables.js",
     "engines/world-lab.js",
     "engines/world-loop-log.js",
+    "engines/world-promise.js",
     "engines/world-reader.js",
     "engines/world-seed.js",
     "engines/world-singularity.js",
@@ -14185,6 +14239,420 @@
    "ghostRefs": [],
    "stateKeys": [
     "worldaxis_transplantwrite_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/flashbulb-lock.js": {
+   "ns": [
+    "flashbulbLock"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_flashbulb_lock_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/memory-entropy.js": {
+   "ns": [
+    "memoryEntropy"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_memory_entropy_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/testimony-drift.js": {
+   "ns": [
+    "testimonyDrift"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_testimony_drift_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/nostalgia-bias.js": {
+   "ns": [
+    "nostalgiaBias"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_nostalgia_bias_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/record-decay.js": {
+   "ns": [
+    "recordDecay"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_record_decay_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/memory-conflict.js": {
+   "ns": [
+    "memoryConflict"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_memory_conflict_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/anonymous-mass.js": {
+   "ns": [
+    "anonymousMass"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_anonymous_mass_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/crowd-contagion.js": {
+   "ns": [
+    "crowdContagion"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_crowd_contagion_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/witness-pool.js": {
+   "ns": [
+    "witnessPool"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_witness_pool_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/rumor-weather.js": {
+   "ns": [
+    "rumorWeather"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_rumor_weather_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/stranger-face.js": {
+   "ns": [
+    "strangerFace"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_stranger_face_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/mass-memory.js": {
+   "ns": [
+    "massMemory"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_mass_memory_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/coincidence-budget.js": {
+   "ns": [
+    "coincidenceBudget"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_coincidence_budget_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/world-promise.js": {
+   "ns": [
+    "worldPromise"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_world_promise_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/time-density.js": {
+   "ns": [
+    "timeDensity"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_time_density_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/protagonist-gravity.js": {
+   "ns": [
+    "protagonistGravity"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_protagonist_gravity_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/idle-fill.js": {
+   "ns": [
+    "idleFill"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_idle_fill_settings_v1"
+   ],
+   "consumedBy": []
+  },
+  "engines/consequence-interest.js": {
+   "ns": [
+    "consequenceInterest"
+   ],
+   "requires": [
+    "registerModule",
+    "settingsBus"
+   ],
+   "requiresFiles": [
+    "core/store.js",
+    "core/settings-bus.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_consequence_interest_settings_v1"
    ],
    "consumedBy": []
   },

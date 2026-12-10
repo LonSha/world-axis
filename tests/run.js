@@ -1363,6 +1363,23 @@ const LOAD = [
   'engines/era-read.js',
   'engines/parallel-diff.js',
   'engines/transplant-write.js',
+  // V39-E1 记忆的腐蚀（六台，首帧档）
+  'engines/flashbulb-lock.js', 'engines/memory-entropy.js', 'engines/testimony-drift.js', 'engines/nostalgia-bias.js',
+  'engines/record-decay.js', 'engines/memory-conflict.js',
+  // V39-E2 无名者的世界
+  'engines/anonymous-mass.js',
+  'engines/crowd-contagion.js',
+  'engines/witness-pool.js',
+  'engines/rumor-weather.js',
+  'engines/stranger-face.js',
+  'engines/mass-memory.js',
+  // V39-E3 稀缺与承诺
+  'engines/coincidence-budget.js',
+  'engines/world-promise.js',
+  'engines/time-density.js',
+  'engines/protagonist-gravity.js',
+  'engines/idle-fill.js',
+  'engines/consequence-interest.js',
   // v2.624.0（MY-1）：跨簿翻阅器。与 index.js LOAD_ORDER 同批 —— 排在 deck 之后，
   //   否则本文件装载期虽不读 deck，首次渲染会拿到空清单（engine-absent）。
   'engines/player-ledger.js',

@@ -11683,6 +11683,681 @@ function runWitness(WA, opts) {
       } finally { ST.set = bak; }
     });
   }
+  // ── v2.653.0（V39 E1）：记忆腐蚀三台（01/02/03）的五个新拒收码 ─────────────
+  //   为什么必须逐个立见证：新码若既不见证也不入死表，reject-code 门禁报「无归属」；
+  //   而把它们塞进「存量未分类」基线是**把新债当旧债**（台账不得比现实胖）。
+  //   三条纪律：
+  //     ① 见证用产品真 API 跑出码，不靠断言自证；
+  //     ② 三台引擎默认关闭，故每段先开、finally 里还原（不靠顺序活着）；
+  //     ③ `flashbulb-absent` 只在 cappedBy 里透传（顶层 reason 是 ok:true），
+  //        故用 tripDeep —— 它是「被如实记下来」的码，不是「调用失败」的码。
+  {
+    const ME = WA.memoryEntropy, TD = WA.testimonyDrift, NB = WA.nostalgiaBias, FBK = WA.flashbulbLock, RD = WA.recordDecay, MCF = WA.memoryConflict, AMS = WA.anonymousMass, CCG = WA.crowdContagion, WPL = WA.witnessPool, RWT = WA.rumorWeather, SFC = WA.strangerFace, MSM = WA.massMemory, CBG = WA.coincidenceBudget, WPR = WA.worldPromise, TDN = WA.timeDensity, PGR = WA.protagonistGravity, IDF = WA.idleFill, CGI = WA.consequenceInterest;
+    const O = '就在昨夜三更，他大概杀了七个人，我好像听见有人喊。';
+    const __keep = {};
+    [['memoryEntropy', ME], ['testimonyDrift', TD], ['nostalgiaBias', NB], ['flashbulbLock', FBK], ['recordDecay', RD], ['memoryConflict', MCF], ['anonymousMass', AMS], ['crowdContagion', CCG], ['witnessPool', WPL], ['rumorWeather', RWT], ['strangerFace', SFC], ['massMemory', MSM], ['coincidenceBudget', CBG], ['worldPromise', WPR], ['timeDensity', TDN], ['protagonistGravity', PGR], ['idleFill', IDF], ['consequenceInterest', CGI]].forEach(function (p) {
+      const ns = p[1];
+      try { if (ns && typeof ns.getSettings === 'function') __keep[p[0]] = ns.getSettings(); } catch (e) { /* 读不出不还原 */ }
+    });
+    try {
+      // 开启十八台（见证要在「引擎工作」的状态下才有意义：关着时全是 disabled）
+      [ME, TD, NB, FBK, RD, MCF, AMS, CCG, WPL, RWT, SFC, MSM, CBG, WPR, TDN, PGR, IDF, CGI].forEach(function (ns) {
+        try { if (ns && typeof ns.setSettings === 'function') ns.setSettings({ enabled: true }); } catch (e) { /* 开不了就如实跑不出 */ }
+      });
+
+      // ① bad-count：testimonyDrift 的复述次数不是正整数
+      //    「1.5 次复述」是算术不是故事 —— 拒收而非四舍五入，否则「说了几次」被悄悄改。
+      want('bad-count', 'V39 EXV39-02：口述漂移的复述次数 1.5 ⇒ 拒收 bad-count（不四舍五入）');
+      trip('bad-count', function () {
+        if (!TD || typeof TD.retell !== 'function') return null;
+        const r = TD.retell({ id: '__wit-bad-count', text: O }, 1.5);
+        return r && r.reason;
+      });
+
+      // ② bad-times：nostalgiaBias 的想起次数不是正整数
+      want('bad-times', 'V39 EXV39-03：怀旧偏置的想起次数 1.5 ⇒ 拒收 bad-times（次数必须是正整数）');
+      trip('bad-times', function () {
+        if (!NB || typeof NB.recall !== 'function') return null;
+        const r = NB.recall({ id: '__wit-bad-times', text: O, valence: 1, intensity: 0.5 }, 1.5);
+        return r && r.reason;
+      });
+
+      // ③ flashbulb-absent：memory-entropy 问闪光灯锁、owner 不在场
+      //    这是**如实记账**而不是错误：记忆照样推演，只是把「锁缺席」写进 cappedBy。
+      //    故用 tripDeep —— 顶层 ok:true，码在返回体里。
+      want('flashbulb-absent', 'V39 EXV39-01：闪光灯锁 owner 不在场 ⇒ decay 返回体如实记 cappedBy=flashbulb-absent');
+      tripDeep('flashbulb-absent', function () {
+        if (!ME || typeof ME.decay !== 'function') return null;
+        const bak = WA.flashbulbLock;
+        try {
+          WA.flashbulbLock = undefined;   // 模拟 owner 不在场
+          const r = ME.decay({ id: '__wit-fb-absent', text: O, emotion: 0.2, sinceTurn: 0 }, 5);
+          return r && r.cappedBy;
+        } finally { WA.flashbulbLock = bak; }
+      });
+
+      // ④ not-tracked：查一件没登记过的事
+      want('not-tracked', 'V39 EXV39-01：memory-entropy.refresh 对未登记的 id ⇒ not-tracked（不假装刷新成功）');
+      trip('not-tracked', function () {
+        if (!ME || typeof ME.refresh !== 'function') return null;
+        const r = ME.refresh('__wit-never-seen', 5);
+        return r && r.reason;
+      });
+
+      // ⑤ turn-unknown：既没给轮号、也问不到 owner
+      //    不编 0：编 0 等于把「不知道过了多久」说成「刚发生」。
+      want('turn-unknown', 'V39 EXV39-01：decay 未给轮号且 evolution 取不到 ⇒ 拒收 turn-unknown（不编 0）');
+      trip('turn-unknown', function () {
+        if (!ME || typeof ME.decay !== 'function') return null;
+        const bak = WA.evolution;
+        try {
+          WA.evolution = undefined;
+          const r = ME.decay({ id: '__wit-turn-unknown', text: O }, undefined);
+          return r && r.reason;
+        } finally { WA.evolution = bak; }
+      });
+      // ⑥ missing-by / missing-why：flashbulbLock.revoke 必须留据（不许静默解锁）
+      //    解锁会改变 01 的推演结果（记忆开始烂），所以谁推翻、为什么必须落到账上，
+      //    否则读者会看到「他明明记得，怎么突然忘了」。
+      want('missing-by', 'V39 EXV39-04：flashbulbLock.revoke 缺 by ⇒ missing-by（不许静默解锁）');
+      trip('missing-by', function () {
+        const FB = WA.flashbulbLock;
+        if (!FB || typeof FB.revoke !== 'function') return null;
+        return FB.revoke({ id: '__wit-fb-missing-by', why: '想不起来就解了吧' }).reason;
+      });
+      want('missing-why', 'V39 EXV39-04：flashbulbLock.revoke 缺 why ⇒ missing-why');
+      trip('missing-why', function () {
+        const FB = WA.flashbulbLock;
+        if (!FB || typeof FB.revoke !== 'function') return null;
+        return FB.revoke({ id: '__wit-fb-missing-why', by: '林九' }).reason;
+      });
+      // ⑦ already-revoked：重复推翻不重复记账
+      want('already-revoked', 'V39 EXV39-04：flashbulbLock 对已推翻的再推翻 ⇒ already-revoked');
+      trip('already-revoked', function () {
+        const FB = WA.flashbulbLock;
+        if (!FB || typeof FB.lock !== 'function') return null;
+        FB.lock({ id: '__wit-fb-revtwice', text: '那一夜', emotion: 0.95 }, 1);
+        FB.revoke({ id: '__wit-fb-revtwice', by: '林九', why: '他后来想起来了' });
+        return FB.revoke({ id: '__wit-fb-revtwice', by: '林九', why: '再解一次' }).reason;
+      });
+      // ⑧ below-threshold：情绪不到阈值不锁（本台与「全锁」的分界线）
+      want('below-threshold', 'V39 EXV39-04：flashbulbLock 对情绪 0.3（< 阈值 0.85）⇒ below-threshold（不越权锁）');
+      trip('below-threshold', function () {
+        const FB = WA.flashbulbLock;
+        if (!FB || typeof FB.lock !== 'function') return null;
+        return FB.lock({ id: '__wit-fb-below', text: '上周三的午饭', emotion: 0.3 }, 1).reason;
+      });
+    // ⑨ bad-medium / year-unknown：recordDecay（EXV39-05）的两条新码
+      //    `bad-medium` 是本台的存在理由：载体决定速率，若载体可以随便传，
+      //    「石碑比纸耐久」就不再是世界的性质，而成了调用方的参数。
+      //    `year-unknown` 同 memory-entropy 的 turn-unknown：不编 0（编 0 = 说「刚刻上去的」）。
+      want('bad-medium', 'V39 EXV39-05：记载衰减对不认识的载体（bamboo）⇒ bad-medium（不默认成纸）');
+      trip('bad-medium', function () {
+        const RD = WA.recordDecay;
+        if (!RD || typeof RD.read !== 'function') return null;
+        return RD.read({ id: '__wit-rd-bad-med', text: '那年冬月', medium: 'bamboo', sinceYear: 0 }, 500).reason;
+      });
+      want('year-unknown', 'V39 EXV39-05：记载衰减的年份不可信 ⇒ year-unknown（不编 0）');
+      trip('year-unknown', function () {
+        const RD = WA.recordDecay;
+        if (!RD || typeof RD.read !== 'function') return null;
+        return RD.read({ id: '__wit-rd-year', text: '那年冬月', medium: 'stone', sinceYear: 0 }, 'later').reason;
+      });
+      // ⑩ memoryConflict（EXV39-06）的三条新码
+      //    `none-credible` 是「两份都只剩标点」的裁决结果 —— 它必须**可达**，
+      //    否则本台就成了「无论多烂都要挑一个赢家」的假裁决器。
+      {
+        const MC = WA.memoryConflict;
+        want('bad-claims', 'V39 EXV39-06：记忆冲突裁决的 claims 不是数组 ⇒ bad-claims');
+        trip('bad-claims', function () {
+          if (!MC || typeof MC.resolve !== 'function') return null;
+          return MC.resolve({ id: '__wit-mc-shape' }, 0).reason;
+        });
+        want('no-claims', 'V39 EXV39-06：claims 空数组 ⇒ no-claims（没有说法可裁）');
+        trip('no-claims', function () {
+          if (!MC || typeof MC.resolve !== 'function') return null;
+          return MC.resolve({ id: '__wit-mc-empty', claims: [] }, 0).reason;
+        });
+        want('none-credible', 'V39 EXV39-06：两份都只剩标点 ⇒ none-credible（不假装有赢家）');
+        trip('none-credible', function () {
+          if (!MC || typeof MC.resolve !== 'function') return null;
+          return MC.resolve({ id: '__wit-mc-none', claims: [
+            { who: 'a', text: '……', medium: 'stone' }, { who: 'b', text: '？？', medium: 'paper' }
+          ] }, 0).reason;
+        });
+        want('too-many-claims', 'V39 EXV39-06：说法超过 maxClaims ⇒ too-many-claims（有界）');
+        trip('too-many-claims', function () {
+          if (!MC || typeof MC.resolve !== 'function') return null;
+          const many = [];
+          for (let i = 0; i < 20; i++) many.push({ who: 'w' + i, text: '来了' + (i + 1) + '个人' });
+          return MC.resolve({ id: '__wit-mc-many', claims: many }, 0).reason;
+        });
+      }
+    // ⑪ anonymousMass（EXV39-07）：把「无名者」的计数纪律钉住
+      //    `missing-reason` 是本台的核心：人少了必须说得清是死了、走了、被征了还是逃了。
+      //    没有这条，「城里少了三百人」就成了一件永远查不出原因的事。
+      {
+        const AM = WA.anonymousMass;
+        want('missing-reason', 'V39 EXV39-07：无名之众的减法不给理由 ⇒ missing-reason（不许「人少了但不知道为什么」）');
+        trip('missing-reason', function () {
+          if (!AM || typeof AM.add !== 'function') return null;
+          AM.add({ tag: '__wit-am-nr', count: 400 });
+          return AM.shift({ tag: '__wit-am-nr', delta: -100 }).reason;
+        });
+        want('bad-reason', 'V39 EXV39-07：无名之众的理由不在封闭表里 ⇒ bad-reason（写不出来的理由不许用）');
+        trip('bad-reason', function () {
+          if (!AM || typeof AM.shift !== 'function') return null;
+          AM.add({ tag: '__wit-am-br', count: 10 });
+          return AM.shift({ tag: '__wit-am-br', delta: -1, reason: '__not-a-reason' }).reason;
+        });
+        want('too-many-tags', 'V39 EXV39-07：无名之众的人群类超过上限 ⇒ too-many-tags（不许无界增长）');
+        trip('too-many-tags', function () {
+          if (!AM || typeof AM.setSettings !== 'function') return null;
+          const bak = AM.getSettings();
+          try {
+            AM.setSettings({ maxTags: 4 });
+            ['__w1', '__w2', '__w3', '__w4', '__w5'].forEach(function (t) { AM.add({ tag: t, count: 1 }); });
+            return AM.add({ tag: '__w6', count: 1 }).reason;
+          } finally { AM.setSettings(bak); }
+        });
+        want('missing-tag', 'V39 EXV39-07：无名之众的记账缺人群类 ⇒ missing-tag（没有 tag 的人群无法归账）');
+        trip('missing-tag', function () {
+          if (!AM || typeof AM.add !== 'function') return null;
+          return AM.add({ count: 100 }).reason;
+        });
+      }
+      // ⑫ crowdContagion（EXV39-08）：人群传染的四条码
+      //    `bad-rounds` 是本台的核心：传 1.5 轮是算术，不是故事。
+      //    `missing-emotion` 是「不自造情绪」的执法点：调用方得说清传的是什么。
+      {
+        const CC = WA.crowdContagion;
+        want('missing-crowd', 'V39 EXV39-08：人群传染缺人群 ⇒ missing-crowd（没有 crowd 的情绪无从附着）');
+        trip('missing-crowd', function () {
+          if (!CC || typeof CC.seed !== 'function') return null;
+          return CC.seed({ emotion: 'fear' }).reason;
+        });
+        want('missing-emotion', 'V39 EXV39-08：人群传染缺情绪名 ⇒ missing-emotion（本台不自造情绪）');
+        trip('missing-emotion', function () {
+          if (!CC || typeof CC.seed !== 'function') return null;
+          return CC.seed({ crowd: '__wit-cc-nemo' }).reason;
+        });
+        want('bad-rounds', 'V39 EXV39-08：人群传染的轮数 1.5 ⇒ bad-rounds（轮数是整数）');
+        trip('bad-rounds', function () {
+          if (!CC || typeof CC.spread !== 'function') return null;
+          CC.seed({ crowd: '__wit-cc-rounds', emotion: 'fear', intensity: 0.05, density: 1 });
+          return CC.spread({ crowd: '__wit-cc-rounds' }, 1.5).reason;
+        });
+        want('too-many-crowds', 'V39 EXV39-08：人群传染的人群数超上限 ⇒ too-many-crowds（有界）');
+        trip('too-many-crowds', function () {
+          if (!CC || typeof CC.setSettings !== 'function') return null;
+          const bak = CC.getSettings();
+          try {
+            CC.setSettings({ maxCrowds: 2 });
+            CC.seed({ crowd: '__c1', emotion: 'fear' });
+            CC.seed({ crowd: '__c2', emotion: 'fear' });
+            return CC.seed({ crowd: '__c3', emotion: 'fear' }).reason;
+          } finally { CC.setSettings(bak); }
+        });
+        want('too-many-rounds', 'V39 EXV39-08：人群传染的轮数超上限 ⇒ too-many-rounds（不许一次传一千轮）');
+        trip('too-many-rounds', function () {
+          if (!CC || typeof CC.setSettings !== 'function') return null;
+          const bak = CC.getSettings();
+          try {
+            CC.setSettings({ maxRounds: 5 });
+            CC.seed({ crowd: '__c4', emotion: 'fear', intensity: 0.05, density: 1 });
+            return CC.spread({ crowd: '__c4' }, 6).reason;
+          } finally { CC.setSettings(bak); }
+        });
+      }
+      // ⑬ witnessPool（EXV39-09）：目击者池的五条码
+      //    `scene-closed` 与 `already-closed` 是本台的核心：在场人数一旦收场就是**历史**，
+      //    不许事后加人（否则「三千人看见」能被改成「五万人看见」）。
+      {
+        const WP = WA.witnessPool;
+        want('missing-scene', 'V39 EXV39-09：目击者池缺场景名 ⇒ missing-scene');
+        trip('missing-scene', function () {
+          if (!WP || typeof WP.open !== 'function') return null;
+          return WP.open({}).reason;
+        });
+        want('missing-reason', 'V39 EXV39-09：目击者池的离场不给理由 ⇒ missing-reason（人少了必须查得出为什么）');
+        trip('missing-reason', function () {
+          if (!WP || typeof WP.leave !== 'function') return null;
+          WP.open({ scene: '__wit-wp-nr' });
+          WP.attend({ scene: '__wit-wp-nr', tag: 't', count: 100 });
+          return WP.leave({ scene: '__wit-wp-nr', tag: 't', count: 10 }).reason;
+        });
+        want('group-absent', 'V39 EXV39-09：目击者池对没到场的群 leave ⇒ group-absent');
+        trip('group-absent', function () {
+          if (!WP || typeof WP.leave !== 'function') return null;
+          WP.open({ scene: '__wit-wp-ga' });
+          return WP.leave({ scene: '__wit-wp-ga', tag: 'nobody', count: 1, reason: 'left' }).reason;
+        });
+        want('scene-closed', 'V39 EXV39-09：目击者池收场后仍要加人 ⇒ scene-closed（不许事后改写历史）');
+        trip('scene-closed', function () {
+          if (!WP || typeof WP.close !== 'function') return null;
+          WP.open({ scene: '__wit-wp-sc' });
+          WP.attend({ scene: '__wit-wp-sc', tag: 't', count: 100 });
+          WP.close({ scene: '__wit-wp-sc' });
+          return WP.attend({ scene: '__wit-wp-sc', tag: 't', count: 5000 }).reason;
+        });
+        want('already-closed', 'V39 EXV39-09：目击者池重复收场 ⇒ already-closed（结论不可改写）');
+        trip('already-closed', function () {
+          if (!WP || typeof WP.close !== 'function') return null;
+          WP.open({ scene: '__wit-wp-ac' });
+          WP.attend({ scene: '__wit-wp-ac', tag: 't', count: 100 });
+          WP.close({ scene: '__wit-wp-ac' });
+          return WP.close({ scene: '__wit-wp-ac' }).reason;
+        });
+        want('too-many-scenes', 'V39 EXV39-09：目击者池场景数超上限 ⇒ too-many-scenes（有界）');
+        trip('too-many-scenes', function () {
+          if (!WP || typeof WP.setSettings !== 'function') return null;
+          const bak = WP.getSettings();
+          try {
+            WP.setSettings({ maxScenes: 4 });
+            ['__s1', '__s2', '__s3', '__s4', '__s5'].forEach(function (s) { WP.open({ scene: s }); });
+            return WP.open({ scene: '__s6' }).reason;
+          } finally { WP.setSettings(bak); }
+        });
+        want('too-many-groups', 'V39 EXV39-09：目击者池的在场群数超上限 ⇒ too-many-groups（有界）');
+        trip('too-many-groups', function () {
+          if (!WP || typeof WP.setSettings !== 'function') return null;
+          const bak = WP.getSettings();
+          try {
+            WP.setSettings({ maxGroups: 2 });
+            WP.open({ scene: '__g-scene' });
+            WP.attend({ scene: '__g-scene', tag: '__g1', count: 1 });
+            WP.attend({ scene: '__g-scene', tag: '__g2', count: 1 });
+            return WP.attend({ scene: '__g-scene', tag: '__g3', count: 1 }).reason;
+          } finally { WP.setSettings(bak); }
+        });
+      }
+      // ⑭ rumorWeather（EXV39-10）：谣言天气的四条码
+      //    `no-climate` 是本台的核心：**不替你假设「太平年」**（那等于替世界做了决定）。
+      {
+        const RW = WA.rumorWeather;
+        want('missing-place', 'V39 EXV39-10：谣言天气缺地点 ⇒ missing-place');
+        trip('missing-place', function () {
+          if (!RW || typeof RW.set !== 'function') return null;
+          return RW.set({ dread: 0.5, trust: 0.5 }).reason;
+        });
+        want('missing-rumor', 'V39 EXV39-10：谣言天气缺谣言名 ⇒ missing-rumor（本台不改写内容）');
+        trip('missing-rumor', function () {
+          if (!RW || typeof RW.blow !== 'function') return null;
+          RW.set({ place: '__wit-rw-mr', dread: 0.5, trust: 0.5 });
+          return RW.blow({ place: '__wit-rw-mr', base: 1 }).reason;
+        });
+        want('no-climate', 'V39 EXV39-10：谣言天气对没定过气候的地点 blow ⇒ no-climate（不默认太平年）');
+        trip('no-climate', function () {
+          if (!RW || typeof RW.blow !== 'function') return null;
+          return RW.blow({ place: '__never-set-climate', rumor: '有鬼', base: 1 }).reason;
+        });
+        want('bad-base', 'V39 EXV39-10：谣言天气的 base 越界 ⇒ bad-base（低于下限等于不传）');
+        trip('bad-base', function () {
+          if (!RW || typeof RW.set !== 'function') return null;
+          RW.set({ place: '__wit-rw-bb', dread: 0.5, trust: 0.5 });
+          return RW.blow({ place: '__wit-rw-bb', rumor: 'r', base: 0.001 }).reason;
+        });
+        want('too-many-places', 'V39 EXV39-10：谣言天气的地点数超上限 ⇒ too-many-places（有界）');
+        trip('too-many-places', function () {
+          if (!RW || typeof RW.setSettings !== 'function') return null;
+          const bak = RW.getSettings();
+          try {
+            RW.setSettings({ maxPlaces: 2 });
+            RW.set({ place: '__p1', dread: 0.5, trust: 0.5 });
+            RW.set({ place: '__p2', dread: 0.5, trust: 0.5 });
+            return RW.set({ place: '__p3', dread: 0.5, trust: 0.5 }).reason;
+          } finally { RW.setSettings(bak); }
+        });
+      }
+      // ⑮ strangerFace（EXV39-11）：陌生人脸的五条码
+      //    `already-named` 是本台的核心：**名字不能静默改写**（认错与冒名必须分得开）。
+      {
+        const SF = WA.strangerFace;
+        want('bad-mark', 'V39 EXV39-11：陌生人脸的自由文本记号 ⇒ bad-mark（记号是封闭表）');
+        trip('bad-mark', function () {
+          if (!SF || typeof SF.meet !== 'function') return null;
+          return SF.meet({ face: '__wit-sf-bm', marks: ['帅'] }).reason;
+        });
+        want('missing-face', 'V39 EXV39-11：陌生人脸缺 face ⇒ missing-face');
+        trip('missing-face', function () {
+          if (!SF || typeof SF.meet !== 'function') return null;
+          return SF.meet({ marks: ['scar'] }).reason;
+        });
+        want('missing-marks', 'V39 EXV39-11：陌生人脸没有记号 ⇒ missing-marks（没记号就记不住）');
+        trip('missing-marks', function () {
+          if (!SF || typeof SF.meet !== 'function') return null;
+          return SF.meet({ face: '__wit-sf-nm', marks: [] }).reason;
+        });
+        want('already-named', 'V39 EXV39-11：陌生人脸已经有名字后再命名 ⇒ already-named（不许静默改名）');
+        trip('already-named', function () {
+          if (!SF || typeof SF.name !== 'function') return null;
+          SF.meet({ face: '__wit-sf-an', marks: ['scar'] });
+          SF.name({ face: '__wit-sf-an', name: '陈九' });
+          return SF.name({ face: '__wit-sf-an', name: '张四' }).reason;
+        });
+        want('too-many-faces', 'V39 EXV39-11：陌生人脸的脸数超上限 ⇒ too-many-faces（有界）');
+        trip('too-many-faces', function () {
+          if (!SF || typeof SF.setSettings !== 'function') return null;
+          const bak = SF.getSettings();
+          try {
+            SF.setSettings({ maxFaces: 4 });
+            ['__f1', '__f2', '__f3', '__f4', '__f5'].forEach(function (f) { SF.meet({ face: f, marks: ['tall'] }); });
+            return SF.meet({ face: '__f6', marks: ['tall'] }).reason;
+          } finally { SF.setSettings(bak); }
+        });
+        want('no-match', 'V39 EXV39-11：陌生人脸凭没有的记号 recall ⇒ no-match');
+        trip('no-match', function () {
+          if (!SF || typeof SF.recall !== 'function') return null;
+          return SF.recall({ mark: 'blind' }).reason;
+        });
+        want('missing-mark', 'V39 EXV39-11：陌生人脸 recall 不给记号 ⇒ missing-mark');
+        trip('missing-mark', function () {
+          if (!SF || typeof SF.recall !== 'function') return null;
+          return SF.recall({}).reason;
+        });
+      }
+      // ⑯ massMemory（EXV39-12）：众人之忆的四条码
+      //    `year-unknown` 与 `missing-marks` 是本台的两道底线：
+      //    年份不可信就不推进世代；没有痕迹的事根本进不了集体记忆。
+      {
+        const MM = WA.massMemory;
+        want('missing-event', 'V39 EXV39-12：众人之忆缺事件名 ⇒ missing-event');
+        trip('missing-event', function () {
+          if (!MM || typeof MM.hold !== 'function') return null;
+          return MM.hold({ marks: ['place'] }).reason;
+        });
+        want('missing-marks', 'V39 EXV39-12：众人之忆没有痕迹 ⇒ missing-marks（没有痕迹就进不了集体记忆）');
+        trip('missing-marks', function () {
+          if (!MM || typeof MM.hold !== 'function') return null;
+          return MM.hold({ event: '__wit-mm-nm', marks: [] }).reason;
+        });
+        want('year-unknown', 'V39 EXV39-12：众人之忆的年份不可信 ⇒ year-unknown（不推进世代）');
+        trip('year-unknown', function () {
+          if (!MM || typeof MM.hold !== 'function') return null;
+          MM.hold({ event: '__wit-mm-yu', marks: ['place'] });
+          return MM.pass({ event: '__wit-mm-yu' }, 'later').reason;
+        });
+        want('too-many-events', 'V39 EXV39-12：众人之忆的事件数超上限 ⇒ too-many-events（有界）');
+        trip('too-many-events', function () {
+          if (!MM || typeof MM.setSettings !== 'function') return null;
+          const bak = MM.getSettings();
+          try {
+            MM.setSettings({ maxEvents: 4 });
+            ['__e1', '__e2', '__e3', '__e4', '__e5'].forEach(function (x) { MM.hold({ event: x, marks: ['place'] }); });
+            return MM.hold({ event: '__e6', marks: ['place'] }).reason;
+          } finally { MM.setSettings(bak); }
+        });
+      }
+      // ⑰ coincidenceBudget（EXV39-13）：巧合配额的五条码
+      //    `no-budget` 是本台的核心：**巧合是有额度的，不许先欠着**——
+      //    欠账的巧合比不许发生的巧合更糟：它会让人以为这个世界还讲道理。
+      {
+        const CB = WA.coincidenceBudget;
+        want('missing-scene', 'V39 EXV39-13：巧合配额缺场景 ⇒ missing-scene');
+        trip('missing-scene', function () {
+          if (!CB || typeof CB.spend !== 'function') return null;
+          return CB.spend({ what: 'x' }).reason;
+        });
+        want('missing-what', 'V39 EXV39-13：巧合配额不写清「这一件巧是什么」⇒ missing-what（事后无法复盘）');
+        trip('missing-what', function () {
+          if (!CB || typeof CB.spend !== 'function') return null;
+          return CB.spend({ scene: '__wit-cb-nw' }).reason;
+        });
+        want('bad-weight', 'V39 EXV39-13：巧合配额的权重不在封闭表 ⇒ bad-weight（不是可以微调的）');
+        trip('bad-weight', function () {
+          if (!CB || typeof CB.spend !== 'function') return null;
+          return CB.spend({ scene: '__wit-cb-bw', what: 'x', weight: '1.5' }).reason;
+        });
+        want('no-budget', 'V39 EXV39-13：巧合配额的余额不足 ⇒ no-budget（绝不先欠着）');
+        trip('no-budget', function () {
+          if (!CB || typeof CB.setSettings !== 'function') return null;
+          const bak = CB.getSettings();
+          try {
+            CB.setSettings({ pool: 1 });
+            CB.spend({ scene: '__wit-cb-nb', what: 'x', weight: 'light' });
+            return CB.spend({ scene: '__wit-cb-nb', what: 'y', weight: 'light' }).reason;
+          } finally { CB.setSettings(bak); }
+        });
+        want('too-many-scenes', 'V39 EXV39-13：巧合配额的场景数超上限 ⇒ too-many-scenes（有界）');
+        trip('too-many-scenes', function () {
+          if (!CB || typeof CB.setSettings !== 'function') return null;
+          const bak = CB.getSettings();
+          try {
+            CB.setSettings({ maxScenes: 2, pool: 12, premium: 0 });
+            CB.spend({ scene: '__cs1', what: 'x' });
+            CB.spend({ scene: '__cs2', what: 'x' });
+            return CB.spend({ scene: '__cs3', what: 'x' }).reason;
+          } finally { CB.setSettings(bak); }
+        });
+        want('missing-why', 'V39 EXV39-13：巧合配额的还款不给理由 ⇒ missing-why（必须说清为什么这不算巧合）');
+        trip('missing-why', function () {
+          if (!CB || typeof CB.refund !== 'function') return null;
+          CB.spend({ scene: '__wit-cb-mw', what: 'x', weight: 'heavy' });
+          return CB.refund({ scene: '__wit-cb-mw' }).reason;
+        });
+      }
+      // ⑱ worldPromise（EXV39-14）：世界承诺的五条码
+      //    `already-broken` 是本台的核心：**失信是历史**，不能靠「补兑现」洗白，
+      //    也不能重新 assert 当没发生过 —— 只可 settle 掉（settle 不抹记录）。
+      {
+        const WP2 = WA.worldPromise;
+        want('missing-key', 'V39 EXV39-14：世界承诺缺 key ⇒ missing-key');
+        trip('missing-key', function () {
+          if (!WP2 || typeof WP2.assert !== 'function') return null;
+          return WP2.assert({ claim: 'c' }).reason;
+        });
+        want('missing-claim', 'V39 EXV39-14：世界承诺缺 claim ⇒ missing-claim（本台不发明设定）');
+        trip('missing-claim', function () {
+          if (!WP2 || typeof WP2.assert !== 'function') return null;
+          return WP2.assert({ key: '__wit-wp2-nc' }).reason;
+        });
+        want('bad-kind', 'V39 EXV39-14：世界承诺的承重不在封闭表 ⇒ bad-kind');
+        trip('bad-kind', function () {
+          if (!WP2 || typeof WP2.assert !== 'function') return null;
+          return WP2.assert({ key: '__wit-wp2-bk', claim: 'c', kind: '1.5' }).reason;
+        });
+        want('already-broken', 'V39 EXV39-14：世界承诺对已违背的诺再兑现 ⇒ already-broken（不许洗白）');
+        trip('already-broken', function () {
+          if (!WP2 || typeof WP2.breach !== 'function') return null;
+          WP2.assert({ key: '__wit-wp2-ab', claim: 'c', kind: 'stated', turn: 0 });
+          WP2.breach({ key: '__wit-wp2-ab', why: '设定被覆盖', turn: 5 });
+          return WP2.pay({ key: '__wit-wp2-ab', turn: 10 }).reason;
+        });
+        want('already-promised', 'V39 EXV39-14：世界承诺重复许同一个诺 ⇒ already-promised（要重提请用 restate）');
+        trip('already-promised', function () {
+          if (!WP2 || typeof WP2.assert !== 'function') return null;
+          WP2.assert({ key: '__wit-wp2-ap', claim: 'c', kind: 'stated', turn: 0 });
+          return WP2.assert({ key: '__wit-wp2-ap', claim: 'c2', kind: 'stated', turn: 1 }).reason;
+        });
+        want('too-many-promises', 'V39 EXV39-14：世界承诺的诺数超上限 ⇒ too-many-promises（有界）');
+        trip('too-many-promises', function () {
+          if (!WP2 || typeof WP2.setSettings !== 'function') return null;
+          const bak = WP2.getSettings();
+          try {
+            WP2.setSettings({ maxPromises: 4 });
+            ['__wp1', '__wp2', '__wp3', '__wp4', '__wp5'].forEach(function (k) {
+              WP2.assert({ key: k, claim: 'c', kind: 'casual', turn: 0 });
+            });
+            return WP2.assert({ key: '__wp6', claim: 'c', kind: 'casual', turn: 0 }).reason;
+          } finally { WP2.setSettings(bak); }
+        });
+        want('already-paid', 'V39 EXV39-14：世界承诺对已兑现的诺再违背 ⇒ already-paid（那叫翻案）');
+        trip('already-paid', function () {
+          if (!WP2 || typeof WP2.pay !== 'function') return null;
+          WP2.assert({ key: '__wit-wp2-pd', claim: 'c', kind: 'stated', turn: 0 });
+          WP2.pay({ key: '__wit-wp2-pd', turn: 5 });
+          return WP2.breach({ key: '__wit-wp2-pd', why: '改设定', turn: 6 }).reason;
+        });
+      }
+      // ⑲ timeDensity（EXV39-15）：时间密度的五条码
+      //    `over-capacity` 是本台的核心：**容量是硬的**，不许「塞进去再说」——
+      //    塞进去的世界，读者会在心里替作者减，而作者不知道。
+      {
+        const TD2 = WA.timeDensity;
+        want('missing-scene', 'V39 EXV39-15：时间密度开槽缺 scene ⇒ missing-scene');
+        trip('missing-scene', function () {
+          if (!TD2 || typeof TD2.slot !== 'function') return null;
+          return TD2.slot({ minutes: 60 }).reason;
+        });
+        want('bad-kind', 'V39 EXV39-15：时间密度的时段类型不认识 ⇒ bad-kind（否则容量就成了调用方的参数）');
+        trip('bad-kind', function () {
+          if (!TD2 || typeof TD2.slot !== 'function') return null;
+          return TD2.slot({ scene: '__wit-td-bk', minutes: 60, kind: 'orgy' }).reason;
+        });
+        want('bad-minutes', 'V39 EXV39-15：时间密度的时长不可信 ⇒ bad-minutes');
+        trip('bad-minutes', function () {
+          if (!TD2 || typeof TD2.slot !== 'function') return null;
+          return TD2.slot({ scene: '__wit-td-bm', minutes: 'later' }).reason;
+        });
+        want('over-capacity', 'V39 EXV39-15：时间密度超装 ⇒ over-capacity（葬礼 60 分钟装不下 1 件事）');
+        trip('over-capacity', function () {
+          if (!TD2 || typeof TD2.slot !== 'function') return null;
+          TD2.slot({ scene: '__wit-td-oc', slot: '__wit-td-oc', minutes: 60, kind: 'funeral' });
+          return TD2.fill({ slot: '__wit-td-oc', what: '一件轻事', weight: 'light' }).reason;
+        });
+        want('missing-slot', 'V39 EXV39-15：时间密度装事缺 slot ⇒ missing-slot');
+        trip('missing-slot', function () {
+          if (!TD2 || typeof TD2.fill !== 'function') return null;
+          return TD2.fill({ what: 'x' }).reason;
+        });
+        want('bad-weight', 'V39 EXV39-15：时间密度的权重不在封闭表 ⇒ bad-weight');
+        trip('bad-weight', function () {
+          if (!TD2 || typeof TD2.slot !== 'function') return null;
+          TD2.slot({ scene: '__wit-td-bw', slot: '__wit-td-bw', minutes: 60, kind: 'action' });
+          return TD2.fill({ slot: '__wit-td-bw', what: 'x', weight: '1.5' }).reason;
+        });
+        want('too-many-slots', 'V39 EXV39-15：时间密度的时段数超上限 ⇒ too-many-slots（有界）');
+        trip('too-many-slots', function () {
+          if (!TD2 || typeof TD2.setSettings !== 'function') return null;
+          const bak = TD2.getSettings();
+          try {
+            TD2.setSettings({ maxSlots: 4 });
+            ['__t1', '__t2', '__t3', '__t4', '__t5'].forEach(function (k) {
+              TD2.slot({ scene: '__s', slot: k, minutes: 60 });
+            });
+            return TD2.slot({ scene: '__s', slot: '__t6', minutes: 60 }).reason;
+          } finally { TD2.setSettings(bak); }
+        });
+      }
+      // ⑳ protagonistGravity（EXV39-16）：主角引力的五条码
+      //    `bad-distance` 与 `bad-relevance` 是本台的量纲：
+      //    「多远」和「多相关」不许随手给数字，否则引力就没法比较。
+      {
+        const PG = WA.protagonistGravity;
+        want('missing-event', 'V39 EXV39-16：主角引力缺 event ⇒ missing-event（本台不产生剧情）');
+        trip('missing-event', function () {
+          if (!PG || typeof PG.cast !== 'function') return null;
+          return PG.cast({ distance: 'sameTown' }).reason;
+        });
+        want('missing-what', 'V39 EXV39-16：主角引力的台下事缺 what ⇒ missing-what');
+        trip('missing-what', function () {
+          if (!PG || typeof PG.offstage !== 'function') return null;
+          return PG.offstage({ scale: 'minor' }).reason;
+        });
+        want('bad-distance', 'V39 EXV39-16：主角引力的距离不在封闭表 ⇒ bad-distance（越远送到面前代价越高）');
+        trip('bad-distance', function () {
+          if (!PG || typeof PG.cast !== 'function') return null;
+          return PG.cast({ event: 'e', distance: 'nextGalaxy', relevance: 1 }).reason;
+        });
+        want('bad-scale', 'V39 EXV39-16：主角引力的台下事规模不在封闭表 ⇒ bad-scale');
+        trip('bad-scale', function () {
+          if (!PG || typeof PG.offstage !== 'function') return null;
+          return PG.offstage({ what: 'w', scale: 'apocalyptic' }).reason;
+        });
+        want('bad-relevance', 'V39 EXV39-16：主角引力的相关性越界 ⇒ bad-relevance（0 = 无关却 cast）');
+        trip('bad-relevance', function () {
+          if (!PG || typeof PG.cast !== 'function') return null;
+          return PG.cast({ event: 'e', relevance: 0 }).reason;
+        });
+      }
+      // ㉑ idleFill（EXV39-17）：空档填充的五条码
+      //    `bad-scale` 是本台与「正事」的分界线：大事不许偷渡进空档，
+      //    否则「三天过去了」那一段会变成第二个正文。
+      {
+        const IF2 = WA.idleFill;
+        want('missing-scene', 'V39 EXV39-17：空档填充开段缺 scene ⇒ missing-scene');
+        trip('missing-scene', function () {
+          if (!IF2 || typeof IF2.open !== 'function') return null;
+          return IF2.open({ gapHours: 6 }).reason;
+        });
+        want('bad-gap', 'V39 EXV39-17：空档填充的时长不可信 ⇒ bad-gap');
+        trip('bad-gap', function () {
+          if (!IF2 || typeof IF2.open !== 'function') return null;
+          return IF2.open({ scene: '__wit-if-bg', gapHours: -1 }).reason;
+        });
+        want('bad-scale', 'V39 EXV39-17：空档填充把大事当小事填 ⇒ bad-scale（大事请走 elsewhere）');
+        trip('bad-scale', function () {
+          if (!IF2 || typeof IF2.open !== 'function') return null;
+          IF2.open({ scene: '__wit-if-bs', slot: '__wit-if-bs', gapHours: 6 });
+          return IF2.fill({ slot: '__wit-if-bs', what: '主角杀了国师', scale: 'major' }).reason;
+        });
+        want('over-filled', 'V39 EXV39-17：空档填充超过过量上限 ⇒ over-filled（否则写成流水账）');
+        trip('over-filled', function () {
+          if (!IF2 || typeof IF2.open !== 'function') return null;
+          IF2.open({ scene: '__wit-if-of', slot: '__wit-if-of', gapHours: 6 });
+          IF2.fill({ slot: '__wit-if-of', what: 'a', scale: 'minor' });
+          IF2.fill({ slot: '__wit-if-of', what: 'b', scale: 'minor' });
+          return IF2.fill({ slot: '__wit-if-of', what: 'c', scale: 'minor' }).reason;
+        });
+        want('already-closed', 'V39 EXV39-17：空档填充对已收束的段再填 ⇒ already-closed');
+        trip('already-closed', function () {
+          if (!IF2 || typeof IF2.open !== 'function') return null;
+          IF2.open({ scene: '__wit-if-ac', slot: '__wit-if-ac', gapHours: 6 });
+          IF2.close({ slot: '__wit-if-ac' });
+          return IF2.fill({ slot: '__wit-if-ac', what: 'a', scale: 'minor' }).reason;
+        });
+      }
+      // ㉒ consequenceInterest（EXV39-18）：后果的息的四条码
+      //    `cycle` 是本台的纪律：绑定不许成环 —— 环会让计数爆炸，
+      //    而「爆炸的计数」会让同一个后果在一瞬间被彻底磨平。
+      {
+        const CI = WA.consequenceInterest;
+        want('missing-key', 'V39 EXV39-18：后果的息缺 key ⇒ missing-key');
+        trip('missing-key', function () {
+          if (!CI || typeof CI.register !== 'function') return null;
+          return CI.register({ base: 1 }).reason;
+        });
+        want('bad-base', 'V39 EXV39-18：后果的息的初始分量 ≤ 0 ⇒ bad-base（0 等于它从不重要）');
+        trip('bad-base', function () {
+          if (!CI || typeof CI.register !== 'function') return null;
+          return CI.register({ key: '__wit-ci-bb', base: 0 }).reason;
+        });
+        want('bad-count', 'V39 EXV39-18：后果的息的发生次数非正整数 ⇒ bad-count');
+        trip('bad-count', function () {
+          if (!CI || typeof CI.register !== 'function') return null;
+          CI.register({ key: '__wit-ci-bc', base: 1 });
+          return CI.fire({ key: '__wit-ci-bc', count: 1.5 }).reason;
+        });
+        want('not-registered', 'V39 EXV39-18：后果的息对未登记的发生 ⇒ not-registered');
+        trip('not-registered', function () {
+          if (!CI || typeof CI.fire !== 'function') return null;
+          return CI.fire({ key: '__never-registered-ci' }).reason;
+        });
+        want('cycle', 'V39 EXV39-18：后果的息的绑定成环 ⇒ cycle（环会让计数爆炸）');
+        trip('cycle', function () {
+          if (!CI || typeof CI.tie !== 'function') return null;
+          CI.register({ key: '__wit-ci-a', base: 1 });
+          CI.register({ key: '__wit-ci-b', base: 1 });
+          CI.tie({ from: '__wit-ci-a', to: '__wit-ci-b', why: '测试' });
+          return CI.tie({ from: '__wit-ci-b', to: '__wit-ci-a', why: '反向' }).reason;
+        });
+        want('too-many-keys', 'V39 EXV39-18：后果的息的种类数超上限 ⇒ too-many-keys（有界）');
+        trip('too-many-keys', function () {
+          if (!CI || typeof CI.setSettings !== 'function') return null;
+          const bak = CI.getSettings();
+          try {
+            CI.setSettings({ maxKeys: 4 });
+            ['__k1', '__k2', '__k3', '__k4', '__k5'].forEach(function (k) { CI.register({ key: k, base: 1 }); });
+            return CI.register({ key: '__k6', base: 1 }).reason;
+          } finally { CI.setSettings(bak); }
+        });
+      }
+    } finally {
+      Object.keys(__keep).forEach(function (ns) {
+        try { if (WA[ns] && typeof WA[ns].setSettings === 'function') WA[ns].setSettings(__keep[ns]); } catch (e) { /* 还原失败不掩盖原错 */ }
+      });
+    }
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 

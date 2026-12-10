@@ -2011,6 +2011,36 @@
     'engines/era-read.js',         // EXV38-16 纪元迁移读数（四台 → 一句话）
     'engines/parallel-diff.js',    // EXV38-17 平行对照（并排 · 缺值不算差异）
     'engines/transplant-write.js', // EXV38-18 分支对照搬运写口（预演 → 点头 → 回执 → 可撤）
+    // ── V39-E1（记忆的腐蚀）：命题「没人骗他，他自己也会记错」────────────
+    //   六台都进**首帧档**：记忆页 / 人物页 / 检索页 / 底账页的玩家面块真读它们
+    //   （D1：惰性档 ns 不许出现在 ui/ 面板面）。六台之间**没有装载期依赖**，
+    //   顺序按「先有记忆、再有口述、再有偏向、再有例外、再有载体、最后裁决」排，
+    //   只为读得出来是哪一批，不表达调用关系。
+    //   ⚠ memory-entropy 会问 flashbulb-lock（EXV39-04），而 flashbulb-lock **不读** 01，
+    //   故 flashbulb 必须排在前面（装载期不互读，但「提供者在前」是更稳的次序：
+    //   任何一处 future 的装载期自检都不会因为读者先到而落空）。
+    'engines/flashbulb-lock.js',    // EXV39-04 闪光灯锁（情绪超阈永久定影 · 可推翻但须留据）
+    'engines/memory-entropy.js',    // EXV39-01 记忆熵（四阶段降质 · 原话永存）
+    'engines/testimony-drift.js',   // EXV39-02 口述漂移（同一人重复复述的单调偏移）
+    'engines/nostalgia-bias.js',    // EXV39-03 怀旧偏置（方向由 valence 定 · 中性是对照组）
+    'engines/record-decay.js',      // EXV39-05 记载衰减（三种载体三种半衰期 · 只删不增）
+    'engines/memory-conflict.js',   // EXV39-06 记忆冲突裁决（只排序不合并 · 输的不许删）
+    // ── V39-E2（无名者的世界）：命题「没有名字的人，对模拟不存在」────────────
+    //   elsewhere 第 20 行的硬门槛是「必须有正文写出姓名才建档」—— 本组补的就是
+    //   **门槛之外的那一片**：没有名字的人只有计数，但计数有后果（见各台头注释）。
+    'engines/anonymous-mass.js',    // EXV39-07 无名之众（人群类计数 · 减法必须给理由）
+    'engines/crowd-contagion.js',   // EXV39-08 人群传染（逻辑斯蒂 · 自持如实标）
+    'engines/witness-pool.js',      // EXV39-09 目击者池（在场人数 = 可信度上限 · 收场后不许改）
+    'engines/rumor-weather.js',     // EXV39-10 谣言天气（怕与信决定谣言传多远 · 没定气候不默认太平）
+    'engines/stranger-face.js',     // EXV39-11 陌生人脸（无名者先有脸 · 升格不建档）
+    'engines/mass-memory.js',       // EXV39-12 众人之忆（一座城的集体记忆：记号流失 · 忘不干净）
+    // ── V39-E3（稀缺与承诺）：命题「世界不该什么都恰好」──────────────────
+    'engines/coincidence-budget.js', // EXV39-13 巧合配额（同场戏越巧越贵 · 不许先欠着）
+    'engines/world-promise.js',      // EXV39-14 世界承诺（设定层面的欠账 · 违背必须留据）
+    'engines/time-density.js',       // EXV39-15 时间密度（同样时长的重场面装不下几件 · 不许超装）
+    'engines/protagonist-gravity.js', // EXV39-16 主角引力（世界为谁掉头的代价 · 台下的事能抵账）
+    'engines/idle-fill.js',          // EXV39-17 空档填充（没人要求的那段时间不许空 · 不许塞满）
+    'engines/consequence-interest.js', // EXV39-18 后果的息（同一后果重复发生会衰减 · 绝不归零）
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的
