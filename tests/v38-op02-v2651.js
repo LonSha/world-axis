@@ -12,7 +12,7 @@
 //      （写发生在点击回调那一层，重绘与 toast 才有归属）；
 //   ③ **输入按人取**：`data-wd-who` 必须与人名比对 —— 面板上多个人的行同时在场时，
 //      取第一个会把 A 的口径写到 B 脸上；
-//   ④ **缺席说缺席**：引擎不在场要写「接线缺口」，不许渲染成「你不用易容」。
+//   ④ **缺席说缺席**：引擎不在场要写「功能暂不可用」，不许渲染成「你不用易容」。
 //   负控制四条，逐条打在源码副本上，并要求在原版上同款判据为真（判据非恒假）。
 'use strict';
 const fs = require('fs');
@@ -108,8 +108,8 @@ function render(opt) {
 }
 {
   const r = render({ noDisguise: true });
-  a(r.html.indexOf('易容写口缺席') >= 0 && r.html.indexOf('戴上面具') < 0,
-    'D5: 引擎不在场 ⇒ 写「接线缺口」且**不画按钮**（画出来点了只会炸）');
+  a(r.html.indexOf('易容写入操作缺席') >= 0 && r.html.indexOf('戴上面具') < 0,
+    'D5: 引擎不在场 ⇒ 写「功能暂不可用」且**不画按钮**（画出来点了只会炸）');
 }
 {
   const r = render({ noDisguise: true });
@@ -118,7 +118,7 @@ function render(opt) {
 }
 {
   const r = render({ viewThrows: true });
-  a(r.html.indexOf('读不出来（不是没面具、不是没衣着）') >= 0 && r.html.indexOf('戴上面具') >= 0,
+  a(r.html.indexOf('读取失败（不是没面具、不是没衣着）') >= 0 && r.html.indexOf('戴上面具') >= 0,
     'D7: view 抛错 ⇒ 如实说「读不出来」，但按钮照旧给（读不出不等于不能写）');
 }
 {
@@ -136,7 +136,7 @@ function render(opt) {
 }
 {
   const r = render({ noCtx: true });
-  a(r.html.indexOf('缺注入符号') >= 0, 'D11: 缺 esc/sec/empty ⇒ 当场说缺符号（白屏与「没内容」必须分得开）');
+  a(r.html.indexOf('页面未能加载') >= 0 && r.html.indexOf('esc / sec / empty') >= 0 && r.html.indexOf('THREW:') < 0, 'D11: 缺 esc/sec/empty ⇒ 当场说缺符号（白屏与「没内容」必须分得开）');
 }
 
 // ── N 负控制 ────────────────────────────────────────────────────
@@ -167,13 +167,13 @@ function pageWrites(src) {
   a(pageWrites(PAGE) === true, 'N2b: 原版上同款判据为真');
 }
 function absentBranch(src) {
-  return render({ noDisguise: true, src: src }).html.indexOf('易容写口缺席') >= 0;
+  return render({ noDisguise: true, src: src }).html.indexOf('易容写入操作缺席') >= 0;
 }
 {
   // 判据面改成「真渲染一遍」：源码里留着那句话不等于现场会说出来。
   const s = cut(PAGE, "if (!WA.disguiseWrite || typeof WA.disguiseWrite.setMask !== 'function') {",
     'if (false) {', 'absent');
-  a(absentBranch(s) === false, 'N3: 删掉缺席分支 ⇒「缺席要说接线缺口」变红');
+  a(absentBranch(s) === false, 'N3: 删掉缺席分支 ⇒「缺席要说功能暂不可用」变红');
   a(absentBranch(PAGE) === true, 'N3b: 原版上同款判据为真');
 }
 function perPerson(src) {

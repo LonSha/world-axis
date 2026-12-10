@@ -78,7 +78,7 @@ function block(o) {
 }
 {
   const r = render({ noEngine: true });
-  a(r.html.indexOf('engines/act-preflight.js') >= 0 && r.html.indexOf('接线缺口') >= 0,
+  a(r.html.indexOf('engines/act-preflight.js') >= 0 && r.html.indexOf('这项功能暂不可用') >= 0,
     'D7: 预演口缺席 ⇒ 点名文件 + 说接线缺口（不是「没什么可试算」）');
 }
 {

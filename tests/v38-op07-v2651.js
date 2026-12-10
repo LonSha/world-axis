@@ -52,11 +52,11 @@ function block(src) {
 }
 {
   const r = render({ noEngine: true });
-  a(r.html.indexOf('engines/crowd-flow.js') >= 0 && r.html.indexOf('接线缺口') >= 0, 'D6: 读口缺席 ⇒ 点名文件 + 说接线缺口');
+  a(r.html.indexOf('engines/crowd-flow.js') >= 0 && r.html.indexOf('这项功能暂不可用') >= 0, 'D6: 读口缺席 ⇒ 点名文件 + 说接线缺口');
 }
 {
   const r = render({ engine: { view: function () { return { ok: true, enabled: false, reason: 'disabled', rows: [] }; } } });
-  a(r.html.indexOf('enabled = false') >= 0, 'D7: 关掉 ⇒ 如实说（关掉不等于没人）');
+  a(r.html.indexOf('在设置里被关掉了') >= 0 && r.html.indexOf('关掉不等于') >= 0, 'D7: 关掉 ⇒ 如实说（关掉不等于没人）');
 }
 {
   const r = render({ engine: { view: function () { return { ok: true, enabled: true, total: 0, rows: [], text: '还没有任何一处留下人群记录' }; } } });
@@ -64,7 +64,7 @@ function block(src) {
 }
 {
   const r = render({ engine: { view: function () { throw new Error('boom'); } } });
-  a(!r.threw && r.html.indexOf('没有返回值') >= 0, 'D9: 读口抛错 ⇒ 只坏这一块');
+  a(!r.threw && r.html.indexOf('没有返回内容') >= 0 && r.html.indexOf('不是没有人') >= 0, 'D9: 读口抛错 ⇒ 只坏这一块');
 }
 function cut(src, from, to, tag) { const n = src.split(from).length - 1; a(n === 1, 'N0-' + tag + ': 锚点恰中 1 次'); return src.split(from).join(to); }
 function perPlace(src) { const b = block(src); return b.indexOf('广场') >= 0 && b.indexOf('码头') >= 0; }

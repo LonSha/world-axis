@@ -146,7 +146,7 @@ function bindFake(B) {
 {
   const h = load({ noEngine: true });
   const html = h.B.render();
-  a(html.indexOf('wa-sr-absent') >= 0 && html.indexOf('读数缺口') >= 0,
+  a(html.indexOf('wa-sr-absent') >= 0 && html.indexOf('未能读取的项目') >= 0,
     'N4: 负控制 —— 引擎缺席 ⇒ 降级行标明是读数缺口');
   a(html.indexOf('id="wa-sr-read"') < 0, 'N5: 负控制 —— 引擎缺席时不出现可点按钮');
   const f = bindFake(h.B);

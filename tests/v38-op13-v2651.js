@@ -71,7 +71,7 @@ function bindFake(B) {
   const h = load({ noEngine: true });
   const html = h.B.render();
   a(html.indexOf('wa-tc-absent') >= 0, 'D7: 引擎缺席 ⇒ 降级行带 id wa-tc-absent');
-  a(html.indexOf('读数缺口') >= 0, 'D8: 文案明写「读数缺口」而不是空白');
+  a(html.indexOf('未能读取的项目') >= 0, 'D8: 文案明写「读数缺口」而不是空白');
   a(html.indexOf('wa-tc-sample') < 0, 'D9: 缺席时不出现可点按钮（不装作能取读数）');
 }
 {

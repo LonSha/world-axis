@@ -263,7 +263,7 @@ console.log('G 拒收面');
 }
 {
   const p = boot({ stall: 'throw' });
-  a(/摊板读不出来（threw）/.test(render(p)), 'G2: board 抛错 ⇒ 原样带 reason（threw）');
+  a(/摊板读取失败（threw）/.test(render(p)), 'G2: board 抛错 ⇒ 原样带 reason（threw）');
 }
 {
   const p = boot();

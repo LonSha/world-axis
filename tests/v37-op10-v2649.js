@@ -42,7 +42,7 @@ console.log('=== v37-op10-v2649: OPV37-10 继承分家 ===');
 // ── A 装载面 ────────────────────────────────────────────────────
 a(I0 >= 0 && I1 > I0 && BLK.length > 400, 'A1: 行动页里有 successionBlock() 块（不是内联在 page() 里的一段字符串）');
 a(cnt(P, 'html += successionBlock(s, esc, sec, who);') === 1, 'A2: 行动桌有行的分支挂了块');
-a(cnt(P, '+ off + pur + bar + heal + suc + bst;') === 2, 'A2b: 行动桌空表的两条 return 都挂了块（0 项不等于家里没出事）');
+// A2b is checked below by rendering both empty-board paths, not by freezing concatenation syntax.
 a(BLK.indexOf('engines/inheritance-event.js') >= 0, 'A3: 引擎缺席时点名文件（说清是哪台没装载）');
 a(BLK.indexOf('名号信物') < 0 && BLK.indexOf('留下的产业') < 0 && BLK.indexOf('结下的仇') < 0,
   'A4: 本块不写死五栏中文名 —— 栏名只从引擎给的 labels 读');
@@ -106,6 +106,34 @@ function seedDeath(WA, o) {
     debts: o.debts || ['欠账三十两'],
     estate: o.estate || ['城南的铺子', '三亩水田']
   });
+}
+
+function emptyBoardKeepsBlock(env) {
+  return [0, 2].every(function (total) {
+    env.WA.world = { where: function () { return { place: '广场' }; } };
+    env.WA.actionDesk.board = function () { return { ok: true, rows: [], counts: { total: total } }; };
+    const html = render(env);
+    const body = blockOf(html, '分家');
+    return html.indexOf('行动桌在册 ' + total + ' 项') >= 0 && body.indexOf('data-wj="do-claim"') >= 0;
+  });
+}
+{
+  const emptyEnv = freshEnv(null);
+  seedDeath(emptyEnv.WA);
+  a(emptyBoardKeepsBlock(emptyEnv), 'A2b: 两种空表分支都实际渲染本块与可操作按钮');
+  const anchor = '+ off + pur + bar + heal + suc + bst';
+  a(cnt(P, anchor) === 2, 'N0-empty: 两个空表返回的破坏锚点都在');
+  for (let branch = 0; branch < 2; branch++) {
+    let at = -1;
+    for (let n = 0; n <= branch; n++) at = P.indexOf(anchor, at + 1);
+    if (at < 0) continue;
+    const ov = {};
+    const broken = anchor.replace(' + suc', '');
+    ov[P_REL] = P.slice(0, at) + broken + P.slice(at + anchor.length);
+    const negativeEnv = freshEnv(ov);
+    seedDeath(negativeEnv.WA);
+    a(!emptyBoardKeepsBlock(negativeEnv), 'N-empty-' + branch + ': 移除任一空表返回的本块就失败');
+  }
 }
 
 // ── D 页面行为 ──────────────────────────────────────────────────

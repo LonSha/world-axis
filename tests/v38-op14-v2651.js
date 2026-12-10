@@ -83,7 +83,7 @@ function bindFake(B) {
   f.handlers['#wa-pw-tighten']();
   const out = f.outs['wa-pw-out'] || '';
   a(out.indexOf('已拨到「紧一紧」') >= 0, 'D8: 点「紧一紧」把落成结果写进 out');
-  a(out.indexOf('真源：story-tone 的行表') >= 0, 'D9: 明写真源是 owner 行表（台账不冒充真源）');
+  a(out.indexOf('原始记录：story-tone 的行表') >= 0 && out.indexOf('本台账只是本进程的交互痕迹，重开就空') >= 0, 'D9: 明写真源是 owner 行表（台账不冒充真源）');
   a(out.indexOf('conflict') >= 0, 'D10: 台账里念出落点 tone = conflict');
   a(h.rows['*'] === 'conflict', 'D11: 写真的落到 owner 行表（不是只改本地枚举）');
   const html2 = h.B.render();
@@ -117,7 +117,7 @@ function bindFake(B) {
 {
   const h = load({ noEngine: true });
   const html = h.B.render();
-  a(html.indexOf('wa-pw-absent') >= 0 && html.indexOf('读数缺口') >= 0,
+  a(html.indexOf('wa-pw-absent') >= 0 && html.indexOf('未能读取的项目') >= 0,
     'N6: 负控制 —— 引擎缺席 ⇒ 降级行标明是读数缺口而不是「手感刚好」');
   a(html.indexOf('id="wa-pw-loosen"') < 0, 'N7: 负控制 —— 引擎缺席时不出现可点按钮');
   const f = bindFake(h.B);

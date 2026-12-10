@@ -45,7 +45,7 @@ console.log('=== v37-op11-v2649: OPV37-11 兽契指令 ===');
 // ── A 装载面 ────────────────────────────────────────────────────
 a(I0 >= 0 && I1 > I0 && BLK.length > 400, 'A1: 行动页里有 beastBlock() 块');
 a(cnt(P, 'html += beastBlock(s, esc, sec, who);') === 1, 'A2: 行动桌有行的分支挂了块');
-a(cnt(P, '+ off + pur + bar + heal + suc + bst;') === 2, 'A2b: 行动桌空表的两条 return 都挂了块');
+// A2b is checked below by rendering both empty-board paths, not by freezing concatenation syntax.
 a(BLK.indexOf('engines/beast-will.js') >= 0, 'A3: 引擎缺席时点名文件');
 a(BLK.indexOf('v.obeyAt') >= 0 && BLK.indexOf('v.refuseBelow') >= 0,
   'A4: 阈值从 view() 读（obeyAt / refuseBelow），不在页面写死');
@@ -106,6 +106,34 @@ function seedBeasts(WA) {
   WA.beastWill.order({ beast: '灰', cmd: '咬他', loyalty: 30, hunger: 10, fear: 5 });       // refuse: 15 freeze
   WA.beastWill.order({ beast: '独眼', cmd: '去把人叼回来', loyalty: 45, hunger: 0, fear: 5 }); // misread: 40
   WA.beastWill.order({ beast: '三眼', cmd: '回来', loyalty: 75, hunger: 5, fear: 5 });      // obey: 65
+}
+
+function emptyBoardKeepsBlock(env) {
+  return [0, 2].every(function (total) {
+    env.WA.world = { where: function () { return { place: '广场' }; } };
+    env.WA.actionDesk.board = function () { return { ok: true, rows: [], counts: { total: total } }; };
+    const html = render(env);
+    const body = blockOf(html, '差遣与兽契');
+    return html.indexOf('行动桌在册 ' + total + ' 项') >= 0 && body.indexOf('data-wj="do-order"') >= 0;
+  });
+}
+{
+  const emptyEnv = freshEnv(null);
+  seedBeasts(emptyEnv.WA);
+  a(emptyBoardKeepsBlock(emptyEnv), 'A2b: 两种空表分支都实际渲染本块与可操作按钮');
+  const anchor = '+ off + pur + bar + heal + suc + bst';
+  a(cnt(P, anchor) === 2, 'N0-empty: 两个空表返回的破坏锚点都在');
+  for (let branch = 0; branch < 2; branch++) {
+    let at = -1;
+    for (let n = 0; n <= branch; n++) at = P.indexOf(anchor, at + 1);
+    if (at < 0) continue;
+    const ov = {};
+    const broken = anchor.replace(' + bst', '');
+    ov[P_REL] = P.slice(0, at) + broken + P.slice(at + anchor.length);
+    const negativeEnv = freshEnv(ov);
+    seedBeasts(negativeEnv.WA);
+    a(!emptyBoardKeepsBlock(negativeEnv), 'N-empty-' + branch + ': 移除任一空表返回的本块就失败');
+  }
 }
 
 // ── D 页面行为 ──────────────────────────────────────────────────

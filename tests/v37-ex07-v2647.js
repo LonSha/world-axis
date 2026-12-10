@@ -109,7 +109,7 @@ a(BS.open({ item: '刀', ask: 10 }).reason === 'missing-fields', 'E1: 不说卖�
 a(BS.open({ item: '刀', seller: '甲', ask: 0, cost: 0 }).reason === 'bad-price', 'E2: 标价 0 ⇒ bad-price');
 a(BS.open({ item: '刀', seller: '乙', ask: 10, cost: 20 }).reason === 'bad-price', 'E3: 标价低于成本 ⇒ bad-price（why=ask<cost）');
 const g1 = BS.open({ item: '刀', seller: '丙', ask: 10, cost: 5 });
-a(BS.open({ item: '刀', seller: '丙', ask: 10, cost: 5 }).reason === 'already-open', 'E4: 同一物同一卖主再开一场 ⇒ already-open');
+a(BS.open({ item: '刀', seller: '丙', ask: 10, cost: 5 }).reason === 'session-already-open', 'E4: 同一物同一卖主再开一场 ⇒ session-already-open');
 a(BS.offer({ id: '根本没有的会话', n: 5 }).reason === 'missing', 'E5: 出价到不存在的会话 ⇒ missing');
 a(BS.offer({ id: g1.id, n: 0 }).reason === 'bad-offer', 'E6: 出价 0 ⇒ bad-offer');
 a(BS.counter({ id: g1.id, n: 3 }).reason === 'no-pending', 'E7: 还没还价就 counter ⇒ no-pending');

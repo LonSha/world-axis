@@ -57,7 +57,7 @@ function render(o) {
 }
 {
   const r = render({ noEngine: true });
-  a(r.html.indexOf('engines/setup-commit.js') >= 0 && r.html.indexOf('接线缺口') >= 0,
+  a(r.html.indexOf('engines/setup-commit.js') >= 0 && r.html.indexOf('这项功能暂不可用') >= 0,
     'D8: 计划账缺席 ⇒ 点名文件 + 说接线缺口（不是「还没提交过」）');
 }
 {

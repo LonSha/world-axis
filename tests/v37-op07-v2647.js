@@ -258,7 +258,7 @@ console.log('D 缺口与拒收');
 }
 {
   const p = boot({ bargainSession: { read: () => ({ ok: false, reason: 'store-unavailable' }) } });
-  a(/谈价的场子读不出来（store-unavailable）/.test(render(p)), 'D3: 读不出 ⇒ 原样念码 + 「不是没人跟你谈」');
+  a(/谈价的场子读取失败（store-unavailable）/.test(render(p)), 'D3: 读不出 ⇒ 原样念码 + 「不是没人跟你谈」');
 }
 {
   const p = boot({ bargainSession: fakeSession(), stall: null });

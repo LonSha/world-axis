@@ -57,7 +57,7 @@ function render(o) {
 }
 {
   const r = render({ noEngine: true });
-  a(r.html.indexOf('engines/assemble-write.js') >= 0 && r.html.indexOf('接线缺口') >= 0, 'D5: 写口缺席 ⇒ 点名 + 接线缺口');
+  a(r.html.indexOf('engines/assemble-write.js') >= 0 && r.html.indexOf('这项功能暂不可用') >= 0, 'D5: 写口缺席 ⇒ 点名 + 接线缺口');
 }
 {
   const r = render({ unwired: true });
@@ -65,7 +65,7 @@ function render(o) {
 }
 {
   const r = render({ disabled: true });
-  a(r.html.indexOf('enabled = false') >= 0, 'D7: 关掉 ⇒ 如实说');
+  a(r.html.indexOf('在设置里被关掉了') >= 0 && r.html.indexOf('关掉不等于') >= 0, 'D7: 关掉 ⇒ 如实说');
 }
 {
   a(['missing-place', 'bad-amount', 'missing-target', 'missing-resource', 'owner-absent', 'disabled']

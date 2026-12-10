@@ -110,7 +110,7 @@ console.log('B 分层');
 }
 {
   const h = render({ memoryTiers: { view: function () { return { enabled: false, tierLabel: {}, counts: {} }; } } });
-  a(h.indexOf('记忆分层」在设置里被关掉了') >= 0 && h.indexOf('浅（本轮结）') < 0,
+  a(h.indexOf('记忆分层在设置里被关掉了') >= 0 && h.indexOf('浅（本轮结）') < 0,
     'B5 关着 ⇒ 说关着、不列层（不借关掉说「你没记住东西」）');
 }
 {
@@ -136,8 +136,8 @@ console.log('C 磨损');
 }
 {
   const h = render({ memoryWear: { list: function () { return { ok: true, count: 0, rows: [] }; } } });
-  a(h.indexOf('还没有登记过任何可磨损的记忆') >= 0 && h.indexOf('wj-blur') < 0,
-    'C7 0 条 ⇒ 说「还没有登记过」而不是留空');
+  a(h.indexOf('暂时还没有会淡忘的事。') >= 0 && h.indexOf('wj-blur') < 0,
+    'C7 0 条 ⇒ 说尚无可淡忘的事，而不是留空');
 }
 
 // ── D 念头 ──────────────────────────────────────────────────────
@@ -200,8 +200,8 @@ console.log('F 缺席面（四层各自点名）');
   pairs.forEach(function (p) {
     const over = {}; over[p[0]] = null;
     const h = render(over);
-    a(h.indexOf(p[1]) >= 0 && h.indexOf('接线缺口') >= 0,
-      'F ' + p[2] + ' 缺席 ⇒ 点名 ' + p[1] + ' + 说明这是接线缺口，不是「你没有」');
+    a(h.indexOf(p[1]) >= 0 && h.indexOf('这项功能暂不可用') >= 0,
+      'F ' + p[2] + ' 缺席 ⇒ 点名 ' + p[1] + ' + 说明功能暂不可用，不是「你没有」');
   });
 }
 

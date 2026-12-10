@@ -46,15 +46,21 @@ function render(o) {
 }
 {
   const r = render({ noEngine: true });
-  a(r.html.indexOf('engines/capacity-read.js') >= 0 && r.html.indexOf('读数缺口') >= 0, 'D8: 读口缺席 ⇒ 点名 + 说读数缺口');
+  a(r.html.indexOf('engines/capacity-read.js') >= 0 && r.html.indexOf('未能读取的项目') >= 0 && r.html.indexOf('不是「这里不缺东西」') >= 0, 'D8: 读口缺席 ⇒ 点名 + 说读数缺口');
 }
 {
   const r = render({ doc: { width: 1, height: 1, regions: [], subs: [], pois: [] } });
   a(r.html.indexOf('先有地方') >= 0, 'D9: 文档里没有带名字的地方 ⇒ 「先有地方」（不是「装不下」）');
 }
 {
-  const r = render({ engine: { view: function () { throw new Error('boom'); } } });
-  a(!r.threw && r.html.indexOf('读不出来') >= 0, 'D10: 某一处读崩 ⇒ 只坏那一行');
+  const r = render({ engine: { view: function (place) {
+    if (place === '广场') throw new Error('boom');
+    return { ok: true, cap: 2, used: 1, shortOf: ['米行（degraded）'], tight: [] };
+  } } });
+  const badRow = r.html.split('<li>').filter(function (s) { return s.indexOf('<b>广场</b>') >= 0; })[0] || '';
+  a(!r.threw && badRow.indexOf('读取失败（不是空的）') >= 0
+    && r.html.indexOf('服务位 2 / 在运转 1') >= 0 && r.html.indexOf('缺：米行（degraded）') >= 0,
+    'D10: 某一处读崩 ⇒ 只坏那一行，另一处保留真实读数');
 }
 function cut(src, from, to, tag) { const n = src.split(from).length - 1; a(n === 1, 'N0-' + tag + ': 锚点恰中 1 次'); return src.split(from).join(to); }
 function showsSimple(src) { const r = render({ src: src }); return r.html.indexOf('缺：米行') >= 0; }

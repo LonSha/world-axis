@@ -112,8 +112,8 @@ function facesBlock(html) {
 {
   const r = render({ noStanding: true });
   const blk = facesBlock(r.html);
-  a(blk.indexOf('观感读口不在场') >= 0 && blk.indexOf('engines/standing.js') >= 0,
-    'E1: standing 缺席 ⇒ 点名引擎文件并说「接线缺口」');
+  a(blk.indexOf('观感这一面不在场') >= 0 && blk.indexOf('这项功能暂不可用') >= 0 && blk.indexOf('engines/standing.js') >= 0,
+    'E1: standing 缺席 ⇒ 点名引擎文件并说功能暂不可用');
 }
 {
   const r = render({ noPower: true });

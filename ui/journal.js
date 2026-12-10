@@ -1302,7 +1302,7 @@
       // ② 没医：分诊这一层在不在、开不开。
       if (!WA.surgicalTriage || typeof WA.surgicalTriage.view !== 'function') {
         t.disabled = false;
-        toast("暂时无法诊治，本次未扣费。");
+        toast("这里没有能下手的人：分诊功能暂不可用，不是「你这伤不用治」。本次未扣费，也未治疗。");
         return;
       }
       let tri = null;
@@ -1327,12 +1327,12 @@
       const fee = (typeof WA.injuryState.feeOf === 'function') ? WA.injuryState.feeOf(row.sev) : null;
       if (fee === null) {
         t.disabled = false;
-        toast('暂时查不到这处伤的诊金，本次未扣费。');
+        toast('这处伤不在价目表上，不替你估一个价；本次未扣费，也未治疗。');
         return;
       }
       if (!WA.economy || typeof WA.economy.charge !== 'function') {
         t.disabled = false;
-        toast("暂时无法收取诊金，本次未扣费，也未治疗。");
+        toast("暂时无法收取诊金，不会假装收过。本次未扣费，也未治疗。");
         return;
       }
       // ⑤ 真扣诊金：先扣款再治 —— 扣失败就不治（不许「治了没收钱」）。

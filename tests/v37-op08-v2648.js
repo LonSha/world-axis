@@ -339,7 +339,7 @@ console.log('E 拒收理由');
   a(iNoDoc > 0 && iHeavy > iNoDoc && iFee > iHeavy && iCharge > iFee,
     'E1: 四道闸有次序：没医 → 太重 → 无价 → 扣款（断肢那一档不先收钱）');
 }
-a(JRN.indexOf('surgicalTriage 未装载') >= 0 && JRN.indexOf('不是「你这伤不用治」') >= 0,
+a(JRN.indexOf('没有能下手的人') >= 0 && JRN.indexOf('分诊功能暂不可用') >= 0 && JRN.indexOf('不是「你这伤不用治」') >= 0,
   'E2: 没医 ⇒ 点名「没有能下手的人」，并说清不是「伤不重」');
 a(JRN.indexOf('这地方的手术台关着') >= 0 && JRN.indexOf('关着不等于你的伤不重') >= 0,
   'E3: 分诊关着 ⇒ 说关着（不读成「没医」也不读成「不用治」）');
@@ -348,7 +348,7 @@ a(pFeeGuard(JRN) === true, 'E5: 无价 ⇒ 「不在价目表上，不替你估�
 a(JRN.indexOf("pay.reason === 'cannot-afford'") >= 0 && JRN.indexOf('钱不够：诊金 ') >= 0
   && JRN.indexOf('你身上有 ') >= 0,
   'E6: 没钱 ⇒ 念 want / have / unit 三个数（只说「不够」等于没说）');
-a(JRN.indexOf('economy.charge 未装载') >= 0 && JRN.indexOf('不说「收过了」但钱没动') >= 0,
+a(JRN.indexOf('暂时无法收取诊金') >= 0 && JRN.indexOf('不会假装收过') >= 0,
   'E7: 收款口缺席 ⇒ 明说「不假装收过」，也不动手');
 a(JRN.indexOf('这一处伤不在了') >= 0 && JRN.indexOf('疤还在，但没东西可治') >= 0,
   'E8: 点击时重查：伤不在了 / 已愈，各有自己的话（不认页面渲染期的旧状态）');
@@ -658,6 +658,25 @@ a(pNoPart(JRN) === true, 'H9: 真跑 · 按钮没带部位 ⇒ 说「没带部�
 {
   const j10 = cut(JRN, '      if (!pay || pay.ok !== true) {', '      if (false) {', 'pay-guard');
   a(pNoPayNoTreat(j10) === false, 'N10: 不检查收款结果 ⇒ 没钱也照治 ⇒ H4 变红');
+}
+
+// Missing price/payment must preserve both balances and injuries, not merely show prose.
+function pUnavailablePayment(jsrc, noFee) {
+  const WA = hScene();
+  WA.injuryState.hurt({ who: '玩家', part: 'mainHand', sev: 'laceration' });
+  if (noFee) WA.injuryState.feeOf = function () { return null; };
+  else delete WA.economy.charge;
+  const r = healRun(jsrc, WA, 'mainHand');
+  const row = WA.injuryState.read({ who: '玩家' }).rows[0];
+  return !r.log.err && r.t.disabled === false && row.state === 'hurt'
+    && WA.economy.purse('玩家').amount === 100
+    && said(r).indexOf(noFee ? '不替你估一个价' : '不会假装收过') >= 0;
+}
+a(pUnavailablePayment(JRN, true), 'H10: 无价时不猜价，钱与伤都不动，按钮恢复');
+a(pUnavailablePayment(JRN, false), 'H11: 无收款功能时不假装收过，钱与伤都不动，按钮恢复');
+{
+  const missingGuard = cut(JRN, '      if (fee === null) {', '      if (false) {', 'no-price-runtime');
+  a(!pUnavailablePayment(missingGuard, true), 'N11: 放行无价时同一行为判据必须失败');
 }
 
 console.log('---------------------------------------------');

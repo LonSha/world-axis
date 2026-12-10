@@ -95,15 +95,16 @@ function block(src) {
 }
 {
   const r = render({ engine: { sheet: function () { return { ok: true, enabled: true, total: 0, counts: { people: 0, facts: 0 }, people: [], text: '认知地图读口缺席：shared-awareness 不在场 —— 这是接线缺口，不是「谁都不知道」' }; } } });
-  a(r.html.indexOf('接线缺口') >= 0, 'D12: 引擎自己报接线缺口时，页面照念（不改写成「没人知道」）');
+  a(r.html.indexOf('还没有「谁知道什么」可摊') >= 0 && r.html.indexOf('先有人听说') >= 0
+    && r.html.indexOf('接线缺口') < 0, 'D12: total=0 按 sheet 的空表契约显示引导，不依赖契约外的内部诊断文本');
 }
 {
   const r = render({ noEngine: true });
-  a(r.html.indexOf('engines/knowledge-map.js') >= 0 && r.html.indexOf('接线缺口') >= 0, 'D13: 引擎缺席 ⇒ 点名文件并说接线缺口');
+  a(r.html.indexOf('engines/knowledge-map.js') >= 0 && r.html.indexOf('这项功能暂不可用') >= 0, 'D13: 引擎缺席 ⇒ 点名文件并说接线缺口');
 }
 {
   const r = render({ engine: { sheet: function () { return { ok: true, enabled: false, reason: 'disabled', people: [] }; } } });
-  a(r.html.indexOf('enabled = false') >= 0, 'D14: 关掉 ⇒ 如实说「关掉不等于谁都不知道」');
+  a(r.html.indexOf('在设置里被关掉了') >= 0 && r.html.indexOf('关掉不等于') >= 0, 'D14: 关掉 ⇒ 如实说「关掉不等于谁都不知道」');
 }
 {
   const r = render({ engine: { sheet: function () { throw new Error('boom'); } } });

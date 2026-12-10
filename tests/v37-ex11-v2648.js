@@ -197,7 +197,7 @@ console.log('D 纠偏与留档');
     'D7 读口：载体清零、corrected = true、记账人是乙');
   a(r.claim === '县衙明天封市' && r.proof && r.proof.kind === 'witness',
     'D8 念头本身**留档**（claim 与证据都在 —— 「曾经传过」不许被「已经澄清」抹掉）');
-  a(MC.spread({ id: s.id }).reason === 'corrected', 'D9 纠偏之后再 spread ⇒ corrected（不会死灰复燃）');
+  a(MC.spread({ id: s.id }).reason === 'already-corrected', 'D9 纠偏之后再 spread ⇒ already-corrected（不会死灰复燃）');
   a(MC.correct({ id: s.id, by: '乙', proof: { kind: 'document', ref: 'a' } }).reason === 'already-corrected',
     'D10 二次纠偏 ⇒ already-corrected');
 }

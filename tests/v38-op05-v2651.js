@@ -100,7 +100,7 @@ function render(opt) {
 }
 {
   const r = render({ noProbe: true });
-  a(r.html.indexOf('engines/probe-write.js') >= 0 && r.html.indexOf('接线缺口') >= 0,
+  a(r.html.indexOf('engines/probe-write.js') >= 0 && r.html.indexOf('这项功能暂不可用') >= 0,
     'D5: 写口缺席 ⇒ 点名文件并说接线缺口（不装成「没人可问」）');
 }
 {
@@ -109,11 +109,11 @@ function render(opt) {
 }
 {
   const r = render({ disabled: true });
-  a(r.html.indexOf('enabled = false') >= 0 && r.html.indexOf('关掉不等于') >= 0, 'D7: 关掉 ⇒ 如实说「关掉不等于没人可问」');
+  a(r.html.indexOf('在设置里被关掉了') >= 0 && r.html.indexOf('关掉不等于没人') >= 0, 'D7: 关掉 ⇒ 如实说「关掉不等于没人可问」');
 }
 {
   const r = render({ viewThrows: true });
-  a(r.html.indexOf('读口没给接线态') >= 0 && r.html.indexOf('THREW') < 0, 'D8: 读口抛错 ⇒ 只坏这一节，整页照常');
+  a(r.html.indexOf('这一面暂时没有给出状态说明') >= 0 && r.html.indexOf('THREW') < 0, 'D8: 读口抛错 ⇒ 只坏这一节，整页照常');
 }
 {
   a(['target-unheard', "'missing-fields'", "'owner-absent'", "'disabled'", "'too-many-versions'"]
