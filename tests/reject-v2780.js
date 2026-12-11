@@ -308,12 +308,13 @@ const DEAD = {
     anchor: "if (cur.length >= cfg.maxContracts) { noteFault('contracts-full'); return { ok: false, reason: 'contracts-full', cap: cfg.maxContracts }; }",
     why: 'commission.create: max contracts reached. Needs 24+ existing contracts in state.'
   },
-  'no-budget': {
-    // v2.194.0（U2 批次②）：本码**仍是活的**（不再是死表：传参错位修好之后它才第一次真的可达），
-    //   锚点随现场形态更新 —— 返还体多了 `kind` / `item`（付款方种类与资源项如今都必须显式给）。
-    anchor: "if (!aff) { noteFault('no-budget'); return { ok: false, reason: 'no-budget', kind: pk, principal: principal, item: item, reward: reward }; }",
-    why: 'commission.create: principal cannot afford reward. Needs org.canAfford to return false（付款方确有其人/其势，但那一项资源不够）。'
-  },
+  // v2.654.0（V40 收口）：'no-budget' 已从本死表**移除** —— 它自 V39 EXV39-13 起有可执行见证
+  //   （tests/reject-v2780.js 的 coincidenceBudget 段：pool 置 1 后连花两笔，第二笔如实被拒），
+  //   而「同一个码既在见证表又在死表」会让三集恒等式当场差 1（1157+60+944 = 2161 ≠ 扫描面 2160）。
+  //   这不是新病，是这张表的老形态：v2.194.0 的注释原话就写着「本码**仍是活的**（不再是死表…）」，
+  //   说明当时已判定它可达，只是条目没摘掉；V39 补上见证之后它才第一次**被读数照出来**。
+  //   处置照本表先例（与 tools/contract-scan.js 的 OUT_FACE_OK 摘 'bad-days' 同规）：
+  //   **能跑到的码不许占死表**，登在见证表里才是它的真归因。
   'no-stages': {
     anchor: "if (stages.length < 1) { noteFault('no-stages'); return { ok: false, reason: 'no-stages', have: stages.length, need: 1 }; }",
     why: 'commission.create: zero stages provided. Witnessed by passing empty stages array.'
@@ -9651,7 +9652,97 @@ function runWitness(WA, opts) {
         want('already-live', 'V28 EXV28-12：同一条线接第二次 ⇒ already-live（不重复占版面）');
         trip('already-live', function () { return TS.hook({ id: sd1.id }).reason; });
         want('dropped', 'V28 EXV28-12：放着不跟的线降成噪点，但留一条「你当时没去」的痕 ⇒ dropped');
-        trip('dropped', function () { return TS.drop({ id: sd2.id, force: true }).reason; });
+        trip('dropped', function () { return TS.drop({ id: sd2.id, force: true, reason: 'no-traction' }).reason; });
+        // ── V40 EXV40-09：降级必须带理由码（码表真源在 thread-drop-reason） ──
+        want('missing-drop-reason', 'V40 EXV40-09：降级不说为什么 ⇒ missing-drop-reason（缺码拒收，不静默改 stage）');
+        trip('missing-drop-reason', function () { return TS.drop({ id: sd2.id, force: true }).reason; });
+        want('unknown-drop-reason', 'V40 EXV40-09：理由码不在码表里 ⇒ unknown-drop-reason（不设兜底码）');
+        trip('unknown-drop-reason', function () { return TS.drop({ id: sd2.id, force: true, reason: 'bored' }).reason; });
+        want('reason-table-absent', 'V40 EXV40-09：码表读口不在 ⇒ reason-table-absent（拒收必须有可信码表）');
+        trip('reason-table-absent', function () {
+          const keep = WA.threadDropReason; delete WA.threadDropReason;
+          try { return TS.drop({ id: sd2.id, force: true, reason: 'expired' }).reason; }
+          finally { WA.threadDropReason = keep; }
+        });
+        want('unknown-code', 'V40 EXV40-09：码表本身对未知码的判据 ⇒ unknown-code（与 drop 的 unknown-drop-reason 分开）');
+        trip('unknown-code', function () { return WA.threadDropReason.check('bored').reason; });
+        // ── V40 EXV40-10：合并守卫（merge 永远拒收；相关只能 link） ──
+        want('merge-forbidden', 'V40 EXV40-10：两条不同 key 合并 ⇒ merge-forbidden（不因「看起来是同一条」而放行）');
+        trip('merge-forbidden', function () { return WA.threadMergeGuard.merge('threads:t1', 'threads:t2').reason; });
+        want('same-line', 'V40 EXV40-10：与自身合并没有意义 ⇒ same-line');
+        trip('same-line', function () { return WA.threadMergeGuard.merge('threads:t1', 'threads:t1').reason; });
+        want('linked', 'V40 EXV40-10：相关性用双向 link 记（两侧原样留着）⇒ linked');
+        trip('linked', function () { return WA.threadMergeGuard.link({ a: 'threads:w1', b: 'foreshadow:w2' }).reason; });
+        want('already-linked', 'V40 EXV40-10：同一对重复 link ⇒ already-linked（幂等，账不膨胀）');
+        trip('already-linked', function () { return WA.threadMergeGuard.link({ a: 'threads:w1', b: 'foreshadow:w2' }).reason; });
+        // ── V40 EXV40-11：因果锚只钉第一次 ──
+        want('missing-anchor', 'V40 EXV40-11：钉出处缺线或缺 ref ⇒ missing-anchor');
+        trip('missing-anchor', function () { return WA.threadAnchor.pin({ lineKey: 'threads:t1' }).reason; });
+        want('pinned', 'V40 EXV40-11：第一次钉出处 ⇒ pinned');
+        trip('pinned', function () { return WA.threadAnchor.pin({ lineKey: 'threads:wit', ref: 'ev_1', kind: 'event' }).reason; });
+        want('already-pinned', 'V40 EXV40-11：已钉过再钉 ⇒ already-pinned（不许改写出处）');
+        trip('already-pinned', function () { return WA.threadAnchor.pin({ lineKey: 'threads:wit', ref: 'ev_2', kind: 'event' }).reason; });
+        // ── V40 EXV40-18：线导出（索引抛错 / 索引说不出理由，两者都与「线轴是空的」分开） ──
+        want('index-throw', 'V40 EXV40-18：线轴索引抛错 ⇒ index-throw（带原文，不落成空态）');
+        trip('index-throw', function () {
+          const keep = WA.threadIndex;
+          WA.threadIndex = { build: function () { throw new Error('boom'); } };
+          try { return WA.threadExport.build().reason; }
+          finally { WA.threadIndex = keep; }
+        });
+        want('index-unavailable', 'V40 EXV40-18：索引答了 ok:false 又给不出理由 ⇒ index-unavailable（不冒充导出了）');
+        trip('index-unavailable', function () {
+          const keep = WA.threadIndex;
+          WA.threadIndex = { build: function () { return { ok: false }; } };
+          try { return WA.threadExport.build().reason; }
+          finally { WA.threadIndex = keep; }
+        });
+        // ── V40 EXV40-12/16：回执归一 + 统一结算口 ──
+        want('op-absent', 'V40 EXV40-12：回执缺 op ⇒ op-absent（不猜这是哪一种写）');
+        trip('op-absent', function () { return WA.threadReceipt.of('', 'threads:t1', { ok: true }).code; });
+        want('result-absent', 'V40 EXV40-12：写口没给结果 ⇒ result-absent（不是「失败了」，是「没答」）');
+        trip('result-absent', function () { return WA.threadReceipt.of('close', 'threads:t1', null).code; });
+        want('no-code', 'V40 EXV40-12：拒收却不说理由 ⇒ no-code（不洗成 unknown）');
+        trip('no-code', function () { return WA.threadReceipt.of('close', 'threads:t1', { ok: false }).code; });
+        want('line-unknown', 'V40 EXV40-16：账名不在四本私账里 ⇒ line-unknown（不按「看着像」猜一本）');
+        trip('line-unknown', function () { return WA.threadSettle.settle({ lineKey: 'nope:1', op: 'close' }).code; });
+        want('op-unsupported', 'V40 EXV40-16：一本账只认一个 op ⇒ op-unsupported（四种语义不压成一个词）');
+        trip('op-unsupported', function () { return WA.threadSettle.settle({ lineKey: 'threads:t1', op: 'dissolve' }).code; });
+        want('owner-absent', 'V40 EXV40-16：写口未装载 ⇒ owner-absent（不是「结算失败」）');
+        trip('owner-absent', function () {
+          const keep = WA.threads; delete WA.threads;
+          try { return WA.threadSettle.settle({ lineKey: 'threads:t1', op: 'close' }).code; }
+          finally { WA.threads = keep; }
+        });
+        want('owner-throw', 'V40 EXV40-16：写口抛错 ⇒ owner-throw（带原文，不吞成未知）');
+        trip('owner-throw', function () {
+          const keep = WA.threads; WA.threads = { resolve: function () { throw new Error('boom'); } };
+          try { return WA.threadSettle.settle({ lineKey: 'threads:t1', op: 'close' }).code; }
+          finally { WA.threads = keep; }
+        });
+        want('receipt-absent', 'V40 EXV40-16：回执归一器缺席 ⇒ receipt-absent（少了它只能长第二套码）');
+        trip('receipt-absent', function () {
+          const keep = WA.threadReceipt; delete WA.threadReceipt;
+          try { return WA.threadSettle.settle({ lineKey: 'threads:t1', op: 'close' }).code; }
+          finally { WA.threadReceipt = keep; }
+        });
+        // ── V40 EXV40-19：线迹反查（没给对象 ≠ 没有关联） ──
+        want('name-absent', 'V40 EXV40-19：反查人却没给名字 ⇒ name-absent（不是「谁都不牵涉」）');
+        trip('name-absent', function () { return WA.threadTrace.byPerson('').reason; });
+        want('place-absent', 'V40 EXV40-19：反查地点却没给地点 ⇒ place-absent（不是「这里没有线」）');
+        trip('place-absent', function () { return WA.threadTrace.byPlace('').reason; });
+        // ── V40 EXV40-06/07：线变更不给窗口、线摘要缺线轴 —─
+        want('no-window', 'V40 EXV40-06：线变更不给 round/since ⇒ no-window（不拿「最近改的」冒充「本轮动的」）');
+        trip('no-window', function () { return WA.threadChurn.build().reason; });
+        want('index-absent', 'V40 EXV40-07：线摘要的线轴读口缺席 ⇒ index-absent（不是「没有线」）');
+        trip('index-absent', function () {
+          const keep = WA.threadIndex; delete WA.threadIndex;
+          try { return WA.threadDigest.build().reason; }
+          finally { WA.threadIndex = keep; }
+        });
+        // ── V40 EXV40-15：线冷却不给轮次 ─
+        want('round-absent', 'V40 EXV40-15：线冷却不给 round ⇒ round-absent（不拿「哪轮都没动」冒充「该冷了」）');
+        trip('round-absent', function () { return WA.threadCooldown.view({}).reason; });
         want('need-two-ids', 'V28 EXV28-12：交汇需要两条不同的线 ⇒ need-two-ids');
         trip('need-two-ids', function () { return TS.collide({ a: 'x', b: 'x' }).reason; });
         const sd3 = TS.sprout({ source: { type: 'trace', ref: 't1' }, title: '账本上的旧痕', hook: '账本里多了一笔没人认的支出' });
@@ -10006,13 +10097,13 @@ function runWitness(WA, opts) {
         want('no-consequence', 'V28 EXV28-15：当初没写下「放着不管会怎样」⇒ no-consequence（现在补就是编事实）');
         trip('no-consequence', function () {
           const b = TS2.sprout({ source: { type: 'promise', ref: 'p_rec1' }, title: '没留后果的线', hook: '说了却没记' });
-          TS2.drop({ id: b.id, force: true });
+          TS2.drop({ id: b.id, force: true, reason: 'no-traction' });
           return TS2.recover({ id: b.id }).reason;
         });
         want('recovered', 'V28 EXV28-15：拾回只拿到后果，且明说不能回到那个岔口 ⇒ recovered');
         trip('recovered', function () {
           const c = TS2.sprout({ source: { type: 'trace', ref: 't_rec1' }, title: '放下的那条线', hook: '当时没去', ifIgnored: '那条船载的人再没回来' });
-          TS2.drop({ id: c.id, force: true });
+          TS2.drop({ id: c.id, force: true, reason: 'no-traction' });
           return TS2.recover({ id: c.id }).reason;
         });
       } finally {

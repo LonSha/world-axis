@@ -302,6 +302,71 @@
     return '（本面名额：' + parts.join('；')
       + '。未列出不等于没有——还在登记表上；名额只截断不筛选，不改任何既有事实）';
   }
+  /**
+   * 只读投影：悬案的**逐案明细**（v2.654.0 · V40 OPV40-01）。
+   *   为什么需要：`threadStat()` 只给计数，玩家面/作者面要答「哪几桩、各几条线索、证据偏哪边、
+   *   最近一条是什么」；而引擎此前零 list 导出（本仓纪律是「零消费能力当场删」——
+   *   现在有了真消费方，才补这一口，不是为了对称补 API）。
+   *
+   * 边界（全是否定式）：
+   *   1 **只读**：不写 store、不动 stat 的写计数器、不返回存档行的引用（逐字段浅拷贝）。
+   *   2 **不裁决**：净分只是 `Σ支持权重 − Σ反驳权重`，与 `converge()` 同一口径；
+   *      这里**不**说「所以是他」——排序与结论都不是本函数的活。
+   *   3 **不静默截断**：超 cap 如实报 `truncated` 与 `hidden`，未列出的不等于没有。
+   *   4 排序：还在查的在前（open → stalled → resolved → abandoned），同档按 updatedAt 降序；
+   *      「先列结案的」会让玩家以为案子都破了。
+   */
+  function listView(opt) {
+    const o = (opt && typeof opt === 'object') ? opt : {};
+    const capRaw = Number(o.cap);
+    const cap = (Number.isFinite(capRaw) && capRaw > 0) ? Math.min(64, Math.floor(capRaw)) : 16;
+    let all;
+    try { all = list().slice(); } catch (e) { return { ok: false, reason: 'store-unavailable' }; }
+    const rank = { open: 0, stalled: 1, resolved: 2, abandoned: 3 };
+    const picked = all.filter(function (t) {
+      return t && typeof t === 'object' && typeof t.question === 'string' && t.question;
+    }).sort(function (a, b) {
+      const ra = rank[a.status] == null ? 9 : rank[a.status];
+      const rb = rank[b.status] == null ? 9 : rank[b.status];
+      if (ra !== rb) return ra - rb;
+      return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+    });
+    const rows = picked.slice(0, cap).map(function (t) {
+      const leads = Array.isArray(t.leads) ? t.leads : [];
+      let support = 0, refutes = 0, strongest = 0;
+      leads.forEach(function (l) {
+        const w = Number(l && l.weight);
+        const weight = Number.isFinite(w) ? w : 0;
+        if (l && l.polarity === 'refutes') refutes += weight; else support += weight;
+        if (weight > strongest) strongest = weight;
+      });
+      const last = leads.length ? leads[leads.length - 1] : null;
+      return {
+        id: String(t.id || ''),
+        question: t.question,
+        subject: String(t.subject || ''),
+        status: String(t.status || 'open'),
+        leadCount: leads.length,
+        support: support,
+        refutes: refutes,
+        net: support - refutes,
+        strongest: strongest,
+        lastLead: last ? String(last.claim || '') : '',
+        lastLeadSource: last ? String(last.source || '') : '',
+        lastLeadReliability: last ? String(last.reliability || '') : '',
+        stalledReason: String(t.stallReason || '')
+      };
+    });
+    const counts = { cases: picked.length, open: 0, stalled: 0, resolved: 0, abandoned: 0, leads: 0 };
+    picked.forEach(function (t) {
+      const k = String(t.status || 'open');
+      if (counts[k] != null) counts[k]++;
+      counts.leads += Array.isArray(t.leads) ? t.leads.length : 0;
+    });
+    return { ok: true, rows: rows, counts: counts, total: picked.length,
+      cap: cap, truncated: picked.length > rows.length, hidden: Math.max(0, picked.length - rows.length) };
+  }
+
   function buildBlock() {
     headRound();
     const cfg = settings(); if (!cfg.enabled || !WA.store) return '';
@@ -324,6 +389,7 @@
     getSettings: settings, setSettings: function (patch) { return saveSettings(Object.assign(settings(), patch || {})); },
     open: open, addLead: addLead, converge: converge, resolve: resolve,
     stall: stall, abandon: abandon, explain: explain, buildBlock: buildBlock,
+    listView: listView,
     threadStat: function () {
       const all = list();
       return { cases: all.length,

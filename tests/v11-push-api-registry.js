@@ -52,24 +52,14 @@ function productSources() {
   });
   return out;
 }
-function stripLiterals(s) {
-  let out = '', i = 0;
-  const n = s.length;
-  while (i < n) {
-    const c = s[i], d = s[i + 1];
-    if (c === '/' && d === '/') { while (i < n && s[i] !== '\n') i++; continue; }
-    if (c === '/' && d === '*') { i += 2; while (i < n && !(s[i] === '*' && s[i + 1] === '/')) i++; i += 2; continue; }
-    if (c === '"' || c === "'" || c === '`') {
-      const q = c; i++;
-      while (i < n) { if (s[i] === '\\') { i += 2; continue; } if (s[i] === q) { i++; break; } i++; }
-      out += '""'; continue;
-    }
-    out += c; i++;
-  }
-  return out;
-}
+// v2.654.0 收口：与 v11-push-api-coverage.js 共用 tests/strip-literals.js（原实现见该文件头注：
+//   模板串 `${…}` 里的嵌套引号会把扫描带偏、吞掉整个文件）。
+const { stripLiterals } = require('./strip-literals.js');
 function liveZeroCall(WA) {
-  const raw = productSources();
+  const rawAll = productSources();
+  // v2.654.0 收口：与 v11-push-api-coverage.js 同一口径 —— 排除作者面板的手动按钮（见该文件头注）。
+  const raw = {};
+  Object.keys(rawAll).forEach(function (f) { if (f !== 'ui/panel.js') raw[f] = rawAll[f]; });
   const srcs = {};
   Object.keys(raw).forEach(function (f) { srcs[f] = stripLiterals(raw[f]); });
   const cand = [];
@@ -245,7 +235,13 @@ function runAll(a) {
     //   （scheduleLoop.tick / trustRepair.tick）⇒ 43 - 6 + 2 = 39。
     //   减少同样必须同步下调本常量，不许悄悄少报；玩家的五个表单入口记在 FORMS 表里
     //   （engines/entry-forms.js 的 invoke 表真调它们 ⇒ 它们本就不该留在「真零调用」表内）。
-    a(s.total === 39, 'v11push: [A10a] 登记总数 == 39（实 ' + s.total + '；v2.620.0 移出 6 条表单面有调用点的裁决 + 补登两台 tick；v2.566.0 移出 followupGate.due；v2.611.0 补登两条）');
+    // v2.654.0 收口跟位：42 → **41**。两笔变化都来自「现场复算看得到的调用点变了」：
+//   · −2：scheduleLoop.tick / trustRepair.tick —— `ui/pages/now-page.js` 在轮次推进后真调它们
+//          （那是**推演面**调用点，不是手动按钮），出表；
+//   · +1：threadSettle.settle —— EXV40-16 线结算统一口，只有作者面板「线结算」按钮调它
+//          （手动面不算「有人在跑它」），按本表口径补裁决。
+//   判据形态不动：仍是「总数 == 现场真零调用集的大小」，A1 与 A10a 互为对照。
+a(s.total === 41, 'v11push: [A10a] 登记总数 == 41（实 ' + s.total + '；v2.653.0 V39 增补两条、v2.654.0 收口 −2/+1）');
     a(sum === s.total, 'v11push: [A10b] 各裁决之和 == 总数（' + sum + ' vs ' + s.total + '）');
   }
 }

@@ -132,7 +132,7 @@ function runAll(assertFn) {
     const prodHit = prod.filter(function (rel) {
       if (rel === c.prov) return false;
       if ((c.allowProd || []).indexOf(rel) >= 0) return false;
-      return rx.test(rd(rel));
+      return rx.test(stripComments(rd(rel)));
     });
     a(prodHit.length === 0, 'B1 ' + c.ns + ' 产品源面零读（除自身外命中：' + (prodHit.join(',') || '无') + '）');
     const testHit = tsts.filter(function (rel) { return rx.test(rd(rel)); });

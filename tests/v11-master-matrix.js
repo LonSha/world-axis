@@ -39,7 +39,7 @@ const MATRIX = [
   { id: 'OPV11-9', gates: ['tests/dead-export-gate.js', 'tests/version-surface-gate-v2185.js'], cmd: ['tools/gen-error-codes.js', '--check'], note: '拒收码 / 死面账本 / 版本面' },
   { id: 'EXV11-1', lock: 'v11-pages-cats.js', shared: true, src: [['renderBootDesk', '开局页渲染器'], ['wa-boot-out', '开局回执出口'], ['installSample', '一键开局真写口']], note: '开局工作台' },
   { id: 'EXV11-2', lock: 'v11-vacuum-board.js', shared: true, src: [['真空诊断', '真空诊断看板'], ['snapshotState', '五态来源'], ["'no-session'", 'no-session 态'], ["'no-facts'", 'no-facts 态'], ["'fault'", 'fault 态'], ["'off'", 'off 态'], ["'live'", 'live 态']], note: '世界真空诊断看板（源码级）' },
-  { id: 'EXV11-3', lock: 'v11-l3-registry.js', shared: true, src: [['renderDriveDesk', '驱动页渲染器'], ['wa-drive-view', '逐台读数按钮']], shared: true, note: '轮次驱动台（分级裁决复用，页面侧源码级）' },
+  { id: 'EXV11-3', lock: 'v11-l3-registry.js', shared: true, src: [['renderDriveDesk', '驱动页渲染器'], ['wa-drive-view', '逐台读数按钮'], ['驱动名单', '登记名单计数口径'], ['每轮零参尝试', '实际每轮调用计数口径']], shared: true, note: '轮次驱动台（分级裁决复用，页面侧源码级）' },
   { id: 'EXV11-4', lock: 'v11-pending-state.js', shared: true, src: [['emptyDrill', '待办空态下钻'], ['goPage', '跳页真通道']], shared: true, note: '待办中心真实下钻' },
   { id: 'EXV11-5', lock: 'v11-inject-dualface.js', shared: true, src: [['hosted', '宿主槽位读数'], ['两路一致', '一致性文案']], shared: true, note: '注入双面视图' },
   { id: 'EXV11-6', lock: 'v11-snapshot-viewer.js', extra: 'v11-fold-witness.js', src: [['buildWorldSnapshot', '快照真源'], ['wasPreview', '折叠前见证'], ['nowPreview', '折叠后见证']], note: '世界快照查看器 + 折叠对照' },

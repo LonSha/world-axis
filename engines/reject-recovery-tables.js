@@ -355,6 +355,12 @@
     // v2.524.0（V28 批三·续）：`still-live` 词表判不出档 ——
     //   它说的是「这条线还开着，接着跟就行」，不是拒收一次写入，是**换一个动作**。
     'still-live': { kind: 'adjust-input', why: '这条线还在跑：直接从当前阶段接着跟，不走「拾回」' },
+    // ── v2.654.0（V40 收口）：EXV40-10 合并守卫的唯一无档码 ──
+    //   分词里 `forbid` 在 permanent-reject 词表、`forbidden` 不在 ⇒ 实测 via:'undecided'、kind:null。
+    //   按语义给**永久拒收**：不是瞬时故障，也不是「换两个 key 再试」能解决的 ——
+    //   合并这件事本身被禁止（不可逆：线索/日期/来源会一起没，事后拆不回）。
+    //   出路写在 why 里：要表达「这两条相关」用 link()，两侧原样留着、各留一条指针。
+    'merge-forbidden': { kind: 'permanent-reject', why: '两条线不许合成一条（合并不可逆）—— 想表达「相关」用 link()，不合并' },
   };
   /** 词法碎片（**不是码**）：`reason: 'store-' + String(err)` 这类拼接写法，
    *  扫描面的词法视角只能看到前缀，真码运行期才成形（`store-unavailable` 等）。
@@ -578,6 +584,10 @@
     //   在读数上长得一样 —— 这正是两条必须分开命名的理由。
     'input-limit': { kind: 'adjust-input', why: '这一批判不了：当事人超过 12 人或证据超过 256 条 —— 缩到预算内再看，不能只看前半批' },
     'invalid-participant': { kind: 'adjust-input', why: '当事者写错了（无 id / 重复 id / 角色不在该事件的角色表里）—— 改正登记再来，不要当成未表态' },
+    // ── v2.654.0（V40 收口）：与 NEUTRAL_FACE 同批，键集逐字相同（A7 咬这一条）。
+    //   为什么不给档：`{ present:false, locked:false }` 是**同层模块不在场的读数**，
+    //   不是玩家该去修的请求面（与 no-storyclock / forecaster-absent 同一条边界：本仓不替宿主装依赖）。
+    'flashbulb-absent': { out: true, why: 'memory-entropy:213 flashbulbLock 未装载 ⇒ 闪光灯锁这一格读不出（present:false / locked:false）—— 是环境缺件，不是调用被拒' },
   };
 /* 拒收面冻结快照（v2.203.0 现场实测 740 条）：至少在 `ok:false` 对象里出现过 ——
    *  只有这一面**才配恢复动作**。与现场的逐条一致性由 tests/reject-recovery-lock-v2192.js 核对。
@@ -1304,7 +1314,36 @@
     'missing-proof', 'bad-proof-kind', 'empty-proof-ref', 'owner-rejected', 'no-seeds', 'nothing-to-set', 'already-paid', 'source-closed',
     'target-unheard', 'already-netted', 'maxed', 'not-ready', 'warrant-absent', 'warrant-threw', 'roads-absent', 'geo-absent',
     'haul-risk-absent', 'no-terrain', 'bad-seats', 'bad-stock', 'bad-branches', 'already-split', 'already-rejoined', 'livelihood-absent',
-
+    // ── v2.654.0（V40 收口）：V39/V40 引擎群漏同步的 49 条拒收面码一次入面 ──
+    //   病根与 v2.231.0（49 条）/ v2.624.0（8 条）完全同型：码进了码面口径
+    //   （docs/ERROR_CODES.md 与见证 / 死表 / 基线三账），却**没进本快照** ——
+    //   产品答不出「这个码是不是拒收」，`explain()` 只能给 unknown，
+    //   而面板对一条真被拒的操作配不出恢复动作（B3/B4/B6 自这两批起一直红）。
+    //   来源是 V39/V40 的线程面与市井记忆面引擎群：thread-churn / thread-digest /
+    //   thread-merge-guard / thread-inject-budget / thread-drop-reason / thread-sprout，
+    //   以及 world-promise / stranger-face / anonymous-mass / crowd-contagion /
+    //   witness-pool / rumor-weather / mass-memory / memory-conflict / flashbulb-lock /
+    //   idle-fill / time-density / record-decay / memory-entropy / nostalgia-bias /
+    //   protagonist-gravity / coincidence-budget / consequence-interest / testimony-drift。
+    //   面值一律取 tools/reject-recovery.js 的现场复算（不按名字猜、不手抄）。
+    //   **一条都不写 OVERRIDES**：实测 48 条全部由规则表收住（via:'rule'）；
+    //   唯一无档的 merge-forbidden 显式登记（见 OVERRIDES 段末 —— 合并永远拒收）。
+    //   `absent` 是**面迁移**而非新码：thread-inject-budget.js:206/207 两处 ok:false 站点
+    //   （「这一层没装载 ⇒ 没判，不是没有重复 / 没有该冷的线」）使它从成功面迁入拒收面 ——
+    //   判据是「只要**一处**落在 ok:false 对象里即拒收面」（先例：v2.195.0 no-step /
+    //   v2.221.0 not-registered / v2.231.0 not-holder / v2.620.0 no-text）。
+    //   ⚠ 同批从 SUCCESS_FACE 摘除（A9 三面两两不相交），N4 负控制的锚点改挂 `nothing-to-do`
+    //   —— 锚点跟着字面量走，不是放宽判据。
+    'absent', 'already-broken', 'already-named', 'already-promised', 'already-revoked',
+    'bad-claims', 'bad-count', 'bad-gap', 'bad-mark', 'bad-medium', 'bad-relevance',
+    'bad-scale', 'bad-times', 'group-absent', 'index-absent', 'merge-forbidden',
+    'missing-by', 'missing-crowd', 'missing-emotion', 'missing-face', 'missing-mark',
+    'missing-marks', 'missing-rumor', 'missing-slot', 'missing-tag', 'no-claims',
+    'no-climate', 'no-match', 'no-window', 'none-credible', 'not-tracked', 'over-filled',
+    'reason-table-absent', 'round-absent', 'same-line', 'too-many-claims', 'too-many-crowds',
+    'too-many-events', 'too-many-faces', 'too-many-groups', 'too-many-places',
+    'too-many-promises', 'too-many-rounds', 'too-many-scenes', 'too-many-slots',
+    'too-many-tags', 'turn-unknown', 'unknown-code', 'year-unknown',
   ];
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。
@@ -1312,9 +1351,10 @@
 // ── v2.620.0（V34 收口）：trust-repair 的「无事可做」是**成功面** ──
   //   它出现在 `{ ok:true, reason:'nothing-to-do' }` 里：没有待修的恩怨不是失败，
   //   给它编恢复动作就是造数据（本表头注第 ② 条同理）。
-  //   ⚠ 插在 'absent' 之后、同一行：负控制 N4 的锚点就是 `const SUCCESS_FACE = ['absent', `
-  //   （带尾随空格），把码插在别的行会把那个锚点顶掉，让 N4 报「破坏未生效」。
-  const SUCCESS_FACE = ['absent', 'nothing-to-do', 'all-duplicates', 'already', 'already-consumed', 'already-open',
+  //   ⚠ 负控制 N4 的锚点原本就是 `const SUCCESS_FACE = ['absent', `（带尾随空格）。
+  //   v2.654.0 收口把 `absent` 迁去拒收面（见 REJECT_FACE 段），锚点同批改挂首个元素
+  //   `nothing-to-do` —— 锚点跟着字面量走，不是放宽判据；破坏仍打在这一行同一处。
+  const SUCCESS_FACE = ['nothing-to-do', 'all-duplicates', 'already', 'already-consumed', 'already-open',
     // v2.518.0：story-window 的 `wait` 入口在没有 act 写口可委托时，返回 ok:true 并把窗口挂在
     //   deferred 上（不产生任何完成事实）—— 它是成功面，不是拒收面。
     'waiting-window-held',
@@ -1410,6 +1450,14 @@
     //   但「不重复」本身是成功结论）/ sent（信件已在途）。给它们配恢复动作就是造数据。
     'dup', 'made', 'same-visit', 'sent',
     'denied', 'dispersed', 'probed', 'read', 'requisitioned', 'zero-days',
+    // ── v2.654.0（V40 收口）：thread-anchor / thread-merge-guard 的三条 ok:true 回执入面 ──
+    //   判据同本表：三条每处出现都在 `ok:true` 对象里（现场复算 trueSites = 1 / falseSites = 0）——
+    //     · already-pinned（thread-anchor:66）：这一条线索已经钉在墙上，不用再钉；
+    //     · pinned（thread-anchor:84）：钉上了（回执）；
+    //     · linked（thread-merge-guard:121）：连上了一条「相关」（两端各留指针，不合并）。
+    //   快照缺了它们，`explain()` 只能答 unknown，面板会给「做成了」配一句恢复动作
+    //   —— 正是本面存在要挡住的那类假动作（与 built / quiet / allowed 同一条边界）。
+    'already-pinned', 'linked', 'pinned',
 
   ];
   /** 判不出面冻结快照（v2.192.0 现场实测 53 条），与 NEUTRAL_REVIEW 的键集**必须逐字相同**。 */
@@ -1490,6 +1538,11 @@
     //   「你一次给了 13 个人」与「你把司机和乘客写反了」在读数上长得一样。
     'input-limit', 'invalid-participant',
     'elsewhere-absent', 'needs-rounds', 'no-open-debt', 'pending', 'unchanged', 'unmeasured',
+    // ── v2.654.0（V40 收口）：engines/memory-entropy.js:213 的 flashbulb-absent 入判不出面 ──
+    //   它落在 `return { present: false, locked: false, reason: 'flashbulb-absent' }` ——
+    //   **对象不带 `ok`**（那是「同层模块不在场」的读数，不是调用被拒）故归判不出面，
+    //   并在 NEUTRAL_REVIEW 同批登记（A7 要求两表键集逐字相同）。
+    'flashbulb-absent',
 
   ];
 

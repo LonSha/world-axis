@@ -465,6 +465,81 @@
         + (rows.length > 5 ? '（只列前 5 处，共 ' + rows.length + ' 处）' : '')) + '</p>');
   }
 
+  /** 本页自己的 safe（抛错就回落 —— 不把异常当读数）。world-page 原先没有这个工具。 */
+  function safe(fn, fallback) {
+    try { return fn(); } catch (e) { return fallback; }
+  }
+  /** 玩家名：与 people-page 的 renderClues 同一口径（宿主上下文 name1）。 */
+  function playerName() {
+    return safe(function () {
+      const host = WA.mainWin || window;
+      const c = host.SillyTavern && typeof host.SillyTavern.getContext === 'function'
+        ? host.SillyTavern.getContext() : null;
+      return c && c.name1 ? String(c.name1).trim() : '';
+    }, '');
+  }
+  /** 玩家此刻在哪：只认 whereabouts.of() 里**真有的**地点字段，不猜、不换算。 */
+  function playerPlace() {
+    const nm = playerName();
+    if (!nm || !WA.whereabouts || typeof WA.whereabouts.of !== 'function') return '';
+    const w = safe(function () { return WA.whereabouts.of(nm); }, null);
+    if (!w || typeof w !== 'object') return '';
+    const cands = ['place', 'where', 'location', 'at', 'site'];
+    for (let i = 0; i < cands.length; i++) {
+      const v = w[cands[i]];
+      if (typeof v === 'string' && v.trim()) return v.trim();
+    }
+    return '';
+  }
+  /**
+   * 第十八段（OPV40-08，v2.654.0 追加）：本地的线 —— **不进 IDS**。
+   *
+   *   IDS 是「十七块引擎读口」的锚点清单（既有锁 `player-world-v2631` 钉着 17）；
+   *   本段读的是 `thread-trace.byPlace()` 的按地点反查，与那十七块**不同族**，
+   *   故只追加到页面输出 —— 混进 IDS 会让「十七块」那句断言变成假话。
+   *
+   *   四态各有各的话，且**都不许说成「本地没有线」**：
+   *     · 引擎缺席 → 点名 `engines/thread-trace.js`；
+   *     · 不知道你是谁 / 你在哪 → 报 `unknown`（地点缺失是「没判」，不是「这里没事」）；
+   *     · 四本账都没记「线在哪」→ 明说这一栏空着，且说明不是本地没有线；
+   *     · 有记但没落在你脚下 → 说「N 条线记了地点，没有一条在你脚下」。
+   */
+  function blockLocalLines(ctx) {
+    const TITLE = '本地的线';
+    if (!WA.threadTrace || typeof WA.threadTrace.byPlace !== 'function') {
+      return paint(ctx, TITLE, ctx.empty('无法读取：`engines/thread-trace.js` 未装载 —— 不是「本地没有线」，是这项功能暂不可用。'));
+    }
+    if (!playerName()) {
+      return paint(ctx, TITLE, ctx.empty('不知道你是谁（宿主上下文里没有玩家名）—— 地点缺失，这一面没判：unknown。'));
+    }
+    const where = playerPlace();
+    if (!where) {
+      return paint(ctx, TITLE, ctx.empty('不知道你在哪（行踪账里没记下地点）—— 按地点筛不了，这一面没判：unknown。'));
+    }
+    let r = null, err = '';
+    try { r = WA.threadTrace.byPlace(where); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
+    if (err) return paint(ctx, TITLE, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是「本地没有线」。'));
+    if (!r || typeof r !== 'object') return paint(ctx, TITLE, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是本地没有线。'));
+    if (r.ok !== true) {
+      return paint(ctx, TITLE, ctx.empty('按地点查不成（' + ctx.esc(String(r.reason || '未知')) + '）—— 这一面没判，不是本地没有线。'));
+    }
+    const here = '你在「' + where + '」。';
+    if (!r.matched.length) {
+      if (!r.withKey) {
+        return paint(ctx, TITLE, hint(ctx, here + '四本账（伏笔 / 悬案 / 市井怪谈 / 支线）都没记「线在哪」——'
+          + '这一栏空着，不是本地没有线。'));
+      }
+      return paint(ctx, TITLE, hint(ctx, here + '有 ' + r.withKey + ' 条线记了地点，没有一条落在你脚下'
+        + '（另有 ' + r.unjudged + ' 条连地点都没记）。'));
+    }
+    const body = hint(ctx, here + '这里挂着 ' + r.scanned + ' 条线里的 ' + r.matched.length + ' 条'
+      + (r.withKey < r.scanned ? '（另有 ' + r.unjudged + ' 条连地点都没记，不在这一眼里）' : ''))
+      + listOf(ctx, r.matched.slice(0, 3), function (x) { return x.title || x.lineKey; },
+        function (x) { return [x.owner, x.stageWord]; },
+        { total: r.matched.length });
+    // 窄屏（OPV40-17）：线面统一挂标记，折行规则全仓只有一处（ui/cyberpunk-responsive.js 的 ≤380 块）。
+    return paint(ctx, TITLE, '<div class="wa-line-surface">' + body + '</div>');
+  }
   function page(s, ctx) {
     ctx = ctx || {};
     if (typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
@@ -482,6 +557,7 @@
     html += blockRepair(ctx);
     html += blockV38Faces(ctx);
     html += blockV38Crowd(ctx);
+    html += blockLocalLines(ctx);
     html += '<p class="wj-hint">这一页把城里正在发生、而玩家一直看不到的事摆出来，'
       + '每一块只读一条这一面：不替你算、不替你选、不写世界。</p>';
     return html;

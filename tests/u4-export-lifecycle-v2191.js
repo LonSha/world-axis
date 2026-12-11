@@ -98,7 +98,15 @@ const FIELDS = ['purpose', 'nextConsumer', 'reviewAfter', 'disposition'];
 // v2.653.1 跟位：488 → 486（**下调**，按本锁自己的纪律：「只许减；减少后必须同步下调常量」）。
 //   现场实测 overdue 486，比 488 少 2 —— 本轮清了 2 条到期待复查（不是少报：B2 与 N6 两向都读同一读数，
 //   常量与现场一起降，判据仍然是「恰等于」，不是「≤」）。这是本常量第一次往下走。
-const KNOWN_OVERDUE_DEBT = 486;
+// v2.654.0（R248 · V40 收口）跟位：486 → 511（**上调**，与上一条的下调不同 —— 要说清为什么）。
+//   现场实测 511，比 486 多 25。不是「新增 25 条债」，是 `tools/consumer-types.js --register` 重建时
+//   把 25 条的复查期按本锁自己的派生公式（登记时小版本 + 6）重算回 2.652.0：它们此前在旧表里被
+//   手写成 2.657.0 / 2.660.0，等于**提前免检**。这 25 条全是 settings-registry-only 的
+//   getSettings / setSettings（affectionDecay … memoryWear 十二台）加 injuryState.CAP 一条 data-const，
+//   与既有 344 条 settings-registry-only 同族，追债口也一样（面板设置区渲染该模块）。
+//   所以这一条与 v2.653.1 那条「只许减」的纪律不矛盾：**减要下调常量，增要说明理由且理由不能是「新增了东西」**——
+//   这里是「原先更宽松的复查期被算回真值」，与 dead-export 那次「读数停止替它们遮着」同型。
+const KNOWN_OVERDUE_DEBT = 511;
 
 // ══════════ A. 静态 ══════════
 function runA(A) {

@@ -207,7 +207,19 @@ clr.M.lock({ id: 'a', text: T, emotion: 1 }, 1);
 a(clr.M.clear().ok === true && clr.M.view().count === 0, 'E4: clear 清空且 view 立刻反映');
 const noClock = mk({});
 a(noClock.M.lock({ id: 'nc', text: T, emotion: 1 }).turn === null,
-  'E5: 没给轮号且 clock 取不到 ⇒ turn=null（不编 0：编 0 等于说「刚发生」）');
+  'E5: 没给轮号 ⇒ turn=null（不编 0：编 0 等于说「刚发生」）');
+
+// T39-time-inputs: unknown is not zero; supplied finite numeric values remain valid.
+[undefined, null, '', '   ', false, true, [], {}, NaN, Infinity, 'later', Symbol('unknown')].forEach(function (value, i) {
+  const env = mk({});
+  const got = env.M.lock({ id: 'time-' + i, text: T, emotion: 1 }, value);
+  a(got.ok === true && got.turn === null && env.data.flashbulbLock[0].turn === null, 'T39: unknown turn keeps its missing-time boundary (' + i + ')');
+});
+[0, 12, '12', -1].forEach(function (value) {
+  const got = mk({}).M.lock({ id: 'known', text: T, emotion: 1 }, value);
+  a(got.ok === true && got.turn === Number(value), 'T39: explicit turn retained ' + value);
+});
+a(SRC.indexOf('WA.clock.' + 'turn') < 0, 'T39: nonexistent clock turn interface removed');
 
 // ── N 负控制（破坏后判据必须变红；禁「删行」、禁 || true）────────
 function broken(from, to, label) {

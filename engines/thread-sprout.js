@@ -84,14 +84,21 @@
     stat.sprouted++;
     return { ok: true, reason: wrote ? 'sprouted' : 'sprouted-no-store', id: row.id, source: type };
   }
-  function setStage(id, stage) {
+  function setStage(id, stage, extra) {
     let ok = false;
     try {
       if (WA.store && WA.store.transact) {
         WA.store.transact(function (d) {
           const arr = Array.isArray(d.currents) ? d.currents : [];
           for (let i = 0; i < arr.length; i++) {
-            if (arr[i] && arr[i].id === id) { arr[i].stage = stage; arr[i].at = now(); ok = true; break; }
+            if (arr[i] && arr[i].id === id) {
+              arr[i].stage = stage; arr[i].at = now();
+              // v2.654.0（EXV40-09）：降级理由码随**同一次** transact 落盘（不为它单开第二口写）。
+              if (extra && typeof extra === 'object') {
+                Object.keys(extra).forEach(function (k) { arr[i][k] = extra[k]; });
+              }
+              ok = true; break;
+            }
           }
           return true;
         }, 'threadSprout:' + stage);
@@ -114,12 +121,26 @@
     const s = spec && typeof spec === 'object' ? spec : {};
     const id = String(s.id || '').trim();
     if (!id) return { ok: false, reason: 'missing-id' };
+    // v2.654.0（EXV40-09）：降级必须带理由码。
+    //   码表真源在 `thread-drop-reason`（不写第二份）——表不在就不放行：
+    //   拒收必须有可信码表，否则「带了码」只是一句无人校验的装饰。
+    //   直呼其名（不过中间变量）：契约面才看得见这条依赖 —— 否则删了那张表，出口面门禁一片静默。
+    if (!WA.threadDropReason || typeof WA.threadDropReason.check !== 'function') {
+      return { ok: false, reason: 'reason-table-absent' };
+    }
     const t = seeds().filter(function (c) { return c.id === id; })[0];
     if (!t) return { ok: false, reason: 'seed-missing' };
     // 只允许「不接 N 轮」之后降级：给一条能查的痕迹，不删干净。
     const age = round() - (Number.isFinite(t.born) ? t.born : 0);
     if (age < cfg.dropAfter && s.force !== true) return { ok: false, reason: 'too-early', age: age, need: cfg.dropAfter };
-    if (!setStage(id, '噪点')) return { ok: false, reason: 'write-failed' };
+    const chk = WA.threadDropReason.check(s.reason);
+    if (!chk.ok) {
+      return { ok: false, reason: chk.reason === 'missing-reason' ? 'missing-drop-reason' : 'unknown-drop-reason',
+        got: chk.got, allowed: chk.allowed };
+    }
+    if (!setStage(id, '噪点', { dropReason: chk.code, droppedAt: now(), dropRound: round() })) {
+      return { ok: false, reason: 'write-failed' };
+    }
     let mark = false;
     try {
       if (WA.tracePost && typeof WA.tracePost.post === 'function') {
@@ -128,7 +149,7 @@
       }
     } catch (e) { mark = false; }
     stat.dropped++;
-    return { ok: true, reason: 'dropped', id: id, trace: mark };
+    return { ok: true, reason: 'dropped', id: id, trace: mark, dropReason: chk.code };
   }
   function collide(spec) {
     const s = spec && typeof spec === 'object' ? spec : {};

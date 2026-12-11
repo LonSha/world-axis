@@ -361,9 +361,54 @@
       + knowsBlock(name)
       // v2.648.0（V37 · OPV37-05）：身体 —— 部位级伤情、状态机档位、疤（治好也留着）。
       + bodyBlock(name)
+      // v2.654.0（V40 OPV40-07）：他牵涉哪几条线（只在真有账记了才出这一行）。
+      + traceLineOf(name)
       + tagHtml
       + actHtml + contact
       + '</article>';
+  }
+  // ── v2.654.0（V40 · OPV40-07）：人物页「他牵涉哪几条线」 ────────────────
+  //   反查归 `engines/thread-trace.js`，本页只做两件事：
+  //     ① 先说清「账上到底有没有记这一栏」（一次说清，不逐卡重复）；
+  //     ② 有记才逐卡列出。
+  //   **绝不按名字去标题里找** —— 那是猜（与 v2.647.0 关系网焦点同口径：不按名字子串匹配）。
+  //   为什么先问一次 catalog：四本账现在都没记「牵涉谁」，若二十张卡各写一遍「没记」，
+  //   同一句缺口语被重复二十遍，玩家反而漏读那一句。
+  let __traceCat = null;
+  function traceCat() {
+    if (__traceCat !== null) return __traceCat;
+    if (!WA.threadTrace || typeof WA.threadTrace.catalog !== 'function') { __traceCat = false; return __traceCat; }
+    __traceCat = safe(function () { return WA.threadTrace.catalog(); }, null) || false;
+    return __traceCat;
+  }
+  function traceLineOf(who) {
+    const cat = traceCat();
+    if (!cat || cat.ok !== true) return '';
+    if (!Array.isArray(cat.personOwners) || !cat.personOwners.length) return '';
+    if (typeof WA.threadTrace.byPerson !== 'function') return '';
+    const r = safe(function () { return WA.threadTrace.byPerson(who); }, null);
+    if (!r || r.ok !== true || !Array.isArray(r.matched) || !r.matched.length) return '';
+    const head = r.matched.slice(0, 3).map(function (x) { return esc(x.title || x.lineKey); }).join(' / ');
+    return '<p class="wa-people-threads"><b>牵涉 ' + r.matched.length + ' 条线</b>：' + head
+      + (r.matched.length > 3 ? ' …' : '') + '</p>';
+  }
+  function threadTraceBanner() {
+    const cat = traceCat();
+    if (cat === false) {
+      return '<section class="wa-people-threads-sec" id="wa-v40-trace-absent"><h3>他牵涉哪几条线</h3>'
+        + '<p>引擎缺席（engines/thread-trace.js）—— 这不是「他跟世界无关」，是这一面读不到。</p></section>';
+    }
+    if (!cat || cat.ok !== true) {
+      return '<section class="wa-people-threads-sec" id="wa-v40-trace-unreadable"><h3>他牵涉哪几条线</h3>'
+        + '<p>读不出：' + esc((cat && cat.reason) || 'unknown') + ' —— 这一面没判，不是「谁都不牵涉」。</p></section>';
+    }
+    if (!cat.personOwners.length) {
+      return '<section class="wa-people-threads-sec" id="wa-v40-trace-no-key"><h3>他牵涉哪几条线</h3>'
+        + '<p><b>四本账（伏笔 / 悬案 / 市井怪谈 / 支线）都没记「这条线牵涉谁」</b> —— 所以这一栏空着。</p>'
+        + '<p class="wa-now-note">这不等于「他跟世界无关」：账上只是没记这一栏。本口也不按名字在标题里找 —— 那是猜。</p></section>';
+    }
+    return '<section class="wa-people-threads-sec" id="wa-v40-trace-present"><h3>他牵涉哪几条线</h3>'
+      + '<p>这几本账记了「牵涉谁」：' + esc(cat.personOwners.join(' / ')) + '。逐张人物卡下方列出。</p></section>';
   }
   function renderClues() {
     const player = safe(function () {
@@ -614,6 +659,7 @@
       + '</section>';
   }
   function render() {
+    __traceCat = null;   // 每次重新渲染都重问一次：账可能刚变过
     const s = store();
     const people = s && s.people && typeof s.people === 'object' ? s.people : {};
     const keys = Object.keys(people);
@@ -641,12 +687,34 @@
         ? WA.relationTemp.network() : null;
     }, null);
     const hasNetwork = relation && relation.ok === true && relation.quiet !== true && Array.isArray(relation.rows) && relation.rows.length;
+    let driftBlock = '';
+    if (!WA.testimonyDrift || typeof WA.testimonyDrift.view !== 'function') {
+      driftBlock = '<section class="wa-people-drift" id="wa-v39-drift-absent"><h3>口述漂移</h3><p>引擎缺席（engines/testimony-drift.js）</p></section>';
+    } else {
+      let dv;
+      try { dv = WA.testimonyDrift.view(); } catch (e) { dv = null; }
+      if (!dv || dv.shapeOk !== true) {
+        driftBlock = '<section class="wa-people-drift" id="wa-v39-drift-unreadable"><h3>口述漂移</h3><p>读不出：'
+          + esc((dv && dv.shapeNote) || 'view threw') + '</p></section>';
+      } else if (dv.enabled !== true) {
+        driftBlock = '<section class="wa-people-drift" id="wa-v39-drift-refused"><h3>口述漂移</h3><p>这一轴已关闭（disabled），不是「说法没有变化」。</p></section>';
+      } else {
+        driftBlock = '<section class="wa-people-drift" id="wa-v39-drift-present"><h3>口述漂移</h3>'
+          + '<p>在账 ' + Number(dv.count || 0) + ' 件 · 已偏 ' + Number(dv.drifted || 0)
+          + ' · 暂未偏 ' + Number(dv.clean || 0) + '</p>'
+          + '<label>记载编号 <input class="wa-input" id="wa-v39-drift-id" maxlength="60" placeholder="已登记的口述编号"/></label>'
+          + '<button type="button" class="wa-btn wa-mini" id="wa-v39-drift-trace">看复述轨迹</button>'
+          + '<div class="wa-out" id="wa-v39-drift-out" aria-live="polite"></div></section>';
+      }
+    }
     return '<div class="wa-people-player">'
       + '<header class="wa-people-hero"><div class="wa-people-kicker">人物</div>'
       + '<h2>故事里的人</h2><p>他们如何靠近你，取决于你们一起经历过什么。</p></header>'
       // 结论卡排在卡片墙之前：玩家先知道「谁最不一样、他在追什么」，才去看逐张卡
       //   （顺序反了等于把结论压在细节后面）。空态时不渲染 —— 那一屏由 empty() 独家回答。
       + (cards ? verdictBlock(people, keys) : '')
+      + driftBlock
+      + threadTraceBanner()
       + (cards || empty())
       // v2.647.0（V37 · OPV37-01/02）：关系网与好感走向 —— 两块都排在卡片墙之后：
       //   卡片回答「这个人是谁」，这两块回答「你们之间是什么、往哪走」。

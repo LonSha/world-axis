@@ -123,6 +123,13 @@ function witnessDeclared(root) {
  *   每一条都必须仍处于「有分歧」状态，否则报 stale-exempt（名单会过期）。
  */
 const EXEMPT = {
+  // v2.654.0（V40 收口）：三处同名不同域。**为什么登记而不是改名**：改名会连动三本冻结账本
+  //   （死子面 / UI 绑定 / 死导出）与各引擎自己的版本锚点，而这三对常量本来就住各自的 ns、
+  //   从不互相校验 —— 本表存在的意义就是「同名不同义必须逐条说清」，登记比改名更小、更可复算。
+  //   代价如实记：TRICKS 两条族的词形相近，读源码的人可能以为是同一套（所以理由要写清）。
+  TRICKS: '同名不同义的「改写手法表」：nostalgia-bias=怀旧改写（upgradeWord/dropSoften/appendRemark）、testimony-drift=证词漂移（dropAdverbial/dropHedge/namePronoun）',
+  CODES: '同名不同义的「码表」：diplomacy=外交拒收码、thread-health=线账缺陷码（dup-line/no-ref/stage-out/cap-hit/source-absent）',
+  OWNERS: '同名不同义的「归属表」：lingqi=灵气归属（mama/provider/unknown/user）、thread-deadline=五本线账键 + suspense',
   // v2.182.0（第二批 · O3/O4/O5）：本批三个新模块各带一对同名常量，与既有同级常量**合法地**
   //   指向不同值域 —— 逐条给理由（本表存在的意义就是「同名不同义必须逐条说清」）：
   //     · BANDS：perf-baseline=**性能档**（小局 / 代表性长局 / 容量边缘，判据是存档字节），

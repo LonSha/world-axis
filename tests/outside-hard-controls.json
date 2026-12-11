@@ -130,5 +130,16 @@
   "wa-xd-set-out",
   "wa-xd-set-save",
   "wa-xd-stat",
-  "wa-xd-there"
+  "wa-xd-there",
+  "wa-v39-drift-absent",
+  "wa-v39-drift-unreadable",
+  "wa-v39-drift-refused",
+  "wa-v39-drift-present",
+  "wa-v39-drift-id",
+  "wa-v39-drift-trace",
+  "wa-v39-drift-out",
+  "wa-v40-trace-absent",
+  "wa-v40-trace-unreadable",
+  "wa-v40-trace-no-key",
+  "wa-v40-trace-present"
 ]

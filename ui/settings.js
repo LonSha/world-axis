@@ -1027,6 +1027,28 @@
       + '<div class="wa-dim">「标记回收」= 这一条已经还上了：点完它当场离场，不再占待收名额。</div>'
       + '<div id="wa-set-payoff-out" class="wa-out"></div>';
   }
+  /**
+   * v2.654.0（V40 OPV40-14）「线轴说明」：说明口径，**不给开关**。
+   *
+   * 为什么这里没有开关：一条线不是「可关的玩法」。关掉线轴不会让线消失，
+   * 只会让玩家看不见它 —— 那正好是这一整条计划要治的病（看不见 ≠ 不存在）。
+   * 所以这一格只解释「你会看到什么、这些词从哪来、我们不做什么」。
+   */
+  function threadAxisDocHtml() {
+    const ix = WA.threadIndex;
+    const okIndex = !!(ix && typeof ix.build === 'function');
+    // v2.654.0 收口：本段交付时漏了 `data-wa-lane` —— 动线导航筛不到它（A1 当场报 33 vs 34）。
+    //   车道取 story：与「伏笔台账」同一条（四本私账的说明都归这条动线）。
+    return '<div class="wa-sec" data-wa-lane="story" data-wa-sec="线轴说明">线轴说明</div>'
+      + '<div class="wa-dim">' + (okIndex
+        ? '手札的「线索」页把四本私账并列读出来：伏笔、悬案、市井怪谈、支线。它们各自记在自己的账上，线轴只是并排放，不改任何一本。'
+        : '线轴读口未装载（`engines/thread-index.js` 缺席）—— 这一格只讲口径，读不到东西。')
+      + '</div>'
+      + '<div class="wa-dim">阶段词是各自账上的原词（比如「埋下」「还在查」「候选」），不是统一刻度 —— 所以四条线的「进行中」不一定是一回事。</div>'
+      + '<div class="wa-dim">你能看见的是：有几条、各是什么、到哪一步、还有多久到期、你在这条线上是亲见还是听说。</div>'
+      + '<div class="wa-dim">这里不估概率，也不列「一共有多少条分支」：概率不可复算（同一个存档重放两次会不一样），分支全集要作者替玩家决定。这两件事本作一律不做。</div>'
+      + '<div class="wa-dim">线也不会被合并：两条线各自留着，只允许加一条「这两条相关」的指针。</div>';
+  }
   function playerSettingsHtml() {
     let b = {};
     try { b = WA.backstage && typeof WA.backstage.getSettings === 'function' ? WA.backstage.getSettings() : {}; } catch (e) {}
@@ -1057,6 +1079,8 @@
       + contentPrefsBlocksHtml()
       // v2.648.0（OPV37-17）：我常用什么 / 我从不打开什么（只报不改）。
       + usageWhatIUseHtml()
+      // v2.654.0（OPV40-14）：线轴说明 —— 只解释口径，不给开关。
+      + threadAxisDocHtml()
       + '<div class="wa-set-row"><label for="wa-set-simple-mode">世界节奏</label><select id="wa-set-simple-mode" class="wa-input" data-wa-simple="simulationMode">'
       + '<option value="light"' + (mode === 'light' ? ' selected' : '') + '>悠闲</option>'
       + '<option value="balanced"' + (mode === 'balanced' ? ' selected' : '') + '>自然</option>'

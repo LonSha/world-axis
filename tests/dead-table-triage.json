@@ -1,7 +1,7 @@
 {
  "_note": "死表逐条定性台账（OPV29-14）。action：keep=结构不可达前提仍成立故留着 / del=码已从产品源码消失故从死表删 / wire=接上见证（须真能 trip）。why ≥24 字且不许占位。工具：tools/dead-table-triage.js --write 重建。",
  "_debt": "死表数本轮未下降（52 -> 52）：52 条码在产品源码里仍然每条都有 2-16 处字面量，说明码还在、只是结构不可达；真要下降就得删掉产品源码里的这些码（行为改动），不在优化线授权范围内。故本轮 0 删 0 接、52 条全部定性为 keep 并各带 why。本欠账由 T7 强制：只要 del=0 就必须有这段说明，否则红。",
- "version": "2.645.0",
+ "version": "2.654.0",
  "entries": [
   {
    "key": "act-unavailable",
@@ -158,6 +158,20 @@
    "anchorOk": true
   },
   {
+   "key": "floor-absent",
+   "action": "keep",
+   "why": "engines/event-collision.js rankOf 的缺席分支；score 为 null 时只影响排序，reason 不进返回体｜现场复算：产品源码出现 2 处、锚点仍在",
+   "sourceHits": 2,
+   "anchorOk": true
+  },
+  {
+   "key": "floor-refused",
+   "action": "keep",
+   "why": "engines/event-collision.js rankOf 的拒收回执；同 floor-absent，只影响排序不透传｜现场复算：产品源码出现 2 处、锚点仍在",
+   "sourceHits": 2,
+   "anchorOk": true
+  },
+  {
    "key": "fork-failed",
    "action": "keep",
    "why": "storyChoice.present: branchTree.fork returned failure. Needs branchTree to reject the fork call.｜现场复算：产品源码出现 3 处、锚点仍在",
@@ -190,6 +204,20 @@
    "action": "keep",
    "why": "inst.charter 两道守卫次序相扣：第一道 `seen && !o.replace ⇒ exists` 先返回；第二道 `seen && seen.kind !== kind && !o.replace ⇒ kind-locked` 的输入集合是第一道的子集，故 kind-locked 恒不可达。实测：先 charter(会甲, 公司) 再 charter(会甲, 帮派)，返回 exists 而非 kind-locked。不删：若 exists 的判据将来放宽，它是第一道防线（届时 deadLeak 会提醒它可能复活）。｜现场复算：产品源码出现 3 处、锚点仍在",
    "sourceHits": 3,
+   "anchorOk": true
+  },
+  {
+   "key": "livelihood-absent",
+   "action": "keep",
+   "why": "ui/journal.js 打点回执的兜底初值；WA.livelihood.ledger 在产品导出面恒在且该值只进本地 toast（不透传），产品面不可达｜现场复算：产品源码出现 2 处、锚点仍在",
+   "sourceHits": 2,
+   "anchorOk": true
+  },
+  {
+   "key": "lock-absent",
+   "action": "keep",
+   "why": "engines/event-collision.js lockFit 的缺席分支；reason 只留在 keyOf 的内部 key 上，collide/order 的返回体从不透传｜现场复算：产品源码出现 5 处、锚点仍在",
+   "sourceHits": 5,
    "anchorOk": true
   },
   {
@@ -228,13 +256,6 @@
    "anchorOk": true
   },
   {
-   "key": "no-budget",
-   "action": "keep",
-   "why": "commission.create: principal cannot afford reward. Needs org.canAfford to return false（付款方确有其人/其势，但那一项资源不够）。｜现场复算：产品源码出现 5 处、锚点仍在",
-   "sourceHits": 5,
-   "anchorOk": true
-  },
-  {
    "key": "no-localStorage",
    "action": "keep",
    "why": "life.turnStore（v2.132.0 O19）的「宿主没有 localStorage」出口，在现有设计下**结构上不可达**：进入该行的前提是 `turnCfg()` 已返回 true，而 `turnCfg()` 读的是`settingsBus.read(TURN_REG)` —— 与 `win()` 同一个真源（core/settings-bus.js 全库 10 处统一写作 `(WA.mainWin || window).localStorage`）。宿主没有 localStorage 时，settingsBus 读不到盘、回落登记项的 `def`（`{ crossSession: false }`）⇒ `turnCfg()` 必为 false⇒ `turnStore()` 在**第一行**就以 `disabled` 返回，永远走不到本码。实测（/tmp/wa_probe_nols5.js）：把 `WA.mainWin` 换成 `{}` 后，`settingsBus.read(life 注册项)` 由 `{enabled:true,crossSession:true}` 变为`{enabled:false,maxPeople:4,maxItems:2}`（crossSession 键消失）；另一探针（/tmp/wa_probe_nols4.js，先写盘开双开关再摘掉宿主存储）给出的 tick 仍是`reason:\"disabled\"` —— 两向都指回同一个前置闸。不删：它与 `write-failed` 是**两件事**（「根本没落盘能力」vs「有盘但写失败」），将来若 `turnCfg()` 改为读缓存/内存镜像（不再依赖宿主存储），它是第一道防线；届时本门禁会以 deadLeak 提醒「该码可能复活」。｜现场复算：产品源码出现 3 处、锚点仍在",
@@ -270,6 +291,13 @@
    "anchorOk": true
   },
   {
+   "key": "no-taboo",
+   "action": "keep",
+   "why": "engines/era-shift.js tabooColumn 的兜底初值；EPOCHS 四个纪元的 taboo 全部有值，产品面无分支能产出它｜现场复算：产品源码出现 2 处、锚点仍在",
+   "sourceHits": 2,
+   "anchorOk": true
+  },
+  {
    "key": "not-approved",
    "action": "keep",
    "why": "operations.enact: decision not in approved state. Needs pending/rejected decision.｜现场复算：产品源码出现 6 处、锚点仍在",
@@ -288,6 +316,13 @@
    "action": "keep",
    "why": "operations.handover: caller is not current owner. Needs wrong fromPerson.｜现场复算：产品源码出现 4 处、锚点仍在",
    "sourceHits": 4,
+   "anchorOk": true
+  },
+  {
+   "key": "nothing-to-set",
+   "action": "keep",
+   "why": "engines/payoff-deadline.js deadline() 的兜底档：走到该行时 targets 必非空（空则已 unknown-seed 返回），而每条 target 要么进 set、要么进 skipped ⇒ 两者不可能同时为空｜现场复算：产品源码出现 2 处、锚点仍在",
+   "sourceHits": 2,
    "anchorOk": true
   },
   {

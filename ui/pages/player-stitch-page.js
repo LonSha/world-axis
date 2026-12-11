@@ -1,5 +1,5 @@
 /**
- * WorldAxis ui/pages/player-stitch-page.js — 玩家「铺陈」页（v2.644.0，R328）
+ * WorldAxis ui/pages/player-stitch-page.js — 玩家「铺陈」页（v2.644.0，R328；v2.654.0 OPV40-11 加支线明细）
  *
  * ── 它治什么 ──────────────────────────────────────────────
  *   前面几页接的是「发生了什么」（现状、来路、推演出来的可能）；
@@ -31,7 +31,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.645.0';
+  const VERSION = '2.654.0';
   function absenceOf(nsName, file) {
     const ns = WA[nsName];
     if (!ns) return '`' + file + '` 未装载';
@@ -89,6 +89,52 @@
       ['挑过', st.picks], ['走过步', st.steps]
     ]) + refusedLine(ctx, st));
   }
+  /** 支线三栏逐条（OPV40-11）：候选 / 进行中逐条列；噪点只报数量。
+   *  为什么不列噪点：噪点是被筛掉的引子（从来没成为世界里的线），
+   *  把它们摊到玩家面前等于把作者丢掉的想法当事实讲；数量是事实，内容是剧透。
+   *  逐栏 cap 5：手札一屏放得下，超出如实说「另有 N 条未列出」。
+   */
+  const SPROUT_CAP = 5;
+  function sproutList(ctx, list, emptyText) {
+    const arr0 = Array.isArray(list) ? list.filter(function (t) { return t && typeof t === 'object'; }) : [];
+    if (!arr0.length) return hint(ctx, emptyText);
+    const shown = arr0.slice(0, SPROUT_CAP);
+    let html = '<ul class="wj-list">';
+    shown.forEach(function (t) {
+      const title = String(t.title || t.hook || '（未命名）');
+      const tail = [];
+      if (t.hook && String(t.hook) !== title) tail.push('钩子：' + String(t.hook));
+      if (t.cost) tail.push('代价：' + String(t.cost));
+      html += '<li>' + ctx.esc(title)
+        + (tail.length ? ' <span class="wa-dim">' + ctx.esc(tail.join(' · ')) + '</span>' : '')
+        + '</li>';
+    });
+    html += '</ul>';
+    if (arr0.length > shown.length) {
+      html += hint(ctx, '另有 ' + (arr0.length - shown.length) + ' 条未列出（这一屏每栏只列 ' + SPROUT_CAP + ' 条）。');
+    }
+    return html;
+  }
+  /** 四态分明：读口缺席 / 返回非对象 / 抛错 / 读到空，各自说清，不落成同一个空态。 */
+  function sproutDetail(ctx) {
+    if (!WA.threadSprout || typeof WA.threadSprout.view !== 'function') {
+      return hint(ctx, '支线明细读口缺席（WA.threadSprout.view 未导出）—— 上面的计数不是明细。');
+    }
+    let v = null, err = '';
+    try { v = WA.threadSprout.view(); } catch (e) { err = errOf(e); }
+    if (err) return hint(ctx, '支线明细读数失败（' + ctx.esc(err) + '）—— 这不是「没有枝」。');
+    if (!v || typeof v !== 'object') {
+      return hint(ctx, '支线明细读口在场但没给出三栏（view() 返回非对象）—— 这不是「没有枝」。');
+    }
+    const noise = Array.isArray(v.noise) ? v.noise : [];
+    return hint(ctx, '候选（还没上钩）')
+      + sproutList(ctx, v.candidates, '现在没有候着的枝。')
+      + hint(ctx, '进行中')
+      + sproutList(ctx, v.live, '现在没有正在跑的枝。')
+      + (noise.length
+        ? hint(ctx, '另有 ' + noise.length + ' 条被筛掉的引子（不会成为线，按边界只报数量）。')
+        : hint(ctx, '还没有被筛掉的引子。'));
+  }
   function blockSprout(ctx) {
     const cf = BLOCKS[1];
     const a = absenceOf(cf.ns, cf.file);
@@ -106,7 +152,7 @@
       ['发出', st.sprouted], ['钩住', st.hooked], ['收了', st.closed]
     ]) + (Number(st.dropped) > 0
       ? hint(ctx, '放弃过 ' + nz(st.dropped) + ' 枝（枝自己灭了，不是被拒收）。')
-      : hint(ctx, '还没有枝被放弃。')) + refusedLine(ctx, st));
+      : hint(ctx, '还没有枝被放弃。')) + refusedLine(ctx, st) + sproutDetail(ctx));
   }
   function blockMotif(ctx) {
     const cf = BLOCKS[2];

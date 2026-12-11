@@ -21,6 +21,16 @@
  *      不说「没跑过」—— 这两件事在账面上完全不同（本页八台都有总开关，与「世道」页正相反）；
  *   ④ **esc/sec/empty 由 ui/journal.js 注入**，本页不自带兜底。
  *
+ * ── 第九段（v2.654.0 追加 · OPV40-13）──────────────────────────────
+ *   上面八块读的是**宿主管道**（各自 stat()），第九段「线账健康」读的是
+ *   **世界里的线**（`engines/thread-health.js` 的 `scan()`）。两者刻意**不同族**：
+ *   本段不进 BLOCKS / IDS / FILES —— 那三样是「八条宿主管道」的锚点清单，
+ *   混进去会让那份清单变成假话。本段也不折算健康分，只逐类点名五类账面缺陷
+ *   （重复 lineKey / 没编号 / 阶段词表外 / 超上限 / 缺席源），并单列
+ *   `unjudged[]`（哪几本账本口不替它判阶段）。
+ *   判不出来时它说「这一面没判」，**绝不说「线都健康」**（没判 ≠ 没病）。
+ *   自述 VERSION 仍写 2.634.0：那是 R319 立页时钉住的戳，功能追加不改这枚戳。
+ *
  * ── 刻意不做 ───────────────────────────────────────────────────────
  *   · 不把计数换算成「健康分」：分数会掩盖是哪一条管道在拒收；
  *   · 不把 lastReason 翻译成人话：拒收码原样念，念不懂比念错好；
@@ -174,12 +184,63 @@
       ['扫过', st.scans], ['命中的', st.hits], ['上屏的', st.rendered]
     ]) + refusedLine(ctx, st));
   }
+  /**
+   * 第九段（OPV40-13，v2.654.0 追加）：线账健康 —— **与上面八块不同族**。
+   *
+   *   上面八块各读一条宿主管道的 `stat()`；本段读的是 `engines/thread-health.js`
+   *   的 `scan()`，判的是**世界里的线**（不是宿主管道）。
+   *   刻意**不进 BLOCKS / IDS / FILES**：那三样是「八条宿主管道」的锚点清单，
+   *   本段混进去会让那份清单变成假话（读的不是同一类东西）。
+   *
+   *   四态与八块同款，但判据不同：
+   *     · 引擎缺席 → 点名 `engines/thread-health.js`，说这项功能暂不可用；
+   *     · `ok:false` → 说「这一面没判」，**绝不说「线都健康」**（没判 ≠ 没病）；
+   *     · 干净 → 明说「五类缺陷一条都没有」（这是判过之后的证词）；
+   *     · 有病 → 逐类念数量 + 点名头几条，**不折算分数**。
+   *   另有 `unjudged[]`：那几本账一行都认不出阶段词，本段明说「不归本口判」，
+   *   并说明本口不造第二份阶段表 —— 这是「没判」，不是「都对」。
+   */
+  function blockLineHealth(ctx) {
+    const TITLE = '线账健康';
+    if (!WA.threadHealth || typeof WA.threadHealth.scan !== 'function') {
+      return paint(ctx, TITLE, ctx.empty('无法读取：`engines/thread-health.js` 未装载 —— 不是线都健康，是这项功能暂不可用。'));
+    }
+    let r = null, err = '';
+    try { r = WA.threadHealth.scan({ cap: 200 }); } catch (e) { err = errOf(e); }
+    if (err) return paint(ctx, TITLE, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是线都健康。'));
+    if (!r || typeof r !== 'object') return paint(ctx, TITLE, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是线都健康。'));
+    if (r.ok !== true) {
+      return paint(ctx, TITLE, ctx.empty('线轴读不出来（' + ctx.esc(nz(r.reason)) + '）—— 这一面没判，不是没病。'));
+    }
+    const c = r.counts || {};
+    let body = nums(ctx, [
+      ['扫过的线', r.scanned],
+      ['重复的', c.dupLine],
+      ['没编号的', c.noRef],
+      ['阶段词表外的', c.stageOut],
+      ['超上限的', c.capHit],
+      ['缺席的源', c.absent]
+    ]);
+    if (r.clean === true) {
+      body += hint(ctx, '五类缺陷一条都没有。');
+    } else {
+      const head = (Array.isArray(r.faults) ? r.faults : []).slice(0, 3).map(function (f) {
+        return nz(f.lineKey || f.owner) + '（' + nz(f.code) + '）';
+      });
+      body += hint(ctx, '五类缺陷合计 ' + nz(r.total) + ' 条。头几条：' + (head.length ? head.join(' / ') : '（没有可点名的）'));
+    }
+    const uj = Array.isArray(r.unjudged) ? r.unjudged : [];
+    if (uj.length) {
+      body += hint(ctx, '这几本账的阶段不归本口判：' + uj.join(' / ') + ' —— 本口不造第二份阶段表。');
+    }
+    return paint(ctx, TITLE, '<div class="wa-line-surface">' + body + '</div>');
+  }
   const PAINTERS = [blockBatch, blockThrottle, blockProv, blockReceipt, blockPin, blockTimeline, blockDegrade, blockHints];
   function page(s, ctx) {
     if (!ctx || typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
       return '<section class="wj-sec"><h3>「底账」这一页缺席</h3><p>页面未能加载（esc / sec / empty）—— 这不是底账不存在，是页面未能加载完整。</p></section>';
     }
-    return PAINTERS.map(function (p) { return p(ctx); }).join('');
+    return PAINTERS.map(function (p) { return p(ctx); }).join('') + blockLineHealth(ctx);
   }
   WA.playerLedgerPage = {
     VERSION: VERSION,

@@ -157,7 +157,10 @@ function runCore() {
   // 本轮收口（first-run-ui-v2271 C1–C13）：开局引导那一格抽成 firstRunBlockHtml()，
   //   两处模式（玩家 / 开发者）共用 ⇒ 源码多出 1 处字面量（另一处是 firstRun 未加载的兜底分支），
   //   28→29；开发者模式运行时仍是 24 段（共用块只渲染一次，不是叠两份）。
-  assert(secDivCount === 33, 'A3 源码字面量 wa-sec 恰 33 处（运行时 28 段 + 4 分支块备用标注 + 1 处共用块兜底）');
+  // v2.654.0 收口跟位：33 → 34（V40 OPV40-14 的「线轴说明」新段）。
+  //   本判据要钉的是「每处 wa-sec 都有配套标注、且数量跟着段数涨」——新段当时漏了
+  //   data-wa-lane（A1 首跑即红），已补；这里只是把同一个数跟到现场。
+  assert(secDivCount === 34, 'A3 源码字面量 wa-sec 恰 34 处（运行时 29 段 + 4 分支块备用标注 + 1 处共用块兜底）');
   eq((SET_SRC.match(/const LANES = \[/g) || []).length, 1, 'A4 LANES 表定义恰 1 处（单一真源）');
   eq((SET_SRC.match(/function laneNavHtml\(\)/g) || []).length, 1, 'A5 laneNavHtml 定义恰 1 处');
   eq((SET_SRC.match(/function laneApply\(rootEl, lane\)/g) || []).length, 1, 'A6 laneApply 定义恰 1 处');

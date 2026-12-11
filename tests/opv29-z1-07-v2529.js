@@ -47,7 +47,8 @@ a(secCount <= ENG_MAX_SECS, 'A1b 诊断节数在上限内（实 ' + secCount + '
 //   2692 是 v2.59x–v2.624 之间各批把新引擎登记进来时长出来的，2769 是 v2.625–v2.645
 //   又长出来的 77 行（MODULE_EXPORTS / OPTIONAL_EXPORTS / UI_BINDINGS 三张表一起长）。
 //   本条只钉「表体量 = 现场值」这一件事：数变了就红，逼人重算并写清为什么变。
-a(lines(TAB) === 2778, 'A2 表体量（实 ' + lines(TAB) + ' 行 = 2778（v2.645.0 收口跟位；+9 = OPTIONAL_EXPORTS 补登 11 张玩家页的三行注释与两行键名）；v2.542.21 登记 json-repair 时 +4；v2.566.0 补登三台首帧面引擎 +12、技术债去重 -34、守卫表补 9 枚 id +10', lines(TAB));
+// v2.654.0 收口跟位：2778 → **2939**（V37~V40 四批逐批补登：BUG 表 + 守卫表 + 三张导出面一起长）。
+a(lines(TAB) === 2939, 'A2 表体量（实 ' + lines(TAB) + ' 行 = 2778（v2.645.0 收口跟位；+9 = OPTIONAL_EXPORTS 补登 11 张玩家页的三行注释与两行键名）；v2.542.21 登记 json-repair 时 +4；v2.566.0 补登三台首帧面引擎 +12、技术债去重 -34、守卫表补 9 枚 id +10', lines(TAB));
 const tabSrc = RD(TAB);
 const namedFns = (tabSrc.match(/function\s+[A-Za-z_$]/g) || []).length;
 const iifes = (tabSrc.match(/\(function\s*\(\)/g) || []).length;
@@ -68,15 +69,18 @@ const T0 = ctx0.window.WorldAxis.toolDiagTables || {};
 // v2.584.0 跟位：578 → 579（attireState 入册）。
 // v2.645.0 收口跟位：702 → 724（现场）。同一条病的第二跳：v2.584 之后逐批登记，
 //   每登一批引擎就多几条；本条钉的是「生效键条数 = 现场值」，不是「永远 578」。
-a(T0.MODULE_EXPORTS && Object.keys(T0.MODULE_EXPORTS).length === 724,
-  'A4a MODULE_EXPORTS 724 条（v2.645.0 收口跟位 702 → 724；v2.542.21 起 jsonRepair 入册，实 ' + (T0.MODULE_EXPORTS ? Object.keys(T0.MODULE_EXPORTS).length : 'null') + '；v2.542.21 起 jsonRepair 入册；v2.566.0 补登三台首帧面引擎 575→578、去重后字面量同数）');
+// v2.654.0 收口跟位：724 → **806**（四批新增导出面登记）。
+a(T0.MODULE_EXPORTS && Object.keys(T0.MODULE_EXPORTS).length === 806,
+  'A4a MODULE_EXPORTS 806 条（v2.645.0 收口跟位 702 → 724；v2.542.21 起 jsonRepair 入册，实 ' + (T0.MODULE_EXPORTS ? Object.keys(T0.MODULE_EXPORTS).length : 'null') + '；v2.542.21 起 jsonRepair 入册；v2.566.0 补登三台首帧面引擎 575→578、去重后字面量同数）');
 // 38 → 49（同轮第二次跟位）：无头回归把 `dg.modules.missingCount` 打成 11 —— v2.633–v2.645
 //   新增的 11 张玩家页渲染段没登记进 OPTIONAL_EXPORTS，于是「ui 模块在无头环境不装载」
 //   被 secModules 当成「真缺席」而不是「可选缺席」。补登 11 条后 49。
-a(Array.isArray(T0.OPTIONAL_EXPORTS) && T0.OPTIONAL_EXPORTS.length === 49,
-  'A4b OPTIONAL_EXPORTS 49 条（v2.645.0 收口跟位 31 → 38 → 49；实 ' + (T0.OPTIONAL_EXPORTS ? T0.OPTIONAL_EXPORTS.length : 'null') + '）');
-a(Array.isArray(T0.UI_BINDINGS) && T0.UI_BINDINGS.length === 73,
-  'A4c UI_BINDINGS 70 组（实 ' + (T0.UI_BINDINGS ? T0.UI_BINDINGS.length : 'null') + '）');
+// v2.654.0 收口跟位：49 → **58**（V37~V40 又补登 9 张可选页）。
+a(Array.isArray(T0.OPTIONAL_EXPORTS) && T0.OPTIONAL_EXPORTS.length === 58,
+  'A4b OPTIONAL_EXPORTS 58 条（v2.645.0 收口跟位 31 → 38 → 49；实 ' + (T0.OPTIONAL_EXPORTS ? T0.OPTIONAL_EXPORTS.length : 'null') + '）');
+// v2.654.0 收口跟位：73 → **75**（四批新增两页绑定：线轴页 + 搬运页）。
+a(Array.isArray(T0.UI_BINDINGS) && T0.UI_BINDINGS.length === 75,
+  'A4c UI_BINDINGS 75 组（实 ' + (T0.UI_BINDINGS ? T0.UI_BINDINGS.length : 'null') + '）');
 a(T0.ENGINE_PORTS && Object.keys(T0.ENGINE_PORTS).length === 26,
   'A4d ENGINE_PORTS 26 枚（实 ' + (T0.ENGINE_PORTS ? Object.keys(T0.ENGINE_PORTS).length : 'null') + '）');
 
@@ -165,8 +169,8 @@ a(!!WA2.toolDiag && !!WA2.toolDiagTables, 'C1 真宿主装载后两件都在场'
   const e230 = WA2.toolDiag.secEngines230();
   a(e230 && e230.totals && e230.totals.ns === 26,
     'C4 secEngines230 从表里取到 26 枚 ns（实 ' + (e230 && e230.totals ? e230.totals.ns : 'null') + '）');
-  a(Array.isArray(WA2.toolDiag.UI_BINDINGS) && WA2.toolDiag.UI_BINDINGS.length === 73,
-    'C5 UI_BINDINGS 导出面同源（70 组）');
+  a(Array.isArray(WA2.toolDiag.UI_BINDINGS) && WA2.toolDiag.UI_BINDINGS.length === 75,
+    'C5 UI_BINDINGS 导出面同源（75 组）');
   a(typeof WA2.toolDiag.verdict === 'function' && typeof WA2.toolDiag.summaryText === 'function',
     'C6 verdict / summaryText 仍在导出面上');
 }

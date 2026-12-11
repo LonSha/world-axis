@@ -204,7 +204,7 @@ console.log('E 注入面');
   const html = WA.playerStitchPage.page({}, {});
   a(/页面未能加载/.test(html), 'E1 降级行');
   a(html.indexOf('场外排队') < 0, 'E2 不半渲染');
-  a(WA.playerStitchPage.VERSION === '2.645.0', 'E3 版本');
+  a(WA.playerStitchPage.VERSION === '2.654.0', 'E3 版本（v2.654.0 OPV40-11 加支线明细段）');
   a(WA.playerStitchPage.IDS.length === 8 && WA.playerStitchPage.FILES.length === 8, 'E4 IDS/FILES');
   a(Array.isArray(WA.playerStitchPage.NO_SWITCH) && WA.playerStitchPage.NO_SWITCH.length === 1
     && WA.playerStitchPage.NO_SWITCH[0] === 'scene', 'E5 NO_SWITCH 1 项且是块 id（机器读数）');

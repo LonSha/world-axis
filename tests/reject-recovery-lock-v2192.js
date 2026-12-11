@@ -292,16 +292,20 @@ function runN(A) {
     const r0 = rr.product().explain('zzz-not-a-code');
     A(r0.face === 'unknown', 'N3b 原版上同款判据为真（非法码 = unknown）');
   }
-  // ── N4 成功面破坏：给 clean 配上档位 ⇒ tainted 判据必须现形 ──
+  // ── N4 成功面破坏：把一条成功面码拼错一位（= 从面上移出）⇒ 面判定必须落回 unknown ──
+  //   v2.654.0 收口：锚点从 `['absent', ` 改挂 `['nothing-to-do', ` —— `absent` 因
+  //   engines/thread-inject-budget.js 的两处 ok:false 站点已迁去拒收面（见 REJECT_FACE 段）。
+  //   破坏手法一字未改（仍是「同一行同一处拼错一位」）：换锚点不等于放宽判据，
+  //   N4/N4b/N4c 三条断言仍两向自证「原版为真 / 破坏版为假」。
   {
     const S = rd(TAB_REL);
-    const broken = breakOnce(S, "  const SUCCESS_FACE = ['absent', ", "  const SUCCESS_FACE = ['absentX', ", 'n4-success');
+    const broken = breakOnce(S, "  const SUCCESS_FACE = ['nothing-to-do', ", "  const SUCCESS_FACE = ['nothing-to-doo', ", 'n4-success');
     const p4 = loadBrokenProduct(rd(PROD_REL), broken);
-    A(p4.SUCCESS_FACE.indexOf('absent') < 0, 'N4 破坏版里 absent 被移出成功面（实含 ' + (p4.SUCCESS_FACE.indexOf('absent') >= 0) + '）');
-    A(rr.product().SUCCESS_FACE.indexOf('absent') >= 0, 'N4b 原版上 absent 在成功面');
-    // 破坏版上，absent 会被面判定成 unknown（它既不在成功面也不在拒收面）
-    A(p4.explain('absent', { face: {} }).face === 'unknown',
-      'N4c 破坏版里 absent 落成 unknown（面判定只认快照，不猜）');
+    A(p4.SUCCESS_FACE.indexOf('nothing-to-do') < 0, 'N4 破坏版里 nothing-to-do 被移出成功面（实含 ' + (p4.SUCCESS_FACE.indexOf('nothing-to-do') >= 0) + '）');
+    A(rr.product().SUCCESS_FACE.indexOf('nothing-to-do') >= 0, 'N4b 原版上 nothing-to-do 在成功面');
+    // 破坏版上，它会落成 unknown（既不在成功面也不在拒收面）
+    A(p4.explain('nothing-to-do', { face: {} }).face === 'unknown',
+      'N4c 破坏版里 nothing-to-do 落成 unknown（面判定只认快照，不猜）');
   }
   // ── N5 判不出面破坏：把 NEUTRAL_REVIEW 的键集与快照拆开 ⇒ A7/B3 必须现形 ──
   {

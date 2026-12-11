@@ -548,7 +548,16 @@
       ? direct.map(e => '<div class="wj-row wj-row-hot"><div class="wj-row-main"><b>' + esc(e.title || e.name || '突发事件') + '</b><span>正在发生</span></div></div>').join('')
         + evs.map(e => '<div class="wj-row"><div class="wj-row-main"><b>' + esc(e.title || e.name || '事件') + '</b><span>' + esc(e.stage || e.status || '') + '</span></div></div>').join('')
       : empty('目前没有进行中的事件。');
-    return chHtml + sec('事件', evHtml) + sec('未收的伏笔', fsHtml, fs.length ? '<em>' + fs.length + ' 处待收</em>' : '');
+    return chHtml + sec('事件', evHtml) + sec('未收的伏笔', fsHtml, fs.length ? '<em>' + fs.length + ' 处待收</em>' : '')
+      // v2.654.0（V40 OPV40-01）：线总览段。**本页此前只列事件与伏笔** —— 悬案、市井怪谈、
+      //   支线萌芽、暗流四本账各在别人手里，玩家读不出「我到底挂着几条线」。
+      //   段体在 ui/pages/player-thread-page.js（零业务逻辑 / 零写 / 零控件），排版原语由本层注入
+      //   （转义单一真源）。JCTX 定义在本函数**之后**（const 的 TDZ），故这里内联同一组原语，
+      //   不提前引用 JCTX —— 否则本页首帧就 ReferenceError。
+      + (WA.playerThreadPage && typeof WA.playerThreadPage.page === 'function'
+        ? WA.playerThreadPage.page(s, { esc: esc, sec: sec, empty: empty })
+        : '<div class="wj-hint">线总览缺席（ui/pages/player-thread-page.js 未装载）'
+          + ' —— 上面三块仍可读，这一块读不到</div>');
   }
 
   function pageSettings() {

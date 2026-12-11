@@ -1,15 +1,15 @@
 # WorldAxis 拒收码手册（自动生成：`node tools/gen-error-codes.js`）
 
-> 台账 version：`2.652.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
+> 台账 version：`2.654.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2108** 个内联拒收码：见证 1101 / 死表 60 / 基线 947
+共 **2160** 个内联拒收码：见证 1157 / 死表 59 / 基线 944
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
 **基线**=存量未分类（新增未分类码即红灯）。
 
-## 见证（可执行）（1101）
+## 见证（可执行）（1157）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -37,8 +37,9 @@
 | `already-answered` | engines/opportunity.js | opportunity.respond：已作废的行不得再作答（两态不可分）（B6） |
 | `already-away` | engines/stall.js | stall：已经走开还再走一次 ⇒ already-away 且 ok（幂等，不重复搬货） |
 | `already-back` | engines/stall.js | stall：本来就在还再回一次 ⇒ already-back 且 ok（幂等，不重复清标记） |
+| `already-broken` | engines/world-promise.js | V39 EXV39-14：世界承诺对已违背的诺再兑现 ⇒ already-broken（不许洗白） |
 | `already-chosen` | engines/story-window.js | 窗口：同一窗口只能选一次（第二次在委托 owner 之前就拒收） |
-| `already-closed` | engines/arc-settle.js, engines/interlude.js, engines/mend.js, engines/payoff-deadline.js, engines/probe.js | V28 EXV28-31：同一段插曲收两次 ⇒ already-closed |
+| `already-closed` | engines/arc-settle.js, engines/idle-fill.js, engines/interlude.js, engines/mend.js, engines/payoff-deadline.js, engines/probe.js, engines/witness-pool.js | V39 EXV39-17：空档填充对已收束的段再填 ⇒ already-closed |
 | `already-consumed` | engines/offline-return.js | offlineReturn.consume：这一批早已经被消费过 ⇒ 幂等返回 already-consumed（重试不该把它记成两次消费） |
 | `already-corrected` | engines/meme-contagion.js | V37 B4：同一念头纠偏两次 ⇒ 拒收 already-corrected |
 | `already-covered` | engines/org.js | org.deliverToProject：精确档项收满即停 ⇒ 报 already-covered（B5） |
@@ -52,18 +53,22 @@
 | `already-judged` | engines/letter-post.js | V28 EXV28-32：同一封信判两次 ⇒ already-judged（v2.529.0 改名：原 already-arrived 与 freight 的死码撞名） |
 | `already-laid` | engines/stall.js | stall：一人一摊 ⇒ already-laid（第二张摊会把同一批货锁两遍） |
 | `already-landed` | engines/intervention-meter.js | V37 EXV37-18：同一条指令落两次 ⇒ 第二次报 already-landed（分子不许重复计） |
-| `already-linked` | engines/phone-bridge.js | phoneBridge.linkChain：已接过别的链**不覆盖**（静默改写会让「这条链的因」事后被换掉而没人知道，v2.97.0 X5） |
+| `already-linked` | engines/phone-bridge.js, engines/thread-merge-guard.js | V40 EXV40-10：同一对重复 link ⇒ already-linked（幂等，账不膨胀） |
 | `already-live` | engines/thread-sprout.js | V28 EXV28-12：同一条线接第二次 ⇒ already-live（不重复占版面） |
+| `already-named` | engines/stranger-face.js | V39 EXV39-11：陌生人脸已经有名字后再命名 ⇒ already-named（不许静默改名） |
 | `already-netted` | engines/pursuit-chain.js | V37 B3：已收网的链再落一条线索 ⇒ 拒收 already-netted |
 | `already-open` | engines/hazard.js | hazard.weatherTrigger 同地同天气**不堆行**（只累加触发计数，v2.138.0 E7） |
-| `already-paid` | engines/payoff-deadline.js | V37 EXV37-16：同一条种子回收两次 ⇒ 第二次报 already-paid（不重记账） |
+| `already-paid` | engines/payoff-deadline.js, engines/world-promise.js | V39 EXV39-14：世界承诺对已兑现的诺再违背 ⇒ already-paid（那叫翻案） |
+| `already-pinned` | engines/thread-anchor.js | V40 EXV40-11：已钉过再钉 ⇒ already-pinned（不许改写出处） |
+| `already-promised` | engines/world-promise.js | V39 EXV39-14：世界承诺重复许同一个诺 ⇒ already-promised（要重提请用 restate） |
 | `already-ran` | engines/rule-pack.js | N6：同轮重复调用 ⇒ already-ran（lastRound 落盘去重，做过就是做过） |
 | `already-recording` | core/rand.js | 录制中拒绝再开一卷（防一卷覆盖一卷、前一卷静默丢失） |
 | `already-refunded` | engines/ruling.js | EXP-6：撤销处罚**不重复退款** ⇒ 第二次如实报 already-refunded（这一笔已经退过了） |
 | `already-rejoined` | engines/schism-seats.js | V37 B3：同一势力合派第二次 ⇒ 拒收 already-rejoined |
 | `already-replied` | engines/letter-post.js | V28 EXV28-32：同一封回两次 ⇒ already-replied |
+| `already-revoked` | engines/flashbulb-lock.js | V39 EXV39-04：flashbulbLock 对已推翻的再推翻 ⇒ already-revoked |
 | `already-seeded` | engines/meme-contagion.js | V37 B4：同一宿主同一句念头再种一次 ⇒ 拒收 already-seeded（不是新念头） |
-| `already-settled` | engines/appointment.js, engines/commission.js, engines/consequence-schedule.js, engines/eccentric-threads.js, engines/inheritance-event.js, engines/inst.js, engines/story-window.js | inst.settle：同一笔违约不许结两次（不静默改判）（拓展④） |
+| `already-settled` | engines/appointment.js, engines/commission.js, engines/consequence-schedule.js, engines/eccentric-threads.js, engines/inheritance-event.js, engines/inst.js, engines/story-window.js, engines/world-promise.js | inst.settle：同一笔违约不许结两次（不静默改判）（拓展④） |
 | `already-sound` | engines/institution-repair.js | V37 B3：修一处还没坏的制度 ⇒ 拒收 already-sound（不假装收了钱修好了） |
 | `already-split` | engines/schism-seats.js | V37 B3：同一势力分第二次 ⇒ 拒收 already-split（不覆盖第一次的分席账） |
 | `already-today` | engines/followup-gate.js | followupGate：同日已提醒过 ⇒ already-today（fire 侧同样拒） |
@@ -99,7 +104,7 @@
 | `bad-anchor` | engines/chrono.js | chrono.record：锚点名为空 ⇒ 如实拒收（不记一条没有锚点的变更，v2.112.0 plan-2 #31） |
 | `bad-args` | engines/causal.js | defer 传 0 或非数 |
 | `bad-audience` | engines/observation-projection.js | observationProjection：要补缺席者却没给 audience ⇒ bad-audience |
-| `bad-base` | engines/chrono.js, engines/weighted-draw.js | chrono.record：`base` 给了但归一后为空（纯空白）⇒ bad-base（**不**当成「这是根」——「他说了有个上游」与「他说没有上游」是两件事，v2.112.0） |
+| `bad-base` | engines/chrono.js, engines/consequence-interest.js, engines/rumor-weather.js, engines/weighted-draw.js | V39 EXV39-18：后果的息的初始分量 ≤ 0 ⇒ bad-base（0 等于它从不重要） |
 | `bad-behavior` | engines/shadow.js | shadow.recordExperience：观察结果词必须在 NOTICE 里，不猜（B4） |
 | `bad-blueprint` | engines/world-blueprint.js | worldBlueprint.previewImport：蓝图不是对象、或缺 ids 结构 ⇒ 拒收（形状不对就不谈内容） |
 | `bad-bp-keys` | engines/world-blueprint.js | worldBlueprint.previewImport：蓝图含未知顶层键 ⇒ 拒收并列出（未来格式或恶意载荷 —— 静默收下等于把「不确定能装」伪装成「装下了」） |
@@ -113,6 +118,7 @@
 | `bad-chain` | core/commit.js | commit.commit / flush / retryEffects：链参数缺失或非对象 ⇒ 拒收 bad-chain（三条入口同一口径，不各自造一个码） |
 | `bad-char` | engines/kaleidoscope.js | formula 写不认识的单字符 |
 | `bad-choice` | engines/opportunity.js, engines/story-window.js | opportunity.respond：作答词必须落 take/decline/defer 之一（B6） |
+| `bad-claims` | engines/memory-conflict.js | V39 EXV39-06：记忆冲突裁决的 claims 不是数组 ⇒ bad-claims |
 | `bad-class` | engines/map-editor.js | 地图编辑：未知道路等级 |
 | `bad-conflict` | engines/collab.js | collab.resolve：冲突 id 归一后为空 ⇒ bad-conflict（与 bad-session 分开：冲突与会话是两个对象，把前者报成后者会让排查查错表，v2.112.0） |
 | `bad-continuation` | engines/world-seed.js | V9 real owner rejection: bad-continuation |
@@ -121,12 +127,13 @@
 | `bad-continuation-person` | engines/world-seed.js | V9 real owner rejection: bad-continuation-person |
 | `bad-continuation-relation` | engines/world-seed.js | V9 real owner rejection: bad-continuation-relation |
 | `bad-coord` | engines/canon.js, ui/panel.js | canon.locate：坐标语法不对（`zz` / `A` / 空串一律照实拒收——人写的坐标往往不是坐标，v2.99.0） |
+| `bad-count` | engines/anonymous-mass.js, engines/consequence-interest.js, engines/testimony-drift.js, engines/witness-pool.js | V39 EXV39-18：后果的息的发生次数非正整数 ⇒ bad-count |
 | `bad-damage` | engines/institution-repair.js | V37 B3：登记制度时 damage 越界（9 > MAX_DAMAGE）⇒ 拒收 bad-damage，不夹到上限 |
 | `bad-days` | engines/affection-decay.js, engines/interlude-tick.js, engines/memory-wear.js, engines/payoff-deadline.js | EXP-3：工期不是正整数 ⇒ 如实报 bad-days（不静默当成一天 —— 工期不静默） |
 | `bad-defer` | core/commit.js | commit.defer：副作用不是函数 ⇒ 拒收 bad-defer（登记一个不可执行的东西等于把「事务后要做什么」变成空承诺） |
 | `bad-delta` | engines/beast-bond.js, engines/era-cycle.js, engines/fondness.js, engines/gauge.js, engines/stage.js | gauge.step 传 NaN / ±Infinity（本版从 missing-fields 里拆出的独立根因） |
 | `bad-diff` | engines/gauge.js | N11:gauge.bandOf 差值非有限 ⇒ bad-diff(不把「算不出来」读成第 0 档) |
-| `bad-distance` | engines/map-editor.js | 地图编辑：贴合距离为零 |
+| `bad-distance` | engines/map-editor.js, engines/protagonist-gravity.js | V39 EXV39-16：主角引力的距离不在封闭表 ⇒ bad-distance（越远送到面前代价越高） |
 | `bad-doc` | engines/summarizer-adapter.js | 摘要适配：文档不是对象拒收 |
 | `bad-edge-kind` | engines/world-graph.js | Y7：边来源名单里出现未知类名 ⇒ 整条拒收并带回 edgeKinds（与节点侧 bad-kind 同口径，不做静默忽略） |
 | `bad-effect` | core/commit.js | U2 批次⑤：副作用登记给的不是函数（形状不合法）⇒ bad-effect —— 「这一步没做成」与「这一步做完了」在读数上必须分得开 |
@@ -140,6 +147,7 @@
 | `bad-fail-policy` | engines/rule-pack.js | E7：失败策略不在封闭词表（stop/skip）⇒ 如实报出并把词表带回来 |
 | `bad-fn` | engines/causal.js | causal.record / replayWith 收到非函数时如实拒收 |
 | `bad-format` | core/audit-log.js, core/rand.js, engines/checkpoints.js, engines/dep-check.js, engines/org.js, engines/rule-pack.js, engines/tape-store.js | 信封格式号非有限值 / 不是 JSON / 没有 worldaxisCheckpoint 标记 |
+| `bad-gap` | engines/idle-fill.js | V39 EXV39-17：空档填充的时长不可信 ⇒ bad-gap |
 | `bad-guarantor` | engines/mend.js | mend.step：担保人就是当事人之一 ⇒ 第三方才叫担保（拓展②） |
 | `bad-heirs` | engines/inheritance-event.js | V37 B3：继承名单不是数组 ⇒ 拒收 bad-heirs（可空数组，但不许给字符串） |
 | `bad-id` | engines/chrono.js, engines/foreshadow.js, engines/kaleidoscope.js, engines/lingqi.js | setDerive/setRule 传含空格的 id |
@@ -149,11 +157,14 @@
 | `bad-items` | engines/inject-delta.js | V27 OPV27-9：信息增量账 measure() 入参不是数组 ⇒ bad-items（不把乱入参当空轮） |
 | `bad-json` | engines/map-editor.js, engines/rule-pack.js, engines/world-snapshot.js, ui/panel.js | panel：依赖体检的输入框是空的 / JSON 语法坏 ⇒ 拒收说清是「JSON 坏了」（不并进引擎的 bad-shape） |
 | `bad-key` | engines/defer-token.js | deferToken：键为空 ⇒ bad-key（无键就没法算代际） |
-| `bad-kind` | engines/act.js, engines/events.js, engines/gen-gate.js, engines/insolvency.js, engines/inst.js, engines/karma.js, engines/life.js, engines/lifeline.js, engines/lingqi.js, engines/mend.js, engines/opportunity.js, engines/org.js, engines/region.js, engines/shadow.js, engines/tolerance.js, engines/weather.js, engines/world-graph.js, engines/world.js | addCommitment 传非法承诺类型 |
+| `bad-kind` | engines/act.js, engines/events.js, engines/gen-gate.js, engines/insolvency.js, engines/inst.js, engines/karma.js, engines/life.js, engines/lifeline.js, engines/lingqi.js, engines/mend.js, engines/opportunity.js, engines/org.js, engines/region.js, engines/shadow.js, engines/time-density.js, engines/tolerance.js, engines/weather.js, engines/world-graph.js, engines/world-promise.js, engines/world.js | V39 EXV39-15：时间密度的时段类型不认识 ⇒ bad-kind（否则容量就成了调用方的参数） |
 | `bad-lane` | engines/economy.js, engines/region.js | region.register：渠道名不在表里 ⇒ 拒收并带出允许值（拓展⑥） |
 | `bad-layer` | engines/map-editor.js | 地图编辑：往不存在的图层加面 |
 | `bad-layer-or-key` | engines/perf-trace.js | perfTrace.mark：层不在封闭集合（或键为空）⇒ 如实拒收、不计数（v2.102.0） |
 | `bad-lens` | engines/perspective-lock.js | perspective.assign：视角名不在 LENSES 五档里 ⇒ bad-lens + allowed（自造视角等于自造判定，下一手无从接手） |
+| `bad-mark` | engines/mass-memory.js, engines/stranger-face.js | V39 EXV39-11：陌生人脸的自由文本记号 ⇒ bad-mark（记号是封闭表） |
+| `bad-medium` | engines/record-decay.js | V39 EXV39-05：记载衰减对不认识的载体（bamboo）⇒ bad-medium（不默认成纸） |
+| `bad-minutes` | engines/difficulty.js, engines/time-density.js, engines/weather.js, engines/world.js | V39 EXV39-15：时间密度的时长不可信 ⇒ bad-minutes |
 | `bad-motive` | engines/rumor.js | rumor.relay 传四值以外的动机 ⇒ 拒收（不静默当 honest，v2.96.0 X3） |
 | `bad-need` | engines/act.js, engines/gauge.js | act.add：写了资源却没给量 ⇒ 必要条件不完整（B1） |
 | `bad-needs` | engines/org.js | org.parseNeeds：档位词表外的词不猜、不回落，照实拒收（B5） |
@@ -182,13 +193,15 @@
 | `bad-proposal` | engines/coop.js | coop：提议 id 是空的 ⇒ 不凭一个空 id 裁决（确认/拒绝/重试同一道闸）（拓展⑨） |
 | `bad-qty` | engines/economy.js, engines/freight.js, engines/haul-risk.js | economy.stock：数量不是正整数 ⇒ 不记一笔说不清的到货（拓展③） |
 | `bad-range` | engines/kaleidoscope.js | range 缺 min/max 或 max<=min |
-| `bad-reason` | engines/inst.js | inst.vacate：离任理由不在表里 ⇒ 不给一个编不出的理由（拓展④） |
+| `bad-reason` | engines/anonymous-mass.js, engines/inst.js, engines/witness-pool.js | V39 EXV39-07：无名之众的理由不在封闭表里 ⇒ bad-reason（写不出来的理由不许用） |
 | `bad-ref` | engines/kaleidoscope.js | formula 写 $+1（$ 后无名字） |
+| `bad-relevance` | engines/protagonist-gravity.js | V39 EXV39-16：主角引力的相关性越界 ⇒ bad-relevance（0 = 无关却 cast） |
 | `bad-resource` | engines/org.js | grant/transfer 空资源名或非正数量 |
 | `bad-return` | engines/player-ledger.js | 簿子 remove 返回非对象 ⇒ 不伪装成「删成功」 |
 | `bad-roll` | engines/success-grade.js | successGrade：骰点非 1..100 整数 ⇒ bad-roll |
 | `bad-round` | engines/backstage.js, engines/beat-ledger.js, engines/gen-gate.js, engines/rule-pack.js | E7：轮次不是有限数 ⇒ 拒收（NaN 不得被当成某一轮） |
-| `bad-rounds` | engines/injury-state.js, engines/institution-repair.js, engines/interlude-tick.js, engines/meme-contagion.js | V37 B3：衰减回合数给 -1 ⇒ 拒收 bad-rounds |
+| `bad-rounds` | engines/crowd-contagion.js, engines/injury-state.js, engines/institution-repair.js, engines/interlude-tick.js, engines/meme-contagion.js | V39 EXV39-08：人群传染的轮数 1.5 ⇒ bad-rounds（轮数是整数） |
+| `bad-scale` | engines/idle-fill.js, engines/protagonist-gravity.js | V39 EXV39-17：空档填充把大事当小事填 ⇒ bad-scale（大事请走 elsewhere） |
 | `bad-scope` | engines/checkpoints.js, engines/coordinate.js | checkpoints.resolveScope 传不在白名单里的范围 |
 | `bad-seats` | engines/schism-seats.js | V37 B3：分席给负数（-1）⇒ 拒收 bad-seats |
 | `bad-seed` | core/rand.js | 非有限种子如实拒收复核（NaN/Infinity 不得被当成某个种子） |
@@ -211,6 +224,7 @@
 | `bad-target` | engines/success-grade.js | successGrade：目标非 1..100 整数 ⇒ bad-target（ladder 同判） |
 | `bad-task` | engines/collab.js | collab.settle 任务号不存在 ⇒ bad-task（v2.139.0 E10 新增） |
 | `bad-time` | engines/act.js, engines/events.js, engines/life.js, engines/scene-slice.js, engines/world.js | addSchedule end<=start |
+| `bad-times` | engines/nostalgia-bias.js | V39 EXV39-03：怀旧偏置的想起次数 1.5 ⇒ 拒收 bad-times（次数必须是正整数） |
 | `bad-token` | engines/session.js | session：票不对（指纹不符）⇒ 不认这张票（验票/发言/续传/卸座同一道闸）（拓展⑥） |
 | `bad-trigger` | engines/events.js | events.schedule 排期参数不成形（repeat 缺正 intervalMs / delayed 缺 at\|inMs / conditional 缺 condition） |
 | `bad-turn` | engines/body-anatomy.js | 换向理由码不在 turn 表里 ⇒ bad-turn |
@@ -219,7 +233,7 @@
 | `bad-verdict` | engines/beat-report.js, engines/letter-post.js | A1：档位不在四值白名单 ⇒ 整次拒收并带回 allowed（不做「宽容降级」） |
 | `bad-version` | core/audit-log.js, core/rand.js, engines/org.js, engines/summarizer-adapter.js | 摘要适配：不支持的格式版本拒收 |
 | `bad-view` | engines/attire-state.js | R254 attire-state：crop 的视角不在六档内 ⇒ bad-view（视角裁剪不静默退化） |
-| `bad-weight` | engines/rivalry.js | rivalry.declare 传非数 / 非有限 weight（本版从静默降级改为如实拒收） |
+| `bad-weight` | engines/coincidence-budget.js, engines/rivalry.js, engines/time-density.js | V39 EXV39-15：时间密度的权重不在封闭表 ⇒ bad-weight |
 | `bad-width` | engines/map-editor.js | 地图编辑：路宽为零 |
 | `bad-word` | engines/kaleidoscope.js | formula 写裸单词 |
 | `bad-zone` | engines/reader-attention.js | reader-attention.score：zone 不在 head/body/tail ⇒ 拒绝该源（猜一个分区等于给一个不存在的注意力发工资） |
@@ -229,7 +243,7 @@
 | `beatReport-unavailable` | engines/action-desk-routes.js | action-desk 路由「beat.report」在 owner beatReport 缺席时如实归因 beatReport-unavailable |
 | `belief-not-found` | engines/misbelief.js | V28 EXV28-07：纠正一个他没信过的事 ⇒ belief-not-found（不顺手造一条） |
 | `below-floor` | engines/identity-match.js | identityMatch：最高分仍低于地板 ⇒ status unknown 且 reason below-floor |
-| `below-threshold` | engines/action-desk-routes.js, engines/hazard.js, engines/human-realism.js, engines/posthumous.js | narrativeDeduction.compensateStall：未到滞留阈值 ⇒ 结构化 below-threshold（不是「没有死胡同」） |
+| `below-threshold` | engines/action-desk-routes.js, engines/flashbulb-lock.js, engines/hazard.js, engines/human-realism.js, engines/posthumous.js | V39 EXV39-04：flashbulbLock 对情绪 0.3（< 阈值 0.85）⇒ below-threshold（不越权锁） |
 | `blank` | core/input-guard.js | 输入边界：纯空白串不是有效文本（v2.84.0 新增） |
 | `blocked` | engines/agency.js, engines/plan.js | plan.current：当前步受阻 ⇒ 如实报「该决策了」（带出受阻步与原因）（拓展①） |
 | `blocked-delivered` | engines/world.js | world.effectiveBlockOf：投递层封了该通道 ⇒ 报投递层（与天气层分列）（B2） |
@@ -290,7 +304,7 @@
 | `cost-short` | engines/haul-risk.js, engines/institution-repair.js, engines/pursuit-chain.js | V37 B3：修的代价不够 ⇒ 整笔拒收 cost-short 并报 need/short（不许修一半） |
 | `court-capacity` | engines/court-intrigue.js | 朝堂数量闸：maxCourts 被读进 registerCourt ⇒ 超限报 court-capacity，同 id 可更新 |
 | `current-missing` | engines/backstage.js | V9 real owner rejection: current-missing |
-| `cycle` | engines/kaleidoscope.js | 两个派生量互相引用 |
+| `cycle` | engines/consequence-interest.js, engines/kaleidoscope.js | V39 EXV39-18：后果的息的绑定成环 ⇒ cycle（环会让计数爆炸） |
 | `dangling-continuation-relation` | engines/world-seed.js | V9 real owner rejection: dangling-continuation-relation |
 | `dangling-ref` | engines/world-blueprint.js | worldBlueprint.previewImport：关系边 / 道路端点指向不存在的 key ⇒ 拒收（悬空引用装进去就是一条指向虚空的边） |
 | `deals-full` | engines/liaison.js | liaison.createDeal：约定表已满 ⇒ 不静默丢弃旧约定（先了结）（拓展⑧） |
@@ -300,7 +314,7 @@
 | `denied` | engines/probe-write.js | V38 B2：辟谣落盘 —— 本人否认 + 逐人广播（每人一条） |
 | `digest-unavailable` | engines/action-desk-routes.js | action-desk 路由「digest.generate」在 owner digest 缺席时如实归因 digest-unavailable |
 | `directions-locked` | engines/world.js | 同向路标冲突 |
-| `disabled` | core/rx-kit.js, engines/act-step.js, engines/act.js, engines/action-cost-feedback.js, engines/action-desk.js, engines/action-methods.js, engines/activity.js, engines/advance-idempotence.js, engines/affect.js, engines/affection-decay.js, engines/affection-dual-axis.js, engines/aftermath.js, engines/agency.js, engines/agenda.js, engines/anniversary-rites.js, engines/appearance.js, engines/appointment.js, engines/arc-guide-bridge.js, engines/arc-phase.js, engines/archive-hide.js, engines/assemble-write.js, engines/atlas.js, engines/attire-state.js, engines/bargain-session.js, engines/bathhouse-laundry.js, engines/beast-bond.js, engines/beast-will.js, engines/beat-ledger.js, engines/beat-mask.js, engines/beat-report.js, engines/betrothal-alliance.js, engines/binding.js, engines/bloodline-heritage.js, engines/body-anatomy.js, engines/bonds.js, engines/branch-continuity.js, engines/branch-diff.js, engines/branch-transplant.js, engines/branch-tree.js, engines/bridge.js, engines/calendar-custom.js, engines/calendar.js, engines/call-timeline.js, engines/campaign.js, engines/capacity-audit.js, engines/capacity-read.js, engines/cartography-survey.js, engines/cataclysm-hazard.js, engines/causal.js, engines/celestial-omens.js, engines/character-drive.js, engines/checkpoints.js, engines/choice-board.js, engines/chronicle-view.js, engines/chrono.js, engines/cognitive-poisoning.js, engines/collab.js, engines/collateral-rupture.js, engines/commission.js, engines/consequence-schedule.js, engines/contraband.js, engines/coop.js, engines/coordinate.js, engines/counterfactual-echo.js, engines/courier-dispatch.js, engines/covert-espionage.js, engines/credit-ledger.js, engines/crowd-flow.js, engines/day-route.js, engines/degrade-audit.js, engines/dep-check.js, engines/dice-den.js, engines/difficulty.js, engines/dilemma-bargain.js, engines/director-plan-log.js, engines/director-redline.js, engines/director-review.js, engines/director.js, engines/disguise-write.js, engines/dormant-ladder.js, engines/dungeon-hazard-mesh.js, engines/eccentric-threads.js, engines/eco-audit.js, engines/economy.js, engines/ecosystem-cascade.js, engines/engineering-blueprint.js, engines/enigma.js, engines/ensemble.js, engines/environment-interference.js, engines/epidemic-contagion.js, engines/epochal-transition.js, engines/era-cycle.js, engines/era-read.js, engines/era-shift.js, engines/events.js, engines/fact-continuity.js, engines/faction-graph.js, engines/faction-schism.js, engines/family.js, engines/far-account.js, engines/farfield.js, engines/first-run.js, engines/followup-gate.js, engines/fondness.js, engines/foreshadow-germination.js, engines/foreshadow.js, engines/freight.js, engines/gauge.js, engines/handoff-pack.js, engines/haul-risk.js, engines/hazard.js, engines/hearsay-ledger.js, engines/hearsay-trace.js, engines/history-batch-read.js, engines/history-provenance.js, engines/horizon.js, engines/identity-read.js, engines/idiosyncrasy.js, engines/incarceration-jailbreak.js, engines/inheritance-event.js, engines/inject-delta.js, engines/inject-tier.js, engines/inject-value.js, engines/injury-state.js, engines/insolvency.js, engines/inst.js, engines/institution-repair.js, engines/institutional-schism.js, engines/intake-dispatch.js, engines/intel.js, engines/intent-board.js, engines/interlude-tick.js, engines/interlude.js, engines/intervention-meter.js, engines/investigation.js, engines/jargon-debt.js, engines/karma.js, engines/knowledge-map.js, engines/labor-schedule.js, engines/ladder.js, engines/letter-post.js, engines/levy-corvee.js, engines/liaison.js, engines/life-profile.js, engines/life.js, engines/lifeline.js, engines/lingua-broker.js, engines/living-world.js, engines/lost-and-found.js, engines/map-editor.js, engines/map-generator.js, engines/marginal.js, engines/masks.js, engines/meme-contagion.js, engines/memory-wear.js, engines/mend.js, engines/military-levy.js, engines/misbelief.js, engines/model-catalog.js, engines/model-fingerprint.js, engines/model-pin.js, engines/model-receipt.js, engines/mood-glide.js, engines/mortuary-rites.js, engines/motif.js, engines/narrative-deduction.js, engines/narrative-dice.js, engines/narrow-consumers.js, engines/noesis.js, engines/nursing-care.js, engines/observation-projection.js, engines/offline-return.js, engines/offline-tick.js, engines/offstage-life.js, engines/offstage-queue.js, engines/one-shot-mod.js, engines/operations.js, engines/opportunity.js, engines/outsider-integration.js, engines/pace-write.js, engines/pacing-fatigue.js, engines/parallel-diff.js, engines/parallel-events.js, engines/parallel-world.js, engines/payoff-deadline.js, engines/pending-center.js, engines/perf-baseline.js, engines/perf-ledger.js, engines/persona-anchor.js, engines/perspective-lock.js, engines/phone-bridge.js, engines/pilgrim-flow.js, engines/plan-audit.js, engines/plan.js, engines/playable-seed.js, engines/player-archive.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-knowledge.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-reckon.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/playtime.js, engines/plot-gauge.js, engines/polish.js, engines/populate.js, engines/postal-relay.js, engines/power-anchor.js, engines/preset-world.js, engines/probe-write.js, engines/probe.js, engines/pursuit-chain.js, engines/quota.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/reading-bookmark.js, engines/recall-cue.js, engines/refine-bridge.js, engines/regiment-tactics.js, engines/region.js, engines/rehearsal.js, engines/rehearse.js, engines/relation-temp.js, engines/request-attrib.js, engines/request-viewer.js, engines/research-closure.js, engines/research.js, engines/reward-lag.js, engines/rewriter.js, engines/rhythm-loop.js, engines/rivalry.js, engines/round-cost.js, engines/round-drivers.js, engines/rule-pack.js, engines/rumor-cognition.js, engines/rumor.js, engines/sanctuary-scramble.js, engines/sartorial-regalia.js, engines/save-curve.js, engines/save-health.js, engines/save-throttle.js, engines/scene-budget.js, engines/scene-intent.js, engines/scene-slice.js, engines/schedule-loop.js, engines/schism-seats.js, engines/sediment.js, engines/session.js, engines/sim-rehearsal.js, engines/source-hints.js, engines/spotlight.js, engines/stage-presence.js, engines/stage.js, engines/stale-guard.js, engines/standing.js, engines/storage-forecast.js, engines/story-choice.js, engines/story-loop.js, engines/story-tone.js, engines/story-window.js, engines/storyclock.js, engines/storyline-advance.js, engines/summarizer-adapter.js, engines/supply-choke.js, engines/surgical-triage.js, engines/survival.js, engines/suspense-ledger.js, engines/suspense-read.js, engines/takeover-yield.js, engines/tape-store.js, engines/temperament.js, engines/tempo.js, engines/temporal-lock.js, engines/tenancy-rent.js, engines/tension-curve.js, engines/terrain-hazard.js, engines/theology-cult.js, engines/thread-sprout.js, engines/thread-visibility.js, engines/time-ledger.js, engines/token-budget.js, engines/tolerance.js, engines/trace-post.js, engines/transplant-write.js, engines/trust-repair.js, engines/undercurrent-calendar.js, engines/userlock.js, engines/warrant.js, engines/wb-inject.js, engines/weather.js, engines/whisper-backchannel.js, engines/world-autobiography.js, engines/world-blueprint.js, engines/world-bridge.js, engines/world-diary.js, engines/world-graph.js, engines/world-health.js, engines/world-lab.js, engines/world-seed.js, engines/world.js, ui/render-perf.js | EXP-7：公共活动模块关着 ⇒ 一律如实报 disabled（不排期、不结算、不注入） |
+| `disabled` | core/rx-kit.js, engines/act-step.js, engines/act.js, engines/action-cost-feedback.js, engines/action-desk.js, engines/action-methods.js, engines/activity.js, engines/advance-idempotence.js, engines/affect.js, engines/affection-decay.js, engines/affection-dual-axis.js, engines/aftermath.js, engines/agency.js, engines/agenda.js, engines/anniversary-rites.js, engines/anonymous-mass.js, engines/appearance.js, engines/appointment.js, engines/arc-guide-bridge.js, engines/arc-phase.js, engines/archive-hide.js, engines/assemble-write.js, engines/atlas.js, engines/attire-state.js, engines/bargain-session.js, engines/bathhouse-laundry.js, engines/beast-bond.js, engines/beast-will.js, engines/beat-ledger.js, engines/beat-mask.js, engines/beat-report.js, engines/betrothal-alliance.js, engines/binding.js, engines/bloodline-heritage.js, engines/body-anatomy.js, engines/bonds.js, engines/branch-continuity.js, engines/branch-diff.js, engines/branch-transplant.js, engines/branch-tree.js, engines/bridge.js, engines/calendar-custom.js, engines/calendar.js, engines/call-timeline.js, engines/campaign.js, engines/capacity-audit.js, engines/capacity-read.js, engines/cartography-survey.js, engines/cataclysm-hazard.js, engines/causal.js, engines/celestial-omens.js, engines/character-drive.js, engines/checkpoints.js, engines/choice-board.js, engines/chronicle-view.js, engines/chrono.js, engines/cognitive-poisoning.js, engines/coincidence-budget.js, engines/collab.js, engines/collateral-rupture.js, engines/commission.js, engines/consequence-interest.js, engines/consequence-schedule.js, engines/contraband.js, engines/coop.js, engines/coordinate.js, engines/counterfactual-echo.js, engines/courier-dispatch.js, engines/covert-espionage.js, engines/credit-ledger.js, engines/crowd-contagion.js, engines/crowd-flow.js, engines/day-route.js, engines/degrade-audit.js, engines/dep-check.js, engines/dice-den.js, engines/difficulty.js, engines/dilemma-bargain.js, engines/director-plan-log.js, engines/director-redline.js, engines/director-review.js, engines/director.js, engines/disguise-write.js, engines/dormant-ladder.js, engines/dungeon-hazard-mesh.js, engines/eccentric-threads.js, engines/eco-audit.js, engines/economy.js, engines/ecosystem-cascade.js, engines/engineering-blueprint.js, engines/enigma.js, engines/ensemble.js, engines/environment-interference.js, engines/epidemic-contagion.js, engines/epochal-transition.js, engines/era-cycle.js, engines/era-read.js, engines/era-shift.js, engines/events.js, engines/fact-continuity.js, engines/faction-graph.js, engines/faction-schism.js, engines/family.js, engines/far-account.js, engines/farfield.js, engines/first-run.js, engines/flashbulb-lock.js, engines/followup-gate.js, engines/fondness.js, engines/foreshadow-germination.js, engines/foreshadow.js, engines/freight.js, engines/gauge.js, engines/handoff-pack.js, engines/haul-risk.js, engines/hazard.js, engines/hearsay-ledger.js, engines/hearsay-trace.js, engines/history-batch-read.js, engines/history-provenance.js, engines/horizon.js, engines/identity-read.js, engines/idiosyncrasy.js, engines/idle-fill.js, engines/incarceration-jailbreak.js, engines/inheritance-event.js, engines/inject-delta.js, engines/inject-tier.js, engines/inject-value.js, engines/injury-state.js, engines/insolvency.js, engines/inst.js, engines/institution-repair.js, engines/institutional-schism.js, engines/intake-dispatch.js, engines/intel.js, engines/intent-board.js, engines/interlude-tick.js, engines/interlude.js, engines/intervention-meter.js, engines/investigation.js, engines/jargon-debt.js, engines/karma.js, engines/knowledge-map.js, engines/labor-schedule.js, engines/ladder.js, engines/letter-post.js, engines/levy-corvee.js, engines/liaison.js, engines/life-profile.js, engines/life.js, engines/lifeline.js, engines/lingua-broker.js, engines/living-world.js, engines/lost-and-found.js, engines/map-editor.js, engines/map-generator.js, engines/marginal.js, engines/masks.js, engines/mass-memory.js, engines/meme-contagion.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/memory-wear.js, engines/mend.js, engines/military-levy.js, engines/misbelief.js, engines/model-catalog.js, engines/model-fingerprint.js, engines/model-pin.js, engines/model-receipt.js, engines/mood-glide.js, engines/mortuary-rites.js, engines/motif.js, engines/narrative-deduction.js, engines/narrative-dice.js, engines/narrow-consumers.js, engines/noesis.js, engines/nostalgia-bias.js, engines/nursing-care.js, engines/observation-projection.js, engines/offline-return.js, engines/offline-tick.js, engines/offstage-life.js, engines/offstage-queue.js, engines/one-shot-mod.js, engines/operations.js, engines/opportunity.js, engines/outsider-integration.js, engines/pace-write.js, engines/pacing-fatigue.js, engines/parallel-diff.js, engines/parallel-events.js, engines/parallel-world.js, engines/payoff-deadline.js, engines/pending-center.js, engines/perf-baseline.js, engines/perf-ledger.js, engines/persona-anchor.js, engines/perspective-lock.js, engines/phone-bridge.js, engines/pilgrim-flow.js, engines/plan-audit.js, engines/plan.js, engines/playable-seed.js, engines/player-archive.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-knowledge.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-reckon.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/playtime.js, engines/plot-gauge.js, engines/polish.js, engines/populate.js, engines/postal-relay.js, engines/power-anchor.js, engines/preset-world.js, engines/probe-write.js, engines/probe.js, engines/protagonist-gravity.js, engines/pursuit-chain.js, engines/quota.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/reading-bookmark.js, engines/recall-cue.js, engines/record-decay.js, engines/refine-bridge.js, engines/regiment-tactics.js, engines/region.js, engines/rehearsal.js, engines/rehearse.js, engines/relation-temp.js, engines/request-attrib.js, engines/request-viewer.js, engines/research-closure.js, engines/research.js, engines/reward-lag.js, engines/rewriter.js, engines/rhythm-loop.js, engines/rivalry.js, engines/round-cost.js, engines/round-drivers.js, engines/rule-pack.js, engines/rumor-cognition.js, engines/rumor-weather.js, engines/rumor.js, engines/sanctuary-scramble.js, engines/sartorial-regalia.js, engines/save-curve.js, engines/save-health.js, engines/save-throttle.js, engines/scene-budget.js, engines/scene-intent.js, engines/scene-slice.js, engines/schedule-loop.js, engines/schism-seats.js, engines/sediment.js, engines/session.js, engines/sim-rehearsal.js, engines/source-hints.js, engines/spotlight.js, engines/stage-presence.js, engines/stage.js, engines/stale-guard.js, engines/standing.js, engines/storage-forecast.js, engines/story-choice.js, engines/story-loop.js, engines/story-tone.js, engines/story-window.js, engines/storyclock.js, engines/storyline-advance.js, engines/stranger-face.js, engines/summarizer-adapter.js, engines/supply-choke.js, engines/surgical-triage.js, engines/survival.js, engines/suspense-ledger.js, engines/suspense-read.js, engines/takeover-yield.js, engines/tape-store.js, engines/temperament.js, engines/tempo.js, engines/temporal-lock.js, engines/tenancy-rent.js, engines/tension-curve.js, engines/terrain-hazard.js, engines/testimony-drift.js, engines/theology-cult.js, engines/thread-sprout.js, engines/thread-visibility.js, engines/time-density.js, engines/time-ledger.js, engines/token-budget.js, engines/tolerance.js, engines/trace-post.js, engines/transplant-write.js, engines/trust-repair.js, engines/undercurrent-calendar.js, engines/userlock.js, engines/warrant.js, engines/wb-inject.js, engines/weather.js, engines/whisper-backchannel.js, engines/witness-pool.js, engines/world-autobiography.js, engines/world-blueprint.js, engines/world-bridge.js, engines/world-diary.js, engines/world-graph.js, engines/world-health.js, engines/world-lab.js, engines/world-promise.js, engines/world-seed.js, engines/world.js, ui/render-perf.js | EXP-7：公共活动模块关着 ⇒ 一律如实报 disabled（不排期、不结算、不注入） |
 | `dispersed` | engines/assemble-write.js | V38 B3：疏散按目标人数落盘（写转发 owner，回 dispersed） |
 | `distorted` | engines/noesis.js | noesis.fidelity：此人接到的是**被改写过的版本** ⇒ 答 faithful:false + distorted 并带出 drift（「他记岔了」与「他不该知道」是两回事：一个更正记录，一个拦住发言） |
 | `div-zero` | engines/kaleidoscope.js | formula 除以 0 |
@@ -366,6 +380,7 @@
 | `first-baseline` | engines/offline-return.js | offlineReturn.recover：没有活动基准 ⇒ 只落两本账的起点、不结算（first-baseline） |
 | `first-establish` | engines/attire-state.js | R254 attire-state：canChange 时该角色还没有服装 ⇒ first-establish（首次建立本就不需换装理由） |
 | `first-tick` | engines/metabolism-clock.js | metabolismClock.worldTick：换存档 / 手动对钟后 rebaseline ⇒ 只重设基准、不补算未知时长 |
+| `flashbulb-absent` | engines/memory-entropy.js | V39 EXV39-01：闪光灯锁 owner 不在场 ⇒ decay 返回体如实记 cappedBy=flashbulb-absent |
 | `flat-rounds` | engines/storage-forecast.js | storageForecast.forecast：样本够但最小二乘分母为零（数值退化，解不出斜率）⇒ 拒收（RP5） |
 | `flush-failed` | core/audit-log.js | auditLog.flush：setItem 抛错 ⇒ 吞成 flush-failed（落盘失败不许把调用方搞挂，与 record() 的「从不抛」同一条纪律，v2.112.0） |
 | `fold-module-missing` | ui/panel.js | Q8:折叠模块缺席时点折叠钮 ⇒ 面板绑定层如实报出(不静默当展开) |
@@ -382,6 +397,7 @@
 | `goal-not-active` | engines/plan.js | plan.expand：目标已不是 active ⇒ 不给它排计划（拓展①） |
 | `goods-full` | engines/economy.js | economy.stock：在册货品数达上限 ⇒ 不静默丢弃（拓展③） |
 | `graded` | engines/success-grade.js | successGrade：开着时给五档，reason 记 graded 并带档名 |
+| `group-absent` | engines/witness-pool.js | V39 EXV39-09：目击者池对没到场的群 leave ⇒ group-absent |
 | `grudge-absent` | engines/bargain-session.js | V37 B3：谈崩时仇恨簿缺席 ⇒ out.grudge 如实记 grudge-absent |
 | `grudge-threw` | engines/bargain-session.js | V37 B3：谈崩时仇恨簿抛错 ⇒ out.grudge 如实记 grudge-threw |
 | `guard-capacity-or-store-unavailable` | engines/stealth-infiltration.js | 守卫数量闸：maxGuards 读进 registerGuard ⇒ 超限报 guard-capacity-or-store-unavailable，同 id 可更新 |
@@ -404,6 +420,7 @@
 | `inbound-bridge-missing` | engines/story-loop.js | N9:入站桥缺席 ⇒ candidates/confirm 如实拒 inbound-bridge-missing(「少一根边」不许读成「没事」) |
 | `incomplete-dice` | actors/registry.js | setPersonaDice 骰面不完整 |
 | `incomplete-dims` | engines/thread-visibility.js | thread-visibility.observe：mentions/maxGap/peakProminence 任一维缺失 ⇒ incomplete-dims（缺维就当这条线没人看，或当人人都看见，都是编造） |
+| `index-absent` | engines/thread-digest.js | V40 EXV40-07：线摘要的线轴读口缺席 ⇒ index-absent（不是「没有线」） |
 | `inertia-suppressed` | engines/persona-anchor.js | PA：核心特质偏离而无重大转折 ⇒ inertia-suppressed（性格惰性定律） |
 | `input-limit` | engines/reality-engine.js | 真实引擎：当事人 >12 或证据 >256 ⇒ 整批不判（只看前半批会漏反证，不能放行） |
 | `insufficient` | engines/degrade-audit.js, engines/org.js | transfer 资源不足（须两个不同持有方） |
@@ -443,6 +460,7 @@
 | `lines-full` | engines/interlude.js | V28 EXV28-31：一段插曲的句数到上限 ⇒ lines-full（插曲不是长篇小说） |
 | `link-off` | engines/hazard.js, engines/phone-bridge.js | hazard.roll 显式给了空地点 ⇒ 天气面照实报 link-off（不给 at 时回执里连 weather 字段都没有，v2.96.0 X6） |
 | `link-threw` | engines/story-loop.js | N9:phoneBridge.linkChain 抛错 ⇒ link-threw(不假装整笔没发生,chainId 照样带回) |
+| `linked` | engines/thread-merge-guard.js | V40 EXV40-10：相关性用双向 link 记（两侧原样留着）⇒ linked |
 | `listed` | engines/world-brief.js | V28 EXV28-36：年表收下一条（有 owner、已发生）的回执码 listed |
 | `listing-short` | engines/stall.js | stall：挂量不够买主所要 ⇒ listing-short（挂 5 买 6，货不摊薄） |
 | `load-integrity` | index.js, core/store.js | Q1:入口侧完整性判定**自身异常** ⇒ 收紧为拒写(与 store 内部的 fail-open 取向相反:判定面已经不可信时还放行写,等于默默把闸门关掉) |
@@ -454,6 +472,7 @@
 | `marked` | engines/dormant-ladder.js | V28 EXV28-13：把已知的线标成阶梯态 ⇒ marked |
 | `masks-unavailable` | engines/disguise-write.js | V38 B1：disguise-write 在 masks 不在场时如实拒收（不假装戴上/摘下了面具） |
 | `maxed` | engines/pursuit-chain.js | V37 B3：线索已封顶（3 级）再查实一级 ⇒ 拒收 maxed |
+| `merge-forbidden` | engines/thread-merge-guard.js | V40 EXV40-10：两条不同 key 合并 ⇒ merge-forbidden（不因「看起来是同一条」而放行） |
 | `message-missing` | engines/act.js | act.advance：行动钉着的世界消息已不在台账 ⇒ 如实报 message-missing（不重发） |
 | `metrics-full` | engines/stage.js | stage.mark：指标槽已满 ⇒ 不静默挤掉别人的格子（先自己清点）（拓展⑦） |
 | `missing` | core/input-guard.js, core/store.js, engines/act.js, engines/affect.js, engines/affection-decay.js, engines/appearance.js, engines/bargain-session.js, engines/beast-bond.js, engines/beast-will.js, engines/body-anatomy.js, engines/bonds.js, engines/checkpoints.js, engines/credit-ledger.js, engines/enigma.js, engines/era-cycle.js, engines/events.js, engines/fondness.js, engines/gauge.js, engines/haul-risk.js, engines/hazard.js, engines/injury-state.js, engines/insolvency.js, engines/institution-repair.js, engines/interest-face.js, engines/kaleidoscope.js, engines/karma.js, engines/ladder.js, engines/marginal.js, engines/masks.js, engines/mend.js, engines/org.js, engines/parallel-events.js, engines/pursuit-chain.js, engines/quota.js, engines/rivalry.js, engines/rumor.js, engines/rx-craft-brief.js, engines/scene-slice.js, engines/schism-seats.js, engines/stall.js, engines/survival.js, engines/temperament.js, engines/temporal-lock.js, engines/tolerance.js, engines/warrant.js, engines/weather.js, engines/world.js | OPV28-26：没 mark 就 rollback ⇒ missing（撤不回不装作撤了） |
@@ -462,31 +481,35 @@
 | `missing-action` | engines/act-step.js, engines/offstage-queue.js | V28 EXV28-01：推进退场人物却没给「他做了什么」⇒ missing-action |
 | `missing-actor` | engines/action-cost-feedback.js, engines/bonds.js, engines/branch-transplant.js, engines/coop.js, engines/counterfactual-echo.js, engines/environment-interference.js, engines/tactical-combat.js | coop：没写操作者 ⇒ 不认这份提议（谁提的必须是个世界里存在的人）（拓展⑨） |
 | `missing-aftermath` | engines/thread-sprout.js | V28 EXV28-12：收线必须说清余波 ⇒ missing-aftermath |
-| `missing-anchor` | engines/body-anatomy.js, engines/reading-bookmark.js | 书签：缺锚点拒收 |
+| `missing-anchor` | engines/body-anatomy.js, engines/reading-bookmark.js, engines/thread-anchor.js | V40 EXV40-11：钉出处缺线或缺 ref ⇒ missing-anchor |
 | `missing-arguments` | engines/geo-tracker.js | geoTracker：缺人名或缺地点 ⇒ missing-arguments（不写一条无主坐标） |
 | `missing-base` | engines/coop.js, engines/economy.js, engines/freight.js | economy.stock：首次登记这件货却没给基础价 ⇒ 无基础价不定价（拓展③） |
 | `missing-baseline` | engines/mood-glide.js | moodGlide：基线里一个有效轴都没有 ⇒ missing-baseline |
 | `missing-belief` | engines/misbelief.js | V28 EXV28-06：只有「关于什么」没有「他以为是什么」⇒ missing-belief |
 | `missing-buyer` | engines/economy.js | economy.buy：买家不在册 ⇒ 这笔交易没有付款人（拓展③） |
+| `missing-by` | engines/flashbulb-lock.js | V39 EXV39-04：flashbulbLock.revoke 缺 by ⇒ missing-by（不许静默解锁） |
 | `missing-cast` | engines/interlude.js | V28 EXV28-31：插曲里一个人都没有 ⇒ missing-cast |
 | `missing-chain` | engines/causal.js | causal 查无此链 |
 | `missing-changes` | engines/stage.js | stage.plan：没写迁移清单 ⇒ 不换一个没人知道要改什么的阶段（拓展⑦） |
 | `missing-choice` | engines/consequence-schedule.js | V28 EXV28-19：后果排期没说挂在哪次选择上 ⇒ missing-choice |
-| `missing-claim` | engines/meme-contagion.js, engines/probe.js, engines/threads.js | V37 B4：种念头不带内容 ⇒ 拒收 missing-claim |
+| `missing-claim` | engines/meme-contagion.js, engines/probe.js, engines/threads.js, engines/world-promise.js | V39 EXV39-14：世界承诺缺 claim ⇒ missing-claim（本台不发明设定） |
 | `missing-columns` | engines/inheritance-event.js | V37 B3：身后五栏一栏都没给 ⇒ 拒收 missing-columns 并报五栏名 |
 | `missing-content` | engines/hearsay-ledger.js, engines/letter-post.js, engines/misbelief.js | V28 EXV28-08：故意误导却没给要传的内容 ⇒ missing-content |
 | `missing-core-traits` | engines/persona-anchor.js | PA：登记锚点却没给核心特质 ⇒ missing-core-traits（不留一条空锚点） |
 | `missing-corrector` | engines/meme-contagion.js | V37 B4：纠偏不带人 ⇒ 拒收 missing-corrector |
 | `missing-cost` | engines/thread-sprout.js | V28 EXV28-12：收线必须说清代价 ⇒ missing-cost |
+| `missing-crowd` | engines/crowd-contagion.js | V39 EXV39-08：人群传染缺人群 ⇒ missing-crowd（没有 crowd 的情绪无从附着） |
 | `missing-deal` | engines/liaison.js | liaison.settleDeal：约定不存在（或 id 为空）⇒ 不凭一个 id 结算一笔没发生的约定（拓展⑧） |
 | `missing-delta` | engines/mood-glide.js | moodGlide：冲击里一个有效轴都没有 ⇒ missing-delta（与基线缺失分列） |
 | `missing-dimension` | engines/hearsay-ledger.js | V28 EXV28-11：碎片没说它是哪个维度（拼图按维度计数）⇒ missing-dimension |
 | `missing-direction` | engines/probe.js | probe.addEvidence：不说支持还是反驳的线索不进卷宗（拓展⑤） |
 | `missing-distance` | engines/region.js | region.register：没给距离就算不出消息要走多久 ⇒ 如实拒收（拓展⑥） |
 | `missing-effect` | engines/consequence-schedule.js, engines/intel.js | explain 查无此后果 |
+| `missing-emotion` | engines/crowd-contagion.js | V39 EXV39-08：人群传染缺情绪名 ⇒ missing-emotion（本台不自造情绪） |
 | `missing-end` | engines/relation-graph.js | relationGraph.directedOf：任一端为空 ⇒ 如实报 missing-end（与 no-stance 分列） |
-| `missing-event` | engines/era-cycle.js, engines/foreshadow.js, engines/gauge.js, engines/hearsay-ledger.js, engines/ladder.js, engines/world.js | V28 EXV28-09：一条版本没说它是哪件事 ⇒ missing-event |
+| `missing-event` | engines/era-cycle.js, engines/foreshadow.js, engines/gauge.js, engines/hearsay-ledger.js, engines/ladder.js, engines/mass-memory.js, engines/protagonist-gravity.js, engines/world.js | V39 EXV39-16：主角引力缺 event ⇒ missing-event（本台不产生剧情） |
 | `missing-evidence` | engines/inst.js | inst.settle：结案没有依据 ⇒ 不许无据结案（拓展④） |
+| `missing-face` | engines/stranger-face.js | V39 EXV39-11：陌生人脸缺 face ⇒ missing-face |
 | `missing-fields` | core/store.js, engines/act.js, engines/action-desk-routes.js, engines/action-desk.js, engines/affect.js, engines/affection-decay.js, engines/aftermath.js, engines/appearance.js, engines/attire-state.js, engines/bargain-session.js, engines/beast-bond.js, engines/beast-will.js, engines/body-anatomy.js, engines/bonds.js, engines/branch-diff.js, engines/branch-tree.js, engines/causal.js, engines/checkpoints.js, engines/chronicle-view.js, engines/commission.js, engines/contraband.js, engines/coop.js, engines/custom-lax.js, engines/demographic-flow.js, engines/dep-check.js, engines/disguise-write.js, engines/economy.js, engines/enigma.js, engines/environmental-capacity.js, engines/epistemic-view.js, engines/era-cycle.js, engines/event-collision.js, engines/events.js, engines/faction-chronicle.js, engines/farfield.js, engines/fondness.js, engines/freight.js, engines/gauge.js, engines/haul-risk.js, engines/hazard.js, engines/hearsay-trace.js, engines/inheritance-event.js, engines/injury-state.js, engines/insolvency.js, engines/inst.js, engines/institution-repair.js, engines/institutional-inertia.js, engines/intel.js, engines/investigation.js, engines/karma.js, engines/labor-schedule.js, engines/ladder.js, engines/legacy-oath.js, engines/letter-post.js, engines/life.js, engines/lifeline.js, engines/map-editor.js, engines/marginal.js, engines/masks.js, engines/memory-wear.js, engines/mend.js, engines/misbelief.js, engines/noesis.js, engines/offline-tick.js, engines/operations.js, engines/parallel-events.js, engines/path-echo.js, engines/perspective-lock.js, engines/phase-transition.js, engines/phone-bridge.js, engines/plan.js, engines/posthumous.js, engines/probe-write.js, engines/probe.js, engines/pursuit-chain.js, engines/quota.js, engines/region.js, engines/research.js, engines/rivalry.js, engines/route-recompute.js, engines/rule-pack.js, engines/rumor.js, engines/scene-narrative.js, engines/scene-slice.js, engines/schism-seats.js, engines/sediment.js, engines/service-network.js, engines/session.js, engines/shadow.js, engines/shared-awareness.js, engines/social-legacy.js, engines/spotlight.js, engines/stage.js, engines/story-choice.js, engines/survival.js, engines/tech-lineage.js, engines/temperament.js, engines/temporal-lock.js, engines/terrain-hazard.js, engines/tolerance.js, engines/warrant.js, engines/weather.js, engines/whisper-backchannel.js, engines/world-blueprint.js, engines/world-bridge.js, engines/world-health.js, engines/world-seed.js, engines/world.js, engines/write-contract.js, actors/registry.js, ui/panel-fold.js, ui/render-perf.js | OPV28-15：离线预算不给轮数 ⇒ missing-fields |
 | `missing-from` | engines/letter-post.js, engines/liaison.js | V28 EXV28-32：信没说谁写的 ⇒ missing-from |
 | `missing-goal` | engines/act.js, engines/opportunity.js | act.add：没给目标 id ⇒ 行动没有来源（B1） |
@@ -496,14 +519,17 @@
 | `missing-hook` | engines/thread-sprout.js | V28 EXV28-11：支线没有「钩子」（读者为什么想跟）⇒ missing-hook |
 | `missing-host` | engines/meme-contagion.js | V37 B4：种念头不带宿主 ⇒ 拒收 missing-host |
 | `missing-hurt` | engines/mend.js | mend.mark：没说伤的是什么事 ⇒ 记一条「为什么受伤」都答不出的账（拓展②） |
-| `missing-id` | engines/act-step.js, engines/appointment.js, engines/consequence-schedule.js, engines/dormant-ladder.js, engines/eccentric-threads.js, engines/hearsay-ledger.js, engines/interlude.js, engines/letter-post.js, engines/meme-contagion.js, engines/memory-wear.js, engines/misbelief.js, engines/offstage-queue.js, engines/one-shot-mod.js, engines/opportunity.js, engines/payoff-deadline.js, engines/player-ledger.js, engines/spatial-topology.js, engines/story-window.js, engines/tech-lineage.js, engines/thread-sprout.js, engines/world-graph.js | opportunity.respond：没给机会 id ⇒ 拒收（B6） |
+| `missing-id` | engines/act-step.js, engines/appointment.js, engines/consequence-schedule.js, engines/dormant-ladder.js, engines/eccentric-threads.js, engines/flashbulb-lock.js, engines/hearsay-ledger.js, engines/interlude.js, engines/letter-post.js, engines/meme-contagion.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/memory-wear.js, engines/misbelief.js, engines/nostalgia-bias.js, engines/offstage-queue.js, engines/one-shot-mod.js, engines/opportunity.js, engines/payoff-deadline.js, engines/player-ledger.js, engines/record-decay.js, engines/spatial-topology.js, engines/story-window.js, engines/tech-lineage.js, engines/testimony-drift.js, engines/thread-sprout.js, engines/world-graph.js | opportunity.respond：没给机会 id ⇒ 拒收（B6） |
 | `missing-item` | engines/appearance.js, engines/followup-gate.js | R585 appearance：给了名单但该级必盖项没盖全 ⇒ missing-item（带中文名，人能读懂缺哪处） |
+| `missing-key` | core/settings-bus.js, engines/beat-ledger.js, engines/beat-report.js, engines/binding.js, engines/consequence-interest.js, engines/ensemble.js, engines/history-search.js, engines/power-anchor.js, engines/preset-world.js, engines/request-viewer.js, engines/retrieval.js, engines/rewriter.js, engines/rhythm-loop.js, engines/stale-guard.js, engines/thread-merge-guard.js, engines/userlock.js, engines/wb-search.js, engines/world-promise.js | V39 EXV39-18：后果的息缺 key ⇒ missing-key |
 | `missing-keys` | engines/checkpoints.js | checkpoints 取 module/scene 范围却不给键 |
 | `missing-kind` | engines/pending-center.js | pendingCenter.describe：没填类型 ⇒ 拒收（缺参数与查不到必须不同因） |
 | `missing-knows` | engines/interlude.js | V28 EXV28-31：没声明这场里的人知道什么 ⇒ missing-knows（否则第一句就可能越界） |
 | `missing-listener` | engines/hearsay-ledger.js | V28 EXV28-09：一条版本没说谁听到的 ⇒ missing-listener |
 | `missing-maker` | engines/economy.js | economy.craft：合成者不在册 ⇒ 这些原料没有主人（拓展③） |
-| `missing-name` | core/schema.js, engines/commons-governance.js, engines/geo-tracker.js, engines/living-world.js, engines/local-grid.js, engines/map-editor.js, engines/risk-pooling.js, engines/rule-pack.js, engines/whereabouts.js, engines/world.js, actors/registry.js, ui/panel.js | registry 各入口空名 |
+| `missing-mark` | engines/stranger-face.js | V39 EXV39-11：陌生人脸 recall 不给记号 ⇒ missing-mark |
+| `missing-marks` | engines/mass-memory.js, engines/stranger-face.js | V39 EXV39-12：众人之忆没有痕迹 ⇒ missing-marks（没有痕迹就进不了集体记忆） |
+| `missing-name` | core/schema.js, engines/commons-governance.js, engines/geo-tracker.js, engines/living-world.js, engines/local-grid.js, engines/map-editor.js, engines/risk-pooling.js, engines/rule-pack.js, engines/stranger-face.js, engines/whereabouts.js, engines/world.js, actors/registry.js, ui/panel.js | registry 各入口空名 |
 | `missing-need` | engines/beat-report.js | A1：缺铺垫却不说缺哪一步因 ⇒ 拒收且不按住（不说缺什么＝把一拍无限期悬起来） |
 | `missing-op` | engines/coop.js, engines/liaison.js, engines/story-loop.js | phoneBridge.noteAction：没写这笔操作的编号 ⇒ 不收下（幂等的根就是它）（B8 入口） |
 | `missing-operator` | engines/kaleidoscope.js | when 写 $n1（比较式缺比较符） |
@@ -512,26 +538,30 @@
 | `missing-penalty` | engines/inst.js | inst.breach：违约却没写罚则 ⇒ 本模块不自行判罚（拓展④） |
 | `missing-perm` | core/permissions.js | permissions.grantDirect：权限位为空 ⇒ 如实拒收（不静默授一个空位，v2.110.0） |
 | `missing-person` | engines/act.js, engines/action-desk.js, engines/action-methods.js, engines/agency.js, engines/coop.js, engines/liaison.js, engines/life.js, engines/mood-glide.js, engines/persona-anchor.js, engines/plan.js | agency：空人物名返回 missing-person（TX2） |
-| `missing-place` | engines/appointment.js, engines/assemble-write.js, engines/capacity-read.js, engines/commons-governance.js, engines/demographic-flow.js, engines/far-account.js, engines/living-world.js, engines/public-agenda.js | V28 EXV28-26：异地走账没说哪个地方 ⇒ missing-place |
+| `missing-place` | engines/appointment.js, engines/assemble-write.js, engines/capacity-read.js, engines/commons-governance.js, engines/demographic-flow.js, engines/far-account.js, engines/living-world.js, engines/public-agenda.js, engines/rumor-weather.js | V39 EXV39-10：谣言天气缺地点 ⇒ missing-place |
 | `missing-preview` | engines/rehearsal.js | V28 EXV28-21：拿一条不存在的预览去对账 ⇒ missing-preview（预演不是保证） |
 | `missing-proof` | engines/meme-contagion.js | V37 B4：纠偏不带证据 ⇒ 拒收 missing-proof（无证据的「纠正」只是另一种谣言） |
 | `missing-provenance` | engines/summarizer-adapter.js | 摘要适配：条目缺来源或区间拒收 |
 | `missing-purpose` | engines/beat-report.js | A1：调整档没给出这一拍要达到的结果 ⇒ 拒收（换场合可以，丢结果不行） |
 | `missing-purse` | engines/stall.js | stall：买主没有钱包 ⇒ missing-purse（没钱也买不了，不假装收下了） |
+| `missing-reason` | engines/anonymous-mass.js, engines/coop.js, engines/probe.js, engines/thread-drop-reason.js, engines/threads.js, engines/witness-pool.js, engines/write-contract.js | V39 EXV39-09：目击者池的离场不给理由 ⇒ missing-reason（人少了必须查得出为什么） |
 | `missing-rel` | index.js | Q1:loadRetry 不传 rel ⇒ 如实拒收(不猜「你想重试哪一个」) |
 | `missing-resource` | engines/assemble-write.js | V38 B3：不写征什么 ⇒ 如实拒收（不猜一个资源 id） |
 | `missing-role` | core/permissions.js | permissions.defineRole：角色名为空 ⇒ 不注册并如实报（不静默建一个无名角色，v2.110.0） |
 | `missing-round` | engines/beat-ledger.js, engines/beat-report.js, engines/call-timeline.js | A1：驳回档要记账与间隔，却没给决策轮号 ⇒ 拒收 |
 | `missing-rounds` | engines/time-ledger.js | V28 EXV28-27：离线跳跃没说跨了多久 ⇒ missing-rounds |
 | `missing-route` | engines/act.js, engines/intel.js | addIntel 只给了路程一端 |
-| `missing-scene` | engines/interlude.js, engines/liaison.js | V28 EXV28-31：插曲没说这一段是什么 ⇒ missing-scene |
+| `missing-rumor` | engines/rumor-weather.js | V39 EXV39-10：谣言天气缺谣言名 ⇒ missing-rumor（本台不改写内容） |
+| `missing-scene` | engines/coincidence-budget.js, engines/idle-fill.js, engines/interlude.js, engines/liaison.js, engines/time-density.js, engines/witness-pool.js | V39 EXV39-17：空档填充开段缺 scene ⇒ missing-scene |
 | `missing-shard` | engines/hearsay-ledger.js | V28 EXV28-11：只有主题没有碎片内容 ⇒ missing-shard |
 | `missing-signature` | engines/branch-continuity.js | 分支恢复：缺楼层签名拒收 |
+| `missing-slot` | engines/idle-fill.js, engines/time-density.js | V39 EXV39-15：时间密度装事缺 slot ⇒ missing-slot |
 | `missing-source-ref` | engines/thread-sprout.js | V28 EXV28-11：支线只说「从目标来」却没说哪一条 ⇒ missing-source-ref |
 | `missing-stamp` | engines/economy.js | economy.tick：时段戳为空 ⇒ 这次结算没有时间依据（拓展③） |
 | `missing-steps` | engines/plan.js | plan.expand：一步都没给 ⇒ 没有计划可排（拓展①） |
+| `missing-tag` | engines/anonymous-mass.js, engines/witness-pool.js | V39 EXV39-07：无名之众的记账缺人群类 ⇒ missing-tag（没有 tag 的人群无法归账） |
 | `missing-target` | engines/assemble-write.js, engines/care-chain.js, engines/far-account.js, actors/registry.js | V28 EXV28-27：问消息能不能到，却没说到哪 ⇒ missing-target |
-| `missing-text` | engines/appointment.js, engines/interlude.js, engines/letter-post.js, engines/life.js, engines/quota.js | V28 EXV28-31：这一句没内容 ⇒ missing-text |
+| `missing-text` | engines/appointment.js, engines/flashbulb-lock.js, engines/interlude.js, engines/letter-post.js, engines/life.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/quota.js, engines/record-decay.js, engines/testimony-drift.js | V28 EXV28-31：这一句没内容 ⇒ missing-text |
 | `missing-title` | engines/beat-ledger.js, engines/eccentric-threads.js, engines/institutional-inertia.js, engines/knowledge-practice.js, engines/public-agenda.js | A3：拍标题必须非空 ⇒ 空标题拒收（否则「这一拍讲什么」只能靠读正文猜） |
 | `missing-to` | engines/letter-post.js | V28 EXV28-32：信没说要送给谁 ⇒ missing-to |
 | `missing-token` | engines/session.js | session：入座必须持票 ⇒ 没票连座位都排不上（主持与加入同一道闸）（拓展⑥） |
@@ -539,9 +569,9 @@
 | `missing-trigger` | engines/stage.js | stage.plan：没写触发条件（指标 + 门槛）⇒ 没触发条件的迁移不是迁移（拓展⑦） |
 | `missing-user` | core/permissions.js | permissions：用户名为空 ⇒ 如实报 missing-user（与 unknown-user 分开：前者是调用方漏参，后者是人不在册，v2.110.0 plan-2 #39/#70） |
 | `missing-verdict` | engines/act-step.js | V28 EXV28-02：裁决没给执行态 ⇒ missing-verdict |
-| `missing-what` | engines/far-account.js, engines/shadow.js, engines/trace-post.js | V28 EXV28-26：异地走账没说发生了什么 ⇒ missing-what（不凭空编一件） |
+| `missing-what` | engines/coincidence-budget.js, engines/far-account.js, engines/idle-fill.js, engines/protagonist-gravity.js, engines/shadow.js, engines/time-density.js, engines/trace-post.js | V39 EXV39-16：主角引力的台下事缺 what ⇒ missing-what |
 | `missing-who` | engines/appointment.js, engines/economy.js, engines/offstage-life.js, engines/rehearsal.js, engines/risk-pooling.js, engines/role-conflict.js, engines/stage-presence.js, engines/world-lab.js | rehearsal.run：动作没写谁做的 ⇒ 不替任何人代办（拒绝并留痕在 trace 里）（B7） |
-| `missing-why` | engines/org.js | org.oweTo：没有原因的欠账日后没人答得出它是怎么来的 ⇒ 拒收（B5） |
+| `missing-why` | engines/coincidence-budget.js, engines/flashbulb-lock.js, engines/org.js, engines/world-promise.js | V39 EXV39-13：巧合配额的还款不给理由 ⇒ missing-why（必须说清为什么这不算巧合） |
 | `missing-window` | engines/opportunity.js | opportunity.respond：延后必须显式给新窗口（先放着与没看见可分辨）（B6） |
 | `missing-with` | engines/appointment.js, engines/liaison.js | liaison.createDeal：没写约定对象 ⇒ 不建一份不知道跟谁的约定（拓展⑧） |
 | `mode-mismatch` | engines/training.js | EXP-1：进度行与声明面进度制对不上 ⇒ 如实报 mode-mismatch（两制不混，不猜一个出来） |
@@ -585,6 +615,7 @@
 | `no-blueprint` | engines/playable-seed.js | OPV7-6：世界里没有已安装的玩法蓝图 ⇒ no-blueprint —— 「没有输入」不是「播过了但世界还是空」 |
 | `no-book` | engines/outline-inject.js | outlineInject.preview：配不出世界书 ⇒ 如实报 no-book（不猜一本、也不静默借用别人的） |
 | `no-boot` | engines/perf-baseline.js | V27 OPV27-2：本进程没走 index.js 装载 ⇒ 装载面如实 no-boot（不编耗时数字） |
+| `no-budget` | engines/coincidence-budget.js, engines/commission.js, engines/round-cost.js | V39 EXV39-13：巧合配额的余额不足 ⇒ no-budget（绝不先欠着） |
 | `no-bus` | engines/gen-timing.js, engines/map-editor.js, engines/map-generator.js, engines/mood-glide.js, engines/one-shot-mod.js, engines/output-guard.js | oneShotMod：设置总线不在 ⇒ no-bus（不假装存下了） |
 | `no-bytes` | engines/perf-baseline.js, engines/reader-load.js, engines/save-health.js, engines/storage-forecast.js | reader-load.record：bytes 取不到或非数 ⇒ 如实报 no-bytes，不默认成 0（0 会被判成 light，那是最危险的一档） |
 | `no-calendar` | engines/time-ledger.js | V28 EXV28-28：没有历法也没有阶段真源 ⇒ no-calendar（不编一个节令） |
@@ -592,6 +623,8 @@
 | `no-cause` | engines/attire-state.js, engines/story-loop.js | N9:confirm 没给原因 ⇒ no-cause(手机侧按了一下不等于我替它编一个因) |
 | `no-chars` | engines/rx-dialogue-ratio.js | 读数面零字数 ⇒ 对白占比拒判（分母为 0 时算出的比例不是比例） |
 | `no-chronicle` | engines/world-bridge.js | worldBridge.exportLegends：编年史为空 ⇒ 拒收（推演几轮后才有大事可传） |
+| `no-claims` | engines/memory-conflict.js | V39 EXV39-06：claims 空数组 ⇒ no-claims（没有说法可裁） |
+| `no-climate` | engines/rumor-weather.js | V39 EXV39-10：谣言天气对没定过气候的地点 blow ⇒ no-climate（不默认太平年） |
 | `no-clock` | engines/farfield.js, engines/inline-tags.js, engines/metabolism-clock.js, engines/playtime.js, engines/vitals.js, engines/weather.js | farfield.auto：世界钟未设定 ⇒ 拒收 no-clock（不拿真实时间顶替剧情时间） |
 | `no-conflict` | engines/collab.js | collab.resolve：冲突 id 不在册 ⇒ no-conflict（不假称裁决了一条不存在的分歧，v2.112.0 plan-2 #40） |
 | `no-consequence` | engines/thread-sprout.js | V28 EXV28-15：当初没写下「放着不管会怎样」⇒ no-consequence（现在补就是编事实） |
@@ -622,6 +655,7 @@
 | `no-line` | engines/character-drive.js | 底线判据：画像没有底线 ⇒ 如实报 no-line（不把“想活”当底线） |
 | `no-loader-state` | index.js | Q1:loadRetry 在装载面状态**整体缺席**时如实拒收(不假装重试过) |
 | `no-mark` | engines/dream-settle.js | dreamSettle：印记串被清空 ⇒ stamp 报 no-mark（不凭空造一个标记） |
+| `no-match` | engines/stranger-face.js | V39 EXV39-11：陌生人脸凭没有的记号 recall ⇒ no-match |
 | `no-messages` | engines/time-ledger.js | timeLedger.read：拿不到楼层（宿主未就绪）⇒ no-messages，不塌成「正文没写」 |
 | `no-migration` | engines/checkpoints.js, engines/dep-check.js | 信封版本更旧但没有登记对应迁移步骤（不猜） |
 | `no-needs` | engines/org.js | org.parseNeeds：需求串为空 ⇒ 没有可对账的清单（B5） |
@@ -709,11 +743,13 @@
 | `no-unit-enabled` | engines/rx-craft-brief.js | 18 台一齐缺场 ⇒ 总台如实自报（而不是输出一个空注入块冒充“干净”） |
 | `no-usable-keys` | engines/rule-pack.js | E7：导入的键在本侧一个都不认识 ⇒ 不写任何东西并如实点名 |
 | `no-view` | engines/shadow.js | shadow.stanceOf：认知不对称 ⇒ 客观行为在案而此人没有看法（B4） |
+| `no-window` | engines/thread-churn.js | V40 EXV40-06：线变更不给 round/since ⇒ no-window（不拿「最近改的」冒充「本轮动的」） |
 | `noesis-missing` | engines/intel.js | EXV7-3 情报网：noesis 缺席时边界面如实报 noesis-missing —— 「没法判边界」绝不可回落成「没有泄露」 |
 | `noesis-threw` | engines/evidence-board.js | N4：玩家图谱问知情面时抛错 ⇒ 行上如实记 noesis-threw（「问不出来」与「不知道」必须分得开） |
 | `non-evict-site` | core/evict.js | core/evict 双表漂移：站点已在 NON_EVICT 声明「不走 evict」，写入清单又真的把它交来；这时应如实回报跳过（而不是报 unknown-site —— 那个码的意思是「参数错了 / 漏登记」，不是「表与调用点漂移」）。 |
 | `non-finite` | core/input-guard.js | 输入边界：NaN/±Infinity 不得被升格成字面量（v2.84.0 新增） |
 | `non-monotonic` | engines/storage-forecast.js | storageForecast.sample：本轮次不大于已入环的末次轮 ⇒ 拒收（序列无序即趋势无意义）（RP5） |
+| `none-credible` | engines/memory-conflict.js | V39 EXV39-06：两份都只剩标点 ⇒ none-credible（不假装有赢家） |
 | `none-developing` | engines/scene-intent.js | 本幕：伏笔表在、但没有 developing 的一条 ⇒ 点名（不当成“有回收”） |
 | `noop` | engines/map-editor.js | 地图编辑：位移为零（那不算一次编辑） |
 | `not-a-function` | core/fault-context.js, core/sandbox.js | faultContext.wrap：第二参数不是函数 ⇒ 如实拒收（不是「没抛所以成功」，v2.110.0） |
@@ -757,11 +793,12 @@
 | `not-ready` | engines/pursuit-chain.js | V37 B3：线索总量不到 NET_AT 就要收网 ⇒ 拒收 not-ready 并报 total/need |
 | `not-received` | engines/letter-post.js | V28 EXV28-32：没收到就回信 ⇒ not-received（不凭空回） |
 | `not-recording` | core/rand.js | 无在卷时收卷被如实拒收（不伪造一卷空磁带） |
-| `not-registered` | engines/noesis.js, engines/plan.js | noesis.knows：事实六源里一条账都没有 ⇒ known:null + not-registered（「边界还没划」与「边界划了此人在界外」是两回事，处置完全不同） |
+| `not-registered` | engines/consequence-interest.js, engines/noesis.js, engines/plan.js | V39 EXV39-18：后果的息对未登记的发生 ⇒ not-registered |
 | `not-replaying` | core/rand.js | 未在回放时退出被如实拒收（不谎报「刚结束了一次回放」） |
 | `not-running` | engines/act.js, engines/plan.js | act.abort：只有 running 的行能被中止（否则「已结束」与「还能中止」两态不可分）（B1） |
 | `not-seated` | engines/observation-projection.js | observationProjection：投影里没有这个人 ⇒ not-seated（不外借别人的座） |
 | `not-secure-context` | engines/api-vault.js | api-vault：非安全上下文时拒绝预热并明说原因（不是静默空结果） |
+| `not-tracked` | engines/anonymous-mass.js, engines/coincidence-budget.js, engines/crowd-contagion.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/record-decay.js, engines/rumor-weather.js, engines/stranger-face.js, engines/testimony-drift.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | V39 EXV39-01：memory-entropy.refresh 对未登记的 id ⇒ not-tracked（不假装刷新成功） |
 | `nothing-recorded` | engines/org.js | org.projectView：两样都没记 ⇒ 未知档，**不给词**（B5） |
 | `nothing-scored` | engines/identity-match.js | identityMatch：候选都缺 who 或分 ⇒ nothing-scored |
 | `nothing-to-accept` | engines/shadow.js | shadow.acceptRemedy：没有待接受的补救 ⇒ 不假装收到道歉（B4） |
@@ -790,11 +827,12 @@
 | `out-of-lens` | engines/perspective-lock.js | perspective.allows：此人不在本视角里（第一/有限档）⇒ out-of-lens + pov 名单（补共视角，或换一个场景视角） |
 | `out-of-order` | engines/beat-ledger.js, engines/session.js | session.post：楼号跳了 ⇒ 顺序是世界的一部分，不按你说的号补（拓展⑥） |
 | `out-of-range` | engines/beat.js, engines/canon.js, engines/noesis.js | canon.locate：坐标语法对但号越界 ⇒ 照实说「不成立」而**不夹到边界**（幕号是标出来的，v2.99.0） |
-| `over-capacity` | engines/body-anatomy.js | 持物件数超过手臂数 ⇒ over-capacity（不是「先记着回头再说」） |
+| `over-capacity` | engines/body-anatomy.js, engines/time-density.js | V39 EXV39-15：时间密度超装 ⇒ over-capacity（葬礼 60 分钟装不下 1 件事） |
+| `over-filled` | engines/idle-fill.js | V39 EXV39-17：空档填充超过过量上限 ⇒ over-filled（否则写成流水账） |
 | `over-quota` | engines/salt-franchise.js | V27 EXV27-3：支盐超出引额 ⇒ over-quota（超出那部分就是私盐，不静默截断） |
 | `overflow` | engines/kaleidoscope.js | formula 结果溢出（本版修复后新可达） |
 | `overturned` | engines/hearsay-ledger.js | V28 EXV28-11：一条反证就能推翻整块拼图并留痕 ⇒ overturned |
-| `owner-absent` | engines/assemble-write.js, engines/hearsay-trace.js, engines/pace-write.js, engines/probe-write.js, engines/transplant-write.js | V38 B2：hearsay-ledger 不在场时如实拒收并点名文件（不假装打听到了） |
+| `owner-absent` | engines/assemble-write.js, engines/hearsay-trace.js, engines/pace-write.js, engines/probe-write.js, engines/transplant-write.js | V40 EXV40-16：写口未装载 ⇒ owner-absent（不是「结算失败」） |
 | `owner-missing` | engines/storyline-advance.js | V9 real owner rejection: owner-missing |
 | `owner-rejected` | engines/pace-write.js, engines/transplant-write.js | V38 EXV38-15：story-tone 拒收这一拨 ⇒ pace-write 原样透传 owner-rejected（不吞成成功） |
 | `owner-threw` | engines/act-preflight.js, engines/assemble-write.js, engines/cost-preview.js, engines/hearsay-trace.js, engines/pace-write.js, engines/probe-write.js | V38 B2：owner 抛错 ⇒ 如实回 owner-threw（不许吞成 unheard） |
@@ -814,6 +852,7 @@
 | `persona-drift-detected` | engines/persona-anchor.js | PA：正文里出现禁忌特征且无重大事件 ⇒ persona-drift-detected（点出命中的禁忌） |
 | `personaAnchor-unavailable` | engines/action-desk-routes.js | action-desk 路由「persona.registerAnchor」在 owner personaAnchor 缺席时如实归因 personaAnchor-unavailable |
 | `pick-failed` | engines/weighted-draw.js | weightedDraw：权重全为正但抽出的下标出界 ⇒ pick-failed |
+| `pinned` | engines/thread-anchor.js | V40 EXV40-11：第一次钉出处 ⇒ pinned |
 | `place-missing` | engines/far-account.js | V28 EXV28-26：这个世界里没有这个地点 ⇒ place-missing（要记野地得显式 force） |
 | `places-full` | engines/region.js | region.register：远方地区数已达上限 ⇒ 不许静默丢弃（拓展⑥） |
 | `plain` | engines/success-grade.js | successGrade：总开关关着时只给通过/失败，reason 记 plain |
@@ -844,6 +883,7 @@
 | `read` | engines/payoff-deadline.js | V37 EXV37-16：超期清单读成功时如实报 read（空清单也是读过了，不是没读） |
 | `read-threw` | engines/narrow-consumers.js | V27 OPV27-5：读口自己抛错 ⇒ read-threw 并带错误摘要（不吞成「无数据」） |
 | `reader-tier` | render/inject.js | 送达记录：显式应用读者分档后，本轮内部源被缩短或省略，不是拒收。 |
+| `reason-table-absent` | engines/thread-sprout.js | V40 EXV40-09：码表读口不在 ⇒ reason-table-absent（拒收必须有可信码表） |
 | `reasoning-only` | engines/reasoning.js, engines/word-budget.js | N11:reasoning.checkBody 正文全是思考段 ⇒ reasoning-only(与 empty-text 分列) |
 | `record-failed` | core/audit-log.js, engines/request-attrib.js | auditLog.record：连「取属性即抛」的敌意 opts 都吞成归因 ⇒ 从不抛、不改产品行为（v2.111.0 plan-2 #67） |
 | `recorded` | engines/org.js | org.projectView：至少一项记了刻数 ⇒ 精确档读数（B5） |
@@ -869,13 +909,14 @@
 | `resume-write-failed` | core/commit.js | Q3:中断落盘时 store.transact 返回**未提交**(ok!==true)⇒ resume-write-failed —— 「事务没成」与「事务成了」在读数上必须分得开 |
 | `resume-write-threw` | core/commit.js | Q3:中断落盘时 store.transact **抛错** ⇒ 吞成 resume-write-threw 并如实降级(不假装台账记上了,也不让异常穿出去把链的调用方搞挂) |
 | `reuse` | engines/perf-trace.js | perfTrace.ensure：命中路径的正常归因（与 stale/forced 并列答「为什么是它」，v2.102.0） |
-| `revoked` | engines/consequence-schedule.js, engines/session.js | session：座已卸但票还在手里 ⇒ 不再认这份票（不删历史，只是不再当他在座）（拓展⑥） |
+| `revoked` | engines/consequence-schedule.js, engines/flashbulb-lock.js, engines/session.js | session：座已卸但票还在手里 ⇒ 不再认这份票（不删历史，只是不再当他在座）（拓展⑥） |
 | `rewind-denied` | engines/reading-bookmark.js | 书签：同族回退不得静默覆盖 |
 | `road` | engines/far-account.js | V28 EXV28-27：两地之间记过一条路 ⇒ road（直达，一跳） |
 | `road-closed` | engines/world.js | world.transit：到不了要答得出是**哪一层**断的——路段被封不是「路不存在」（B2） |
 | `road-crowded` | engines/world.js | 路段容量满 ⇒ 拒收且不落盘（v2.85.0 B2：走得通 ≠ 现在走得动） |
 | `roads-absent` | engines/route-recompute.js | V37 EXV37-14：atlas 与地图文档都没有路网端点 ⇒ 报 roads-absent（不编路） |
 | `role-taken` | engines/session.js | session.join：这个角色已有人在座 ⇒ 不悄悄顶掉他（要顶得显式 takeover）（拓展⑥） |
+| `round-absent` | engines/thread-inject-budget.js | V40 EXV40-15：线冷却不给 round ⇒ round-absent（不拿「哪轮都没动」冒充「该冷了」） |
 | `round-not-recorded` | render/inject.js | 轮次坐标不符时照实拒答（不拿上一轮的当这一轮，v2.90.0 O3） |
 | `round-rewound` | engines/world-changes.js | V9 real owner rejection: round-rewound |
 | `route-blocked` | engines/economy.js, engines/freight.js, engines/region.js, engines/rumor.js, engines/supply-chain.js | region.deliver：路断了消息过不来 ⇒ 原地等，不许落地、也不许丢掉（拓展⑥） |
@@ -888,6 +929,7 @@
 | `same-cell` | engines/interest-face.js | interestFace：同格内移动 ⇒ same-cell 且不重算覆盖集合 |
 | `same-epoch` | engines/era-shift.js | V37 EXV37-13：同纪元重复切换拒收（时间轴不许刷假标记） |
 | `same-event` | engines/event-collision.js | V37 EXV37-15：同一件事跟自己裁 ⇒ same-event（不许自己挤自己） |
+| `same-line` | engines/thread-merge-guard.js | V40 EXV40-10：与自身合并没有意义 ⇒ same-line |
 | `same-place` | engines/far-account.js | V28 EXV28-27：问的两头是同一个地方 ⇒ same-place（不必绕路） |
 | `same-sign` | engines/stall.js | stall：招牌没变 ⇒ same-sign（不白改一次台账） |
 | `same-visit` | engines/social-encounter.js | 同次到访不产生重复相遇 |
@@ -897,7 +939,7 @@
 | `sandbox-timeout` | core/sandbox.js | sandbox.run：同步体跑过 timeoutMs ⇒ sandbox-timeout（超时是读数不是崩：仍把已完成的返回值带出供调用方判，v2.114.0） |
 | `save-failed` | core/rx-kit.js, engines/arc-phase.js, engines/attire-state.js, engines/branch-continuity.js, engines/character-drive.js, engines/director-plan-log.js, engines/director-redline.js, engines/director-review.js, engines/director.js, engines/fact-continuity.js, engines/gen-timing.js, engines/inject-tier.js, engines/jargon-debt.js, engines/mood-glide.js, engines/one-shot-mod.js, engines/output-guard.js, engines/pacing-fatigue.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/reading-bookmark.js, engines/recall-cue.js, engines/reward-lag.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/summarizer-adapter.js, engines/thread-visibility.js | oneShotMod：总线写盘抛错 ⇒ save-failed 并带出原文（不吞成「成功」） |
 | `save-threw` | engines/capability-tier.js, engines/rule-pack.js, engines/theme.js | E7：设置写路径抛出 ⇒ 如实报 save-threw（不静默当成功） |
-| `scene-closed` | engines/contest.js | EXP-5：这场对抗已经收口（已收口 / 已撤退）⇒ 如实报 scene-closed（不再动它）—— 与 no-such-scene 分列 |
+| `scene-closed` | engines/contest.js, engines/witness-pool.js | V39 EXV39-09：目击者池收场后仍要加人 ⇒ scene-closed（不许事后改写历史） |
 | `scenes-full` | engines/contest.js | EXP-5：场景行到上限 ⇒ 如实报 scenes-full（不静默挤掉已开的场） |
 | `schema-ahead` | engines/world-snapshot.js | Y5：快照 schema 高于当前世界 ⇒ schema-ahead（拒收，不拿旧世界硬装新存档） |
 | `schema-too-new` | engines/map-editor.js | 地图编辑：更高 schema 一律不接 |
@@ -914,12 +956,12 @@
 | `self-parent` | engines/world.js | 地点不得以自己为父级（v2.85.0 B2） |
 | `sent` | engines/appointment.js, engines/letter-post.js | V28 EXV28-32：发信只写「在途」并给出到达轮次 ⇒ sent |
 | `session-already-open` | engines/bargain-session.js | V37 B3：同一物同一卖主已有议价开着 ⇒ 拒收 session-already-open（与 hazard 成功面的 already-open 分名，v2.652.0 拆名） |
-| `settings-bus-absent` | core/rx-kit.js, engines/arc-guide-bridge.js, engines/arc-phase.js, engines/branch-continuity.js, engines/character-drive.js, engines/director-plan-log.js, engines/director-redline.js, engines/director-review.js, engines/director.js, engines/fact-continuity.js, engines/inject-tier.js, engines/jargon-debt.js, engines/pacing-fatigue.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/reading-bookmark.js, engines/recall-cue.js, engines/reward-lag.js, engines/rule-pack.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/settings-desk.js, engines/summarizer-adapter.js, engines/thread-visibility.js | E7：切换包时发现写入口缺席 ⇒ 不逐键半写，先整体拒收 |
+| `settings-bus-absent` | core/rx-kit.js, engines/anonymous-mass.js, engines/arc-guide-bridge.js, engines/arc-phase.js, engines/branch-continuity.js, engines/character-drive.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/director-plan-log.js, engines/director-redline.js, engines/director-review.js, engines/director.js, engines/fact-continuity.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/inject-tier.js, engines/jargon-debt.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/protagonist-gravity.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/reading-bookmark.js, engines/recall-cue.js, engines/record-decay.js, engines/reward-lag.js, engines/rule-pack.js, engines/rumor-weather.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/settings-desk.js, engines/stranger-face.js, engines/summarizer-adapter.js, engines/testimony-drift.js, engines/thread-visibility.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | E7：切换包时发现写入口缺席 ⇒ 不逐键半写，先整体拒收 |
 | `settle-failed` | core/commit.js, engines/agency.js | commit.settle：事务外补记回执时写盘失败 ⇒ 拒收 settle-failed（如实报「补账没成功」，不粉饰成 ok） |
 | `settle-not-here` | engines/liaison.js | liaison.advance：终档不许从推进面走 ⇒ 结算只有一个出口（拓展⑧） |
 | `settled` | engines/consequence-schedule.js | V28 EXV28-21：到点且条件满足、带证据才结算 ⇒ settled |
 | `settlement-capacity` | engines/epidemic-contagion.js | 疫区数量闸：maxSettlements 读进 propagateDisease ⇒ 超限报 settlement-capacity，同地可推进 |
-| `shape-bad` | engines/jargon-debt.js, engines/pacing-fatigue.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/reward-lag.js, engines/thread-visibility.js | thread-visibility.observe：store 里的 threadVisibility 不是数组（旧档污染或手改）⇒ shape-bad（读不出形状时报形状坏，不当空账继续算） |
+| `shape-bad` | engines/anonymous-mass.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/jargon-debt.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/protagonist-gravity.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/record-decay.js, engines/reward-lag.js, engines/rumor-weather.js, engines/stranger-face.js, engines/testimony-drift.js, engines/thread-visibility.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | thread-visibility.observe：store 里的 threadVisibility 不是数组（旧档污染或手改）⇒ shape-bad（读不出形状时报形状坏，不当空账继续算） |
 | `short-cost` | engines/contest.js | EXP-5：要付的代价手里不够 ⇒ 如实报 short-cost（**先判后扣**：一克都不动，不出现「扣了一半又失败」） |
 | `short-fine` | engines/ruling.js | EXP-6：罚款要扣的钱不够 ⇒ 如实报 short-fine（**先判后扣**：一克都不动，不出现「扣了一半又失败」） |
 | `short-input` | engines/economy.js, engines/production.js | economy.craft：原料不够 ⇒ 拒收并列明缺哪几样（拓展③） |
@@ -956,7 +998,7 @@
 | `still-in-transit` | engines/world.js | world.arrive：还没到点 ⇒ 位置未知，不提前落点（B2） |
 | `still-live` | engines/thread-sprout.js | V28 EXV28-15：线还开着就要「拾回」⇒ still-live（接着跟就行，不用回放） |
 | `storage-unavailable` | core/audit-log.js | auditLog.flush/restore：宿主没有 localStorage ⇒ 如实报 storage-unavailable（**不**返回 ok:true/written:0 —— 那会让「落盘成功」与「根本没落」同形，v2.112.0） |
-| `store-absent` | core/commit.js, core/exec.js, engines/act.js, engines/campaign.js, engines/causal.js, engines/coop.js, engines/director-plan-log.js, engines/jargon-debt.js, engines/liaison.js, engines/pacing-fatigue.js, engines/phone-bridge.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/relation-temp.js, engines/reward-lag.js, engines/summarizer-adapter.js, engines/thread-visibility.js, engines/trust-repair.js, engines/world-reader.js, engines/world.js | 摘要适配：存档读口缺席拒收 |
+| `store-absent` | core/commit.js, core/exec.js, engines/act.js, engines/anonymous-mass.js, engines/campaign.js, engines/causal.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/coop.js, engines/crowd-contagion.js, engines/director-plan-log.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/jargon-debt.js, engines/liaison.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/phone-bridge.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/protagonist-gravity.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/record-decay.js, engines/relation-temp.js, engines/reward-lag.js, engines/rumor-weather.js, engines/stranger-face.js, engines/summarizer-adapter.js, engines/testimony-drift.js, engines/thread-anchor.js, engines/thread-churn.js, engines/thread-conflict.js, engines/thread-drop-reason.js, engines/thread-index.js, engines/thread-merge-guard.js, engines/thread-settled.js, engines/thread-visibility.js, engines/time-density.js, engines/trust-repair.js, engines/witness-pool.js, engines/world-promise.js, engines/world-reader.js, engines/world.js | 摘要适配：存档读口缺席拒收 |
 | `store-unreadable` | engines/fact-continuity.js | 事实诊断：存档不可读不冒充空世界 |
 | `storyclock-disabled` | engines/time-ledger.js | timeLedger.read：storyclock 总开关关 ⇒ storyclock-disabled（注桩没开，回读也不算） |
 | `strayed` | engines/stall.js | stall：摊在人已不在的地方 ⇒ strayed 并就地收摊（回来的人不能对着空气改摊） |
@@ -976,7 +1018,7 @@
 | `theme-refused` | engines/recipe.js | recipe.apply：题材被真源拒收 ⇒ 不留半截配方名（B6） |
 | `theme-throw` | engines/recipe.js | recipe.apply：题材侧抛错 ⇒ 归因带进 themeReason，不冒充「题材不支持」（B6） |
 | `threshold-unmet` | engines/stage.js | stage.transit：门槛未达 ⇒ 带出还差多少，不硬换阶段（拓展⑦） |
-| `threw` | engines/director-plan-log.js, engines/director-redline.js, engines/kaleidoscope.js, engines/player-ledger.js, engines/posthumous.js, engines/rule-pack.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/tool-diag.js, engines/world-graph.js, engines/world-lab.js, engines/write-desk.js, ui/journal.js, ui/panel.js | setDerive 内部抛出 |
+| `threw` | engines/director-plan-log.js, engines/director-redline.js, engines/kaleidoscope.js, engines/memory-entropy.js, engines/player-ledger.js, engines/posthumous.js, engines/rule-pack.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/tool-diag.js, engines/world-graph.js, engines/world-lab.js, engines/write-desk.js, ui/journal.js, ui/panel.js | setDerive 内部抛出 |
 | `time-conflict` | engines/life.js | addSchedule 与已有活动重叠 |
 | `too-deep` | engines/chrono.js, actors/registry.js | registry.bindAlias：链深超过 8 跳当场拒收（往表里放一条永远解析不出来的登记 = 在账上打个死结，v2.97.0 O9） |
 | `too-early` | engines/freight.js, engines/letter-post.js, engines/region.js, engines/thread-sprout.js | V28 EXV28-23：没到期就去催 ⇒ too-early（提前打招呼不算催收） |
@@ -987,13 +1029,24 @@
 | `too-few-samples` | engines/save-curve.js | V27 OPV27-3：少于两个采样点 ⇒ too-few-samples（不拿单点编出增长曲线） |
 | `too-many` | engines/farfield.js, engines/kaleidoscope.js, engines/world-blueprint.js | farfield.transferPack：一次转述包超过容量 ⇒ 整批拒收 too-many（不做部分交付） |
 | `too-many-candidates` | engines/thread-sprout.js | V28 EXV28-11：同时在跑的候选线到上限 ⇒ too-many-candidates（不许满世界撒线） |
-| `too-many-keys` | engines/char-forge.js | 关键词超过 8 个上限 |
+| `too-many-claims` | engines/memory-conflict.js | V39 EXV39-06：说法超过 maxClaims ⇒ too-many-claims（有界） |
+| `too-many-crowds` | engines/crowd-contagion.js | V39 EXV39-08：人群传染的人群数超上限 ⇒ too-many-crowds（有界） |
+| `too-many-events` | engines/mass-memory.js | V39 EXV39-12：众人之忆的事件数超上限 ⇒ too-many-events（有界） |
+| `too-many-faces` | engines/stranger-face.js | V39 EXV39-11：陌生人脸的脸数超上限 ⇒ too-many-faces（有界） |
+| `too-many-groups` | engines/witness-pool.js | V39 EXV39-09：目击者池的在场群数超上限 ⇒ too-many-groups（有界） |
+| `too-many-keys` | engines/char-forge.js, engines/consequence-interest.js | V39 EXV39-18：后果的息的种类数超上限 ⇒ too-many-keys（有界） |
 | `too-many-listings` | engines/stall.js | stall：一户挂满 maxListings 项 ⇒ too-many-listings（上限可配，下限 1） |
 | `too-many-ops` | engines/coop.js | coop.propose：一次改太多条（超上限）⇒ 不许一次动整个世界（拓展⑨） |
 | `too-many-orders` | engines/intervention-meter.js | V37 EXV37-18：一轮 41 条指令超上限 40 ⇒ 报 too-many-orders（拒收而非截断） |
+| `too-many-places` | engines/rumor-weather.js | V39 EXV39-10：谣言天气的地点数超上限 ⇒ too-many-places（有界） |
 | `too-many-points` | engines/map-editor.js | 地图编辑：顶点数超过上限 |
+| `too-many-promises` | engines/world-promise.js | V39 EXV39-14：世界承诺的诺数超上限 ⇒ too-many-promises（有界） |
+| `too-many-rounds` | engines/crowd-contagion.js | V39 EXV39-08：人群传染的轮数超上限 ⇒ too-many-rounds（不许一次传一千轮） |
+| `too-many-scenes` | engines/coincidence-budget.js, engines/witness-pool.js | V39 EXV39-13：巧合配额的场景数超上限 ⇒ too-many-scenes（有界） |
 | `too-many-shards` | engines/hearsay-ledger.js | V28 EXV28-11：同一主题碎片堆到上限 ⇒ too-many-shards |
+| `too-many-slots` | engines/idle-fill.js, engines/time-density.js | V39 EXV39-15：时间密度的时段数超上限 ⇒ too-many-slots（有界） |
 | `too-many-steps` | engines/plan.js, engines/world-lab.js | plan.expand：步数超过上限 ⇒ 拒收并带出上限（拓展①） |
+| `too-many-tags` | engines/anonymous-mass.js | V39 EXV39-07：无名之众的人群类超过上限 ⇒ too-many-tags（不许无界增长） |
 | `too-many-tries` | engines/mend.js | mend.step：修复尝试次数用尽 ⇒ 停下（不做无上限的「努力」）（拓展②） |
 | `too-many-versions` | engines/hearsay-ledger.js | V28 EXV28-09：同一件事的版本堆到上限 ⇒ too-many-versions |
 | `too-new` | engines/checkpoints.js, engines/dep-check.js, engines/rule-pack.js | 信封格式号高于本引擎支持的 FORMAT |
@@ -1006,6 +1059,7 @@
 | `travel-desk-off` | engines/schedule-loop.js | 出行台关闭 ⇒ 日程推进把「没能动身」如实写进这一步的依据，不假装已经出发 |
 | `tries-exhausted` | engines/coop.js, engines/plan.js | plan.advance：尝试次数用尽 ⇒ 停下等人决定，不无限重试（拓展①） |
 | `triggered` | engines/hazard.js | hazard.weatherTrigger 天气达阈值 ⇒ 自动建一行灾害账（X6 的反向，v2.138.0 E7） |
+| `turn-unknown` | engines/memory-entropy.js | V39 EXV39-01：decay 未给轮号且 evolution 取不到 ⇒ 拒收 turn-unknown（不编 0） |
 | `two-hops` | engines/far-account.js | V28 EXV28-27：没有直路但有一个已知中转 ⇒ two-hops 并点出经过哪里 |
 | `two-too-close` | engines/identity-match.js | identityMatch：前二差距同时低于 margin 与相对硬线 ⇒ two-too-close |
 | `tx-failed` | engines/living-world.js | livingWorld：事务没交出结果（out 恒 null）⇒ tx-failed，不是一句「没成」 |
@@ -1022,7 +1076,7 @@
 | `unexplained` | engines/intel.js | explain 后果存在但无可用原因 |
 | `unheard` | engines/hearsay-ledger.js, engines/hearsay-trace.js | V28 EXV28-09：问一个没听过这件事的人 ⇒ unheard（不拿别人的版本顶替） |
 | `unjustified-flattery-blocked` | engines/persona-anchor.js | PA：无深羁绁下的突变式讨好 ⇒ unjustified-flattery-blocked（反 OOC 谄媚） |
-| `unknown` | engines/attire-state.js | R254 attire-state：对未建档的角色 read/update/crop ⇒ unknown（不凭空造一份衣服） |
+| `unknown` | engines/attire-state.js, engines/thread-inject-budget.js | R254 attire-state：对未建档的角色 read/update/crop ⇒ unknown（不凭空造一份衣服） |
 | `unknown-action` | engines/action-desk.js, engines/branch-continuity.js, engines/causal.js, engines/rule-pack.js | 分支证据：不认识的操作拒收 |
 | `unknown-actor` | engines/coop.js | coop.propose：提议涉及的角色世界不认得 ⇒ 不凭空建人（拓展⑨） |
 | `unknown-anchor` | engines/coordinate.js, engines/offline-tick.js | offlineTick.release：释放不存在的记忆锚明确拒收（v2.151.0 RX2） |
@@ -1033,6 +1087,7 @@
 | `unknown-cause` | engines/causal.js, engines/intel.js, engines/story-loop.js, engines/world-lab.js | addLink 传不存在的因 |
 | `unknown-chain` | engines/phone-bridge.js | phoneBridge.linkChain：链必须**已存在**（接一条不存在的链 = 用桥给世界造一条因果，v2.97.0 X5） |
 | `unknown-class` | engines/perf-trace.js | perfTrace.bench：未知档位 ⇒ 拒收并报出可选档（不默认跑一档，v2.102.0） |
+| `unknown-code` | engines/thread-drop-reason.js | V40 EXV40-09：码表本身对未知码的判据 ⇒ unknown-code（与 drop 的 unknown-drop-reason 分开） |
 | `unknown-decision` | engines/inst.js, engines/operations.js | inst.decide：决策 id 不在册 ⇒ 不猜一项没提过的事（拓展④） |
 | `unknown-derive` | engines/kaleidoscope.js | formula 引用不存在的派生量 |
 | `unknown-engine` | engines/driver-ledger.js | OPV7-5：why(ns) 查不到该引擎 ⇒ unknown-engine 并原样回显 ns —— 「这个引擎我不知道」与「这个引擎没有驱动者」必须是两句话 |
@@ -1108,14 +1163,15 @@
 | `window-too-short` | engines/plan.js, engines/world.js | world.canBeAt：窗口容不下这件事 ⇒ 报短多少，不硬塞（B2） |
 | `world-missing` | engines/act.js, engines/action-desk-routes.js, engines/intel.js, engines/weather.js | travelOf 在 world 未装载时 |
 | `worn-out` | engines/gear.js | EXP-2：这一件已耗尽 ⇒ 如实报 worn-out（不静默当一次成功使用）—— 与「没持有」分列：一个要修、一个要拿回来 |
-| `write-failed` | core/settings-bus.js, engines/appointment.js, engines/arc-phase.js, engines/checkpoints.js, engines/consequence-schedule.js, engines/floor-settle.js, engines/gen-gate.js, engines/interlude.js, engines/letter-post.js, engines/life.js, engines/playtime.js, engines/preset-world.js, engines/relation-graph.js, engines/rule-pack.js, engines/settings-desk.js, engines/thread-sprout.js, engines/trust-repair.js, engines/wb-inject.js, engines/world-snapshot.js, engines/worldbook.js | life.tick：游标落盘时 setItem 抛错 ⇒ 吞成 write-failed 并如实进返回值（不假装落盘成功，也不让异常穿出去把调用方搞挂；v2.132.0 O19） |
-| `write-threw` | engines/populate.js, engines/settings-desk.js | EXV7-9：写口抛错由 safe() 吞住并逐笔记 write-threw（整批不中断，也不吞成「播种成功」） |
+| `write-failed` | core/settings-bus.js, engines/appointment.js, engines/arc-phase.js, engines/checkpoints.js, engines/consequence-schedule.js, engines/floor-settle.js, engines/gen-gate.js, engines/interlude.js, engines/letter-post.js, engines/life.js, engines/playtime.js, engines/preset-world.js, engines/relation-graph.js, engines/rule-pack.js, engines/settings-desk.js, engines/thread-anchor.js, engines/thread-merge-guard.js, engines/thread-sprout.js, engines/trust-repair.js, engines/wb-inject.js, engines/world-snapshot.js, engines/worldbook.js | life.tick：游标落盘时 setItem 抛错 ⇒ 吞成 write-failed 并如实进返回值（不假装落盘成功，也不让异常穿出去把调用方搞挂；v2.132.0 O19） |
+| `write-threw` | engines/anonymous-mass.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/populate.js, engines/protagonist-gravity.js, engines/record-decay.js, engines/rumor-weather.js, engines/settings-desk.js, engines/stranger-face.js, engines/testimony-drift.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | EXV7-9：写口抛错由 safe() 吞住并逐笔记 write-threw（整批不中断，也不吞成「播种成功」） |
 | `write-unverified` | engines/settings-desk.js | 设置面台：写成功但读回不符 ⇒ 明说没存住（写成功 ≠ 存住了） |
 | `writes-absent` | engines/populate.js | EXV7-9：写口缺席（摘掉 world.addRoad）⇒ writes-absent 且 missing 点名 addRoad（拒绝在半套写面上播种） |
 | `wrongs-full` | engines/probe.js | probe.wrong：误指留痕达上限 ⇒ 不静默丢弃（查错人也要留下痕迹）（拓展⑤） |
+| `year-unknown` | engines/mass-memory.js, engines/memory-conflict.js, engines/record-decay.js | V39 EXV39-12：众人之忆的年份不可信 ⇒ year-unknown（不推进世代） |
 | `zero-days` | engines/interlude-tick.js | V37 EXV37-17：推进 0 天 ⇒ 直接报 zero-days（一个源都不碰） |
 
-## 死表（已证不可达）（60）
+## 死表（已证不可达）（59）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -1155,7 +1211,6 @@
 | `missing-transit-time` | engines/freight.js | freight.dispatch: no transit time given. Needs opts without transitDays. |
 | `no-act-id` | engines/agency.js | agency.processReceipts: 回执既没有 actId 也没有 id。它由本模块在 v2.194.0 显式表达（此前两处字段都不认，整块被塌成 no-act-row）—— 标准 boot 下 act.receipt() 恒写 id ⇒ 不可达；将来若有非 act 来源往 acts.res 里投递回执，它是第一道防线。 |
 | `no-act-row` | engines/agency.js | agency.processReceipts: receipt has no matching act row. Needs acts.res with receipt but acts.rows without matching id. |
-| `no-budget` | engines/commission.js, engines/round-cost.js | commission.create: principal cannot afford reward. Needs org.canAfford to return false（付款方确有其人/其势，但那一项资源不够）。 |
 | `no-localStorage` | engines/life.js, engines/playtime.js | life.turnStore（v2.132.0 O19）的「宿主没有 localStorage」出口，在现有设计下**结构上不可达**：进入该行的前提是 `turnCfg()` 已返回 true，而 `turnCfg()` 读的是`settingsBus.read(TURN_REG)` —— 与 `win()` 同一个真源（core/settings-bus.js 全库 10 处统一写作 `(WA.mainWin \|\| window).localStorage`）。宿主没有 localStorage 时，settingsBus 读不到盘、回落登记项的 `def`（`{ crossSession: false }`）⇒ `turnCfg()` 必为 false⇒ `turnStore()` 在**第一行**就以 `disabled` 返回，永远走不到本码。实测（/tmp/wa_probe_nols5.js）：把 `WA.mainWin` 换成 `{}` 后，`settingsBus.read(life 注册项)` 由 `{enabled:true,crossSession:true}` 变为`{enabled:false,maxPeople:4,maxItems:2}`（crossSession 键消失）；另一探针（/tmp/wa_probe_nols4.js，先写盘开双开关再摘掉宿主存储）给出的 tick 仍是`reason:"disabled"` —— 两向都指回同一个前置闸。不删：它与 `write-failed` 是**两件事**（「根本没落盘能力」vs「有盘但写失败」），将来若 `turnCfg()` 改为读缓存/内存镜像（不再依赖宿主存储），它是第一道防线；届时本门禁会以 deadLeak 提醒「该码可能复活」。 |
 | `no-relation-face` | engines/liaison.js | liaison.settleDeal 的关系后果用一个三元兜底 `rel ? ... : no-relation-face`，但被调的 applyRelation 五条出口（relation-absent / missing-person / no-negative-step / 成功 / relation-threw）**每一条都返回真值对象**，无一返回假值 ⇒ `rel` 恒为真，else 分支恒不可达。不删：将来若 applyRelation 改成可能返回空值（例如把「没人可记」静默吞掉），它是那道兜底；届时本门禁会以 deadLeak 提醒它可能复活。 |
 | `no-result` | engines/story-choice.js | storyChoice.confirm: branchTree.choose returned null/undefined (not ok:false). Cannot trigger in standard boot. |
@@ -1180,11 +1235,11 @@
 | `world-absent` | engines/schedule-loop.js, engines/whereabouts.js | schedule-loop.where()/whereabouts.where() 在世界面缺席时构造它，但两者都不透传：schedule-loop 只拿 pos.ok 做动身决策（reason 不上 notes、不进 today()），whereabouts 把它折叠成 text() 的「位置读不到」。产品面无可观测出口 ⇒ 不可见证。 |
 | `world-failed` | engines/schedule-loop.js, engines/whereabouts.js | 同上：world.where 抛错时由 catch 构造（schedule-loop:48），或由 whereabouts 的 safe() 兜底（engines/whereabouts.js:39）。两条路的返回值都不把 reason 交给调用方 —— schedule-loop 只看 pos.ok，whereabouts 只出「位置读不到」这句人话。 |
 
-## 基线（存量未分类）（947）
+## 基线（存量未分类）（944）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
-| `absent` | core/interceptor.js, core/settings-bus.js, core/store.js, core/unified-pending.js, engines/director-redline.js, engines/inject-tier.js, engines/interlude-tick.js, engines/scene-intent.js, engines/wb-inject.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `absent` | core/interceptor.js, core/settings-bus.js, core/store.js, core/unified-pending.js, engines/director-redline.js, engines/inject-tier.js, engines/interlude-tick.js, engines/scene-intent.js, engines/thread-inject-budget.js, engines/wb-inject.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `actFromScene-missing` | ui/panel.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `actionCostFeedback-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `activeScenes-full` | engines/spatial-topology.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -1253,7 +1308,6 @@
 | `bad-load` | engines/affect.js, engines/survival.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `bad-message` | engines/floor-snapshot.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `bad-method` | engines/beast-bond.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `bad-minutes` | engines/difficulty.js, engines/weather.js, engines/world.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `bad-name` | core/plugin.js, engines/lingqi.js, engines/org.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `bad-num` | engines/backstage-tone.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `bad-order` | engines/wb-inject.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -1572,7 +1626,7 @@
 | `lifecycle-missing` | ui/panel.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `livingWorld-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `local-grid-absent` | engines/spatial-bridge.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `locked` | engines/fondness.js, engines/userlock.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `locked` | engines/flashbulb-lock.js, engines/fondness.js, engines/userlock.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `major-gate` | engines/warrant.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `maritimeNavigation-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `max-methods-exceeded` | engines/action-methods.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -1637,7 +1691,6 @@
 | `missing-id-or-title` | engines/foreshadow-tree.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-incident-id` | engines/aftermath-impact.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-intent` | engines/liaison.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `missing-key` | core/settings-bus.js, engines/beat-ledger.js, engines/beat-report.js, engines/binding.js, engines/ensemble.js, engines/history-search.js, engines/power-anchor.js, engines/preset-world.js, engines/request-viewer.js, engines/retrieval.js, engines/rewriter.js, engines/rhythm-loop.js, engines/stale-guard.js, engines/userlock.js, engines/wb-search.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-knowledge-id` | engines/knowledge-practice.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-lead-text` | engines/eccentric-threads.js, engines/foreshadow-tree.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-leader` | engines/institutional-inertia.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -1668,7 +1721,6 @@
 | `missing-proposal-id` | engines/public-agenda.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-provider` | engines/care-chain.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-question` | engines/probe.js, engines/threads.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `missing-reason` | engines/coop.js, engines/probe.js, engines/threads.js, engines/write-contract.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-rebel-leader` | engines/faction-schism.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-receipt` | engines/liaison.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `missing-recipient` | engines/courier-dispatch.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -2001,7 +2053,7 @@
 | `step-too-large` | engines/gauge.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `store-` | engines/parallel-world.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `store-fail` | engines/parallel-world.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `store-threw` | engines/director-plan-log.js, engines/jargon-debt.js, engines/pacing-fatigue.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/reward-lag.js, engines/spatial-topology.js, engines/thread-visibility.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `store-threw` | engines/anonymous-mass.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/director-plan-log.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/jargon-debt.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/protagonist-gravity.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/record-decay.js, engines/reward-lag.js, engines/rumor-weather.js, engines/spatial-topology.js, engines/stranger-face.js, engines/testimony-drift.js, engines/thread-visibility.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `store-unavailable` | engines/act.js, engines/action-desk.js, engines/affect.js, engines/affection-decay.js, engines/appearance.js, engines/appointment.js, engines/arc-guide-bridge.js, engines/atlas.js, engines/autobiography-epiphany.js, engines/bargain-session.js, engines/beast-bond.js, engines/beast-will.js, engines/beat-ledger.js, engines/beat-mask.js, engines/beat-report.js, engines/binding.js, engines/bonds.js, engines/calendar-custom.js, engines/canon.js, engines/care-chain.js, engines/causal.js, engines/checkpoints.js, engines/chrono.js, engines/city-folklore.js, engines/collab.js, engines/commons-governance.js, engines/contraband.js, engines/coop.js, engines/custom-lax.js, engines/economy.js, engines/enigma.js, engines/era-cycle.js, engines/era-shift.js, engines/events.js, engines/evolution.js, engines/faction-chronicle.js, engines/family.js, engines/fondness.js, engines/foreshadow-tree.js, engines/foreshadow.js, engines/freight.js, engines/gen-timing.js, engines/haul-risk.js, engines/hazard.js, engines/human-realism.js, engines/idiosyncrasy.js, engines/inheritance-event.js, engines/injury-state.js, engines/insolvency.js, engines/inst.js, engines/institution-repair.js, engines/institutional-inertia.js, engines/intel.js, engines/intervention-meter.js, engines/karma.js, engines/knowledge-practice.js, engines/labor-schedule.js, engines/ladder.js, engines/legacy-oath.js, engines/liaison.js, engines/life.js, engines/lifeline.js, engines/longline.js, engines/lost-and-found.js, engines/marginal.js, engines/masks.js, engines/meme-contagion.js, engines/memory-wear.js, engines/mend.js, engines/mood-glide.js, engines/motif.js, engines/offline-return.js, engines/offline-tick.js, engines/offstage-life.js, engines/one-shot-mod.js, engines/operations.js, engines/opportunity.js, engines/org.js, engines/parallel-events.js, engines/payoff-deadline.js, engines/periodical-ideology.js, engines/persona-anchor.js, engines/perspective-lock.js, engines/phone-bridge.js, engines/plan.js, engines/power-anchor.js, engines/probe.js, engines/public-agenda.js, engines/pursuit-chain.js, engines/quota.js, engines/region.js, engines/rehearsal.js, engines/research-closure.js, engines/research.js, engines/rhythm-loop.js, engines/risk-pooling.js, engines/role-conflict.js, engines/routine-pacing.js, engines/rumor.js, engines/schism-seats.js, engines/sediment.js, engines/session.js, engines/shadow.js, engines/shared-awareness.js, engines/social-encounter.js, engines/social-legacy.js, engines/spotlight.js, engines/stage-presence.js, engines/stage.js, engines/story-tone.js, engines/story-window.js, engines/survival.js, engines/temperament.js, engines/tempo.js, engines/temporal-lock.js, engines/terrain-hazard.js, engines/threads.js, engines/tolerance.js, engines/userlock.js, engines/warrant.js, engines/weather.js, engines/world-blueprint.js, engines/world-bridge.js, engines/world-seed.js, engines/world-snapshot.js, engines/world.js, actors/observe.js, ui/panel.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `story-choice-unavailable` | engines/choice-board.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `storyChoice-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -2060,7 +2112,7 @@
 | `tree-not-found` | engines/foreshadow-tree.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `trigger-fired` | engines/temperament.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `trusted-person` | engines/life.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `tx-refused` | engines/director-plan-log.js, engines/jargon-debt.js, engines/pacing-fatigue.js, engines/player-clue.js, engines/player-deadline.js, engines/player-debt.js, engines/player-echo.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/reward-lag.js, engines/thread-visibility.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `tx-refused` | engines/anonymous-mass.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/director-plan-log.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/jargon-debt.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/player-clue.js, engines/player-deadline.js, engines/player-debt.js, engines/player-echo.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/protagonist-gravity.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/record-decay.js, engines/reward-lag.js, engines/rumor-weather.js, engines/stranger-face.js, engines/testimony-drift.js, engines/thread-visibility.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `type-conflict` | core/store.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `ui-missing` | ui/settings.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `ui-module-missing` | ui/panel-nav.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |

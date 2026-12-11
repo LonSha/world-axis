@@ -65,6 +65,13 @@
     try { return WA.clock.now('flashbulb-lock'); } catch (e) { return Date.now(); }
   }
   function clean(v, n) { return String(v == null ? '' : v).trim().slice(0, n || 400); }
+  // Narrative time is explicit: null, blanks, booleans and containers are not zero.
+  function narrativeNumber(value) {
+    if (typeof value !== 'number' && typeof value !== 'string') return null;
+    if (typeof value === 'string' && !value.trim()) return null;
+    const n = Number(value);
+    return isFinite(n) ? n : null;
+  }
   function clamp01(v) { const n = Number(v); return isFinite(n) ? Math.max(0, Math.min(1, n)) : 0; }
 
   function readAll() {
@@ -96,7 +103,7 @@
   /**
    * 锁一条记忆。情绪不够就不锁 —— 这是本台与「全锁」的分界线。
    * @param {Object} spec { id, text, emotion }
-   * @param {Number} turn 第几轮发生的（记账用；缺则问 clock，取不到记 null 而不是编 0）
+   * @param {Number} turn 第几轮发生的（调用方提供；缺失或无效记 null，不从毫秒时钟猜轮次）
    */
   function lock(spec, turn) {
     const cfg = settings();
@@ -115,10 +122,7 @@
       return { ok: false, reason: 'below-threshold', emotion: emotion, threshold: thr };
     }
 
-    const t = isFinite(Number(turn)) ? Number(turn) : (function () {
-      try { if (WA.clock && typeof WA.clock.turn === 'function') { const n = Number(WA.clock.turn()); return isFinite(n) ? n : null; } } catch (e) { /* 落到 null */ }
-      return null;
-    })();
+    const t = narrativeNumber(turn);
 
     const cur = rowsNow();
     const stored = cur.ok ? findRow(cur.rows, id) : null;

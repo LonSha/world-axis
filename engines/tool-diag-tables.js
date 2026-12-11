@@ -366,6 +366,25 @@
     'engines/trace-post.js': 'tracePost',
     'engines/misbelief.js': 'misbelief',
     'engines/thread-sprout.js': 'threadSprout',
+    // v2.654.0（V40 EXV40-02）：只读归一五源的线轴索引。
+    'engines/thread-index.js': 'threadIndex',
+    'engines/thread-deadline.js': 'threadDeadline',
+    'engines/thread-witness.js': 'threadWitness',
+    'engines/thread-conflict.js': 'threadConflict',
+  'engines/thread-churn.js': 'threadChurn',
+  'engines/thread-digest.js': 'threadDigest',
+  'engines/thread-merge-guard.js': 'threadMergeGuard',
+  'engines/thread-anchor.js': 'threadAnchor',
+  'engines/thread-export.js': 'threadExport',
+  'engines/thread-health.js': 'threadHealth',
+  'engines/thread-trace.js': 'threadTrace',
+  'engines/thread-inject-budget.js': 'threadInjectBudget',
+  'engines/thread-dedupe.js': 'threadDedupe',
+  'engines/thread-cooldown.js': 'threadCooldown',
+  'engines/thread-settled.js': 'threadSettled',
+  'engines/thread-receipt.js': 'threadReceipt',
+  'engines/thread-settle.js': 'threadSettle',
+  'engines/thread-drop-reason.js': 'threadDropReason',
     'engines/dormant-ladder.js': 'dormantLadder',
     'engines/consequence-schedule.js': 'consequenceSchedule',
     'engines/appointment.js': 'appointment',
@@ -718,6 +737,9 @@
     // v2.627.0（R312）：手札「待办」页签（ui/pages/player-todo-page.js）。
     //   真调 WA.playerTodoPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-todo-page.js': 'playerTodoPage',
+    // v2.654.0（V40 OPV40-01）：手札「线索」页的线总览段（ui/pages/player-thread-page.js）。
+    //   真调 WA.playerThreadPage.page(s, ctx)；缺席时这一块显示降级行。
+    'ui/pages/player-thread-page.js': 'playerThreadPage',
     // v2.628.0（R313）：手札「存档」页签（ui/pages/player-saves-page.js）。
     //   真调 WA.playerSavesPage.page(s, JCTX)；缺席时这一页签显示「接线缺口」降级行。
     'ui/pages/player-saves-page.js': 'playerSavesPage',
@@ -1252,6 +1274,8 @@
       'playerCivicPage', 'playerLedgerPage', 'playerAftermathPage', 'playerSurfacePage',
       'playerBearingPage', 'playerHousekeepPage', 'playerOriginPage', 'playerGatekeepPage',
       'playerReadfeelPage', 'playerRehearsePage', 'playerStitchPage',
+      // v2.654.0（V40 OPV40-01）：手札「线索」页的线总览段同款（无头环境不装载 → optionalMissing）。
+      'playerThreadPage',
     ];
 
   const UI_BINDINGS = [
@@ -1304,6 +1328,12 @@
       //   **必须有真消费方**（无消费方不挂），UI_BINDINGS 就是那两个消费方的接线真源。
       //   不登记时，下面这条门禁会如实报「未覆盖」——本版实测正是被它抓出来的。
       'wa-audit-vol', 'wa-audit-vol-check', 'wa-audit-vol-text', 'wa-audit-vol-out',
+      // v2.654.0（OPV40-15）：线轴导出——一枚按钮 + 一个出口。threadExport.build 是本版新增导出，
+      //   必须有真消费方（无消费方不挂）；同 v2.121.0 审计卷的理由：不登记则「渲染了但绑定 id 写错」无人发现。
+      'wa-thx-dl', 'wa-thx-out',
+      // v2.654.0（OPV40-16）：线账诊断——一枚按钮 + 一个出口。零新判据，只切 threadHealth.scan
+      //   的同一份扫描；threadHealth 在批 16 已由底账页当真读者，本段是第二个消费者。
+      'wa-thd-scan', 'wa-thd-out',
       // v2.159.0（TP2）：异步写回票据台账出口。store.claimStat 是本版新增导出，
       //   **必须有真消费方**（无消费方不挂）——UI_BINDINGS 就是这个消费方的接线真源。
       'wa-claim-view',
@@ -2048,7 +2078,7 @@
     // v2.33.0: 记忆页 / 注入页——本版把「能力面」第一次接到「呈现面」：memory（92 方法，
     //   全库最大单体）与 timeline（记忆溯源）此前产品 UI 零入口。两页控件一并纳管，
     //   否则「渲染了但绑定写错 id」这类断裂在新增出口上无人发现（同 v2.2.0 设置页教训）。
-    { page: 'memory', ids: ['wa-mem-q', 'wa-mem-q-go', 'wa-mem-fact-k', 'wa-mem-fact-v', 'wa-mem-fact-add', 'wa-mem-facts-clear', 'wa-mem-out'] },
+    { page: 'memory', ids: ['wa-mem-q', 'wa-mem-q-go', 'wa-mem-fact-k', 'wa-mem-fact-v', 'wa-mem-fact-add', 'wa-mem-facts-clear', 'wa-mem-out'], cond: ['wa-v39-mem-absent','wa-v39-mem-unreadable','wa-v39-mem-refused','wa-v39-mem-present'] },
     // v2.649.0（B6 遗留补登）：记忆溯源页（timeline）的四个控件此前一直在守卫表之外。
     //   它们由 `ui/pages/timeline-page.js` 的 `bind()` 按 id 取（刷新 / 只看缺口 /
     //   幕间推进 / 幕间天数），B6 把「插曲推进」接到这一页时漏登记 ——
@@ -2261,7 +2291,8 @@
     { page: 'find', ids: ['wa-hs-q', 'wa-hs-go', 'wa-hs-count', 'wa-hs-face',
       'wa-hs-limit', 'wa-hs-remember', 'wa-hs-recent', 'wa-hs-clear',
       'wa-hs-filters', 'wa-hs-jumpface', 'wa-hs-diag', 'wa-ht-ev', 'wa-ht-who', 'wa-ht-go', 'wa-ht-list', 'wa-ht-out'],
-      dynamic: ['wa-hs-out'] },
+      cond: ['wa-v39-record-absent','wa-v39-record-unreadable','wa-v39-record-refused','wa-v39-record-present'],
+      dynamic: ['wa-hs-out','wa-v39-record-id','wa-v39-record-medium','wa-v39-record-trace','wa-v39-record-out'] },
     // ── v2.202.0（Y7）：图谱页（graph）──────────────────────────────────
     //   「地图与关系可视化」—— 三类节点（人物 / 组织 / 地点）+ 三条边来源
     //   （atlas 关系两层 / factionGraph 推导 / bonds 登记六型）放进同一幅画面。
@@ -2333,7 +2364,15 @@
     //   · wa-now-back-chat / wa-people-legacy：玩家面专有（开发者面不渲染）⇒ overview / people 的 player 层。
     { page: 'events', ids: ['wa-sw-enabled', 'wa-sw-capacity', 'wa-sw-traces', 'wa-sw-view', 'wa-sw-evidence'] },
     { page: 'overview', ids: [], cond: ['wa-legacy-readings'], player: ['wa-now-back-chat','wa-ferry-promise','wa-ferry-status'] },
-    { page: 'people', ids: [], player: ['wa-people-legacy'] },
+    // v2.654.0（V40 OP 线收口补登）：people 页「他牵涉哪几条线」段（ui/pages/people-page.js
+    //   threadTraceBanner，L395-412）是**四态互斥**渲染：引擎缺席 / 读不出 / 四本账都没记牵涉谁 /
+    //   记了牵涉谁。四条分支各挂一个静态 section id，同一时刻只有一个在场。
+    //   分层依据仍是**渲染条件**：塞进 ids（无条件渲染）会让 secUi 在「引擎在场且能读出且账上有
+    //   名字」这种最常见形态下把另外三枚报成缺失 —— 而那是**正确的缺席**（四态里只该有一态在场）。
+    //   为什么不进 EXEMPT_H：它们有真绑定（traceCat() 把 thread-trace 的读数喂给分支选择），
+    //   属于 people 页的正文块，不是「不属于任何页的骨架/降级行」；豁免 = 让判据闭嘴。
+    //   照 wa-v39-drift-* 四态先例登记。
+    { page: 'people', ids: [], player: ['wa-people-legacy','wa-v39-drift-id','wa-v39-drift-trace','wa-v39-drift-out'], cond: ['wa-v39-drift-absent','wa-v39-drift-unreadable','wa-v39-drift-refused','wa-v39-drift-present','wa-v40-trace-absent','wa-v40-trace-unreadable','wa-v40-trace-no-key','wa-v40-trace-present'] },
     // v2.542.6（L1-L4 收口补登）：手札壳（ui/journal.js）两枚静态容器此前从未进表 ——
     //   全量回归的 UI 绑定门禁如实报「未覆盖：wj-out」。
     //   why not 排除出扫描面：#wj-out 是玩家侧推演入口唯一的状态回显位（say() 直接写

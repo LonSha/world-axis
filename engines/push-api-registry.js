@@ -148,6 +148,12 @@
       reason: '幕间推进需天数入参（tick({days,at,rounds})）：零参时 days 缺省 0 ⇒ 当场返回 zero-days，'
         + '轮次替它调就是「每轮都跑但一天都不走」。跨几天是叙事决定，只能由业务面给。'
         + '产品读面（时间轴页）走的是 summary()，它内部才转 tick，故 tick 自身零调用点' },
+    // v2.653.0 V39：显式重提记忆才允许阶段回退，必须由业务面提供记忆 id 与轮次。
+    { api: 'memoryEntropy.refresh', cls: 'entry', driver: null,
+      reason: '显式重提记忆需 id 与 turn 两个业务入参，并会写回记忆阶段；轮次驱动不能猜测用户重提了哪条记忆' },
+    // v2.653.0 V39：世界承诺只有剧情明确免除时才解除承重。
+    { api: 'worldPromise.settle', cls: 'entry', driver: null,
+      reason: '免除世界承诺需调用方提供 key 并确认剧情不再承重，settle 会写入状态；轮次驱动不能自动免除设定承诺' },
     { api: 'modelCatalog.refresh', cls: 'entry', driver: null,
       reason: '模型清单刷新是异步网络口（refresh(spec) 返回 Promise），由设置面按需拉取，不进轮次' },
     // ── v2.542.8 补裁决（5 条）：第三批全量回归 C2 照出来的既存欠账 ──────────────
@@ -165,17 +171,21 @@
     //   now-page 的「今日行程」复盘回执）⇒ 本表「真零调用」前提失效，裁决出表。
     { api: 'farAccount.tick', cls: 'entry', driver: null,
       reason: '别处在走推进需地点与事件（tick({place,what})），零参拒 missing-place；地点必须已在世界表里登记' },
-    // ── v2.620.0（V34 EX3 / OP5）：两台新轮次引擎的导出 tick 补裁决 ──────────────
-    //   为什么是 entry 不是 drive：它们的轮次驱动**已经接上了** —— 两个文件各自在
-    //   `WA.workflow.register({ id: 'scheduleLoop.tick' / 'trustRepair.tick', chain: 'after',
-    //   order: 31 / 32, run() { tick(); } })` 里真调本地 tick（同文件自调，本锁口径只认
-    //   `WA.ns.method(` / `ns.method(`，自调不产生调用点）。导出的 tick 是给复盘/重放用的
-    //   零参只读重算口，跨文件无读点；按四类语义它既不属于 drive（不进 roundDrivers.DRIVERS，
-    //   驱动走 workflow 链），也不是 dead（本轮真会跑）。故裁 entry 并如实写明驱动来源。
-    { api: 'scheduleLoop.tick', cls: 'entry', driver: null,
-      reason: '日程推进由 workflow after 链（order 31）每轮真调本地 tick；导出面只是复盘/重放用的零参重算读面，跨文件零读点，不参与轮次推进' },
-    { api: 'trustRepair.tick', cls: 'entry', driver: null,
-      reason: '信任修复由 workflow after 链（order 32，晚于日程 31）每轮真调本地 tick；导出面只是复盘读面，跨文件零读点，不参与轮次推进' }
+    // ── v2.654.0（V40 收口）：EXV40-16 线结算的统一口 `threadSettle.settle` 补裁决 ──
+    //   它**只**被作者面板的「线结算」按钮调（`ui/panel.js` 的 `#wa-th-*` 那一格），
+    //   推演流程里零调用点 ⇒ 与本表口径一致（手动面按钮不算「有人在跑它」）。
+    //   为什么不是 dead：玩家按一下它就会真结算一次（走 owner 的写口），只是没人自动调。
+    { api: 'threadSettle.settle', cls: 'entry', driver: null,
+      reason: '线结算需 lineKey + op + payload（settle({lineKey,op,payload})）：前缀不在四本私账里拒 line-unknown、op 与账不匹配拒 op-unsupported；归口只给面板「线结算」按钮用，轮次不自作主张' },
+    // ── v2.654.0（V40 收口）：scheduleLoop.tick / trustRepair.tick 两条裁决**出表** ──
+    //   v2.620.0 曾按「workflow 链里同文件自调、跨文件零读点」把两条裁成 entry。
+    //   现场复算（tests/v11-push-api-coverage.js 的 C4）现在报出**裁决过期**：
+    //   `ui/pages/now-page.js:484/486` 在轮次推进后真调 `WA.scheduleLoop.tick()` /
+    //   `WA.trustRepair.tick()` —— 那是跨文件调用点，不再是「真零调用」。
+    //   本表的口径是「真零调用才登记」⇒ 出表（不进 dead：它们每轮真会跑）。
+    //   ⚠ 同批修掉的是**判据自己的漏读**：旧 stripLiterals 在 ui/panel.js 上被嵌套模板串带偏、
+    //   吞掉 90% 文件，于是 panel.js 里那处 `WA.threadSettle.settle(` 一直看不见。
+    //   两条 tick 的调用点在 now-page.js（不受那处漏读影响），故出表是真结论，不是换判据换出来的。
   ];
 
   /**

@@ -80,6 +80,13 @@
     try { return WA.clock.now('memory-conflict'); } catch (e) { return Date.now(); }
   }
   function clean(v, n) { return String(v == null ? '' : v).trim().slice(0, n || 400); }
+  // Narrative time is explicit: null, blanks, booleans and containers are not zero.
+  function narrativeNumber(value) {
+    if (typeof value !== 'number' && typeof value !== 'string') return null;
+    if (typeof value === 'string' && !value.trim()) return null;
+    const n = Number(value);
+    return isFinite(n) ? n : null;
+  }
   function clamp01(v) { const n = Number(v); return isFinite(n) ? Math.max(0, Math.min(1, n)) : 0; }
 
   function readAll() {
@@ -182,7 +189,7 @@
   /**
    * 裁决同一件事的多份说法。
    * @param {Object} spec { id, claims: [{ who, text, medium, independence, sinceYear }] }
-   * @param {Number} nowYear
+   * @param {Number} nowYear 调用方提供叙事年份；未知即拒收，不用墙钟年份替代
    */
   function resolve(spec, nowYear) {
     const cfg = settings();
@@ -200,10 +207,7 @@
       return { ok: false, reason: 'too-many-claims', cap: cap, got: live.length };
     }
 
-    const nowY = isFinite(Number(nowYear)) ? Number(nowYear) : (function () {
-      try { if (WA.clock && typeof WA.clock.year === 'function') { const n = Number(WA.clock.year()); return isFinite(n) ? n : null; } } catch (e) { /* 落到 null */ }
-      return null;
-    })();
+    const nowY = narrativeNumber(nowYear);
     if (nowY === null) { stat.refused++; stat.lastReason = 'year-unknown'; return { ok: false, reason: 'year-unknown' }; }
 
     const scored = live.map(function (c, i) {

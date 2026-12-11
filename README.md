@@ -60,6 +60,11 @@
 按症状查 [玩家说明书 · 坏了怎么办](docs/PLAYER_GUIDE.md)；要贴诊断，
 照 [取诊断与报问题](docs/PLAYER_GUIDE.md#八取诊断与报问题) 走（一份采集包比描述现象有用得多）。
 
+## 缝合来源
+
+本作在写法与机制蓝本上缝合了几处开源作品（酒馆助手类扩展、世界卡类工具等）。
+逐条清点与授权状态在 [docs/attribution.md](docs/attribution.md) —— **这里不再贴那张表**：
+表的真源只有一处，两处并列只会慢慢漂开。
 ## 更新与回退
 
 更新就是 `git pull`（本仓不发 Release 包）。回退：`git log --oneline -8` 找到想回到的提交，
@@ -68,3 +73,6 @@
 
 > **隐私**：世界状态全部存在你本机 `localStorage`；扩展自身不发任何请求（唯一出站是你自己配的 LLM 通道）。
 
+---
+
+License: MIT（见 [LICENSE](LICENSE)）。

@@ -550,8 +550,10 @@ async function launch(root, options) {
       fs.appendFileSync(logFile, '\n' + line + '\n');
       result.interruptedSummary = line;
     }
-    const summary = text.match(/通过 (\d+) \/ 失败 (\d+)/g);
-    result = { ...result, ...exit, summary: summary ? summary[summary.length - 1] : null,
+    const summaryAt = text.lastIndexOf('══════════════════════');
+    const summaryTail = summaryAt >= 0 ? text.slice(summaryAt) : '';
+    const summary = summaryTail.match(/^[ \t]*通过 \d+ \/ 失败 \d+[ \t]*$/m);
+    result = { ...result, ...exit, summary: summary ? summary[0].trim() : null,
       unchanged: JSON.stringify(snapshot(root)) === JSON.stringify(prepared.before),
       status: stopping ? 'interrupted' : exit.error ? 'environment-error' : exit.code === 0 ? 'passed' : exit.code === 1 ? 'assertion-failed' : 'runner-failed' };
     if (result.status === 'passed' && (!result.summary || !/失败 0$/.test(result.summary))) result.status = 'missing-summary';

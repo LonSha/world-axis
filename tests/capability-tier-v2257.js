@@ -454,7 +454,13 @@ function runC(a) {
   // v2.620.0 跟位：「关着且无注入面」的名单从三台长到 49 台 —— V30 读者面十一台、V31/V32 的 rx-* 十九台，
   //   以及 director* / jargonDebt / pacingFatigue / threadVisibility 等纯读数引擎。名单是**现场读数**：
   //   按 ns 字典序逐字比对，多一台少一台都会红（不是放宽判据）。
-  const NB_NS_EXPECT = 'arcPhase,characterDrive,directorPlanLog,directorReview,injectTier,jargonDebt,pacingFatigue,readerAttention,readerConfusion,readerInjectTier,readerLoad,readerMemory,rewardLag,rxActionVerb,rxAdverbLoad,rxBeatDensity,rxChapterBeat,rxClauseChain,rxClicheDensity,rxConnectiveDensity,rxDeRun,rxDialogueRatio,rxDialogueTag,rxEmotionArc,rxForeshadowDebt,rxHookLoad,rxImageRepeat,rxInfoDensity,rxNumeralLoad,rxParagraphFlow,rxParagraphMass,rxPlaceAnchor,rxPovMix,rxPromiseLedger,rxPronounLoad,rxProseVoice,rxQuestionLoad,rxQuoteBalance,rxRepetition,rxSceneCut,rxSensorySpread,rxSentenceLength,rxSetupPayoff,rxStakesLedger,rxTagDump,rxTensionCurve,rxTimeAnchor,rxTransitionQuality,rxTranslationese,threadVisibility';
+    // v2.654.0 收口跟位：49 → **68 台**。多出的 19 台全是 V39/V40 交付的**纯读数引擎**
+  //   （anonymousMass / crowdContagion / witnessPool / rumorWeather / strangerFace / massMemory /
+  //    memoryConflict / memoryEntropy / recordDecay / flashbulbLock / timeDensity / idleFill /
+  //    protagonistGravity / nostalgiaBias / coincidenceBudget / consequenceInterest /
+  //    testimonyDrift / worldPromise + suspension 一条），它们只写读数不写注入面 ⇒ 归因如实给
+  //   no-builder。名单仍是**现场读数**（ns 字典序逐字比对），不是放宽判据。
+  const NB_NS_EXPECT = 'anonymousMass,arcPhase,characterDrive,coincidenceBudget,consequenceInterest,crowdContagion,directorPlanLog,directorReview,flashbulbLock,idleFill,injectTier,jargonDebt,massMemory,memoryConflict,memoryEntropy,nostalgiaBias,pacingFatigue,protagonistGravity,readerAttention,readerConfusion,readerInjectTier,readerLoad,readerMemory,recordDecay,rewardLag,rumorWeather,rxActionVerb,rxAdverbLoad,rxBeatDensity,rxChapterBeat,rxClauseChain,rxClicheDensity,rxConnectiveDensity,rxDeRun,rxDialogueRatio,rxDialogueTag,rxEmotionArc,rxForeshadowDebt,rxHookLoad,rxImageRepeat,rxInfoDensity,rxNumeralLoad,rxParagraphFlow,rxParagraphMass,rxPlaceAnchor,rxPovMix,rxPromiseLedger,rxPronounLoad,rxProseVoice,rxQuestionLoad,rxQuoteBalance,rxRepetition,rxSceneCut,rxSensorySpread,rxSentenceLength,rxSetupPayoff,rxStakesLedger,rxTagDump,rxTensionCurve,rxTimeAnchor,rxTransitionQuality,rxTranslationese,strangerFace,testimonyDrift,threadVisibility,timeDensity,witnessPool,worldPromise';
   a(nbNs.join(',') === NB_NS_EXPECT,
     'C3c: 「关着且没有注入面」的休眠者名单与登记逐字一致（' + nbNs.length + ' 台）'
       + ' —— 它们不写注入面，归因如实给 no-builder（不是丢档）', nbNs);

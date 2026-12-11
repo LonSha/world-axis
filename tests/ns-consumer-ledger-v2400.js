@@ -96,15 +96,9 @@ const CLASSES = ['wired', 'readonly-api', 'stale', 'derived-handle', 'gate-selfw
 //   ui/pages/player-world-page.js 对七台各写一条**字面**读口 WA.<ns>.view()（不是 WA[ns] 动态取，
 //   动态取任何扫描器都看不见，账本也就记不进去）⇒ 七台同时从零读名单与定性账本里离场
 //   （两处必须同批，否则账本有、门禁无 = expiredNs 红）。
-const BASE_DEAD_NS = 45;   // v2.653.0（V39 EXV39-01~18）：28 → 45 =
-//   memoryEntropy / testimonyDrift / nostalgiaBias / recordDecay / memoryConflict /   （E1 五台）
-//   anonymousMass / crowdContagion / witnessPool / rumorWeather / strangerFace / massMemory / （E2 六台）
-//   coincidenceBudget / worldPromise / timeDensity / protagonistGravity / idleFill / consequenceInterest （E3 六台）
-//   共 17 台入表（flashbulbLock 不入表：memory-entropy 在**调用期**真读 WA.flashbulbLock.locked()）。
-//   **E1 / E2 / E3 三轴 18 台全部交付** —— EXV39 核心引擎线收口。
-//   产品面消费点（OPV39）尚未接线，故按纪律⑤定性为 pending-wire，
-//   evidence 写清「谁会在什么时候读它」。加的是**读数**，不是放宽：
-//   十七台仍计进零读名单，仍会被 OPV39 接线后逐条销行。
+const BASE_DEAD_NS = 42;   // v2.653.1（OPV39-01/02/03）：45 → 42.
+//   memoryEntropy、testimonyDrift 与 recordDecay 已接入记忆页 / 人物页 / 检索页真读口，
+//   按纪律④从零读表同步销行；门禁实测零读 ns 42，账本条目数同步为 42。
 const __BASE_DEAD_NS_PREV = 28;   // v2.644.0（R326）：「读感」页八台读者侧引擎真接线（七台 reader-* +
 //   directorPlanLog + archiveHide），八张定性条目同步删除）36 → 28。   // v2.644.0（R325）：「把关」页三台真接线（faultContext / planRoster / sourceReconcile
 //   从零读面移出，三张定性条目同步删除）39 → 36。  // v2.631.0: 「世间」页七台真接线，46 → 39。

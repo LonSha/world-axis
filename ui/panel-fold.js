@@ -111,6 +111,15 @@
     // v2.604.0（TLX-1）：时间轴对账面是第 27 个折叠段。同批登记。
     //   与 CAL-1 相邻：一个管「这台历法本身忠不忠实」，一个管「四台时间器官说的是不是同一天」。
     { page: 'tools', id: 'timeaxis', label: '时间轴对账（TLX-1）' },
+    // v2.654.0（V40 OPV40-16 / OPV40-17）：本仓**第五次**栽在同一格 —— 面板侧先加了
+    //   `foldSec('tools', 'threadaxis', …)` 与 `foldSec('tools', 'threaddiag', …)`，封闭表没跟。
+    //   后果不是「少一行字」：30 处调用 vs 28 条表 ⇒ v2109/a11y 的「折叠钮名 == 模块自己登记的段数」
+    //   当场不等（28 vs 30），q8 的 A10c / B1d / C5 / C6 / E2c 一并跟随。
+    //   这两段是 V40 的「线轴导出」与「线账诊断」：前者把线账拍成可带出会话的快照，后者只切线轴那一份
+    //   扫描（孤儿线 / 合不上的源）而不另判一份 —— 两者都只读，都不改任何一条线。
+    //   **补登记才是修法，改判据不是**（与 capability / playerarchive / refine+writers+projection / factage 同规）。
+    { page: 'tools', id: 'threadaxis', label: '线轴导出（V40）' },
+    { page: 'tools', id: 'threaddiag', label: '线账诊断（V40）' },
   ];
   const __REG = {
     key: LS_KEY,

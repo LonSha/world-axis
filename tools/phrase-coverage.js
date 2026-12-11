@@ -57,7 +57,14 @@ const LEDGER = path.join(ROOT, 'tests/phrase-coverage-ledger.json');
 //   （共 13 条）—— 它们对玩家说的是「对当前对象不成立，换对象」，
 //   与 failed（原样重试有意义）不同。簇计数 18 -> 19。
 //   按本仓纪律「线只许升不许降」，覆盖面上来后不抬线等于把涨出来的这部分又让回去。
-const BASELINE_PERCENT = 87.2;
+// v2.654.0（R248 收口）第五次抬线：87.2 -> 87.6。现场 1629 / 1860 = 87.6%。
+//   本版**没有**给分类器补任何新簇（簇计数仍 19）—— 涨的这一段来自分母与分子的同批变化：
+//   V40 双计划 36 项交付让扫描面 2024 -> 2160（在用 2101），新码大量落在已登记簇里
+//   （missing / absent / threw / unavailable 等），于是 covered 1513 -> 1629 跑得比
+//   uncovered 222 -> 231 快。
+//   这条线与「线只许升不许降」同规；但它同时是一条**债**：那 231 条裸码仍在，
+//   抬线不等于它们不用再补话术 —— 下一批补话术时线还要再抬。
+const BASELINE_PERCENT = 87.6;
 
 function readJson(root, rel) {
   try { return { ok: true, value: JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')) }; }

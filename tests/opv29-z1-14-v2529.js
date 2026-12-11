@@ -62,10 +62,11 @@ const live = T.check(ROOT);
 // v2.624.0 跟位：52 → 54。死表在 v2.610.0 之后新增两条（world-absent / world-failed，
 //   都是 v2.620.0 批 schedule-loop/whereabouts 的世界面缺席与抛错兜底码，产品面无可观测出口）。
 //   两条都已在 tools/dead-table-triage.js 的台账里定性为 keep（锚点现场仍在、why ≥24 字）。
-a(live.scan.deadCount === 54, 'A1 现场死表 54 条（实测 ' + live.scan.deadCount + '）', live.scan.deadCount);
+// v2.654.0 收口跟位：54 → **59**（V37~V40 四批各补了几条真死码，逐条在 dead-export 台账里定性为 keep）。
+a(live.scan.deadCount === 59, 'A1 现场死表 59 条（实测 ' + live.scan.deadCount + '）', live.scan.deadCount);
 const liveKeep = (live.ledger.entries || []).filter(function (e) { return e.action === 'keep'; }).length;
-a(liveKeep === 54 && live.ledger.entries.length === 54,
-  'A2 54 条逐条定性且全为 keep（台账 ' + live.ledger.entries.length + ' 条）', live.ledger.entries.length);
+a(liveKeep === 59 && live.ledger.entries.length === 59,
+  'A2 59 条逐条定性且全为 keep（台账 ' + live.ledger.entries.length + ' 条）', live.ledger.entries.length);
 a(String(live.ledger._debt || '').length >= 40, 'A3 del=0 已声明欠账（' + String(live.ledger._debt || '').length + ' 字）');
 a(live.ok === true, 'A4 现场 --check 一致（ok=' + live.ok + '）', live.problems);
 const drift = Object.keys(live.scan.per).filter(function (k) { return !live.scan.per[k].anchorOk; });

@@ -251,6 +251,10 @@ async function runAll(a) {
     '__rd-unknown-band', '__rd-over-band', '__ra-unknown-band', '__rc-grade-unknown',
     // v2.618.0：recall-cue 的 no-cue-src 在 row 上是 `why:` 间接赋值（非 `reason:` 内联    //   字面量），与 v2150 的同一份冻结同集补齐；由该引擎专锁 + 见证零缺失咬住。
     'no-cue-src',
+    // v2.654.0（V40）：13 个线轴 refuse() 间接码，与 contract-scan 的 OUT_FACE_OK 逐字同集。
+    'line-unknown', 'op-absent', 'op-unsupported', 'owner-throw', 'index-throw',
+    'index-unavailable', 'name-absent', 'place-absent', 'receipt-absent', 'result-absent',
+    'no-code', 'missing-drop-reason', 'unknown-drop-reason',
     // v2.253.0（漏摊寄售 engines/stall.js）：只有这 8 个是 refuse() 独有写法（其余码另有内联
     //   `reason:` 分支，落在面内由扫描面自己抓住）。面外这 8 个由该引擎专锁咬住。
     'not-there', 'bad-sign', 'no-such-listing', 'offline', 'self-buy', 'too-far',

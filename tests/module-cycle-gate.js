@@ -361,6 +361,8 @@ const UI_NS = {
   // v2.644.0（R327）：手札「推演」页签，读者是 ui/journal.js 的 pageRehearse。
   playerRehearsePage: 'UI 手札「推演」页签(ui/pages/player-rehearse-page.js)',
   playerStitchPage: 'UI 手札「铺陈」页签(ui/pages/player-stitch-page.js)',
+  // v2.654.0（V40 OPV40-01）：手札「线索」页的线总览段，读者是 ui/journal.js 的 pageThreads。
+  playerThreadPage: 'UI 手札「线索」页线总览(ui/pages/player-thread-page.js)',
 };
 
 /**

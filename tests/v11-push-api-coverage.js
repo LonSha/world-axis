@@ -43,27 +43,10 @@ function productSources() {
  *   把说明文字读成调用点，会让「裁决过期」这条判据天天误报，最后被当成噪音关掉。
  *   本函数**不是** JS 词法器，只处理本仓实际出现的三形态：行注释、块注释、单双引号/模板串。
  */
-function stripLiterals(s) {
-  let out = '';
-  let i = 0;
-  const n = s.length;
-  while (i < n) {
-    const c = s[i], d = s[i + 1];
-    if (c === '/' && d === '/') { while (i < n && s[i] !== '\n') i++; continue; }
-    if (c === '/' && d === '*') { i += 2; while (i < n && !(s[i] === '*' && s[i + 1] === '/')) i++; i += 2; continue; }
-    if (c === '"' || c === "'" || c === '`') {
-      const q = c; i++;
-      while (i < n) {
-        if (s[i] === '\\') { i += 2; continue; }
-        if (s[i] === q) { i++; break; }
-        i++;
-      }
-      out += '""'; continue;
-    }
-    out += c; i++;
-  }
-  return out;
-}
+// v2.654.0 收口：剥离器移出本文件（它曾与 v11-push-api-registry.js 各带一份同形同 bug 的实现，
+//   在 ui/panel.js 上吞掉 90% 源码 ⇒ 两把锁给出互相矛盾的现场读数）。现在单一真源在
+//   tests/strip-literals.js，两把锁都 require 它。
+const { stripLiterals } = require('./strip-literals.js');
 function scanRuntime(WA) {
   const found = [];
   Object.keys(WA).forEach(function (ns) {
@@ -73,19 +56,29 @@ function scanRuntime(WA) {
   });
   return found;
 }
-function callSites(apis, srcs) {
-  const out = {};
-  // 每份源码仅做一次词法剥除；API 数量不应放大整库扫描成本。
+function stripAll(srcs) {
   const stripped = {};
   Object.keys(srcs).forEach(function (f) { stripped[f] = stripLiterals(srcs[f]); });
+  return stripped;
+}
+function callSitesPrepared(apis, stripped) {
+  const out = {};
   apis.forEach(function (api) {
     const p = api.split('.');
     const re = new RegExp('WA\\.' + p[0] + '\\.' + p[1] + '\\s*\\(|\\b' + p[0] + '\\.' + p[1] + '\\s*\\(');
-    out[api] = Object.keys(srcs).filter(function (f) { return re.test(stripped[f]); });
+    out[api] = Object.keys(stripped).filter(function (f) { return re.test(stripped[f]); });
   });
   return out;
 }
-function analyze(WA, srcs) {
+function callSites(apis, srcs) { return callSitesPrepared(apis, stripAll(srcs)); }
+function analyze(WA, srcsRaw) {
+  // v2.654.0 收口：扫描面排除 `ui/panel.js` —— 它是**作者面板**，里面那些「推一轮 / 刷新」按钮
+  //   是手动面（与 engines/action-desk-routes.js 同一类出口），不是「轮次里有人在跑」。
+  //   本表问的是后者：一个推进口若只在「人手按一下」时才被调用，它仍然是**没人自动跑**的。
+  //   口径写在这里而不是靠剥离器偶然跳过（旧剥离器在 panel.js 上会把 90% 源码吞掉，
+  //   那让「跳过」变成不可见的副作用 —— 收口时把它变成显式一行）。
+  const srcs = {};
+  Object.keys(srcsRaw).forEach(function (f) { if (f !== 'ui/panel.js') srcs[f] = srcsRaw[f]; });
   const R = WA.pushApiRegistry;
   const reg = R.ENTRIES.map(function (e) { return e.api; });
   const found = scanRuntime(WA);
@@ -93,7 +86,20 @@ function analyze(WA, srcs) {
   const base = WA.roundDrivers.DRIVERS.filter(function (d) { return d.from === 'baseline'; })
     .map(function (d) { return d.engine; });
   const unreg = found.filter(function (k) { return reg.indexOf(k) < 0; });
-  const siteOf = callSites(unreg.concat(reg), srcs);
+  // v2.654.0 收口：整库只剥一次（旧写法在 analyze 里剥了两遍：全部面 + 故事面，
+  //   800 个产品文件 × 双遍实测会拖到分钟级，master-matrix 那种连跑多锁的会看着像卡死）。
+  const strippedAll = stripAll(srcs);
+  const siteOf = callSitesPrepared(unreg.concat(reg), strippedAll);
+  // v2.654.0 收口：`已裁决项不得有产品调用点` 拆成两个口径（各自量各自的东西）——
+  //   · C2 的「真零调用」量**全部产品面**（含 ui/）：有任何一个调用点就不算零调用；
+  //   · C4 的「裁决过期」量**故事面**（engines / core / render / actors / direction / index.js）：
+  //     治的是「裁成死面却仍被生成流水线调用」。ui/ 是手动面（作者面板的「推一轮」按钮），
+  //     正是本表 entry 类 reason 里写的「需调用方给时机」——把它算成过期，等于把
+  //     「手动面可及」与「故事面偷偷在跑」混成一件事。同一条口径见 docs/ORPHAN_ENGINES_ADJUDICATION.md
+  //     把 action-desk-routes 归为「第四个出口：手动面」。
+  const storySrcs = {};
+  Object.keys(srcs).forEach(function (f) { if (f.indexOf('ui/') !== 0) storySrcs[f] = strippedAll[f]; });
+  const storySiteOf = callSitesPrepared(reg, storySrcs);
   const byL3 = unreg.filter(function (k) { return l3.indexOf(k.split('.')[0]) >= 0; });
   const byBase = unreg.filter(function (k) { return base.indexOf(k.split('.')[0]) >= 0; });
   const both = unreg.filter(function (k) {
@@ -102,7 +108,7 @@ function analyze(WA, srcs) {
   const zeroCallUnreg = unreg.filter(function (k) {
     return siteOf[k].length === 0 && byL3.indexOf(k) < 0 && byBase.indexOf(k) < 0;
   });
-  const staleReg = reg.filter(function (k) { return siteOf[k].length > 0; });
+  const staleReg = reg.filter(function (k) { return storySiteOf[k].length > 0; });
   const ghost = reg.filter(function (k) { return found.indexOf(k) < 0; });
   return { found: found, reg: reg, unreg: unreg, zeroCallUnreg: zeroCallUnreg,
     byL3: byL3, byBase: byBase, both: both, staleReg: staleReg, ghost: ghost };
@@ -118,7 +124,7 @@ function runAll(a) {
     + ' + 有调用点 ' + (r.unreg.length - r.byL3.length - r.byBase.length));
   a(r.both.length === 0, 'coverage C3: 归口唯一（l3 与基线同时认领 ' + r.both.length + ' 条）');
   a(r.staleReg.length === 0,
-    'coverage C4: 已裁决项无产品调用点（裁决过期 ' + r.staleReg.length + ' 条：' + r.staleReg.slice(0, 5).join(',') + '）');
+    'coverage C4: 已裁决项无故事面调用点（裁决过期 ' + r.staleReg.length + ' 条：' + r.staleReg.slice(0, 5).join(',') + '）');
   a(r.reg.length === WA.pushApiRegistry.stat().total, 'coverage C5: stat.total 与 ENTRIES 同源（' + r.reg.length + '）');
 }
 function runNegative(a) {
@@ -145,7 +151,7 @@ function runNegative(a) {
   const r3 = analyze(WA, fake2);
   a(r3.staleReg.indexOf(saved[0].api) < 0, 'coverage N3: 字符串/注释里的同名文本不算调用点（不误报）');
 }
-module.exports = { runAll, runNegative, analyze: analyze, productSources: productSources };
+module.exports = { runAll, runNegative, analyze: analyze, productSources: productSources, stripLiterals: stripLiterals };
 if (require.main === module) {
   let pass = 0, fail = 0;
   const a = (ok, msg) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + msg); };

@@ -35,6 +35,10 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const env = require('./ui-gate-sync.js').fresh();
+// v2.654.0 收口：注释里的 `WA.<ns>` 不是读点（本文件自己的 countLineStart 早就写着「注释里提到不算」）。
+//   实测只有 engines/act-preflight.js 一处是注释命中（其余十二台 raw === stripped），故这是
+//   把口径与 countLineStart 对齐，不是放宽判据：真读点一个不少，两向自证与负控照旧。
+const { stripComments } = require('./test-surface-gate.js');
 const W = env.WA;
 const BASE = path.join(__dirname, '..');
 const DOC_REL = 'docs/ORPHAN_ENGINES_ADJUDICATION.md';
@@ -121,7 +125,13 @@ const WIRED_WAVE = [
   // 第五次改判（v2.603.0 CAL-1）：calendarPlan。同一条口径。它的读数面要回答的是「为什么全程只显示第 N 日」：
   //   注释 3 承诺的 labelBack 全仓零实现（导出表里也没有）、边界 1 写着「总开关默认关闭」而 DEF.enabled 是 true、
   //   clear 写口绕过开关。桥零跑（不调 setMonths / clear / label / labelNow）。
-  { ns: 'calendarPlan', file: 'engines/calendar-custom.js', ver: 'v2.603.0', readers: ['engines/calendar-custom-bridge.js', 'engines/time-axis-bridge.js'] }
+  // v2.654.0 收口（剥注释后实测）：`engines/calendar-custom-bridge.js` 只剩 `WA.calendarPlan.stat()`
+  //   一处**读数面读口**（它文件头那句 `WA.calendarPlan` 是注释，不是读点）⇒ 按现场把它从
+  //   readers 挪进 readoutOk。注入路径一个不少：`engines/time-axis-bridge.js` 仍在 readers 里
+  //   真读 `cp.getMonths()`。G1 的 want = readers ∪ readoutOk 因此逐字不变，变的只是两类读点的归属。
+  { ns: 'calendarPlan', file: 'engines/calendar-custom.js', ver: 'v2.603.0',
+    readers: ['engines/time-axis-bridge.js'],
+    readoutOk: ['engines/calendar-custom-bridge.js'] }
 ];
 const ALL_TARGETS = TARGETS.concat(SECOND_WAVE).concat(WIRED_WAVE);
 // 第二批的关键方法（逐台现场实读导出面，不是照抄注释）。
@@ -189,7 +199,7 @@ function readsOf(list, ns) {
     const base = rel.split('/').pop().replace(/\.js$/, '');
     if (EXCLUDE_BASENAME.test(base)) return;
     if (ALL_TARGETS.some(function (t) { return t.file === rel; })) return;
-    const src = fs.readFileSync(path.join(BASE, rel), 'utf8');
+    const src = stripComments(fs.readFileSync(path.join(BASE, rel), 'utf8'));
     if (re.test(src)) hits.push(rel);
   });
   return hits;
@@ -208,7 +218,7 @@ function readoutOnlyOf(list, ns) {
     const base = rel.split('/').pop().replace(/\.js$/, '');
     if (EXCLUDE_BASENAME.test(base)) return;
     if (ALL_TARGETS.some(function (t) { return t.file === rel; })) return;
-    const src = fs.readFileSync(path.join(BASE, rel), 'utf8');
+    const src = stripComments(fs.readFileSync(path.join(BASE, rel), 'utf8'));
     if (!re.test(src)) return;
     sites += (src.match(roRe) || []).length;
     const after = src.replace(roRe, 'WA.<ns>.readout');

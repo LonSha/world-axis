@@ -192,6 +192,47 @@
       }
     }
 
+    /* ============ 线面统一窄屏（≤380px）============ */
+    /* OPV40-01（期 18）先把线总览一页收口；OPV40-17（期 36）把它扩到**全部线面**：
+       线总览页 / 人物页「他牵涉哪几条线」/ 世间页「本地的线」/ 待办页「线的到期」/
+       读感页「读者看见几条」+「线注入预算」/ 底账页「线账健康」/ 余绪页「已收的线」。
+
+       为什么不是「改列数」：这些面本来就是纵向单列读下来的，没有多列可折。
+       窄屏真正会坏的是**长标题、长说明、长编号在 380px 里溢出**（中文没有空格可断，
+       英文 id / 指纹是长串），所以这一块只做折行：white-space:normal + word-break + overflow-wrap。
+
+       明确的否定式边界（专锁反向钉住，不许靠折叠藏条数）：
+         · 不 display:none —— 窄屏少显示一条，玩家从此不知道它存在；
+         · 不 max-height + overflow 折叠 —— 「展开看全部」在小屏上是把自己藏起来；
+         · 不缩字号到读不出 —— 字号不在这里动。 */
+    @media (max-width: 380px) {
+      .wa-thread-overview .wa-item,
+      .wa-thread-overview .wa-dim,
+      .wa-thread-overview .wa-log,
+      .wa-line-surface,
+      .wa-line-surface li,
+      .wa-line-surface b,
+      .wa-line-surface span,
+      .wa-line-surface em,
+      .wa-line-surface .wa-dim,
+      .wa-line-surface .wj-hint,
+      .wa-people-threads,
+      .wa-people-threads li,
+      .wa-aftermath-settled,
+      .wa-aftermath-settled li {
+        display: block;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+      .wa-thread-overview .wa-item,
+      .wa-line-surface li,
+      .wa-people-threads li,
+      .wa-aftermath-settled li {
+        margin-bottom: 8px;
+      }
+    }
+
     /* ============ 超窄屏（<420px）============ */
     @media (max-width: 420px) {
       .wa-tab {

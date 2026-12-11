@@ -212,12 +212,71 @@
     } else body += hint(ctx, '身后名录读取失败（这一面未以 ok 回报）。');
     return paint(ctx, cf.title, body);
   }
+
+  // ── 第九块：已收的线（OPV40-12）────────────────────────────────
+  //   前八块讲「还没收的」；这一块讲「已经收掉的」，以及它们收掉时留下的那一句。
+  //   它**不进 BLOCKS/IDS/FILES**：那三张表被 tests/player-aftermath-v2635.js 逐项对账（各 8 项），
+  //   往里塞第九项就是把既有判据面改小 —— 与 readfeel 页加第九段时的做法同款：挂在 PAINTERS 之后。
+  //   OWNER_CN 只是账名的显示名（`threads`/`foreshadow` 是固定键，不是会漂的阶段词），
+  //   阶段词一律用引擎给的 stageWord，本页**不写第二份词表**。
+  const OWNER_CN = { threads: '悬案', foreshadow: '伏笔', eccentric: '市井怪谈', sprout: '支线', current: '暗流' };
+  function ownerCn(k) { return OWNER_CN[k] || String(k || '没记账名'); }
+  function blockSettled(ctx) {
+    if (!WA.threadSettled || typeof WA.threadSettled.build !== 'function') {
+      return paint(ctx, '已收的线', hint(ctx, '`engines/thread-settled.js` 未装载 —— 这一栏是接线缺口，不是「没有已收的线」。'));
+    }
+    let r = null, err = '';
+    // 必须写成 `WA.threadSettled.build` 这个形态：契约扫描只认 `WA.ns.member`，
+    //   写成 `const ns = WA.threadSettled; ns.build()` 在导出面上等于零读（本仓咬过好几次）。
+    try { r = WA.threadSettled.build({ cap: 12 }); } catch (e) { err = errOf(e); }
+    if (err) {
+      return paint(ctx, '已收的线', hint(ctx, '这一栏算不出来（' + err + '）—— 是没读，不是「没有已收的线」。'));
+    }
+    if (!r || r.ok !== true) {
+      return paint(ctx, '已收的线', hint(ctx, '这一栏没读出来（'
+        + ((r && r.reason) ? String(r.reason) : '未给出原因') + '）—— '
+        + ((r && r.why) ? String(r.why) : '没判，不是「没有已收的线」') + '。'));
+    }
+    const parts = [];
+    const rows = Array.isArray(r.rows) ? r.rows : [];
+    if (!rows.length) {
+      parts.push(hint(ctx, '这一局还没有已收的线 —— 是判得动的两本账（悬案 / 伏笔）上都没有终态的行，不是这一栏没读。'));
+    } else {
+      const items = rows.slice(0, 6).map(function (x) {
+        const tail = x.closureKnown
+          ? ('余波：' + String(x.closure))
+          : ('账上没留收掉时的那一句（' + (x.closureFrom || '这个终态本来就不带余波字段') + '）');
+        return '<li>' + ctx.esc(String(x.title || '—')) + '（' + ctx.esc(ownerCn(x.owner))
+          + '·' + ctx.esc(String(x.stageWord || x.stage || '—')) + '）—— ' + ctx.esc(tail) + '</li>';
+      });
+      parts.push('<ul class="wj-list wa-aftermath-settled">' + items.join('') + '</ul>');
+      const settled = Number(r.counts && r.counts.settled) || rows.length;
+      const more = settled - rows.slice(0, 6).length;
+      if (more > 0) parts.push(hint(ctx, '另有 ' + more + ' 条已收的线这一栏没放（不是没有，是没铺开）。'));
+    }
+    const uj = Array.isArray(r.unjudged) ? r.unjudged : [];
+    if (uj.length) {
+      const bits = uj.map(function (u) {
+        return ownerCn(u.owner) + (u.lines == null ? '（连条数都没读出）' : ' ' + Number(u.lines) + ' 条');
+      });
+      parts.push(hint(ctx, '另有 ' + bits.join(' · ')
+        + ' 这三本里已收与否没判 —— 它们没导出终态词表，这一页不猜。'));
+    }
+    const ab = Array.isArray(r.absent) ? r.absent : [];
+    if (ab.length) {
+      const bits = ab.map(function (a) { return ownerCn(a.owner) + '：' + String(a.why || '没给出原因'); });
+      parts.push(hint(ctx, '判得动的两本里有一本没到场 —— ' + bits.join('；') + '。'));
+    }
+    parts.push(hint(ctx, r.hint || '这一栏只读：已收的线在它自己的账上留着；要接就回那本账上新开一条，不在这里复活。'));
+    return paint(ctx, '已收的线', parts.join(''));
+  }
+
   const PAINTERS = [blockForeshadow, blockLoose, blockFinale, blockQuiet, blockInterrupt, blockExit, blockPast, blockPosthumous];
   function page(s, ctx) {
     if (!ctx || typeof ctx.esc !== 'function' || typeof ctx.sec !== 'function' || typeof ctx.empty !== 'function') {
       return '<section class="wj-sec"><h3>「余绪」这一页缺席</h3><p>页面未能加载（esc / sec / empty）—— 这不是余绪不存在，是页面未能加载完整。</p></section>';
     }
-    return PAINTERS.map(function (p) { return p(ctx); }).join('');
+    return PAINTERS.map(function (p) { return p(ctx); }).join('') + blockSettled(ctx);
   }
   WA.playerAftermathPage = {
     VERSION: VERSION,

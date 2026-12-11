@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.652.0';
+  const VERSION = '2.654.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -847,7 +847,41 @@
     'engines/act-step.js',
     'engines/trace-post.js',
     'engines/misbelief.js',
+    // v2.654.0（EXV40-09）：弃置理由码表 —— 必须排在 thread-sprout 之前（drop 要读它）。
+    'engines/thread-drop-reason.js',
     'engines/thread-sprout.js',
+    // v2.654.0（V40 EXV40-02）：线轴索引 —— 只读归一五源（伏笔/悬案/怪谈/支线/暗流）。
+    //   调用期读 WA.threads / WA.eccentricThreads / WA.threadSprout，故排在三者之后。
+    'engines/thread-index.js',
+  // v2.654.0（EXV40-04）：线期限——五本线账的到期压力合成（只读；没锚的 owner 逐个认账）。
+  'engines/thread-deadline.js',
+  // v2.654.0（EXV40-08）：线亲历度——每条线「你怎么知道」（亲见/听说/推断，判不出的报 unknown）。
+  'engines/thread-witness.js',
+  // v2.654.0（EXV40-05）：线冲突——同一对象下两案证据反向，只列对、不裁决、不删案。
+  'engines/thread-conflict.js',
+  // v2.654.0（EXV40-06）：线变更——四源现成的时间戳/轮次戳按窗口重放（只读；from/by 四源没记，不补）。
+  'engines/thread-churn.js',
+  // v2.654.0（EXV40-07）：线摘要——每根线一句话（只拼 owner 已有字段；缺字段报 insufficient）。
+  'engines/thread-digest.js',
+  // v2.654.0（EXV40-10）：合并守卫——merge() 永远拒收；相关只能 link（双向，写自己那本账）。
+  'engines/thread-merge-guard.js',
+  // v2.654.0（EXV40-11）：因果锚——出处只钉第一次，此后只读（改写锚 = 换出处）。
+  'engines/thread-anchor.js',
+  // v2.654.0（EXV40-18）：线导出——只读拍一张线轴快照（白名单字段 + 行内容指纹；导出即快照，不写盘不涨版本）。
+  'engines/thread-export.js',
+  // v2.654.0（EXV40-17）：线账健康 —— 只读线轴，判五类账面缺陷（重复/没编号/词表外/超上限/缺席源）。
+  'engines/thread-health.js',
+  // v2.654.0（EXV40-19）：线迹反查 —— 谁牵涉哪几条线 / 某地有哪些线（精确匹配，不猜）。
+  'engines/thread-trace.js',
+  'engines/thread-inject-budget.js',
+  'engines/thread-dedupe.js',
+  'engines/thread-cooldown.js',
+  // v2.654.0（OPV40-12）：已收的线 —— 只读 owner 自己的终态词表，判不了的三本如实进 unjudged（不猜、不复活）。
+  'engines/thread-settled.js',
+  // v2.654.0（EXV40-12）：线回执 —— 四个写口的结果压成 {ok, lineKey, op, code}（零读 store）。
+  'engines/thread-receipt.js',
+  // v2.654.0（EXV40-16）：线结算统一口 —— 参数归一 + 回执，写仍走 owner（零 transact）。
+  'engines/thread-settle.js',
     'engines/dormant-ladder.js',
     'engines/consequence-schedule.js',
     'engines/appointment.js',
@@ -1892,6 +1926,10 @@
     // v2.644.0（R327）：手札「推演」页签（八台推演/沙盘引擎的 stat() 读口）。
     'ui/pages/player-rehearse-page.js',
     'ui/pages/player-stitch-page.js',
+    // v2.654.0（V40 OPV40-01）：手札「线索」页的线总览段。**排在 ui/journal.js 之前** ——
+    //   journal 的 pageThreads 渲染期惰性读 WA.playerThreadPage；本仓口径是「页模块在前」，
+    //   缺席时 journal 会显示「线总览缺席」的降级行（不是整页空白）。零写、零控件、零 id。
+    'ui/pages/player-thread-page.js',
     // v2.413.0（OPV24-1）：世界脉搏聚合块。**必须排在 ui/panel.js 之后、overview-main.js 之前**：
     //   panel.js 的 worldPulseBlock 转发在运行期惰性读 WA.panelWorldPulse，overview-main 的段体
     //   经 bind 注入消费它。先装/后装都成立（首次渲染前 bind 到即可），但排这里最稳。

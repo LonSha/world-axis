@@ -21,10 +21,14 @@ const buttons = ['ask', 'follow', 'wait'].map(kind => ({
 //   mock 的 querySelectorAll 原先无视 selector 一律返回 buttons，于是 bindContacts 拿到的
 //   「联系人盒」其实是那枚按钮（它没有 dataset）⇒ TypeError。
 //   按 selector 分流：本用例没有联系人盒，返回空数组；其余 selector 仍返回那枚按钮（本用例要验的就是它）。
-const root = { querySelectorAll: (sel) => (sel === '[data-contact]' ? [] : buttons) };
+// v2.654.0 收口：桩改成**按 selector 分流**（只有按钮选择器返回按钮，其余一律空）。
+//   v2.647.0（V37 OPV37-01）之后 people-page 的 bind() 先绑 `[data-wa-net-focus]`，
+//   旧桩「除 [data-contact] 外都返回按钮」于是一个按钮被当成下拉框读 `dataset` ⇒ TypeError。
+//   「其余一律空」是让桩不随页面新增 selector 而崩的最小口径；本用例要验的那批按钮照旧返回。
+const root = { querySelectorAll: (sel) => (sel === '[data-wa-sw-act]' ? buttons : []) };
 // 同一个「先把节点当联系人盒」的坑在本文件后五段也各踩一次（它们各自 new 了个只管返回本段按钮的
 // 假 root）。统一走这个 helper：只有 '[data-contact]' 以外的选择器才返回本段按钮。
-const only = (arr) => ({ querySelectorAll: (sel) => (sel === '[data-contact]' ? [] : arr) });
+const only = (arr) => ({ querySelectorAll: (sel) => (sel === '[data-wa-sw-act]' ? arr : []) });
 WA.panelPeoplePage.bind(root);
 WA.panelPeoplePage.bind(root);
 buttons.forEach(b => { assert.strictEqual(b.handlers.length, 1); b.handlers[0](); });

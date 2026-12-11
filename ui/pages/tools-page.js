@@ -253,6 +253,18 @@
       <textarea id="wa-audit-vol-text" class="wa-ta" placeholder="把一卷审计（JSON）粘在这里再点「带外核对」——上一节会话导出的那种。本侧无卷时照实说「先导出一卷」，不假装核对过"></textarea>
       <div id="wa-audit-vol-out" class="wa-out"></div>
       `)}
+      ${foldSec('tools', 'threadaxis', '线轴导出<span class="wa-dim">（把线账拍成一张能带出去对照的快照）</span>', () => `
+      <div class="wa-row">
+        <button class="wa-btn" id="wa-thx-dl" title="把线轴导成一份 JSON 快照（只读：不写世界、不改任何一条线）。快照带行数、按账/阶段词/感知档的条数，以及行内容指纹——同一份账再导指纹相同，账一动指纹就变。指纹只有 32 位：用来看变没变，不用来证明没被改过">导出线轴快照</button>
+      </div>
+      <div id="wa-thx-out" class="wa-out"></div>
+      `)}
+      ${foldSec('tools', 'threaddiag', '线账诊断<span class="wa-dim">（孤儿线 / 合不上的源 —— 只切线轴那一份扫描，不另判）</span>', () => `
+      <div class="wa-row">
+        <button class="wa-btn" id="wa-thd-scan" title="跑一遍线账扫描，把孤儿线（没有编号）、合不上的源（缺席）、重复与阶段词表外的线分开列出来。只读线轴：不写世界、不改任何一条线。本段不另判——真正的悬空指针（ref 指向的对象还在不在）要因果锚，归那一条线，本段不越界">线账诊断</button>
+      </div>
+      <div id="wa-thd-out" class="wa-out"></div>
+      `)}
       ${foldSec('tools', 'recovery', '恢复与撤销<span class="wa-dim">（改错了能退回去）</span>', () => `
       <div class="wa-row">
         <button class="wa-btn" id="wa-recovery-dl" title="导出当前状态的恢复点文件">导出恢复点</button>

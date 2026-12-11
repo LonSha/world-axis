@@ -75,9 +75,9 @@ const BASELINE_ABSENT_PER_FILE = {
   //   A9「表外文件额度为 0」当场把四条真破坏点晾了出来。这正是判据想要的行为：
   //   先点名，再记账。四条都还没做自证（欠账），额度按现场值登记，不许再涨。
   'tests/player-civic-v2633.js': 1,
-  'tests/player-saves-v2628.js': 2,
+  // v2.654.0 收口：player-saves-v2628 / player-works-v2632 两条额度行**删除** —— 文件还在，
+  //   但现场复算已无破坏点（0 条），留着就是一条永不会再被用到的幽灵额度（A8 当场点名）。
   'tests/player-todo-v2627.js': 4,
-  'tests/player-works-v2632.js': 1,
   'tests/foreshadow-v2135.js': 1,
   'tests/inline-tags-v2302.js': 2,
   'tests/input-guard-v2840.js': 1,
@@ -94,6 +94,10 @@ const BASELINE_ABSENT_PER_FILE = {
   'tests/v7-faction-ledger-2289.js': 2,
   'tests/v7-playable-seed-2281.js': 1,
   'tests/v7-relation-network-2288.js': 2,
+  // v2.654.0 收口补登（与上面 v2.645.0 同一条口径：先点名、再记账，额度按现场值，不许再涨）：
+  //   V37 / V40 两批新锁落地时没做自证，A9「表外文件额度 = 0」当场把 1 + 3 条真破坏点晾出来。
+  'tests/v37-ex01-v2647.js': 1,
+  'tests/v40-op17-v2654.js': 3,
 };
 
 // 0 负控制语境

@@ -2079,6 +2079,26 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     let st = null; try { st = (WA.memory && WA.memory.stats) ? WA.memory.stats() : null; } catch (e) {}
     const factsOn = facts.filter(function (f) { return f && f.active !== false; }).length;
     let out = '';
+    // OPV39-01: aggregate-only. decay() advances and persists a memory stage.
+    out += (function () {
+      if (!WA.memoryEntropy || typeof WA.memoryEntropy.view !== 'function')
+        return '<div class="wa-item wa-dim" id="wa-v39-mem-absent">记忆变质：引擎缺席（engines/memory-entropy.js）</div>';
+      let v;
+      try { v = WA.memoryEntropy.view(); }
+      catch (e) { return '<div class="wa-item wa-log-warn" id="wa-v39-mem-unreadable">记忆变质：读不出（view threw）</div>'; }
+      if (!v || v.shapeOk !== true)
+        return '<div class="wa-item wa-log-warn" id="wa-v39-mem-unreadable">记忆变质：读不出（' + esc((v && v.shapeNote) || 'shape-bad') + '）</div>';
+      if (v.enabled !== true)
+        return '<div class="wa-item wa-dim" id="wa-v39-mem-refused">记忆变质：这一轴已关闭（disabled），不是「记忆清楚」</div>';
+      const words = v.stageWord || {};
+      const counts = (v.stages || []).map(function (stage) {
+        return (words[stage] || stage) + ' ' + Number((v.byStage || {})[stage] || 0);
+      }).join(' · ');
+      return '<div class="wa-item" id="wa-v39-mem-present"><b>记忆变质</b>：在账 ' + Number(v.count || 0)
+        + ' / ' + Number(v.cap || 0) + ' · ' + esc(counts || '暂无阶段读数')
+        + '<div class="wa-dim">只读聚合；原话是否仍在，以记忆账本为准。</div></div>';
+    })();
+
     out += '<div class="wa-stat-grid">'
       + '<div class="wa-stat"><div class="wa-stat-v">' + L0.length + '</div><div class="wa-stat-k">L0 单轮</div></div>'
       + '<div class="wa-stat"><div class="wa-stat-v">' + L1.length + '</div><div class="wa-stat-k">L1 阶段</div></div>'
@@ -3774,12 +3794,14 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     const R = WA.l3Registry;
     const RD = WA.roundDrivers;
     if (!R || !RD) return '<div class="wa-empty">暂时无法读取每轮运行记录。</div>';
-    const drivers = (RD.DRIVERS || []).map(function (d) { return d.engine; });
+    const driverRows = RD.DRIVERS || [];
+    const drivers = driverRows.map(function (d) { return d.engine; });
+    const roundAttemptCount = driverRows.filter(function (d) { return !d.needsDays; }).length;
     const st = (typeof RD.stat === 'function') ? RD.stat() : {};
     return `
       <div class="wa-sec">每轮运行情况</div>
       <div class="wa-dim">
-        累计轮次 <b>${st.runs || 0}</b> · 成功运行 <b>${st.ok || 0}</b> · 每轮参与的功能 ${drivers.length} 项。</div>
+        累计轮次 <b>${st.runs || 0}</b> · 成功运行 <b>${st.ok || 0}</b> · 驱动名单 ${drivers.length} 项 · 每轮零参尝试 ${roundAttemptCount} 项。</div>
       <div class="wa-row"><button class="wa-btn" id="wa-drive-view" title="查看各项功能是否参与本轮，以及无法运行的原因">刷新运行状态</button></div>
       <div id="wa-drive-out" class="wa-out"></div>
       <div class="wa-sec">推进功能使用情况</div>
@@ -4542,6 +4564,25 @@ ${emptyDrill}
     const absent = cat.filter(function (c) { return !c.ok; });
     let rec = { count: 0, max: 0 };
     try { rec = (!ok || typeof H.recent !== 'function') ? rec : H.recent(); } catch (e) { }
+    let recordState = '';
+    if (!WA.recordDecay || typeof WA.recordDecay.view !== 'function') {
+      recordState = '<div class="wa-item wa-dim" id="wa-v39-record-absent">记载衰减：引擎缺席</div>';
+    } else {
+      try {
+        const rv = WA.recordDecay.view();
+        recordState = rv && rv.shapeOk === true
+          ? (rv.enabled === true
+            ? '<div class="wa-item" id="wa-v39-record-present">记载还剩几成：碑刻 ' + Number((rv.byMedium || {}).stone || 0)
+              + ' · 纸册 ' + Number((rv.byMedium || {}).paper || 0) + ' · 口传 ' + Number((rv.byMedium || {}).oral || 0)
+              + '（完整 ' + Number(rv.intact || 0) + ' / 已损 ' + Number(rv.damaged || 0) + ' / 全损 ' + Number(rv.lost || 0)
+              + '）</div>'
+            : '<div class="wa-item wa-dim" id="wa-v39-record-refused">记载衰减：这一轴已关闭（disabled），不是「载体没有损耗」</div>')
+          : '<div class="wa-item wa-log-warn" id="wa-v39-record-unreadable">记载衰减：读不出（'
+            + esc((rv && rv.shapeNote) || 'shape-bad') + '）</div>';
+      } catch (e) {
+        recordState = '<div class="wa-item wa-log-warn" id="wa-v39-record-unreadable">记载衰减：读不出（view threw）</div>';
+      }
+    }
     return `
       <div class="wa-sec">世界历史检索（编年史 / 人物 / 地点 / 组织 / 规则 / 世界书条目）</div>
       <div class="wa-dim">（一个入口查六处：结果带回溯与来源，可跳到来源页；最近查询记在本机。
@@ -4589,6 +4630,16 @@ ${emptyDrill}
         <button class="wa-btn" id="wa-hs-diag" title="自证面：六面在场性、路由表、上限、本进程计数">诊断</button>
         <span class="wa-dim">原始记录：WA.historySearch.search() / catalog() / recent()（本页不另存一份）</span>
       </div>
+      <div class="wa-sec">记载还剩几成</div>
+      ${recordState}
+      <div class="wa-row">
+        <input id="wa-v39-record-id" class="wa-input" aria-label="记载编号" placeholder="已登记的记载编号"/>
+        <select id="wa-v39-record-medium" class="wa-input" aria-label="记载载体">
+          <option value="stone">碑刻</option><option value="paper">纸册</option><option value="oral">口传</option>
+        </select>
+        <button class="wa-btn" id="wa-v39-record-trace" title="只查已经登记的记载轨迹，不推进衰减">看记载轨迹</button>
+      </div>
+      <div id="wa-v39-record-out" class="wa-out"></div>
       <div class="wa-sec">传闻来路（这件事是从谁那儿传出来的）</div>
       <div class="wa-dim">（逐跳念：谁在第几轮听谁说的、哪几跳改了口。链缺环就断在那一环 ——
         原始记录 <code>WA.hearsayTrace.trace()</code>，本页**不自己走一遍链**；它也不判谁撒谎，
@@ -5207,6 +5258,35 @@ ${emptyDrill}
     '#wa-co-out', '#wa-ff-out', '#wa-inj-out', '#wa-rt-out'];
   function bindBody() {
     const $ = sel => panelEl.querySelector(sel);
+    const driftTrace = $('#wa-v39-drift-trace');
+    if (driftTrace) driftTrace.onclick = function () {
+      const out = $('#wa-v39-drift-out');
+      const say = function (text) { if (out) out.textContent = text; };
+      if (!WA.testimonyDrift || typeof WA.testimonyDrift.trace !== 'function') return say('缺席：testimonyDrift.trace');
+      const id = String(($('#wa-v39-drift-id') || {}).value || '').trim();
+      if (!id) return say('拒收：missing-id');
+      let r;
+      try { r = WA.testimonyDrift.trace(id); }
+      catch (e) { return say('读不出：trace threw'); }
+      if (!r || r.ok !== true) return say('拒收：' + String((r && r.reason) || 'unknown'));
+      say('原话：' + String(r.origin || '') + '\n已复述 ' + Number(r.hers || 0) + ' 遍 · 差异 ' + Number(r.diff || 0)
+        + '\n历史：' + (r.history || []).map(function (x) { return String(x.text || ''); }).join(' → '));
+    };
+    const recordTrace = $('#wa-v39-record-trace');
+    if (recordTrace) recordTrace.onclick = function () {
+      const out = $('#wa-v39-record-out');
+      const say = function (text) { if (out) out.textContent = text; };
+      if (!WA.recordDecay || typeof WA.recordDecay.trace !== 'function') return say('缺席：recordDecay.trace');
+      const id = String(($('#wa-v39-record-id') || {}).value || '').trim();
+      const medium = String(($('#wa-v39-record-medium') || {}).value || '');
+      if (!id) return say('拒收：missing-id');
+      let r;
+      try { r = WA.recordDecay.trace(id, medium); }
+      catch (e) { return say('读不出：trace threw'); }
+      if (!r || r.ok !== true) return say('拒收：' + String((r && r.reason) || 'unknown'));
+      say('原话：' + String(r.origin || '') + '\n当前档：' + String(r.stage || '?') + ' · 损失 ' + Number(r.loss || 0)
+        + '\n历史：' + (r.history || []).map(function (x) { return String(x.stage || '?') + '：' + String(x.text || ''); }).join(' → '));
+    };
     const realityOn = $('#wa-reality-enabled'), realityMode = $('#wa-reality-mode'), realityDetail = $('#wa-reality-detail');
     if (realityOn && realityMode && realityDetail && WA.realityEngine) {
       const saveReality = function (patch) {
@@ -5758,14 +5838,49 @@ on('#wa-desk-show', showDesk);
         const ths = (WA.eccentricThreads && typeof WA.eccentricThreads.listThreads === 'function')
           ? WA.eccentricThreads.listThreads()
           : (((WA.store && WA.store.get && WA.store.get().eccentricThreads) || {}).threads || []);
+        const KL = (WA.eccentricThreads && WA.eccentricThreads.KIND_LABELS) || {};
+        const SL = (WA.eccentricThreads && WA.eccentricThreads.STAGE_LABELS) || {};
         let html = '<div class="wa-dim"><b>市井怪诞暗线大盘</b></div>';
         if (!ths.length) {
           html += '<div class="wa-dim">暂无市井怪诞与暗线支线</div>';
         } else {
-          ths.slice(-4).forEach(function (t) {
+          // v2.654.0（V40 OPV40-02）：原实现 `slice(-4)` 只列 4 条且**不报总数** ——
+          //   17 条与 4 条在画面上是同一句话。改成「总数 + 只列最近 6 条 + 未列出多少」。
+          html += '<div class="wa-dim">共 ' + ths.length + ' 条'
+            + (ths.length > 6 ? '，下面只列最近 6 条（另有 ' + (ths.length - 6) + ' 条未列出）' : '') + '</div>';
+          ths.slice(-6).forEach(function (t) {
             const lastLead = (t.leads && t.leads.length) ? t.leads[t.leads.length - 1].text : t.premise;
-            html += '<div class="wa-row"><span class="wa-dim">[' + esc(t.kind) + '·' + esc(t.stage) + ']</span> <b>' + esc(t.title) + '</b>（' + esc(t.genre) + '）：' + esc(lastLead) + '</div>';
+            html += '<div class="wa-row"><span class="wa-dim">[' + esc(KL[t.kind] || t.kind) + '·' + esc(SL[t.stage] || t.stage) + ']</span> <b>' + esc(t.title) + '</b>（' + esc(t.genre) + '）：' + esc(lastLead) + '</div>';
           });
+        }
+        // ── 支线三栏（OPV40-02）：候选 / 进行中 / 噪点 ──────────────────────
+        //   为什么必须单列：`threadSprout.view()` 一直有这三栏，但 ui/ 只消费过 stat()，
+        //   于是「长出来的岔口」在作者面上是一个计数器，不是一组能读的线。
+        //   零写：view() 是纯读口；本段不 hook / drop / close。
+        try {
+          if (!WA.threadSprout || typeof WA.threadSprout.view !== 'function') {
+            html += '<div class="wa-dim">支线萌芽未装载（engines/thread-sprout.js 缺席）—— 不是「没有支线」</div>';
+          } else {
+            const v = WA.threadSprout.view() || {};
+            const cand = Array.isArray(v.candidates) ? v.candidates : [];
+            const live = Array.isArray(v.live) ? v.live : [];
+            const noise = Array.isArray(v.noise) ? v.noise : [];
+            html += '<div class="wa-dim"><b>支线三栏</b>：候选 ' + cand.length
+              + ' · 进行中 ' + live.length + ' · 噪点 ' + noise.length
+              + (noise.length ? '（噪点是有痕无戏的降级线，只计数）' : '')
+              + (v.enabled === false ? '。引擎已关闭，历史仍在' : '') + '</div>';
+            const rowOf = function (t, tag) {
+              return '<div class="wa-row"><span class="wa-dim">[' + esc(tag) + ']</span> <b>'
+                + esc(String(t.title || t.hook || '（未命名）').slice(0, 60)) + '</b>：'
+                + esc(String(t.hook || '').slice(0, 90))
+                + (t.cost ? '<span class="wa-dim">（代价：' + esc(String(t.cost).slice(0, 60)) + '）</span>' : '') + '</div>';
+            };
+            live.slice(-5).forEach(function (t) { html += rowOf(t, '进行中'); });
+            cand.slice(-5).forEach(function (t) { html += rowOf(t, '还没上钩'); });
+            if (!cand.length && !live.length) html += '<div class="wa-dim">眼下没有长出来的岔口</div>';
+          }
+        } catch (e) {
+          html += '<div class="wa-dim">支线三栏读数失败：' + esc(String((e && e.message) || e)) + ' —— 不落成空态</div>';
         }
         out.innerHTML = html;
         renderBody();
@@ -8601,7 +8716,10 @@ on('#wa-desk-show', showDesk);
       if (!WA.rulePack || !WA.rulePack.apply) return rpkOut('未记录：module-missing');
       const r = WA.rulePack.apply(rpkVal('#wa-rp-name'));
       if (!r.ok) return rpkOut('未切换：' + r.reason, true);
-      if (r.idempotent) return rpkOut('已切到 ' + r.name + '：重复执行不会叠加跳过 —— 当前面已与包逐键一致，未写盘、栈不占位、计数不涨', true);
+      // v2.654.0 收口：回执必须**点名状态**（「幂等跳过」），而不是描述一句过程
+      //   （旧文案「重复执行不会叠加跳过」既没说清发生了什么，也把「幂等」这个
+      //   用户能记住的词弄丢了 —— tests/rulepack-idem-v2264.js 的 A7d/B6c 钉的正是这两点）。
+      if (r.idempotent) return rpkOut('已切到 ' + r.name + '：幂等跳过 —— 当前面已与包逐键一致，未写盘、栈不占位、计数不涨', true);
       rpkOut('已切到 ' + r.name + '：写回 ' + r.applied.length + ' 键'
         + (r.failed.length ? ' · 失败 ' + r.failed.length + '（' + esc(r.failed.map(function (x) { return x.key; }).join('、')) + '）' : '')
         + (r.skipped.length ? ' · 跳过 ' + r.skipped.length + '（本侧未登记）' : '')
@@ -10437,8 +10555,17 @@ on('#wa-desk-show', showDesk);
       //   有矛盾未解时由 `resolve()` 自己拒收并归因 `conflicts-unresolved`——
       //   面板不预先「净化」矛盾，否则用户看不到他为什么结不了案。
       const basis = basisOf(wv('#wa-threads-id'));
-      const r = WA.threads.resolve(wv('#wa-threads-id'), { answer: wv('#wa-threads-answer'), basis: basis });
-      threadsOut(Object.assign({}, r, { id: r.ok ? ('依据 ' + r.basis + ' 条') : r.reason }));
+      const id0 = wv('#wa-threads-id');
+      // v2.654.0（EXV40-16）：结案改走**统一结算口** —— 回执归一与参数摊平都在那一侧，
+      //   写仍由 `threads.resolve` 落盘（settle 自己一次事务都不开）。
+      //   为什么非改不可：以前这里只看得见 `reason`，而「拒收了但写口没给理由」在界面上
+      //   长得跟成功一模一样（`ok:false` + 空 reason ⇒ 那一行只剩一个空 id）。
+      const st = (WA.threadSettle && typeof WA.threadSettle.settle === 'function')
+        ? WA.threadSettle.settle({ lineKey: 'threads:' + id0, op: 'close', payload: { answer: wv('#wa-threads-answer'), basis: basis } })
+        : null;
+      const r = (st && st.result) ? st.result : WA.threads.resolve(id0, { answer: wv('#wa-threads-answer'), basis: basis });
+      threadsOut(Object.assign({}, r, { id: r.ok ? ('依据 ' + r.basis + ' 条') : r.reason,
+        code: (st && st.code) || (r.ok ? 'ok' : (r.reason || 'no-code')) }));
       renderBody();
     });
     on('#wa-threads-abandon', () => {
@@ -12269,6 +12396,86 @@ on('#wa-desk-show', showDesk);
       if (navigator.clipboard && WA.toolDiag && WA.toolDiag.buildErrorReport) { navigator.clipboard.writeText(WA.toolDiag.buildErrorReport()); const tip = $('#wa-err-report'); if (tip) { tip.textContent = '已复制✓'; setTimeout(() => { tip.textContent = '复制错误报告'; renderBody(); }, 1500); } } });
     on('#wa-audit-copy', () => { const __ga = outletGate('clipboard'); if (!__ga.allowed) { outletBlocked($('#wa-diag-out')); return; }
       if (navigator.clipboard && WA.store && WA.store.exportAuditReport) { navigator.clipboard.writeText(WA.store.exportAuditReport()); const out = $('#wa-diag-out'); if (out) out.textContent = '✓ 内存/持久化审计报告 (sizeAudit) 已复制到剪贴板！'; } });
+    // ── v2.654.0（OPV40-15）：线轴导出。**只读**——按下这一刻拍一张账，不是「存一份文件」。
+    //   四件事各说各的，一句都不许合并：模块不在 ≠ 账是空的；导出被拒 ≠ 没有线；
+    //   快照不完整（截断/缺源）≠ 完整快照；下载没发生 ≠ 没算出快照。
+    const thxOut = (html) => { const o = $('#wa-thx-out'); if (o) o.innerHTML = html; };
+    on('#wa-thx-dl', () => {
+      if (!WA.threadExport || typeof WA.threadExport.build !== 'function') {
+        thxOut('<div class="wa-dim">线导出模块未装载（`engines/thread-export.js`）—— 这不是「线轴是空的」，是这一区读不到</div>');
+        return;
+      }
+      let r = null, err = '';
+      try { r = WA.threadExport.build({ cap: 240 }); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
+      if (err) { thxOut('<div class="wa-dim">线轴导出失败：' + esc(err) + ' —— 不落成空态</div>'); return; }
+      if (!r || r.ok !== true) {
+        thxOut('<div class="wa-dim">线轴导出被拒：' + esc((r && r.reason) || '未知') + '（被拒 ≠ 线轴没有线）</div>');
+        return;
+      }
+      let dl = null;
+      try {
+        dl = (WA.toolSnapshot && typeof WA.toolSnapshot.download === 'function')
+          ? WA.toolSnapshot.download({ payload: r, name: 'thread-axis' })
+          : { ok: false, reason: '下载出口（toolSnapshot.download）未装载' };
+      } catch (e) { dl = { ok: false, reason: String((e && (e.message || e)) || 'unknown') }; }
+      const c = r.counts || {};
+      const owners = Object.keys(c.byOwner || {}).map(k => k + ' ' + c.byOwner[k]).join(' / ');
+      let html = '<div class="wa-item"><b>线轴快照</b>：共 ' + esc(String(c.total == null ? 0 : c.total)) + ' 条，实抄 '
+        + esc(String(c.listed == null ? 0 : c.listed)) + ' 条，活跃 ' + esc(String(c.active == null ? 0 : c.active)) + ' 条'
+        + (owners ? '｜按账：' + esc(owners) : '')
+        + '｜指纹 <code>' + esc(String(r.digest)) + '</code>'
+        + (r.atKnown ? '｜拍于 ' + esc(new Date(r.at).toLocaleString()) : '｜读不到时钟（at 记 0，不编一个时刻）');
+      if (!c.total) html += '<div class="wa-dim">四本账都还没有线 —— 快照导得出来，但里面是空的（「空账」与「导不出」是两件事）。</div>';
+      if (r.truncated) html += '<div class="wa-dim">已截断：另有 ' + esc(String(r.hidden || 0)) + ' 条没抄进这一份（cap ' + esc(String(r.cap)) + '）—— 别拿它当全账对照。</div>';
+      if (r.absent && r.absent.length) html += '<div class="wa-dim">缺的源（逐条点名）：' + esc(r.absent.map(x => x.source + '：' + x.why).join('；')) + '</div>';
+      if (r.complete) html += '<div class="wa-dim">完整快照（没截断、四源都答了话）。指纹只对行内容：同一份账再导指纹相同，账一动指纹就变；32 位指纹用来看变没变，不用来证明没被改过。</div>';
+      html += dl && dl.ok
+        ? '<div class="wa-dim">文件已生成（' + esc(String(dl.bytes)) + ' 字符）—— 本页不替你归档，要不要留下这一份由你决定。</div>'
+        : '<div class="wa-dim">下载没发生：' + esc((dl && dl.reason) || '未知') + ' —— 快照已在账上算出来了，但没落到你手上（这两件事别混成一件）。</div>';
+      thxOut(html + '</div>');
+    });
+    // ── v2.654.0（OPV40-16）：线账诊断（孤儿线 / 合不上的源）。**零新判据** ——
+    //   本段只切 `threadHealth.scan()` 的同一份扫描，不另立判据、不复制第二份阶段表。
+    //   三件事分开说：没判（ok:false）≠ 没有缺陷（clean）≠ 缺陷为零但账本不判阶段（unjudged）。
+    const thdOut = (html) => { const o = $('#wa-thd-out'); if (o) o.innerHTML = html; };
+    on('#wa-thd-scan', () => {
+      if (!WA.threadHealth || typeof WA.threadHealth.scan !== 'function') {
+        thdOut('<div class="wa-dim">线账健康模块未装载（`engines/thread-health.js`）—— 这不是「没有孤儿线」，是这一区读不到</div>');
+        return;
+      }
+      let r = null, err = '';
+      try { r = WA.threadHealth.scan({ cap: 200 }); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }
+      if (err) { thdOut('<div class="wa-dim">线账诊断抛错：' + esc(err) + ' —— 没判，不是没病</div>'); return; }
+      if (!r || typeof r !== 'object') { thdOut('<div class="wa-dim">这一面没有返回内容 —— 读不出来，不是孤儿线为零</div>'); return; }
+      if (r.ok !== true) { thdOut('<div class="wa-dim">线账诊断没跑成：' + esc(String((r && r.reason) || '未知')) + '（没判 ≠ 没病）</div>'); return; }
+      const rows2 = Array.isArray(r.faults) ? r.faults : [];
+      const pick = (code) => rows2.filter(f => f && f.code === code);
+      const orphans = pick('no-ref');
+      const dangling = pick('source-absent');
+      const dups = pick('dup-line');
+      const outs = pick('stage-out');
+      const caps = pick('cap-hit');
+      let html = '<div class="wa-item"><b>线账诊断</b>：扫过 ' + esc(String(r.scanned == null ? 0 : r.scanned)) + ' 条线，五类缺陷合计 '
+        + esc(String(r.total == null ? 0 : r.total)) + ' 条'
+        + (r.dropped ? '（另有 ' + esc(String(r.dropped)) + ' 条没逐条列出）' : '') + '。</div>';
+      // ① 孤儿线：没有编号 ⇒ 归属不明。**不是**「指向的对象不在了」。
+      html += '<div class="wa-item"><b>孤儿线</b>（没有编号，归属不明）：' + esc(String(orphans.length)) + ' 条'
+        + (orphans.length ? '<div class="wa-dim">' + orphans.slice(0, 8).map(f => esc(String(f.lineKey))).join(' / ')
+          + (orphans.length > 8 ? ' … 另有 ' + esc(String(orphans.length - 8)) + ' 条' : '') + '</div>' : '') + '</div>';
+      // ② 合不上的源：某个源没答话。**不是**「那个源没有线」。
+      html += '<div class="wa-item"><b>合不上的源</b>（线轴合不上）：' + esc(String(dangling.length)) + ' 处'
+        + (dangling.length ? '<div class="wa-dim">' + dangling.map(f => esc(String(f.owner)) + '：' + esc(String(f.detail))).join('；') + '</div>' : '') + '</div>';
+      // ③ 其余三类只报数 —— 逐条明细归「底账」页第九段，本段不重复一遍。
+      html += '<div class="wa-dim">重复 lineKey ' + esc(String(dups.length)) + ' · 阶段词表外 ' + esc(String(outs.length))
+        + ' · 超上限 ' + esc(String(caps.length)) + '（逐条明细见「底账」页第九段）</div>';
+      if (r.clean === true) html += '<div class="wa-dim">五类缺陷一条都没有 —— 这是判过之后的证词。</div>';
+      if (r.unjudged && r.unjudged.length) {
+        html += '<div class="wa-dim">这几本账的阶段不归本口判：' + esc(r.unjudged.join(' / ')) + ' —— 本段不造第二份阶段表，也不替 owner 判。</div>';
+      }
+      // 边界：本段**没有**「悬空指针」判据 —— 那要因果锚（EXV40-11），本段不越界。
+      html += '<div class="wa-dim">本段只切「线账健康」的同一份扫描，不另立判据。真正的悬空指针（ref 指向的对象还在不在）要因果锚，归那条线；本段不越界去判。</div>';
+      thdOut(html);
+    });
     // ── v2.121.0 P1：审计卷（跨会话可查）。**显式触发**——本模块不自动落盘，
     //   与磁带卷（v2.98.0 P2）/ 流水卷（v2.94.0 O6）同规格：要不要把这一卷带出会话，
     //   是按下这一刻的决定。这两枚按钮就是 exportVol / verifyVolWith 的真消费方。

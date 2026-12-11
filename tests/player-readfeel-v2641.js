@@ -228,7 +228,7 @@ console.log('E 注入面');
   const html = WA.playerReadfeelPage.page({}, {});
   a(/页面未能加载/.test(html), 'E1 ctx 缺 esc/sec/empty ⇒ 可见降级行');
   a(html.indexOf('注意力') < 0, 'E2 降级时不半渲染');
-  a(WA.playerReadfeelPage.VERSION === '2.641.0', 'E3 页面自述版本 = 2.641.0');
+  a(WA.playerReadfeelPage.VERSION === '2.654.0', 'E3 页面自述版本 = 2.654.0（V40 OPV40-10）');
   a(WA.playerReadfeelPage.IDS.length === 8 && WA.playerReadfeelPage.FILES.length === 8, 'E4 IDS/FILES 各 8 项');
   a(Array.isArray(WA.playerReadfeelPage.DEF_OFF) && WA.playerReadfeelPage.DEF_OFF.length === 7
     && WA.playerReadfeelPage.DEF_OFF.indexOf('archiveHide') < 0, 'E5 DEF_OFF 7 项且不含 archiveHide（默认关清单也是机器读数）');

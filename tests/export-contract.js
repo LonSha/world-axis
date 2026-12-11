@@ -129,6 +129,8 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   // v2.644.0（R327）：手札「推演」页签渲染段（与 run.js 的 UI_NS2800 成对）。
   'playerRehearsePage',
   'playerStitchPage',
+  // v2.654.0（V40 OPV40-01）：手札「线索」页的线总览段（与 run.js 的 UI_NS2800 成对）。
+  'playerThreadPage',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

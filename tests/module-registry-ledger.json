@@ -1,14 +1,14 @@
 {
- "version": "2.652.0",
- "loadOrderCount": 752,
+ "version": "2.654.0",
+ "loadOrderCount": 771,
  "lazyCount": 63,
- "loadedCount": 760,
- "uiCount": 55,
- "nsCount": 768,
+ "loadedCount": 778,
+ "uiCount": 56,
+ "nsCount": 786,
  "totals": {
-  "loadEdges": 746,
+  "loadEdges": 764,
   "hardEdges": 0,
-  "callRefs": 1159,
+  "callRefs": 1195,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -531,8 +531,26 @@
     "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
     "engines/testimony-drift.js",
+    "engines/thread-anchor.js",
+    "engines/thread-churn.js",
+    "engines/thread-conflict.js",
+    "engines/thread-cooldown.js",
+    "engines/thread-deadline.js",
+    "engines/thread-dedupe.js",
+    "engines/thread-digest.js",
+    "engines/thread-drop-reason.js",
+    "engines/thread-export.js",
+    "engines/thread-health.js",
+    "engines/thread-index.js",
+    "engines/thread-inject-budget.js",
+    "engines/thread-merge-guard.js",
+    "engines/thread-receipt.js",
+    "engines/thread-settle.js",
+    "engines/thread-settled.js",
     "engines/thread-sprout.js",
+    "engines/thread-trace.js",
     "engines/thread-visibility.js",
+    "engines/thread-witness.js",
     "engines/time-axis-bridge.js",
     "engines/time-density.js",
     "engines/time-ledger.js",
@@ -1372,8 +1390,26 @@
     "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
     "engines/testimony-drift.js",
+    "engines/thread-anchor.js",
+    "engines/thread-churn.js",
+    "engines/thread-conflict.js",
+    "engines/thread-cooldown.js",
+    "engines/thread-deadline.js",
+    "engines/thread-dedupe.js",
+    "engines/thread-digest.js",
+    "engines/thread-drop-reason.js",
+    "engines/thread-export.js",
+    "engines/thread-health.js",
+    "engines/thread-index.js",
+    "engines/thread-inject-budget.js",
+    "engines/thread-merge-guard.js",
+    "engines/thread-receipt.js",
+    "engines/thread-settle.js",
+    "engines/thread-settled.js",
     "engines/thread-sprout.js",
+    "engines/thread-trace.js",
     "engines/thread-visibility.js",
+    "engines/thread-witness.js",
     "engines/time-axis-bridge.js",
     "engines/time-density.js",
     "engines/time-ledger.js",
@@ -6337,6 +6373,25 @@
    ],
    "consumedBy": []
   },
+  "engines/thread-drop-reason.js": {
+   "ns": [
+    "threadDropReason"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
   "engines/thread-sprout.js": {
    "ns": [
     "threadSprout"
@@ -6358,6 +6413,329 @@
    "stateKeys": [
     "worldaxis_thread_sprout_settings_v1"
    ],
+   "consumedBy": []
+  },
+  "engines/thread-index.js": {
+   "ns": [
+    "threadIndex"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-deadline.js": {
+   "ns": [
+    "threadDeadline"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-witness.js": {
+   "ns": [
+    "threadWitness"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-conflict.js": {
+   "ns": [
+    "threadConflict"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-churn.js": {
+   "ns": [
+    "threadChurn"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-digest.js": {
+   "ns": [
+    "threadDigest"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-merge-guard.js": {
+   "ns": [
+    "threadMergeGuard"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-anchor.js": {
+   "ns": [
+    "threadAnchor"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-export.js": {
+   "ns": [
+    "threadExport"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-health.js": {
+   "ns": [
+    "threadHealth"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-trace.js": {
+   "ns": [
+    "threadTrace"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-inject-budget.js": {
+   "ns": [
+    "threadInjectBudget"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-dedupe.js": {
+   "ns": [
+    "threadDedupe"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-cooldown.js": {
+   "ns": [
+    "threadCooldown"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-settled.js": {
+   "ns": [
+    "threadSettled"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-receipt.js": {
+   "ns": [
+    "threadReceipt"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/thread-settle.js": {
+   "ns": [
+    "threadSettle"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
    "consumedBy": []
   },
   "engines/dormant-ladder.js": {

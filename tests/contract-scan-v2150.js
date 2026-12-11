@@ -158,7 +158,13 @@ function runB(a) {
     'sharded', 'sharded-no-store', 'ticked', 'ticked-no-store',
     '__exp7-absent-check', '__exp7-rain-check', '__exp7-settle-check',
     // v2.618.0（V30 读者面四枚档位见证标记，非 refuse 内联 reason）
-    '__rd-unknown-band', '__rd-over-band', '__ra-unknown-band', '__rc-grade-unknown', 'no-cue-src'].sort();
+    '__rd-unknown-band', '__rd-over-band', '__ra-unknown-band', '__rc-grade-unknown', 'no-cue-src',
+    // v2.654.0（V40 线轴批 23 后全量首跑实红）：13 个由 refuse() 间接写法产生的线轴码
+    //   从不进内联扫描面（CODE_RE 故意不认间接写法）；见证表里都有实据，
+    //   按本清单历史口径「补登记的是本处，不是去动扫描器」。与 reject-lock-v2780 同集。
+    'line-unknown', 'op-absent', 'op-unsupported', 'owner-throw', 'index-throw',
+    'index-unavailable', 'name-absent', 'place-absent', 'receipt-absent', 'result-absent',
+    'no-code', 'missing-drop-reason', 'unknown-drop-reason',].sort();
   // v2.618.0 补登：recall-cue 的 `no-cue-src` 在其 row 上是**间接赋值**
   //   （`why: 'no-cue-src'` 位置不是 `reason:` 字面量，CODE_RE 故意不认间接写法），
   //   「见证零缺失」咬住它。两份冻结清单此处本已落后，按现场登记，不假称有内联写法。

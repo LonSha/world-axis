@@ -64,7 +64,11 @@
     aftermath: '地点后果',
     operations: '运营项目',
     farfield: '远方在途',
-    diplomacy: '外交提案'
+    diplomacy: '外交提案',
+    // v2.654.0（V40 OPV40-09）：线的到期由 core/unified-pending.js 的第 8 条探针合流进来。
+    //   它**只读**（真读口是 engines/thread-deadline.js），所以这里只有显示名，**不进 ENTRY** ——
+    //   那张表是写入口点名表，往里塞一个只读源等于告诉玩家「这件事有个按钮」。
+    threadDeadline: '线的到期'
   };
   // 每源的写口（**只点名，不代拨号**）。这里列出的每一个函数名都会被专锁
   // `tests/player-todo-v2627.js` 拿去核对「该引擎的导出面上真的存在这个函数」——
@@ -192,7 +196,9 @@
             + '<span>' + esc(tag) + (sum ? ' · ' + esc(sum) : '') + '</span>'
             + (id ? '<em>' + esc('编号 ' + id) + '</em>' : '') + '</li>';
         }).join('');
-        html += sec(modName(m) + '（' + list.length + '）', '<ul class="wj-list">' + rows + '</ul>');
+        // 窄屏（OPV40-17）：只有「线的到期」这一源挂线面标记（其余待办不是「线」，不抢同一套折行规则）。
+        const cls = 'wj-list' + (m === 'threadDeadline' ? ' wa-line-surface' : '');
+        html += sec(modName(m) + '（' + list.length + '）', '<ul class="' + cls + '">' + rows + '</ul>');
       });
       // 截断提示：引擎若按上限截过，total > items.length 要如实说。
       const total = Number(r.total || 0);

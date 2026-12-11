@@ -40,6 +40,17 @@
   const DIM0 = '<div class="wa-dim" style="opacity:0.6;font-size:11px;">';
   const DIM1 = '<div class="wa-dim" style="opacity:0.75;font-size:11px;">';
   const sub = function (s) { return DIM1 + '· ' + esc(String(s == null ? '' : s).slice(0, 46)) + '</div>'; };
+  /** 数字兜底：读数里不能出现 "undefined"。
+   *  与本仓库既有写法逐字一致（ui/pages/char-forge.js、faces-page.js、map-page.js、
+   *  player-thread-page.js、timeline-page.js、world-collision-block.js 各有一份 —— 这是各文件的局部约定，
+   *  不走全局注入：少一个全局符号，就少一处「谁都能改」的隐式依赖）。
+   *
+   *  为什么现在补：本文件 indexSect() 与 conflictSect() 一直在调 n(...)（共 9 处：线轴段的总数/在跟/截断与两侧守卫读数、冲突段的对数/对象/立案/截断），
+   *  但从 v2.618.0 起这个符号**在本文件里从未定义**。`sect()` 会把 ReferenceError 吞成
+   *  「世界脉搏·一段读数失败：n is not defined」，于是「线轴」与「线冲突」的**有数态从没渲染成功过** ——
+   *  而缺席/拒收/空三态都正常，所以它一直看起来「只是偶尔少了一行」。
+   *  （OPV40-18 的四态真渲染锁第一次给 ok:true 喂数就把它照出来了：锁不是把字面抄一遍，是真跑一遍。） */
+  function n(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; }
 
   /** ── 伏笔段：在途计数 + 最久三条的标题人话 ── */
   function foreshadowSect() {
@@ -445,8 +456,88 @@
       + Array.from(new Set(pair.flatMap(p => Object.keys(p.bands)))).map(ns => '<tr><th>' + esc(ns) + '</th>' + pair.map(p => '<td>' + (words[p.bands[ns]] || '缺测') + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
     return '<details class="wa-rx-saved"><summary>近 ' + points.length + ' 轮文风曲线</summary><ol>' + bars.join('') + '</ol>' + table + '</details>';
   }
+  /** ── 线轴段（OPV40-03）：五本线账的一行总读 ──
+   *  它治什么：本块原有四段各报各的（伏笔在途 / 暗案几桩 / 幕后几人 / 机会几条），
+   *  玩家读完仍答不出「合起来几条线」。这一行只读 `threadIndex.build()`（EXV40-02 的归一），
+   *  不在这里二次归并 —— 归并逻辑若长两份，迟早对不上。
+   *  纪律：缺席逐条点名（`absent[]`），截断报数（`truncated/hidden`），无引擎返回空串。
+   */
+  function indexSect() {
+    if (!WA.threadIndex || typeof WA.threadIndex.build !== 'function') return '';
+    return sect(function () {
+      const r = WA.threadIndex.build({ cap: 200 });
+      if (!r || r.ok !== true) return DIM0 + '线轴：读数不可用（' + esc(String((r && r.reason) || 'unknown')) + '）—— 不是「没有线」</div>';
+      const c = r.counts || {};
+      const by = c.byOwner || {};
+      const parts = [
+        ['伏笔', by.foreshadow], ['悬案', by.threads], ['怪谈', by.eccentric],
+        ['支线', by.sprout], ['暗流', by.current]
+      ].filter(function (x) { return x[1] > 0; }).map(function (x) { return x[0] + ' ' + x[1]; });
+      const aware = (c.byAware || {});
+      const percept = (aware.seen || 0) + (aware.trace || 0);
+      let out = '<div>线轴：共 <b>' + esc(n(c.total)) + '</b> 条，其中在跟 <b>' + esc(n(c.active)) + '</b> 条'
+        + (parts.length ? '（' + esc(parts.join(' · ')) + '）' : '')
+        + (percept ? '；你能感知 ' + esc(percept) + ' 条' : '') + '</div>';
+      if (r.absent && r.absent.length) {
+        out += sub('缺席（逐条点名）：' + r.absent.map(function (a) { return a.source + '（' + a.why + '）'; }).join('；'));
+      }
+      if (r.truncated) out += sub('另有 ' + n(r.hidden) + ' 条未列出（cap ' + n(r.cap) + '）');
+      // v2.654.0（EXV40-10 的第一个消费方）：相关线对数 —— 两条各自留着，**不合并**。
+      //   为什么这行要写「不合并」：读者看到「相关」二字最容易想到的就是「那你怎么不把它们并成一条」，
+      //   这里的句子直接把答案摆在数字旁边。
+      try {
+        if (WA.threadMergeGuard && typeof WA.threadMergeGuard.build === 'function') {
+          const mg = WA.threadMergeGuard.build({ cap: 1 });
+          const pairs = mg && mg.ok === true ? n(mg.counts && mg.counts.pairs) : 0;
+          if (pairs) {
+            out += sub('另记了 ' + pairs + ' 对相关（两条各自留着，不合并）'
+              + (n(mg.counts.dangling) ? '；其中 ' + n(mg.counts.dangling) + ' 对有一侧已经不在了' : ''));
+          }
+        }
+      } catch (e) { /* 少一行不影响线轴段 */ }
+      // v2.654.0（EXV40-11 的第一个消费方）：已钉出处的线有几条。
+      //   只说「钉了」，不说「有效」：核对口不在这里，判不了的事不冒充判过（未判 ≠ 全部有效）。
+      try {
+        if (WA.threadAnchor && typeof WA.threadAnchor.build === 'function') {
+          const an = WA.threadAnchor.build({ cap: 1 });
+          const pinned = an && an.ok === true ? n(an.counts && an.counts.pinned) : 0;
+          if (pinned) out += sub('其中 ' + pinned + ' 条钉了出处（最早的那条事实；此后不许改写）');
+        }
+      } catch (e) { /* 同上 */ }
+      return out;
+    });
+  }
+
+  /** ── 线冲突段（EXV40-05）：同一对象下两案证据反向，只列对、不裁决 ── */
+  function conflictSect() {
+    if (!WA.threadConflict || typeof WA.threadConflict.build !== 'function') return '';
+    return sect(function () {
+      let r = null;
+      try { r = WA.threadConflict.build({ cap: 60 }); } catch (e) {
+        return DIM0 + '线冲突：读数失败（' + esc(String((e && (e.message || e)) || 'unknown')) + '）—— 不落成空态</div>';
+      }
+      if (!r || r.ok !== true) {
+        return DIM0 + '线冲突：读数不可用（' + esc(String((r && r.reason) || 'unknown')) + '）—— 不是「没有冲突」</div>';
+      }
+      const c = r.counts || {};
+      let out = '<div>线冲突：同一对象下两案证据反向 <b>' + esc(n(c.pairs)) + '</b> 对'
+        + '（扫过 ' + esc(n(c.subjects)) + ' 个对象 / ' + esc(n(c.casesScanned)) + ' 桩立案）'
+        + '—— <b>本段不裁决</b>，两案都留在账上</div>';
+      (r.pairs || []).slice(0, 3).forEach(function (p) {
+        out += sub('「' + p.subject + '」：' + p.a.question + '（支持 ' + p.a.support + ' / 反证 ' + p.a.refutes + '）'
+          + ' ↔ ' + p.b.question + '（支持 ' + p.b.support + ' / 反证 ' + p.b.refutes + '）');
+      });
+      if ((r.pairs || []).length > 3) out += sub('另有 ' + ((r.pairs || []).length - 3) + ' 对未列出');
+      if (r.truncated) out += sub('另有 ' + n(r.hidden) + ' 对未列出（cap ' + n(r.cap) + '）');
+      if (r.absent && r.absent.length) {
+        out += sub('缺席（逐条点名）：' + r.absent.map(function (a) { return a.source + '（' + a.why + '）'; }).join('；'));
+      }
+      return out;
+    });
+  }
+
   function worldPulseBlock() {
-    const body = foreshadowSect() + threadsSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect() + craftSect() + sect(savedCraftCurve);
+    const body = foreshadowSect() + threadsSect() + indexSect() + conflictSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect() + craftSect() + sect(savedCraftCurve);
     if (!body) return '';
     // wa-pulse-res：机会应答的结果回显行。常在场（登记 ids 层的理由：它是「块渲染了但
     //   id 写错」这类断裂的观测点，与 wa-first-out 的先例同规格——面板回显，不是控件）。

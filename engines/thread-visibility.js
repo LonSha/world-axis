@@ -168,6 +168,71 @@
   }
   function clear() { const w = writeAll([]); __shadow = []; return w.ok ? { ok: true } : { ok: false, reason: w.reason }; }
 
+  /**
+   * 按线聚合（V40 EXV40-03）。把本模块的观测挂到 `thread-index` 的行上。
+   *
+   * 为什么落在这里而不是新开一台引擎：四档词表（hidden/faint/clear/loud）、
+   * 读数口径、开关与 store 键**都已经在本模块**。再开一台就得复制四档词表 ——
+   * 第二份词表迟早与第一份漂移，这是本仓反复咬到过的病。
+   *
+   * 三条边界：
+   *   ① **只认逐字相等的 key === lineKey**。不做前缀/子串模糊匹配：把「某条线索
+   *      的可见度」冒充成「整条线的可见度」，比不显示更糟。
+   *   ② 匹配不上的 key **逐条点名**进 `orphanKeys`（有界 50），不静默丢；条数另给
+   *      `orphanTotal`——「挂不上」与「没有」必须分开。
+   *   ③ 没有观测的线报 `grade:'unknown'` + `observed:false`。unknown 不是 hidden：
+   *      前者是「没量过」，后者是「量过，读者看不见」。
+   */
+  function byLine(opt) {
+    const o = (opt && typeof opt === 'object') ? opt : {};
+    const cfg = settings();
+    const rd = readAll();
+    const bad = !Array.isArray(rd);
+    const list = bad ? [] : rd.slice();
+    const byKey = {};
+    list.forEach(function (r) { if (r && r.key) byKey[String(r.key)] = r; });
+    const used = {};
+    const out = [];
+    const counts = { hidden: 0, faint: 0, clear: 0, loud: 0, unknown: 0 };
+    const byOwner = {};
+    (Array.isArray(o.lines) ? o.lines : []).forEach(function (l0) {
+      if (!l0 || !l0.lineKey) return;
+      const key = String(l0.lineKey);
+      const obs = byKey[key];
+      if (obs) used[key] = true;
+      const grade = obs ? String(obs.grade || 'unknown') : 'unknown';
+      counts[grade] = (counts[grade] || 0) + 1;
+      const owner = String(l0.owner || '');
+      byOwner[owner] = (byOwner[owner] || 0) + 1;
+      out.push({
+        lineKey: key, owner: owner, title: String(l0.title || '').slice(0, 90),
+        grade: grade, idx: obs && typeof obs.idx === 'number' ? obs.idx : null,
+        what: obs ? String(obs.what || '').slice(0, 32) : '', observed: !!obs
+      });
+    });
+    const orphans = list.filter(function (r) { return r && r.key && !used[String(r.key)]; });
+    const cap = Math.max(1, Math.floor(Number(o.cap) || 200));
+    return {
+      ok: !bad,
+      version: VERSION,
+      enabled: !!cfg.enabled,
+      shapeOk: !bad,
+      shapeNote: bad ? 'store 里的 threadVisibility 不是数组（旧档污染或手改），读数已置空' : '',
+      lines: out.slice(0, cap),
+      total: out.length,
+      counts: counts,
+      byOwner: byOwner,
+      observedTotal: list.length,
+      orphanKeys: orphans.slice(0, 50).map(function (r) {
+        return { key: String(r.key), grade: String(r.grade || 'unknown'), what: String(r.what || '').slice(0, 32) };
+      }),
+      orphanTotal: orphans.length,
+      truncated: out.length > cap,
+      hidden: Math.max(0, out.length - cap),
+      cap: cap
+    };
+  }
+
   WA.threadVisibility = {
     VERSION: VERSION,
     STORE_KEY: STORE_KEY,
@@ -176,6 +241,7 @@
     indexOf: indexOf,
     gradeOf: gradeOf,
     view: view,
+    byLine: byLine,
     clear: clear,
     getSettings: function () { return settings(); },
     setSettings: function (patch) {

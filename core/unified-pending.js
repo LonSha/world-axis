@@ -245,6 +245,49 @@
       }
     } catch (e) { markFault('diplomacy', e); }
 
+    // 8. threadDeadline (线的到期) —— v2.654.0（V40 OPV40-09）
+    //   为什么**塞进这份清单**而不是在待办页另立一块：线的到期与其他七源是同一个问题
+    //     （「世界在等你什么」），若在页面上单开一段，玩家就得读两份互相不知道彼此存在的到期表
+    //     ——「七源合一」这件事从界面上第一次裂开。所以合流发生在这里：真读口仍是
+    //     `engines/thread-deadline.js`（只读合成，本层不重算任何到期值、不碰 store），
+    //     本探针只把它的行翻成 items 的形状。
+    //   口径三条：
+    //     ① 过期才叫紧（`urgency:'high'`）；有锚但没到期的给 `'medium'`（该办）。
+    //     ② **没有到期锚的线不给 urgency** —— 缺这个键 ⇒ 待办页原样打「要紧程度没标」，
+    //        而不是被塞一个 `'low'` 冒充「不急」。没有期限字段不等于不着急。
+    //     ③ 这条源只读、没有写口 —— 所以它**不进**待办页的 ENTRY 表（那张表只点写入口，
+    //        且被专锁钉着「恰好七源」；往里塞一个只读源就是把「无处可动」说成「有个入口」）。
+    try {
+      if (notSkipped('threadDeadline', 'build')) {
+        markHandled('threadDeadline');
+        const td = WA.threadDeadline.build({ cap: 80 });
+        if (td && td.ok === true && Array.isArray(td.rows)) {
+          td.rows.forEach(function (it) {
+            if (!it || typeof it !== 'object') return;
+            const ms = (it.overdueMs === null || it.overdueMs === undefined) ? null : Number(it.overdueMs);
+            const over = ms !== null && Number.isFinite(ms) && ms > 0;
+            const days = (it.overdueDays === null || it.overdueDays === undefined) ? null : Number(it.overdueDays);
+            const item = {
+              id: 'td:' + String(it.key || it.owner || 'unknown'),
+              module: 'threadDeadline',
+              targetPage: 'ledger',
+              kind: 'line-due',
+              title: '线的到期：' + (it.title || it.key || '（无标题）'),
+              summary: (ms === null
+                ? ('这条线没有到期锚（' + String(it.anchor || 'none') + '），算不出还剩几天')
+                : (over
+                  ? ('已过期 ' + String(Number.isFinite(days) ? Math.abs(days) : 0) + ' 天')
+                  : ('还有 ' + String(Number.isFinite(days) ? Math.abs(days) : 0) + ' 天到期'))),
+              data: it
+            };
+            // ②：有锚才给 urgency，没锚就不带这个键（不填 low）
+            if (ms !== null && Number.isFinite(ms)) item.urgency = over ? 'high' : 'medium';
+            list.push(item);
+          });
+        }
+      }
+    } catch (e) { markFault('threadDeadline', e); }
+
     // 三态：fault 优先（有模块坏了就必须报，哪怕同时有正常产出）> ok > empty。
     //   为什么 fault 优先：若因为别的模块正好有产出就报 'ok'，那个坏掉的模块
     //   会永远沉默下去 —— 这正是修前 `catch (e) {}` 的静默在换了一层皮之后重现。

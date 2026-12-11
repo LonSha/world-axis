@@ -15,7 +15,7 @@
     "④ 本账本的键集与门禁 deadNs 读数双向一致：门禁多一个 → 未定性；账本多一个 → 过期登记。",
     "⑤ pending-wire 是**有时限**的定性：只用于「缝合件已入库、接线是下一步」的中间态。若某条 pending-wire 超过一个版本周期仍无人读，必须改判 stale（进 dead-export-ledger）或补消费点，不许靠改 evidence 文字续命。"
   ],
-  "version": "2.652.0",
+  "version": "2.654.0",
   "entries": {
     "LEAK_THRESHOLD": {
       "cls": "gate-selfwitness",
@@ -185,29 +185,11 @@
       "evidence": "上下文边界剔除（parseRule / scrub / blankLines / stat）。**本仓无此病**：它剥的是「写给人看的块」（后台推演 / 系统指令 / 幕后摘要）在**回卷正文**里的起止标记，而本仓注入一律走 setExtensionPrompt、不写进 chat 正文，render/inject.js 里没有任何【幕后】/<!-- wa 之类的起止标记⇒ 没有可剥的对象；DEFAULTS 只有 maxMarkLen，规则必须由调用方提供，全仓无产品级规则来源。消费者是 tests（opv30-r2 押住 unmatched / 行数守恒 / 幂等三条判据）。改判触发器：一旦本仓开始往聊天正文写带起止标记的块（例如把后台推演写回 chat），本条改判 wired。",
       "recompute": "grep -n 'ctxBoundary\\.' engines/ctx-boundary.js tests/opv30-r2-ctx-boundary-v2530.js"
     },
-    "memoryEntropy": {
-      "cls": "pending-wire",
-      "provider": "engines/memory-entropy.js",
-      "evidence": "V39 EXV39-01 记忆熵（四阶段降质 clear→drift→gist→mood，origin 永存）。当前消费者：tests/v39-ex01-v2653.js（46 项专锁）+ engines/flashbulb-lock.js 的反向读点（本台问 04，不反向）。**产品面尚未接线**：V39 的 OPV39 玩家面块还没做，届时记忆页/人物页会读 WA.memoryEntropy.view() 与 decay()。接线完成后必须删除本行（否则按纪律④判过期登记）。",
-      "recompute": "grep -rn 'WA.memoryEntropy' engines core ui render tests | head"
-    },
-    "testimonyDrift": {
-      "cls": "pending-wire",
-      "provider": "engines/testimony-drift.js",
-      "evidence": "V39 EXV39-02 口述漂移（同一人重复复述的三档单调偏移）。当前消费者：tests/v39-ex02-v2653.js（42 项专锁）。**产品面尚未接线**：OPV39 的「口供对照」块会读 trace()/view()。与 hearsay-trace（跨人链）、memory-entropy（脑内自烂）三者互不调用。接线后删本行。",
-      "recompute": "grep -rn 'WA.testimonyDrift' engines core ui render tests | head"
-    },
     "nostalgiaBias": {
       "cls": "pending-wire",
       "provider": "engines/nostalgia-bias.js",
       "evidence": "V39 EXV39-03 怀旧偏置（方向由 valence 定，中性是对照组，biasCap 封顶）。当前消费者：tests/v39-ex03-v2653.js（66 项专锁）。**产品面尚未接线**：OPV39 的「他记得的那件事」块会读 recall()/trace()。接线后删本行。",
       "recompute": "grep -rn 'WA.nostalgiaBias' engines core ui render tests | head"
-    },
-    "recordDecay": {
-      "cls": "pending-wire",
-      "provider": "engines/record-decay.js",
-      "evidence": "V39 EXV39-05 记载衰减（stone 900 年 / paper 260 年 / oral 60 年三种半衰期，五档只删不增）。当前消费者：tests/v39-ex05-v2653.js（66 项专锁）。**产品面尚未接线**：OPV39 的「这块碑上还剩什么」块会读 read()/compare()/view()。注意它与 E1 前四台是**不同侧**：那四台是「人记错了」，本台是「物烂掉了」。接线后删本行。",
-      "recompute": "grep -rn 'WA.recordDecay' engines core ui render tests | head"
     },
     "memoryConflict": {
       "cls": "pending-wire",
