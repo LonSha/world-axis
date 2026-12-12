@@ -1,14 +1,14 @@
 {
- "version": "2.655.0",
- "loadOrderCount": 773,
+ "version": "2.656.0",
+ "loadOrderCount": 776,
  "lazyCount": 63,
- "loadedCount": 780,
+ "loadedCount": 783,
  "uiCount": 56,
- "nsCount": 788,
+ "nsCount": 791,
  "totals": {
-  "loadEdges": 766,
+  "loadEdges": 769,
   "hardEdges": 0,
-  "callRefs": 1199,
+  "callRefs": 1205,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -166,6 +166,8 @@
     "engines/entry-router.js",
     "engines/environmental-capacity.js",
     "engines/epidemic-contagion.js",
+    "engines/epistemic-graph.js",
+    "engines/epistemic-mask.js",
     "engines/epoch-tide.js",
     "engines/epochal-transition.js",
     "engines/era-read.js",
@@ -478,6 +480,7 @@
     "engines/schism-seats.js",
     "engines/scope-tag.js",
     "engines/sediment.js",
+    "engines/sentence-split.js",
     "engines/service-network.js",
     "engines/session.js",
     "engines/settings-desk.js",
@@ -1040,6 +1043,8 @@
     "engines/entry-forms.js",
     "engines/environmental-capacity.js",
     "engines/epidemic-contagion.js",
+    "engines/epistemic-graph.js",
+    "engines/epistemic-mask.js",
     "engines/epochal-transition.js",
     "engines/era-read.js",
     "engines/era-shift.js",
@@ -1340,6 +1345,7 @@
     "engines/schism-seats.js",
     "engines/scope-tag.js",
     "engines/sediment.js",
+    "engines/sentence-split.js",
     "engines/service-network.js",
     "engines/session.js",
     "engines/settings-desk.js",
@@ -2097,6 +2103,65 @@
    "callRefs": [],
    "ghostRefs": [],
    "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/sentence-split.js": {
+   "ns": [
+    "sentenceSplit"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/epistemic-graph.js": {
+   "ns": [
+    "epistemicGraph"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/epistemic-mask.js": {
+   "ns": [
+    "epistemicMask"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [
+    "worldaxis_epistemic_mask_settings_v1"
+   ],
    "consumedBy": []
   },
   "engines/wb-index.js": {

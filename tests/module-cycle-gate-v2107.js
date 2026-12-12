@@ -391,7 +391,10 @@ function runAll(A) {
   // v2.644.0（R320 余绪页）跟位：741/741/737 -> 742/742/738（新页面 ui/pages/player-aftermath-page.js 真读 WA.<ns>；三数同步 +1）。
   // v2.655.0 跟位（V41 §2 第二批）：两个新引擎（wb-index / wb-constraints）进产品面 ⇒ 三数同步 +2（832/832/828 -> 834/834/830）。
 //   口径一字未改：三数一起报，不许只报边数。
-A(a.files === 834 && a.aliasFiles === 834 && a.refFiles === 830,
+// v2.656.0 跟位（V42）：三个新引擎（sentence-split / epistemic-graph / epistemic-mask）进产品面
+//   ⇒ 三数同步 +3（834/834/830 -> 837/837/833）。三台都被产品读点真读（遮罩读句界与图，
+//   注入链接遮罩），不是「登记了但没人读」。
+A(a.files === 837 && a.aliasFiles === 837 && a.refFiles === 833,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -816,7 +819,10 @@ A(a.files === 834 && a.aliasFiles === 834 && a.refFiles === 830,
 //   装载期 +2 = 两个新引擎尾部各调一次 registerModule；调用期 +3 = worldbook.js 读 wbIndex、
 //   worldbook.js 读 wbConstraints、backstage.js 读 wbConstraints 各一条 (file, ns) 边
 //   （同一文件对同一 ns 多次调用只算一条，故不是 +9）。恒等式 760 + 5396 = 6156 当场核对。
-A(a.edgesLoad === 760 && a.edgesCall === 5396 && a.edgesAll === 6156 && a.identityOk,
+// v2.656.0 跟位（V42）：三台新引擎尾部各调一次 WA.registerModule ⇒ 装载期边 +3（760 -> 763）；
+//   调用期 +9 是 epistemic-mask 真读 sentenceSplit / epistemicGraph / noesis / antiOmniscience /
+//   store / settingsBus / __settingsRegs（(file, ns) 对去重后实测九条）。恒等式 763+5405=6168。
+A(a.edgesLoad === 763 && a.edgesCall === 5405 && a.edgesAll === 6168 && a.identityOk,
   // v2.652.0（本轮 · O8 设置口收口）：5239 + 5943 → 5242 + 5946（装载期一分不动，调用期 +3：
   //   三块新面各自新增一条 `settingsBus` 边 —— era-block / parallel-block / transplant-block
   //   在 render 的设置区里读 `WA.settingsBus.boundsOf(key)`（区间取自登记表声明），
@@ -957,7 +963,8 @@ A(a.edgesLoad === 760 && a.edgesCall === 5396 && a.edgesAll === 6156 && a.identi
   // v2.644.0（R318）：LOAD_ORDER 675 -> 676（index.js 装载清单多一行 'ui/pages/player-civic-page.js'）。
   // v2.644.0（R320）跟位：LOAD_ORDER 677 -> 678（+1 = ui/pages/player-aftermath-page.js）。
   // v2.655.0 跟位（V41 §2 第二批）：LOAD_ORDER 771 -> 773（两个新引擎各一行，且都在 worldbook 之前）。
-A(a.edgesLoad >= 20 && a.orderLen === 773,
+// v2.656.0 跟位（V42）：LOAD_ORDER 773 -> 776（三台新引擎各一行，且都在 render/inject.js 之前）。
+A(a.edgesLoad >= 20 && a.orderLen === 776,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -1126,7 +1133,10 @@ A(a.edgesLoad >= 20 && a.orderLen === 773,
   // v2.655.0 跟位（V41 §2 第二批）：875/786/837 -> 877/788/839。提供方 +2 与账本 +2 是两个新命名空间
 //   （wbIndex / wbConstraints，账本由 module-registry-gate --update 实测落盘），读面 +2 是这两个 ns
 //   真有产品读点（worldbook.js / backstage.js）；不是「登记了但没人读」。
-A(a.nsProvided === 877 && a.nsLedger === 788 && a.nsRead === 839,
+// v2.656.0 跟位（V42）：877/786/837 -> 880/791/842。提供方 +3（sentenceSplit / epistemicGraph /
+//   epistemicMask），账本 +3 由 module-registry-gate --update 实测落盘，读面 +3 是这三个 ns
+//   真有产品读点（epistemic-mask.js 与 render/inject.js）。
+A(a.nsProvided === 880 && a.nsLedger === 791 && a.nsRead === 842,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽

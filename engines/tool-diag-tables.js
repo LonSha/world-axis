@@ -205,6 +205,9 @@
     //   契约面与产品出口面因此不同宽 —— 两个引擎带着导出、却在契约面里不存在，
     //   等于「有人改名/删掉也没人看得见」。
     'engines/wb-index.js': 'wbIndex', 'engines/wb-constraints.js': 'wbConstraints',
+    // v2.656.0（V42）：知情边界三件（文件 → 命名空间唯一映射源，漏在此处契约面就窄一格）。
+    'engines/sentence-split.js': 'sentenceSplit', 'engines/epistemic-graph.js': 'epistemicGraph',
+    'engines/epistemic-mask.js': 'epistemicMask',
     'engines/worldbook.js': 'worldbook', 'engines/ledger.js': 'ledger',
     'engines/timeline.js': 'timeline', 'engines/entities.js': 'entities',
     'engines/preset.js': 'preset', 'engines/chatcache.js': 'chatcache', 'engines/pmem.js': 'pmem',

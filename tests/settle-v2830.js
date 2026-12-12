@@ -433,7 +433,7 @@ async function judge(a) {
 //   真源仍是 tests/module-registry-ledger.json（本批 --update 现场复算后的四个值），不另算一份。
 // v2.655.0 跟位（V41 §2 第二批）：两个新引擎进首帧装载链 ⇒ 装载期边 764 → 766、调用期引用 1195 → 1199。
 //   真源仍是 tests/module-registry-ledger.json（本批 --update 现场复算后的值），不另算一份。
-a(led.totals.loadEdges === 766 && led.totals.callRefs === 1199,
+a(led.totals.loadEdges === 769 && led.totals.callRefs === 1205,
     'v2.224.0(拓展 N8):新增 engines/branch-diff.js(branchDiff 命名空间)⇒ 装载期边 +1(尾部调 registerModule)、调用期引用 +2(读 store 的 registerModule 与 settingsBus)、命名空间 +1、装载文件 +1 —— 本处四个数字由 U3 散装读数核对器(node tools/loose-readings.js)一次报出,不必等全量回归;\\n    v2830/mr: 装载期边 110 / 调用期引用 215（v2.604.0（TLX-1）：新增 engines/time-axis-bridge.js ⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读 store 与 calendarPlan 的月表折算；calendar / clock 两 ns 已在基线内，集合去重后不增）（v2.600.0（BND-1）：新增 engines/binding-bridge.js（bindingBridge 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读 store 的 registerModule 与 settingsBus）、命名空间 +1、装载文件 +1）（v2.193.0（第二批 · U1）：新增 engines/beat-facade.js（beatFacade 命名空间）⇒ 装载期边 +1（尾部调 registerModule）、调用期引用 +2（读四个拍引擎家族成员与 rejectRecovery，并在 engines/tool-diag.js 的诊断表被登记）、命名空间 +1、装载文件 +1；本组四处读数由 tests/u3-loose-readings-v2191.js 在分钟级报出，不必等全量回归）（v2.189.0 实测回填：四个新引擎 beat-report / plan-audit / beat-ledger / gen-gate）（引用多 ≠ 必须先装载；v2.187.0（第三批 E4/E6/E8）：新增 engines/campaign.js / engines/atlas.js / engines/dep-check.js ⇒ 装载期边 +3（尾部各调 registerModule）、调用期 +4；v2.135.0（E6）：新增 engines/foreshadow.js ⇒ 装载期边 +1（尾部调 registerModule）、调用期 +2（读 store/clock）；v2.130.0（缝 A1–A4 / B1 / C1 / C2 / D1–D4）：十二个新引擎尾部各调 registerModule ⇒ 装载期边 +12；其调用期读 store/clock/evict/settingsBus/apiRouter ⇒ 调用期 +24；v2.129.0（缝 A1–A10）：十个新引擎尾部各调 registerModule ⇒ 装载期边 +10；其调用期读 store/clock/evict/settingsBus/inputGuard/apiRouter/worldbook ⇒ 调用期 +20；'
     + 'v2.117.0（计划二 B1–B6）：新增 engines/act.js / engines/opportunity.js / '
     + 'engines/recipe.js 三模块（act / opportunity 尾读 WA.registerModule ⇒ 装载期边 +1；'
@@ -525,7 +525,7 @@ a(led.totals.loadEdges === 766 && led.totals.callRefs === 1199,
 // v2.651.0 跟位（V38 B6）：命名空间 747 → 750、装载文件 739 → 742（三台引擎 + 三块新面）。
 // v2.655.0 跟位（V41 §2 第二批）：两个新引擎各带一个命名空间 ⇒ nsCount 786 → 788；
 //   各是一个装载文件 ⇒ loadedCount 778 → 780（两数一次追平，真源仍是 tests/module-registry-ledger.json）。
-a(led.nsCount === 788 && led.loadedCount === 780,
+a(led.nsCount === 791 && led.loadedCount === 783,
     'v2.651.0 跟位（V38 B5）：tension-curve / suspense-read / pace-write 三台入装载面 ⇒ 命名空间 744 → 747、装载文件 736 → 739（两数一次追平，真源仍是 tests/module-registry-ledger.json）。' +
     'v2.651.0 跟位（V38 B4）：action-preflight / cost-preview / setup-commit 三台入装载面 ⇒ 命名空间 741 → 744、装载文件 733 → 736（两数一次追平，真源仍是 tests/module-registry-ledger.json）。' +
     'v2.647.0 跟位（V37 B1–B3）：九台新引擎（affection-decay / beast-will / inheritance-event / schism-seats / pursuit-chain / institution-repair / bargain-session / insolvency / haul-risk）入装载面 ⇒ 命名空间 714 → 723、装载文件 703 → 712（两数一次追平，真源仍是 tests/module-registry-ledger.json）。' +

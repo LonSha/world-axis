@@ -40,6 +40,9 @@
   //   否则就是「登记了却永不生效」的静默缺口（v2.56.0 立的规矩）。
   const BD_HINT_LABELS = ['长线伏笔', '因果结算', '暗线阶梯', '该来的事', '说好的事', '悬念簿'];
   const __bdEcho = { mode: null, supplied: [], suppressed: [], cleared: 0, at: 0 };
+  // v2.656.0（V42）：知情遮罩的本轮读数。只存读数（句数/源数/视角/理由），**不存被换掉的原文**
+  //   —— 存了就等于把「本该看不见的那句话」写进内存账本，那正是遮罩要防的东西。
+  const __emEcho = { enabled: false, reason: 'init', viewer: '', changed: 0, masked: 0, faults: 0, at: 0 };
 
   function bdStorage() {
     try { return (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null; }
@@ -2320,6 +2323,45 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       } else if (__bd.suppressed.length && WA.log) {
         WA.log('info', '边界开关 ' + __bdMode + '：投 ' + __bd.supplied.length + ' 源 / 抑 ' + __bd.suppressed.length
           + ' 源（' + __bd.suppressed.map(function (x) { return x.source + ':' + x.why; }).join('、') + '）');
+      }
+      // ── v2.656.0（V42）：文本级知情遮罩。位置硬约束（与 2.655.0 的边界闸门同规）─────
+      //   ① 必须在边界闸门**之后**：先砍条目再遮句子。顺序反过来，读数会把「已经不投的源」
+      //      里的句子也算成「被遮掉的句子」，两笔账混成一份看不出真相；
+      //   ② 必须在预算裁决 / 分档之前：预算按最终字节算，先遮后算才不会替被换掉的句子留额度；
+      //   ③ 必须在 `let finalItems = items` 之前：finalItems 是本轮唯一被投真源。
+      //   **全知时不遮**：`privateViewer === undefined` 就是「插件按全知设定读」，此处跳过 ——
+      //   把「没有视角」当成「所有人都不许知道」，会把全知档的注入整篇遮光（本仓最贵的假绿）。
+      //   默认关闭（`epistemicMask.enabled()` 默认 false）：这项**会改注入文本**，不许默认生效。
+      try {
+        const __em = WA.epistemicMask;
+        if (!__em || typeof __em.maskItems !== 'function') {
+          __emEcho.enabled = false; __emEcho.reason = 'no-module';
+        } else if (privateViewer === undefined) {
+          __emEcho.enabled = false; __emEcho.reason = 'omniscient';
+        } else if (__em.enabled() !== true) {
+          __emEcho.enabled = false; __emEcho.reason = 'off';
+        } else {
+          const __emR = __em.maskItems(items, __em.optionsFromRuntime(privateViewer));
+          __emEcho.enabled = true;
+          __emEcho.reason = __emR && __emR.ok === true ? 'on' : 'failed';
+          __emEcho.viewer = privateViewer;
+          __emEcho.changed = __emR && __emR.changed ? __emR.changed.length : 0;
+          __emEcho.masked = __emR ? (__emR.maskedSentences || 0) : 0;
+          __emEcho.faults = __emR && __emR.faults ? __emR.faults.length : 0;
+          __emEcho.at = clockWall();
+          if (__emR && __emR.ok === true && __emR.changed.length) {
+            items.length = 0;
+            __emR.items.forEach(function (i) { if (i && i.content) items.push(i); });
+            if (WA.log) WA.log('info', '知情遮罩：换字 ' + __emEcho.masked + ' 句 / 涉 ' + __emEcho.changed
+              + ' 源（视角 ' + __emEcho.viewer + '）');
+          } else if (__emEcho.faults && WA.log) {
+            WA.log('info', '知情遮罩：本轮回退 ' + __emEcho.faults + ' 项（理由见 epistemicMask.stat().faults）');
+          }
+        }
+      } catch (eEm) {
+        // 遮罩坏了**不拦注入**：注入是通路，遮罩是旁证（与「账失败不影响通路」同规）
+        __emEcho.enabled = false; __emEcho.reason = 'threw';
+        if (WA.log) WA.log('warn', '知情遮罩抛错，本轮不遮（' + String((eEm && eEm.message) || eEm || '') + '）');
       }
       // v0.9.3: 注入预算裁决（pinned 保底 / optional 先折叠后丢弃；0=不限）
       // v2.542.3（叙事脊柱 L2）：分档**影子读数** —— 按文档 §5 的位置，必须在 plan 之前算；

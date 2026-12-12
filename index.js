@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.655.0';
+  const VERSION = '2.656.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -413,6 +413,9 @@
      'engines/horizon.js',
      'engines/digest.js',
      'engines/limits.js',
+     // v2.656.0（V42）：知情边界三件。顺序是硬约束 —— sentence-split 与 epistemic-graph
+     //   必须先于 epistemic-mask（后者装载期查前两者的命名空间；装反了遮罩会静默降级）。
+     'engines/sentence-split.js', 'engines/epistemic-graph.js', 'engines/epistemic-mask.js',
 'engines/wb-index.js', 'engines/wb-constraints.js', 'engines/worldbook.js', 'engines/ledger.js', 'engines/timeline.js', 'engines/entities.js', 'engines/preset.js', 'engines/chatcache.js', 'engines/pmem.js', 'engines/rules.js', 'engines/theme.js', 'engines/summarizer.js',
     'engines/chapters.js',
     'engines/direct-event.js',
