@@ -222,7 +222,18 @@
           opts: n.chosenAt > 0 ? [] : (n.options || []).filter(Boolean).slice(0, 6)
         }));
         const seen = {}; const uniq = [];
-        rows.sort((a, b2) => (b2.round || 0) - (a.round || 0)).forEach(r => { if (!seen[r.id + ':' + r.src]) { seen[r.id + ':' + r.src] = 1; uniq.push(r); } });
+        // v2.657.0（V43 P1-1）：**按 id 去重，不按「id+来源」去重**。
+        //   缺口原句（V42 §3 实测）：`choices_recent` 的六行由**同一个 ID 的两个来源**
+        //   重复占用，于是六个名额只装得下三个独立决定。旧去重键是 `id + ':' + src`，
+        //   同一选择点被 storyChoice 与 branchTree 各记一次时，两条都被当成「不同的」。
+        //   现在：同 id 只留一条；同轮撞车时**正式选择链（sc）优先** —— 它带 ops 兑现链，
+        //   是更能回答「世界为什么变成这样」的那一份。
+        rows.sort(function (a, b2) {
+          const d = (b2.round || 0) - (a.round || 0);
+          if (d !== 0) return d;
+          if (a.src === b2.src) return 0;
+          return a.src === 'sc' ? -1 : 1;
+        }).forEach(r => { if (!seen[r.id]) { seen[r.id] = 1; uniq.push(r); } });
         return uniq.slice(0, 6);
       })(),
       echoes_recent: (s.echoes || []).slice(-5).map(e => ({ r: e.refCurrent, res: (e.result || '').slice(0, 80) })),

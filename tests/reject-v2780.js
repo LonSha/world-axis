@@ -12463,6 +12463,127 @@ function runWitness(WA, opts) {
       return Rn.setBoundaryMode('__wit-bad-mode').reason;
     });
   }
+  // ── v2.657.0（V43）：本批五条新码 —— 全部**真跑出来过**，一条都不进基线 ────────
+  //   纪律：新码进 base（存量未分类）等于「把新债记成旧债」，台账不得比现实胖。
+  //   五条分两类见证（判据不同，理由逐条写）：
+  //     · trip（顶层 reason）：agency.checkPrereqs 的两条直接出现在 `{ready:false, reason}`
+  //       的 reason 位上（探针 /tmp/probe5c.cjs、/tmp/probe5d.cjs 实测）。
+  //     · tripDeep（返回体里如实构造、但顶层读不到）：foreshadow 的两条只落进
+  //       `eventCheckNote`（resolve 的返回体本身仍 ok:true —— 兑现**照做**，佐证打了折）；
+  //       calendar 的 settle-threw 只落进 `travelSettled.reason`（钟已写进状态，外层 ok:true）。
+  //       为什么不把产品改成顶层抛码：那会让「兑现成功但佐证未核」与「兑现失败」同形，
+  //       正是本批 P0-7 要治的那条错（见 foreshadow.js 155-172 行的边界说明）。
+  {
+    // ① 知情面缺席 ⇒ 准入不放行（不是「他不知道」，是「查不了」）
+    want('knowledge-source-absent',
+      'V43 P0-4：计划步声明了 step.know 而 noesis 整块缺席 ⇒ 不放行并如实报 knowledge-source-absent（缺判据比错判据更坏）');
+    trip('knowledge-source-absent', function () {
+      const Ag = WA.agency, Lf = WA.life, Pl = WA.plan;
+      if (!Ag || !Lf || !Pl) return null;
+      const keepNoesis = WA.noesis;
+      let out = null;
+      try {
+        try { Ag.setSettings({ enabled: true }); } catch (e) {}
+        Lf.addGoal('__wit_ks', { text: '造桥', status: 'active' });
+        const g = (((WA.store.get().people || {})['p___wit_ks'] || {}).life || {}).goals || [];
+        const gid = g.length ? g[g.length - 1].id : null;
+        if (!gid) return null;
+        Pl.expand('__wit_ks', gid, [{ kind: 'work', text: '开工', know: '邮船密约', costMs: 1000 }]);
+        // 整块摘掉知情面（不是让它报错）—— 这一档专门证「缺判据不放行」。
+        try { delete WA.noesis; } catch (e) {}
+        out = Ag.schedule('__wit_ks', Date.now());
+      } finally {
+        try { WA.noesis = keepNoesis; } catch (e) {}
+      }
+      return out && out.reason;
+    });
+    // ② 知情查询抛了 / 答了非 ok ⇒ 如实报 knowledge-unknown（不吞成 not-holder）
+    want('knowledge-unknown',
+      'V43 P0-4：noesis.knows 抛错或答非 ok 结果 ⇒ 拒收 knowledge-unknown 并带 detail（「查坏了」与「他真不知道」不可同形）');
+    trip('knowledge-unknown', function () {
+      const Ag = WA.agency, Lf = WA.life, Pl = WA.plan;
+      if (!Ag || !Lf || !Pl || !WA.noesis || typeof WA.noesis.knows !== 'function') return null;
+      const keepKnows = WA.noesis.knows;
+      let out = null;
+      try {
+        try { Ag.setSettings({ enabled: true }); } catch (e) {}
+        Lf.addGoal('__wit_ku', { text: '造桥', status: 'active' });
+        const g = (((WA.store.get().people || {})['p___wit_ku'] || {}).life || {}).goals || [];
+        const gid = g.length ? g[g.length - 1].id : null;
+        if (!gid) return null;
+        Pl.expand('__wit_ku', gid, [{ kind: 'work', text: '开工', know: '邮船密约', costMs: 1000 }]);
+        WA.noesis.knows = function () { throw new Error('__wit_knows_boom'); };
+        out = Ag.schedule('__wit_ku', Date.now());
+      } finally {
+        try { WA.noesis.knows = keepKnows; } catch (e) {}
+      }
+      return out && out.reason;
+    });
+    // ③ 世界面还没有事件表 ⇒ 佐证「未核」（兑现照做，账上留 note）
+    want('no-events-registered',
+      'V43 P0-7：世界面还没有任何事件 ⇒ eventCheck 答 unknown + no-events-registered，兑现照做但账上写「未核」（不把「没表」当「查无此事」）');
+    tripDeep('no-events-registered', function () {
+      const F = WA.foreshadow;
+      if (!F || typeof F.resolve !== 'function') return null;
+      if (!WA.world || typeof WA.world.eventsBetween !== 'function') return null;
+      const keepEB = WA.world.eventsBetween;
+      let out = null;
+      try {
+        WA.world.eventsBetween = function () { return []; };
+        WA.store.transact(function (d) {
+          d.memory = d.memory || {};
+          d.memory.foreshadows = [{ id: '__wit_ner', content: 'x', status: 'waiting' }];
+        }, 'witness:no-events-registered');
+        out = F.resolve('__wit_ner', 'no-such-event-ner');
+        const st = WA.store.get();
+        // 返回体本身不带 reason（兑现是 ok:true）—— 佐证档位在账上，一并带回。
+        return [out, (((st || {}).memory || {}).foreshadows || [])];
+      } finally {
+        try { WA.world.eventsBetween = keepEB; } catch (e) {}
+      }
+    });
+    // ④ 世界面答不了（eventsBetween 返非数组）⇒ 佐证「未核」+ world-unreadable
+    want('world-unreadable',
+      'V43 P0-7：eventsBetween 抛错或返非数组 ⇒ eventCheck 答 unknown + world-unreadable（「世界答不了」与「世界说没有」不可同形）');
+    tripDeep('world-unreadable', function () {
+      const F = WA.foreshadow;
+      if (!F || typeof F.resolve !== 'function') return null;
+      if (!WA.world || typeof WA.world.eventsBetween !== 'function') return null;
+      const keepEB = WA.world.eventsBetween;
+      let out = null;
+      try {
+        WA.world.eventsBetween = function () { return null; };
+        WA.store.transact(function (d) {
+          d.memory = d.memory || {};
+          d.memory.foreshadows = [{ id: '__wit_wu', content: 'y', status: 'waiting' }];
+        }, 'witness:world-unreadable');
+        out = F.resolve('__wit_wu', 'no-such-event-wu');
+        const st = WA.store.get();
+        return [out, (((st || {}).memory || {}).foreshadows || [])];
+      } finally {
+        try { WA.world.eventsBetween = keepEB; } catch (e) {}
+      }
+    });
+    // ⑤ 钟走成了、在途结算抛了 ⇒ 如实报 settle-threw（不拖世界钟、不吞成成功）
+    want('settle-threw',
+      'V43 P0-8：calendar.autoAdvance 已推进世界钟、而 world.advance 抛错 ⇒ travelSettled 落 ok:false + settle-threw（钟不退、结算失败如实落读数）');
+    tripDeep('settle-threw', function () {
+      const Cal = WA.calendar, W = WA.world;
+      if (!Cal || typeof Cal.autoAdvance !== 'function') return null;
+      if (!W || typeof W.advance !== 'function') return null;
+      const keepAdv = W.advance;
+      let out = null;
+      try {
+        try { Cal.setSettings({ auto: true }); } catch (e) {}
+        W.advance = function () { throw new Error('__wit_settle_boom'); };
+        // 「次日」是 day 档（span=1440）—— 只有 span>0 才走结算分支。
+        out = Cal.autoAdvance('次日，他起身收拾行装。', { force: true });
+      } finally {
+        try { W.advance = keepAdv; } catch (e) {}
+      }
+      return out;
+    });
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 

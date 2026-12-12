@@ -106,6 +106,37 @@
   }
 
   // 本地收窄：谁需要重推、谁能复用、谁根本不进预筛。
+  /**
+   * v2.657.0（V43 P2-1）：**镜头外站着的人**——有 active 目标、且名下没有未完结的计划行。
+   *
+   * 判据三条，全部来自**已写下的账**，不猜、不建、不改：
+   *   ① `people.p_<名>.life.goals` 里有 `status === 'active'` 的一条；
+   *   ② `plan.plans` 里这条目标**没有**未完结行（`done/abandoned` 之外的状态）。
+   *      有计划的人由 `agency.schedule` 走既有链路 —— 两条入口各推一遍同一件事是重复。
+   *   ③ 读不出（无 store / 无该人 / 结构不对）⇒ 一律 `false`（退回 no-mention 的老口径）。
+   *
+   * 只读：不改 store、不改目标、不改计划。`plan` 账本直读（不调 `WA.plan`），理由同
+   * `life.tick`：本模块是 `before` 链上的注入面，不能因为读一个候选而触发别的模块做事。
+   */
+  function hasStandingGoal(name) {
+    const nm = String(name || '').trim();
+    if (!nm) return false;
+    let s = null;
+    try { s = WA.store && WA.store.get ? (WA.store.get() || {}) : null; } catch (e) { s = null; }
+    if (!s) return false;
+    const p = (s.people || {})['p_' + nm];
+    const goals = (p && p.life && Array.isArray(p.life.goals)) ? p.life.goals : null;
+    if (!goals || !goals.length) return false;
+    const active = goals.filter(function (g) { return g && g.status === 'active' && g.id; });
+    if (!active.length) return false;
+    const plans = (s.plan && Array.isArray(s.plan.plans)) ? s.plan.plans : [];
+    const FINAL = ['done', 'abandoned'];
+    return active.some(function (g) {
+      return !plans.some(function (r) {
+        return r && r.personId === 'p_' + nm && r.goalId === g.id && FINAL.indexOf(r.status) < 0;
+      });
+    });
+  }
   function plan(names, opts) {
     opts = opts || {};
     const st = settings();
@@ -124,7 +155,20 @@
         return;
       }
       // 从未推演过、本轮也没被提到：不进预筛（安静场面不该为不在场的人各发一次请求）。
-      if (!m && !mentioned && !opts.force) { skipped.push({ name: nm, why: 'no-mention' }); return; }
+      //   v2.657.0（V43 P2-1）：**镜头外「有目标、没计划」的人不再被这一条一并挡掉**。
+      //   缺口原句（V42 §3）：「`actors/monologue.js` 的独白用于正文提示，
+      //   **尚不能证明会自动生成可执行计划**」。
+      //   现场成因就在这一行：本地收窄只认「被点名」，而一个正在别处推进自己目标的
+      //   人**永远不会被点名**（他不在这一场戏里）⇒ 他既进不了预筛、也拿不到独白，
+      //   于是「人物自主行动」在镜头外这条路上从头到尾没有入口。
+      //   口径三条（全部否定式，守住 OPT-3 的九条成果）：
+      //     ① **不猜**：只认世界账上**明写**的 active 目标（`people.p_<名>.life.goals`），
+      //        而且这条目标名下**还没有**未完结的 plan 行 —— 有计划的人由 agency 走原有链路，
+      //        不在这里重推（否则同一件事被两套入口各推一遍）；
+      //     ② **不漏**：不因为「没提到」就把有目标的人整轮丢掉 —— 他是本轮的候选，
+      //        要不要真开口仍由预筛模型裁决（预筛从严、戏份从宽的既有口径不变）；
+      //     ③ **不改**：本条只决定「进不进候选」，一个字都不写 store、不建计划、不改目标。
+      if (!m && !mentioned && !opts.force && !hasStandingGoal(nm)) { skipped.push({ name: nm, why: 'no-mention' }); return; }
       need.push(nm);
     });
     return { need: need, reuse: reuse, skipped: skipped, mentions: recent };

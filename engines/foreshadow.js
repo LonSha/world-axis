@@ -152,6 +152,41 @@
     return out || { ok: false, reason: 'store-unavailable' };
   }
 
+  /**
+   * v2.657.0（V43 P0-7）：兑现引用的**事件到底存不存在**。
+   *
+   * ── 它治什么（缺口原句）──────────────────────────────────────
+   *   `resolve('fs1','nonexistent-event-123')` 在此之前**一律成功**：本模块只校验
+   *   `eventId` 是不是非空字符串，从不问世界「有没有这件事」。于是「伏笔兑现」可以挂在
+   *   一件从未发生的事上 —— 账上写着 `triggered`，世界面上一片空白，而注入块从此不再提它。
+   *   这是「把没发生的事写成发生过」在伏笔这一侧的形态。
+   *
+   * ── 为什么不改成硬拒收（这里必须写清，否则下一个人会来「修」回去）──
+   *   ① 兑现的**语义**是「作者显式标记这条伏笔收束了」，事件 id 是**佐证**而不是许可；
+   *      拒收会让「作者手动收尾」这条合法路径消失（而它正是本模块存在的理由）。
+   *   ② 世界面可能**根本没有事件表**（早期存档 / 无头场景），此时「查不到」不等于「是假的」。
+   *   ③ 既有专锁把「未知事件 id 也成功」写成了判据（tests/foreshadow-v2135.js），
+   *      它是**契约**而不是疏忽：本模块的边界原文就是「只看显式标记，不做语义推断」。
+   *   故本版取**如实标注**：查得到事件 ⇒ `eventChecked:'found'`；世界有事件表而查不到
+   *   ⇒ `eventChecked:'missing'` + `eventUnverified:true`；世界答不了 ⇒ `'unknown'`。
+   *   三态互不顶替 —— 读者能分清「兑现了、佐证在」「兑现了、佐证查无此事」「没查」。
+   */
+  function eventCheck(eventId) {
+    const ev = clean(eventId, 60);
+    if (!ev) return { state: 'unknown', reason: 'missing-event' };
+    if (!WA.world || typeof WA.world.eventsBetween !== 'function') {
+      return { state: 'unknown', reason: 'world-absent' };
+    }
+    let rows = null;
+    try { rows = WA.world.eventsBetween(0, 8.64e15); } catch (e) { rows = null; }
+    if (!Array.isArray(rows)) return { state: 'unknown', reason: 'world-unreadable' };
+    // 空表 = 「世界面还没有任何事件」⇒ 无从判定（不当成「查无此事」）。
+    if (!rows.length) return { state: 'unknown', reason: 'no-events-registered', known: 0 };
+    const hit = rows.filter(function (x) { return x && String(x.id) === ev; })[0] || null;
+    return hit ? { state: 'found', id: hit.id, at: hit.start || 0 }
+      : { state: 'missing', known: rows.length };
+  }
+
   /** ② 显式兑现：→ triggered，并记 `resolvedAt` / `eventId`（兑现耗时由这两个时间戳算出）。 */
   function resolve(hintId, eventId) {
     const cfg = settings();
@@ -162,6 +197,8 @@
     if (!ev) { noteFault('missing-event'); return { ok: false, reason: 'missing-event' }; }
     if (!WA.store || !WA.store.transact) { noteFault('store-unavailable'); return { ok: false, reason: 'store-unavailable' }; }
     let out = null;
+    // v2.657.0（V43 P0-7）：在写之前先问一次世界（**不受事务回滚影响，也不改判定**）。
+    const chk = eventCheck(ev);
     WA.store.transact(function (draft) {
       const f = find(id, draft);
       if (!f) { out = { ok: false, reason: 'missing-foreshadow', id: id }; return false; }
@@ -174,11 +211,20 @@
       f.eventId = ev;
       f.resolvedAt = at;
       f.resolveMs = at - born;
+      // v2.657.0（V43 P0-7）：把**佐证的可靠性**一并落账（三态互不顶替）。
+      //   `eventUnverified:true` 只在「世界有事件表、而表里没有这一条」时出现 ——
+      //   它不阻止兑现（见 eventCheck 的边界说明），但让「挂在不存在的事件上」在账上可查。
+      f.eventChecked = chk.state;
+      if (chk.state === 'missing') { f.eventUnverified = true; f.eventCheckNote = '查无此事（世界有 ' + chk.known + ' 条事件，表里没有这个 id）'; }
+      else if (chk.state === 'unknown') { f.eventCheckNote = '未核（' + (chk.reason || 'unknown') + '）'; }
+      else { delete f.eventUnverified; delete f.eventCheckNote; }
       // 伏笔兑现即**不再是欠账**：清掉承诺时刻（与 longline 的 TERMINAL 口径同向——
       // 不清的话 overdue() 会在它已收束之后继续把它当逾期报出来）。
       delete f.dueAt;
       delete f.promisedAt;
-      out = { ok: true, id: id, status: 'triggered', eventId: ev, resolveMs: f.resolveMs };
+      out = { ok: true, id: id, status: 'triggered', eventId: ev, resolveMs: f.resolveMs,
+        eventChecked: chk.state };
+      if (chk.state === 'missing') out.eventUnverified = true;
       return true;
     }, 'foreshadow:resolve');
     if (out && out.ok) { stat.resolves++; stat.lastReason = 'resolved'; }
@@ -242,11 +288,22 @@
     const stale = active.filter(function (f) { return isStaleAt(f, cfg, t); });
     const durs = resolved.map(function (f) { return ts(f.resolveMs); }).filter(function (n) { return n > 0; });
     const avg = durs.length ? Math.round(durs.reduce(function (a, b) { return a + b; }, 0) / durs.length) : 0;
+    // v2.657.0（V43 P0-7）：**「兑现挂在查无此事的事件上」必须有一个可查的读数**。
+    //   只落字段不报数等于「记了但没人能看见」—— 本仓点名过的「写出来了、读不到」。
+    const unverified = resolved.filter(function (f) { return f && f.eventUnverified === true; });
     return {
       enabled: !!cfg.enabled, total: arr.length,
       active: active.length, resolved: resolved.length, closed: closed.length,
       stale: stale.length, staleMs: cfg.staleMs,
       avgResolveMs: avg, resolveSamples: durs.length,
+      // 三态分列（互不顶替）：核到 / 查无此事 / 未核。
+      eventChecked: {
+        found: resolved.filter(function (f) { return f && f.eventChecked === 'found'; }).length,
+        missing: unverified.length,
+        unknown: resolved.filter(function (f) { return f && f.eventChecked === 'unknown'; }).length,
+        unchecked: resolved.filter(function (f) { return f && !f.eventChecked; }).length
+      },
+      unverifiedIds: unverified.slice(0, 5).map(function (f) { return f.id; }),
       byStatus: STATUS.reduce(function (acc, s) {
         acc[s] = arr.filter(function (f) { return f && f.status === s; }).length; return acc;
       }, {})

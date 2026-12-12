@@ -435,7 +435,9 @@
     'climate-throw': { kind: 'retry-same-input', why: '气候面抛异常，属瞬时' },
     'commitment': { out: true, why: 'life 决策理由（action=keep），不是拒收' },
     'commitment-fulfilled': { out: true, why: '承诺已履行，属决策理由' },
-    'condition-unmet': { kind: 'request-setup', why: '条件未满足：先把条件做出来' },
+    // ⚠ v2.657.0（V43）：`condition-unmet` 已**迁入拒收面**（见 REJECT_FACE 段），
+    //   故本登记表同批摘除（A7 要求两表键集逐字相同）。恢复档不丢：规则表的 request-setup
+    //   词族本就收 `unmet`（实测 via:'rule'）—— 面内取档走规则表，不再需要这条显式登记。
     'corrupt-overflow': { out: true, why: '存储治理的移除理由，不是调用被拒' },
     'crisis': { out: true, why: '决策理由（action=pause）' },
     'diag-idle': { out: true, why: '诊断数据 idled 的清理理由' },
@@ -596,6 +598,23 @@
     //   为什么不给档：`__emEcho` 的初态既不是拒绝也不是可修的请求面 —— 玩家该做的
     //   「说一句可以被遮的话」是叙事动作，登记成请求面会让恢复建议变成空话。
     'init': { out: true, why: 'render/inject.js:45 遮罩回声对象的初态（enabled:false / reason:"init"）—— 这一轮还没走过遮罩，不是调用被拒' },
+    // ── v2.657.0（V43 P0-4 / P0-7）：与 NEUTRAL_FACE 同批的四条（键集逐字相同，A7 咬这一条）──
+    //   为什么分三档、不合成一个 absent：处置动作完全不同 ——
+    //     · knowledge-source-absent：知情面（noesis）没装载 ⇒ 缺判据。**可以动手补**（装回来 /
+    //       查装载），与 audit-absent / forecaster-absent 同一条边界 ⇒ request-setup。
+    //       不给 out:true 的理由：本仓不替宿主装依赖，但「知情面缺席」在这里是**准入被挡住**，
+    //       玩家该知道「这一步没做是因为查不了」，而不是「本来就没这回事」。
+    //     · knowledge-unknown：查询抛了 / 答了非 ok 结果 ⇒ 同输入重来是合理的（不落盘、不改状态）
+    //       ⇒ retry-same-input，与 step-threw / bridge-threw 同规。
+    //     · no-events-registered / world-unreadable：佐证没核成（世界面还没有事件 / 世界答不了）。
+    //       两者都**不是玩家做错了什么**：前者是「事件表还空着」（正常早期局面），
+    //       后者是「世界面读不出」（环境缺件）⇒ out:true（不在这份恢复契约里）。
+    //       ⚠ 与 knowledge-source-absent 的边界：那条挡的是**准入**（这一关过不去），
+    //       这两条只是**佐证打了折**（兑现照做，账上标 eventUnverified）—— 不是同一种事。
+    'knowledge-source-absent': { kind: 'request-setup', why: '知情面（noesis）没装载，这一关的判据查不了 —— 先把知情面装回来再看，不要当成「他没做过」' },
+    'knowledge-unknown': { kind: 'retry-same-input', why: '知情查询抛了或答了非 ok 结果（detail 里带下层原因）—— 同输入再问一次，不改状态' },
+    'no-events-registered': { out: true, why: 'foreshadow.eventCheck：世界面还没有任何事件（早期存档 / 无头场景）—— 兑现照做，只是佐证无从核起，不是调用被拒' },
+    'world-unreadable': { out: true, why: 'foreshadow.eventCheck：世界面答不了（eventsBetween 抛错或返非数组）—— 环境缺件，不是玩家该动手' },
   };
 /* 拒收面冻结快照（v2.203.0 现场实测 740 条）：至少在 `ok:false` 对象里出现过 ——
    *  只有这一面**才配恢复动作**。与现场的逐条一致性由 tests/reject-recovery-lock-v2192.js 核对。
@@ -1361,6 +1380,20 @@
     'too-many-events', 'too-many-faces', 'too-many-groups', 'too-many-pieces', 'too-many-places',
     'too-many-promises', 'too-many-rounds', 'too-many-scenes', 'too-many-slots',
     'too-many-tags', 'turn-unknown', 'unknown-code', 'verbatim-broken', 'year-unknown',
+    // ── v2.657.0（V43 P0-5 / P0-8）：三条**面迁移**（新落在 ok:false 对象里，拒收优先）──
+    //   · condition-unmet：engines/consequence-schedule.js:175 的 condCheck 三态里「条件未足 ⇒ 不结算」
+    //     直接 `return { ok:false, reason:'condition-unmet', ... }`（本轮新站点）。它在 events.js:332/389
+    //     原本只出现在 `blocked.push({id, reason})` 这类不带 ok 的数组行里（故此前判不出面），
+    //     **一处**落在 ok:false 对象即拒收面 —— 判据与 v2.195.0 no-step / v2.620.0 no-text 同一条口径。
+    //   · premature：同文件:158 的「未到期不结算」同理（`{ ok:false, reason:'premature' }`）。
+    //     它此前只在 noesis 的**字段位**（`{premature:true}`，不是 reason 串）→ 现为成功面常客；
+    //     本轮多了 ok:false 站点 ⇒ 迁入拒收面，并同批从 SUCCESS_FACE 摘除（A9 三面两两不相交）。
+    //   · settle-threw：engines/calendar.js:233 的 catch 里 `travelSettled = { ok:false, reason:'settle-threw' }`
+    //     —— 钟走成了、在途结算抛了，必须说「这一趟没结算」，不能吞成 ok:true。
+    //   恢复档：condition-unmet 走 OVERRIDES 的 request-setup（既有档，随面迁移一起搬）；
+    //   premature / settle-threw 均由规则表收住（premature→request-setup / threw→retry-same-input，
+    //   实测 via:'rule'），**不写 OVERRIDES**（重复登记会让 A8 与规则表打架）。
+    'condition-unmet', 'premature', 'settle-threw',
   ];
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。
@@ -1388,7 +1421,10 @@
     //   判据同本表：三条只出现在 `ok:true` 对象里（缺钟/未推进/首次基准都是「如实摇头」，
     //   不是拒收）—— 给它们编恢复动作就是造数据。
     'advanced', 'first-tick', 'no-advance',
-    'player-view', 'premature', 'range-off', 'reuse', 'same-day', 'trigger-fired', 'triggered',
+    // ⚠ v2.657.0（V43）：`premature` 已**迁出本表**（→ REJECT_FACE）—— consequence-schedule.js:158
+    //   新增的「未到期不结算」把它落进 `{ ok:false, reason:'premature' }`。
+    //   一个码只能有一个面，拒收优先（同 v2.654.0 把 `absent` 迁出本表的口径）。
+    'player-view', 'range-off', 'reuse', 'same-day', 'trigger-fired', 'triggered',
     'unlocked', 'within-lock',
     // v2.517.0（V26 批）：engines/player-knowledge.js 的新成功返回（known:false + reason:'not-recorded'，
     //   ok:true 侧），同批迁入成功面；'recorded' 分词在 adjust-input 词表，但成功面快照优先裁决。
@@ -1497,7 +1533,9 @@
     //   返回 `{reason:'no-console'}`），故既不是拒收也不是成功。按现场归属收在这里，不按名字猜。
     'landed', 'no-console',
     'bridge-threw', 'budget', 'climate-throw', 'commitment', 'commitment-fulfilled',
-    'condition-unmet', 'corrupt-overflow', 'crisis', 'diag-idle', 'distorted', 'duty-off',
+    // ⚠ v2.657.0（V43）：`condition-unmet` 已**迁出本表**（→ REJECT_FACE）——
+    //   consequence-schedule.js:175 把它落进 `{ ok:false, reason:'condition-unmet' }`，拒收优先。
+    'corrupt-overflow', 'crisis', 'diag-idle', 'distorted', 'duty-off',
     'empty-string', 'faithful', 'fidelity-off', 'folded_too_small', 'high-vigilance',
     'length-or-empty', 'narrative-only', 'no-act-row',
     'no-act-id', 'no-hit', 'no-stale-subkeys', 'no_sources', 'not-enabled', 'not-in-office', 'not-on-chain', 'step-threw',
@@ -1569,6 +1607,19 @@
     //   对象不带 `ok`，也不表示任何一次调用被拒 —— 是「这一轮还没走过遮罩」的读数。
     //   与 flashbulb-absent 同一条边界，NEUTRAL_REVIEW 同批登记（A7 要求两表键集逐字相同）。
     'init',
+    // ── v2.657.0（V43 P0-4 / P0-7）：四条新码落在**不带 ok 的读数对象**里 ⇒ 判不出面 ──
+    //   · knowledge-source-absent / knowledge-unknown：engines/agency.js:229/234 的
+    //     `checkPrereqs` 返回 `{ ready:false, reason:'…' }` —— **对象不带 ok**（它用的是 ready），
+    //     语义是「这一关过不了」的读数，按括号配对判据如实归判不出面。
+    //     ⚠ 不因为它带 ready:false 就搬进拒收面：面判据逐字写的是 ok；改判据会把全仓
+    //     ready / tick / hit 形态的读数一次性重分面（那是改尺，不是改码）。
+    //   · no-events-registered / world-unreadable：engines/foreshadow.js:182/184 的 eventCheck
+    //     返回 `{ state:'unknown', reason:'…' }` —— 同样不带 ok（state 不是 ok）。语义是
+    //     「佐证没核成」（世界面还没有事件 / eventsBetween 抛错或返非数组），不是兑现被拒：
+    //     兑现本身**永远是 ok:true**（见该文件 155-172 行的边界说明），故归判不出面。
+    //     这两条的另一出口是账上的 `eventCheckNote:'未核（…）'`（foreshadow.js:219），可复算。
+    //   四条在 NEUTRAL_REVIEW 同批登记（A7 要求两表键集逐字相同）。
+    'knowledge-source-absent', 'knowledge-unknown', 'no-events-registered', 'world-unreadable',
 
   ];
 

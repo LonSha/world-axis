@@ -44,7 +44,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.656.0';
+  const VERSION = '2.657.0';
   const MAX_ROUNDS = 200;
 
   const SOURCE_TYPES = Object.freeze({

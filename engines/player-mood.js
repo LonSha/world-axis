@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.656.0';
+  const VERSION = '2.657.0';
   const LS_KEY = 'worldaxis_playerMood_settings_v1';
   const DEF = { enabled: true, maxRows: 80, maxText: 200 };
   const __REG = { key: LS_KEY, def: DEF, module: 'playerMood', bounds: { maxRows: [8, 200], maxText: [40, 400] } };

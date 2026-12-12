@@ -24204,7 +24204,7 @@ await runScript('./story-window-evidence-v2518.js');
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
     //   v2.623.0 跟位：2.620.0 → 2.623.0（本批 V35 十八台 + V36 十八台；升版只改这一处，
     //   漏改就是全量两红：本段严格相等断言 + U9 事实报告的「runPins 钉 0 处」。）
-    const __wantPin293 = '2.656.0';
+    const __wantPin293 = '2.657.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');

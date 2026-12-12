@@ -435,6 +435,15 @@
     const amount = finite(need.amount);
     const resource = str(need.resource, 30);
     if (resource && !(amount > 0)) return { ok: false, reason: 'bad-need' };
+    // v2.657.0（V43 P1-4）：**交付量有自己的来源**。
+    //   缺口原句（V42 §5 第 1 条「交付逐一比对直接执行与计划执行」的实测）：
+    //   行上的 `amount` 只从 `it.need.amount` 取，而 `need` 在本仓的语义是
+    //   「这一步要消耗什么资源」（准入闸门据它核库存）。于是一步**纯交付**
+    //   （不带 need、只写「送 2 件米」）在直接执行时是 0 件、经计划执行也是 0 件 ——
+    //   `org.transfer(..., row.amount)` 永远收到 0，两边都「成功」但都没送东西。
+    //   口径：显式 `it.amount` 优先（那是「这次交付多少」），`need.amount` 兜底
+    //   （旧调用方只写 need 时行为逐字不变）；两者都没有 ⇒ 0（不猜数量）。
+    const give = finite(it.amount) > 0 ? Math.round(finite(it.amount)) : (amount > 0 ? Math.round(amount) : 0);
     // **调用方显式给的 opId 优先**（与 events.complete 的 `wantOp || have` 同口径）。
     //   台账里已有同一 opId ⇒ 这是「重放」，拒收且零变化（重复不重复扣资源）。
     const wantOp = str(it.opId, 80);
@@ -496,7 +505,7 @@
         id: 'act_' + now + '_' + draft.acts.rows.length,
         person: who, goalId: goalId, kind: kind,
         text: str(it.text, 80), with: str(it.with, 60), target: str(it.target, 60),
-        item: str(it.item, 30), amount: amount > 0 ? Math.round(amount) : 0,
+        item: str(it.item, 30), amount: give,
         from: str(it.from, 40), to: str(it.to, 40),
         place: str(it.place, 40), use: str(it.use, 30),
         need: resource ? { resource: resource, amount: Math.round(amount) } : null,
@@ -704,10 +713,30 @@
       //   intel 如实拒收 missing-fields，那不是「获知失败」而是「我们递了个非法档位」。
       const item = { claim: row.text || (row.person + '有话带到'), source: row.person, level: 'witness' };
       if (row.target) item.about = row.target;
-      const got = WA.intel.addIntel(to, item);
+      let got = WA.intel.addIntel(to, item);
+      // v2.657.0（V43 P1-3）：**「主语没在因果账上」不许把整笔传话判成失败**。
+      //   缺口原句（V42 §3 顺带实测 + 既有专锁 act-b1 第 455 行注释）：
+      //   `target` 会成为 `intel.addIntel` 的 `about`，而 `about` 必须是
+      //   `knownCause` 认得的原因，否则 intel 如实拒收 `unknown-subject`。
+      //   于是「话已送达、对方也已获知内容」这件事，会因为**主语还没被登记成因果条目**
+      //   而整笔落成 failed —— 闭环断在一个与「传到没传到」无关的字段上。
+      //   现在：主语登记不上就**只丢主语、不丢这条情报**（`claim` 才是「他知道什么」），
+      //   并把 `aboutDropped` 与原因如实带出。带出来是为了让「没挂上主语」可查，
+      //   而不是把它悄悄升格成「挂上了」。
+      let aboutDropped = '';
+      if (got && got.ok !== true && got.reason === 'unknown-subject' && item.about) {
+        aboutDropped = 'unknown-subject';
+        delete item.about;
+        got = WA.intel.addIntel(to, item);
+      }
       if (!got || got.ok !== true) {
         return { status: 'failed', result: '获知未被接受：' + ((got && got.reason) || 'unknown'),
           evidence: 'intel.addIntel', reason: (got && got.reason) || 'unknown' };
+      }
+      // 主语没挂上：结论仍是 done（他真的获知了这句话），但把缺的那一栏写明。
+      if (aboutDropped) {
+        return { status: 'done', result: '已送达 ' + to + ' 并获知（主语未登记，claim 照落）',
+          evidence: 'world.sendMessage+intel.addIntel', aboutDropped: aboutDropped };
       }
       return { status: 'done', result: '已送达 ' + to + ' 并获知', evidence: 'world.sendMessage+intel.addIntel' };
     }
@@ -954,7 +983,15 @@
     const recent = rows.slice(-lim).map(function (x) {
       return { id: x.id, person: x.person, kind: x.kind, status: x.status, place: x.place,
         startedAt: x.startedAt, dueAt: x.dueAt, spent: x.spent, left: x.left,
-        result: x.result, evidence: x.evidence, reason: x.reason };
+        result: x.result, evidence: x.evidence, reason: x.reason,
+        // v2.657.0（V43 P0-6）：调度方要判「这是不是同一目标的那件事」，
+        //   读面缺 goalId 就只能按人+种类瞎配（A 目标的移动行被 B 目标的移动步顶替）。
+        //   只加一个**既已存在**的字段，不改任何判定。
+        goalId: x.goalId || '', attempts: x.attempts || 0,
+        // v2.657.0（V43 P1-4）：交付三件（给谁 / 什么 / 多少）同样在读面上 ——
+        //   计划路径的交付此前在这三个键上全是空白，于是「直接执行能送 2 件、
+        //   经计划送 0 件」这件事在读面上完全看不出（两边都只显示 kind/status）。
+        target: x.target || '', item: x.item || '', amount: Number(x.amount) > 0 ? Number(x.amount) : 0 };
     });
     return { ok: true, total: rows.length, open: open.length, byStatus: byStatus,
       receipts: receipts().length,

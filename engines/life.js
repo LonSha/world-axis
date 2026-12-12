@@ -379,6 +379,33 @@
         const id = row.id;
         const p = draft.people[id]; if (!p || !p.life) return;
         const life = ensureLife(p);
+        // v2.657.0（V43 P2-2）：**计划全部走完的目标要收束，否则调度永远空转**。
+        //   缺口原句（V42 §3 末段）：「目标进度（life.goals 的 status）更没人更新」。
+        //   现场后果：一条目标的所有步骤都 done 之后，plan 行落 FINAL、`plan.current`
+        //   报 no-plan，而 `life.goals` 里那条**仍是 active** ⇒ `agency.schedule` 每轮
+        //   都把它当「还有事要办」，每轮都 return `need-steps`/`no-plan`，
+        //   台账上却看不出「这条目标其实已经做完了」。
+        //   口径三条：
+        //     ① 只认**显式**证据：这条目标名下有 plan 行，且该行状态是 `done`
+        //        （`plan.settle` 在「没有非 done 步」时写的那一个值）—— 不按
+        //        「steps 都 done」自己推，那会把「计划被删」也读成「做完了」；
+        //     ② 写者仍是本模块（life 是 goals 的唯一写者）：这里只改 status 与
+        //        closedAt/reason，不碰 plan 的任何字段；
+        //     ③ 计划没走完 / 没有计划 ⇒ 一个字都不改（未声明 ≠ 已完成）。
+        //   为什么直读 `draft.plan.plans` 而不调 `WA.plan`：`life` 先于 `plan` 装载，
+        //   且 tick 走的是**这一层草稿**；跨模块调 plan 的读口会读到已提交状态，
+        //   于是「同一笔里刚交出的步」看不见（与 U2 批次④治过的形态同一个）。
+        try {
+          const plans = (draft.plan && Array.isArray(draft.plan.plans)) ? draft.plan.plans : [];
+          life.goals.forEach(function (g) {
+            if (!g || g.status !== 'active' || !g.id) return;
+            const done = plans.some(function (r) {
+              return r && r.personId === id && r.goalId === g.id && r.status === 'done';
+            });
+            if (!done) return;
+            g.status = 'done'; g.closedAt = f.now || stat.lastAt; g.closedBy = 'plan-done';
+          });
+        } catch (e) { /* 读不出计划账本 ⇒ 一个字都不改 */ }
         const active = life.schedule.filter(function (x) {
           if (x.status !== 'active') return false;
           // Legacy 0..24 ranges represent story-local hours, not epoch milliseconds.

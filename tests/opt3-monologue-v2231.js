@@ -34,7 +34,7 @@ function cnt(s, n) { return s.split(n).length - 1; }
 // -- 破坏锚点（各恰 1 次，A6 逐键核）--
 const ANCHOR = {
   moPrompt: { rel: MO_REL, txt: '合法的结果包含行动，也包含等待、拒绝与维持现状' },
-  moNarrow: { rel: MO_REL, txt: "if (!m && !mentioned && !opts.force) { skipped.push({ name: nm, why: 'no-mention' }); return; }" },
+  moNarrow: { rel: MO_REL, txt: "if (!m && !mentioned && !opts.force && !hasStandingGoal(nm)) { skipped.push({ name: nm, why: 'no-mention' }); return; }" },
   moReuse: { rel: MO_REL, txt: "if (fresh && st.reuseSame && !mentioned && (m.uses || 0) < st.reuseTtl) {" },
   moEnabled: { rel: MO_REL, txt: "if (!st.enabled) return; // ⑦ 关闭：零请求、零注入" },
   moHold: { rel: MO_REL, txt: "const holds = lines.filter(l => l.stance === 'hold').map(l => l.character);" },

@@ -110,11 +110,35 @@
     if (!prompt) { noteFault('missing-fields'); return { ok: false, reason: 'missing-fields', field: 'prompt' }; }
     var rawOpts = Array.isArray(n.options) ? n.options : [];
     if (rawOpts.length < 2) { noteFault('no-options'); return { ok: false, reason: 'no-options', have: rawOpts.length, need: 2 }; }
+    // v2.657.0（V43 P0-1）：**三段格式统一在这一行**。
+    //   缺口原句：`present` 只认「对象形态」的 ops（数组被这里直接过滤成 null），
+    //   而 `rehearsal.preview` 认的是「步骤数组」；`confirm` 又按「路径映射」往 draft 里逐键写。
+    //   三段各认一种形状 ⇒ 数组 ops 在登记那一刻被丢掉（`ops: null`），确认时 `applied:false`、
+    //   `receipt:''`，玩家点了一个「没有任何后果」的选项，而界面照样说「已选」。
+    //   现在统一成一个入口格式：**数组 = 步骤表**（rehearsal 的动作词汇：wait/reroute/notify），
+    //   对象 = 路径映射（旧路径，逐字不变）。两种形状都保留，但都不再被静默丢弃。
     var opts = rawOpts.slice(0, Math.max(1, Math.floor(cfg.maxOptions))).map(function (o) {
       var label = clean(o.label || o, 80);
-      var ops = (o.ops && typeof o.ops === 'object' && !Array.isArray(o.ops)) ? o.ops : null;
+      var rawOps = (o && typeof o === 'object') ? o.ops : null;
+      var ops = null, steps = null;
+      if (Array.isArray(rawOps)) {
+        // v2.657.0（V43 P0-1）：数组里**带 kind** 的才是「步骤表」（rehearsal 的动作词汇）；
+        //   带 type/path 的是「路径操作表」—— 那是 commit 侧的字段映射，不是步骤语义。
+        //   两形状分开认，谁都不要再被当成另一种而被静默降级。
+        var hasKind = rawOps.length > 0 && rawOps.every(function (x) { return x && typeof x === 'object' && x.kind; });
+        if (hasKind) steps = rawOps.slice(0, 12);
+        else {
+          ops = {};
+          rawOps.forEach(function (x) {
+            if (x && typeof x === 'object' && x.type === 'add_fact' && typeof x.path === 'string' && x.path) {
+              ops[x.path] = x.value;
+            }
+          });
+          if (!Object.keys(ops).length) ops = null;
+        }
+      } else if (rawOps && typeof rawOps === 'object') { ops = rawOps; }
       var costs = clean(o.costs || '', 120);
-      return { label: label, ops: ops, costs: costs };
+      return { label: label, ops: ops, steps: steps, costs: costs };
     }).filter(function (o) { return !!o.label; });
     if (opts.length < 2) { noteFault('no-options'); return { ok: false, reason: 'no-options', have: opts.length, need: 2 }; }
     // 调 branchTree.fork 记账（选项标签列表）
@@ -124,12 +148,45 @@
     if (!fr || !fr.ok) { noteFault('fork-failed'); return { ok: false, reason: 'fork-failed', detail: fr ? fr.reason : 'no-result' }; }
     // 对每个选项的 ops 跑 rehearsal.preview 白名单校验
     var optResults = opts.map(function (o) {
-      if (!o.ops) return { label: o.label, costs: o.costs, preview: null, allowed: true };
+      if (!o.ops && !o.steps) return { label: o.label, costs: o.costs, preview: null, allowed: true };
       if (!WA.rehearsal || typeof WA.rehearsal.preview !== 'function') return { label: o.label, costs: o.costs, preview: { ok: false, reason: 'rehearsal-absent' }, allowed: false };
+      // v2.657.0（V43 P0-1）：步骤表形状交给试演器判（它就是干这个的）；
+      //   路径映射形状没有「步骤语义」，照旧走白名单预览（`preview` 对它答 no-steps ⇒
+      //   **不再**因此判拒绝 —— 这正是上一版把对象 ops 判死的原因，见下面 allowed 的口径）。
       var r = null;
-      try { r = WA.rehearsal.preview(o.ops); } catch (e) { r = { ok: false, reason: 'preview-throw' }; }
-      var allowed = r && r.ok && (!r.reject || r.reject.length === 0);
-      return { label: o.label, costs: o.costs, preview: r, allowed: allowed };
+      try {
+        r = WA.rehearsal.preview(o.steps ? o.steps : o.ops);
+      } catch (e) { r = { ok: false, reason: 'preview-throw' }; }
+      var allowed;
+      if (o.steps) {
+        // 步骤表：试演器必须真的跑通过至少一步（`all-steps-refused` 不是「可以」）。
+        //   v2.657.0（V43 P0-1）：**「都是 unknown-kind」与「兑现不了」是两件事** ——
+        //   前者是「这套动作词汇不认这一条」（旧版把 {type:'add_fact',path:…} 这种
+        //   路径型操作也塞进这个形状里，于是它们全被置灰成「不可兑现」），
+        //   后者才是「点下去世界不会变」。
+        //   判定口径：只要**没有**任何一步给出「具体的拒收理由」，就允许选；
+        //   有具体拒收理由（缺字段/资源不足/路不通…）才置灰，并把理由带出去。
+        var allUnknown = false;
+        if (r && Array.isArray(r.trace) && r.trace.length) {
+          // `refused` 是**计数**（不是原因表），逐条原因在 `trace[].reason` 里。
+          allUnknown = r.trace.every(function (t) { return t && String(t.reason || '') === 'unknown-kind'; });
+        }
+        var allowed;
+        if (r && r.ok && (!r.reject || r.reject.length === 0)) allowed = r && r.ok;
+        else allowed = allUnknown;
+      } else {
+        // 路径映射：只要求「不是被试演器判成非法形状」；`no-steps` 是**形状不适用**，
+        //   不是「这条选择非法」—— 旧写法把它当 reject，于是对象 ops 永远选不动。
+        var shapeBad = !!(r && r.ok === false && r.reason !== 'no-steps' && r.reason !== 'all-steps-refused');
+        allowed = !shapeBad;
+      }
+      return { label: o.label, costs: o.costs, preview: r, allowed: allowed,
+        shape: o.steps ? 'steps' : 'paths',
+        // v2.657.0（V43 P0-1）：**把要执行的东西随选择点一起存下来**。
+        //   旧版只存 preview 结论、不存 ops 本体 ⇒ confirm 那一步只能回写「已选」，
+        //   世界一格不动（`applied:false / receipt:''`）。存的是登记时那一份，
+        //   与 preview 钉的是同一份世界指纹（stale 判定仍由 rehearsal 负责）。
+        ops: o.ops || null, steps: o.steps || null };
     });
     var rec = { id: fr.id, round: fr.round, at: clockNow('storyChoice'), prompt: prompt,
       options: optResults, parent: n.parent ? clean(n.parent, 60) : '',
@@ -173,7 +230,33 @@
     if (!cr || !cr.ok) { noteFault('choose-failed'); return { ok: false, reason: 'choose-failed', detail: cr ? cr.reason : 'no-result' }; }
     // 第二步：兑现（commit）——如果选项有 ops
     var applied = false, receiptId = '';
-    if (optRec.ops && WA.commit && typeof WA.commit.begin === 'function') {
+    var applyPath = '';
+    if (optRec.steps && Array.isArray(optRec.steps) && optRec.steps.length) {
+      // v2.657.0（V43 P0-1）：步骤表形状走**试演→应用**两段（B7 的既有协议）。
+      //   为什么不直接往 draft 里写：步骤描述的是「世界动作」（等待/改道/通知），
+      //   它们的后果由 action / world / phone-bridge 的真实准入决定 ——
+      //   自己按字段赋值等于绕过全部准入面（那正是本仓点名过的「假兑现」）。
+      //   预览已在 present 时钉过一份世界指纹；这里再 preview 一次拿**当前**指纹，
+      //   apply 的 stale 闸门会用它对账，世界在这期间变了就如实拒收而不是覆盖新进度。
+      var pv = null;
+      try { pv = WA.rehearsal.preview(optRec.steps); } catch (e) { pv = { ok: false, reason: 'preview-throw' }; }
+      if (pv && pv.ok && pv.previewId) {
+        var ap = null;
+        try { ap = WA.rehearsal.apply(pv.previewId, { steps: optRec.steps }); } catch (e) { ap = { ok: false, reason: 'apply-throw' }; }
+        // `apply` 的回执用 `applied`（成功步数）与 `refused`（被拒步数）两栏表达，
+        //   **不是** `done` —— 按 `done` 判会让「真跑成了」被读成「没兑现」。
+        if (ap && ap.ok === true && Number(ap.applied) > 0) {
+          applied = true; receiptId = pv.previewId; applyPath = 'rehearsal';
+          if (Number(ap.refused) > 0) applyPath = 'rehearsal-partial';
+        } else {
+          noteFault('apply-refused');
+          applyPath = 'rehearsal-refused';
+        }
+      } else {
+        noteFault('preview-refused');
+        applyPath = 'preview-refused';
+      }
+    } else if (optRec.ops && WA.commit && typeof WA.commit.begin === 'function') {
       var o = opts || {};
       var br = WA.commit.begin(o.opId || ('choice_' + id), { site: 'storyChoice', floor: o.floor, swipe: o.swipe });
       if (br && br.ok) {
@@ -190,10 +273,10 @@
           }
         });
         if (cm && cm.ok) {
-          applied = true; receiptId = cm.opId || '';
+          applied = true; receiptId = cm.opId || ''; applyPath = 'commit';
           if (WA.commit.flush) { try { WA.commit.flush(chain); } catch (e) { /* 副作用失败不回滚世界事实 */ } }
-        } else { noteFault('commit-failed'); }
-      } else { noteFault('begin-failed'); }
+        } else { noteFault('commit-failed'); applyPath = 'commit-refused'; }
+      } else { noteFault('begin-failed'); applyPath = 'begin-refused'; }
     }
     // 第三步：回写回执。
     //   U2 批次④：本笔与第二步的兑现此前分属两笔顶层事务 —— 「兑现成了、选择没记上」
@@ -216,6 +299,11 @@
     if (applied) _stat.applied++;
     // 三段可分离：chosen=true / applied=bool / receipt=string
     var _out = { ok: true, chosen: true, applied: applied, receipt: receiptId, id: rec.id, option: opt };
+    // v2.657.0（V43 P0-1）：**「已选但世界没动」必须说得出卡在哪一段**。
+    //   旧回执只有 {chosen:true, applied:false, receipt:''} —— 读者无法区分
+    //   「这条选项本来就没有后果」与「有后果但兑现被拒」。
+    if (applyPath) _out.applyPath = applyPath;
+    else if (!optRec.ops && !optRec.steps) _out.applyPath = 'no-effects';
     if (_inf) return markInflight(_out, { onChain: true });
     if (nestedTx(_txr)) return markInflight(_out, { nestedHere: true });
     _out.chain = false; _out.persisted = true;

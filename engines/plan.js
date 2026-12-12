@@ -111,11 +111,37 @@
     // N2（v2.220.0）：新增 `know`（这一步依赖哪条事实的知情——第四类限制「知情」的来源）。
     //   声明了它，候选面就能拿 noesis.knows 如实报「他还没资格知道这件事」；
     //   没声明就如实说「未声明知情依赖」，**不猜**他该不该知道。
+    //
+    // v2.657.0（V43 P0-3）：**行动参数不再在这一层丢掉**。
+    //   缺口原句：经计划调度的移动/会面**必然失败** —— `normStep` 的白名单只留
+    //   text/kind/need/after/place/costMs/fallback/know，于是 `from`/`to`/`with`/`target`/
+    //   `item`/`amount` 在**登记那一刻**就没了；下游 `agency.schedule` 只能拿 `place` 充 `to`，
+    //   `act.admit` 对 move 硬性要求 `from && to`（否则 `missing-route`）、对 meet 要求
+    //   `with && place`（否则 `missing-fields`）⇒ 「计划里写了去哪儿见谁」与「真走得动吗」
+    //   在准入面上永远是两件事。
+    //   为什么必须在这一层留：`act.add` 的字段白名单本来就收这几个键（见 engines/act.js 的行构造），
+    //   缺的只是**传递**。在这里留、在 agency 里传，两处都是「把已有的东西交下去」，
+    //   不新增判定、不新增导出、不猜任何缺省值（没给就是空串，`admit` 照旧拒收）。
     return {
       seq: i, kind: kind, text: text, need: need,
       after: clean(raw.after, 40), place: clean(raw.place, 40),
       costMs: (isFinite(cost) && cost > 0) ? Math.round(cost) : 0,
       fallback: clean(raw.fallback, 80), know: clean(raw.know, 80),
+      // v2.657.0（V43 P0-3）：行动参数透传面（与 act.add 的入参同名同义）。
+      from: clean(raw.from, 40), to: clean(raw.to, 40),
+      with: clean(raw.with, 60), target: clean(raw.target, 60),
+      item: clean(raw.item, 30), use: clean(raw.use, 30),
+      // v2.657.0（V43 P1-4）：**交付数量不许在计划这一层丢掉**。
+      //   缺口原句（V42 §5 第 1 条「交付逐一比对直接执行和计划执行」的实测）：
+      //   `act.add` 的 `deliver` 分支用 `row.amount` 去调 `org.transfer(...)`，
+      //   而这个字段的**唯一来源**是 `it.need.amount`（见 act.js 行构造：
+      //   `amount: amount > 0 ? Math.round(amount) : 0`）—— 计划步这里不传，
+      //   交付就永远是 0 件：`org.transfer` 照旧返回 ok 还是拒收，取决于它对 0 的处理，
+      //   而无论哪一边，「送多少」这件事在计划路径上**根本走不到**。
+      //   为什么用它自己的 `amount` 键而不是塞进 need：`need` 在本仓是「这一步要消耗
+      //   什么资源」（准入闸门会核库存），与「这次要交付多少」是两件事——
+      //   把交付量写进 need 会让一步纯交付被要求先有库存凭证，那是把两件事混成一件。
+      amount: (isFinite(Number(raw.amount)) && Number(raw.amount) > 0) ? Math.round(Number(raw.amount)) : 0,
       status: 'pending', at: 0, reason: ''
     };
   }
@@ -509,7 +535,13 @@
           need: s.need ? Object.assign({}, s.need) : null, fallback: s.fallback || '',
           know: s.know || '', place: s.place || '',
           costMs: (Number(s.costMs) > 0 ? Math.round(Number(s.costMs)) : 0),
-          afterSeq: (s.afterSeq === undefined ? -1 : s.afterSeq) };
+          afterSeq: (s.afterSeq === undefined ? -1 : s.afterSeq),
+          // v2.657.0（V43 P0-3）：读面同样不许把行动参数藏起来 ——
+          //   调度方（agency）读的是本函数，这里少一个键，下游就少一次可用的准入依据。
+          from: s.from || '', to: s.to || '', with: s.with || '',
+          target: s.target || '', item: s.item || '', use: s.use || '',
+          // v2.657.0（V43 P1-4）：交付量同样带出（读面少一个键，下游就少一次可用依据）。
+          amount: (Number(s.amount) > 0 ? Math.round(Number(s.amount)) : 0) };
       }) };
   }
   /**

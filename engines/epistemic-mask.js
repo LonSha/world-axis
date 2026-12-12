@@ -39,7 +39,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.656.0';
+  const VERSION = '2.657.0';
 
   const LS_KEY = 'worldaxis_epistemic_mask_settings_v1';
   const MASK_TOKEN = '〔未获知〕';

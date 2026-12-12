@@ -198,6 +198,20 @@
    * 检查计划当前步的前置条件是否满足。
    * 纯读 plan.current 的返回（不调 plan.advance/settle）。
    * 返回 { ready: bool, reason: string }。
+   *
+   * v2.657.0（V43 P0-4）：**知情依赖在这里真正生效**。
+   *   缺口原句：`noesis.knows('阿青','邮船密约')` 答 `known:false / not-holder`，
+   *   `plan.candidates` 的 `blockedBy` 也如实报了 `knowledge:not-holder` ——
+   *   但调度面（本函数）**只查 step.status 与 need 形状，完全不读 step.know**，
+   *   于是「他不知道这件事」与「他照常去做依赖这件事的计划」在同一个世界里同时成立。
+   *   这不是正文泄露（文本级遮罩是另一条线），是**执行未采用知情条件**。
+   *
+   * 判定口径（三态，逐条否定式）：
+   *   · 未声明 `step.know` ⇒ 不查、不猜（`declared:false`，旧路径逐字不变）；
+   *   · 声明了而 `noesis` 缺席 ⇒ **不放行**（`source:'absent'` —— 缺判据比错判据更坏，
+   *     与 plan.limitsOf 的同名分支同口径）；
+   *   · 声明了而 `noesis.knows` 答 `known:false` ⇒ 拒收并带出真实原因（`not-holder` 等），
+   *     由调用方决定「先去获取知情」而不是让这一步照常开工。
    */
   function checkPrereqs(personName, step) {
     if (!step) return { ready: false, reason: 'no-step' };
@@ -207,6 +221,23 @@
     // need 检查（只看声明，不查 org 库存——那是 act.add 的职责）
     if (step.need && typeof step.need === 'object' && step.need.resource && step.need.amount > 0) {
       // act.add 会做真实资源检查；此处只做形状校验
+    }
+    // v2.657.0（V43 P0-4）：知情（第四类限制）落实为准入条件。
+    const fact = clean(step.know, 80);
+    if (fact) {
+      if (!WA.noesis || typeof WA.noesis.knows !== 'function') {
+        return { ready: false, reason: 'knowledge-source-absent', know: fact, source: 'absent' };
+      }
+      let k = null;
+      try { k = WA.noesis.knows(personName, fact); } catch (e) { k = null; }
+      if (!k || k.ok !== true) {
+        return { ready: false, reason: 'knowledge-unknown', know: fact,
+          detail: (k && k.reason) || 'no-result' };
+      }
+      if (k.known !== true) {
+        return { ready: false, reason: 'knowledge:' + String(k.reason || 'not-holder'), know: fact,
+          deniedBy: Array.isArray(k.deniedBy) ? k.deniedBy.slice() : [], known: false };
+      }
     }
     return { ready: true, reason: '' };
   }
@@ -269,13 +300,61 @@
       return { ok: false, reason: 'act-unavailable', person: who };
     }
 
+    // v2.657.0（V43 P0-6）：**同一时刻只安排一次，重试不堆残行**。
+    //   缺口原句：计划步准入被拒（例如 `missing-route`）时，`act.add` 已经把一行
+    //   `planned` 落进台账；调用方每轮再调度一次就再落一行 —— 实测四轮重试留四条
+    //   `planned` 残行，而这些行永远走不到 running（它们缺的字段不会自己长出来）。
+    //   现在：先看这个人手上是否已有一条「同一计划步」的未开工行（`planned`），
+    //   有就**用它重试准入**（admit 每次尝试都会自增 attempts 并重钉时刻），
+    //   不再新开一行。台账只记「他打算做的这一件事」，不记「我们问了几次」。
+    let pendingRow = null;
+    try {
+      const vw = WA.act.view ? WA.act.view({ limit: 60 }) : null;
+      const recent = (vw && Array.isArray(vw.recent)) ? vw.recent : [];
+      pendingRow = recent.filter(function (x) {
+        return x && x.person === who && x.kind === (step.kind || 'work') && x.status === 'planned';
+      })[0] || null;
+    } catch (e) { pendingRow = null; }
+    // 只认「同一目标下的同一种类未开工行」：不同目标的两件事**不许**互相顶替
+    //   （那会把 A 目标的移动行拿去跑 B 目标的移动步，比堆残行更坏）。
+    if (pendingRow && pendingRow.goalId && goal.id && pendingRow.goalId !== goal.id) pendingRow = null;
+
+    if (pendingRow) {
+      const retried = WA.act.admit(pendingRow.id, t, {});
+      if (!retried.ok) {
+        stat.lastReason = 'admit-failed:' + retried.reason;
+        return Object.assign({}, retried, {
+          person: who, planId: planRow.id, stepSeq: step.seq, actId: pendingRow.id, reused: true
+        });
+      }
+      stat.scheduled++;
+      stat.admitted++;
+      stat.lastReason = 'scheduled';
+      return { ok: true, person: who, goalId: goal.id, planId: planRow.id, stepSeq: step.seq,
+        actId: pendingRow.id, admitted: true, reused: true };
+    }
+
     const actSpec = {
       kind: step.kind || 'work',
       goalId: goal.id,
       duration: finite(step.costMs) || finite(step.duration) || undefined,
       need: step.need || undefined,
       place: step.place || undefined,
-      to: step.place || undefined
+      to: step.place || undefined,
+      // v2.657.0（V43 P0-3）：把计划步登记时就该带着的行动参数交给行动面。
+      //   此前这里只有 `to: step.place`，于是 move 缺 from（`missing-route`）、
+      //   meet 缺 with（`missing-fields`）—— 两条**必然**失败，与「路通不通」无关。
+      //   仍然不猜：没给就是 undefined，`admit` 照旧如实拒收。
+      from: step.from || undefined,
+      with: step.with || undefined,
+      target: step.target || undefined,
+      item: step.item || undefined,
+      use: step.use || undefined,
+      // v2.657.0（V43 P1-4）：交付量必须一并交下去 —— `act.add` 的 deliver 分支
+      //   用它调 `org.transfer(...)`；这里不传，计划路径上的交付永远是 0 件。
+      //   没给就是 undefined（不猜数量），`admit`/`transfer` 各自如实处理。
+      amount: (Number(step.amount) > 0 ? Math.round(Number(step.amount)) : undefined),
+      text: step.text || undefined
     };
     const added = WA.act.add(who, actSpec);
     if (!added.ok) {

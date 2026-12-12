@@ -37,7 +37,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.656.0';
+  const VERSION = '2.657.0';
 
   /** 成对引号。**刻意不含 `<` / ASCII 双引号**（见边界 ③）。 */
   const PAIRS = Object.freeze({

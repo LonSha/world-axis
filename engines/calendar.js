@@ -210,9 +210,33 @@
       __calStat.lastLabel = label;
       WA.log('info', '世界钟自动推进（正文时间词：' + kind + '）→ ' + label);
       const span = minutes || (kind === 'day' || kind === 'dawn' ? 1440 : 0);
+      // v2.657.0（V43 P0-8）：**钟走了，在途的东西必须跟着走**。
+      //   缺口原句（V42 现场实测）：一条五分钟的行程、一条五分钟的消息，在决策钟过六分钟、
+      //   正文出现「次日」之后**仍在途**；必须显式调 `world.advance(6,{at})` 才 arrived。
+      //   也就是「时间过去了」与「事情到点了」在这条链上是两件事 —— 而这正是长期连续性
+      //   断裂最常见的形态（每天都有新的一天，谁也没按时到达）。
+      //   现在：把这一趟推进的分钟数交给 `world.advance`，由它按自己的到达时刻判到达
+      //   （它本来就实现好了窗口语义：账归零且钟越过 arriveAt 才宣告到达，越站则 deferred）。
+      //   三条边界：① 只推**人的行程**（channel='person'）——货物/信件有各自的投递闸门，
+      //   不在这里顺手代管；② 窗口用 `at`（clock.advance 后的时刻）而不是缺省台账语义，
+      //   否则「批量快进」会把人瞬间送到终点；③ 失败不拖世界钟（钟已经写进状态了，
+      //   回头抹掉等于把已发生的时间退回去）——失败只落读数。
+      let travelSettled = null;
+      if (span > 0 && WA.world && typeof WA.world.advance === 'function') {
+        try {
+          const st2 = WA.store.get();
+          const clockIso = instant(st2.clock && st2.clock.iso);
+          // 窗口终点：优先用世界钟的真实时刻（有 ISO 才算得出）；无 ISO 时退回墙钟。
+          const winAt = clockIso ? clockIso.ms : clockNow('calendar.settle');
+          travelSettled = WA.world.advance(span, { at: winAt, channel: 'person' });
+        } catch (e) {
+          travelSettled = { ok: false, reason: 'settle-threw' };
+        }
+      }
       const period = 1440 / (WA.livingWorld?.DAY_PERIODS?.length || 5);
       const routineSteps = Math.floor((startMinute + span) / period) - Math.floor(startMinute / period);
-      return { ok: true, kind, label, dayIndex: WA.store.read('clock.dayIndex', 0), routineSteps };
+      return { ok: true, kind, label, dayIndex: WA.store.read('clock.dayIndex', 0), routineSteps,
+        travelSettled: travelSettled || null };
     },
     /** v2.1.0: 自动推进观测（此前零消费，接入后必须能回答「到底推没推」） */
     stat() {
