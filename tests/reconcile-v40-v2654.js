@@ -136,7 +136,10 @@ rows.push(eq('锁数', meas.locks, claim.locks));
 rows.push(eq('锁项数相加', meas.lockItems, claim.items));
 
 // 内部自洽（不需要计划书参与的三条：防止两边一起错）
-a(cNs === 712 && cMem === 3922, '契约内部：ns 712 / 读口 3922（与生成器口径一致；v2.655.0 跟位 710/3910 → 712/3922：wbIndex 与 wbConstraints 两个命名空间进契约面）');
+//   v2.656.0（V42 跟位）：712/3922 → **713/3924**。多出的一个命名空间是 `epistemicMask`（认知图：
+  //     `engines/epistemic-mask.js` 的读口与遮罩读数被跨文件消费），成员 +2。判据形态一字未改：
+  //     仍是「生成器口径」，写死的数字跟着现场走，不靠放宽取数范围来平账。
+  a(cNs === 713 && cMem === 3924, '契约内部：ns 713 / 读口 3924（与生成器口径一致；v2.656.0 跟位 712/3922 → 713/3924：epistemicMask 进契约面）');
 a(lockRed.length === 0, 'V40 锁逐把复跑全绿（红: ' + (lockRed.join(',') || '无') + '）');
 a(meas.lockItems > 0 && meas.locks >= 24, '锁面未收缩：' + meas.locks + ' 把 / ' + meas.lockItems + ' 项');
 
