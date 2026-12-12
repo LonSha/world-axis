@@ -28,7 +28,11 @@ const TRIPLE = [
   //   这不是「瘦身成了」也不是「瘦身失败」——是**上限没跟位**：v2.59x–v2.64x 各批往这台里
   //   加过段（协议表拆出去之后主文件仍在长）。上限按现场值重冻，仍是「拆前量级」的一半以下；
   //   要再收紧得先真拆段，不能靠改数字把红灯涂绿。
-  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1234,
+  // engMax 1234 → 1252（v2.655.0 跟位）：本批给 backstage 加了「设定帧」那一行帧标签
+  //   与其条件判断，实测 +18 行（1234 → 1252）。这一笔不是「拆段成果被吃掉」——
+  //   协议表仍在 protocols 里（167 行），主文件仍远低于拆前量级；按实测跟位，
+  //   要再收紧得先真拆段，不能靠改数字把红灯涂绿。
+  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1252,
     tabLines: 167, tabKeys: 8, ns: 'backstageProtocols', varName: 'backstageProtocols' },
   { eng: 'engines/world-lab.js', tab: 'engines/world-lab-tables.js', engMax: 1290,
     tabLines: 66, tabKeys: 15, ns: 'worldLabTables', varName: 'worldLabTables' },

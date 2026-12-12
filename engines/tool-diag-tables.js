@@ -199,7 +199,13 @@
     'core/api-router.js': 'apiRouter',
     'engines/backstage.js': 'backstage', 'engines/evolution.js': 'evolution', 'engines/enemies.js': 'enemies',
     'engines/regional.js': 'regional', 'engines/parallel-world.js': 'parallelWorld', 'engines/horizon.js': 'horizon', 'engines/digest.js': 'digest',
-    'engines/limits.js': 'limits', 'engines/worldbook.js': 'worldbook', 'engines/ledger.js': 'ledger',
+    'engines/limits.js': 'limits',
+    // v2.655.0（V41 §2 第二批）：世界书候选索引与约束两个新命名空间。
+    //   本表是「文件 → 命名空间」的唯一真源：漏在这里，出口面契约串就不收它们，
+    //   契约面与产品出口面因此不同宽 —— 两个引擎带着导出、却在契约面里不存在，
+    //   等于「有人改名/删掉也没人看得见」。
+    'engines/wb-index.js': 'wbIndex', 'engines/wb-constraints.js': 'wbConstraints',
+    'engines/worldbook.js': 'worldbook', 'engines/ledger.js': 'ledger',
     'engines/timeline.js': 'timeline', 'engines/entities.js': 'entities',
     'engines/preset.js': 'preset', 'engines/chatcache.js': 'chatcache', 'engines/pmem.js': 'pmem',
     'engines/rules.js': 'rules', 'engines/theme.js': 'theme', 'engines/summarizer.js': 'summarizer', 'engines/chapters.js': 'chapters',
@@ -1894,6 +1900,11 @@
     //   （含推演尺度/预算/净化规则/舆情/演化/随机事件）绑定断裂无人发现。
     //   净化规则区在 purifier 未加载时整段不渲染 → 归入 cond（依赖态，缺失不判失败）。
     { page: 'settings', ids: [
+      // v2.655.0（V41）: 边界开关（三档下拉 + 保存 + 两个输出面）。
+      //   `wa-bd-out` / `wa-bd-echo` 是 div 输出面，登在 ids 而不是 cond：它们**无条件渲染**，
+      //   只是内容会从「还没跑过一轮」变成真读数——把输出面登进 cond 会让「没读数」
+      //   与「没渲染」在门禁里同形，那正是本表要分开的两件事。
+      'wa-bd-mode', 'wa-bd-save', 'wa-bd-out', 'wa-bd-echo',
       // v2.257.0（V6 OPV6-1）：设置页**顶部**的档位呈现 —— 三档按钮 + 退回按钮。
       //   为什么这一组必须登记：档位此前只存在于机制页折叠段里（默认收起、
       //   且玩家模式下机制页不可见），设置页顶部是它唯一的玩家可达入口。

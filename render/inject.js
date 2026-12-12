@@ -11,6 +11,94 @@
   const mainWin = WA.mainWin || window;
   const LS_KEY = 'worldaxis_inject_visibility_v1';
 
+  // ── v2.655.0（V41 边界开关）：正文 → 插件 是只读；插件 → 正文 只有一个口 ──────
+  // 本仓缝合的 18 个上游里，最后一步「把推演结果塞进提示」全是无条件做的（world-backstage
+  // 的「三列注入」、SoulLink 的「观测切片」、DlSNlGHT/World 的「推演前后差分」都如此）。
+  // 构画（ST-SevenDaysCal）是唯一把它做成玩家可选的一家：每个注入源各自一个 `xxxInject`
+  // 开关，默认 `!== true` ⇒ 不投；关掉时**不是不调用，而是 `setExtensionPrompt(key,'')`
+  // 显式清槽**，并留 `echo` 读数记这一轮投了什么。本处照它的三条口径落地，差别只有一处：
+  //   构画的开关是**按源**逐个数（十来个），本仓的源有 180 个，逐源开关等于不给开关；
+  //   故改成**一档三态**，按「投什么」分档，源表仍由原可见性开关（LS_KEY）逐源治理。
+  //
+  // 三档语义（`wa.boundary.mode`）：
+  //   off            只读账房：一条都不投，账照记、面板照显示，槽位显式清空
+  //   facts          事实供给（**默认**）：只投「已经发生过的事」
+  //   facts+hints    事实与暗线：额外投「尚未发生 / 待兑现」的几类方向感块
+  //
+  // 三条与档位无关的红线（写在这里而不是只写在 note 里，是因为它是**实现约束**）：
+  //   R1 只投事实不投写法 —— 叙事指令只能由引擎自己的 buildBlock 产出，且必须过
+  //      engineCall 的 try/catch；本闸门不做文本改写，也不生成任何句子。
+  //   R2 truth / veiled 永不进 payload —— 它们在世界书候选层就**没有 span**，因此
+  //      天然进不了 items（items 的每一项都源自正文派生账）；本闸门只做二次拦截。
+  //   R3 无 span 的不进 —— 由上游账本保证；本闸门只认 it.source 标签，不猜内容。
+  const BD_KEY = 'worldaxis_boundary_mode_v1';
+  const BD_MODES = ['off', 'facts', 'facts+hints'];
+  const BD_DEFAULT = 'facts';
+  // 「尚未发生 / 待兑现」的块。这不是按语义猜的：这六个标签逐一在上面的 items 生产点里
+  //   真实存在（长线伏笔 = 逾期欠账提醒、因果结算 = 尚未发生的链条、暗线阶梯 / 该来的事 /
+  //   说好的事 / 悬念簿 = 方向感）。新增一类必须先确认它在注入链里真有消费点，再登记，
+  //   否则就是「登记了却永不生效」的静默缺口（v2.56.0 立的规矩）。
+  const BD_HINT_LABELS = ['长线伏笔', '因果结算', '暗线阶梯', '该来的事', '说好的事', '悬念簿'];
+  const __bdEcho = { mode: null, supplied: [], suppressed: [], cleared: 0, at: 0 };
+
+  function bdStorage() {
+    try { return (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null; }
+    catch (e) { return null; }
+  }
+  function bdModeRead() {
+    const s = bdStorage();
+    if (!s || typeof s.getItem !== 'function') return BD_DEFAULT;
+    let v = null;
+    try { v = s.getItem(BD_KEY); } catch (e) { v = null; }
+    // 未配置 / 脏值 / 旧版本值 一律按默认档 —— 不拿 'off' 当兜底：默认关会让玩家以为插件坏了。
+    return BD_MODES.indexOf(v) >= 0 ? v : BD_DEFAULT;
+  }
+  function bdModeWrite(m) {
+    if (BD_MODES.indexOf(m) < 0) return { ok: false, reason: 'bad-mode', got: String(m) };
+    const s = bdStorage();
+    if (!s || typeof s.setItem !== 'function') return { ok: false, reason: 'no-storage' };
+    try { s.setItem(BD_KEY, m); } catch (e) { return { ok: false, reason: 'write-failed' }; }
+    if (WA.log) WA.log('info', '边界开关 → ' + m);
+    return { ok: true, mode: m };
+  }
+  /**
+   * 闸门本体：把 items 过滤成「本轮真投的那一份」，并把两半都记进 echo。
+   * 纯函数（除读 localStorage 与写 echo 外无副作用），故可被 tests 单独喂样本测。
+   */
+  function bdFilter(items, mode) {
+    const out = [], supplied = [], suppressed = [];
+    (Array.isArray(items) ? items : []).forEach(function (it) {
+      const label = (it && it.source) || '未命名';
+      if (mode === 'off') { suppressed.push({ source: label, why: 'mode-off' }); return; }
+      // no-supply 是**账本自己标的**标记（it.noSupply === true），不是玩家逐条编辑的名单：
+      //   本仓有 180 个源，让玩家手写标签名去禁投等于不给这个功能（构画只有十来个源才这么干）。
+      if (it && it.noSupply === true) { suppressed.push({ source: label, why: 'no-supply' }); return; }
+      if (mode === 'facts' && BD_HINT_LABELS.indexOf(label) >= 0) { suppressed.push({ source: label, why: 'hint-in-facts' }); return; }
+      supplied.push(label); out.push(it);
+    });
+    return { items: out, supplied: supplied, suppressed: suppressed };
+  }
+  /**
+   * off 档的收尾：把**上一轮真落地过的槽位**显式清空。
+   * 这一条抄自构画（它的每个 controller 关档时都 `setExtensionPrompt(key,'')`），
+   *   也是对「不调用 ≠ 已清除」的实测承认——只走 early-return 会把上一轮的注入留在宿主里，
+   *   于是玩家明明关了开关，正文还在被上一轮的账影响（本仓最贵的一类假绿）。
+   */
+  function bdClearLanded(c) {
+    const keys = ['WorldAxis'];
+    try {
+      const li = (WA.store && typeof WA.store.get === 'function') ? (WA.store.get().lastInjection || null) : null;
+      if (li && li.slots) {
+        const land = (Array.isArray(li.slots.landed) && li.slots.landed.length) ? li.slots.landed
+          : (Array.isArray(li.slots.keys) ? li.slots.keys : []);
+        land.forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+      }
+    } catch (e) { /* 无快照时只清主槽位（空操作是安全的） */ }
+    let n = 0;
+    keys.forEach(function (k) { try { c.setExtensionPrompt(k, '', 1, 0, false); n++; } catch (e) {} });
+    return n;
+  }
+
   // v2.51.0（第三十六面）: 追加 'style'（叙事工艺约束）。它在 applyInjections 里有真实
   //   分支——SOURCES 的每项都必须在 def 里有默认值、且**真被读**，否则就是「声明了源
   //   却没人消费」（v2.38.0 的 echoes 正是踩过这个坑：开关点了零效果）。
@@ -2207,6 +2295,32 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // 无 position 的项保持旧行为（并入主块）；带 position 的项默认也并入主块，
       // 仅当槽位路由成功接管后才从主块移除——保证任何降级路径都不丢注入
       ctxInj.forEach(function (i) { if (i && i.content) items.push(i); });
+      // ── v2.655.0（V41）：边界闸门。位置是硬约束，选在这里有三个理由 ──────────
+      //   ① 必须在**全部** items 生产点之后（含上面的 ctxInj 回填）——闸门早一行，
+      //      「没被筛的那一批」就会绕过开关直奔宿主，开关变成装饰；
+      //   ② 必须在预算裁决 / 分档 / 使用面读数之前——否则读数统计的是「试图注入」，
+      //      与 v2.646.0 立的口径（只统计真送达）当场矛盾；
+      //   ③ 必须在 `let finalItems = items` 之前——finalItems 是这一轮**唯一**的被投真源。
+      //   off 档不是 early-return：探测（dirtyKeys / probeDefault / 台账窗口）在函数尾部，
+      //   提前返回会把「关了开关」变成「插件没在跑」，那正是本仓最贵的一类假绿。
+      const __bdMode = bdModeRead();
+      const __bd = bdFilter(items, __bdMode);
+      items.length = 0;
+      __bd.items.forEach(function (i) { items.push(i); });
+      __bdEcho.mode = __bdMode;
+      __bdEcho.supplied = __bd.supplied.slice();
+      __bdEcho.suppressed = __bd.suppressed.slice();
+      __bdEcho.cleared = 0;
+      __bdEcho.at = clockWall();
+      if (__bdMode === 'off') {
+        // 构画的口径：关掉时**显式写空串清槽**，而不是「不调用」。上一轮真落地过的独立槽位
+        //   不清就还在宿主里，玩家关掉了开关、正文却仍被上一轮的账影响。
+        __bdEcho.cleared = bdClearLanded(c);
+        if (WA.log) WA.log('info', '边界开关 off：本轮一条不投（抑制 ' + __bd.suppressed.length + ' 源，清槽 ' + __bdEcho.cleared + ' 个）');
+      } else if (__bd.suppressed.length && WA.log) {
+        WA.log('info', '边界开关 ' + __bdMode + '：投 ' + __bd.supplied.length + ' 源 / 抑 ' + __bd.suppressed.length
+          + ' 源（' + __bd.suppressed.map(function (x) { return x.source + ':' + x.why; }).join('、') + '）');
+      }
       // v0.9.3: 注入预算裁决（pinned 保底 / optional 先折叠后丢弃；0=不限）
       // v2.542.3（叙事脊柱 L2）：分档**影子读数** —— 按文档 §5 的位置，必须在 plan 之前算；
       //   但**不改** items / finalItems：与 injectDelta 同规，先有读数再改行为。
@@ -2570,6 +2684,29 @@ wasChars: (function () { const it = items[f.id]; return it && typeof it.content 
       //   是台账产生的主要来源，采样点跟着它走，时间轴才会随世界推进自然生长。
       //   与注入成败**无关**（上面 catch 之后仍执行）——失败轮同样要被记进窗口。
       try { if (WA.ledgerTimeline && WA.ledgerTimeline.probeDefault) WA.ledgerTimeline.probeDefault(); } catch (eLT) { /* 观测失败不影响注入 */ }
+    },
+    /**
+     * v2.655.0（V41）：边界开关的**玩家面**。五方法只碰 localStorage，不写存档、不碰正文。
+     * 之所以不做成 `WA.boundary` 新命名空间：边界是 `WA.inject` 这个口的属性，不是新引擎；
+     *   一个只读闸门配一个独立引擎名，会让「谁负责落地」在诊断里再次分叉。
+     */
+    boundaryMode() { return bdModeRead(); },
+    boundaryLabels() { return BD_HINT_LABELS.slice(); },
+    boundaryEcho() { return { mode: __bdEcho.mode, supplied: __bdEcho.supplied.slice(), suppressed: __bdEcho.suppressed.slice(), cleared: __bdEcho.cleared, at: __bdEcho.at }; },
+    /**
+     * 设档。off 时同步清掉上一轮已落地的槽位：玩家点下「关」的**这一下**就得干净，
+     *   而不是等下一轮 applyInjections 才顺手清（中间可能隔着一次 swipe / 重答）。
+     *   清空走 uninject（有台账、可审计），失败不阻塞设档本身——设档是事实，清槽是收尾。
+     */
+    setBoundaryMode(mode) {
+      const w = bdModeWrite(mode);
+      if (w.ok && mode === 'off') {
+        try {
+          const r = this.uninject('boundary-off');
+          if (r && r.ok && WA.log) WA.log('info', '边界开关 off：即刻清 ' + (r.cleared || []).length + ' 个槽位');
+        } catch (e) { if (WA.log) WA.log('warn', '边界开关 off：清槽失败（下一轮 applyInjections 会再清一次）', e); }
+      }
+      return w;
     },
     /**
      * v0.1.15: 真撤销。按上一轮落地记录清空全部已注入槽位。

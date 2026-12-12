@@ -67,6 +67,16 @@ function ensureUserFrame(WA) {
 }
 
 function seedStore(WA) {
+  // v2.655.0 跟位（V41 §1）：单向边界三档闸门在可见性开关**之后**又加了一道档位过滤 ——
+  //   默认档 `facts` 会抑掉「尚未发生 / 待兑现」的六类块（长线伏笔 / 因果结算 / 暗线阶梯 /
+  //   该来的事 / 说好的事 / 悬念簿）。C 面判的是**可见性开关**，不是档位；档位不显式落到
+  //   `facts+hints`，“开关开 ⇒ 产物进 payload” 在这六项上恒假。红的不是开关失效，是判据没建前提
+  //   （与 v2.624.0 那四处跟位同源：镜头 / 在场 / 可见性集合都曾漏建前提）。
+  //   前提真的建起来（走产品自己的存储键），判据口径一个字不放宽。
+  try {
+    const st = (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null;
+    if (st && typeof st.setItem === 'function') st.setItem('worldaxis_boundary_mode_v1', 'facts+hints');
+  } catch (e) {}
   // 2026-12-01 起「未登记镜头不等于全知」：memory / farAccount / retrieval 只在显式全知镜头下进正文。
   //   C 面判的是开关，不是镜头，所以先把全知镜头真的登记上（前提建起来，判据不放宽）。
   if (WA.perspective && WA.perspective.assign) WA.perspective.assign('C面探针幕', 'omniscient', ['探针'], { replace: true });

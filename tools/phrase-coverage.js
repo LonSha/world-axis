@@ -64,7 +64,9 @@ const LEDGER = path.join(ROOT, 'tests/phrase-coverage-ledger.json');
 //   uncovered 222 -> 231 快。
 //   这条线与「线只许升不许降」同规；但它同时是一条**债**：那 231 条裸码仍在，
 //   抬线不等于它们不用再补话术 —— 下一批补话术时线还要再抬。
-const BASELINE_PERCENT = 87.6;
+const BASELINE_PERCENT = 87.7; // v2.655.0（V41）第六次抬线：87.6 -> 87.7。现场 1629 / 1858 = 87.7%
+//   （分母从 1860 掉到 1858：两枚码在这一轮回到了见证档；分子 1629 一字未动）。
+//   抬线不降线这条口径继续守：达标线永远跟着现场走，且只许往上。
 
 function readJson(root, rel) {
   try { return { ok: true, value: JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')) }; }

@@ -136,7 +136,7 @@ rows.push(eq('锁数', meas.locks, claim.locks));
 rows.push(eq('锁项数相加', meas.lockItems, claim.items));
 
 // 内部自洽（不需要计划书参与的三条：防止两边一起错）
-a(cNs === 710 && cMem === 3910, '契约内部：ns 710 / 读口 3910（与生成器口径一致）');
+a(cNs === 712 && cMem === 3922, '契约内部：ns 712 / 读口 3922（与生成器口径一致；v2.655.0 跟位 710/3910 → 712/3922：wbIndex 与 wbConstraints 两个命名空间进契约面）');
 a(lockRed.length === 0, 'V40 锁逐把复跑全绿（红: ' + (lockRed.join(',') || '无') + '）');
 a(meas.lockItems > 0 && meas.locks >= 24, '锁面未收缩：' + meas.locks + ' 把 / ' + meas.lockItems + ' 项');
 

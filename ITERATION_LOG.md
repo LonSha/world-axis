@@ -12986,3 +12986,484 @@ plan-readings               pass(16)     iteration-log-v2595 19/19
 
 ### 五、边界（本版没做的事）
 没有新增一行产品功能；没有把 `KNOWN_OVERDUE_DEBT` 回退到「看着更舒服」的数；没有因为「只有注释里提到」就把那条注释删掉 —— 改的是剥离口径，不是事实。`plans/V40_DELIVERY.md` 第六节的全量回归读数用的是**上一趟干净跑**的结果，本版末尾重跑的那一趟若与它不一致，以重跑为准。
+
+## R341 · v2.655.0 · 正文与插件的单向边界：一个默认开启的三档开关 + 一处闸门，附一次版本号误写的完整回滚
+
+### 一、需求是一个开关，但真问题不是开关
+
+用户的原话是「如果他觉得影响好就开，影响不好就关」。第一版按**默认关**立项并写了 note，
+随即被当场推翻：「算了，那就改成默认开着」。note 里把「默认关」明写进「被否决方案」，
+并注明「曾按此立项，被玩家否决」——**默认值是设计结论，不是出厂设置**，
+不写清为什么，下一个人看到默认是「开」会以为是漏了关。
+
+三档最后定型为：`off` 只读账房 / **`facts` 事实供给（默认）** / `facts+hints` 事实与暗线。
+三条红线**不在开关里**：R1 只投事实不投写法、R2 内部真值与遮掩值永不进 payload、R3 无来源 span 不进 payload。
+开关调的是「递多少事实」，关不掉「不许代笔」。
+
+`hints` 的六条（长线伏笔 / 因果结算 / 暗线阶梯 / 该来的事 / 说好的事 / 悬念簿）**逐一回链到注入链，确认真有 `source:` 生产点**才登记。
+这是 v2.56.0 立的规矩：登记了却永不生效的条目，比没登记更坏——它会让「开关打开了但什么都没变」变成一件查不出来的事。
+
+### 二、先扫全仓，再决定闸门设几处
+
+动手前先剥注释跑了一遍全仓正则（剥注释是必需的：`engines/inject-channel.js` 在头注里声明「不调用 `setExtensionPrompt`」，
+不剥会把注释读成第二个写点）：
+
+| 面 | 命中 | 结论 |
+|---|---|---|
+| `setMessages` / `chat[i].mes=` | 6 | **全在 `tests/` 与 `tools/` 的宿主模拟，生产面 0** |
+| `addOneMessage` / `createMessage` | 0 | 生产面无插楼 |
+| `generateQuietPrompt` / `generateRaw` | 0 | 无代笔 |
+| `setExtensionPrompt` | 3 | 生产道**只有** `render/inject.js`；`inject-channel.js` 仅注释声明、`tests/usage-meter-v2646.js` 是测试桩 |
+| `saveChat` / `saveMetadata` | 4 | 不碰正文 |
+
+结论：**物理入口只有一个**，开关就是一处前置判断。不需要给 180 个源各配一个开关——
+那是构画的做法，它只十来个源，逐源开关是控制；本仓 180 个源，逐源开关等于没有开关。
+
+### 三、读构画（ST-SevenDaysCal），抄四条、不抄一条
+
+`github` 包因缺 `GITHUB_TOKEN` 不可用，改 `git clone --depth 1` 到 `/tmp/7days`（268 个 js）。
+读 `business/ledger/inject.js`、`business/lines/injection.js`、`business/outline/injection.js`、`gouhua-app.js`，
+四个注入器是同一套写法，可抄四条：
+
+1. **关档时 `setExtensionPrompt(key, '')` 显式清槽**，而不是「这一轮不调用」。不调用只是不发新的，上一轮的还挂在槽里。
+2. **记账与注入是两个开关**（`ledgerCaptureEnabled !== true || ledgerInject !== true` 才关）。它救的正是本仓要避免的误读：关注入 ≠ 停记账。
+3. **`get echo(){ return r }` 留本轮读数**。玩家切换完能立刻看见「这一轮递了什么、挡了什么」，不用去翻开发者面板。
+4. **约束写进 payload 本身**（「切勿直接念出编号或系统字样」「到期也只在当前情境允许时推进，不要为了兑现刻度强行转场」）。这条正对应 R1：约束跟着事实走，不靠外面加一层过滤器。
+
+不抄一条：**按源逐个开**。理由见上。
+
+### 四、三处落地，三次自纠
+
+闸门位置实测钉在 `ctxInj.forEach(...)` 之后、`let finalItems = items` 之前。三条理由写进了注释：
+早一行，未筛的项已经进了 `items`，开关绕得过去；晚一行，读数统计的就是「筛后投出」，
+与 v2.646.0 立的「统计试图注入」口径矛盾；`off` **不做 early-return**，
+函数尾部的 `dirtyKeys` / `probeDefault` / 台账窗口探测必须照跑，否则「关了开关」会被读成「插件没在跑」。
+
+三次自纠，都是被现场读数打回来的：
+
+- **① 命名空间写错。** 先写成 `WA.inject.setBoundaryMode`，实测 `render/inject.js:1342` 是 `WA.render = {`。
+  源码与测试一起改。**写导出口之前先 grep 一遍真名，不要按语义猜。**
+- **② `no-supply` 的设计前提是错的。** 原设计是「玩家逐条编辑不投的源名单」（localStorage + 两个导出）。
+  180 个源逐条手写不现实，而且那两个导出只写不读——`dead-export-gate` 当场判红 2 项。
+  改成账本侧标记 `it.noSupply === true`，闸门只消费。**导出只写不读，等于给自己造了一条死面。**
+- **③ 冻结串漏了两项。** `export-contract` 的 `render:` 段没补 `boundaryEcho` / `setBoundaryMode`。
+  补后 `frozen === generated` 为 true。
+
+新锁 `tests/one-way-gate-v2655.js` 22 项：A 静态 7（生产面零改正文/零插楼/零代笔、注入槽唯一道、闸门行序、关档显式清槽、默认档、三档枚举、六条 hints 各有生产点）；
+B 行为 5（**从 `render/inject.js` 切出 `bdFilter` 真字节用 `new Function` 跑**，不抄第二份逻辑——抄一份就等于测自己）；
+C 契约 4（`echo` 结构 / 四控件字面量 / `UI_BINDINGS` 登记 / 保存出口真接了 `WA.render.setBoundaryMode`）；
+D 负控制 6（闸门挪到 `finalItems` 之后、默认改 `off`、hints 少一条、生产面塞 `setMessages`、多一条写提示道、`off` 不清槽）——**6 条全部判红**。
+四控件 id 用字面量写死，是因为 H2 守卫用 `/id="(wa-[a-z0-9\-]+)"/` 采集；动态拼 id 会被判成僵尸条目。
+
+### 五、升版事故：把 `2.655.0` 写成了 `2.255.0`，然后用全仓替换把 34 处历史引用改坏
+
+批量补白名单时手滑，新版本号写成了 **`2.255.0`**——而 **`2.255.0` 是本仓真实历史版本**。
+发现后第一反应是用「全仓替换 `2.255.0` → `2.655.0`」去修，于是 34 处历史引用被改坏，
+波及 `tests/run.js`（含刚注册的新节与冻结串）、`tests/segments/settings-write-v2600.js`、
+`tests/simplify-nav-v2255.js`、`tests/ui-gate.js` 共 15 个文件。
+
+处置：`git checkout --` 一次性回滚全部受影响文件，回到本轮**唯一的干净基线**
+（`git status --porcelain` 只剩六项：`engines/tool-diag-tables.js` / `index.js` / `manifest.json` /
+`render/inject.js` / `ui/settings.js` 五个 M，加 note 与新锁两个 `??`），然后按精确规则重做：
+
+- alternation 型 13 条：`|654)` 后面补成 `|654|655)`（**只扩 alternation，不动已有分支**）
+- 数组型 12 条：在最后一处 `2.654.0` 后插入 `2.655.0`（**只在最大项上追加**）
+
+之后 `version-surface-gate-v2185` 报 25 条问题，逐条修到 `VERSION-SURFACE-GATE-V2185: pass (14)`。
+
+**教训与 v2.185.0 同源：跟随型判据的修法必须是「只动最大项」**，
+任何全仓字符串替换都会打到同名历史值。这次比 v2.185.0 更坏——v2.185.0 是替换错了目标，
+这次是**替换了一个真实存在过的版本号**，历史引用和当前值长得一模一样，事后只能靠 git 分辨。
+
+### 六、为什么这一版没有全量回归
+
+上一趟（`Wk8Bx1`）在 111 节 / 0 红之后死掉。**我第一版给出的死因是错的。** 当时判断「并发跑重门禁抢内存」，
+但把 `run.log` 尾部真读出来，现场是 Node 自己崩的：
+
+```
+# Node.js[23910]: void node::ResetStdio() at ../src/node.cc:670
+# Assertion failed: ((*__errno_location ())) == (9)
+```
+
+`errno 9` 是 `EBADF`，断在退出路径的 `ResetStdio()`（栈：`Environment::Exit` → `DefaultProcessExitHandlerInternal` → `ResetStdio`）。
+**这排除 OOM**：OOM 是 SIGKILL / ENOMEM / `Reached heap limit`，不会给出 V8 之外的 native assertion。
+所以「抢内存」这个解释对 Wk8Bx1 不成立，真正的方向是 runner 的 stdio 生命周期（后台 `setsid` + 日志重定向，
+子进程退出时复位已关闭的 fd）。另一趟 `3e5Gzi` 跑到 167 节、log 尾部是正常 ✓ 行且无栈，形态不同，未必同因。
+两趟的原始证据存在 `.agents/notes/proposed/incidents/2026-12-11-regression-death-evidence.md`。
+
+「回归跑动期间不并发跑重门禁」这条纪律**仍然保留**（降风险、降内存峰值），但**不能拿它当死因**——
+那是把「我做过的事」当成「事情的原因」。写下这段，是因为我差点就让一个未排错的猜测变成了记录。
+
+用户拍板推迟：「我觉得我们可以先补，因为什么呢？因为我的其他项目两个在跑全量啊，现在跑就是竞争。」
+于是本轮**没有起回归**，全部精力转为补文档与版本面。由此立一条纪律，写进 `plans/V41_MASTER_PLAN.md` §4：
+
+> 改完代码 → 跑门禁 → 再起回归，顺序不能反；回归跑动期间不并发跑重门禁。
+
+### 七、边界（这一版交付到哪里）
+
+- 交付 `plans/V41_MASTER_PLAN.md` §1（边界开关）的全部内容，版本面收到 `2.655.0`，`CHANGELOG` 与本文件各一条。
+- **§2「世界书候选层」代码仍是零行**（本段写于 §2 开工前），设计已定稿：先写 C1–C8 八条门禁骨架，再动 `wb-index.js`。
+  ⇒ **§2 第一批（读取状态机）随后就落了，见下节「八」；C1–C8 仍未开工。**
+- **全量回归未跑**，且何时能跑不由本仓决定（受同机其他项目的全量回归占用制约）。
+- `plans/V40_DELIVERY.md` 第六节未回填；`docs/gates.md` 的 `module-cycle-gate` 行待 `tools/gen-gates-doc.js --check` 复核；旧任务目录与残留 lock 待清。
+- **本版没有新增任何一行改动正文的能力**——这一版全部意义就是让那件事在物理上不可能，并且这个「不可能」有 6 条负控制盯着。
+
+### 八、§2 第一批：世界书读取状态机（同一版第二批）
+
+上一节写「§2 代码仍是零行」。这一批把第一层落了：**世界书被读出来到被投进提示词之间，中间那一段没人说话的地带**。
+它不新增任何一份事实、不新增任何一条注入道，只做一件事——**把「没读到」按原因拆开**。
+
+#### 8.1 起点：两种空长得一模一样
+
+改造前 `engines/worldbook.js` 的 `buildPromptSection()` 有**四个出口都返回空串**：
+没选条目 / 选了但全部禁用 / 触发引擎本轮无命中 / 宿主环境没有 `getSortedEntries`。
+再加两种：读完抛错，也是空；读的过程中当前聊天变了，**照样把上一段聊天的条目投出去**。
+
+后两种是真问题，前四种是形态问题：**模型看到的都是同一片沉默，而调用方无法分辨**。
+于是「插件这轮没投世界书」在日志里永远是同一句话，排查时只能靠把聊天导出再逐条数。
+这就是这一批要治的病：**缺席不是一种状态，是多种。**
+
+#### 8.2 八态：`READ_STATUS`
+
+| 状态 | 含义 | 是不是错误 |
+|---|---|---|
+| `IDLE` | 还没读过 | 不是，只是没到时候 |
+| `READY` | 有内容投出 | 是正常结果 |
+| `NO_SELECTION` | 用户没选条目 | **不是错误**（用户的意图） |
+| `ALL_DISABLED` | 选了但全禁用 | **不是错误**（切换履历） |
+| `NO_ACTIVE` | 触发引擎本轮无命中 | **不是错误**（绿灯闸的结果） |
+| `UNSUPPORTED` | 宿主无 `getSortedEntries` | **不是错误**（环境，不是事实） |
+| `READ_FAILED` | 读完抛错 | 真错误 |
+| `STALE` | 读期间当前聊天变了 | **结果不得采用** |
+
+配套两个出口：`readState()` 只读、返回冻结快照；`noteRead(status, reason, detail)` 写流水。
+流水字段固定四元 `{ status, reason, at, detail }`，`at` 走 `clockNow('worldbook')`，不自己取 Date。
+**判定一律放在投出之前**：四个空出口各自先 `noteRead()` 再 `return ''`，两个动作紧贴——
+分开写就会有人先 return 再补日志（不补），这一批不许这样，「紧贴」是专锁的断言点之一。
+
+#### 8.3 声明分级：治「设定冒充事实」
+
+世界书条目的形态是「作者写的设定」，而它在提示词里的位置是「事实」。这两件事在文本上无法区分，
+所以只能靠**声明**把读法说清。三条用法：
+
+```
+· 与已发生正文冲突时，以正文为准；条目不得推翻正文。
+· 条目里若写着传闻、据说、未证实、或将来才要兑现的安排，不得当作已发生的事实。
+· 这些条目不附带全知权：只在与当前场景相关时使用，不要替人物说出他们无从得知的设定。
+```
+
+**注释里明写「不做类别猜测」**：条目没有 `fact` / `claim` / `veil` 字段，猜就是造。
+这一步是刻意的——`plans/V41_MASTER_PLAN.md` §2 的「三种声音」要的是分类，而分类必须由数据给，
+不能由这一层从正文里反推。所以这一批只做分级**声明**，不做分级**判断**。
+
+#### 8.4 专锁：`tests/wb-readstate-v2655.js`（28 项，两次自纠）
+
+- **A 段源码形态 7 条**：八态齐且值 = kebab 化且互不重名 / 三个空出口各自留痕且紧贴 `return ''` /
+  `catch` 有 `prev` 守卫（不覆盖 `STALE` 与 `UNSUPPORTED`）/ 过期判定四处锚点顺序 / 声明三条用法齐且旧口径已消失 /
+  导出面与 `FROZEN2800` 同源。
+- **B 段行为 10 条**：全文件读 UTF-8，**把唯一一行 `import('/scripts/world-info.js')` 换成 `Promise.resolve(__hostStub())`，
+  其余字节原样跑**——不抄第二份逻辑。六种出口真跑（no-selection / all-disabled / no-active / unsupported /
+  read-failed / stale）加 ready 与 idle 与触发关闭全量，最后一条断言六种状态两两不同。
+- **C 段接线 3 条**：`backstage` 剥注释后零 `hasSelection`（唯一调用点已删）/ 真调 `buildPromptSection` 且读 `readState()` /
+  非 ready 非 idle 必须进日志并带 `reason`。
+- **D 段负控制 8 条**：四条真破坏（把两个空出口合并、去掉 `prev` 守卫、把判定挪到投出之后、把 `STALE` 当 `READY`）+
+  四条两向（锚点漂移即红）。**8 条全部判红。**
+
+**自纠一（A5 判据的输入面比结论面宽）**：第一版把「旧口径已消失」写成扫整个文件，于是头注里那句
+「原来的写法是『世界观事实与约束』」把判据判红了——**注释解释为什么改，不等于 payload 里还有旧句**。
+修法：新增 `payloadOf(src)`，只从 `return `========== 已选世界书条目` 切到下一个反引号。
+教训：**判据的输入面必须与结论面同宽**，否则它抓的是历史遗留的叙述，不是当前行为。
+
+**自纠二（快照还原取到了孤儿对象）**：本锁会重设 `WA.worldbook` / `mainWin` / `store` / `backstage`，
+而挂载点只还原 `localStorage`、不还原 `WA`，所以锁自己收尾。第一版写 `global.WorldAxis || {}`，
+在首次装载前会拿到一个**孤儿对象**，还原就写进那个孤儿（实测症状：同进程连跑两次后 `worldbook` 仍是 object）；
+另有一处 `pass` / `fail` 是模块级变量没重置（实测症状：连跑两次 `pass` 累加到 56）。
+修法：`const WA = global.WorldAxis = global.WorldAxis || {}`、`runAll()` 开头 `pass = 0; fail = 0;`。
+重跑：同进程连跑两次稳定 28 项，退出时 `worldbook` 与 `mainWin` 都是 `undefined`（已还原）。
+口径照 v2.274.0：**锁跑完，世界就该回到它来时的样子。**
+
+#### 8.5 本轮最大的收获：升版清单的第六类构件
+
+上一轮记下的升版清单是「双真源 + 25 条白名单 + 4 个生成块」。这一批把三类红一次性撞出来：
+
+| 红 | 现场 | 定性 |
+|---|---|---|
+| `dead-export-gate` | 账本 version 停在 2.654.0 | **§1 升版时就漏了**（HEAD 就是 2.654.0） |
+| `ns-consumer-ledger-v2400` A10 | 账本 version 2.654.0 vs 真源 2.655.0 | 同类漏改 |
+| `module-registry-gate` | version 2.654.0 vs 现场 2.655.0 | 同类漏改，且它先挡住 `gen-gates-doc` |
+| `readings-v2106` B8/B9 | `reject-code-ledger` / `dead-export-ledger` 的 `_note` 末次版本词 | 同类漏改 |
+| `readings-v2106` 漂移 | 冻结快照 `tests/inventory-readings.json` 四数 | 账本改了快照必须跟 |
+
+**归因纪律**：不能凭印象改。先全仓数「2.654.0」出现处（27 处 evidence-ledger、16 处历史注释，多数不能改），
+再用 `git worktree add -f /tmp/wa-head HEAD` 拉干净基线对照——实测 `reject-code-gate` / `readings-v2106` /
+`module-registry-gate` 在基线**都是绿的**，所以这三把红全是我改动引起的，不是既有欠账；
+而 `dead-export-gate` 的账本 version 在 `git show HEAD:tests/dead-export-ledger.json` 里就是 `2.654.0`——
+那是真欠账。**两件事必须分开说，否则「修好了」与「本来就坏」会糊成一句。**
+
+另外两处真发现：
+
+- **`worldbook.hasSelection` 变成了 self-only**：删掉 `backstage._runInference` 里唯一调用点后，全仓只剩定义处、
+  导出列表、`run.js` 的 `FROZEN2800` 冻结串。账本已有 1401 条 self-only，删导出要删 1401 个成员，
+  故按仓库既有做法**冻结登记**（`--update`，diff 仅 +11/−3 行，`refs 0 / own 2`，advisory `dataOnly 1174→1175`）。
+- **`bad-mode` 是一条没入死表的拒收码**：§1 新增（`setBoundaryMode` 收到三档外值），`reject-code-ledger` 里没登记、
+  `tests/reject-v2780.js` 里没见证。补见证时有个坑：`trip()` 比的是数组里的字符串，必须显式取 `.reason`，
+  否则被 `readBack` 当对象过滤掉。补后见证 1215→1216。
+
+**第六类构件写完之后的补枪：`tools/version-consistency.js` 2 红。**
+
+写完文档顺手跑了一遍它（它不在八道门禁里，但 `tools/smart-runner.js` 的快闸挂着它），报 24 项中 2 红：
+
+- `tests/run.js` 入口钉版 `__wantPin293` 仍 `2.654.0`（工具注释里明写「升版时请同步修改」——它就是设计成会红的绊线）；
+- **39 台 `engines/player-*.js` 的 `VERSION` 仍 `2.654.0`**（工具 ⑦ 要求全等于 manifest，V38 那次升版也是 38 台一起跟）。
+
+实测确认这是升版欠账而不是我改坏的：两条都指向「§1 升到 2.655.0 时没跟到底」。处置：39 个文件里 38 个有该行（第 39 台没有 VERSION 行，工具不把它算进这一条），
+连同 `__wantPin293` 一起改到 `2.655.0`，重跑 **通过 24 项 / 全部锚点与 manifest 同步**。
+连带复跑 `exv36-v2623`（447 项，它拿 manifest 当期望值）、`v40-op11` / `op12` / `ex13-op09`、`player-readfeel-v2641`、`dup-decl-gate`、`field-liveness-gate` 全绿。
+
+⇒ 升版清单再补一行：**＋ 39 台玩家面引擎 `VERSION` ＋ `run.js` 的入口钉版**。
+更准确的说法不是「七类构件」，而是：**凡是把版本号写成字面量的地方，都要能被一条工具列全**。
+`tools/version-consistency.js` 就是那份清单本身——所以升版后该跑的**第一件事是跑它**，而不是等回归。
+
+⇒ 写进 `plans/V41_MASTER_PLAN.md` §3：**升版清单 = 双真源 + 25 条白名单 + 4 个生成块 + 五本账本 version + 一份读数快照。**
+判定方法也一并写进去：**不能凭印象改，先数出现处，再拉 HEAD 基线对照。**
+
+#### 8.6 这一批跑过的门禁（读数留证）
+
+| 门禁 | 读数 |
+|---|---|
+| `readings-v2106` | 61 项 pass；`refs 16477 / members 7931 / dead 2557 / dataOnly 1175` |
+| `reject-code-gate` | pass；见证 1216 |
+| `ns-consumer-ledger-v2400` | 72 项 pass |
+| `module-registry-gate` | 文件 778 / 命名空间 786 / 装载期边 764 / 硬边 0 / 调用期引用 1195 / 结构问题 32 |
+| `dead-export-gate` | dead 2557 · uiDead 6 · dataOnly 1175 |
+| `test-surface-gate` | 889 / 796 / 886（测试面 +2，孤儿 3 个已豁免） |
+| `orphan-lock-v2750` | pass |
+| `user-face-v2646` | 29 项 pass（`CHANGELOG` 无内部术语、当前版本恰一节、正文 ≥ 5 行） |
+| `gen-error-codes --write/--check` | 2161 码（见证 1158 / 死表 59 / 基线 944），`--check` rc=0 |
+| `gen-gates-doc --write/--check` | 8 道现场跑过；读数表全部跟位；`--check` rc=0（快门禁 7 道） |
+
+对照组：除了上述五把，另有 **10 把触碰 `worldbook` 的既有锁**（`wb-greengate-v2568` 27 条 / `one-way-gate-v2655` 22 条等）
+全部 pass——说明改源码形态没有破坏既有断言。`wb-greengate-v2568` 的 `D4`（正则钉 `activationOf(entry, text, overrides[entry.id])`）
+与 `D5`（无头环境必须 `strictEqual(sec, '')`）是本轮**刻意保留原样**的两处，因为改动点不在它们身上。
+
+#### 8.7 边界（这一批交到哪里）
+
+- **交付的是第一层：读取状态 + 分级声明**。`engines/wb-index.js` / `engines/wb-constraints.js` 仍是零行，
+  C1–C11 一条未写。
+- **不做类别猜测**：条目没有 `fact` / `claim` / `veil` 字段，这一层只声明读法，不判断类别。
+- **不新增任何事实来源**：八态描述的是「这次读到了什么」，不产生新的可投内容。
+- **全量回归仍未跑**（同机另有两个项目在全量，启动权在用户）——本轮所有读数都是单把单跑得来的。
+
+### 九、§2 第二批：世界书候选层 C1–C11（同一版第三批）
+
+#### 9.1 起点：上一批治的是「读到了没有」，这一批治「读到之后有没有被改过」
+
+第一批把「这轮没世界书」拆成了六种空。但拆完之后发现，真投出去的那段文本自己不可信：
+
+- `loadCurrentEntries` 的映射面写的是 `String(entry.content || '').trim()` —— **读的那一刻就把原文修剪了**。
+  于是「投出去的与作者写的一字不差」在读数上永久不可证：首尾空白、段尾换行、全角空格，差在哪没有任何地方记着。
+- 位置四字段（`order` / `position` / `depth` / `role`）**一个都没带出来**。顺序是宿主的语义，读完就丢；
+  面板里问「这条排第几」只能回答「不知道」—— 而那不是「宿主没说」，是「我们没记」。
+- `getEntryTitle` 在无 `comment` 时回落到 **keys 拼接**，再回落到 **正文前 40 字**。
+  后果是身份与命中条件同形：这次避开了「珞珈」这个键的那条，和没避开的那条，标题上一模一样。
+
+三条同源：**候选层的原料在读入口就被加工成了结论**。
+
+#### 9.2 两个新引擎（都只读）
+
+`engines/wb-index.js`（167 行）：给读到的条目建一份**只读索引**。`verbatim` 不 trim；FNV-1a 做「同一份文本」的锚；
+`source` 只认世界书、没书名如实记 `world-name-absent`（读 `worldRaw`，**不读带「未知世界书」兜底的 `world`**）；
+`identity` 只认 `comment` / `character`；位置四字段全走 `pick()`（`undefined` / `null` / `''` 一律 `null`，不补 0）。
+四个读口：`verbatimOf` / `positionOf` / `identityOf` / `sourceOf`。口径一句话：
+**`null` = 索引不认识这条；`''` = 认识它、它本来就是空的** —— 这两件事同形，往后每次补数据都会补错。
+
+`engines/wb-constraints.js`（122 行）：四种声音 `fact` / `claim` / `veiled` / `unspecified`，
+标记只认**括号形态**（`[claim]` / `【veiled】` / `（fact）`），`voiceOf()` 只读 `entry.voice` 与 `comment` 开头，
+注释里写明「**绝不从正文猜类别**」。两帧各有名字：`设定帧` / `近期正文`，`frameOf('nope')` 回 `null` —— 不编名字。
+
+#### 9.3 `worldbook.js` 五处改造
+
+① `getEntryTitle`：comment → character → `条目 <uid>`，**去掉 keys 与正文回落**；
+② 映射面：加 `worldRaw`、`content` 不 trim、带出 `comment` / `character` / 四位置字段 / `voice`；
+③ 新增 `titleOf` / `worldOf` / `bodyOf` / `composeEntries`：正文用逐字、标题只认身份、三声分道；
+④ `buildPromptSection`：建索引 + 分道组装，读数带出 `verbatim / claim / veiled / unclassified`；
+⑤ payload 加一行帧名。
+
+分道口径：`main` 走正文块（fact 与 unspecified 同路，**未声明就走旧路**）；`claim` 进「语气候选」只出标题（借语气、不当事实）；
+`veiled` 进「此处是空白」只出标题（禁止填空）。两段都只写 `世界 / 标题`，**正文一个字不投**。
+
+#### 9.4 首跑 4 红，根因不是测试写错，是一个真缺口
+
+判据锁首次跑：32 通过 / 4 失败（B6 / B7 / B9 / C-2）。四条全部指向同一件事 —— **条目未命中时不建索引**。
+代码里 `if (!selectedEntries.length) { noteRead(NO_ACTIVE); return ''; }` 在**建索引之前**就返回了，
+于是「一条都没命中」的轮次里 `previewActivation` 拿不到位置，如实显示成「位置未知」。
+
+这不是测试构造问题，是产品面写错了一件事：**索引此前跟着「这一轮注入了哪几条」走，而它应该跟着「读到了哪些条目」走**。
+修法：把建索引下沉到 `seedEntries()`（**缓存变 = 索引变**），`buildPromptSection` 里只读 `stat()`，不再建第二份。
+两份真源就是下一个「读数对不上」的来源。同批还修了测试侧三处：claim / veiled 条目的命中键**不该带声明标记**
+（键是命中条件，不是身份），以及 B9 的 `scanText` 没命中任何键就断言注入顺序 —— 那是在断言一件没发生的事。
+
+#### 9.5 同一条病第二次：注释里的旧口径会污染判据
+
+第一批时把帧名写进段头 `（设定帧 · 作者设定 · 非正文事实）`，`wb-readstate-v2655` 立刻双红（A5 / B5）——
+段头那行是**既有契约的字面量**，专锁按它认声明面。修法是把帧名挪到单独一行，段头一字不动。
+
+第二批又踩一次，形态不同：D7 负控制的变异样本 `SRC.replace('（作者设定 · 非正文事实）', ...)` **同时命中了注释里的同名串**，
+而 `payloadOf()` 从 `return `==========` 切起、注释在切片之前 ⇒ 变异在判据输入面之外生效，判据「咬不动」。
+修法不是改判据，是**让注释不再含有被测字面量本身**（拆成「作者设定 / 非正文事实 两个词都在里面」）。
+
+两次同源，写进本仓口径：**判据的输入面必须与结论面同宽**。注释、字符串、测试样本里出现结论字面量，
+都是「变异样本改了不该改的地方」或「判据扫了不该扫的地方」的种子。
+
+#### 9.6 接线与账本跟位（全部现场跑出来）
+
+- 装载面两处（`index.js` 的 `LOAD_ORDER` 与 `tests/run.js` 的 `const LOAD`）各加两个新引擎，且**早于** `worldbook.js`。
+- `module-registry-gate --update`：文件 778 → **780**，命名空间 786 → **788**，装载期边 766，调用期引用 1199。
+- `module-cycle-gate`：ns 面漂移从 2（`wbIndex` / `wbConstraints` static-only）→ **0**，全面 26 项读数全绿。
+- 出口面契约：两个新名字空间登记进 `engines/tool-diag-tables.js` 的出口表后，契约串 45866 → **45957**，
+  `FROZEN2800` 逐字回填（取证：从 run.js 取回串与产物逐字节相等）。
+- 死子面：**零新增**（dead 2557 / uiDead 6）。中途一度冒两条 `wbConstraints.stripMarker` / `.route`（self-only），
+  查下来是 `worldbook.js` 用 `const C = WA.wbConstraints` 局部别名调用，静态面看不见那两个读点 ——
+  **修的是调用写法（改为直读形态），不是往账本里记两条「允许的死子」**。这是本轮第三条同源教训：
+  扫描器看窄了，不能拿账本去补；账本记的应该是「裁决」，不是「扫描器的盲区」。
+- 读数快照：`refs 16477 → 16499`、`namespaces 806 → 808`、`members 7931 → 7946`、`deadInTestsOnly 668`、
+  `dead 2557`、`uiDead 6`、`dataOnly 1175 → 1180`（五个新增全是常量面：两个 `VERSION`、`SOURCE_KINDS`、`VOICES`、`FRAMES`，零产品读是正当的）。
+- `test-surface-gate`：测试文件面 **890**（+1，新锁可达），孤儿 3 个均已豁免。
+- `tools/version-consistency.js`：24 项通过（39 台玩家面引擎已在上批跟位）。
+
+#### 9.7 专锁：`tests/wb-constraint-gate-v2655.js`（36 项）
+
+A 段 11 条静态（逐字 / 永不落账 / keys 不认人 / stale 先留痕 / 未知≠没有 / claim 分道 / veiled 只出标题 / 两帧各有名 /
+位置不补默认值 / 来源两类 / 标题无正文截断）；B 段 11 条**真跑真源码**（宿主那行导入换桩、其余字节原样）；
+C 段 3 条接线（两处装载面各恰一处且早于 worldbook / 分道读数真的出现 / 帧标签带 `worldbookSection &&` 守卫）；
+D 段 11 条负控制（每条一个变异样本，**必须判红**）。首跑 4 红，全修后 36/36。
+
+已挂进 `tests/run.js` 聚合器（`v2.655.0（V41 §2）：世界书候选层 —— 逐字 / 身份 / 位置 / 三声分道`），不加豁免表。
+
+#### 9.8 这一批跑过的门禁（现场读数）
+
+| 门禁 | 读数 |
+|---|---|
+| `wb-constraint-gate-v2655` | 36 项全绿 |
+| `wb-greengate-v2568` | 27 条 pass（未受影响） |
+| `wb-readstate-v2655` | 28 项全绿（未受影响） |
+| `one-way-gate-v2655` | 22 项 pass（未受影响） |
+| `module-cycle-gate` | ns 面漂移 0 / 未提供 0 / 环 无 |
+| `dead-export-gate` | dead 2557 · uiDead 6 · dataOnly 1180（零新增） |
+| `test-surface-gate` | 890 / 797 / 887 |
+| `tools/ledger-audit.js` | 全绿（含 export-contract 逐字一致） |
+| `tools/sync-hardcoded.js` | readingsDrift [] / ledgerDrift [] |
+
+#### 9.9 边界
+
+- **不做类别猜测**：索引不判断一条设定是事实还是传闻，只如实存下作者写下的声明。没写标记的条目**走旧路**。
+- **不改宿主数据**：零写口，不写条目、不写盘、不改选择。`indexEntries()` 整份替换，不增量。
+- **索引建不起来照投**：读数不是闸门——判据抓得严、产品放得宽，这条口径这一批继续守。
+- **本节读数全是单把单跑得来的**；整趟全量回归的读数见下一节（收尾两趟真跑，第一趟 23 红逐条归因，第二趟起终局趟）。
+
+### 十、全量回归两趟：一次误判 + 三类「记录没跟」
+
+#### 10.1 起点
+
+§2 第二批的判据锁刚跑通（36/36），三把既有锁复跑全绿，新锁已挂进 `tests/run.js`。
+**全量一趟还没跑过** —— 也就是说，此前所有「绿」都是单把单跑得来的，而单把单跑看不见
+「别的节把前提改了」「别的锁读了同一份状态」这两类事。这一节记的就是这两类事。
+
+#### 10.2 第一趟：23 红，逐条归因
+
+第一趟（隔离目录 `/tmp/worldaxis-regression-4Xisfa`）跑到 206 节时已积累 23 红。逐条读失败行，
+归因下来只有**三类**，没有一条是「功能坏了」：
+
+| 类 | 表现 | 真因 |
+|---|---|---|
+| ① 前提没建 | `inject-vis-v2580` 缺五个源；`explain-v2900` / `switch-matrix-v2910` / `settle-v2841` 同款 | §1 的三档边界开关**默认档是 `facts`**，会抑掉「长线伏笔 / 因果结算 / 暗线阶梯 / 该来的事 / 说好的事 / 悬念簿」六类块。任何「开关开 ⇒ 产物进 payload」形态的断言，在这六个源上恒假 |
+| ② 记录没跟 | `module-cycle-gate-v2107` / `opv29-z1-04` / `settle-v2830` 的四数失配 | 账本 `--update` 之后下游锁里的字面量没跟（766/1199/780/773 一组） |
+| ③ 清单没跟 | `reject-recovery-lock-v2192` 的 B3/B4/C4 | §1 新增的拒收码 `bad-mode` 只跟着生成物走，**没进 `REJECT_FACE` 冻结快照** |
+
+修法一律是「建前提 / 跟位 / 补清单」，**没有一处放宽判据**。
+①的处置是让 `seedStore()` 显式把档位落到 `facts+hints`（走产品自己的存储键，不 mock 判据）；
+②的处置是四处字面量跟位（含 `760+5396=6156` 当场核对恒等式）；
+③的处置是把 `bad-mode` 按现场复算补进面快照，并在同批跟位 `opv29-z1-09` 的三面计数 1894 → 1895。
+逐条单跑复核：`explain` rc=0 / `switch-matrix` 73 / `settle-v2841` 20 / `settle-v2830` 20 /
+`inject-vis-v2580` 10 / `module-cycle-gate-v2107` 65 / `reject-recovery-lock-v2192` 227 / `opv29-z1-09` 19。
+
+#### 10.3 第二趟：一条被我误判成「挂死」的节
+
+第二趟（`/tmp/worldaxis-regression-JG0srT`）跑到 428 节时卡在
+`v2.301.0 (V11 EXV11-9) 端到端验收矩阵`，日志五分钟不动、CPU 百分比读成 0.0、RSS 1.7 G。
+我据此把它判成死锁并 `kill -9` 掉，另起一轮单跑定性 —— **判错了**：
+
+- `ps -o time=`（累计 CPU 时间）一直在涨：45s → 1:22 → 3:53 → 7:38 → 8:00；
+- 单跑这一节**最终 rc=0**，读数是 `7 pass / 0 fail`，总耗时约 **13 分钟**；
+- 慢的原因不是锁写得差，而是它 `require` 十八把 V11 锁、每把都要把 `ui/panel.js`（数兆）与
+  全部注入源读一遍再对账；内存涨到 1 G 后 GC 抖动，看起来就像停住。
+
+教训（本轮最值钱的一条）：**「日志不动」不等于「进程不动」**。
+判定挂死至少要两条证据：累计 CPU 时间不涨 **且** RSS 稳定；只看 `%CPU`（它是生命周期平均值，
+在本机这种 etime 被系统时钟弄坏的环境里恒读 0.0）会被自己的读数骗。
+连带影响：第二趟的 428 节之后没有读数，终局趟必须从头重跑。
+
+#### 10.4 第三类红的另一种形态：证据索引过期
+
+第一趟没跑到、第二趟跑到的 `q9-evidence-ledger-v2226` 四红（B9b/C6/C6b/C4b）是同一件事：
+`tests/evidence-ledger.json` 里 20 条 `stale[sha-changed]`、3 条未登记文件、以及账本 version
+还停在 `2.654.0`。处置是 `node tools/evidence-index.js --write` 重建（886 条，`--check` 归零），
+不手改任何一条 —— 这份账本的口径是「六栏全部现场复算，记录里不存第二真源」。
+
+#### 10.5 跟位账目（本轮新增/变更的字面量）
+
+| 位置 | 变迁 |
+|---|---|
+| `REJECT_FACE` 冻结面 | 1894 → **1895**（+`bad-mode`） |
+| `tests/opv29-z1-09-v2529.js` A6 | 1894/159/107 → **1895**/159/107 |
+| `tests/evidence-ledger.json` | 重建，886 条 / stale 0 |
+| `module-cycle` 四数 | 766 / 1199 / 780 / 773（前一轮已跟，本批复核未动） |
+| `export_contract` 冻结串 | 45957 字符（`chars == frozenChars`，drift 0） |
+
+#### 10.5b 终局趟之前又收掉的一批（全是「合格线 / 基线 / 版本面没跟」）
+
+第三趟跑到 379 节之后才现形的一批，共十处字面量，逐条都是同一形态：
+
+| 位置 | 变迁 | 真因 |
+|---|---|---|
+| `settings-lanes-v2262` A3/C4/C8/N2 | 34→36 / 28→29 / 28→29 / `<4`→`<5` / 4→5 | §1 在设置页新增「边界开关」一段：源码两副面孔（正常渲染 + 兜底分支）、运行时一段，落在 story 动线 |
+| `segment-extract-v2400` 五处 | `BASE_SECTION_CC` 500→503、`BASE_TEST_FILES` 886→890、`BASE_PANEL_LINES` 20266→20269、`BASE_PANEL_FILE_LINES` 17606→17609、A11 阈值 1316→1286 | run.js 真挂了三节（V41 三把锁）、panel/settings 真长了三行、run.js +30 行 |
+| `opv29-z6-13` + `tools/phrase-coverage.js` | 扫描面 2160→2161、在用 2101→2102、裸码 231→229、达标线 87.6→87.7（1629 / 1858） | `bad-mode` 落地；两枚码接上簇命中（抬线不降线） |
+| `opv29-z1-05` A3 | 2037→2041 | 设置页四个新控件（三档单选 + 保存按钮 + 读数行 + 兜底行） |
+| `opv29-z1-07` A2 / A4a | 2939→2950 / 806→808 | 三张表补登键名、两批引擎的导出面登记 |
+| `opv29-z1-11` engMax | 1234→1252 | `backstage` 加「设定帧」一行帧标签与其条件判断（+18 行；协议表仍在 protocols 里，拆段收益没被吃掉） |
+| `opv29-z3-18` + `plans/V29_MASTER_PLAN.md` | tests 884→887 / engines 735→737 / 装载边 764→766 / backstage 86K→87K / 内联码 2160→2161 / 见证 1157→1158 | 计划表「组读数」是手填快照，工具 `plan-readings` 把每一行连到一条现场命令 |
+| `opv29-z5-27` | `plans/V29_LEDGER.json` 与 `tests/consumer-ledger.json` 的 version 2.654.0→2.655.0 | 升版时漏跟两本账（版本面只认一种值） |
+| `reconcile-v40-v2654` | 账本四数 780/788/766/1199、契约 45,957（ns 712 / 读口 3922）、拒收三账 795/2161/1216 | V40 计划书的读数是交付**当时**的现场；按本仓口径**不改历史段**，在文末追加「v2.655.0 重算」段（对账器口径是「取最后一条」） |
+| `gates-doc-gen-v2400` | `docs/gates.md` 重生成 | export-contract 那一行的读数从 `710 / 3912 / 45841` 走到 `712 / 3922 / 45957` |
+| `wb-readstate-v2655` A6 | 判据收窄：只钉「有消费者的名字」 | `READ_STATUS` 是内部枚举、外部零消费者；契约面按「被引用」生成 ⇒ 它不在契约面是**正确**的。上一版判据比结论面宽（第四条同源教训的变体） |
+
+第四条同源教训：**「合格线」本身也是要被维护的读数。**
+达标线、行数基线、文件面计数、契约字符数、版本面 —— 它们不是判据，是把判据钉在某个历史现场的**钉子**。
+钉子没跟着现场走，红的是钉子，不是功能；而修法必须写清「这次涨的是什么」，否则下一个读的人分不清
+「真的长了」与「有人把数字涂绿了」。
+
+#### 10.6 边界
+
+- **本节的终局读数只认终局趟（第四趟，489 节）**：前几趟的红是「修之前的读数」，既有价值（用于归因），
+  没有验收价值。凡在本节出现的「绿」，都是修完之后单跑 + 终局趟两处同时成立才算。
+- **`v11-master-matrix` 的 13 分钟没有动**：它慢是结构性的（十八把锁各自重读全文），
+  本轮只把它记下来，不在这轮改它的取数方式 —— 改它会动到「每把锁独立复算」这条口径。
+- **`bad-mode` 的补登记没有顺带改规则表**：它的分词由既有 `bad` 词族收住（实测 `via:'rule'`），
+  按本仓纪律**不写 `OVERRIDES`**（重复登记会让 A8 与规则表打架）。
+
+#### 10.7 终局读数（唯一验收）
+
+`node tests/run.js`，隔离树 `/tmp/worldaxis-regression-luzQnn`：
+
+| 项 | 读数 | 取证 |
+|---|---|---|
+| 节数 | **489** | `completed-sections.jsonl` 行数 |
+| 判据 | **28,996 通 / 0 败** | `result.json.summary` |
+| 退出码 | **0** | `result.json.code` |
+| 全量标记 | `fullRun: true` · `unchanged: true` · `status: "passed"` | 同上 |
+| 源码摘要 | `4f371b07b3f65d373426c14a4121445bd60db27f0abfce17df6e2cb4b66caf2d` | `result.json.sourceDigest`（＝本轮代码树） |
+| 末节 | 「v2.655.0（V41 §2）：世界书读取状态机 —— 六种出口各说各话」 | `lastCompletedSection` |
+
+三趟中途读数（23 红 / 18 红 / 2 红）与红表已写进 `plans/V40_DELIVERY.md` 第六节，
+并明写「不拿它们冒充验收」。终局趟的源码摘要覆盖了此前全部改动；趟内没有再改过文件。

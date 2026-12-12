@@ -58,6 +58,41 @@
   }
 
   /**
+   * v2.655.0（V41）边界开关设置面：插件要不要把账喂给模型。
+   *   三条口径照构画（ST-SevenDaysCal，`createLedgerInjectionController` 那一家）：
+   *     ① 开关做成**档位**而不是 checkbox ——「影响多少」本来就不是二值；构画按源逐个开，
+   *        本仓的源有 180 个，逐源开关等于不给开关，故按「投什么」分三档；
+   *     ② 关掉 ≠ 插件不跑：账照记、面板照显示、存档照写，只是不往提示里投字。
+   *        这一句必须写在页面上，否则玩家会把自己看到的账当成模型知道的账；
+   *     ③ 保存后回显**本轮真读数**（echo）。构画把这一点做成 `get echo(){}`，
+   *        本仓照抄：开关的代价当场可见，否则又是一次「点了不知道有没有用」。
+   */
+  function boundaryBlockHtml() {
+    const inj = WA.render;
+    if (!inj || typeof inj.boundaryMode !== 'function') {
+      return '<div class="wa-sec" data-wa-lane="story" data-wa-sec="边界开关">边界开关</div><div class="wa-dim">注入模块未加载（render/inject.js 缺席）：开关不可用，此时注入按原行为执行。</div>';
+    }
+    const mode = inj.boundaryMode();
+    const labels = (typeof inj.boundaryLabels === 'function') ? inj.boundaryLabels() : [];
+    const echo = (typeof inj.boundaryEcho === 'function') ? inj.boundaryEcho() : null;
+    const echoTxt = (!echo || !echo.mode)
+      ? '（还没跑过一轮，暂无本轮读数）'
+      : ('本轮档位 ' + echo.mode + '：投 ' + echo.supplied.length + ' 源 / 抑制 ' + echo.suppressed.length
+        + ' 源' + (echo.cleared ? ' / 已清槽 ' + echo.cleared + ' 个' : ''));
+    return `
+      <div class="wa-sec" data-wa-lane="story" data-wa-sec="边界开关">边界开关<span class="wa-dim">（插件要不要把账喂给正文；正文永远是唯一事实源）</span></div>
+      <div class="wa-set-row"><span>影响程度</span><select id="wa-bd-mode" class="wa-input" title="插件对生成的影响程度：关 = 只读账房，事实 = 只投已发生的，事实与暗线 = 额外投方向感">
+        <option value="off" ${mode === 'off' ? 'selected' : ''}>关 · 只读账房（一条都不投，账照记，面板照显示）</option>
+        <option value="facts" ${mode === 'facts' ? 'selected' : ''}>事实供给（默认 · 只投已经发生过的事）</option>
+        <option value="facts+hints" ${mode === 'facts+hints' ? 'selected' : ''}>事实与暗线（额外投尚未发生 / 待兑现的方向感）</option>
+      </select></div>
+      <button class="wa-btn" id="wa-bd-save">保存边界开关</button>
+      <div id="wa-bd-out" class="wa-out"></div>
+      <div class="wa-dim" id="wa-bd-echo">${esc(echoTxt)}</div>
+      <div class="wa-dim">关掉不会停掉插件：账本、面板、存档照旧，只是不再往提示里投字。属于「尚未发生」的 ${labels.length} 类（${esc(labels.join(' / '))}）只在第三档投。</div>`;
+  }
+
+  /**
    * v2.129.0（缝合 A1–A10）: 十引擎总开关面板。
    *   治的病：这十个引擎的 `enabled` 默认都是 false，而全仓**零 UI 入口** ——
    *   能力已落盘、也各接了读者，用户却一个都开不了（等同不可用）。
@@ -1270,6 +1305,7 @@
         ${snapshotDiffHtml()}
         ${payoffLedgerHtml()}
         ${styleBlockHtml()}
+      ${boundaryBlockHtml()}
         ${switchBlockHtml()}`;
     },
     bind(panelEl) {
@@ -1978,6 +2014,28 @@
       //      （老用户凭空多约束 = 静默行为变更，故默认关），因此「保存成功了但正文没变」
       //      是这个面最可能被问的问题。不回显这一句，用户只会得到与 v2.38.0 `echoes`
       //      复选框「点了零效果」完全同形的体验——本版新增出口不得再犯该型病。
+      // v2.655.0（V41）: 边界开关保存出口。与上面 stSave 同规格（写失败不报成功 /
+      //   归因话术复用 whyTxt / 失败明说改动未落盘），另加一条本块独有的：
+      //   **成功时回显这一轮真读数**。开关的价值全在「投了没有、投了几条」，
+      //   只回一句「已保存」等于让玩家自己猜它到底影响没影响。
+      const bdSave = byId('wa-bd-save');
+      if (bdSave) bdSave.onclick = function () {
+        const o = byId('wa-bd-out');
+        if (!WA.render || typeof WA.render.setBoundaryMode !== 'function') {
+          if (o) o.textContent = '✗ 保存失败：注入模块未加载（render/inject.js）';
+          return;
+        }
+        const w = WA.render.setBoundaryMode(byId('wa-bd-mode').value);
+        if (!o) return;
+        if (!w || w.ok !== true) {
+          o.textContent = '✗ 保存失败：' + whyTxt(w && w.reason) + '（改动未落盘）';
+          return;
+        }
+        const ec = (typeof WA.render.boundaryEcho === 'function') ? WA.render.boundaryEcho() : null;
+        o.textContent = '✓ 已保存：' + w.mode
+          + (w.mode === 'off' ? '（已清空上一轮注入；账照记，只是不投）' : '')
+          + (ec && ec.mode ? '｜本轮读数：投 ' + ec.supplied.length + ' 源 / 抑制 ' + ec.suppressed.length + ' 源' : '');
+      };
       const stSave = byId('wa-st-save');
       if (stSave) stSave.onclick = function () {
         const o = byId('wa-st-out');

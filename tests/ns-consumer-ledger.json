@@ -15,7 +15,7 @@
     "④ 本账本的键集与门禁 deadNs 读数双向一致：门禁多一个 → 未定性；账本多一个 → 过期登记。",
     "⑤ pending-wire 是**有时限**的定性：只用于「缝合件已入库、接线是下一步」的中间态。若某条 pending-wire 超过一个版本周期仍无人读，必须改判 stale（进 dead-export-ledger）或补消费点，不许靠改 evidence 文字续命。"
   ],
-  "version": "2.654.0",
+  "version": "2.655.0",
   "entries": {
     "LEAK_THRESHOLD": {
       "cls": "gate-selfwitness",
@@ -270,5 +270,5 @@
       "recompute": "grep -rn 'WA.consequenceInterest' engines core ui render tests | head"
     }
   },
-  "_noteSuffix": " v2.619.0：版本面跟真源 index.js:VERSION 同升；V31 的 21 台（rx-scan/rx-kit/18 台/rx-craft-brief）都属于产品面与测试面**真读**的接口，故不入本表（本表只登记「产品面不读、为诊断复算而暴露」的成员）。"
+  "_noteSuffix": " v2.619.0：版本面跟真源 index.js:VERSION 同升；V31 的 21 台（rx-scan/rx-kit/18 台/rx-craft-brief）都属于产品面与测试面**真读**的接口，故不入本表（本表只登记「产品面不读、为诊断复算而暴露」的成员）。 v2.655.0（R341 收口 · V41 §2 第一批）：版本面跟真源 index.js:VERSION 同升。导出面净变化 = worldbook 新增 readState / READ_STATUS 两个成员 —— readState 被 engines/backstage.js 真读（产品读点，不进本表），READ_STATUS 是数据面常量（dead-export 按 dataOnly 记账）；本表只登记「产品面不读、为诊断复算而暴露」的函数成员，故 entries 42 条一条未增未减，零读 ns 面不动。"
 }

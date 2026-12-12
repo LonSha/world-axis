@@ -1,15 +1,15 @@
 # WorldAxis 拒收码手册（自动生成：`node tools/gen-error-codes.js`）
 
-> 台账 version：`2.654.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
+> 台账 version：`2.655.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2160** 个内联拒收码：见证 1157 / 死表 59 / 基线 944
+共 **2161** 个内联拒收码：见证 1158 / 死表 59 / 基线 944
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
 **基线**=存量未分类（新增未分类码即红灯）。
 
-## 见证（可执行）（1157）
+## 见证（可执行）（1158）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -165,6 +165,7 @@
 | `bad-mark` | engines/mass-memory.js, engines/stranger-face.js | V39 EXV39-11：陌生人脸的自由文本记号 ⇒ bad-mark（记号是封闭表） |
 | `bad-medium` | engines/record-decay.js | V39 EXV39-05：记载衰减对不认识的载体（bamboo）⇒ bad-medium（不默认成纸） |
 | `bad-minutes` | engines/difficulty.js, engines/time-density.js, engines/weather.js, engines/world.js | V39 EXV39-15：时间密度的时长不可信 ⇒ bad-minutes |
+| `bad-mode` | render/inject.js | V41 §1：边界开关写入口收到 off / facts / facts+hints 以外的值 ⇒ 拒收 bad-mode 并带回 got（不静默回落默认档） |
 | `bad-motive` | engines/rumor.js | rumor.relay 传四值以外的动机 ⇒ 拒收（不静默当 honest，v2.96.0 X3） |
 | `bad-need` | engines/act.js, engines/gauge.js | act.add：写了资源却没给量 ⇒ 必要条件不完整（B1） |
 | `bad-needs` | engines/org.js | org.parseNeeds：档位词表外的词不猜、不回落，照实拒收（B5） |
@@ -1163,7 +1164,7 @@
 | `window-too-short` | engines/plan.js, engines/world.js | world.canBeAt：窗口容不下这件事 ⇒ 报短多少，不硬塞（B2） |
 | `world-missing` | engines/act.js, engines/action-desk-routes.js, engines/intel.js, engines/weather.js | travelOf 在 world 未装载时 |
 | `worn-out` | engines/gear.js | EXP-2：这一件已耗尽 ⇒ 如实报 worn-out（不静默当一次成功使用）—— 与「没持有」分列：一个要修、一个要拿回来 |
-| `write-failed` | core/settings-bus.js, engines/appointment.js, engines/arc-phase.js, engines/checkpoints.js, engines/consequence-schedule.js, engines/floor-settle.js, engines/gen-gate.js, engines/interlude.js, engines/letter-post.js, engines/life.js, engines/playtime.js, engines/preset-world.js, engines/relation-graph.js, engines/rule-pack.js, engines/settings-desk.js, engines/thread-anchor.js, engines/thread-merge-guard.js, engines/thread-sprout.js, engines/trust-repair.js, engines/wb-inject.js, engines/world-snapshot.js, engines/worldbook.js | life.tick：游标落盘时 setItem 抛错 ⇒ 吞成 write-failed 并如实进返回值（不假装落盘成功，也不让异常穿出去把调用方搞挂；v2.132.0 O19） |
+| `write-failed` | core/settings-bus.js, engines/appointment.js, engines/arc-phase.js, engines/checkpoints.js, engines/consequence-schedule.js, engines/floor-settle.js, engines/gen-gate.js, engines/interlude.js, engines/letter-post.js, engines/life.js, engines/playtime.js, engines/preset-world.js, engines/relation-graph.js, engines/rule-pack.js, engines/settings-desk.js, engines/thread-anchor.js, engines/thread-merge-guard.js, engines/thread-sprout.js, engines/trust-repair.js, engines/wb-inject.js, engines/world-snapshot.js, engines/worldbook.js, render/inject.js | life.tick：游标落盘时 setItem 抛错 ⇒ 吞成 write-failed 并如实进返回值（不假装落盘成功，也不让异常穿出去把调用方搞挂；v2.132.0 O19） |
 | `write-threw` | engines/anonymous-mass.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/populate.js, engines/protagonist-gravity.js, engines/record-decay.js, engines/rumor-weather.js, engines/settings-desk.js, engines/stranger-face.js, engines/testimony-drift.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | EXV7-9：写口抛错由 safe() 吞住并逐笔记 write-threw（整批不中断，也不吞成「播种成功」） |
 | `write-unverified` | engines/settings-desk.js | 设置面台：写成功但读回不符 ⇒ 明说没存住（写成功 ≠ 存住了） |
 | `writes-absent` | engines/populate.js | EXV7-9：写口缺席（摘掉 world.addRoad）⇒ writes-absent 且 missing 点名 addRoad（拒绝在半套写面上播种） |
@@ -1828,7 +1829,7 @@
 | `no-slot-available` | engines/labor-schedule.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-snapshot` | engines/world-briefing.js, render/inject.js, ui/panel-fold.js, ui/panel-nav.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-stale-subkeys` | core/settings-bus.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `no-storage` | core/settings-bus.js, engines/checkpoints.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `no-storage` | core/settings-bus.js, engines/checkpoints.js, render/inject.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-such-unit` | engines/family.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-terms` | ui/assistant.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-th` | engines/outline-inject.js, engines/wb-inject.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |

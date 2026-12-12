@@ -129,6 +129,16 @@ function seed(WA) {
   //   而 longline 本身确实已归 visibility-off。计数不动不是实现错，是本锁没把前提钉住。
   //   复位值取 0（= 不限），与引擎语义一致：本锁治的是可见性与失败归因，不是预算裁决。
   if (WA.backstage && WA.backstage.setSettings) WA.backstage.setSettings({ injectBudget: 0 });
+  // v2.655.0 跟位（V41 §1）：**边界档位也须显式复位**（与 people / factions / lastInjection /
+  //   injectBudget 同族）。病灶（全量回归实测）：§1 的三档闸门在可见性**之后**又按档位过滤，
+  //   默认 `facts` 抑掉「尚未发生 / 待兑现」六类块（长线伏笔 / 因果结算 / 暗线阶梯 / 该来的事 /
+  //   说好的事 / 悬念簿）。于是 longline 已开可见、buildBlock 也真出了内容，却被归成
+  //   `no-content` ⇒ B1 恒假、N3 跟着红。复位到 `facts+hints`：本锁治的是可见性与失败归因，
+  //   不是档位裁决（口径一个字不放宽，前提自己建）。
+  try {
+    const st = (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null;
+    if (st && typeof st.setItem === 'function') st.setItem('worldaxis_boundary_mode_v1', 'facts+hints');
+  } catch (e) {}
   WA.render.SOURCES.forEach(function (k) { WA.render.setVisibility(k, true); });
 }
 function inject(WA) { WA.render.applyInjections({ injections: [] }); return WA.store.get().lastInjection; }

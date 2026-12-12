@@ -134,6 +134,14 @@ function seed(WA) {
     // 长线伏笔：已过承诺时刻 ⇒ buildBlock 出内容 ⇒ 模块开时**真落地**（正样本）
     d.memory.foreshadows = [{ id: 'f-v2910', content: '<<TOK-V2910>>', status: 'waiting', dueAt: 1 }];
   }, 'switch-matrix-v2910:seed');
+  // v2.655.0 跟位（V41 §1）：**边界档位也须显式复位**。§1 的三档闸门在可见性之后按档位过滤，
+  //   默认 `facts` 抑掉「尚未发生 / 待兑现」六类块（长线伏笔 / 因果结算 / 暗线阶梯 / 该来的事 /
+  //   说好的事 / 悬念簿）。本锁判的是模块开关与坐标可见性，不是档位；档位不落到会投暗线的档，
+  //   那六个源恒不落地，判据在这几项上恒假（红的不是开关，是前提没建）。
+  try {
+    const st = (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null;
+    if (st && typeof st.setItem === 'function') st.setItem('worldaxis_boundary_mode_v1', 'facts+hints');
+  } catch (e) {}
   WA.render.SOURCES.forEach(function (k) { WA.render.setVisibility(k, true); });
   // 开关状态**显式置定**，不吃环境：longline 开、其余有模块开关的一律关。
   //   （首跑就是在这吃了一次：前序 section 把一批模块打开过，于是「默认全关」的假设塌了。）

@@ -57,6 +57,19 @@ function pairsOf(list, max) {
   return out.slice(0, max || 120);
 }
 function seedStore(WA) {
+  // v2.655.0 跟位（V41 §1）：**边界档位也须显式复位**。§1 的三档闸门在可见性之后按档位过滤，
+  //   默认 `facts` 抑掉「尚未发生 / 待兑现」六类块（长线伏笔 / 因果结算 / 暗线阶梯 / 该来的事 /
+  //   说好的事 / 悬念簿）。本锁判的是模块开关与坐标可见性，不是档位；档位不落到会投暗线的档，
+  //   那六个源恒不落地，判据在这几项上恒假（红的不是开关，是前提没建）。
+  try {
+    const st = (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null;
+    if (st && typeof st.setItem === 'function') st.setItem('worldaxis_boundary_mode_v1', 'facts+hints');
+  } catch (e) {}
+  // 2026-12-01 起「未登记镜头不等于全知」：memory / farAccount / retrieval（以及镜头类
+  //   offstageQueue / elsewhere）只在显式全知镜头下进正文。本条判的是开关，不是镜头；
+  //   镜头不登记，这五个源恒不落地 ⇒ a3 的三条（前题 / 两两不误伤 / 单开必在场）恒假。
+  //   与 tests/inject-vis-v2580.js 的 seedStore 同源同批（那里早就建了这个前提）。
+  if (WA.perspective && WA.perspective.assign) WA.perspective.assign('v2841 探针幕', 'omniscient', ['探针'], { replace: true });
   WA.store.transact(function (d) {
     d.clock = d.clock || {}; d.clock.label = 'TOKCLOCK 第1日';
     d.worldPulse = { pressure: 2, trend: 'rising', note: 'TOKPULSE' };

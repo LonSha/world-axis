@@ -12449,6 +12449,20 @@ function runWitness(WA, opts) {
       });
     }
   }
+  // ── v2.655.0（V41 §1）：边界开关的**写入口**拒收码 ────────────────────────
+  //   为什么要专门立一条见证（而不是丢进 base 存量）：这个码是本批新增的，
+  //   把它记进「存量未分类」等于把新债记成旧债（台账不得比现实胖）。而它确实可达 ——
+  //   `setBoundaryMode` 收到三档以外的值时如实拒收，而不是静默落回默认档：
+  //   「写了个不认识的值」与「写成功了」不可同形（开关静默回落会让玩家以为设置生效了）。
+  {
+    want('bad-mode',
+      'V41 §1：边界开关写入口收到 off / facts / facts+hints 以外的值 ⇒ 拒收 bad-mode 并带回 got（不静默回落默认档）');
+    trip('bad-mode', function () {
+      const Rn = WA.render;
+      if (!Rn || typeof Rn.setBoundaryMode !== 'function') return null;
+      return Rn.setBoundaryMode('__wit-bad-mode').reason;
+    });
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 

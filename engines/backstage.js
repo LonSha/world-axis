@@ -721,6 +721,12 @@
       ].filter(Boolean).join('\n');
       const user = [
         '【世界快照】' + JSON.stringify(snap),
+        // v2.655.0（V41 §2 第二批 · C8 two-frame-min）：设定帧要有名字，而且**空帧不出标题** ——
+        //   一个没有内容的标题等于告诉模型「这里应该有点什么」，比不给更坏。
+        //   名字从 `wbConstraints.frameOf('setting')` 出，不在这里写第二份字面量。
+        (worldbookSection && WA.wbConstraints && typeof WA.wbConstraints.frameOf === 'function'
+          ? '【' + (WA.wbConstraints.frameOf('setting') || '设定帧') + '】'
+          : ''),
         (worldbookSection || ''),
         (WA.regional ? (() => { const roll = WA.regional.roll(); return roll ? '\n' + roll.prompt : ''; })() : ''),
         (WA.horizon ? (() => { const block = WA.horizon.buildPromptBlock(); return block ? '\n' + block : ''; })() : ''),
@@ -766,9 +772,21 @@
       const cfg = WA.apiRouter.getChannel('inference');
       if (!cfg.baseUrl || !cfg.model) { __simMark('skipped', 'channel-unset'); WA.log('info', '推演通道未配置，跳过世界推演'); return null; }
       // v0.8: 世界书注入段（扫描文本=近期正文）
+      // v2.655.0（V41 §2 第一批）：不再用 `hasSelection()` 当守卫。
+      //   守卫的副作用是「没选条目时根本不进 buildPromptSection」，于是调用方拿不到
+      //   「本轮为什么没有世界书」这件事——四种空（没选 / 全禁用 / 无激活 / 读失败）
+      //   在调用方看来一模一样。buildPromptSection 第一行就是 no-selection 快速返回，
+      //   不 import 宿主模块、不产生副作用，所以去掉守卫没有代价。
       let wbSection = '';
-      if (WA.worldbook && WA.worldbook.hasSelection()) {
+      if (WA.worldbook) {
         try { wbSection = await WA.worldbook.buildPromptSection(recentText(8)); } catch (e) { WA.log('warn', '世界书段构建失败', e); }
+        // 读状态：只报「非 ready」的那几种，ready 由 wbSection 自身表达。
+        if (WA.worldbook.readState) {
+          const wbRead = WA.worldbook.readState();
+          if (wbRead && wbRead.status !== 'ready' && wbRead.status !== 'idle') {
+            WA.log('info', '世界书本轮未注入（' + wbRead.status + '）：' + wbRead.reason);
+          }
+        }
       }
       const messages = this.buildPrompt(anchor, wbSection);
       return await WA.apiRouter.call('inference', messages, { json: true, signal, maxTokens: 5000, temperature: 0.6, feature: 'backstage' });

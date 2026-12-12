@@ -746,7 +746,16 @@
     'bad-effect', 'bad-enum', 'bad-env', 'bad-every', 'bad-faction', 'bad-factor', 'bad-fail-policy',
     'bad-fallback', 'bad-fn', 'bad-form', 'bad-format', 'bad-gear', 'bad-guarantor',
     'bad-id', 'bad-json', 'bad-kind', 'bad-lane', 'bad-layer-or-key', 'bad-lens',
-    'bad-level', 'bad-load', 'bad-method', 'bad-minutes', 'bad-motive', 'bad-name',
+    'bad-level', 'bad-load', 'bad-method', 'bad-minutes',
+    // ── v2.655.0（V41 §1 跟位）：边界开关写入口的非法档位拒收码 ——
+    //   render/inject.js 的 setBoundaryMode 收到 off / facts / facts+hints 以外的值，
+    //   返回 `{ ok: false, reason: 'bad-mode', got }`（**不静默回落默认档**）。
+    //   同一形态本仓已栽过六次（v2.203 / 209 / 221 / 222 / 231 / 292 / 645）：新码只有生成物
+    //   跟着走，产品承诺表没跟着走 ⇒ 全量回归里 reject-recovery 的 B3/B4/C4 三红同源。
+    //   分词由规则表收住（'bad' 属 adjust-input 词族，实测 via:'rule'），故**不写 OVERRIDES**
+    //   —— 重复登记会让 A8（OVERRIDES 与规则表不得打架）打架。
+    'bad-mode',
+    'bad-motive', 'bad-name',
     'bad-need', 'bad-needs', 'bad-number', 'bad-op', 'bad-operator', 'bad-order',
     'bad-outcome', 'bad-outline', 'bad-pack', 'bad-pack-ver', 'bad-pair', 'bad-patch',
     'bad-path', 'bad-payload', 'bad-perms', 'bad-polarity', 'bad-pool', 'bad-price',

@@ -160,7 +160,12 @@ function runCore() {
   // v2.654.0 收口跟位：33 → 34（V40 OPV40-14 的「线轴说明」新段）。
   //   本判据要钉的是「每处 wa-sec 都有配套标注、且数量跟着段数涨」——新段当时漏了
   //   data-wa-lane（A1 首跑即红），已补；这里只是把同一个数跟到现场。
-  assert(secDivCount === 34, 'A3 源码字面量 wa-sec 恰 34 处（运行时 29 段 + 4 分支块备用标注 + 1 处共用块兜底）');
+  // v2.655.0（V41 §1）跟位：34 → 36。多出的两处是设置页「边界开关」那一段的两副面孔 ——
+  //   ① 正常渲染面（ui/settings.js 的 `<div class="wa-sec" data-wa-lane="story" data-wa-sec="边界开关">`）；
+  //   ② 同一段的**兜底分支**（render/inject.js 未加载时那句「开关不可用」，同样带全套标注）。
+  //   判据形态一字未改：仍是「源码字面量 → 与配套标注一一对应（A1/A2）→ 数到这一个数（A3）」。
+  //   运行时只多 1 段（两副面孔只渲染一副），所以 C4/C8 是 28 → 29，不是 +2。
+  assert(secDivCount === 36, 'A3 源码字面量 wa-sec 恰 36 处（运行时 29 段 + 4 分支块备用标注 + 1 处共用块兜底 + 2 处边界开关的双副面孔）');
   eq((SET_SRC.match(/const LANES = \[/g) || []).length, 1, 'A4 LANES 表定义恰 1 处（单一真源）');
   eq((SET_SRC.match(/function laneNavHtml\(\)/g) || []).length, 1, 'A5 laneNavHtml 定义恰 1 处');
   eq((SET_SRC.match(/function laneApply\(rootEl, lane\)/g) || []).length, 1, 'A6 laneApply 定义恰 1 处');
@@ -219,7 +224,7 @@ function runCore() {
     assert(html.indexOf('id="' + id + '"') >= 0, 'C3.' + i + ' 渲染含 ' + id);
   });
   const rendered = (html.match(/data-wa-lane="([a-z]+)"/g) || []).map(function (x) { return x.slice(14, -1); });
-  eq(rendered.length, 28, 'C4 运行时渲染出 28 段（与运行时 wa-sec 数一致；EXV7 四段后 20→24，后续再加 4 段）');
+  eq(rendered.length, 29, 'C4 运行时渲染出 29 段（与运行时 wa-sec 数一致；EXV7 四段后 20→24，后续再加 4 段，V41 §1 边界开关 +1）');
   eq((html.match(/<div class="wa-sec">/g) || []).length, 0, 'C5 零个「无 lane 的 wa-sec」（漏标会被这条抓到）');
   const dist = {};
   rendered.forEach(function (l) { dist[l] = (dist[l] || 0) + 1; });
@@ -229,7 +234,7 @@ function runCore() {
   eq(Object.keys(dist).length, 5, 'C7 渲染面只出现取值域内的 5 个 lane（all 不落在任何 sec 上）');
   // 每段都带名字（玩家据此认段）
   const secNames = (html.match(/data-wa-sec="([^"]+)"/g) || []).map(function (x) { return x.slice(13, -1); });
-  eq(secNames.length, 28, 'C8 28 段全部带 data-wa-sec 名');
+  eq(secNames.length, 29, 'C8 29 段全部带 data-wa-sec 名');
   secNames.forEach(function (n, i) { assert(n.length > 0, 'C9.' + i + ' 段名非空'); });
   // 面板渲染 HTML 而非 markdown：任何 `**` 都会原样露出（本版修掉的两处，见 O 段）
   eq((html.match(/\*\*/g) || []).length, 0, 'C10 渲染结果零 markdown 星号（title 属性也不许有）');
@@ -384,9 +389,9 @@ function runCore() {
         const h = u.render();
         const storySegs = (h.match(/data-wa-lane="story"/g) || []).length;
         WA.uiSettings = beforeUi;
-        assert(storySegs < 4, 'N2.1 破坏后 story 动线段数变少（' + storySegs + ' < 4，归属被改走）');
+        assert(storySegs < 5, 'N2.1 破坏后 story 动线段数变少（' + storySegs + ' < 5，归属被改走）');
         const hOk = WA.uiSettings.render();
-        eq((hOk.match(/data-wa-lane="story"/g) || []).length, 4, 'N2.2 正版 story 恰 4 段（判据真）');
+        eq((hOk.match(/data-wa-lane="story"/g) || []).length, 5, 'N2.2 正版 story 恰 5 段（判据真；V41 §1 边界开关落在 story 动线）');
       } else { assert(false, 'N2.3 破坏副本装载失败'); }
     }
   }

@@ -125,7 +125,12 @@ a(!!WA.rejectRecoveryTables && Object.keys(WA.rejectRecoveryTables).length === 7
 //   账目收敛那批的真实码面增长）→ **1894/159/107**（V40 收口批：拒收 +49 含 `absent` 面迁移、
 //   成功 +3 −1、判不出 +1）。判据形态一字未改：仍是「三面逐项相等」，
 //   跟的是现场真值 —— 与 v2.569/v2.584/v2.624/v2.645 历次跟位同一条纪律。
-a(R.REJECT_FACE.length === 1894 && R.SUCCESS_FACE.length === 159 && R.NEUTRAL_FACE.length === 107,
+// v2.655.0（V41 §1 跟位）：1894 → **1895**。多出的一条是边界开关写入口的非法档位拒收码
+//   `bad-mode`（render/inject.js 的 setBoundaryMode 收到三档以外的值 ⇒ ok:false，不静默回落）。
+//   它与 v2.645.0 的 bad-impact / quiet-blocked 同源：新码只跟了生成物，没跟产品承诺表，
+//   全量回归里 reject-recovery 的 B3/B4/C4 三红当场抓到。判据形态一字未改（仍是三面逐项相等），
+//   跟的是现场真值 —— 与 v2.569/v2.584/v2.624/v2.645/v2.654 历次跟位同一条纪律。
+a(R.REJECT_FACE.length === 1895 && R.SUCCESS_FACE.length === 159 && R.NEUTRAL_FACE.length === 107,
   'A6 三面快照条目数与拆段前逐项相等（拒收 ' + R.REJECT_FACE.length
   + ' / 成功 ' + R.SUCCESS_FACE.length + ' / 判不出 ' + R.NEUTRAL_FACE.length + '）');
 // v2.624.0 跟位：例外表 138 → 142、判不出面登记 93 → 100（与 A6 的 NEUTRAL_FACE 同源，

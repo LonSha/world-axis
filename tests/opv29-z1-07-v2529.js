@@ -48,7 +48,7 @@ a(secCount <= ENG_MAX_SECS, 'A1b 诊断节数在上限内（实 ' + secCount + '
 //   又长出来的 77 行（MODULE_EXPORTS / OPTIONAL_EXPORTS / UI_BINDINGS 三张表一起长）。
 //   本条只钉「表体量 = 现场值」这一件事：数变了就红，逼人重算并写清为什么变。
 // v2.654.0 收口跟位：2778 → **2939**（V37~V40 四批逐批补登：BUG 表 + 守卫表 + 三张导出面一起长）。
-a(lines(TAB) === 2939, 'A2 表体量（实 ' + lines(TAB) + ' 行 = 2778（v2.645.0 收口跟位；+9 = OPTIONAL_EXPORTS 补登 11 张玩家页的三行注释与两行键名）；v2.542.21 登记 json-repair 时 +4；v2.566.0 补登三台首帧面引擎 +12、技术债去重 -34、守卫表补 9 枚 id +10', lines(TAB));
+a(lines(TAB) === 2950, 'A2 表体量（实 ' + lines(TAB) + ' 行 = 2950（v2.655.0（V41）跟位 2939 → 2950：+11 行，本批给三张表补登的键名与注释；标题里的旧数 2778 是 v2.645.0 沿革）· 沿革：2778（v2.645.0 收口跟位；+9 = OPTIONAL_EXPORTS 补登 11 张玩家页的三行注释与两行键名）；v2.542.21 登记 json-repair 时 +4；v2.566.0 补登三台首帧面引擎 +12、技术债去重 -34、守卫表补 9 枚 id +10', lines(TAB));
 const tabSrc = RD(TAB);
 const namedFns = (tabSrc.match(/function\s+[A-Za-z_$]/g) || []).length;
 const iifes = (tabSrc.match(/\(function\s*\(\)/g) || []).length;
@@ -70,8 +70,8 @@ const T0 = ctx0.window.WorldAxis.toolDiagTables || {};
 // v2.645.0 收口跟位：702 → 724（现场）。同一条病的第二跳：v2.584 之后逐批登记，
 //   每登一批引擎就多几条；本条钉的是「生效键条数 = 现场值」，不是「永远 578」。
 // v2.654.0 收口跟位：724 → **806**（四批新增导出面登记）。
-a(T0.MODULE_EXPORTS && Object.keys(T0.MODULE_EXPORTS).length === 806,
-  'A4a MODULE_EXPORTS 806 条（v2.645.0 收口跟位 702 → 724；v2.542.21 起 jsonRepair 入册，实 ' + (T0.MODULE_EXPORTS ? Object.keys(T0.MODULE_EXPORTS).length : 'null') + '；v2.542.21 起 jsonRepair 入册；v2.566.0 补登三台首帧面引擎 575→578、去重后字面量同数）');
+a(T0.MODULE_EXPORTS && Object.keys(T0.MODULE_EXPORTS).length === 808,
+  'A4a MODULE_EXPORTS 808 条（v2.655.0（V41）跟位 806 → 808：两批新引擎的导出面登记）· 沿革 806 条（v2.645.0 收口跟位 702 → 724；v2.542.21 起 jsonRepair 入册，实 ' + (T0.MODULE_EXPORTS ? Object.keys(T0.MODULE_EXPORTS).length : 'null') + '；v2.542.21 起 jsonRepair 入册；v2.566.0 补登三台首帧面引擎 575→578、去重后字面量同数）');
 // 38 → 49（同轮第二次跟位）：无头回归把 `dg.modules.missingCount` 打成 11 —— v2.633–v2.645
 //   新增的 11 张玩家页渲染段没登记进 OPTIONAL_EXPORTS，于是「ui 模块在无头环境不装载」
 //   被 secModules 当成「真缺席」而不是「可选缺席」。补登 11 条后 49。

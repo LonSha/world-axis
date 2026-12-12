@@ -1,14 +1,14 @@
 {
- "version": "2.654.0",
- "loadOrderCount": 771,
+ "version": "2.655.0",
+ "loadOrderCount": 773,
  "lazyCount": 63,
- "loadedCount": 778,
+ "loadedCount": 780,
  "uiCount": 56,
- "nsCount": 786,
+ "nsCount": 788,
  "totals": {
-  "loadEdges": 764,
+  "loadEdges": 766,
   "hardEdges": 0,
-  "callRefs": 1195,
+  "callRefs": 1199,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -565,6 +565,8 @@
     "engines/userlock.js",
     "engines/vitals.js",
     "engines/ward-compact.js",
+    "engines/wb-constraints.js",
+    "engines/wb-index.js",
     "engines/wb-inject.js",
     "engines/wb-search.js",
     "engines/whereabouts.js",
@@ -1424,6 +1426,8 @@
     "engines/userlock.js",
     "engines/vitals.js",
     "engines/ward-compact.js",
+    "engines/wb-constraints.js",
+    "engines/wb-index.js",
     "engines/wb-search.js",
     "engines/whereabouts.js",
     "engines/whisper-backchannel.js",
@@ -2091,6 +2095,44 @@
    "requiresFiles": [],
    "providerOrderOk": true,
    "callRefs": [],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/wb-index.js": {
+   "ns": [
+    "wbIndex"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/wb-constraints.js": {
+   "ns": [
+    "wbConstraints"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
    "ghostRefs": [],
    "stateKeys": [],
    "consumedBy": []

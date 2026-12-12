@@ -1,15 +1,15 @@
 {
   "_note": "WorldAxis 证据索引(Q9,v2.226.0)。每行 = 一个证据文件,六栏全部**现场复算**(文件 / sha / version / commit / wired / env、runnable),本表不存第二真源。**version 只认文件自述**(标题行提到本文件名的那行 > 头部前六行首个版本词),并回带 versionSource(title / head / null)自证来源;取不到如实标 null,**不猜**。fileAnchor = 文件名 `-v2NNN` 后缀**原样**,仅备查 —— 该后缀有损且二义(2.117.0 写作 2117、2.97.0 写作 2970;`2100` 既可读成 2.10.0 也可读成 2.100.0),**不作判据、不填进 version**。acceptance 四档:verified(被 run.js 引用 **且** 另有真跑面:导出 runAll 一族**且**带真源码破坏锚点)/ wired(存在 + 被 run.js 引用)/ consumed(未被 run.js 直接引用,但被其它测试 require 当公共基建)/ unwired。计划 Q9 原文「现有计划顶部存在+引用不等于功能验收」落在 verified 与 wired 的分界上 —— wired 一律不许写成 verified。stale 只认三档可复算的硬事实:sha-changed / file-missing / wired-lost;**不**把「version 落后于当前版本」算 stale(历史证据本就停在它交付的那一版)。边界:输出摘要不进记录;只登记 tests/ 下的 .js(不含 run.js 与账本 json)。",
-  "version": "2.654.0",
+  "version": "2.655.0",
   "counts": {
-    "total": 883,
+    "total": 886,
     "verified": 28,
-    "wired": 798,
+    "wired": 801,
     "consumed": 8,
     "unwired": 49,
     "browser": 0,
-    "headlessGate": 30,
-    "headlessLock": 476,
+    "headlessGate": 32,
+    "headlessLock": 477,
     "headlessScript": 377
   },
   "rows": [
@@ -2879,7 +2879,7 @@
     },
     {
       "file": "tests/explain-v2900.js",
-      "sha": "61b1d9f174b6",
+      "sha": "e413772d7407",
       "version": "2.90.0",
       "versionSource": "title",
       "fileAnchor": "2900",
@@ -3785,7 +3785,7 @@
     },
     {
       "file": "tests/inject-vis-v2580.js",
-      "sha": "9b1cce097fde",
+      "sha": "3e102639b667",
       "version": "2.58.0",
       "versionSource": "title",
       "fileAnchor": "2580",
@@ -4987,7 +4987,7 @@
     },
     {
       "file": "tests/module-cycle-gate-v2107.js",
-      "sha": "52264d16d56a",
+      "sha": "b32797470acc",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2107",
@@ -5528,6 +5528,25 @@
       "acceptance": "wired"
     },
     {
+      "file": "tests/one-way-gate-v2655.js",
+      "sha": "a45e0c58ee30",
+      "version": "2.655.0",
+      "versionSource": "title",
+      "fileAnchor": "2655",
+      "commit": null,
+      "wired": {
+        "form": "runLock",
+        "line": 24640
+      },
+      "consumedBy": [],
+      "env": "headless-gate",
+      "runnable": false,
+      "runnableExports": [
+        "runAll"
+      ],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/opportunity-quota-v2561.js",
       "sha": "c9a1f6b1b6b5",
       "version": "2.561.0",
@@ -5806,7 +5825,7 @@
     },
     {
       "file": "tests/opv29-z1-04-v2529.js",
-      "sha": "f8644aefef08",
+      "sha": "bcb7b399cf95",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -5823,7 +5842,7 @@
     },
     {
       "file": "tests/opv29-z1-05-v2529.js",
-      "sha": "33be70e2f306",
+      "sha": "2f8940888ae1",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -5857,7 +5876,7 @@
     },
     {
       "file": "tests/opv29-z1-07-v2529.js",
-      "sha": "23da81973283",
+      "sha": "c6695b0fb4a0",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -5891,7 +5910,7 @@
     },
     {
       "file": "tests/opv29-z1-09-v2529.js",
-      "sha": "b1954abeab7b",
+      "sha": "80a55d747309",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -5927,7 +5946,7 @@
     },
     {
       "file": "tests/opv29-z1-11-v2529.js",
-      "sha": "fe45d4036128",
+      "sha": "613708723904",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -6244,7 +6263,7 @@
     },
     {
       "file": "tests/opv29-z6-13-v2529.js",
-      "sha": "5957ad331553",
+      "sha": "83a2e797438b",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -7882,11 +7901,11 @@
     },
     {
       "file": "tests/reconcile-v40-v2654.js",
-      "sha": "b2d62fd22f24",
+      "sha": "f1461165944c",
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24632
@@ -8130,7 +8149,7 @@
     },
     {
       "file": "tests/reject-v2780.js",
-      "sha": "d65f416b8cb7",
+      "sha": "e41de8f8e9a0",
       "version": "2.78.0",
       "versionSource": "title",
       "fileAnchor": "2780",
@@ -8602,7 +8621,7 @@
     },
     {
       "file": "tests/s3-b1-e3-v2184.js",
-      "sha": "d2d6e08179a5",
+      "sha": "63344391f895",
       "version": "2.184.0",
       "versionSource": "title",
       "fileAnchor": "2184",
@@ -8640,7 +8659,7 @@
     },
     {
       "file": "tests/s3-b2-e2-v2182.js",
-      "sha": "c39a78cbdba2",
+      "sha": "d3b9bcc96812",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -8657,7 +8676,7 @@
     },
     {
       "file": "tests/s3-b2-e5-v2182.js",
-      "sha": "ef178102d140",
+      "sha": "1c4ccd29519d",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -8674,7 +8693,7 @@
     },
     {
       "file": "tests/s3-b2-o3-v2182.js",
-      "sha": "4282284060f7",
+      "sha": "34f06d289622",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -8992,7 +9011,7 @@
     },
     {
       "file": "tests/s3-b4-n11-v2229.js",
-      "sha": "bd3a6c4efbca",
+      "sha": "3e1e5ba5660f",
       "version": "2.229.0",
       "versionSource": "title",
       "fileAnchor": "2229",
@@ -9247,7 +9266,7 @@
     },
     {
       "file": "tests/s3-tx2-v2166.js",
-      "sha": "b5323e82ee05",
+      "sha": "daca6fa6db9c",
       "version": "2.166.0",
       "versionSource": "head",
       "fileAnchor": "2166",
@@ -9267,7 +9286,7 @@
     },
     {
       "file": "tests/s3-tx3-v2167.js",
-      "sha": "6f9ff8a50abb",
+      "sha": "c2ed30644e96",
       "version": "2.167.0",
       "versionSource": "head",
       "fileAnchor": "2167",
@@ -9284,7 +9303,7 @@
     },
     {
       "file": "tests/s3-tx4-v2168.js",
-      "sha": "d9263a87b6d3",
+      "sha": "240954be59c5",
       "version": "2.168.0",
       "versionSource": "head",
       "fileAnchor": "2168",
@@ -9321,7 +9340,7 @@
     },
     {
       "file": "tests/s3-tx6-v2169.js",
-      "sha": "18d45f5a1737",
+      "sha": "ef9e13099034",
       "version": "2.169.0",
       "versionSource": "head",
       "fileAnchor": "2169",
@@ -9338,7 +9357,7 @@
     },
     {
       "file": "tests/s3-tx7-v2170.js",
-      "sha": "612562452088",
+      "sha": "5b9546928b81",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2170",
@@ -9372,7 +9391,7 @@
     },
     {
       "file": "tests/s3-tx9-v2172.js",
-      "sha": "6ea41fc5bad0",
+      "sha": "deb426af4105",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2172",
@@ -11050,7 +11069,7 @@
     },
     {
       "file": "tests/segment-extract-v2400.js",
-      "sha": "334ecb95d364",
+      "sha": "3cf4c16a7be7",
       "version": "2.400.0",
       "versionSource": "title",
       "fileAnchor": "2400",
@@ -11184,7 +11203,7 @@
     },
     {
       "file": "tests/settings-lanes-v2262.js",
-      "sha": "c49383f76917",
+      "sha": "d216577356b1",
       "version": "2.262.0",
       "versionSource": "head",
       "fileAnchor": "2262",
@@ -11422,7 +11441,7 @@
     },
     {
       "file": "tests/settle-v2830.js",
-      "sha": "da2e09755f6f",
+      "sha": "a6dab92362c7",
       "version": "2.83.0",
       "versionSource": "title",
       "fileAnchor": "2830",
@@ -11440,7 +11459,7 @@
     },
     {
       "file": "tests/settle-v2841.js",
-      "sha": "e684cb51fb3b",
+      "sha": "827bd69a983a",
       "version": "2.84.0",
       "versionSource": "title",
       "fileAnchor": "2841",
@@ -11969,7 +11988,7 @@
       "version": "2.654.0",
       "versionSource": "title",
       "fileAnchor": null,
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": null,
       "consumedBy": [
         "tests/v11-push-api-coverage.js",
@@ -12002,7 +12021,7 @@
     },
     {
       "file": "tests/switch-matrix-v2910.js",
-      "sha": "e414abd65a14",
+      "sha": "3cb2fd609ef5",
       "version": "2.91.0",
       "versionSource": "title",
       "fileAnchor": "2910",
@@ -15225,7 +15244,7 @@
       "version": null,
       "versionSource": null,
       "fileAnchor": "2653",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24597
@@ -15242,7 +15261,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24631
@@ -15261,7 +15280,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24608
@@ -15278,7 +15297,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24609
@@ -15295,7 +15314,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24610
@@ -15312,7 +15331,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24611
@@ -15329,7 +15348,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24612
@@ -15346,7 +15365,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24613
@@ -15363,7 +15382,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24614
@@ -15380,7 +15399,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24615
@@ -15397,7 +15416,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24616
@@ -15414,7 +15433,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24617
@@ -15431,7 +15450,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24618
@@ -15448,7 +15467,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24619
@@ -15465,7 +15484,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24620
@@ -15482,7 +15501,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24621
@@ -15501,7 +15520,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24622
@@ -15520,7 +15539,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24624
@@ -15537,7 +15556,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24623
@@ -15554,7 +15573,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24625
@@ -15571,7 +15590,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24626
@@ -15588,7 +15607,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24627
@@ -15605,7 +15624,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24628
@@ -15624,7 +15643,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24629
@@ -15641,7 +15660,7 @@
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
-      "commit": null,
+      "commit": "e2cb16c2",
       "wired": {
         "form": "runScript",
         "line": 24630
@@ -16601,6 +16620,25 @@
       "acceptance": "wired"
     },
     {
+      "file": "tests/wb-constraint-gate-v2655.js",
+      "sha": "012940919c26",
+      "version": "2.655.0",
+      "versionSource": "title",
+      "fileAnchor": "2655",
+      "commit": null,
+      "wired": {
+        "form": "runLock",
+        "line": 24659
+      },
+      "consumedBy": [],
+      "env": "headless-gate",
+      "runnable": false,
+      "runnableExports": [
+        "runAll"
+      ],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/wb-greengate-v2568.js",
       "sha": "16646201d7ff",
       "version": "2.568.0",
@@ -16615,6 +16653,25 @@
       "env": "headless-gate",
       "runnable": false,
       "runnableExports": [],
+      "acceptance": "wired"
+    },
+    {
+      "file": "tests/wb-readstate-v2655.js",
+      "sha": "0bd8291f8d7e",
+      "version": "2.655.0",
+      "versionSource": "title",
+      "fileAnchor": "2655",
+      "commit": null,
+      "wired": {
+        "form": "runLock",
+        "line": 24649
+      },
+      "consumedBy": [],
+      "env": "headless-lock",
+      "runnable": false,
+      "runnableExports": [
+        "runAll"
+      ],
       "acceptance": "wired"
     },
     {
