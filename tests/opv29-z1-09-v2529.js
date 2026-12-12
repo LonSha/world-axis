@@ -130,7 +130,17 @@ a(!!WA.rejectRecoveryTables && Object.keys(WA.rejectRecoveryTables).length === 7
 //   它与 v2.645.0 的 bad-impact / quiet-blocked 同源：新码只跟了生成物，没跟产品承诺表，
 //   全量回归里 reject-recovery 的 B3/B4/C4 三红当场抓到。判据形态一字未改（仍是三面逐项相等），
 //   跟的是现场真值 —— 与 v2.569/v2.584/v2.624/v2.645/v2.654 历次跟位同一条纪律。
-a(R.REJECT_FACE.length === 1895 && R.SUCCESS_FACE.length === 159 && R.NEUTRAL_FACE.length === 107,
+// v2.656.0（V42 跟位）：1895/159/107 → **1897/160/108**。多出的四条全是本批新码，
+//   病根与 v2.645.0 的 bad-impact / quiet-blocked、v2.655.0 的 bad-mode 同源：
+//   新码只跟了生成物（docs/ERROR_CODES.md）与基线台账，没跟产品承诺表 ——
+//   全量回归里 reject-recovery 的 B3/B4/B6/C4 四红当场抓到（missing-snapshot ×3 + 无档 ×1）。
+//   逐条按现场面归（工具复算给出的面，不是我挑的）：
+//     · too-many-pieces（sentence-split:135，片数超上限）⇒ 拒收面
+//     · verbatim-broken（epistemic-mask:375，换字破逐字校验 ⇒ 回原文）⇒ 拒收面
+//     · no-facts（epistemic-mask:285，开局没有可判事实 ⇒ 原文照发）⇒ **成功面**
+//     · init（render/inject.js:45，遮罩回声对象初态）⇒ **判不出面**
+//   判据形态一字未改（仍是三面逐项相等），跟的是现场真值 —— 与历次跟位同一条纪律。
+a(R.REJECT_FACE.length === 1897 && R.SUCCESS_FACE.length === 160 && R.NEUTRAL_FACE.length === 108,
   'A6 三面快照条目数与拆段前逐项相等（拒收 ' + R.REJECT_FACE.length
   + ' / 成功 ' + R.SUCCESS_FACE.length + ' / 判不出 ' + R.NEUTRAL_FACE.length + '）');
 // v2.624.0 跟位：例外表 138 → 142、判不出面登记 93 → 100（与 A6 的 NEUTRAL_FACE 同源，
@@ -140,8 +150,13 @@ a(R.REJECT_FACE.length === 1895 && R.SUCCESS_FACE.length === 159 && R.NEUTRAL_FA
 // v2.654.0 收口跟位：例外表 144 → **147**（V40 收口批：flashbulb-absent 的判不出面登记 +1、
 //   merge-forbidden 的永久拒收登记 +1、外加 v2.653.0 那批的三条）；判不出面登记 100 → **107**
 //   （与 A6 的 NEUTRAL_FACE 同源，两处必须一起动）。判据形态不动。
-a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 147
-  && Object.keys(R.NEUTRAL_REVIEW).length === 107 && Object.keys(R.ARTIFACTS).length === 3,
+// v2.656.0（V42 跟位）：例外表 147 → **148**、判不出面登记 107 → **108**。
+//   · verbatim-broken 的分词片段（`verbatim` / `broken`）都不在词表里 ⇒ 只能逐条写 why，
+//     档给 rollback（回原文那一版，重发还是同一次换字）；
+//   · init 与 NEUTRAL_FACE 同批登记（A7 钉的正是「两表键集逐字相同」）。
+//   规则表 5 / 词法碎片 3 未动。判据形态不动。
+a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 148
+  && Object.keys(R.NEUTRAL_REVIEW).length === 108 && Object.keys(R.ARTIFACTS).length === 3,
   'A7 规则表 / 例外表 / 判不出面登记 / 词法碎片条目不变（'
   + R.RULES.length + ' / ' + Object.keys(R.OVERRIDES).length + ' / '
   + Object.keys(R.NEUTRAL_REVIEW).length + ' / ' + Object.keys(R.ARTIFACTS).length + '）');

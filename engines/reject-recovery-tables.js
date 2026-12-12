@@ -361,6 +361,10 @@
     //   合并这件事本身被禁止（不可逆：线索/日期/来源会一起没，事后拆不回）。
     //   出路写在 why 里：要表达「这两条相关」用 link()，两侧原样留着、各留一条指针。
     'merge-forbidden': { kind: 'permanent-reject', why: '两条线不许合成一条（合并不可逆）—— 想表达「相关」用 link()，不合并' },
+    // ── v2.656.0（V42）：`verbatim-broken` 分词表判不出档（`verbatim` / `broken` 都不在词表里）──
+    //   语义：换字之后**逐字校验失败**（`engines/epistemic-mask.js:375` 回的是原文 text:src）。
+    //   处置是回退到原文那一版，不是改输入重发（重发还是同一次换字）⇒ rollback。
+    'verbatim-broken': { kind: 'rollback', why: '换字破了逐字校验 ⇒ 回退到原文那一版（重发还是同一次换字，改不了结果）' },
   };
   /** 词法碎片（**不是码**）：`reason: 'store-' + String(err)` 这类拼接写法，
    *  扫描面的词法视角只能看到前缀，真码运行期才成形（`store-unavailable` 等）。
@@ -588,6 +592,10 @@
     //   为什么不给档：`{ present:false, locked:false }` 是**同层模块不在场的读数**，
     //   不是玩家该去修的请求面（与 no-storyclock / forecaster-absent 同一条边界：本仓不替宿主装依赖）。
     'flashbulb-absent': { out: true, why: 'memory-entropy:213 flashbulbLock 未装载 ⇒ 闪光灯锁这一格读不出（present:false / locked:false）—— 是环境缺件，不是调用被拒' },
+    // ── v2.656.0（V42）：与 NEUTRAL_FACE 同批，键集逐字相同（A7 咬这一条）。
+    //   为什么不给档：`__emEcho` 的初态既不是拒绝也不是可修的请求面 —— 玩家该做的
+    //   「说一句可以被遮的话」是叙事动作，登记成请求面会让恢复建议变成空话。
+    'init': { out: true, why: 'render/inject.js:45 遮罩回声对象的初态（enabled:false / reason:"init"）—— 这一轮还没走过遮罩，不是调用被拒' },
   };
 /* 拒收面冻结快照（v2.203.0 现场实测 740 条）：至少在 `ok:false` 对象里出现过 ——
    *  只有这一面**才配恢复动作**。与现场的逐条一致性由 tests/reject-recovery-lock-v2192.js 核对。
@@ -1350,9 +1358,9 @@
     'missing-marks', 'missing-rumor', 'missing-slot', 'missing-tag', 'no-claims',
     'no-climate', 'no-match', 'no-window', 'none-credible', 'not-tracked', 'over-filled',
     'reason-table-absent', 'round-absent', 'same-line', 'too-many-claims', 'too-many-crowds',
-    'too-many-events', 'too-many-faces', 'too-many-groups', 'too-many-places',
+    'too-many-events', 'too-many-faces', 'too-many-groups', 'too-many-pieces', 'too-many-places',
     'too-many-promises', 'too-many-rounds', 'too-many-scenes', 'too-many-slots',
-    'too-many-tags', 'turn-unknown', 'unknown-code', 'year-unknown',
+    'too-many-tags', 'turn-unknown', 'unknown-code', 'verbatim-broken', 'year-unknown',
   ];
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。
@@ -1467,6 +1475,10 @@
     //   快照缺了它们，`explain()` 只能答 unknown，面板会给「做成了」配一句恢复动作
     //   —— 正是本面存在要挡住的那类假动作（与 built / quiet / allowed 同一条边界）。
     'already-pinned', 'linked', 'pinned',
+    // ── v2.656.0（V42）：engines/epistemic-mask.js:285 的 `no-facts` 是**成功面** ──
+    //   它落在 `{ ok:true, reason:'no-facts', text:src, verbatim:true }`：开局还没有可判的事实
+    //   ⇒ 如实回空、原文照发。给「这一轮没有事实」编恢复动作就是造数据（本表头注第 ② 条同理）。
+    'no-facts',
 
   ];
   /** 判不出面冻结快照（v2.192.0 现场实测 53 条），与 NEUTRAL_REVIEW 的键集**必须逐字相同**。 */
@@ -1552,6 +1564,11 @@
     //   **对象不带 `ok`**（那是「同层模块不在场」的读数，不是调用被拒）故归判不出面，
     //   并在 NEUTRAL_REVIEW 同批登记（A7 要求两表键集逐字相同）。
     'flashbulb-absent',
+    // ── v2.656.0（V42）：render/inject.js:45 的 `init` 是**判不出面** ──
+    //   它是遮罩回声对象 `__emEcho` 的**初态**（`{enabled:false, reason:'init', ...}`）：
+    //   对象不带 `ok`，也不表示任何一次调用被拒 —— 是「这一轮还没走过遮罩」的读数。
+    //   与 flashbulb-absent 同一条边界，NEUTRAL_REVIEW 同批登记（A7 要求两表键集逐字相同）。
+    'init',
 
   ];
 

@@ -113,14 +113,20 @@ function runA() {
   //   v2.645.0（R338）：扫描面 2023 → **2024**。多出的那一条不是新增功能，而是**拆名**：
   //   静默期拒收码原本叫 `quiet`，与成功面既有码同名异义（同一符号两个相反意思），
   //   改成 `quiet-blocked` 后字面量多一个（`quiet` 那条回到成功面，两边各归各位）。
-  a(base.json.scanned === 2161, 'A2 扫描面 = 2161（reject-code-gate.scan 命中数；v2.655.0（V41 §1）跟位 2160 → 2161：边界开关写入口的非法档位拒收码 bad-mode 落地；v2.654.0（R248 收口）跟位 2024 → 2160：V40 双计划 36 项交付带来的 53 条新内联码 + 拆名/补登记的既有码）', String(base.json.scanned));
+  // v2.656.0（V42 跟位）：扫描面 2161 → **2165**（+4 = 知情边界三件的新码：
+//   too-many-pieces / verbatim-broken / no-facts / init），基线 944 → **948**（同批按「无见证 ⇒ 走 baseline」
+//   的规矩入 base，不冒充可达）。好在覆盖率没有跌破达标线：新增四条里三条命中原有簇
+//   （capacity / absent ×2），落空的 `verbatim-broken` 由同批新增的第二十簇 `verbatim` 接住，
+//   另外 `threw` 补了 div-zero / error 两条同族裸码 ⇒ 1633 / 1861 = 87.7% 与达标线仍严格相等。
+//   判据形态一字未动，抬线不降线这条没被顺手放宽。
+a(base.json.scanned === 2165, 'A2 扫描面 = 2165（reject-code-gate.scan 命中数；v2.655.0（V41 §1）跟位 2160 → 2161：边界开关写入口的非法档位拒收码 bad-mode 落地；v2.654.0（R248 收口）跟位 2024 → 2160：V40 双计划 36 项交付带来的 53 条新内联码 + 拆名/补登记的既有码）', String(base.json.scanned));
   a(base.json.dead === 59, 'A3 死表 = 59（reject-v2780.DEAD 键数；v2.654.0 跟位 54 → 59：V37/V39 各批入表的死码补齐，同时摘掉 no-budget —— 它自 EXV39-13 起有见证，不许占死表）', String(base.json.dead));
-  a(base.json.total === 2102, 'A4 在用码 = 2102 = 扫描面 − 死表（2161 − 59；v2.655.0 跟位 2101 → 2102，同 A2 同因）', String(base.json.total));
-  a(base.json.base === 944, 'A5 基线表 = 944 条（ledger.base 数组长度；v2.654.0 跟位 948 → 944：V40 期间三条存量码接上见证，退回见证档）', String(base.json.base));
+  a(base.json.total === 2106, 'A4 在用码 = 2106 = 扫描面 − 死表（2165 − 59；v2.655.0 跟位 2101 → 2102，同 A2 同因）', String(base.json.total));
+  a(base.json.base === 948, 'A5 基线表 = 948 条（ledger.base 数组长度；v2.654.0 跟位 948 → 944：V40 期间三条存量码接上见证，退回见证档）', String(base.json.base));
   //   R338：1512 → **1513**。分母也从 1734 涨到 1735（同 A4 的 +1 在用码），
   //   于是 1513 / 1735 = 87.2% 与达标线**仍严格相等** —— 抬线不降线这条没被顺手放宽。
-  a(base.json.covered === 1629, 'A6 有玩家话 = 1629 条（v2.654.0 跟位 1513 → 1629；分母 1735 → 1860，分母涨得比分子快，见 A8）', String(base.json.covered));
-  a(base.json.uncovered === 229, 'A7 裸码 = 229 条（必须点名，不许只报百分比；v2.655.0 跟位 231 → 229：两枚码接上簇命中，裸码面缩小）', String(base.json.uncovered));
+  a(base.json.covered === 1633, 'A6 有玩家话 = 1633 条（v2.654.0 跟位 1513 → 1629；分母 1735 → 1860，分母涨得比分子快，见 A8）', String(base.json.covered));
+  a(base.json.uncovered === 228, 'A7 裸码 = 228 条（必须点名，不许只报百分比；v2.655.0 跟位 231 → 229：两枚码接上簇命中，裸码面缩小）', String(base.json.uncovered));
   a(base.json.percent === 87.7, 'A8 覆盖率 = 87.7%（v2.655.0 跟位：1629 / 1858 = 87.7%，分母掉 2、分子不动，抬线不降线）', String(base.json.percent));
   a(base.json.baselinePercent === base.json.percent, 'A9 达标线 ≡ 实测覆盖率（冻结基线与现场同值）',
     String(base.json.baselinePercent) + ' vs ' + String(base.json.percent));
@@ -190,9 +196,9 @@ function runC() {
   // C4 文档计数与现场不符（改了码表没重生成文档）⇒ doc-drift
   const c4 = makeCopy('c4');
   const okC4 = edit(c4, 'docs/ERROR_CODES.md', function (s) {
-    return s.replace(/基线\s*944/, '基线 943');   // v2.654.0 跟位：基线随重生跟到 944（V40 期间三条存量码接上见证）
+    return s.replace(/基线\s*948/, '基线 947');   // v2.656.0 跟位：基线随重生跟到 948（V42 四条新码入 baseline）
   });
-  a(okC4, 'C4a 破坏已落盘（文档基线 944→943）', okC4 ? 'ok' : 'anchor-miss');
+  a(okC4, 'C4a 破坏已落盘（文档基线 948→947）', okC4 ? 'ok' : 'anchor-miss');
   const c4j = runJson(c4);
   const c4c = runCheck(c4);
   a(!!(c4j.json && Array.isArray(c4j.json.crossBad) && c4j.json.crossBad.some(function (x) { return x.indexOf('doc-live') >= 0; })),

@@ -107,7 +107,9 @@ console.log('\n【OPV27-7】拒收码五簇话术与覆盖率');
   const clusterTable = rp.clusters();
   ok(clusterTable.length > 0, '簇表解析出非空（守卫：防空集相等假绿，实 ' + clusterTable.length + ' 簇）');
   eq(Object.keys(cov.byCluster).length, clusterTable.length, '逐簇给出命中数（读数簇数 = 簇表条数，同源）');
-  eq(clusterTable.length, 19, '本批簇表为十九簇（v2.584.0 十七簇 + v36 R291–R294 refused 一簇 + v2.645.0（R335） not-applicable 一簇）');
+  //   v2.656.0（V42 跟位）：十九簇 → **二十簇**（新增 `verbatim`：改写没站住 / 已退回原文）。
+  //   同批 `threw` 补了两条同族裸码（div-zero / error），簇数不变。
+  eq(clusterTable.length, 20, '本批簇表为二十簇（v2.584.0 十七簇 + v36 R291–R294 refused + v2.645.0（R335） not-applicable + v2.656.0 verbatim）');
 
   // 负控制②：未命中簇也返回 ok ⇒ 943 条全「覆盖」
   const src = rd('engines/reject-phrase.js');
