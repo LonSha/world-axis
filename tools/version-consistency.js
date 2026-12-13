@@ -88,40 +88,35 @@ ok('tests/run.js 入口钉版 __wantPin293 与 manifest 一致', pin === V,
 //       也不需要事后补一个只改一行的提交。代价是要改回退源形态与发布流程（打 tag + push --tags），
 //       属于要拍板的事，故本版只登记在此，不擅自改。
 const { spawnSync } = require('child_process');
-const bid = (idx.match(/const BUILD_ID = '([0-9a-f]{40})';/) || [])[1];
-ok('index.js BUILD_ID 形态合法（40 位十六进制）', !!bid, '找不到 const BUILD_ID = <40hex>');
+const bid = (idx.match(/const BUILD_ID = '([^']+)';/) || [])[1];
+ok('index.js BUILD_ID 形态是版本 tag（vX.Y.Z）', /^v\d+\.\d+\.\d+$/.test(String(bid || '')),
+  '实际=' + bid + ' —— v2.664.0 起回退源用 tag，不再是提交 sha');
+ok('BUILD_ID 等于当前版本 tag', bid === ('v' + V), 'BUILD_ID=' + bid + ' / 应为 v' + V);
 function gitOut(args) {
   const r = spawnSync('git', args, { cwd: BASE, encoding: 'utf8' });
   return (r.status === 0 && r.stdout) ? r.stdout.trim() : '';
 }
-function epochOf(rev) {
-  const s = gitOut(['log', '-1', '--format=%ct', rev, '--']);
-  return /^\d+$/.test(s) ? Number(s) : 0;
+function tagCommitOf(name) {
+  const s = gitOut(['rev-parse', '-q', '--verify', 'refs/tags/' + name + '^{commit}']);
+  return /^[0-9a-f]{40}$/.test(s) ? s : '';
 }
-function verEpoch(v) {
-  const pats = ["const VERSION = '" + v + "'", 'const VERSION = "' + v + '"'];
-  let best = 0;
-  pats.forEach(function (pat) {
-    const s = gitOut(['log', '-1', '--format=%ct', '-S', pat, '--', 'index.js']);
-    if (/^\d+$/.test(s)) best = Math.max(best, Number(s));
-  });
-  return best;
+const tagName = 'v' + V;
+const tagSha = tagCommitOf(tagName);
+// 回退源是 CDN 上的一条路径：tag 不存在 ⇒ `@vX.Y.Z` 就是 404。这不是「晚点补」而是「此刻不可用」，
+//   所以这里当场红，而不是给一个「跳过」把自己藏起来。
+ok('回退源 tag ' + tagName + ' 存在（否则 CDN @' + tagName + ' 是 404）', !!tagSha,
+  '打 tag：git tag ' + tagName + ' && git push origin ' + tagName);
+if (tagSha) {
+  const tagIdx = gitOut(['show', tagSha + ':index.js']);
+  const mVer = tagIdx.match(/const VERSION = '([\d.]+)';/);
+  ok('tag 指向的提交里 VERSION 等于本版（tag 没指错提交）', !!mVer && mVer[1] === V,
+    'tag 里 VERSION=' + (mVer ? mVer[1] : '(读不到)') + ' / 本版=' + V);
 }
-if (bid) {
-  const be = epochOf(bid);
-  const ve = verEpoch(V);
-  if (!be || !ve) {
-    console.log('  \u00b7 BUILD_ID git 核对跳过（无 git 或非仓库环境 / 该提交不在库中）');
-  } else {
-    ok('index.js BUILD_ID 提交不早于当前 VERSION 提交（同批推进）', be >= ve,
-      'BUILD_ID 提交 ' + be + ' 早于 VERSION=' + V + ' 的提交 ' + ve + ' —— 回退源取的是旧代码');
-    // N1 负控制：根提交必然不晚于任何版本引入提交，必须被判「早于」。
-    const rootRev = gitOut(['rev-list', '--max-parents=0', 'HEAD']).split('\n')[0];
-    const re = rootRev ? epochOf(rootRev) : 0;
-    ok('N1 负控制：根提交被判「早于」（判据非恒真）', re > 0 && re < ve,
-      '根提交 epoch=' + re + ' / VERSION 引入 epoch=' + ve + ' —— 若相等或更大，说明时间面取错了');
-  }
-}
+// N1 负控制：不存在的 tag 必须被判「缺失」。若它也能解析出提交，说明存在性判据恒真。
+//   tag 不存在时同样要跑，否则「红」可能只是整条判据没执行。
+const ghost = tagCommitOf('v0.0.0');
+ok('N1 负控制：不存在的 tag（v0.0.0）被判缺失（判据非恒真）', !ghost,
+  'v0.0.0 竟然解析到了 ' + ghost + ' —— 存在性判据取错了面');
 // ⑦ v2.624.0：玩家面引擎（engines/player-*.js）的 `const VERSION` 全等于 manifest。
 //   病史：口径一直是「碰了才抬」——只改实质动过的引擎。结果是 37 台引擎停在 2.623.0，
 //   而库是 2.624.0：文件头写着「(v2.623.0)」，读的人无法判断这台引擎属于哪个发行线。

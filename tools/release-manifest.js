@@ -40,8 +40,10 @@ const VERSION_SURFACE = [
   { id: 'tests/ns-consumer-ledger.json', file: 'tests/ns-consumer-ledger.json', kind: 'mirror', how: /"version"\s*:\s*"([0-9]+\.[0-9]+\.[0-9]+)"/ }
 ];
 
-// BUILD_ID：回退源。纪律见 index.js:1588 —— 升版时与 VERSION **同批**推进。
-const BUILD_ID_RE = /const BUILD_ID = '([0-9a-f]{40})'/;
+// BUILD_ID：回退源。v2.664.0 起是**本版 tag**（'vX.Y.Z'），不再是提交 sha ——
+//   提交写不了自己的 sha，那会让每次发版都要补一次「跟位提交」。
+//   形态判据在 tools/version-consistency.js ⑥（tag 必须真的存在），这里只负责取值。
+const BUILD_ID_RE = /const BUILD_ID = '([^']+)'/;
 
 // 发布清单的其余必检项（不是版本号，但发版缺了同样出事）
 const RELEASE_ITEMS = [

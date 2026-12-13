@@ -44,8 +44,9 @@ function runA() {
     JSON.stringify(res.drift.map(function (x) { return x.id + '=' + x.version; })));
   a(res.distinct.length === 1, 'A5 全版本面只有一种值（不是"两个相同就算跟位"）',
     JSON.stringify(res.distinct));
-  a(res.buildId.ok && /^[0-9a-f]{40}$/.test(res.buildId.value),
-    'A6 BUILD_ID 是 40 位提交（回退源可用）', String(res.buildId.value));
+  // v2.664.0：回退源改为本版 tag（vX.Y.Z）。tag 是否存在由 version-consistency ⑥ 判。
+  a(res.buildId.ok && /^v\d+\.\d+\.\d+$/.test(String(res.buildId.value || '')),
+    'A6 BUILD_ID 是版本 tag（回退源可用）', String(res.buildId.value));
 
   // 真源必须是"改版发起处"，不是任意一个副本 —— 否则改副本也能"全仓跟"。
   const src = res.surface.filter(function (x) { return x.kind === 'source'; });

@@ -6236,7 +6236,7 @@ function runWitness(WA, opts) {
         if (j < 0) throw new Error('index.js 切片终点不在: ' + toMark.slice(0, 40));
         return raw.slice(i, j);
       }
-      const bid = (/const BUILD_ID = '([0-9a-f]{40})';/.exec(raw) || [])[1];
+      const bid = (/const BUILD_ID = '([^']+)';/.exec(raw) || [])[1];
       if (!bid) throw new Error('index.js 里取不到 BUILD_ID 声明(同版加载的真源不见了)');
       const G = {};
       G.window = G; G.global = G; G.console = console;

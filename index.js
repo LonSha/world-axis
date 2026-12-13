@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.663.0';
+  const VERSION = '2.664.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -2193,11 +2193,18 @@
   //   取内容没有任何约束(它按路径取,查询串既不选版本也不进缓存键)。
   //   混版不会报错:每个模块各自自洽,只是彼此的约定不同 —— 症状是「某些功能行为怪」,
   //   而没有任何一处会告诉用户「你跑的是两个版本的拼盘」。
-  //   治法:绑定不可变构建标识。BUILD_ID 是本版交付时的提交(40 位),回退源一律取它;
-  //   同一构建标识下取到的模块与本地是同一次产物,这才谈得上「同版容灾」。
-  //   纪律:升版时 BUILD_ID 与 VERSION 同批推进(判据见 tests/index-build-v2211.js),
-  //   不允许只改其一 —— 只改 VERSION 会让回退源指向旧代码,只改 BUILD_ID 会让版本账对不上现场。
-  const BUILD_ID = '2c3f354bc4b10cc042ce90c47bb8df9f517c19b7'; // v2.663.0：指向「本次版本提交」2c3f354b（提交写不了自己的 sha，故只能事后跟到上一次提交；口径见 tools/version-consistency.js ⑥ 与 ITERATION_LOG）
+  //   治法:绑定不可变构建标识。回退源一律取它;同一构建标识下取到的模块与本地是同一次产物,
+  //   这才谈得上「同版容灾」。
+  //   v2.664.0(把回退源从「某个提交 sha」换成「本版 tag」)：
+  //     旧口径用 40 位提交 sha,但**提交写不了自己的 sha** ⇒ 版本提交那一刻 BUILD_ID 只能指向
+  //     上一次提交 ⇒ 每次发版必须再补一次「跟位提交」(v2.659.0~v2.663.0 连做了五次)。
+  //     现在 BUILD_ID = 本版 tag('vX.Y.Z'),jsDelivr 认 tag ⇒ tag 指向的提交本身就含本版代码,
+  //     语义比「指向上一次提交」更强,且**一次提交就够**。
+  //   纪律:升版时 BUILD_ID 与 VERSION 同批改(两行相邻,跟位脚本一起动);发版顺序 =
+  //     commit → push → `git tag vX.Y.Z && git push origin vX.Y.Z`。
+  //     判据见 tools/version-consistency.js ⑥:tag 必须**真的存在**且指向的提交里 VERSION 等于本版
+  //     —— tag 没打出来时回退源就是 404,那不是「晚点补」而是「此刻不可用」,所以它当场红。
+  const BUILD_ID = 'v2.664.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,

@@ -1,6 +1,6 @@
 {
   "_note": "WorldAxis 证据索引(Q9,v2.226.0)。每行 = 一个证据文件,六栏全部**现场复算**(文件 / sha / version / commit / wired / env、runnable),本表不存第二真源。**version 只认文件自述**(标题行提到本文件名的那行 > 头部前六行首个版本词),并回带 versionSource(title / head / null)自证来源;取不到如实标 null,**不猜**。fileAnchor = 文件名 `-v2NNN` 后缀**原样**,仅备查 —— 该后缀有损且二义(2.117.0 写作 2117、2.97.0 写作 2970;`2100` 既可读成 2.10.0 也可读成 2.100.0),**不作判据、不填进 version**。acceptance 四档:verified(被 run.js 引用 **且** 另有真跑面:导出 runAll 一族**且**带真源码破坏锚点)/ wired(存在 + 被 run.js 引用)/ consumed(未被 run.js 直接引用,但被其它测试 require 当公共基建)/ unwired。计划 Q9 原文「现有计划顶部存在+引用不等于功能验收」落在 verified 与 wired 的分界上 —— wired 一律不许写成 verified。stale 只认三档可复算的硬事实:sha-changed / file-missing / wired-lost;**不**把「version 落后于当前版本」算 stale(历史证据本就停在它交付的那一版)。边界:输出摘要不进记录;只登记 tests/ 下的 .js(不含 run.js 与账本 json)。",
-  "version": "2.663.0",
+  "version": "2.664.0",
   "counts": {
     "total": 888,
     "verified": 28,
@@ -6191,7 +6191,7 @@
     },
     {
       "file": "tests/opv29-z5-27-v2529.js",
-      "sha": "61fe02bbf25d",
+      "sha": "268279415e3b",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -7697,7 +7697,7 @@
     },
     {
       "file": "tests/q1-load-integrity-v2211.js",
-      "sha": "59ee23fd3685",
+      "sha": "34032875681d",
       "version": "2.211.0",
       "versionSource": "title",
       "fileAnchor": "2211",
@@ -8168,7 +8168,7 @@
     },
     {
       "file": "tests/reject-v2780.js",
-      "sha": "e19a51be27a8",
+      "sha": "77221602df99",
       "version": "2.78.0",
       "versionSource": "title",
       "fileAnchor": "2780",
@@ -8640,7 +8640,7 @@
     },
     {
       "file": "tests/s3-b1-e3-v2184.js",
-      "sha": "184d56b3a7bf",
+      "sha": "d9ab1b2ae2df",
       "version": "2.184.0",
       "versionSource": "title",
       "fileAnchor": "2184",
@@ -8678,7 +8678,7 @@
     },
     {
       "file": "tests/s3-b2-e2-v2182.js",
-      "sha": "e596c12c542d",
+      "sha": "d4bb4e7e731d",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -8695,7 +8695,7 @@
     },
     {
       "file": "tests/s3-b2-e5-v2182.js",
-      "sha": "322f89f19025",
+      "sha": "b1a6e45f02ff",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -8712,7 +8712,7 @@
     },
     {
       "file": "tests/s3-b2-o3-v2182.js",
-      "sha": "21d995cc9ced",
+      "sha": "303c97ab1c24",
       "version": "2.182.0",
       "versionSource": "title",
       "fileAnchor": "2182",
@@ -9030,7 +9030,7 @@
     },
     {
       "file": "tests/s3-b4-n11-v2229.js",
-      "sha": "90534be5a932",
+      "sha": "28ea9db5a43e",
       "version": "2.229.0",
       "versionSource": "title",
       "fileAnchor": "2229",
@@ -9285,7 +9285,7 @@
     },
     {
       "file": "tests/s3-tx2-v2166.js",
-      "sha": "6cc5b8cf4643",
+      "sha": "b18712067cdb",
       "version": "2.166.0",
       "versionSource": "head",
       "fileAnchor": "2166",
@@ -9305,7 +9305,7 @@
     },
     {
       "file": "tests/s3-tx3-v2167.js",
-      "sha": "220414b3daa2",
+      "sha": "76f9e3e01340",
       "version": "2.167.0",
       "versionSource": "head",
       "fileAnchor": "2167",
@@ -9322,7 +9322,7 @@
     },
     {
       "file": "tests/s3-tx4-v2168.js",
-      "sha": "ab5ebc38608a",
+      "sha": "baee1a1b4aca",
       "version": "2.168.0",
       "versionSource": "head",
       "fileAnchor": "2168",
@@ -9359,7 +9359,7 @@
     },
     {
       "file": "tests/s3-tx6-v2169.js",
-      "sha": "e35c8731114c",
+      "sha": "cad1984b1603",
       "version": "2.169.0",
       "versionSource": "head",
       "fileAnchor": "2169",
@@ -9376,7 +9376,7 @@
     },
     {
       "file": "tests/s3-tx7-v2170.js",
-      "sha": "041f2dc83516",
+      "sha": "cd78ab0e87b6",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2170",
@@ -9410,7 +9410,7 @@
     },
     {
       "file": "tests/s3-tx9-v2172.js",
-      "sha": "1ee102efa616",
+      "sha": "565aefaabd19",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2172",

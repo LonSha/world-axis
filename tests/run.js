@@ -1406,7 +1406,7 @@ const _frag = _idxSrc.slice(_fnStart, _fnEnd).replace(/WA\.(?!\{)/g, 'window.Wor
 //   测 @main —— 那不是测产品,是测夹具自己写死的字面量(判据与真源脱钩,改产品它照样绿)。
 //   同时这份硬编码还漏掉了 BUILD_ID:`loaderStatus()` 等新口引用它,夹具里缺它就会
 //   ReferenceError —— 首轮实测即会暴露,也是「两套真源必然分叉」的一个具体形态。
-const _bidM = _idxSrc.match(/const BUILD_ID = '([0-9a-f]{40})';/);
+const _bidM = _idxSrc.match(/const BUILD_ID = '([^']+)';/);
 assert(_bidM, 'index.js 声明 40 位不可变构建标识 BUILD_ID');
 const _BUILD_ID = _bidM[1];
 const _cdnM = _idxSrc.match(/const CDN_BASES = \[([\s\S]*?)\];/);
@@ -24222,7 +24222,7 @@ await runScript('./story-window-evidence-v2518.js');
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
     //   v2.623.0 跟位：2.620.0 → 2.623.0（本批 V35 十八台 + V36 十八台；升版只改这一处，
     //   漏改就是全量两红：本段严格相等断言 + U9 事实报告的「runPins 钉 0 处」。）
-    const __wantPin293 = '2.663.0';
+    const __wantPin293 = '2.664.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');

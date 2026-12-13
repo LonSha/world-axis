@@ -13865,3 +13865,54 @@ A/B 收完，剩下三笔债。这轮只动第一笔，且只做**不会猜数�
 门禁：version-consistency 24/0 · readings-v2106 pass(61) · scenario-38 PASS ·
 self-running-world-v2657 72/0 · opt8-lexicon 73/0 · o8-consumer-gate 38/0 ·
 q9-evidence-ledger 69/0 · version-surface-gate pass(14) · u4-export-lifecycle pass(43)。
+
+
+## R350 · v2.664.0 · 回退源从「某个 sha」换成「本版的 tag」
+
+上一版把这件事登记成「要拍板的事」。这版拍完了：改。
+
+### 动机（结构性成本，不是审美）
+
+提交写不了自己的 sha ⇒ 版本提交那一刻 `BUILD_ID` 只能指向**更早**的提交 ⇒ 每次发版必须再补一次
+「跟位提交」。v2.659.0~v2.663.0 连做五次，每次发版固定吞掉两个提交，其中第二个只改一行。
+
+换成 tag 之后：tag 指向的提交**本身就含该版本代码**，语义比 sha 更强，且一次提交就够。
+
+### 判据重写（`tools/version-consistency.js` ⑥）
+
+① 形态必须是 `^v\d+\.\d+\.\d+$`（不再接受 40 位十六进制）；
+② 必须等于 `'v' + VERSION`（两处不许各写各的）；
+③ `refs/tags/vX.Y.Z^{commit}` 必须**真的解析得到**，且该提交里的 `const VERSION` 等于本版
+   —— 只看 tag 存在不够，tag 打在旧提交上同样会让 CDN `@vX.Y.Z` 拿到旧代码；
+④ **N1 负控制**：`v0.0.0` 必须被判缺失。
+   （不加这条，「存在性判据」很容易退化成恒真——本仓已经踩过多次「判据在场、结论缺席」。）
+
+**tag 不存在时判据当场红，不是跳过**：CDN `@vX.Y.Z` 在 tag 缺失时就是 404，这不是「还没到那一步」，
+这是「回退源不存在」。本条在打 tag 之前一直是红的，属预期。
+
+### 连带改动
+
+- `index.js`：`const BUILD_ID = 'v2.664.0'`，注释块重写，写清「提交写不了自己的 sha」与发版顺序；
+- `tools/release-manifest.js`、`tests/run.js`、`tests/reject-v2780.js`、`tests/q1-load-integrity-v2211.js`：
+  提取正则从 `([0-9a-f]{40})` 统一放宽为 `'([^']+)'`；
+- `q1` 的 A4 由「钉 40 位」改成**形态判据**；N4 破坏夹具同步改成「值变成 `main` ⇒ 形态判据为假」
+  —— 提取器放宽后，旧夹具（改成 `AAAAAAAA…` 40 位）在形态判据下**恰好仍合法**，会变成假绿；
+- `tests/opv29-z5-27-v2529.js` A6 同步改成 tag 形态。
+
+### 发版顺序（固定下来）
+
+    commit → push → git tag vX.Y.Z && git push origin vX.Y.Z
+
+顺序反了没用（tag 打在旧提交上就是 ③ 要抓的那个错），漏打则 ⑥ 当场红。
+
+### 顺带查出的真缺陷：三处版本载体漏跟位
+
+`release-manifest` 从「不许发（3 项 ✗）」变成「可以发（一屏核完）」，暴露：
+`plans/V29_LEDGER.json:4`、`docs/ERROR_CODES.md:3`、`tests/ns-consumer-ledger.json:18`
+三处仍停在 **2.657.0**。此前若干轮升版只跟了 `bump3.js` 覆盖的面，没跟这三个载体。
+这不是本版引入的问题，但门禁一直在报，只是没被当发版条件看。
+
+门禁：version-consistency 26/1（唯一红项是「tag v2.664.0 不存在」= 预期，打完 tag 转绿）·
+readings-v2106 pass(61) · scenario-38 PASS · self-running-world-v2657 72/0 · opt8-lexicon 73/0 ·
+o8-consumer-gate 38/0 · q9-evidence-ledger 69/0 · u4-export-lifecycle pass(43) ·
+version-surface-gate pass(14) · q1-load-integrity 64/0。

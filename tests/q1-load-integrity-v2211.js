@@ -183,9 +183,14 @@ function runAll(a) {
   a(srcStore.indexOf("reason: 'load-integrity', rejected: 'load-integrity'") > 0
     && srcStore.indexOf("__saveStat.reason = 'load-integrity'") > 0,
     'q1: [A3] 拒收码 load-integrity 在两条出口上同名(同一个语义不许有两个码)');
-  // A4 同版加载:40 位不可变构建标识 + 三条回退源全部绑它 + 无 @main
-  const bidM = srcIdx.match(/const BUILD_ID = '([0-9a-f]{40})';/);
-  a(!!bidM, 'q1: [A4] index.js 声明 40 位不可变构建标识 BUILD_ID');
+  // A4 同版加载:版本 tag 形态的回退源标识 + 三条回退源全部绑它 + 无 @main
+  //   v2.664.0：回退源从「40 位提交 sha」换成「本版 tag」。旧判据钉 40 位，等于把
+  //   「提交写不了自己的 sha」这个结构问题钉进了测试里；现在只要求形态是 vX.Y.Z,
+  //     tag 是否真的存在由 tools/version-consistency.js ⑥ 判（那里能查 git）。
+  const bidM = srcIdx.match(/const BUILD_ID = '([^']+)';/);
+  a(!!bidM && /^v\d+\.\d+\.\d+$/.test(bidM[1]),
+    'q1: [A4] index.js 声明版本 tag 形态的回退源标识 BUILD_ID（vX.Y.Z）',
+    bidM ? bidM[1] : '(取不到)');
   const cdnM = srcIdx.match(/const CDN_BASES = \[([\s\S]*?)\];/);
   a(!!cdnM && cdnM[1].indexOf('BUILD_ID') >= 0, 'q1: [A4] CDN_BASES 由 BUILD_ID 拼接(不是写死引用)');
   const bases = cdnM ? vm.runInNewContext('[' + cdnM[1].replace(/BUILD_ID/g, JSON.stringify(bidM[1])) + ']', {}) : [];
@@ -221,7 +226,7 @@ function runAll(a) {
   //   `>= 0` 而不是 `> 0`:段的起点**就是**这一行 ⇒ 它在段内索引为 0,用 `> 0` 会恒假
   //   (本仓 `indexOf(...) > 0` 的写法到处在用,它隐含「被找的东西不在段首」这个前提;
   //    这里的前提恰好相反,故必须显式写成 `>= 0`,否则又是一条不辨真伪的判据)。
-  a(fx.seg.indexOf("const _bidM = _idxSrc.match(/const BUILD_ID = '([0-9a-f]{40})';/);") >= 0,
+  a(fx.seg.indexOf("const _bidM = _idxSrc.match(/const BUILD_ID = '([^']+)';/);") >= 0,
     'q1: [A9] 夹具从 index.js 提取 BUILD_ID(不抄第二份;提取式与产品声明式同为 40 位十六进制)');
   a(fx.seg.indexOf('const _cdnM = _idxSrc.match(') > 0,
     'q1: [A9] 夹具的 CDN 基址同样从产品源码取(真源只有一份:改产品 ⇒ 夹具跟着变)');
@@ -418,9 +423,14 @@ function runNegative(a) {
   const bidAnchor = rawIdx.match(/const BUILD_ID = '[^']*';/);
   a(!!bidAnchor, 'q1: [N4] 能定位到 BUILD_ID 声明行(动态锚点)');
   const idxBroken = rawIdx.replace(bidAnchor[0], "const BUILD_ID = 'main';");
-  const bidBroken = idxBroken.match(/const BUILD_ID = '([0-9a-f]{40})';/);
-  a(bidBroken === null, 'q1: [N4] 破坏版失去 40 位构建标识(判据输入确实变了)');
-  a(/const BUILD_ID = '([0-9a-f]{40})';/.test(rawIdx) === true, 'q1: [N4] (两向)原版同判据仍真');
+  const mBroken = idxBroken.match(/const BUILD_ID = '([^']+)';/);
+  // v2.664.0：提取器改成 `'([^']+)'` 之后，破坏版仍能"提取到值"（'main'）。
+  //   所以要现形的是**形态判据**，不是提取是否成功 —— 否则这条负控制会变成恒真。
+  a(!!mBroken && !/^v\d+\.\d+\.\d+$/.test(mBroken[1]),
+    'q1: [N4] 破坏版值变成可变分支（形态判据为假：不是 vX.Y.Z）',
+    mBroken ? mBroken[1] : '(连值都取不到)');
+  a(/const BUILD_ID = '([^']+)';/.test(rawIdx) === true && /^v\d+\.\d+\.\d+$/.test((rawIdx.match(/const BUILD_ID = '([^']+)';/) || [])[1] || ''),
+    'q1: [N4] (两向)原版同判据仍真');
 
   // N5 夹具不再声明装载面状态 ⇒ 夹具侧判据必须现形(且原版仍真)
   const fxA = fixtureSeg(rawRun);
