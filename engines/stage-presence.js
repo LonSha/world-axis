@@ -41,8 +41,14 @@
     autoTrack: true,             // 自动从正文追踪出场/退场角色
     autonomousTick: true,        // 每轮聊天自动推进退场角色日常
     maxTrackedActors: 32,        // 最大追踪角色数量
-    misadventureChance: 0.35,    // 离场角色经历市井小糗事/意外的概率 (35%)
-    wearinessRate: 1.0           // 磨损速率倍率
+    // v2.658.0（收敛）：糗事是**题材预设里写死的文本**，在卡里并不存在这件事。
+    //   默认改为 0 —— 不编。要风味请显式打开（或由卡自己的条目提供经历）。
+    misadventureChance: 0,
+    wearinessRate: 1.0,          // 磨损速率倍率
+    // v2.658.0（收敛）：题材决定「这个人在别处过什么日子」。
+    //   'auto' = 先读角色自己已有的处境（正文/人物表），再从**卡里**判题材；
+    //   判不出就不编（候选日常留空），而不是套一套通用的中式市井。
+    defaultGenre: 'auto'
   };
 
   const __REG = {
@@ -51,7 +57,7 @@
     module: 'stagePresence',
     bounds: {
       maxTrackedActors: [4, 64],
-      misadventureChance: [0.05, 1.0],
+      misadventureChance: [0, 1.0],
       wearinessRate: [0.1, 5.0]
     }
   };
@@ -90,6 +96,78 @@
   function cleanStr(s, max) {
     if (typeof s !== 'string') return '';
     return s.trim().slice(0, max || 60);
+  }
+
+  // ── v2.658.0（收敛）：题材只「读」，不「猜完就编」 ─────────────────────
+  //   原来的口径是：没题材 ⇒ generic（中式市井：关卡哨口 / 街角货摊 / 干粮水囊）。
+  //   于是现代卡（海边小镇、手机外卖）里的退场角色，被换到一个不属于他的世界里过日子。
+  //   现在：'auto' ⇒ 只在**这个角色自己的条目**里判题材；判不出就返回 null，
+  //   由调用方「留空」——空着比编错好（编错会让 AI 顺着错的世界观往下写）。
+  const GENRE_WORDS = {
+    modern: ['手机', '微信', '地铁', '公司', '便利店', '外卖', '公寓', '酒店', '医院', '学校', '上班', '加班', '通勤', '房租', '打车', '超市', '电梯', '楼下', '广场', '市场', '码头', '海滩', '小区', '快递', '公交', '银行', '咖啡', '商场', '一中'],
+    xianxia: ['仙', '宗门', '丹药', '灵气', '修士', '剑', '道长', '道观', '符', '洞府', '筑基', '金丹'],
+    scifi: ['飞船', '星际', '义体', '殖民', '舰', '量子', '机甲', '空间站', '神经接驳'],
+    fantasy: ['魔法', '精灵', '王国', '骑士', '法师', '咒语', '神殿', '巨龙', '矮人']
+  };
+  /** 打分：在一段文本里数题材关键词命中数，返回最高分题材（不足 2 分返回 ''）。 */
+  function scoreGenre(text) {
+    if (!text) return '';
+    let best = '', bestScore = 0;
+    Object.keys(GENRE_WORDS).forEach(function (k) {
+      const score = GENRE_WORDS[k].filter(function (w) { return text.indexOf(w) >= 0; }).length;
+      if (score > bestScore) { bestScore = score; best = k; }
+    });
+    return bestScore >= 2 ? best : '';
+  }
+  /** 取条目标题里的【世界名】前缀（「【栖澜镇】角色/NPC/李秋月」→「栖澜镇」）。 */
+  function worldTagOf(list, name) {
+    const own = (list || []).filter(function (e) {
+      return e && String(e.title || '').indexOf(name) >= 0;
+    }).slice(0, 3);
+    for (let i = 0; i < own.length; i++) {
+      const m = /【([^】]{1,20})】/.exec(String(own[i].title || ''));
+      if (m) return m[1];
+    }
+    return '';
+  }
+  /** 从卡里判题材：先看**这个角色自己的条目**，判不出再看**他所处那个世界**的世界观/设定条目。
+   *  两级都不够 2 分就返回 ''（= 不编）。只看每处前 1500 字，成本可控。
+   *
+   *  v2.658.0（修）：世界级判定必须**限定在这张卡自己的世界前缀**里。
+   *    原来取「标题匹配 世界观|设定|世界|背景 的前 3 条」——
+   *    对单世界卡没事，对**多世界世界书**（如 Ruby 宇宙 10925 条 / 320 条命中）就会串台：
+   *    前 3 条恰好是别的世界，实测把一张现代海边小镇卡判成了 xianxia(10 分)。
+   *    判错题材比判不出更坏（会派一份不属于这个世界的工作），所以认不出世界 ⇒ 直接返回 ''。 */
+  function detectGenreFromCard(name) {
+    let list = [];
+    try {
+      list = (WA.worldbook && typeof WA.worldbook.peekEntries === 'function') ? (WA.worldbook.peekEntries() || []) : [];
+    } catch (e) { return ''; }
+    const own = list.filter(function (e) {
+      return e && String(e.title || '').indexOf(name) >= 0;
+    }).slice(0, 3);
+    const ownHit = scoreGenre(own.map(function (e) { return String(e.content || '').slice(0, 1500); }).join('\n'));
+    if (ownHit) return ownHit;
+    // 世界级：认他属于哪个世界，再在同一世界里找「世界观 / 设定」条目
+    const tag = worldTagOf(list, name);
+    if (!tag) return '';
+    const world = list.filter(function (e) {
+      const t = String((e && e.title) || '');
+      return t.indexOf(tag) >= 0 && /世界观|设定|世界|背景/.test(t);
+    }).slice(0, 3);
+    if (!world.length) return '';
+    return scoreGenre(world.map(function (e) { return String(e.content || '').slice(0, 1500); }).join('\n'));
+  }
+  /** 取题材预设：显式题材优先；'auto' 才去卡里判；判不出返回 null（= 不编）。 */
+  function presetOf(card, pool) {
+    if (!pool) return null;
+    const g = String((card && card.genre) || 'auto').toLowerCase();
+    if (g && g !== 'auto' && g !== 'none' && pool[g]) return pool[g];
+    if (g === 'auto') {
+      const hit = detectGenreFromCard(String(card.name || ''));
+      if (hit && pool[hit]) return pool[hit];
+    }
+    return null;
   }
 
   function ensurePresenceStore(draft) {
@@ -206,15 +284,20 @@
           if (draft.offstageLife) {
             draft.offstageLife.characters = draft.offstageLife.characters || {};
             if (!draft.offstageLife.characters[name]) {
+              // v2.658.0（收敛）：建档不再写死「街巷各处 / 料理手头日常杂事 / 日常随身物」。
+              //   那三句是**编出来的**，会直接被 AI 当成事实接着写。
+              //   现在只填手上真有的：人物表里登记的 location / action（正文里出现过的处境）。
+              //   都没有就留空 —— 空着不注入，比编一个假处境好。
+              const ppl = (draft.people && draft.people['p_' + name]) || {};
               draft.offstageLife.characters[name] = {
                 name: name,
-                genre: 'generic',
-                role: 'dweller',
-                place: '街巷各处',
-                doing: '料理手头日常杂事',
+                genre: String(cfg.defaultGenre || 'auto'),
+                role: '',
+                place: cleanStr(ppl.location, 60),
+                doing: cleanStr(ppl.action, 60),
                 factStatus: 'last-known',
-                candidateDoing: '料理手头日常杂事',
-                carriedItem: '日常随身物',
+                candidateDoing: '',
+                carriedItem: '',
                 weariness: 10,
                 spareCoins: 15,
                 roundsAway: 1,
@@ -287,20 +370,25 @@
         card.roundsAway = (card.roundsAway || 0) + 1;
         card.lastTickAt = (WA.clock && typeof WA.clock.now === 'function') ? WA.clock.now('stagePresence') : clockNow('stage-presence');
 
-        const genre = card.genre || 'generic';
-        const genreData = (presetPool && presetPool[genre]) ? presetPool[genre] : (presetPool && presetPool.generic);
-        const archetypes = (genreData && genreData.archetypes) ? genreData.archetypes : {};
-        const archKeys = Object.keys(archetypes);
-
-        // 如果作息空白，赋予符合题材的身份与活动
-        if (archKeys.length > 0) {
-          const currentArch = archetypes[card.role] || archetypes[archKeys[0]];
+        // v2.658.0（收敛）：题材预设只在「真判得出」时使用。判不出 ⇒ 不编。
+        //   旧口径：没题材就套 generic，把 generic 的 place/doing 写进卡里（现代卡会被换成中式市井）。
+        const genreData = presetOf(card, presetPool);
+        if (genreData) {
+          const archetypes = genreData.archetypes || {};
+          // v2.658.0（收敛）：只认**这个角色自己的身份**（card.role）。
+          //   旧写法 `archetypes[card.role] || archetypes[archKeys[0]]` 在身份为空时
+          //   会随手抓第一个原型（'钻研技艺与修复日常器物'）—— 那也是编的：
+          //   一个没有身份的人，不该被派一份工作。
+          const currentArch = card.role ? (archetypes[card.role] || null) : null;
           if (currentArch) {
             card.candidateDoing = currentArch.doing;
-            if (!card.place || card.place === '地点未知' || card.place === '街巷各处') {
-              card.place = currentArch.place;
-            }
+            if (!card.place) card.place = currentArch.place;
+          } else {
+            card.candidateDoing = card.doing || '';
           }
+        } else {
+          // 判不出题材：候选日常只取**角色自己已有的**（正文/人物表），没有就留空。
+          card.candidateDoing = card.doing || '';
         }
 
         // 积累日常生计磨损 (精力与零钱花销)
@@ -311,8 +399,9 @@
         }
 
         // 概率触发题材生活小糗事/市井小插曲 (misadventures)
-        const misChance = cfg.misadventureChance || 0.35;
-        if (WA.rand.next('stage-presence') < misChance && genreData && Array.isArray(genreData.misadventures) && genreData.misadventures.length > 0) {
+        //   v2.658.0（收敛）：默认 0（不编）。且必须真有题材预设才有素材 —— 判不出题材时不造事件。
+        const misChance = Number.isFinite(cfg.misadventureChance) ? cfg.misadventureChance : 0;
+        if (genreData && misChance > 0 && WA.rand.next('stage-presence') < misChance && Array.isArray(genreData.misadventures) && genreData.misadventures.length > 0) {
           const pool = genreData.misadventures;
           const chosen = pool[Math.floor(WA.rand.next('stage-presence') * pool.length)];
           if (chosen && card.misadventures.indexOf(chosen) < 0) {
@@ -366,9 +455,12 @@
         who: name,
         genre: card.genre,
         roundsAway: card.roundsAway || 0,
-        lastKnownPlace: card.place || '附近街区',
-        currentActivity: card.candidateDoing || card.doing || '料理手头事务',
-        carriedItem: card.carriedItem || '随身零碎',
+        // v2.658.0（收敛）：这里原先兜底 `'附近街区' / '料理手头事务' / '随身零碎'` ——
+      //   三句都是**编出来的事实**，会顺着提示词被 AI 当成设定接着写。
+      //   现在不再兜底：手上没有就说没有（空串），由调用方决定要不要注入。
+      lastKnownPlace: card.place || '',
+        currentActivity: card.candidateDoing || card.doing || '',
+        carriedItem: card.carriedItem || '',
         weariness: card.weariness >= 60 ? '面带明显疲惫风尘' : (card.weariness >= 30 ? '微有劳顿之色' : '精神头尚好'),
         spareCoins: card.spareCoins,
         reunionGossip: card.reunionGossip || (card.misadventures.length ? card.misadventures[card.misadventures.length - 1] : ''),

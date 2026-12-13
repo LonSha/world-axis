@@ -13,7 +13,9 @@
   const WA = window.WorldAxis = window.WorldAxis || {};
   const clockNow = function (site) { try { return WA.clock.now(site); } catch (e) { return Date.now(); } };
   const LS_KEY = 'worldaxis_offstage_life_settings_v1';
-  const DEF = { enabled: true, maxCharacters: 48, defaultGenre: 'generic', maxLogs: 32 };
+  // v2.658.0（收敛）：defaultGenre 从 'generic' 改为 'auto' ——
+  //   认不出的卡不该被换成中式市井（'generic' 仍是可用值，但要显式指定）。
+  const DEF = { enabled: true, maxCharacters: 48, defaultGenre: 'auto', maxLogs: 32 };
   const __REG = { key: LS_KEY, def: DEF, module: 'offstageLife' };
 
   function settings() {
@@ -141,7 +143,11 @@
     if (!b || !b.characters) return [];
     return Object.keys(b.characters).map(function (k) {
       const c = b.characters[k] || {};
-      return { name: c.name || k, place: c.place || '', doing: c.doing || '',
+      return { name: c.name || k, place: c.place || '',
+        // v2.658.0（收敛·读口）：推进写的是 candidateDoing，这里原先只读 doing ⇒ 名册永远显示「待办=(空)」。
+        //   现在把两边都摊出来：doing 是最后已知，candidateDoing 是这一轮在过什么日子。
+        doing: c.doing || c.candidateDoing || '',
+        candidateDoing: c.candidateDoing || '',
         roundsAway: c.roundsAway || 0, genre: c.genre || '', role: c.role || '',
         factStatus: c.factStatus || '' };
     }).sort(function (x, y) { return (y.roundsAway || 0) - (x.roundsAway || 0); });
@@ -157,9 +163,9 @@
     if (!name) { stat.refused++; stat.lastReason = 'missing-who'; return { ok: false, reason: 'missing-who' }; }
 
     const o = opts || {};
-    const genre = String(o.genre || cfg.defaultGenre || 'generic').toLowerCase();
-    const role = clean(o.role || 'dweller', 30);
-    const place = clean(o.place || '地点未知', 60);
+    const genre = String(o.genre || cfg.defaultGenre || 'auto').toLowerCase();
+    const role = clean(o.role || '', 30);
+    const place = clean(o.place || '', 60);
     const at = Number.isFinite(o.at) ? o.at : clockNow('offstageLife');
 
     let out = null;
@@ -189,19 +195,21 @@
         WA.evict.object(b.characters, 'offstageLife.characters', keys);
       }
 
-      const presetPool = GENRE_PRESETS[genre] || GENRE_PRESETS.generic;
-      const arch = (presetPool.archetypes && presetPool.archetypes[role])
-        || (GENRE_PRESETS.generic.archetypes && GENRE_PRESETS.generic.archetypes[role])
-        || { doing: '料理日常杂务与休养生息', place: place, item: '随身零碎杂物', costWear: 8 };
+      const presetPool = GENRE_PRESETS[genre] || null;
+      // v2.658.0（收敛）：题材判不出（'auto' / 未知名）时**不套 generic**。
+      //   旧写法 `GENRE_PRESETS[genre] || GENRE_PRESETS.generic` 等于把所有认不出的卡
+      //   都换成一个中式市井世界（关卡哨口 / 街角货摊），现代卡因此被改写。
+      const arch = (presetPool && presetPool.archetypes && presetPool.archetypes[role])
+        || null;
 
       const card = {
         name: name,
         genre: genre,
         role: role,
-        place: place || arch.place,
+        place: place || (arch ? arch.place : ''),
         doing: clean(o.doing || '', 100),
         factStatus: 'last-known',
-        candidateDoing: clean(arch.doing, 100),
+        candidateDoing: arch ? clean(arch.doing, 100) : '',
         carriedItem: clean(o.item || '', 40),
         weariness: Math.min(100, Math.max(0, Number(o.weariness) || 10)),
         spareCoins: Number.isFinite(o.spareCoins) ? o.spareCoins : 12,
@@ -245,10 +253,11 @@
         card.roundsAway = (card.roundsAway || 0) + rounds;
         card.lastTickAt = at;
 
-        const genre = card.genre || 'generic';
-        const pool = GENRE_PRESETS[genre] || GENRE_PRESETS.generic;
-        const rolePool = pool.archetypes || GENRE_PRESETS.generic.archetypes;
-        const arch = rolePool[card.role] || GENRE_PRESETS.generic.archetypes.dweller;
+        const genre = card.genre || 'auto';
+        // v2.658.0（收敛）：判不出题材就不编（旧写法一律回退 generic）。
+        const pool = GENRE_PRESETS[genre] || null;
+        const rolePool = pool ? (pool.archetypes || {}) : {};
+        const arch = rolePool[card.role] || null;
 
         // Chat rounds are bookkeeping, not elapsed story time or observed events.
         // Explicit narrative reports alone can update factual state.
@@ -288,7 +297,8 @@
           card.factStatus = 'reported';
           card.evidence = evidence;
         }
-        card.candidateDoing = clean(arch.doing, 100);
+        // 判不出题材（arch 为 null）⇒ 候选日常只取角色自己已有的，没有就留空。
+        card.candidateDoing = arch ? clean(arch.doing, 100) : (card.doing || '');
         count++;
       });
 
