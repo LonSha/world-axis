@@ -172,22 +172,76 @@
     return out.slice(0, 2).join('；');
   }
 
+  /** v2.660.0（可见性边界）：卡作者**关掉**的条目，注入时 AI 根本看不到。
+   *  把这类条目里的内容当身份/牵挂展示，等于让名册说出一句**正文永远不会承认**的设定——
+   *  比凭空编更坏：编的东西一眼看得出没根据，禁用条目里的内容看起来「有出处」。
+   *  映射层给的字段是 disabled（boolean），原始条目是 disable / enabled，三种形态都认。 */
+  function visibleEntries(list) {
+    return (Array.isArray(list) ? list : []).filter(function (e) {
+      return e && e.disabled !== true && e.disable !== true && e.enabled !== false;
+    });
+  }
+  /** 模板残留：卡的 schema 段与提示词条目里到处是「40字以内」「选填」「string;」这类占位符。
+   *  实测本仓在用那张卡（启用 4230 条）里，带 `目标:` 的只有 1 条、`执念:` 2 条，
+   *  而它们的值全是 `[无 / 角色名]`、`40字以内` 这种**写给作者看的格式说明**。
+   *  字段名命中、值却是占位符时读出来，就是「把模板当设定」——最像真的那种编。 */
+  const SCHEMA_TAINT = /(\d+\s*字以内|字以内|选填|必填|string\s*;|\[无|示例\s*[:：]|格式\s*[:：]|删掉|自己填|占位)/;
+  /** 统一的卡字段读口：只读**启用**条目、只认**具体值**、认不出返回 null。
+   *  取标题含此人名的前 3 条（同名的不同世界线不混读），按 fields 的先后顺序找。 */
+  function readField(list, name, fields) {
+    if (!name) return null;
+    const own = visibleEntries(list).filter(function (e) { return String(e.title || '').indexOf(name) >= 0; }).slice(0, 3);
+    for (let i = 0; i < own.length; i++) {
+      const body = String(own[i].content || '');
+      for (let j = 0; j < fields.length; j++) {
+        const f = String(fields[j]);
+        const m = new RegExp('(^|\\n)\\s*' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]\\s*([^\\n]{1,80})').exec(body);
+        if (!m) continue;
+        const v = String(m[2]).replace(/[，,]\s*$/, '').trim();
+        if (v.length < 2 || SCHEMA_TAINT.test(v)) continue;
+        return { field: f, value: v.slice(0, 40) };
+      }
+    }
+    return null;
+  }
   /** v2.659.0（点·身份从卡里读）：这个人在卡里**自己写着**的身份。
    *  为什么需要它：名册只有「在哪」，玩家仍不知道这人是谁。而把身份做成枚举原型
    *   （resident / dweller …）就是编 —— 卡里明明写着一句人话。
-   *  读法：取标题含此人名的前 3 条，找 `身份:` / `身份：` 后面那一句，截 40 字。
-   *  读不到返回 ''（不猜）。{{user}} 这类宏原样保留：那是宿主变量，不是我们该替换的东西。 */
+   *  读不到的返回 ''（不猜）。{{user}} 这类宏原样保留：那是宿主变量，不是我们该替换的东西。 */
   function identityFromCard(list, name) {
-    if (!list || !list.length) return '';
-    const own = list.filter(function (e) { return e && String(e.title || '').indexOf(name) >= 0; }).slice(0, 3);
-    for (let i = 0; i < own.length; i++) {
-      const m = /身份\s*[:：]\s*([^\n]{1,60})/.exec(String(own[i].content || ''));
-      if (m && m[1]) {
-        const t = m[1].replace(/[，,]\s*$/, '').trim();
-        if (t) return t.slice(0, 40);
-      }
+    const r = readField(list, name, ['身份']);
+    return r ? r.value : '';
+  }
+  /** v2.660.0（下一层·牵挂）：这个人此刻**自己在惦记什么**，仍然只从卡里读。
+   *  为什么字段顺序是这样：实测那张卡里 `目标/执念/心事` 几乎全空（且多半是模板），
+   *  真正被写满的是关系面（`关系` 297 条 / `对{{user}}` 41 条 / `态度` 16 条）。
+   *  所以先找「他挂心的事」，再找「他对当事人的态度」——两者都是**卡里明写的**，
+   *  读不到就返回 null，不拿状态推。 */
+  const MOOD_FIELDS = ['牵挂', '心事', '执念', '打算', '眼下', '任务', '目标', '目的', '烦恼', '态度', '对{{user}}'];
+  function moodFromCard(list, name) { return readField(list, name, MOOD_FIELDS); }
+  /** v2.660.0（下一层·呈现）：把「他在想什么/他还有什么」拼成一句话。
+   *  ⚠ 这一层是**呈现**，不是事实层：不写世界、不进推演、不参与任何判定。
+   *  两段来源都必须能当场对上账：
+   *    ① 卡里明写的牵挂 —— 标 `（卡里写着）`，并带出字段名（读者能自己回卡里核）；
+   *    ② 状态读数 —— 磨损 / 零钱 / 随身物，全是可复算的数字，标 `（读数）`。
+   *  都没有就返回空串。**不写「他大概在想……」**：那是猜，且猜错的那一句会被 AI 当成动机接着写。 */
+  function moodLine(c) {
+    if (!c) return '';
+    const parts = [];
+    const mood = c.moodFromCard;
+    // 措辞：值在前、出处与字段名在后（如「表面热情关心……（卡里写着·态度）」）。
+    //   不在句首堆「牵挂·态度：」——两个冒号会把一句话读成一条 JSON。
+    if (mood && mood.value) parts.push(mood.value + '（卡里写着·' + mood.field + '）');
+    const readings = [];
+    const w = Number(c.weariness);
+    if (Number.isFinite(w) && w >= 50) readings.push('磨损 ' + w + '（疲乏）');
+    else if (Number.isFinite(w) && w >= 25) readings.push('磨损 ' + w + '（有些倦色）');
+    if (c.spareCoins !== null && c.spareCoins !== undefined && Number.isFinite(Number(c.spareCoins)) && Number(c.spareCoins) <= 3) {
+      readings.push('零钱只剩 ' + Number(c.spareCoins));
     }
-    return '';
+    if (c.carriedItem) readings.push('带着 ' + c.carriedItem);
+    if (readings.length) parts.push(readings.join(' · ') + '（读数）');
+    return parts.join('；');
   }
 
   function roster() {
@@ -213,9 +267,18 @@
         factStatus: c.factStatus || '',
         // v2.659.0（点）：出处 + 一句话 + 旁证（都是只读投影）
         doingSource: c.doingSource || '', placeSource: c.placeSource || '',
-        identity: idCache[nm] };
+        identity: idCache[nm],
+        // v2.660.0（下一层）：读数面 —— 磨损 / 零钱 / 随身物，都是可复算的数字，
+        //   给「他心里/身上还有什么」那一句用。不是猜，是读。
+        weariness: Number(c.weariness) || 0,
+        spareCoins: Number.isFinite(Number(c.spareCoins)) ? Number(c.spareCoins) : null,
+        carriedItem: c.carriedItem || '' };
       row.line = pointLine(row);
       row.witness = witnessOf(row, people);
+      // v2.660.0：牵挂只从**启用**条目里读（readField 内部过滤）；读不到为 null，不编。
+      row.mood = moodFromCard(wbList, nm);
+      row.moodFromCard = row.mood;
+      row.moodLine = moodLine(row);
       return row;
     }).sort(function (x, y) { return (y.roundsAway || 0) - (x.roundsAway || 0); });
   }

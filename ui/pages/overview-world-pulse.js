@@ -127,6 +127,9 @@
             //   「旁证」是同一地点此刻还有谁在做什么 —— 只读人物表，读不到就没有这一行。
             const line = r.line || ((r.place || '地点不明') + '，' + (r.doing || '行踪未详'));
             out += sub(r.name + '：' + line + '（离场 ' + (r.roundsAway || 0) + ' 轮）');
+            // v2.660.0（下一层）：牵挂/读数那一行。引擎只给「卡里明写的」与「可复算的」两段，
+            //   没有就整行不出现 —— 面板不替他说「他大概在想……」。
+            if (r.moodLine) out += sub('心里：' + r.moodLine);
             if (r.witness) out += sub('旁证：' + r.witness);
           });
         }
