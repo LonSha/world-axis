@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.664.0';
+  const VERSION = '2.665.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -2204,7 +2204,7 @@
   //     commit → push → `git tag vX.Y.Z && git push origin vX.Y.Z`。
   //     判据见 tools/version-consistency.js ⑥:tag 必须**真的存在**且指向的提交里 VERSION 等于本版
   //     —— tag 没打出来时回退源就是 404,那不是「晚点补」而是「此刻不可用」,所以它当场红。
-  const BUILD_ID = 'v2.664.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
+  const BUILD_ID = 'v2.665.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
