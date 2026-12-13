@@ -13665,7 +13665,7 @@ R344 把两者一起关了，等于把好的也关了。
 
 跟位（都不是产品行为）：39 台 `engines/player-*.js` + `tests/run.js` 的 `__wantPin293` + 25 条
 版本白名单/正则 → 2.659.0；四本台账 `version` / `_note` 末次版本词 → 2.659.0；
-`index.js` 的 `BUILD_ID` 跟到上一次已推送提交 `db1c63ce`（提交写不了自己的 sha，纪律见
+`index.js` 的 `BUILD_ID` 跟到本次版本提交 `8585691c`（提交写不了自己的 sha，故由紧随其后的一次跟位提交补上；纪律见
 `tools/version-consistency.js` ⑥）；`tests/evidence-ledger.json` 用 `tools/evidence-index.js --write`
 重建（白名单改动让一批测试文件 sha 变了）。
 
