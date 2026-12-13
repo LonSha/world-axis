@@ -123,7 +123,11 @@
         if (WA.offstageLife && typeof WA.offstageLife.roster === 'function') {
           const rows = (WA.offstageLife.roster() || []).slice(0, 3);
           rows.forEach(function (r) {
-            out += sub(r.name + '：' + (r.place || '地点不明') + '，' + (r.doing || '行踪未详') + '（离场 ' + (r.roundsAway || 0) + ' 轮）');
+            // v2.659.0（点）：优先用引擎拼好的那句话（含出处标注），缺席才回落旧拼法。
+            //   「旁证」是同一地点此刻还有谁在做什么 —— 只读人物表，读不到就没有这一行。
+            const line = r.line || ((r.place || '地点不明') + '，' + (r.doing || '行踪未详'));
+            out += sub(r.name + '：' + line + '（离场 ' + (r.roundsAway || 0) + ' 轮）');
+            if (r.witness) out += sub('旁证：' + r.witness);
           });
         }
       } catch (e) { /* 名册缺席不打紧，主行已成立 */ }

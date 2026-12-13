@@ -13626,3 +13626,53 @@ V42 的三件是同一件事的三个面：**切句**（`engines/sentence-split.
 
 门禁：scenario-38 PASS · self-running-world-v2657 72/0 · opt8-lexicon 73/0 · readings-v2106 pass(61) ·
 u4-export-lifecycle pass(41) · o8-consumer-gate 38/0 · q9-evidence-ledger 69/0。
+
+## R345 · v2.659.0 · 「点」这一层：把算好的状态拼成一句话，但不写事实
+
+R344 把「编」关掉了，副作用是名册上出现「待办=(空)」——数据其实全在库里（`place` / `role` /
+`candidateDoing` / `weariness` / `roundsAway` / `reunionSnap` / `people` 表），缺的只是**呈现层那句话**。
+这一轮补的就是这句话。用户对照「构画」的截图问「我们的世界推演会比它优秀吗」，回答是不比，
+但要把差的那一层补上：**它读起来像有人在那过日子，我们的数据能经得起追问，两者现在可以同时成立。**
+
+分界写进代码注释，是这一轮唯一的设计原则：
+- **「他在哪」不能编** —— 会进推演、会被后续正文引用，错了就是错事实；
+- **「他心里在想什么」可以编** —— 只进呈现层，错了只错那一句。
+R344 把两者一起关了，等于把好的也关了。
+
+三条边界（全部落在 `engines/offstage-life.js`）：
+- **① 没有落点就直说没有**：`pointLine(c)` 只拼手上真有的字段，`place` 空就不写「在「」·」，
+  不回落「附近街区」这类兜底。
+- **② 出处可辨**：写入点补 `doingSource`（`'card'` / `'preset'` / `''`）与 `placeSource`。
+  日常来自题材预设时句尾标 **`（预设作息）`** —— 读得出，但不是这张卡写的。预设文本本身没删
+  （`GENRE_PRESETS` 五套仍在，可显式指定），只是不再冒充卡内事实。
+- **③ 旁证只从人物表读**：`witnessOf(c, people)` 只问「同地点还有谁、在做什么」，读不到就空。
+  旁证是**旁人的在场证明**，不是我们的叙述——这是「构画」和我们的分水岭，它能给第三人称旁证，
+  我们以前给不出，因为我们没有那张表；现在有 `store.people`，就用真的。
+
+身份：`identityFromCard(list, name)` 从卡条目里读 `身份:` 字段。实测发现 `王建国`
+（`身份: {{user}}的父亲，普通的工薪阶层`）与 `沈辉`（`身份: 大舅的儿子，沈漾和{{user}}的同辈表哥`）
+**卡里本来就写着**——所以不编枚举原型，有就读、没有就空。`{{user}}` 这类宏**原样保留**：
+那是宿主的变量，不该我们替换。
+
+读口：`roster()` 摊出 `line` / `witness` / `identity` / `doingSource` / `placeSource`；
+`ui/pages/overview-world-pulse.js` 的 `stageSect()` 优先用 `r.line`，新增「旁证：」行，旧拼法保留为回落。
+
+实证（Ruby 宇宙卡，`/tmp/point.js`，脚本不入库）：
+> 李秋月：在「栖澜万达广场」·沈漾的母亲，家族里的阔太太，去菜市场比价并顺便帮邻居收了快递包裹（预设作息）（离场 12 轮）
+> 旁证：二姨：刚跟摊主为两块钱的梭子蟹讲完价，正拎着袋子往巷口走
+
+其余 4 人显示卡里身份 + 「这一步没有事务记录」——空着，不编。
+
+跟位（都不是产品行为）：39 台 `engines/player-*.js` + `tests/run.js` 的 `__wantPin293` + 25 条
+版本白名单/正则 → 2.659.0；四本台账 `version` / `_note` 末次版本词 → 2.659.0；
+`index.js` 的 `BUILD_ID` 跟到上一次已推送提交 `db1c63ce`（提交写不了自己的 sha，纪律见
+`tools/version-consistency.js` ⑥）；`tests/evidence-ledger.json` 用 `tools/evidence-index.js --write`
+重建（白名单改动让一批测试文件 sha 变了）。
+
+如实登记的未做：`GENRE_PRESETS` 五套文本仍在（可显式启用）；经济链、势力、节日、精力/零钱磨损未动；
+`tests/u4-export-lifecycle-v2191.js` 的复查窗仍是**版本窗**不是日历窗，每升一版仍会把一批条目
+整体推过复查线——待立项。
+
+门禁：version-consistency 24/0 · version-surface-gate pass(14) · readings-v2106 pass(61) ·
+scenario-38 PASS · self-running-world-v2657 72/0 · opt8-lexicon 73/0 · u4-export-lifecycle pass(41) ·
+o8-consumer-gate 38/0 · q9-evidence-ledger 69/0 · iteration-log rc=0。

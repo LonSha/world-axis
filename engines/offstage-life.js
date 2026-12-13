@@ -136,20 +136,87 @@
    *   此前只能逐个猜名字去点，等于没有读口。纯读：store.get 快照上的投影，
    *   零世界写、零事务。按离场轮次降序（最久未登场的排最前——最该被想起的排最前）。
    */
+  /** v2.659.0（点）：把「谁·在哪·在做什么」说成一句话，并如实标注哪一句是猜的。
+   *  这一层**纯只读**：不写世界、不进状态、不参与任何推演 —— 它是呈现，不是事实。
+   *  三条边界：
+   *   ① 没有落点就直说没有，不填「附近街区」这类兜底（兜底会被 AI 当成设定接着写）；
+   *   ② 日常来自题材预设时，句尾标「（预设作息）」—— 读得出，但不是这张卡写的；
+   *   ③ 旁证只从人物表读（同地点还有谁、他在做什么），读不到就不编。 */
+  function pointLine(c) {
+    const place = String((c && c.place) || '').trim();
+    const doing = String((c && (c.candidateDoing || c.doing)) || '').trim();
+    const tag = String((c && c.doingSource) || '') === 'preset' ? '（预设作息）' : '';
+    // 卡里自己写的身份（identityFromCard）—— 这是这一层最有用的一句：
+    //   它让「在哪里」变成「谁在哪里」，而且一个字都没编。
+    const who = String((c && c.identity) || '').trim();
+    if (place && doing) return '在「' + place + '」·' + (who && doing.indexOf(who) < 0 ? who + '，' : '') + doing + tag;
+    if (place) return who ? '在「' + place + '」·' + who + '（这一步没有事务记录）' : '在「' + place + '」·这一步没有事务记录';
+    if (doing) return '事务：' + doing + tag + '（落点未记录）';
+    if (who) return '卡里写的身份：' + who + '（还没有记下落点）';
+    return '还没有记下他在哪、在做什么';
+  }
+  /** 旁证：同一地点此刻还有谁、在做什么。只读人物表，读不到返回空串。 */
+  function witnessOf(c, people) {
+    const place = String((c && c.place) || '').trim();
+    if (!place || !people || typeof people !== 'object') return '';
+    const out = [];
+    Object.keys(people).forEach(function (k) {
+      const p = people[k] || {};
+      const nm = String(p.name || k).replace(/^p_/, '').trim();
+      if (!nm || nm === (c && c.name)) return;
+      const loc = String(p.location || '').trim();
+      if (!loc || loc.indexOf(place) < 0) return;
+      const act = String(p.action || '').trim();
+      out.push(nm + (act ? '：' + act : '也在那儿'));
+    });
+    return out.slice(0, 2).join('；');
+  }
+
+  /** v2.659.0（点·身份从卡里读）：这个人在卡里**自己写着**的身份。
+   *  为什么需要它：名册只有「在哪」，玩家仍不知道这人是谁。而把身份做成枚举原型
+   *   （resident / dweller …）就是编 —— 卡里明明写着一句人话。
+   *  读法：取标题含此人名的前 3 条，找 `身份:` / `身份：` 后面那一句，截 40 字。
+   *  读不到返回 ''（不猜）。{{user}} 这类宏原样保留：那是宿主变量，不是我们该替换的东西。 */
+  function identityFromCard(list, name) {
+    if (!list || !list.length) return '';
+    const own = list.filter(function (e) { return e && String(e.title || '').indexOf(name) >= 0; }).slice(0, 3);
+    for (let i = 0; i < own.length; i++) {
+      const m = /身份\s*[:：]\s*([^\n]{1,60})/.exec(String(own[i].content || ''));
+      if (m && m[1]) {
+        const t = m[1].replace(/[，,]\s*$/, '').trim();
+        if (t) return t.slice(0, 40);
+      }
+    }
+    return '';
+  }
+
   function roster() {
     if (!WA.store || !WA.store.get) return [];
     const st = WA.store.get() || {};
     const b = st.offstageLife;
     if (!b || !b.characters) return [];
+    const people = st.people || null;
+    // 只读一次世界书快照（按名字查身份），不逐行重复抓。
+    let wbList = [];
+    try { wbList = (WA.worldbook && typeof WA.worldbook.peekEntries === 'function') ? (WA.worldbook.peekEntries() || []) : []; } catch (e) { wbList = []; }
+    const idCache = {};
     return Object.keys(b.characters).map(function (k) {
       const c = b.characters[k] || {};
-      return { name: c.name || k, place: c.place || '',
+      const nm = c.name || k;
+      if (idCache[nm] === undefined) idCache[nm] = identityFromCard(wbList, nm);
+      const row = { name: nm, place: c.place || '',
         // v2.658.0（收敛·读口）：推进写的是 candidateDoing，这里原先只读 doing ⇒ 名册永远显示「待办=(空)」。
         //   现在把两边都摊出来：doing 是最后已知，candidateDoing 是这一轮在过什么日子。
         doing: c.doing || c.candidateDoing || '',
         candidateDoing: c.candidateDoing || '',
         roundsAway: c.roundsAway || 0, genre: c.genre || '', role: c.role || '',
-        factStatus: c.factStatus || '' };
+        factStatus: c.factStatus || '',
+        // v2.659.0（点）：出处 + 一句话 + 旁证（都是只读投影）
+        doingSource: c.doingSource || '', placeSource: c.placeSource || '',
+        identity: idCache[nm] };
+      row.line = pointLine(row);
+      row.witness = witnessOf(row, people);
+      return row;
     }).sort(function (x, y) { return (y.roundsAway || 0) - (x.roundsAway || 0); });
   }
 
@@ -207,9 +274,17 @@
         genre: genre,
         role: role,
         place: place || (arch ? arch.place : ''),
+        // 同上：落点的出处。'card' = 调用方/卡给的；'preset' = 从题材原型抄来的。
+        placeSource: place ? 'card' : (arch ? 'preset' : ''),
         doing: clean(o.doing || '', 100),
         factStatus: 'last-known',
         candidateDoing: arch ? clean(arch.doing, 100) : '',
+        // v2.659.0（点）：把「这句话是哪来的」写进账。三值：
+        //   'card'   = 卡/正文/人物表给的（可以当事实用）
+        //   'preset' = 题材预设里写给这个身份的（能读，但**不是这张卡的事实**）
+        //   ''       = 没有
+        // 为什么要记：面板要能对人说「这一句是猜的」，而不是把预设文案和卡的事实混成一段。
+        doingSource: arch ? 'preset' : '',
         carriedItem: clean(o.item || '', 40),
         weariness: Math.min(100, Math.max(0, Number(o.weariness) || 10)),
         spareCoins: Number.isFinite(o.spareCoins) ? o.spareCoins : 12,
@@ -299,6 +374,7 @@
         }
         // 判不出题材（arch 为 null）⇒ 候选日常只取角色自己已有的，没有就留空。
         card.candidateDoing = arch ? clean(arch.doing, 100) : (card.doing || '');
+        card.doingSource = arch ? 'preset' : (card.doing ? 'card' : '');
         count++;
       });
 

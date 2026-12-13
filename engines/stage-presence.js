@@ -382,13 +382,16 @@
           const currentArch = card.role ? (archetypes[card.role] || null) : null;
           if (currentArch) {
             card.candidateDoing = currentArch.doing;
-            if (!card.place) card.place = currentArch.place;
+            if (!card.place) { card.place = currentArch.place; card.placeSource = 'preset'; }
+            card.doingSource = 'preset';
           } else {
             card.candidateDoing = card.doing || '';
+            card.doingSource = card.doing ? 'card' : '';
           }
         } else {
           // 判不出题材：候选日常只取**角色自己已有的**（正文/人物表），没有就留空。
           card.candidateDoing = card.doing || '';
+          card.doingSource = card.doing ? 'card' : '';
         }
 
         // 积累日常生计磨损 (精力与零钱花销)
