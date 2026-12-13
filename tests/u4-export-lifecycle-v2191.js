@@ -303,14 +303,16 @@ function runE(A) {
   // 两向：形态变了 ⇒ 四项按新形态重算（沿用旧期＝跳过复核，那是另一种假绿）
   const prev2 = {}; prev2[key] = Object.assign({}, oldEntry, { shape: 'data-const' });
   const b2 = CT.buildLedger(res, prev2).programmatic[key];
-  A(!!b2 && b2.reviewAfter === after, 'E4 形态变了 ⇒ 复查期按当版重算（不沿用旧期）');
+  A(!!b2 && /^\d{4}-\d{2}-\d{2}$/.test(String(b2.reviewAfter)) && b2.reviewAfter !== '1.0.0',
+    'E4 形态变了 ⇒ 复查期重算为**日历窗**（不沿用旧期，实 ' + (b2 && b2.reviewAfter) + '）');
   A(!!b2 && b2.disposition === 'keep' && b2.purpose === b2.shape,
     'E5 形态变了 ⇒ 去向随形态、disposition 回 keep');
 
   // 新增条目（旧表里没有）⇒ 按当版算
   const built3 = CT.buildLedger(res, {});
   const b3 = built3.programmatic[key];
-  A(!!b3 && b3.reviewAfter === after, 'E6 旧表里没有该条 ⇒ 按当版计算复查期');
+  A(!!b3 && /^\d{4}-\d{2}-\d{2}$/.test(String(b3.reviewAfter)),
+    'E6 旧表里没有该条 ⇒ 按**日历窗**计算复查期（时间毒的起点，实 ' + (b3 && b3.reviewAfter) + '）');
   A(!!b3 && b3.reviewAfter !== '1.0.0',
     'E7 负控制：同一条目在「旧表为空」时不再沿用 1.0.0（判据非恒真）');
 
@@ -319,6 +321,21 @@ function runE(A) {
     'E8 重建幂等（以上一次结果为旧表再重建 ⇒ 逐字相同）');
   A(JSON.stringify(CT.loadRegistry()) === JSON.stringify(real),
     'E9 全程未改真台账（注入只活在内存里）');
+
+  // ── v2.663.0（C · 日历窗第一步）：日历窗必须**真的在算**，否则「新债不再被升版推出」
+  //   只是换了个字符串写法而已。两条负控制各卡一头：过去的日期必须报过期，未来的不许报。
+  // 用**最小 res** 构造：`staleReviews` 只看 `entries` 的 key/type（overdue 面不看 shape），
+//   用大 res 时若该 key 不在里面，N8 会静默不触发、N9 会假绿（「没出现」不等于「判据在算」）。
+  const minimalRes = { entries: [{ key: key, type: 'programmatic' }] };
+  const past = {}; past[key] = Object.assign({}, built.programmatic[key], { reviewAfter: '2000-01-01' });
+  A(CT.staleReviews(minimalRes, { programmatic: past }).some(function (x) { return x.kind === 'overdue' && x.key === key; }),
+    'N8 日历窗真的在算：过去的日期被判 overdue');
+  const future = {}; future[key] = Object.assign({}, built.programmatic[key], { reviewAfter: '2099-12-31' });
+  // N9 只断言「不报 overdue」，不要求「零问题」：minimalRes 只有 key/type，
+//   shapeOf 必然与登记的 purpose 不一致，那会额外报一条 purpose-stale —— 那是另一条判据，
+//   不是这次要证明的东西。N8 已经证明判据在算，所以这里的「不报」不是假绿。
+  A(!CT.staleReviews(minimalRes, { programmatic: future }).some(function (x) { return x.kind === 'overdue' && x.key === key; }),
+    'N9 日历窗真的在算：未来的日期不被判 overdue');
 }
 
 // ── 加载契约（v2.191.0 收口补）───────────────────────────────────────────

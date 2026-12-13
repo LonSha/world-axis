@@ -414,6 +414,36 @@ function reviewAfterOf(ver) {
   if (!p) return '';
   return p[0] + '.' + (p[1] + REVIEW_WINDOW_MINOR) + '.' + p[2];
 }
+// ── v2.663.0（C · 日历窗第一步）：复查期的**两种形态** ────────────────────────
+//   病史（U4 脚本自己点过名）：reviewAfter 一直是**版本窗**（'2.657.0' 这种），于是每抬一个
+//   小版本就把一批条目整体推过线，`KNOWN_OVERDUE_DEBT` 只能跟着抬（510 → 538 就是这么来的）。
+//   「复查窗是版本窗不是日历窗」= 每版都在交税，而不是在还债。
+//
+//   为什么**不能**一次性迁移：那 538 条里只有版本号、没有日期。把 '2.657.0' 映射成某一天
+//   **就是猜**，而猜日期的后果恰恰是「洗掉一批真到期的账」——比现在更坏。
+//   所以第一步只做一件事：**新增**（或形态变化需重新复核）的条目用日历窗；旧条目原样留在
+//   版本窗里。旧债不再扩大，新债不再被升版推出来。
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function isDateForm(v) { return DATE_RE.test(String(v === null || v === undefined ? '' : v).trim()); }
+// 与 REVIEW_WINDOW_MINOR = 6 等价的**近似**换算（按「一月一小版」估）。
+//   口径：宁可短一点早点复查，也不要长到把过期藏起来。
+const REVIEW_WINDOW_DAYS = 180;
+function reviewAfterDate(from) {
+  const base = from ? new Date(from) : new Date();
+  if (isNaN(base.getTime())) return '';
+  base.setDate(base.getDate() + REVIEW_WINDOW_DAYS);
+  return base.toISOString().slice(0, 10);
+}
+/** 到期比较：日期形态按日历，版本形态按版本窗；两种形态共用「返回 >0 即过期」这一个口径。
+ *  日期用 ISO 字符串比较（'2027-03-01' 的字典序与日期序一致，不受时区影响）。 */
+function dueCompare(nowV, reviewAfter, today) {
+  const ra = String(reviewAfter === null || reviewAfter === undefined ? '' : reviewAfter).trim();
+  if (isDateForm(ra)) {
+    const t = String(today || '').trim() || new Date().toISOString().slice(0, 10);
+    return t > ra ? 1 : (t === ra ? 0 : -1);
+  }
+  return compareVersion(nowV, ra);
+}
 /** 由**形态**派生「下一个消费者应该是什么」（可复算，不是手写散文）。 */
 const NEXT_CONSUMER_OF = {
   'settings-registry-only': '面板该模块的设置区（读口 → 控件）',
@@ -436,7 +466,7 @@ function staleReviews(res, ledger, now) {
         out.push({ kind: 'missing-field', key: e.key, field: k, detail: '生命周期字段缺失：' + k });
       }
     });
-    const cmp = compareVersion(nowV, v.reviewAfter);
+    const cmp = dueCompare(nowV, v.reviewAfter);
     if (cmp === null) {
       out.push({ kind: 'unreadable', key: e.key, field: 'reviewAfter',
         detail: '复查期读不到或不可解析（' + v.reviewAfter + '）—— 读不到 ≠ 未超期' });
@@ -462,7 +492,8 @@ function buildLedger(res, prevProg) {
   const clean = classify({ ignoreRegistry: true });
   res = clean;
   const ver = versionOf();
-  const after = reviewAfterOf(ver);
+  const after = reviewAfterOf(ver);          // 版本窗：仅用于读懂旧条目，不再写给新条目
+  const afterDate = reviewAfterDate();       // 日历窗：新条目（与形态变了的条目）写这个
   // ── 重建 ≠ 重新登记：复查期与理由不得因重建而顺延 ────────────────────────
   //   病灶（本趟实测）：下面原先无条件写 `reviewAfter: after`（= 当版小版本 + 6），
   //   于是每跑一次 `--register`，全表 336 条的复查期一起往后挪一个窗口 ——
@@ -488,7 +519,7 @@ function buildLedger(res, prevProg) {
       // U4 四项生命周期字段：去向按**形态**派生（可复算），复查期按版本窗
       purpose: shape,
       nextConsumer: keep('nextConsumer', NEXT_CONSUMER_OF[shape] || NEXT_CONSUMER_OF['query-api']),
-      reviewAfter: keep('reviewAfter', after),
+      reviewAfter: keep('reviewAfter', afterDate),
       // 「应删除」不许被重建洗成 keep（否则 dispose 那条纪律一重建就失效）
       disposition: (frozen && old.disposition === '应删除') ? '应删除' : 'keep'
     };

@@ -13815,3 +13815,53 @@ A 之后三类的出处是 `card` / `preset` / 空。缺的那一类本来是「
 门禁：version-consistency 24/0 · readings-v2106 pass(61) · scenario-38 PASS ·
 self-running-world-v2657 72/0 · opt8-lexicon 73/0 · u4-export-lifecycle pass(41) ·
 o8-consumer-gate 38/0 · q9-evidence-ledger 69/0。
+## R349 · v2.663.0 · 清债（C）：复查窗改成日历窗的第一步，只给新条目换时钟
+
+A/B 收完，剩下三笔债。这轮只动第一笔，且只做**不会猜数据**的那一半。
+
+### ① 复查窗：版本窗 → 日历窗（做了第一步）
+
+病史（`tests/u4-export-lifecycle-v2191.js` 自己点过名）：`reviewAfter` 一直是**版本窗**（`'2.657.0'`），
+于是每抬一个小版本就把一批条目整体推过复查线，`KNOWN_OVERDUE_DEBT` 只能跟着抬
+（510 → 538 就是这么来的）。这是**每版交税**，不是还债。
+
+为什么**不能**一次迁移：那 538 条里只有版本号、没有日期。把 `'2.657.0'` 映射成某一天**就是猜**，
+而猜日期的后果恰恰是「把一批真到期的账洗成未到期」——比现在更坏。
+
+所以第一步只做一件事：**新条目（以及形态变了、本来就要重新复核的条目）写日历窗**，旧条目原样留在
+版本窗里。旧债不再扩大，新债不再被升版推出来。
+
+- `tools/consumer-types.js`：新增 `reviewAfterDate()`（今天 + `REVIEW_WINDOW_DAYS = 180`，
+  与 `REVIEW_WINDOW_MINOR = 6` 的**近似**换算，按「一月一小版」估；口径是宁可短一点早点复查）；
+- `buildLedger` 的新建/形态变分支 `keep('reviewAfter', after)` → `keep('reviewAfter', afterDate)`。
+  ⚠ 旧条目走的是 `keep()`（键存在且形态未变就沿用旧值）⇒ **一条也没被重写**；
+- 判定新增 `dueCompare()`：日期形态按 ISO 字典序与今天比（`'2027-03-01'` 的字典序与日期序一致，
+  不受时区影响），版本形态仍走 `compareVersion` ⇒ 旧行为逐字不变。
+
+**测试改了两条，因为契约变了**（不是为了让红变绿）：E4/E6 原来钉 `reviewAfter === 当版窗`，
+现在是「日期形态 + 不沿用旧期」。同时补两条负控制，免得日历窗只是换了个字符串写法：
+- **N8**：`reviewAfter = '2000-01-01'` ⇒ 必须被判 `overdue`（窗口真的在算）；
+- **N9**：`reviewAfter = '2099-12-31'` ⇒ 不许被判 `overdue`。
+- 踩坑如实记：N8 第一次用「大 res」构造时，那个 key 不在 `res.entries` 里 ⇒ 判据静默不触发，
+  N9 也会假绿（「没出现」不等于「判据在算」）。改用最小 `res` 才真的走到判据上。
+  这是本仓反复记档的「判据在场、结论缺席」，这次是在我自己新写的断言里复现了一次。
+
+**如实说清这一步的边界**：它只让税**停止增长**，没有减少。538 条旧债仍是版本窗，
+要靠真复核一条条清（`--register` 明令不许续命）。`KNOWN_OVERDUE_DEBT` 本轮**仍是 538**，没动。
+
+### ② BUILD_ID 两次提交：登记，不动判据
+
+「BUILD_ID 提交不早于 VERSION 提交」的结构性结果：**提交写不了自己的 sha** ⇒ 版本提交之后这条判据
+必然红，必须再补一次「跟位提交」。v2.659.0 / 2.660.0 / 2.661.0 / 2.662.0 都是这么收的。
+正解是把回退源从「某个 sha」换成「本版的 tag」（`@vX.Y.Z`）：tag 指向的提交本身就含该版本，
+一次提交就够，语义还更强。但那要改回退源形态与发布流程（打 tag + `push --tags`），
+属于要拍板的事 ⇒ 已逐条写进 `tools/version-consistency.js` ⑥ 的注释里，**本版不改判据**。
+
+### ③ GENRE_PRESETS：不删
+
+五套文本仍在，`genre='auto'` 之后默认路径已不走它（R344 起「判不出就不编」）。它现在只是
+「可显式指定」的一个选项面，无害。删它属于产品面取舍，不是债——先记账，不动。
+
+门禁：version-consistency 24/0 · readings-v2106 pass(61) · scenario-38 PASS ·
+self-running-world-v2657 72/0 · opt8-lexicon 73/0 · o8-consumer-gate 38/0 ·
+q9-evidence-ledger 69/0 · version-surface-gate pass(14) · u4-export-lifecycle pass(43)。
