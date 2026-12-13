@@ -219,6 +219,30 @@
    *  读不到就返回 null，不拿状态推。 */
   const MOOD_FIELDS = ['牵挂', '心事', '执念', '打算', '眼下', '任务', '目标', '目的', '烦恼', '态度', '对{{user}}'];
   function moodFromCard(list, name) { return readField(list, name, MOOD_FIELDS); }
+  /** v2.662.0（world · 第四种出处）：世界上正在发生、并且**点名到他**的那一条。
+   *  原计划是「粮价 × 身份」，实测否掉了：`WA.economy` 的 goods 是**逐地点逐资源登记**的
+   *  （`findGoods(place, resource)` 要精确匹配 place），而卡里的地点（「栖澜万达广场」）
+   *  不在登记表里 ⇒ 地点级物价永远读不到，硬做就是永远空。
+   *  改用推演自己记的名单：`WA.opportunity` 的 `actors`（人名数组，引擎那边写着
+   *  「来源没记涉及谁就报 actors: []」——口径与本仓一致）。
+   *  为什么这个来源更硬：**名字出现在数据里是可验证的**，不需要「什么身份该受什么影响」
+   *  那张映射表——而那张表本身就是编的。读不到就返回 null。 */
+  function worldHookOf(name) {
+    const nm = String(name || '').trim();
+    if (!nm || !WA.opportunity || typeof WA.opportunity.list !== 'function') return null;
+    let rows = [];
+    try { rows = WA.opportunity.list() || []; } catch (e) { return null; }
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i] || {};
+      const actors = Array.isArray(r.actors) ? r.actors : [];
+      if (actors.indexOf(nm) < 0 && r.actor !== nm) continue;
+      const label = String(r.sourceLabel || r.source || '').trim();
+      const from = String(r.from || '').trim();
+      if (!label && !from) continue;      // 既没来源也没出处，说了等于没说
+      return { sourceLabel: label, from: from, severity: r.severity || '' };
+    }
+    return null;
+  }
   /** v2.660.0（下一层·呈现）：把「他在想什么/他还有什么」拼成一句话。
    *  ⚠ 这一层是**呈现**，不是事实层：不写世界、不进推演、不参与任何判定。
    *  两段来源都必须能当场对上账：
@@ -232,6 +256,12 @@
     // 措辞：值在前、出处与字段名在后（如「表面热情关心……（卡里写着·态度）」）。
     //   不在句首堆「牵挂·态度：」——两个冒号会把一句话读成一条 JSON。
     if (mood && mood.value) parts.push(mood.value + '（卡里写着·' + mood.field + '）');
+    // v2.662.0（world）：世界线上**点名到他**的那一条。这是四类出处里唯一「不是抄卡、也不是编」
+    //   的来源——它是推演自己算出来的，而且名字真的在数据里（不是从身份推的）。
+    const hook = c.worldHook;
+    if (hook && (hook.from || hook.sourceLabel)) {
+      parts.push('世界线·' + (hook.sourceLabel || '推演') + '：' + (hook.from || '（没写出处）'));
+    }
     const readings = [];
     // v2.661.0（自我纠正）：这一段原先标的是「读数」，暗示「从某处读来的事实」。查清源头之后不能这么写：
     //   磨损 = `roundsAway % 5 === 0 ? -16 : +5` 的纯周期推进，零钱 = 每 3 轮 −2 的定额花销。
@@ -287,6 +317,8 @@
       // v2.660.0：牵挂只从**启用**条目里读（readField 内部过滤）；读不到为 null，不编。
       row.mood = moodFromCard(wbList, nm);
       row.moodFromCard = row.mood;
+      // v2.662.0（world）：只读一次推演的在途机会清单，按 actors 里**真的写着他**的筛。
+      row.worldHook = worldHookOf(nm);
       row.moodLine = moodLine(row);
       return row;
     }).sort(function (x, y) { return (y.roundsAway || 0) - (x.roundsAway || 0); });

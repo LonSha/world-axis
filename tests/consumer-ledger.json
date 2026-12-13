@@ -1,6 +1,6 @@
 {
-  "_note": "WorldAxis 导出消费者类型登记表（v2.187.0；v2.191.0 起叠加 U4 生命周期字段）。programmatic 面登记的是「产品面与测试面都零引用、且已确认只有程序化用途」的导出；键 = ns.mem，值 = { shape（形态类别，有限词表）、why（该类的可读理由） + U4 四项：purpose（去向，**必须等于现场复算的 shape**）、nextConsumer（下一个消费者应该长什么样，由形态派生）、reviewAfter（复查期 = 登记时小版本 + 6）、disposition（keep / 应删除，默认 keep）；三项分开报：overdue（超期）/ missing-field / purpose-stale }。纪律：① 未登记的无消费者导出即红（tests/o8-consumer-gate-v2187.js）；② 登记的 shape 必须与现场复算一致（形态变了而登记没改 ⇒ shape-stale 红）；③ 已有真实消费者的登记即红（过期登记比没有登记更坏）；④ 本表由 `node tools/consumer-types.js --register` 重建，理由来自**形态**（不是手写散文）；⑤ 两个如实登记的边界：`ui-component-library` 与 `query-api` 的「用途」判不了，门禁只校验类别合法与形态一致，不假装能判对错；⑥ U4 的复查期只判「到没到点」，**不判「该不该删」** —— `disposition: 应删除` 的条目必须真的被删或改成 keep 并给出理由（由 tests/u4-export-lifecycle-v2191.js 盯着）。  v2.656.0（V42）：版本面跟真源 index.js:VERSION 同升；本轮新增的三台引擎（sentence-split / epistemic-graph / epistemic-mask）在程序面（programmatic）均有真消费方，登记面零新增。不含 note 登记，仅版本同行。本段末次版本词 v2.661.0。",
-  "version": "2.661.0",
+  "_note": "WorldAxis 导出消费者类型登记表（v2.187.0；v2.191.0 起叠加 U4 生命周期字段）。programmatic 面登记的是「产品面与测试面都零引用、且已确认只有程序化用途」的导出；键 = ns.mem，值 = { shape（形态类别，有限词表）、why（该类的可读理由） + U4 四项：purpose（去向，**必须等于现场复算的 shape**）、nextConsumer（下一个消费者应该长什么样，由形态派生）、reviewAfter（复查期 = 登记时小版本 + 6）、disposition（keep / 应删除，默认 keep）；三项分开报：overdue（超期）/ missing-field / purpose-stale }。纪律：① 未登记的无消费者导出即红（tests/o8-consumer-gate-v2187.js）；② 登记的 shape 必须与现场复算一致（形态变了而登记没改 ⇒ shape-stale 红）；③ 已有真实消费者的登记即红（过期登记比没有登记更坏）；④ 本表由 `node tools/consumer-types.js --register` 重建，理由来自**形态**（不是手写散文）；⑤ 两个如实登记的边界：`ui-component-library` 与 `query-api` 的「用途」判不了，门禁只校验类别合法与形态一致，不假装能判对错；⑥ U4 的复查期只判「到没到点」，**不判「该不该删」** —— `disposition: 应删除` 的条目必须真的被删或改成 keep 并给出理由（由 tests/u4-export-lifecycle-v2191.js 盯着）。  v2.656.0（V42）：版本面跟真源 index.js:VERSION 同升；本轮新增的三台引擎（sentence-split / epistemic-graph / epistemic-mask）在程序面（programmatic）均有真消费方，登记面零新增。不含 note 登记，仅版本同行。本段末次版本词 v2.662.0。",
+  "version": "2.662.0",
   "programmatic": {
     "actPreflight.getSettings": {
       "shape": "settings-registry-only",
@@ -127,7 +127,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "anonymousMass.setSettings": {
@@ -135,7 +135,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "anonymousMass.version": {
@@ -143,7 +143,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "antiOmniscience.getSettings": {
@@ -559,7 +559,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "coincidenceBudget.setSettings": {
@@ -567,7 +567,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "coincidenceBudget.version": {
@@ -575,7 +575,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "commodityCirculation.getSettings": {
@@ -615,7 +615,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "consequenceInterest.setSettings": {
@@ -623,7 +623,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "consequenceInterest.version": {
@@ -631,7 +631,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "consequenceSchedule.REVERSIBLE": {
@@ -767,7 +767,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "crowdContagion.setSettings": {
@@ -775,7 +775,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "crowdContagion.version": {
@@ -783,7 +783,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "crowdFlow.version": {
@@ -1415,7 +1415,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "flashbulbLock.setSettings": {
@@ -1423,7 +1423,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "flashbulbLock.version": {
@@ -1431,7 +1431,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "followupGate.REG": {
@@ -1583,7 +1583,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "idleFill.setSettings": {
@@ -1591,7 +1591,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "idleFill.version": {
@@ -1599,7 +1599,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "inheritanceEvent.getSettings": {
@@ -1919,7 +1919,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "massMemory.setSettings": {
@@ -1927,7 +1927,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "massMemory.version": {
@@ -1935,7 +1935,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "memeContagion.getSettings": {
@@ -1959,7 +1959,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "memoryConflict.setSettings": {
@@ -1967,7 +1967,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "memoryConflict.version": {
@@ -1975,7 +1975,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "memoryEntropy.getSettings": {
@@ -1983,7 +1983,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "memoryEntropy.setSettings": {
@@ -1991,7 +1991,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "memoryEntropy.version": {
@@ -1999,7 +1999,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "memoryRelay.getSettings": {
@@ -2223,7 +2223,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "nostalgiaBias.setSettings": {
@@ -2231,7 +2231,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "nostalgiaBias.version": {
@@ -2239,7 +2239,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "nursingCare.getSettings": {
@@ -3551,7 +3551,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "protagonistGravity.setSettings": {
@@ -3559,7 +3559,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "protagonistGravity.version": {
@@ -3567,7 +3567,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "psycheDissociation.getSettings": {
@@ -3671,7 +3671,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "recordDecay.setSettings": {
@@ -3679,7 +3679,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "recordDecay.version": {
@@ -3687,7 +3687,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "refine.setSettings": {
@@ -3823,7 +3823,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "rumorWeather.setSettings": {
@@ -3831,7 +3831,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "rumorWeather.version": {
@@ -3839,7 +3839,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "saltFranchise.getSettings": {
@@ -4255,7 +4255,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "strangerFace.setSettings": {
@@ -4263,7 +4263,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "strangerFace.version": {
@@ -4271,7 +4271,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "successGrade.REG": {
@@ -4391,7 +4391,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "testimonyDrift.setSettings": {
@@ -4399,7 +4399,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "testimonyDrift.version": {
@@ -4407,7 +4407,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "themeSwitch.close": {
@@ -4471,7 +4471,7 @@
       "why": "数据常量/枚举：供程序化与测试消费（非调用型接口）",
       "purpose": "data-const",
       "nextConsumer": "面板或诊断按需取用（常量表）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "threadSettle.OPS": {
@@ -4479,7 +4479,7 @@
       "why": "数据常量/枚举：供程序化与测试消费（非调用型接口）",
       "purpose": "data-const",
       "nextConsumer": "面板或诊断按需取用（常量表）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "threadSprout.setSettings": {
@@ -4495,7 +4495,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "timeDensity.setSettings": {
@@ -4503,7 +4503,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "timeDensity.version": {
@@ -4511,7 +4511,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "timeLedger.getSettings": {
@@ -4647,7 +4647,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "witnessPool.setSettings": {
@@ -4655,7 +4655,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "witnessPool.version": {
@@ -4663,7 +4663,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "wordBudget.getSettings": {
@@ -4719,7 +4719,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "worldPromise.setSettings": {
@@ -4727,7 +4727,7 @@
       "why": "设置口：模块已把设置注册进 settingsBus（可落盘、可程序化读写），但当前没有任何消费方调用这个读/写口 —— 面板设置面尚未渲染该模块",
       "purpose": "settings-registry-only",
       "nextConsumer": "面板该模块的设置区（读口 → 控件）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "worldPromise.version": {
@@ -4735,7 +4735,7 @@
       "why": "版本常量：由 UI 组件库与诊断按需读取，非调用型接口",
       "purpose": "version-const",
       "nextConsumer": "诊断节版本行（已有读取面即可复核为 keep）",
-      "reviewAfter": "2.661.0",
+      "reviewAfter": "2.662.0",
       "disposition": "keep"
     },
     "worldSingularity.getSettings": {
