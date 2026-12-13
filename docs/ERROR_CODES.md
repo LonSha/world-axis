@@ -1,15 +1,15 @@
 # WorldAxis 拒收码手册（自动生成：`node tools/gen-error-codes.js`）
 
-> 台账 version：`2.656.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
+> 台账 version：`2.657.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2165** 个内联拒收码：见证 1158 / 死表 59 / 基线 948
+共 **2170** 个内联拒收码：见证 1163 / 死表 59 / 基线 948
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
 **基线**=存量未分类（新增未分类码即红灯）。
 
-## 见证（可执行）（1158）
+## 见证（可执行）（1163）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -79,7 +79,7 @@
 | `anchors-full` | engines/offline-tick.js | offlineTick.anchor：活动锚达到配置上限后拒收新锚（v2.151.0 RX2） |
 | `anonymous` | core/permissions.js | permissions.adopt：匿名即**收回**闸门当前使用者（退到未启用态），不是登记一个「什么都不许的座」（X6） |
 | `apply-not-implemented` | engines/inject-tier.js | 注入分档：mode=apply 本版未实现 ⇒ 明说拒绝（不静默当 shadow 跑） |
-| `apply-throw` | engines/offline-tick.js | offlineTick.tick：逐轮推演回调异常如实记入故障读数（v2.151.0 RX2） |
+| `apply-throw` | engines/offline-tick.js, engines/story-choice.js | offlineTick.tick：逐轮推演回调异常如实记入故障读数（v2.151.0 RX2） |
 | `appointment-absent` | engines/schedule-loop.js | 约面整体缺席（appointment.settle 不在）⇒ 日程推进如实自报，不静默空转 |
 | `archive-failed` | engines/events.js | EXV8-3 排期兑现：归档写口**当场抛错** ⇒ 该笔如实记 archive-failed（不吞成兑现成功，整批其余行照常） |
 | `archive-tail-unavailable` | engines/player-archive.js | V9 real owner rejection: archive-tail-unavailable |
@@ -289,7 +289,7 @@
 | `common-overflow` | engines/jargon-debt.js | jargon-debt.candidates：COMMON 豁免表超过 COMMON_CAP ⇒ 整体拒收并报 common-overflow（表失控时宁可全面罢工，不可把常用词放进来充债） |
 | `compact` | engines/inject-budget.js | V10 OPV10-8: injectBudget 超预算极端降档单行摘要折叠理由 compact |
 | `compliant` | engines/persona-anchor.js | PA：正文没命中任何禁忌 ⇒ compliant（合规要能被说出口，不能只在违规时才出声） |
-| `condition-unmet` | engines/events.js | events.claim 时不传 metConditions（世界条件未足 ⇒ 状态零变化） |
+| `condition-unmet` | engines/consequence-schedule.js, engines/events.js | events.claim 时不传 metConditions（世界条件未足 ⇒ 状态零变化） |
 | `conflict` | engines/rule-pack.js | OPV28-01：预设名单里出现叙事面 ⇒ conflict（叙事优先不许把叙事本身关掉） |
 | `consume-failed` | engines/offline-return.js | offlineReturn.consume：账口抛错 ⇒ 如实归因 consume-failed（消费面故障与被消费不该同形） |
 | `consumer-missing` | engines/story-loop.js | N9:trace 的第三段(上游记忆账本)消费方缺席 ⇒ consumer-missing,不把两段说成三段齐 |
@@ -449,6 +449,8 @@
 | `items-full` | engines/gear.js | EXP-2：物件行到上限 ⇒ 如实报 items-full（不静默挤掉旧物件） |
 | `jobs-full` | engines/production.js | EXP-3：工单行到上限 ⇒ 如实报 jobs-full（不静默挤掉旧工单） |
 | `jump-noted` | engines/time-ledger.js | V28 EXV28-27：补一句「你离开了多久、错过什么」⇒ jump-noted |
+| `knowledge-source-absent` | engines/agency.js | V43 P0-4：计划步声明了 step.know 而 noesis 整块缺席 ⇒ 不放行并如实报 knowledge-source-absent（缺判据比错判据更坏） |
+| `knowledge-unknown` | engines/agency.js | V43 P0-4：noesis.knows 抛错或答非 ok 结果 ⇒ 拒收 knowledge-unknown 并带 detail（「查坏了」与「他真不知道」不可同形） |
 | `landed` | engines/inject-budget.js | V27 OPV27-4：explain() 对被留下的源如实归因 landed（不是含糊的「未归类」） |
 | `landed-immutable` | engines/beat-ledger.js | A3：已落的拍是既成事实 ⇒ 重排改写它的标题被拒收（演过的东西不得改写） |
 | `last-one` | engines/weighted-draw.js | weightedDraw：池里只剩一个 ⇒ 仍走权重核一遍，reason 记 last-one |
@@ -637,6 +639,7 @@
 | `no-enabled` | engines/settings-desk.js | 设置面台：纯参数面没有 enabled，给开关等于凭空发明一个语义 |
 | `no-entry` | core/unified-pending.js, engines/chrono.js | chrono.undo：记录 id 不在图里 ⇒ no-entry（读面同样要如实归因，不返回空计划，v2.112.0） |
 | `no-established-state` | engines/branch-continuity.js | 分支恢复：无既有状态时拒绝猜测 |
+| `no-events-registered` | engines/foreshadow.js | V43 P0-7：世界面还没有任何事件 ⇒ eventCheck 答 unknown + no-events-registered，兑现照做但账上写「未核」（不把「没表」当「查无此事」） |
 | `no-evidence` | engines/act-step.js, engines/consequence-schedule.js, engines/elapsed-evidence.js, engines/misbelief.js | 时间证据：模型声称时长却没有给出证据原文 ⇒ 拒收（不是补默认值） |
 | `no-explicit-keys` | engines/char-forge.js | 归档条目的关键词必须由调用方按触发条件显式给出 |
 | `no-factions` | engines/faction-graph.js | factionGraph.buildGraph 世界无势力 ⇒ no-factions（v2.139.0 E9 新增） |
@@ -863,7 +866,7 @@
 | `player-view` | engines/perspective-lock.js | perspective.outletAllowed：玩家视角下出口拦下（ok:true / allowed:false，不是异常） |
 | `plugin-blocked` | core/plugin.js | plugin.register 的 beforeSave 钩子返回 ok:false ⇒ save 前拦下（plugin-blocked）；「钩子说不行」与「钩子没说话」必须分开（v2.114.0） |
 | `pre-violation` | render/inject.js, render/purifier.js, render/theater.js | 渲染层防御式边界：公开入口的参数类型错 ⇒ 明确归因（与「合法但空」的 missing-find/no-id/empty-text 分开，v2.108.0） |
-| `premature` | engines/noesis.js | noesis.knows：这件事的成立时刻在决策时间之后 ⇒ 答 false + premature（「时辰未到」与「此人在界外」是两回事：一个要等，一个要拦） |
+| `premature` | engines/consequence-schedule.js, engines/noesis.js | noesis.knows：这件事的成立时刻在决策时间之后 ⇒ 答 false + premature（「时辰未到」与「此人在界外」是两回事：一个要等，一个要拦） |
 | `preset-world-absent` | engines/rule-pack.js | Y8：组合口取不到预设世界草稿面 ⇒ 如实拒一半（本模块不自己读一遍世界 —— 那是第二份真源） |
 | `preview-throw` | engines/branch-tree.js, engines/story-choice.js, ui/panel.js | panel：配方预览抛错 ⇒ 回执如实报 preview-throw（B6） |
 | `price-out-of-band` | engines/economy.js | economy.price：报价越出定价带宽 ⇒ 拒收并带出上下界（拓展③） |
@@ -960,6 +963,7 @@
 | `settings-bus-absent` | core/rx-kit.js, engines/anonymous-mass.js, engines/arc-guide-bridge.js, engines/arc-phase.js, engines/branch-continuity.js, engines/character-drive.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/director-plan-log.js, engines/director-redline.js, engines/director-review.js, engines/director.js, engines/fact-continuity.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/inject-tier.js, engines/jargon-debt.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/protagonist-gravity.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/reading-bookmark.js, engines/recall-cue.js, engines/record-decay.js, engines/reward-lag.js, engines/rule-pack.js, engines/rumor-weather.js, engines/rx-craft-brief.js, engines/scene-intent.js, engines/settings-desk.js, engines/stranger-face.js, engines/summarizer-adapter.js, engines/testimony-drift.js, engines/thread-visibility.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | E7：切换包时发现写入口缺席 ⇒ 不逐键半写，先整体拒收 |
 | `settle-failed` | core/commit.js, engines/agency.js | commit.settle：事务外补记回执时写盘失败 ⇒ 拒收 settle-failed（如实报「补账没成功」，不粉饰成 ok） |
 | `settle-not-here` | engines/liaison.js | liaison.advance：终档不许从推进面走 ⇒ 结算只有一个出口（拓展⑧） |
+| `settle-threw` | engines/calendar.js | V43 P0-8：calendar.autoAdvance 已推进世界钟、而 world.advance 抛错 ⇒ travelSettled 落 ok:false + settle-threw（钟不退、结算失败如实落读数） |
 | `settled` | engines/consequence-schedule.js | V28 EXV28-21：到点且条件满足、带证据才结算 ⇒ settled |
 | `settlement-capacity` | engines/epidemic-contagion.js | 疫区数量闸：maxSettlements 读进 propagateDisease ⇒ 超限报 settlement-capacity，同地可推进 |
 | `shape-bad` | engines/anonymous-mass.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/jargon-debt.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/protagonist-gravity.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/record-decay.js, engines/reward-lag.js, engines/rumor-weather.js, engines/stranger-face.js, engines/testimony-drift.js, engines/thread-visibility.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | thread-visibility.observe：store 里的 threadVisibility 不是数组（旧档污染或手改）⇒ shape-bad（读不出形状时报形状坏，不当空账继续算） |
@@ -1163,6 +1167,7 @@
 | `window-missing` | engines/story-window.js | 窗口：给的 id 在台账里不存在时如实拒收（不凭空开窗） |
 | `window-too-short` | engines/plan.js, engines/world.js | world.canBeAt：窗口容不下这件事 ⇒ 报短多少，不硬塞（B2） |
 | `world-missing` | engines/act.js, engines/action-desk-routes.js, engines/intel.js, engines/weather.js | travelOf 在 world 未装载时 |
+| `world-unreadable` | engines/foreshadow.js | V43 P0-7：eventsBetween 抛错或返非数组 ⇒ eventCheck 答 unknown + world-unreadable（「世界答不了」与「世界说没有」不可同形） |
 | `worn-out` | engines/gear.js | EXP-2：这一件已耗尽 ⇒ 如实报 worn-out（不静默当一次成功使用）—— 与「没持有」分列：一个要修、一个要拿回来 |
 | `write-failed` | core/settings-bus.js, engines/appointment.js, engines/arc-phase.js, engines/checkpoints.js, engines/consequence-schedule.js, engines/floor-settle.js, engines/gen-gate.js, engines/interlude.js, engines/letter-post.js, engines/life.js, engines/playtime.js, engines/preset-world.js, engines/relation-graph.js, engines/rule-pack.js, engines/settings-desk.js, engines/thread-anchor.js, engines/thread-merge-guard.js, engines/thread-sprout.js, engines/trust-repair.js, engines/wb-inject.js, engines/world-snapshot.js, engines/worldbook.js, render/inject.js | life.tick：游标落盘时 setItem 抛错 ⇒ 吞成 write-failed 并如实进返回值（不假装落盘成功，也不让异常穿出去把调用方搞挂；v2.132.0 O19） |
 | `write-threw` | engines/anonymous-mass.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/crowd-contagion.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/populate.js, engines/protagonist-gravity.js, engines/record-decay.js, engines/rumor-weather.js, engines/settings-desk.js, engines/stranger-face.js, engines/testimony-drift.js, engines/time-density.js, engines/witness-pool.js, engines/world-promise.js | EXV7-9：写口抛错由 safe() 吞住并逐笔记 write-threw（整批不中断，也不吞成「播种成功」） |
@@ -1233,7 +1238,7 @@
 | `transfer-failed` | engines/commission.js, engines/operations.js | operations.disburse: org.transfer failed. Needs transfer to fail. |
 | `unknown-shipment` | engines/freight.js | freight.arrive/cancel/reroute/view: shipment not found. Needs non-existent shipment ID. |
 | `unknown-source` | engines/freight.js | freight.dispatch: source goods not found. Needs place/resource not in economy.goods. |
-| `world-absent` | engines/schedule-loop.js, engines/whereabouts.js | schedule-loop.where()/whereabouts.where() 在世界面缺席时构造它，但两者都不透传：schedule-loop 只拿 pos.ok 做动身决策（reason 不上 notes、不进 today()），whereabouts 把它折叠成 text() 的「位置读不到」。产品面无可观测出口 ⇒ 不可见证。 |
+| `world-absent` | engines/foreshadow.js, engines/schedule-loop.js, engines/whereabouts.js | schedule-loop.where()/whereabouts.where() 在世界面缺席时构造它，但两者都不透传：schedule-loop 只拿 pos.ok 做动身决策（reason 不上 notes、不进 today()），whereabouts 把它折叠成 text() 的「位置读不到」。产品面无可观测出口 ⇒ 不可见证。 |
 | `world-failed` | engines/schedule-loop.js, engines/whereabouts.js | 同上：world.where 抛错时由 catch 构造（schedule-loop:48），或由 whereabouts 的 safe() 兜底（engines/whereabouts.js:39）。两条路的返回值都不把 reason 交给调用方 —— schedule-loop 只看 pos.ok，whereabouts 只出「位置读不到」这句人话。 |
 
 ## 基线（存量未分类）（948）

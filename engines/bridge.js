@@ -238,7 +238,7 @@
         notMarkedCount: cmSplit.notMarked.length,
         notMarked: cmSplit.notMarked.slice(0, 8).map(function (c) { return txt(c && c.id, 40); }),
         hiddenCount: arr(st.currents).filter(function (c) { return c && c.visibility === 'hidden'; }).length,
-        truncated: arr(st.currents).length > cfg.maxCurrents
+        truncated: withHidden.length > cfg.maxCurrents
       }
     };
   }
@@ -291,12 +291,12 @@
     //   故只有一个计数器（debounced）。与之并列的另一刻度是 invalidations（作废⇒必然重建）。
     if (!__invalidated && !opts.force && f >= 0 && __snapshot && f >= __publishedFloor && (f - __publishedFloor) < FLOOR_GAP) {
       __stat.debounced++;
-      return __snapshot;
+      return deep(__snapshot);
     }
     try {
       const snap = publish(cfg, reason);
       ensureMounted();
-      return snap;
+      return deep(snap);
     } catch (e) {
       __stat.failures++;
       __stat.lastFailure = { reason: txt(e && (e.message || e), 160), at: __stat.lastAt };
@@ -351,8 +351,8 @@
       __stat.debounced++;
       return deep(__snapshot);
     }
-    const snap = refresh({ reason: (opts && opts.reason) || 'pull' });
-    return snap ? deep(snap) : null;
+    // refresh 在新建和命中缓存时都已隔离返回值。
+    return refresh({ reason: (opts && opts.reason) || 'pull' });
   }
 
   // 作废订阅是**惰性**的：默认休眠的桥不该在总线上占两个监听位。
@@ -374,6 +374,9 @@
       WA.on('backstage:failed', function () { try { invalidate('backstage:failed'); } catch (e) {} });
       // 换聊天：上一个会话的世界投影必须立刻作废（否则外部侧会拿到别人的世界）。interceptor 已 emit。
       WA.on('chat:changed', function () { try { invalidate('chat:changed'); } catch (e) {} });
+      // 同一楼层也能推进时间或回退存档，手机的下一次读取必须得到新世界钟。
+      WA.on('clock:changed', function () { invalidate('clock:changed'); });
+      WA.on('floor:clock-restored', function () { invalidate('floor:clock-restored'); });
     } catch (e) {}
   }
 

@@ -71,7 +71,20 @@ console.log('✓ 3. 妆匛方向可读：' + settleGap2.dowryPaidBy + ' 付 ' + 
   + '，累计绑定 ' + settleGap2.cumulativeTie);
 
 // ── 第 4 级：接缝 ② —— 悔婚：钱与关系是两件事 ──
+// 同一编号只允许在议价阶段修改，不能重开已结算的婚约。
+function checkReplay(state) {
+  const m = WA.betrothalAlliance;
+  const before = m.view();
+  const id = 'v59-gap2';
+  assert.strictEqual(before.proposals.find(p => p.id === id).state, state);
+  assert.strictEqual(m.proposeMatch({ id, houseA: '甲', houseB: '乙', rankA: 3, rankB: 3 }).ok, false);
+  assert.strictEqual(m.settle({ id }).ok, false);
+  assert.deepStrictEqual(m.view().proposals, before.proposals);
+  assert.deepStrictEqual(m.view().ties, before.ties);
+}
+checkReplay('settled');
 const breach = WA.betrothalAlliance.breach({ id: 'v59-gap2' });
+checkReplay('broken');
 assert.strictEqual(breach.ok, true);
 assert.strictEqual(breach.wasSettled, true, '落定后悔婚，须如实标 wasSettled');
 assert.strictEqual(breach.penalty, gap2.breachPenalty, '悔婚罚金 = 提案时的 breachPenalty');
@@ -132,4 +145,12 @@ const n4 = WA.betrothalAlliance.breach({ id: 'v59-ghost2' });
 assert.strictEqual(n4.ok, false);
 assert.strictEqual(/unknown-match/.test(n4.hint || ''), true);
 console.log('✓ 8. 四条负控制全部拦截（same-house / missing-rank / unknown-match ×2）');
+const offer59 = { id: 'offer59', houseA: '东家', houseB: '西家', rankA: 5, rankB: 5 };
+assert.strictEqual(WA.betrothalAlliance.proposeMatch(offer59).ok, true);
+assert.strictEqual(WA.betrothalAlliance.proposeMatch({ ...offer59, baseDowry: 250 }).dowry, 250);
+assert.strictEqual(WA.betrothalAlliance.settle(offer59).matches, 1);
+assert.strictEqual(WA.betrothalAlliance.proposeMatch(offer59).ok, false);
+const second59 = { ...offer59, id: 'second59' };
+assert.strictEqual(WA.betrothalAlliance.proposeMatch(second59).ok, true);
+assert.strictEqual(WA.betrothalAlliance.settle(second59).matches, 2);
 console.log('[Scenario 59] 贯通链 D 全部达标');

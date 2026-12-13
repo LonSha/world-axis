@@ -718,8 +718,8 @@
       </details>`;
     //   玩家模式：此刻卡在最前，旧读数整体收进默认折叠的 details（DOM 原序保留）；
     //   开发者模式：原样返回旧读数，一个字节都不包（保持改动前的行为可比对）。
-    if (!__nowCard) return __legacyReadings;
-    return __nowCard
+    if (!__nowCard) return (WA.panelWorldPulse?.autonomyBlock?.() || "") + __legacyReadings;
+    return __nowCard + (WA.panelWorldPulse?.autonomyBlock?.() || "")
       + '<details class="wa-details wa-legacy-readings" id="wa-legacy-readings">'
       + '<summary class="wa-summary">引擎读数与大盘（给作者看，平时不用展开）</summary>'
       + '<div class="wa-legacy-body">' + __legacyReadings + '</div>'

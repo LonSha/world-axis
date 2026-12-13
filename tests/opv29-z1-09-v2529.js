@@ -140,8 +140,12 @@ a(!!WA.rejectRecoveryTables && Object.keys(WA.rejectRecoveryTables).length === 7
 //     · no-facts（epistemic-mask:285，开局没有可判事实 ⇒ 原文照发）⇒ **成功面**
 //     · init（render/inject.js:45，遮罩回声对象初态）⇒ **判不出面**
 //   判据形态一字未改（仍是三面逐项相等），跟的是现场真值 —— 与历次跟位同一条纪律。
-a(R.REJECT_FACE.length === 1897 && R.SUCCESS_FACE.length === 160 && R.NEUTRAL_FACE.length === 108,
-  'A6 三面快照条目数与拆段前逐项相等（拒收 ' + R.REJECT_FACE.length
+a(["premature", "condition-unmet", "settle-threw"].every(k => R.REJECT_FACE.includes(k))
+  && !R.SUCCESS_FACE.includes("premature") && !R.NEUTRAL_FACE.includes("condition-unmet")
+  && ["knowledge-source-absent", "knowledge-unknown", "no-events-registered", "world-unreadable"].every(k => R.NEUTRAL_FACE.includes(k)),
+  "V43 拒收与读数归类");
+a(R.REJECT_FACE.length === 1900 && R.SUCCESS_FACE.length === 159 && R.NEUTRAL_FACE.length === 111,
+  'A6 三面快照条目数符合 V43 快照（拒收 ' + R.REJECT_FACE.length
   + ' / 成功 ' + R.SUCCESS_FACE.length + ' / 判不出 ' + R.NEUTRAL_FACE.length + '）');
 // v2.624.0 跟位：例外表 138 → 142、判不出面登记 93 → 100（与 A6 的 NEUTRAL_FACE 同源，
 //   两处必须一起动：A7 钉的正是「判不出面快照与登记表键集逐字相同」）；词法碎片 2 → 3。
@@ -156,7 +160,7 @@ a(R.REJECT_FACE.length === 1897 && R.SUCCESS_FACE.length === 160 && R.NEUTRAL_FA
 //   · init 与 NEUTRAL_FACE 同批登记（A7 钉的正是「两表键集逐字相同」）。
 //   规则表 5 / 词法碎片 3 未动。判据形态不动。
 a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 148
-  && Object.keys(R.NEUTRAL_REVIEW).length === 108 && Object.keys(R.ARTIFACTS).length === 3,
+  && Object.keys(R.NEUTRAL_REVIEW).length === 111 && Object.keys(R.ARTIFACTS).length === 3,
   'A7 规则表 / 例外表 / 判不出面登记 / 词法碎片条目不变（'
   + R.RULES.length + ' / ' + Object.keys(R.OVERRIDES).length + ' / '
   + Object.keys(R.NEUTRAL_REVIEW).length + ' / ' + Object.keys(R.ARTIFACTS).length + '）');

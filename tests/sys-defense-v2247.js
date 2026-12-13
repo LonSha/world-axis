@@ -2,6 +2,7 @@
 'use strict';
 
 global.window = global;
+require('../core/rand.js');
 global.WorldAxis = global.WorldAxis || {};
 
 require('../core/input-guard.js');

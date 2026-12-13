@@ -71,6 +71,11 @@
       stat.refused++; stat.lastReason = 'same-house';
       return { ok: false, hint: 'same-house：两家是同一家，联姻需要两个不同的家族' };
     }
+    // 同一编号可重新议价，落定或悔婚后不得重开。
+    if (PROPOSALS[id] && PROPOSALS[id].state !== 'proposed') {
+      stat.refused++; stat.lastReason = 'bad-state';
+      return { ok: false, hint: 'bad-state：婚约已落定或悔婚，请使用新编号' };
+    }
     const rankA = num(s.rankA);
     const rankB = num(s.rankB);
     if (rankA === null || rankB === null) {

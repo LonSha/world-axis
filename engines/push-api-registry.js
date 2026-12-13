@@ -49,8 +49,8 @@
       reason: '疲劳递推需四个业务入参：step(prevF, dt, intensity, cfg) 由调用方给前值与强度，轮次给不出' },
     { api: 'hazard.tick', cls: 'entry', driver: null,
       reason: '危机窗口推进会写存档，不属于纯状态推进，需剧情事件触发' },
-    { api: 'farfield.tick', cls: 'drive', driver: { method: 'tick' },
-      reason: '远方在途推进：零参，自带 enabled 开关，实测 wrote:false' },
+    { api: 'farfield.tick', cls: 'entry', driver: null,
+      reason: '远方在途推进需要事务草稿，由 farfield.auto 工作流按日推进' },
     // v2.566.0 裁决过期：`followupGate.due` 已有**真产品调用点** ——
     //   engines/spotlight.js:202 的轻提静默闸每轮 `WA.followupGate.due({ item, idleMinutes, at })`。
     //   按本表自身纪律（「有产品调用点 ⇒ 裁决过期」），条目移除。

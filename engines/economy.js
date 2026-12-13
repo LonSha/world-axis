@@ -646,7 +646,119 @@
     return '[供需]' + String.fromCharCode(10) + lines.join(String.fromCharCode(10))
       + String.fromCharCode(10) + '价格只能落在上面写明的许可带内；库存不为负，没有回执的交付不算交付。' + String.fromCharCode(10) + proofOf();
   }
+  // 只使用既有粮站和商路。运输在消费前完成，两地合计库存不变。
+  /**
+   * 每日供给结算（v2.657.0 · V44）。
+   *
+   * ── 它治什么（Ruby 宇宙卡 90 天实测）──────────────────────────
+   *   ① **生产与人口脱钩**：商贩补货固定 1~2 单位/天，而 7 口人的日耗是 5~7 单位
+   *      ⇒ 任何人口超过约两人的世界，长期必然饥荒。现按**本日口粮**派生补货量。
+   *   ② **救济只是表态**：`autoRelief` 只把补货从 1 提到 2，缺粮镇照样饿到 100。
+   *      现在它沿同一条守恒链从别的粮站**真搬粮**，且搬多少由**前一日实际缺口**定。
+   *   ③ **一次抽干**：运输/救济不设上限，会把供应地抽到 0，之后整片区域永久断粮。
+   *      现在两者都以「本日口粮 / 实际缺口」为上限，并保留来源地底仓。
+   *
+   * ── 顺序（每一步都可复算）──────────────────────────────
+   *   运输（补到本日口粮）-> 消费（买粮 / 救济口粮 / 记缺口）-> 压力与救济判定
+   *   -> 次日救济调运（上限 = 前一日缺口）-> 商贩按口粮补货 -> 重算价格。
+   *   库存守恒：每一笔搬运都是 `-来源 +目的`，没有凭空造粮。
+   */
+  function dailySupply(d, homes, report) {
+    const cfg = settings();
+    if (!cfg.enabled) return;
+    const food = goodsOf(d).filter(g => g && ['粮食', '粮', '口粮', '食物', 'food'].includes(g.resource));
+    const stations = new Map();
+    for (const g of food) {
+      if (!(g.base > 0 && g.price > 0 && Number.isSafeInteger(g.stock) && g.stock >= 0)) throw Error('粮站数据异常');
+      if (!stations.has(g.place)) stations.set(g.place, g);
+    }
+    const places = new Set(homes.map(h => h.place));
+    const closed = new Set((d.region?.places || []).filter(p => p.blocked).map(p => p.name));
+    const headcount = new Map();
+    for (const h of homes) headcount.set(h.place, (headcount.get(h.place) || 0) + 1);
+    /** 本日口粮：每人 1 单位，再加 1 单位周转余量。 */
+    const dailyNeed = place => (headcount.get(place) || 0) + 1;
+    const transfer = (origin, dest, want) => {
+      if (!origin || !dest || origin === dest) return 0;
+      const keep = Math.max(0, origin.stock - dailyNeed(origin));
+      const count = Math.min(Math.max(0, want), keep);
+      if (count <= 0) return 0;
+      origin.stock -= count; dest.stock += count;
+      return count;
+    };
+    // ① 商路运输：把缺粮的镇子补到本日口粮（封路两端都挡）。
+    for (const r of routesOf(d)) {
+      if (r.status !== 'open' || !places.has(r.to) || closed.has(r.from) || closed.has(r.to)) continue;
+      const dest = stations.get(r.to);
+      if (!dest || dest.stock >= dailyNeed(r.to)) continue;
+      const origin = food.filter(g => g.place === r.from && g.resource === dest.resource)[0];
+      report.shipped += transfer(origin, dest, dailyNeed(r.to) - dest.stock);
+    }
+    // ② 消费：买得起就买；救济开启且买不起时领救济口粮（粮仍从本站库存扣）。
+    const demand = new Map(), shortage = new Set();
+    for (const { person, place } of homes) {
+      const g = stations.get(place), bag = person.belongings, strain = person.vitalStrain;
+      if (strain.hunger < 35) continue;
+      if (bag.provisions > 0) bag.provisions--;
+      else if (g && g.stock > 0 && bag.copper >= g.price) {
+        g.stock--; g.consumed++; bag.copper = +(bag.copper - g.price).toFixed(2);
+      } else {
+        if (g) demand.set(g, (demand.get(g) || 0) + 1);
+        report.unmet++; shortage.add(place); continue;
+      }
+      strain.hunger = Math.max(0, strain.hunger - 35); report.meals++;
+    }
+    // ③ 势力压力：当日缺粮 +2，否则 -1；到 4 自动转成「组织粮食救济」。
+    for (const f of d.evolution?.factions || []) {
+      if (!places.has(f.scope) || f.status === '瓦解') continue;
+      const stress = shortage.has(f.scope);
+      f.supplyPressure = Math.max(0, Math.min(30, (f.supplyPressure || 0) + (stress ? 2 : -1)));
+      if (f.supplyPressure >= 4 && !f.currentGoal) { f.currentGoal = '组织粮食救济'; f.autoRelief = true; }
+      if (!f.supplyPressure && f.autoRelief) {
+        if (f.currentGoal === '组织粮食救济') f.currentGoal = '';
+        delete f.autoRelief;
+      }
+    }
+    // ④ 次日救济调运：上限 = **今日实际缺口**（不是固定倍数），从别的粮站搬。
+    for (const f of d.evolution?.factions || []) {
+      if (!f.autoRelief || f.status === '瓦解' || !places.has(f.scope)) continue;
+      const dest = stations.get(f.scope);
+      if (!dest) continue;
+      const gap = (d.__shortage && d.__shortage[f.scope]) || 0;
+      if (gap <= 0 || dest.stock >= dailyNeed(f.scope)) continue;
+      const origin = food.filter(g => g.place !== f.scope).sort((a, b) => b.stock - a.stock)[0];
+      const moved = transfer(origin, dest, Math.min(gap, dailyNeed(f.scope) - dest.stock));
+      report.relief = (report.relief || 0) + moved;
+    }
+    // ⑤ 商贩补货：按本日口粮派生（不再写死 1~2 单位），救济期或高价时多补一件。
+    for (const { person, place } of homes) {
+      const g = stations.get(place);
+      if (!g || closed.has(place)) continue;
+      const relief = (d.evolution?.factions || []).some(f => f.scope === place && f.autoRelief && f.currentGoal === '组织粮食救济' && f.status !== '瓦解');
+      if (person.occupation === 'vendor' && g.stock < dailyNeed(place)) {
+        const units = dailyNeed(place) - g.stock + ((relief || g.price > g.base) ? 1 : 0);
+        g.stock += units; report.produced += units;
+      }
+      // 工钱跟本地粮价走（不低于基价）。粮价许可带的上限是 base×1.3：若工钱按 base 发，
+      // 一旦涨价全镇就永久买不起 —— 那不是「穷」，是账本自相矛盾（有价无市）。
+      const wage = Math.max(g.base, g.price);
+      // 挨饿不停工：把「饿」也算成不能挣钱，会让「饿 -> 没钱 -> 更饿」变成永久锁死，
+      // 路通、粮到、价落之后也没人爬得出来（Ruby 90 天场景 B 实测）。代价记在疲劳上，不记在收入上。
+      if (person.vitalStrain.weariness <= 90) {
+        person.belongings.copper = +(person.belongings.copper + wage).toFixed(2);
+        if (person.vitalStrain.hunger >= 95) person.vitalStrain.weariness = Math.min(100, person.vitalStrain.weariness + 10);
+      }
+    }
+    for (const g of food) {
+      if (!places.has(g.place) && !report.shipped) continue;
+      g.demand = Math.floor(g.demand / 2) + (demand.get(g) || 0);
+      g.price = respond(g, cfg);
+    }
+    d.__shortage = {};
+    for (const p of shortage) d.__shortage[p] = (d.__shortage[p] || 0) + 1;
+  }
   WA.economy = {
+    dailySupply,
     MONEY: MONEY_DEF, RECIPES: RECIPES_DEF, LANES: LANES.slice(),
     // v2.231.0（OPT-8）：当前世界的经济定义（读配方声明；未声明 ⇒ 沿用上面两个旧常量）
     //   消费方：面板（显示货币与配方）、诊断（读数）、供应链（未知配方带出的可选面）

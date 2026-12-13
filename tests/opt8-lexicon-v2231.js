@@ -88,7 +88,9 @@ const CONTRACT_SEG = {
   //   V37/V38 各批接进来的）。**照判据自带的纪律走**：冻结串是真源、本段是它的第二个读者 ——
   //   所以这里逐字抄现场，不按「我觉得该有哪些」补（R331 那次照着 `Object.keys(WA.economy)`
   //   补了 MONEY/LANES/bandOf，结果 86/123/124 三节立刻红：生成器不收那三个）。
-  economy: 'economy:RECIPES buildBlock buy charge craft declaredBase economySpec getSettings markRoute money price purse recipeKeys recipeOf route routeView setSettings shelf ship simulateTradeShock stat statView stock tick view',
+  // v2.657.0（V44 自运转）：economy 段新增 `dailySupply`（每日供给结算，封路→缺粮→救济链的入口）。
+  //   它是 `node tests/export-contract.js` 的产物里的真成员（不是手写臆测），故此处按产物逐字跟位。
+  economy: 'economy:RECIPES buildBlock buy charge craft dailySupply declaredBase economySpec getSettings markRoute money price purse recipeKeys recipeOf route routeView setSettings shelf ship simulateTradeShock stat statView stock tick view',
   fate: 'fate:bigrams check deck dedupe evalArith evalFormula getSettings isArithmeticSyntax jaccard judgeView oversample parse reset resolveCount resolveDC roll setSettings stat stripHeader titleGate view',
   theme: 'theme:THEMES THEME_EXT activeModules apply contrast engineFace list preview separation statView'
 };

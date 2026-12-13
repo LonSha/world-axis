@@ -5257,6 +5257,18 @@ ${emptyDrill}
     '#wa-cm-out', '#wa-sc-out', '#wa-af-out', '#wa-inv-out', '#wa-ops-out',
     '#wa-co-out', '#wa-ff-out', '#wa-inj-out', '#wa-rt-out'];
   function bindBody() {
+    panelEl.querySelectorAll('[data-wa-autonomy]').forEach(button => {
+      button.onclick = () => {
+        const enable = button.getAttribute('data-wa-autonomy') === 'on';
+        const result = WA.livingWorld.setAutonomy(enable);
+        const output = panelEl.querySelector('[data-wa-autonomy-result]');
+        if (output) output.textContent = result.ok ? (enable ? '已开启自主运行' : '已暂停自主运行') : result.reason;
+        if (result.ok) {
+          button.setAttribute('data-wa-autonomy', enable ? 'off' : 'on');
+          button.textContent = enable ? '暂停自主运行' : '开启自主运行';
+        }
+      };
+    });
     const $ = sel => panelEl.querySelector(sel);
     const driftTrace = $('#wa-v39-drift-trace');
     if (driftTrace) driftTrace.onclick = function () {

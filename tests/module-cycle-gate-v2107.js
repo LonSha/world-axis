@@ -822,7 +822,13 @@ A(a.files === 837 && a.aliasFiles === 837 && a.refFiles === 833,
 // v2.656.0 跟位（V42）：三台新引擎尾部各调一次 WA.registerModule ⇒ 装载期边 +3（760 -> 763）；
 //   调用期 +9 是 epistemic-mask 真读 sentenceSplit / epistemicGraph / noesis / antiOmniscience /
 //   store / settingsBus / __settingsRegs（(file, ns) 对去重后实测九条）。恒等式 763+5405=6168。
-A(a.edgesLoad === 763 && a.edgesCall === 5405 && a.edgesAll === 6168 && a.identityOk,
+// V43 与 V42 的调用期差集为 foreshadow → world、agency → noesis、monologue → store。
+// v2.657.0（V44 自运转）：763 不变，5408 -> 5418 / 6171 -> 6181（+10 条调用期 (file, ns) 边，逐条可核）：
+//   core/store.js|livingWorld（store 就绪后 resumeAutonomy）、engines/living-world.js|{calendar,elsewhere,emit,farfield,offlineTick,world}
+//   （逐日结算链 + 面板读数）、ui/pages/overview-main.js|panelWorldPulse、
+//   ui/pages/overview-world-pulse.js|livingWorld、ui/panel.js|livingWorld（委托绑定）。
+//   装载期一分不动：新调度全部发生在运行时，没有一个在装载期读 ns 成员做求值。恒等式 763 + 5418 = 6181 当场核对。
+A(a.edgesLoad === 763 && a.edgesCall === 5418 && a.edgesAll === 6181 && a.identityOk,
   // v2.652.0（本轮 · O8 设置口收口）：5239 + 5943 → 5242 + 5946（装载期一分不动，调用期 +3：
   //   三块新面各自新增一条 `settingsBus` 边 —— era-block / parallel-block / transplant-block
   //   在 render 的设置区里读 `WA.settingsBus.boundsOf(key)`（区间取自登记表声明），

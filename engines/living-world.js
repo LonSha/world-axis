@@ -1301,7 +1301,134 @@
     return { ok: true };
   }
 
+  // 每个存档各有游标。只处理已经过完的整日，剩余时间留到下一批。
+  const autonomousDayMs = 3600000;
+  let timer = null, running = false, blocked = '';
+  function autonomyState() { return WA.store.get().livingWorld?.autonomy; }
+  function stopTimer() {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+  }
+  function resumeAutonomy() {
+    stopTimer();
+    blocked = '';
+    const chat = WA.store.chatId(), epoch = WA.store.epoch();
+    const current = () => WA.store.epoch() === epoch && WA.store.chatId() === chat;
+    function schedule(delay) {
+      timer = setTimeout(function () {
+        timer = null;
+        if (!current() || !autonomyState()?.enabled) return;
+        try {
+          const r = settleElapsed();
+          blocked = r.reason || '';
+          if (r.fatal) return;
+          if (current() && autonomyState()?.enabled) schedule(r.remaining ? 1000 : 30000);
+        } catch (e) {
+          blocked = '结算异常，已暂停';
+          WA.log('error', blocked, e);
+        }
+      }, delay);
+      if (timer && timer.unref) timer.unref();
+    }
+    if (autonomyState()?.enabled && autonomyState().chat === chat) schedule(1000);
+  }
+  function setAutonomy(enabled) {
+    const chat = WA.store.chatId(), c = WA.store.get().clock;
+    if (typeof enabled !== 'boolean' || WA.store.batchDepth()) return { ok: false, reason: '请等待当前操作结束' };
+    if (enabled && (!chat || chat === 'wa_default' || !c?.label || !Number.isSafeInteger(c.dayIndex) || c.dayIndex < 1)) {
+      return { ok: false, reason: '请先打开聊天并设定世界钟和日序' };
+    }
+    if (enabled && !settings().enabled) return { ok: false, reason: '请先开启真实世界' };
+    const tx = WA.store.transact(d => {
+      const b = getBucket(d);
+      if (!b.autonomy || b.autonomy.chat !== chat) b.autonomy = { chat, days: 0 };
+      if (b.autonomy.enabled !== enabled) b.autonomy.cursor = clockWall();
+      b.autonomy.enabled = enabled;
+    }, 'livingWorld:autonomy');
+    if (!tx.ok || !tx.persisted) {
+      stopTimer();
+      blocked = '开关未保存，请检查存档并重试';
+      return { ok: false, reason: blocked };
+    }
+    resumeAutonomy();
+    return { ok: true, enabled };
+  }
+  function settleElapsed() {
+    const a = autonomyState(), now = clockWall(), store = WA.store;
+    if (!a?.enabled || a.chat !== store.chatId()) return { days: 0 };
+    if (store.staleSinceExternal()) return { days: 0, reason: "其他窗口已写入，请重载存档" };
+    if (running || store.batchDepth() || WA.clock.frozen() || !settings().enabled || WA.calendar.getSettings().auto === false) {
+      return { days: 0, reason: '等待世界钟或当前操作恢复' };
+    }
+    if (WA.offlineTick?.anchorPaths().length) return { days: 0, reason: '存档存在离线保护锚，暂停结算' };
+    if (!Number.isSafeInteger(a.cursor) || a.cursor <= 0 || now < a.cursor) return { days: 0, reason: '系统时间异常' };
+    const due = Math.floor((now - a.cursor) / autonomousDayMs);
+    if (!due) return { days: 0 };
+    const days = Math.min(7, due), epoch = store.epoch();
+    running = true;
+    try {
+      const tx = store.transact(d => {
+        const state = d.livingWorld.autonomy;
+        if (state.cursor !== a.cursor || !state.enabled) return false;
+        for (let i = 0; i < days; i++) {
+          const day = WA.calendar.nextDayDraft(d);
+          const result = { day, meals: 0, unmet: 0, shipped: 0, produced: 0, delivered: 0, events: 0 };
+          if (WA.world?.getSettings().enabled && d.clock.iso) {
+            const date = d.clock.iso;
+            const at = Date.parse(date.length === 10 ? date + 'T00:00Z' : /Z$|[+-]\d\d:\d\d$/.test(date) ? date : date + 'Z');
+            if (Number.isFinite(at)) result.events = WA.world.tickDraft(d, { now: at });
+          }
+          if (WA.elsewhere?.getSettings().enabled && d.elsewhere?.rows?.length) {
+            const actors = d.elsewhere.rows.filter(r => r?.name && !r.dead && !r.removed);
+            runDailyLife(d, actors, result);
+          }
+          const far = WA.farfield?.getSettings();
+          if (far?.enabled && far.auto) {
+            if (d.farfield?.autoDay == null && !WA.farfield.auto(d, { day: day - 1 }).ok) return false;
+            const delivery = WA.farfield.auto(d, { day });
+            if (!delivery.ok) return false;
+            result.delivered = delivery.delivered || 0;
+          }
+          state.last = result;
+          state.days++;
+          state.cursor += autonomousDayMs;
+        }
+        return epoch === store.epoch() && state.chat === store.chatId();
+      }, 'livingWorld:elapsed');
+      if (!tx.ok || !tx.persisted) return { days: 0, fatal: true, reason: '推进未确认落盘，已暂停，请检查存档' };
+      WA.emit('clock:changed', store.get().clock.label);
+      return { days, remaining: due - days };
+    } finally { running = false; }
+  }
+  function runDailyLife(d, actors, result) {
+    const b = getBucket(d), cfg = settings();
+    const market = cfg.metabolicLoopEnabled && cfg.subsistenceEnabled && WA.economy?.getSettings().enabled;
+    const households = [];
+    for (const card of actors) {
+      const person = ensureCharLifeState(b, card.name);
+      const strain = person.vitalStrain;
+      strain.weariness = Math.max(0, strain.weariness - 35);
+      strain.hunger = Math.min(100, strain.hunger + 25);
+      const job = OCCUPATIONAL_ROUTINES[person.occupation] || OCCUPATIONAL_ROUTINES.vendor;
+      const place = card.place || job.morning.place;
+      if (!card.place) card.place = place;
+      households.push({ person, place, card, job });
+    }
+    if (market) WA.economy.dailySupply(d, households, result);
+    b.tick += DAY_PERIODS.length;
+    for (const { person, card, job } of households) {
+      const s = person.vitalStrain;
+      const plan = s.hunger >= 60 ? '寻找口粮' : s.weariness > 65 ? '休整' : job.morning.doing;
+      if (!card.doing || card.doing === person.autoPlan) card.doing = plan;
+      person.autoPlan = plan;
+      if (s.hunger < 60 && s.weariness <= 65) s.weariness = Math.min(100, s.weariness + job.morning.costWear);
+      s.lastUpdatedTick = b.tick;
+      if (person.absence) person.absence.roundsAway = (person.absence.roundsAway || 0) + 1;
+    }
+    if (WA.evict) WA.evict.object(b.characterStates, 'livingWorld.characterStates', Object.keys(b.characterStates));
+  }
   WA.livingWorld = {
+    resumeAutonomy, setAutonomy, autonomyStatus: () => ({ ...autonomyState(), blocked }),
     DAY_PERIODS: DAY_PERIODS,
     PERIOD_LABELS: PERIOD_LABELS,
     OCCUPATIONAL_ROUTINES: OCCUPATIONAL_ROUTINES,

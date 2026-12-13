@@ -108,7 +108,7 @@
     },
     "actionDesk.transactActions": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/action-desk.js",
       "refs": 0,
       "tref": 7,
@@ -300,7 +300,7 @@
     },
     "affect.channel": {
       "reason": "test-only",
-      "detail": "engines/affect.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/affect.js",
       "refs": 0,
       "tref": 4,
@@ -316,7 +316,7 @@
     },
     "affect.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/affect.js",
       "refs": 0,
       "tref": 7,
@@ -428,7 +428,7 @@
     },
     "agenda.diagnose": {
       "reason": "test-only",
-      "detail": "engines/agenda.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/agenda.js",
       "refs": 0,
       "tref": 1,
@@ -436,7 +436,7 @@
     },
     "agenda.reset": {
       "reason": "test-only",
-      "detail": "engines/agenda.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/agenda.js",
       "refs": 0,
       "tref": 3,
@@ -444,7 +444,7 @@
     },
     "agenda.soon": {
       "reason": "test-only",
-      "detail": "engines/agenda.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/agenda.js",
       "refs": 0,
       "tref": 2,
@@ -708,7 +708,7 @@
     },
     "appearance.register": {
       "reason": "test-only",
-      "detail": "engines/appearance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/appearance.js",
       "refs": 0,
       "tref": 26,
@@ -724,7 +724,7 @@
     },
     "appearance.sceneAssert": {
       "reason": "test-only",
-      "detail": "engines/appearance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/appearance.js",
       "refs": 0,
       "tref": 1,
@@ -732,7 +732,7 @@
     },
     "appearance.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/appearance.js",
       "refs": 0,
       "tref": 8,
@@ -932,7 +932,7 @@
     },
     "artificeDegradation.inspectStructuralIntegrity": {
       "reason": "test-only",
-      "detail": "engines/artifice-degradation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/artifice-degradation.js",
       "refs": 0,
       "tref": 1,
@@ -940,7 +940,7 @@
     },
     "artificeDegradation.performMaintenance": {
       "reason": "test-only",
-      "detail": "engines/artifice-degradation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/artifice-degradation.js",
       "refs": 0,
       "tref": 1,
@@ -948,7 +948,7 @@
     },
     "artificeDegradation.registerItem": {
       "reason": "test-only",
-      "detail": "engines/artifice-degradation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/artifice-degradation.js",
       "refs": 0,
       "tref": 2,
@@ -956,7 +956,7 @@
     },
     "artificeDegradation.reset": {
       "reason": "test-only",
-      "detail": "engines/artifice-degradation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/artifice-degradation.js",
       "refs": 0,
       "tref": 1,
@@ -1116,7 +1116,7 @@
     },
     "backstage.flushPersonaChannels": {
       "reason": "test-only",
-      "detail": "engines/backstage.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/backstage.js",
       "refs": 0,
       "tref": 1,
@@ -1180,7 +1180,7 @@
     },
     "beastBond.bond": {
       "reason": "test-only",
-      "detail": "engines/beast-bond.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/beast-bond.js",
       "refs": 0,
       "tref": 9,
@@ -1196,7 +1196,7 @@
     },
     "beastBond.register": {
       "reason": "test-only",
-      "detail": "engines/beast-bond.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/beast-bond.js",
       "refs": 0,
       "tref": 17,
@@ -1204,7 +1204,7 @@
     },
     "beastBond.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/beast-bond.js",
       "refs": 0,
       "tref": 8,
@@ -1220,7 +1220,7 @@
     },
     "beastBond.train": {
       "reason": "test-only",
-      "detail": "engines/beast-bond.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/beast-bond.js",
       "refs": 0,
       "tref": 8,
@@ -1284,7 +1284,7 @@
     },
     "beatLedger.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/beat-ledger.js",
       "refs": 0,
       "tref": 9,
@@ -1372,7 +1372,7 @@
     },
     "beatReport.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/beat-report.js",
       "refs": 0,
       "tref": 7,
@@ -1404,7 +1404,7 @@
     },
     "betrothalAlliance.setSettings": {
       "reason": "test-only",
-      "detail": "engines/betrothal-alliance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/betrothal-alliance.js",
       "refs": 0,
       "tref": 1,
@@ -1692,7 +1692,7 @@
     },
     "bonds.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/bonds.js",
       "refs": 0,
       "tref": 11,
@@ -1788,7 +1788,7 @@
     },
     "branchContinuity.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/branch-continuity.js",
       "refs": 0,
       "tref": 2,
@@ -1820,19 +1820,19 @@
     },
     "bridge.buildSnapshot": {
       "reason": "test-only",
-      "detail": "engines/bridge.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/bridge.js",
       "refs": 0,
       "tref": 1,
       "own": 4
     },
     "bridge.invalidate": {
-      "reason": "self-only",
-      "detail": "engines/bridge.js 内部自用、外部零引用（过度导出）",
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/bridge.js",
       "refs": 0,
-      "tref": 0,
-      "own": 8
+      "tref": 1,
+      "own": 10
     },
     "bridge.queueDirtyDelta": {
       "reason": "test-only",
@@ -1851,11 +1851,11 @@
       "own": 6
     },
     "bridge.setSettings": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/bridge.js",
       "refs": 0,
-      "tref": 0,
+      "tref": 1,
       "own": 1
     },
     "bridge.splitCurrents": {
@@ -2212,7 +2212,7 @@
     },
     "capacityAudit.reset": {
       "reason": "test-only",
-      "detail": "engines/capacity-audit.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/capacity-audit.js",
       "refs": 0,
       "tref": 2,
@@ -2220,7 +2220,7 @@
     },
     "capacityAudit.sources": {
       "reason": "test-only",
-      "detail": "engines/capacity-audit.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/capacity-audit.js",
       "refs": 0,
       "tref": 2,
@@ -2276,7 +2276,7 @@
     },
     "cartographySurvey.setSettings": {
       "reason": "test-only",
-      "detail": "engines/cartography-survey.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/cartography-survey.js",
       "refs": 0,
       "tref": 1,
@@ -2308,7 +2308,7 @@
     },
     "cascadeBus.dispatchTick": {
       "reason": "test-only",
-      "detail": "产品外部零引用；tests/reject-v2780.js 验证真实返回行为",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/cascade-bus.js",
       "refs": 0,
       "tref": 3,
@@ -2420,7 +2420,7 @@
     },
     "celestialOmens.setSettings": {
       "reason": "test-only",
-      "detail": "engines/celestial-omens.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/celestial-omens.js",
       "refs": 0,
       "tref": 1,
@@ -2716,7 +2716,7 @@
     },
     "checkpoints.checksum": {
       "reason": "test-only",
-      "detail": "engines/checkpoints.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/checkpoints.js",
       "refs": 0,
       "tref": 4,
@@ -2724,7 +2724,7 @@
     },
     "checkpoints.lineage": {
       "reason": "test-only",
-      "detail": "engines/checkpoints.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/checkpoints.js",
       "refs": 0,
       "tref": 1,
@@ -2740,7 +2740,7 @@
     },
     "checkpoints.resolveScope": {
       "reason": "test-only",
-      "detail": "engines/checkpoints.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/checkpoints.js",
       "refs": 0,
       "tref": 4,
@@ -2748,7 +2748,7 @@
     },
     "checkpoints.tick": {
       "reason": "test-only",
-      "detail": "engines/checkpoints.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/checkpoints.js",
       "refs": 0,
       "tref": 4,
@@ -2812,7 +2812,7 @@
     },
     "chronicleView.reset": {
       "reason": "test-only",
-      "detail": "engines/chronicle-view.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/chronicle-view.js",
       "refs": 0,
       "tref": 3,
@@ -2820,7 +2820,7 @@
     },
     "chronicleView.sources": {
       "reason": "test-only",
-      "detail": "engines/chronicle-view.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/chronicle-view.js",
       "refs": 0,
       "tref": 2,
@@ -2844,7 +2844,7 @@
     },
     "chrono.layer": {
       "reason": "test-only",
-      "detail": "engines/chrono.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/chrono.js",
       "refs": 0,
       "tref": 1,
@@ -2868,7 +2868,7 @@
     },
     "clock.advance": {
       "reason": "test-only",
-      "detail": "core/clock.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "core/clock.js",
       "refs": 0,
       "tref": 1,
@@ -2884,19 +2884,11 @@
     },
     "clock.freeze": {
       "reason": "test-only",
-      "detail": "core/clock.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "core/clock.js",
       "refs": 0,
       "tref": 8,
       "own": 3
-    },
-    "clock.frozen": {
-      "reason": "self-only",
-      "detail": "core/clock.js 内部自用、外部零引用（过度导出）",
-      "src": "core/clock.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 4
     },
     "clock.resetClockStat": {
       "reason": "self-only",
@@ -2916,7 +2908,7 @@
     },
     "clock.unfreeze": {
       "reason": "test-only",
-      "detail": "core/clock.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "core/clock.js",
       "refs": 0,
       "tref": 4,
@@ -3084,7 +3076,7 @@
     },
     "commodityCirculation.getStockpile": {
       "reason": "test-only",
-      "detail": "engines/commodity-circulation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/commodity-circulation.js",
       "refs": 0,
       "tref": 6,
@@ -3092,7 +3084,7 @@
     },
     "commodityCirculation.issueDebtInstrument": {
       "reason": "test-only",
-      "detail": "engines/commodity-circulation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/commodity-circulation.js",
       "refs": 0,
       "tref": 1,
@@ -3100,7 +3092,7 @@
     },
     "commodityCirculation.reset": {
       "reason": "test-only",
-      "detail": "engines/commodity-circulation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/commodity-circulation.js",
       "refs": 0,
       "tref": 1,
@@ -3108,7 +3100,7 @@
     },
     "commodityCirculation.setStockpile": {
       "reason": "test-only",
-      "detail": "engines/commodity-circulation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/commodity-circulation.js",
       "refs": 0,
       "tref": 4,
@@ -3684,7 +3676,7 @@
     },
     "controllability.importCheck": {
       "reason": "test-only",
-      "detail": "engines/controllability.js 内部自用、产品代码零引用；仅 tests/opv29-z6-34-v2529.js 引用（导入最小权限锁）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/controllability.js",
       "refs": 0,
       "tref": 1,
@@ -3844,7 +3836,7 @@
     },
     "coop.statView": {
       "reason": "self-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "detail": "engines/coop.js 内部自用、外部零引用（过度导出）（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/coop.js",
       "refs": 0,
       "tref": 0,
@@ -4668,7 +4660,7 @@
     },
     "difficulty.getSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/difficulty.js",
       "refs": 0,
       "tref": 2,
@@ -4676,7 +4668,7 @@
     },
     "difficulty.setProfile": {
       "reason": "test-only",
-      "detail": "engines/difficulty.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/difficulty.js",
       "refs": 0,
       "tref": 2,
@@ -4684,7 +4676,7 @@
     },
     "difficulty.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/difficulty.js",
       "refs": 0,
       "tref": 21,
@@ -4724,7 +4716,7 @@
     },
     "director.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/director.js",
       "refs": 0,
       "tref": 2,
@@ -4948,7 +4940,7 @@
     },
     "disguiseWrite.reset": {
       "reason": "test-only",
-      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/disguise-write.js",
       "refs": 0,
       "tref": 1,
@@ -4956,7 +4948,7 @@
     },
     "disguiseWrite.setSettings": {
       "reason": "test-only",
-      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/disguise-write.js",
       "refs": 0,
       "tref": 4,
@@ -4964,7 +4956,7 @@
     },
     "disguiseWrite.stat": {
       "reason": "test-only",
-      "detail": "engines/disguise-write.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/disguise-write.js",
       "refs": 0,
       "tref": 12,
@@ -5156,7 +5148,7 @@
     },
     "dynasticLineage.claimPrivilege": {
       "reason": "test-only",
-      "detail": "engines/dynastic-lineage.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/dynastic-lineage.js",
       "refs": 0,
       "tref": 1,
@@ -5164,7 +5156,7 @@
     },
     "dynasticLineage.conveneSuccession": {
       "reason": "test-only",
-      "detail": "engines/dynastic-lineage.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/dynastic-lineage.js",
       "refs": 0,
       "tref": 2,
@@ -5180,7 +5172,7 @@
     },
     "dynasticLineage.reset": {
       "reason": "test-only",
-      "detail": "engines/dynastic-lineage.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/dynastic-lineage.js",
       "refs": 0,
       "tref": 1,
@@ -5484,7 +5476,7 @@
     },
     "enigma.drop": {
       "reason": "test-only",
-      "detail": "engines/enigma.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/enigma.js",
       "refs": 0,
       "tref": 3,
@@ -5500,7 +5492,7 @@
     },
     "enigma.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/enigma.js",
       "refs": 0,
       "tref": 14,
@@ -5508,7 +5500,7 @@
     },
     "enigma.unmark": {
       "reason": "test-only",
-      "detail": "engines/enigma.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/enigma.js",
       "refs": 0,
       "tref": 2,
@@ -5532,7 +5524,7 @@
     },
     "ensemble.getSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/ensemble.js",
       "refs": 0,
       "tref": 2,
@@ -5564,7 +5556,7 @@
     },
     "ensemble.stat": {
       "reason": "test-only",
-      "detail": "engines/ensemble.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/ensemble.js",
       "refs": 0,
       "tref": 4,
@@ -5964,7 +5956,7 @@
     },
     "eraCycle.init": {
       "reason": "test-only",
-      "detail": "engines/era-cycle.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/era-cycle.js",
       "refs": 0,
       "tref": 12,
@@ -5972,7 +5964,7 @@
     },
     "eraCycle.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/era-cycle.js",
       "refs": 0,
       "tref": 7,
@@ -6060,7 +6052,7 @@
     },
     "events.active": {
       "reason": "test-only",
-      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/events.js",
       "refs": 0,
       "tref": 4,
@@ -6068,7 +6060,7 @@
     },
     "events.cancel": {
       "reason": "test-only",
-      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/events.js",
       "refs": 0,
       "tref": 5,
@@ -6076,7 +6068,7 @@
     },
     "events.claim": {
       "reason": "test-only",
-      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/events.js",
       "refs": 0,
       "tref": 30,
@@ -6084,7 +6076,7 @@
     },
     "events.complete": {
       "reason": "test-only",
-      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/events.js",
       "refs": 0,
       "tref": 12,
@@ -6092,7 +6084,7 @@
     },
     "events.due": {
       "reason": "test-only",
-      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/events.js",
       "refs": 0,
       "tref": 6,
@@ -6100,7 +6092,7 @@
     },
     "events.fails": {
       "reason": "test-only",
-      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/events.js",
       "refs": 0,
       "tref": 2,
@@ -6124,7 +6116,7 @@
     },
     "events.replace": {
       "reason": "test-only",
-      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/events.js",
       "refs": 0,
       "tref": 14,
@@ -6132,7 +6124,7 @@
     },
     "events.stat": {
       "reason": "test-only",
-      "detail": "engines/events.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/events.js",
       "refs": 0,
       "tref": 12,
@@ -6148,7 +6140,7 @@
     },
     "evict.runDeepEvictSweep": {
       "reason": "test-only",
-      "detail": "core/evict.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "core/evict.js",
       "refs": 0,
       "tref": 1,
@@ -6308,7 +6300,7 @@
     },
     "factContinuity.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fact-continuity.js",
       "refs": 0,
       "tref": 2,
@@ -6324,7 +6316,7 @@
     },
     "family.addMember": {
       "reason": "test-only",
-      "detail": "engines/family.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/family.js",
       "refs": 0,
       "tref": 2,
@@ -6332,7 +6324,7 @@
     },
     "family.createUnit": {
       "reason": "test-only",
-      "detail": "engines/family.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/family.js",
       "refs": 0,
       "tref": 1,
@@ -6788,7 +6780,7 @@
     },
     "fondness.accept": {
       "reason": "test-only",
-      "detail": "engines/fondness.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fondness.js",
       "refs": 0,
       "tref": 6,
@@ -6796,7 +6788,7 @@
     },
     "fondness.advance": {
       "reason": "test-only",
-      "detail": "engines/fondness.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fondness.js",
       "refs": 0,
       "tref": 12,
@@ -6804,7 +6796,7 @@
     },
     "fondness.correct": {
       "reason": "test-only",
-      "detail": "engines/fondness.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fondness.js",
       "refs": 0,
       "tref": 8,
@@ -6812,7 +6804,7 @@
     },
     "fondness.propose": {
       "reason": "test-only",
-      "detail": "engines/fondness.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fondness.js",
       "refs": 0,
       "tref": 3,
@@ -6828,7 +6820,7 @@
     },
     "fondness.reject": {
       "reason": "test-only",
-      "detail": "engines/fondness.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fondness.js",
       "refs": 0,
       "tref": 1,
@@ -6836,7 +6828,7 @@
     },
     "fondness.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fondness.js",
       "refs": 0,
       "tref": 32,
@@ -6844,7 +6836,7 @@
     },
     "fondness.stat": {
       "reason": "test-only",
-      "detail": "engines/fondness.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fondness.js",
       "refs": 0,
       "tref": 1,
@@ -6852,7 +6844,7 @@
     },
     "fondness.undo": {
       "reason": "test-only",
-      "detail": "engines/fondness.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/fondness.js",
       "refs": 0,
       "tref": 5,
@@ -6884,7 +6876,7 @@
     },
     "gauge.read": {
       "reason": "test-only",
-      "detail": "engines/gauge.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/gauge.js",
       "refs": 0,
       "tref": 4,
@@ -6892,7 +6884,7 @@
     },
     "gauge.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/gauge.js",
       "refs": 0,
       "tref": 16,
@@ -6956,7 +6948,7 @@
     },
     "genGate.gate": {
       "reason": "test-only",
-      "detail": "engines/gen-gate.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/gen-gate.js",
       "refs": 0,
       "tref": 4,
@@ -6964,7 +6956,7 @@
     },
     "genGate.record": {
       "reason": "test-only",
-      "detail": "engines/gen-gate.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/gen-gate.js",
       "refs": 0,
       "tref": 2,
@@ -6972,7 +6964,7 @@
     },
     "genGate.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/gen-gate.js",
       "refs": 0,
       "tref": 8,
@@ -7068,7 +7060,7 @@
     },
     "geophysicalReshaping.repairInfrastructure": {
       "reason": "test-only",
-      "detail": "engines/geophysical-reshaping.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/geophysical-reshaping.js",
       "refs": 0,
       "tref": 2,
@@ -7076,7 +7068,7 @@
     },
     "geophysicalReshaping.reset": {
       "reason": "test-only",
-      "detail": "engines/geophysical-reshaping.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/geophysical-reshaping.js",
       "refs": 0,
       "tref": 3,
@@ -7084,7 +7076,7 @@
     },
     "geophysicalReshaping.ruptureInfrastructure": {
       "reason": "test-only",
-      "detail": "engines/geophysical-reshaping.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/geophysical-reshaping.js",
       "refs": 0,
       "tref": 2,
@@ -7116,7 +7108,7 @@
     },
     "hazard.bump": {
       "reason": "test-only",
-      "detail": "engines/hazard.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/hazard.js",
       "refs": 0,
       "tref": 4,
@@ -7124,7 +7116,7 @@
     },
     "hazard.confirm": {
       "reason": "test-only",
-      "detail": "engines/hazard.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/hazard.js",
       "refs": 0,
       "tref": 6,
@@ -7140,7 +7132,7 @@
     },
     "hazard.open": {
       "reason": "test-only",
-      "detail": "engines/hazard.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/hazard.js",
       "refs": 0,
       "tref": 21,
@@ -7148,7 +7140,7 @@
     },
     "hazard.read": {
       "reason": "test-only",
-      "detail": "engines/hazard.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/hazard.js",
       "refs": 0,
       "tref": 4,
@@ -7156,7 +7148,7 @@
     },
     "hazard.roll": {
       "reason": "test-only",
-      "detail": "engines/hazard.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/hazard.js",
       "refs": 0,
       "tref": 9,
@@ -7172,7 +7164,7 @@
     },
     "hazard.tick": {
       "reason": "test-only",
-      "detail": "engines/hazard.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/hazard.js",
       "refs": 0,
       "tref": 1,
@@ -7468,7 +7460,7 @@
     },
     "identityMatch.saveSettings": {
       "reason": "test-only",
-      "detail": "engines/identity-match.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/identity-match.js",
       "refs": 0,
       "tref": 1,
@@ -7492,7 +7484,7 @@
     },
     "identityRead.reset": {
       "reason": "test-only",
-      "detail": "engines/identity-read.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/identity-read.js",
       "refs": 0,
       "tref": 1,
@@ -7500,7 +7492,7 @@
     },
     "identityRead.setSettings": {
       "reason": "test-only",
-      "detail": "engines/identity-read.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/identity-read.js",
       "refs": 0,
       "tref": 4,
@@ -7508,7 +7500,7 @@
     },
     "identityRead.stat": {
       "reason": "test-only",
-      "detail": "engines/identity-read.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/identity-read.js",
       "refs": 0,
       "tref": 2,
@@ -8076,7 +8068,7 @@
     },
     "inspectorState.checkStyleCraft": {
       "reason": "test-only",
-      "detail": "engines/inspector-state.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/inspector-state.js",
       "refs": 0,
       "tref": 2,
@@ -8156,7 +8148,7 @@
     },
     "intel.releaseDue": {
       "reason": "test-only",
-      "detail": "engines/intel.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/intel.js",
       "refs": 0,
       "tref": 3,
@@ -8319,7 +8311,7 @@
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
       "src": "engines/interlude-tick.js",
       "refs": 0,
-      "tref": 20,
+      "tref": 24,
       "own": 6
     },
     "interop.probePartner": {
@@ -8540,7 +8532,7 @@
     },
     "karma.balance": {
       "reason": "test-only",
-      "detail": "engines/karma.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/karma.js",
       "refs": 0,
       "tref": 9,
@@ -8572,7 +8564,7 @@
     },
     "karma.offset": {
       "reason": "test-only",
-      "detail": "engines/karma.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/karma.js",
       "refs": 0,
       "tref": 6,
@@ -8580,7 +8572,7 @@
     },
     "karma.record": {
       "reason": "test-only",
-      "detail": "engines/karma.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/karma.js",
       "refs": 0,
       "tref": 36,
@@ -8588,7 +8580,7 @@
     },
     "karma.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/karma.js",
       "refs": 0,
       "tref": 17,
@@ -8708,7 +8700,7 @@
     },
     "laborSchedule.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/labor-schedule.js",
       "refs": 0,
       "tref": 1,
@@ -8724,7 +8716,7 @@
     },
     "ladder.deescalate": {
       "reason": "test-only",
-      "detail": "engines/ladder.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/ladder.js",
       "refs": 0,
       "tref": 4,
@@ -8732,7 +8724,7 @@
     },
     "ladder.define": {
       "reason": "test-only",
-      "detail": "engines/ladder.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/ladder.js",
       "refs": 0,
       "tref": 14,
@@ -8740,7 +8732,7 @@
     },
     "ladder.drop": {
       "reason": "test-only",
-      "detail": "engines/ladder.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/ladder.js",
       "refs": 0,
       "tref": 2,
@@ -8748,7 +8740,7 @@
     },
     "ladder.escalate": {
       "reason": "test-only",
-      "detail": "engines/ladder.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/ladder.js",
       "refs": 0,
       "tref": 11,
@@ -8764,7 +8756,7 @@
     },
     "ladder.read": {
       "reason": "test-only",
-      "detail": "engines/ladder.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/ladder.js",
       "refs": 0,
       "tref": 4,
@@ -8772,7 +8764,7 @@
     },
     "ladder.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/ladder.js",
       "refs": 0,
       "tref": 7,
@@ -8876,7 +8868,7 @@
     },
     "levyCorvee.setSettings": {
       "reason": "test-only",
-      "detail": "engines/levy-corvee.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/levy-corvee.js",
       "refs": 0,
       "tref": 1,
@@ -9080,7 +9072,7 @@
       "src": "engines/living-world.js",
       "refs": 0,
       "tref": 0,
-      "own": 3
+      "own": 8
     },
     "livingWorld.resetStat": {
       "reason": "self-only",
@@ -9276,7 +9268,7 @@
     },
     "lostFound.getSettings": {
       "reason": "test-only",
-      "detail": "民生场景测试读取或操作失物记录；产品外部零引用",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/lost-and-found.js",
       "refs": 0,
       "tref": 1,
@@ -9284,7 +9276,7 @@
     },
     "lostFound.reset": {
       "reason": "test-only",
-      "detail": "民生场景测试读取或操作失物记录；产品外部零引用",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/lost-and-found.js",
       "refs": 0,
       "tref": 3,
@@ -9292,7 +9284,7 @@
     },
     "lostFound.setSettings": {
       "reason": "test-only",
-      "detail": "民生场景测试读取或操作失物记录；产品外部零引用",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/lost-and-found.js",
       "refs": 0,
       "tref": 2,
@@ -9300,7 +9292,7 @@
     },
     "lostFound.view": {
       "reason": "test-only",
-      "detail": "民生场景测试读取或操作失物记录；产品外部零引用",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/lost-and-found.js",
       "refs": 0,
       "tref": 1,
@@ -9404,7 +9396,7 @@
     },
     "marginal.cool": {
       "reason": "test-only",
-      "detail": "engines/marginal.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/marginal.js",
       "refs": 0,
       "tref": 6,
@@ -9420,7 +9412,7 @@
     },
     "marginal.factorFor": {
       "reason": "test-only",
-      "detail": "engines/marginal.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/marginal.js",
       "refs": 0,
       "tref": 2,
@@ -9428,7 +9420,7 @@
     },
     "marginal.gain": {
       "reason": "test-only",
-      "detail": "engines/marginal.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/marginal.js",
       "refs": 0,
       "tref": 17,
@@ -9444,7 +9436,7 @@
     },
     "marginal.open": {
       "reason": "test-only",
-      "detail": "engines/marginal.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/marginal.js",
       "refs": 0,
       "tref": 5,
@@ -9452,7 +9444,7 @@
     },
     "marginal.read": {
       "reason": "test-only",
-      "detail": "engines/marginal.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/marginal.js",
       "refs": 0,
       "tref": 11,
@@ -9460,7 +9452,7 @@
     },
     "marginal.reset": {
       "reason": "test-only",
-      "detail": "engines/marginal.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/marginal.js",
       "refs": 0,
       "tref": 2,
@@ -9468,7 +9460,7 @@
     },
     "marginal.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/marginal.js",
       "refs": 0,
       "tref": 9,
@@ -9484,7 +9476,7 @@
     },
     "marginal.tick": {
       "reason": "test-only",
-      "detail": "engines/marginal.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/marginal.js",
       "refs": 0,
       "tref": 9,
@@ -9524,7 +9516,7 @@
     },
     "masks.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/masks.js",
       "refs": 0,
       "tref": 4,
@@ -10092,7 +10084,7 @@
     },
     "mobStampede.escalateMobTension": {
       "reason": "test-only",
-      "detail": "engines/mob-stampede.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/mob-stampede.js",
       "refs": 0,
       "tref": 1,
@@ -10100,7 +10092,7 @@
     },
     "mobStampede.quellMob": {
       "reason": "test-only",
-      "detail": "engines/mob-stampede.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/mob-stampede.js",
       "refs": 0,
       "tref": 1,
@@ -10108,7 +10100,7 @@
     },
     "mobStampede.reset": {
       "reason": "test-only",
-      "detail": "engines/mob-stampede.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/mob-stampede.js",
       "refs": 0,
       "tref": 1,
@@ -11164,7 +11156,7 @@
     },
     "pacingFatigue.view": {
       "reason": "test-only",
-      "detail": "engines/pacing-fatigue.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/pacing-fatigue.js",
       "refs": 0,
       "tref": 3,
@@ -11188,7 +11180,7 @@
     },
     "panelEraBlock.snapshot": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "ui/pages/era-block.js",
       "refs": 0,
       "tref": 1,
@@ -11404,7 +11396,7 @@
     },
     "panelParallelBlock.snapshot": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "ui/pages/parallel-block.js",
       "refs": 0,
       "tref": 1,
@@ -11492,7 +11484,7 @@
     },
     "panelTransplantBlock.snapshot": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "ui/pages/transplant-block.js",
       "refs": 0,
       "tref": 1,
@@ -11524,7 +11516,7 @@
     },
     "parallelEvents.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/parallel-events.js",
       "refs": 0,
       "tref": 5,
@@ -11540,7 +11532,7 @@
     },
     "parallelWorld.state": {
       "reason": "test-only",
-      "detail": "engines/parallel-world.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/parallel-world.js",
       "refs": 0,
       "tref": 2,
@@ -11724,7 +11716,7 @@
     },
     "perfBaseline.reset": {
       "reason": "test-only",
-      "detail": "engines/perf-baseline.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/perf-baseline.js",
       "refs": 0,
       "tref": 2,
@@ -11732,7 +11724,7 @@
     },
     "perfBaseline.sources": {
       "reason": "test-only",
-      "detail": "engines/perf-baseline.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/perf-baseline.js",
       "refs": 0,
       "tref": 2,
@@ -11740,7 +11732,7 @@
     },
     "perfTrace.bench": {
       "reason": "test-only",
-      "detail": "engines/perf-trace.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/perf-trace.js",
       "refs": 0,
       "tref": 1,
@@ -12036,7 +12028,7 @@
     },
     "plan.stat": {
       "reason": "test-only",
-      "detail": "engines/plan.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/plan.js",
       "refs": 0,
       "tref": 1,
@@ -12044,7 +12036,7 @@
     },
     "planAudit.audit": {
       "reason": "test-only",
-      "detail": "engines/plan-audit.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/plan-audit.js",
       "refs": 0,
       "tref": 1,
@@ -12068,7 +12060,7 @@
     },
     "planAudit.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/plan-audit.js",
       "refs": 0,
       "tref": 5,
@@ -13508,7 +13500,7 @@
     },
     "polish.stat": {
       "reason": "test-only",
-      "detail": "engines/polish.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/polish.js",
       "refs": 0,
       "tref": 2,
@@ -13596,7 +13588,7 @@
     },
     "postalRelay.setSettings": {
       "reason": "test-only",
-      "detail": "engines/postal-relay.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/postal-relay.js",
       "refs": 0,
       "tref": 1,
@@ -14028,7 +14020,7 @@
     },
     "psycheDissociation.confabulateMemory": {
       "reason": "test-only",
-      "detail": "engines/psyche-dissociation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/psyche-dissociation.js",
       "refs": 0,
       "tref": 1,
@@ -14036,7 +14028,7 @@
     },
     "psycheDissociation.evaluateSanityFringe": {
       "reason": "test-only",
-      "detail": "engines/psyche-dissociation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/psyche-dissociation.js",
       "refs": 0,
       "tref": 2,
@@ -14052,7 +14044,7 @@
     },
     "psycheDissociation.reset": {
       "reason": "test-only",
-      "detail": "engines/psyche-dissociation.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/psyche-dissociation.js",
       "refs": 0,
       "tref": 1,
@@ -14132,7 +14124,7 @@
     },
     "purifyScope.stat": {
       "reason": "test-only",
-      "detail": "engines/purify-scope.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/purify-scope.js",
       "refs": 0,
       "tref": 2,
@@ -14276,7 +14268,7 @@
     },
     "quota.add": {
       "reason": "test-only",
-      "detail": "engines/quota.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/quota.js",
       "refs": 0,
       "tref": 19,
@@ -14284,7 +14276,7 @@
     },
     "quota.drop": {
       "reason": "test-only",
-      "detail": "engines/quota.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/quota.js",
       "refs": 0,
       "tref": 1,
@@ -14300,7 +14292,7 @@
     },
     "quota.list": {
       "reason": "test-only",
-      "detail": "engines/quota.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/quota.js",
       "refs": 0,
       "tref": 4,
@@ -14308,7 +14300,7 @@
     },
     "quota.resolve": {
       "reason": "test-only",
-      "detail": "engines/quota.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/quota.js",
       "refs": 0,
       "tref": 5,
@@ -14316,7 +14308,7 @@
     },
     "quota.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/quota.js",
       "refs": 0,
       "tref": 11,
@@ -14332,7 +14324,7 @@
     },
     "quota.tick": {
       "reason": "test-only",
-      "detail": "engines/quota.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/quota.js",
       "refs": 0,
       "tref": 3,
@@ -14660,7 +14652,7 @@
     },
     "reasoning.checkBody": {
       "reason": "test-only",
-      "detail": "engines/reasoning.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/reasoning.js",
       "refs": 0,
       "tref": 3,
@@ -14676,7 +14668,7 @@
     },
     "reasoning.getSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/reasoning.js",
       "refs": 0,
       "tref": 2,
@@ -14684,7 +14676,7 @@
     },
     "reasoning.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/reasoning.js",
       "refs": 0,
       "tref": 5,
@@ -14692,7 +14684,7 @@
     },
     "reasoning.stat": {
       "reason": "test-only",
-      "detail": "engines/reasoning.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/reasoning.js",
       "refs": 0,
       "tref": 1,
@@ -14740,7 +14732,7 @@
     },
     "recipe.apply": {
       "reason": "test-only",
-      "detail": "engines/recipe.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/recipe.js",
       "refs": 0,
       "tref": 2,
@@ -15028,7 +15020,7 @@
     },
     "regimentTactics.saveSettings": {
       "reason": "test-only",
-      "detail": "engines/regiment-tactics.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/regiment-tactics.js",
       "refs": 0,
       "tref": 1,
@@ -15196,7 +15188,7 @@
     },
     "render.applySaliencyInjections": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "render/inject.js",
       "refs": 0,
       "tref": 2,
@@ -15548,7 +15540,7 @@
     },
     "rivalry.declare": {
       "reason": "test-only",
-      "detail": "engines/rivalry.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/rivalry.js",
       "refs": 0,
       "tref": 16,
@@ -15564,7 +15556,7 @@
     },
     "rivalry.modulate": {
       "reason": "test-only",
-      "detail": "engines/rivalry.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/rivalry.js",
       "refs": 0,
       "tref": 3,
@@ -15572,7 +15564,7 @@
     },
     "rivalry.retire": {
       "reason": "test-only",
-      "detail": "engines/rivalry.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/rivalry.js",
       "refs": 0,
       "tref": 4,
@@ -15580,7 +15572,7 @@
     },
     "rivalry.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/rivalry.js",
       "refs": 0,
       "tref": 9,
@@ -15608,7 +15600,7 @@
       "src": "engines/round-drivers.js",
       "refs": 0,
       "tref": 5,
-      "own": 10
+      "own": 14
     },
     "roundDrivers.view": {
       "reason": "self-only",
@@ -16092,7 +16084,7 @@
     },
     "sartorialRegalia.setSettings": {
       "reason": "test-only",
-      "detail": "engines/sartorial-regalia.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/sartorial-regalia.js",
       "refs": 0,
       "tref": 1,
@@ -16204,7 +16196,7 @@
     },
     "sceneIntent.getSettings": {
       "reason": "self-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "engines/scene-intent.js 内部自用、外部零引用（过度导出）（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/scene-intent.js",
       "refs": 0,
       "tref": 0,
@@ -16244,7 +16236,7 @@
     },
     "sceneSlice.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/scene-slice.js",
       "refs": 0,
       "tref": 4,
@@ -16580,7 +16572,7 @@
     },
     "shadowCouncil.dropDeadLetter": {
       "reason": "test-only",
-      "detail": "engines/shadow-council.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/shadow-council.js",
       "refs": 0,
       "tref": 2,
@@ -16588,7 +16580,7 @@
     },
     "shadowCouncil.establishDeadDrop": {
       "reason": "test-only",
-      "detail": "engines/shadow-council.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/shadow-council.js",
       "refs": 0,
       "tref": 1,
@@ -16604,7 +16596,7 @@
     },
     "shadowCouncil.reset": {
       "reason": "test-only",
-      "detail": "engines/shadow-council.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/shadow-council.js",
       "refs": 0,
       "tref": 1,
@@ -16612,7 +16604,7 @@
     },
     "shadowCouncil.retrieveDeadLetters": {
       "reason": "test-only",
-      "detail": "engines/shadow-council.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/shadow-council.js",
       "refs": 0,
       "tref": 1,
@@ -16732,7 +16724,7 @@
     },
     "socialEncounter.evaluateEncounter": {
       "reason": "test-only",
-      "detail": "产品外部零引用；tests/reject-v2780.js 验证真实返回行为",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/social-encounter.js",
       "refs": 0,
       "tref": 1,
@@ -16740,7 +16732,7 @@
     },
     "socialEncounter.getRecentEncounters": {
       "reason": "test-only",
-      "detail": "产品外部零引用；tests/reject-v2780.js 验证真实返回行为",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/social-encounter.js",
       "refs": 0,
       "tref": 1,
@@ -16756,7 +16748,7 @@
     },
     "somaticTrauma.getSensoryProfile": {
       "reason": "test-only",
-      "detail": "engines/somatic-trauma.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/somatic-trauma.js",
       "refs": 0,
       "tref": 3,
@@ -16772,7 +16764,7 @@
     },
     "somaticTrauma.reset": {
       "reason": "test-only",
-      "detail": "engines/somatic-trauma.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/somatic-trauma.js",
       "refs": 0,
       "tref": 1,
@@ -16780,7 +16772,7 @@
     },
     "somaticTrauma.tickMetabolism": {
       "reason": "test-only",
-      "detail": "engines/somatic-trauma.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/somatic-trauma.js",
       "refs": 0,
       "tref": 1,
@@ -17132,7 +17124,7 @@
     },
     "spotlight.idle": {
       "reason": "test-only",
-      "detail": "engines/spotlight.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/spotlight.js",
       "refs": 0,
       "tref": 1,
@@ -17140,7 +17132,7 @@
     },
     "spotlight.note": {
       "reason": "test-only",
-      "detail": "engines/spotlight.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/spotlight.js",
       "refs": 0,
       "tref": 12,
@@ -17148,7 +17140,7 @@
     },
     "spotlight.report": {
       "reason": "test-only",
-      "detail": "engines/spotlight.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/spotlight.js",
       "refs": 0,
       "tref": 2,
@@ -17164,7 +17156,7 @@
     },
     "spotlight.seal": {
       "reason": "test-only",
-      "detail": "engines/spotlight.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/spotlight.js",
       "refs": 0,
       "tref": 5,
@@ -17172,7 +17164,7 @@
     },
     "spotlight.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/spotlight.js",
       "refs": 0,
       "tref": 7,
@@ -17284,7 +17276,7 @@
     },
     "staleGuard.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/stale-guard.js",
       "refs": 0,
       "tref": 2,
@@ -17324,7 +17316,7 @@
     },
     "stall.sellable": {
       "reason": "test-only",
-      "detail": "engines/stall.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/stall.js",
       "refs": 0,
       "tref": 1,
@@ -17372,7 +17364,7 @@
     },
     "standing.reset": {
       "reason": "test-only",
-      "detail": "engines/standing.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/standing.js",
       "refs": 0,
       "tref": 1,
@@ -17380,7 +17372,7 @@
     },
     "standing.setSettings": {
       "reason": "test-only",
-      "detail": "engines/standing.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/standing.js",
       "refs": 0,
       "tref": 4,
@@ -17388,7 +17380,7 @@
     },
     "standing.stat": {
       "reason": "test-only",
-      "detail": "engines/standing.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/standing.js",
       "refs": 0,
       "tref": 3,
@@ -17420,23 +17412,15 @@
     },
     "store.acquireResourceLease": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "core/store.js",
       "refs": 0,
       "tref": 3,
       "own": 1
     },
-    "store.batchDepth": {
-      "reason": "test-only",
-      "detail": "仅测试引用（tests/run.js），产品代码零引用",
-      "src": "core/store.js",
-      "refs": 0,
-      "tref": 9,
-      "own": 1
-    },
     "store.forkBranch": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "core/store.js",
       "refs": 0,
       "tref": 1,
@@ -17468,7 +17452,7 @@
     },
     "store.releaseResourceLease": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "core/store.js",
       "refs": 0,
       "tref": 1,
@@ -17788,7 +17772,7 @@
     },
     "summarizerAdapter.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/summarizer-adapter.js",
       "refs": 0,
       "tref": 2,
@@ -17900,7 +17884,7 @@
     },
     "survival.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/survival.js",
       "refs": 0,
       "tref": 5,
@@ -18052,7 +18036,7 @@
     },
     "temperament.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/temperament.js",
       "refs": 0,
       "tref": 4,
@@ -18060,7 +18044,7 @@
     },
     "temperament.setTemperament": {
       "reason": "test-only",
-      "detail": "engines/temperament.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/temperament.js",
       "refs": 0,
       "tref": 8,
@@ -18076,7 +18060,7 @@
     },
     "tempo.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tempo.js",
       "refs": 0,
       "tref": 7,
@@ -18092,7 +18076,7 @@
     },
     "temporalLock.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/temporal-lock.js",
       "refs": 0,
       "tref": 5,
@@ -18900,7 +18884,7 @@
     },
     "tolerance.check": {
       "reason": "test-only",
-      "detail": "engines/tolerance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
       "tref": 10,
@@ -18908,7 +18892,7 @@
     },
     "tolerance.clear": {
       "reason": "test-only",
-      "detail": "engines/tolerance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
       "tref": 1,
@@ -18916,7 +18900,7 @@
     },
     "tolerance.drop": {
       "reason": "test-only",
-      "detail": "engines/tolerance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
       "tref": 2,
@@ -18924,7 +18908,7 @@
     },
     "tolerance.factorFor": {
       "reason": "test-only",
-      "detail": "engines/tolerance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
       "tref": 4,
@@ -18940,7 +18924,7 @@
     },
     "tolerance.round": {
       "reason": "test-only",
-      "detail": "engines/tolerance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
       "tref": 1,
@@ -18948,23 +18932,23 @@
     },
     "tolerance.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
       "tref": 10,
       "own": 1
     },
     "tolerance.stat": {
-      "reason": "self-only",
-      "detail": "engines/tolerance.js 内部自用、外部零引用（过度导出）",
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
-      "tref": 0,
+      "tref": 2,
       "own": 19
     },
     "tolerance.tick": {
       "reason": "test-only",
-      "detail": "engines/tolerance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
       "tref": 11,
@@ -18972,7 +18956,7 @@
     },
     "tolerance.use": {
       "reason": "test-only",
-      "detail": "engines/tolerance.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tolerance.js",
       "refs": 0,
       "tref": 32,
@@ -19068,7 +19052,7 @@
     },
     "toolDiag.secControlUsage": {
       "reason": "test-only",
-      "detail": "engines/tool-diag.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tool-diag.js",
       "refs": 0,
       "tref": 2,
@@ -19100,7 +19084,7 @@
     },
     "toolDiag.secFaultLedger": {
       "reason": "test-only",
-      "detail": "engines/tool-diag.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tool-diag.js",
       "refs": 0,
       "tref": 1,
@@ -19132,7 +19116,7 @@
     },
     "toolDiag.secInject": {
       "reason": "test-only",
-      "detail": "engines/tool-diag.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tool-diag.js",
       "refs": 0,
       "tref": 4,
@@ -19156,7 +19140,7 @@
     },
     "toolDiag.secModules": {
       "reason": "test-only",
-      "detail": "engines/tool-diag.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/tool-diag.js",
       "refs": 0,
       "tref": 1,
@@ -19420,7 +19404,7 @@
     },
     "travelDesk.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/travel-desk.js",
       "refs": 0,
       "tref": 8,
@@ -19684,7 +19668,7 @@
     },
     "warrant.pardon": {
       "reason": "test-only",
-      "detail": "engines/warrant.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/warrant.js",
       "refs": 0,
       "tref": 5,
@@ -19692,7 +19676,7 @@
     },
     "warrant.read": {
       "reason": "test-only",
-      "detail": "engines/warrant.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/warrant.js",
       "refs": 0,
       "tref": 7,
@@ -19700,7 +19684,7 @@
     },
     "warrant.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/warrant.js",
       "refs": 0,
       "tref": 5,
@@ -19812,7 +19796,7 @@
     },
     "weather.effect": {
       "reason": "test-only",
-      "detail": "engines/weather.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/weather.js",
       "refs": 0,
       "tref": 1,
@@ -19836,7 +19820,7 @@
     },
     "weather.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/weather.js",
       "refs": 0,
       "tref": 5,
@@ -19996,7 +19980,7 @@
     },
     "wordBudget.setSettings": {
       "reason": "test-only",
-      "detail": "产品与测试均零引用（能力未接线）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/word-budget.js",
       "refs": 0,
       "tref": 1,
@@ -20084,7 +20068,7 @@
     },
     "world.messages": {
       "reason": "test-only",
-      "detail": "engines/world.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/world.js",
       "refs": 0,
       "tref": 1,
@@ -20140,7 +20124,7 @@
     },
     "world.tickCourier": {
       "reason": "test-only",
-      "detail": "engines/world.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/world.js",
       "refs": 0,
       "tref": 2,
@@ -20188,7 +20172,7 @@
     },
     "worldHealth.reset": {
       "reason": "test-only",
-      "detail": "engines/world-health.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/world-health.js",
       "refs": 0,
       "tref": 2,
@@ -20372,7 +20356,7 @@
     },
     "worldSingularity.reset": {
       "reason": "test-only",
-      "detail": "engines/world-singularity.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/world-singularity.js",
       "refs": 0,
       "tref": 3,
@@ -20380,7 +20364,7 @@
     },
     "worldSingularity.shiftEpoch": {
       "reason": "test-only",
-      "detail": "engines/world-singularity.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/world-singularity.js",
       "refs": 0,
       "tref": 1,
@@ -20388,7 +20372,7 @@
     },
     "worldSingularity.triggerConvergenceEvent": {
       "reason": "test-only",
-      "detail": "engines/world-singularity.js 内部自用、外部零引用（过度导出）",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
       "src": "engines/world-singularity.js",
       "refs": 0,
       "tref": 2,

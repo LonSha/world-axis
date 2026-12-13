@@ -3138,6 +3138,7 @@ function rehearsePatch(path, value, before) {
         WA.log('error', '载入状态有 ' + shapeFix.conflicts + ' 处字段类型与默认结构不符，已保留原值（查状态键是否被外部写入污染）');
       }
       WA.log('info', 'store就绪 chat=' + getChatId() + ' schema=' + memCache.schemaVersion);
+      WA.livingWorld?.resumeAutonomy?.();
     },
 
     /**

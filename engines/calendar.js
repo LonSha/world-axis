@@ -111,6 +111,20 @@
     WA.emit('clock:changed', label);
   }
   WA.calendar = {
+    // 补算批次只改候选存档，提交后由调用方一次通知监听器。
+    nextDayDraft(draft) {
+      const c = draft.clock;
+      if (!c?.label || !Number.isSafeInteger(c.dayIndex) || c.dayIndex < 1 || !Number.isSafeInteger(c.dayIndex + 1)) throw Error('世界钟未设定');
+      const iso = c.iso ? shifted(c.iso, 1440) : '';
+      if (c.iso && !iso) throw Error('世界钟日期无效');
+      const part = String(c.label).split('·')[1];
+      c.dayIndex++;
+      c.label = '第' + c.dayIndex + '日' + (part ? '·' + part : '');
+      c.iso = iso;
+      c.source = 'engine';
+      delete c.relative;
+      return c.dayIndex;
+    },
     localTime,
     applyTravel(clock, minutes) {
       if (!clock || !(minutes>0) || !instant(clock.iso)) return;

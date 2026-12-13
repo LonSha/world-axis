@@ -266,6 +266,21 @@ function detailOf(code, fileMap, rec) {
   return '产品与测试均零引用（能力未接线）';
 }
 function byKey(a, b) { return keyOf(a) < keyOf(b) ? -1 : 1; }
+/* 「这段人话是不是这个归因的措辞」—— 归因三类各有一个标词，detail 必须带自己那一类、
+ *  且不得带别类。不比对旧 reason（矛盾一旦固化，旧 reason 也是新的那个，比不出来）。 */
+const DETAIL_MARK = {
+  'test-only': '仅测试引用',
+  'self-only': '内部自用',
+  'unwired': '均零引用'
+};
+function detailFits(detail, code) {
+  if (typeof detail !== 'string' || !detail) return false;
+  const own = DETAIL_MARK[code];
+  if (!own || detail.indexOf(own) < 0) return false;
+  return Object.keys(DETAIL_MARK).every(function (c) {
+    return c === code || detail.indexOf(DETAIL_MARK[c]) < 0;
+  });
+}
 // 依据一次 collect() 结果生成账本（逐条 reason + detail + 证据）
 function build(result, version) {
   return walkPass(function () { return buildInner(result, version); });
@@ -321,7 +336,20 @@ function refresh(result, ledger, version) {
     FROZEN_KINDS.forEach(function (kind) {
       const old = ledger[kind] || {};
       Object.keys(next[kind]).forEach(function (k) {
-        if (old[k] && typeof old[k].detail === 'string' && old[k].detail) next[kind][k].detail = old[k].detail;
+        /* 人工措辞只在**归因没变、且措辞本身没走样**时保留（v2.657.0）。
+         *   修前实测两处失效：
+         *     ① refresh 无条件把旧 detail 搬过来，而 reason 一律按现场重算 ⇒ 归因从
+         *        self-only 涨成 test-only 之后，账本出现大量「reason=test-only，
+         *        detail=内部自用、外部零引用」—— 同一条里两句话互相矛盾；
+         *     ② 更隐蔽的一层：矛盾已经落进账本之后，旧账本的 reason 也是 test-only，
+         *        于是「只在 reason 没变时保留」这条守卫**看不出**它 —— 矛盾会被永久固化。
+         *   故这里不比对旧 reason，而是比对**措辞本身**：detail 必须带上它自己那一类的
+         *   标词，且不得带别类的标词。详情与归因不一致 ⇒ 用新措辞覆盖并自述变化来源。 */
+        if (!old[k] || typeof old[k].detail !== 'string' || !old[k].detail) return;
+        if (!next[kind][k]) return;   // 账本里有、现场已没有（gone）⇒ 无从谈措辞
+        const fresh = next[kind][k].detail;
+        if (detailFits(old[k].detail, next[kind][k].reason)) { next[kind][k].detail = old[k].detail; return; }
+        next[kind][k].detail = fresh + '（上一版措辞与归因不符，已随归因更新）';
       });
     });
   }
@@ -415,6 +443,16 @@ function evidenceDrift(result, ledger) {
       // 产品零引用是「死」的定义本身，证据里必须看得见（refs 与冻结判据同宽）
       if (item.refs !== undefined && item.refs !== 0) {
         out.push({ kind: kind, key: k, field: 'refs', detail: '冻结项的产品引用数应为 0（实 ' + item.refs + '）——它已不是死导出' });
+      }
+      /* 人话必须与归因同类（v2.657.0）。
+       *   这一条挡的是「归因对了、人话还是上一版」：refresh 曾无条件保留旧 detail，
+       *   于是账本上真出现过 224 条 reason=test-only 而 detail 写「内部自用、外部零引用」。
+       *   人读的是 detail、判据读的是 reason ⇒ 两处不同源时，读账本的人看到的是旧结论。
+       *   这是本仓「同一事实两处读数」的老形态，此处把它变成复算项：措辞不符即失实。 */
+      if (typeof item.detail === 'string' && item.detail && REASON_CODES.indexOf(item.reason) >= 0
+          && !detailFits(item.detail, item.reason)) {
+        out.push({ kind: kind, key: k, field: 'detail',
+          detail: '措辞与归因不同源：reason=' + item.reason + '，detail=「' + item.detail + '」' });
       }
     });
   });

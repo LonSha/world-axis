@@ -32,7 +32,8 @@ const TRIPLE = [
   //   与其条件判断，实测 +18 行（1234 → 1252）。这一笔不是「拆段成果被吃掉」——
   //   协议表仍在 protocols 里（167 行），主文件仍远低于拆前量级；按实测跟位，
   //   要再收紧得先真拆段，不能靠改数字把红灯涂绿。
-  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1252,
+  // V43 按 id 去重并排序，净增 11 行。
+  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1263,
     tabLines: 167, tabKeys: 8, ns: 'backstageProtocols', varName: 'backstageProtocols' },
   { eng: 'engines/world-lab.js', tab: 'engines/world-lab-tables.js', engMax: 1290,
     tabLines: 66, tabKeys: 15, ns: 'worldLabTables', varName: 'worldLabTables' },

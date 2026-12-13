@@ -48,7 +48,7 @@
   }
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
 
-  const stat = { runs: 0, calls: 0, ok: 0, disabled: 0, threw: 0, lastReason: '', byEngine: {} };
+  const stat = { runs: 0, calls: 0, ok: 0, refused: 0, disabled: 0, threw: 0, lastReason: '', byEngine: {} };
   function note(reason) { stat.lastReason = reason; stat.byEngine[reason] = (stat.byEngine[reason] || 0) + 1; }
 
   /**
@@ -100,13 +100,13 @@
 
   /**
    * 推进一轮。只允许在 store 事务**之外**调用（挂 backstage 的 tx.ok 成功分支后）。
-   * @returns {ok, called, driven, disabled, threw, reasons}
+   * @returns {ok, called, driven, disabled, refused, threw}
    */
   function tickAll() {
     const cfg = settings();
     if (!cfg.enabled) return { ok: false, reason: 'disabled' };
     stat.runs++;
-    let called = 0, driven = 0, disabled = 0, threw = 0;
+    let called = 0, driven = 0, refused = 0, disabled = 0, threw = 0;
     DRIVERS.forEach(function (d) {
       if (d.needsDays) return; // Explicit day deltas go through the write desk or a dated cascade.
       const eng = WA[d.engine];
@@ -118,9 +118,17 @@
       // 与 intake 同规：先认 disabled 再看 ok —— enigma/warrant 一族把「关着」当正常没写
       if (res && res.reason === 'disabled') { disabled++; note('disabled:' + d.engine); return; }
       if (res && res.ok) { driven++; stat.ok++; }
-      else { disabled++; note(((res && res.reason) || 'unknown') + ':' + d.engine); }
+      else { refused++; note(((res && res.reason) || 'unknown') + ':' + d.engine); }
     });
-    return { ok: true, called: called, driven: driven, disabled: disabled, threw: threw };
+    // 本轮的逐项读数必须**同时**进账：calls / disabled / threw 三个计数器早就在
+    //   stat 里声明了，但历次实现只把它们塞进返回值 —— 于是面板读 stat() 看到的
+    //   永远是「每轮零尝试」，而返回值说「这一轮试了 13 项」。同一个事实两处读数，
+    //   正是本仓反复治理的老形态（返回值能编，账不会）。此处一次补上。
+    stat.calls += called;
+    stat.disabled += disabled;
+    stat.threw += threw;
+    stat.refused += refused;
+    return { ok: true, called: called, driven: driven, disabled: disabled, refused: refused, threw: threw };
   }
 
   function view() {

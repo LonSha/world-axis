@@ -536,6 +536,12 @@
     });
   }
 
+  function autonomyBlock() {
+    if (!WA.livingWorld?.autonomyStatus) return '';
+    const a = WA.livingWorld.autonomyStatus(), r = a.last;
+    const summary = r ? `第${Number(r.day)}日 · 用餐 ${Number(r.meals)} · 缺粮 ${Number(r.unmet)} · 调运 ${Number(r.shipped)} · 补货 ${Number(r.produced)} · 消息送达 ${Number(r.delivered)}` : '暂无结算';
+    return `<div><button type="button" class="wa-btn" data-wa-autonomy="${a.enabled ? 'off' : 'on'}">${a.enabled ? '暂停' : '开启'}自主运行</button> 本聊天每现实小时推进一天，重新打开时补算，暂停期间不累计。<div role="status" data-wa-autonomy-result>${esc(a.blocked || summary)}</div></div>`;
+  }
   function worldPulseBlock() {
     const body = foreshadowSect() + threadsSect() + indexSect() + conflictSect() + stageSect() + storySect() + opportunitySect() + longlineSect() + budgetSect() + readerSect() + craftSect() + sect(savedCraftCurve);
     if (!body) return '';
@@ -548,7 +554,7 @@
   }
 
   const API = {
-    worldPulseBlock: worldPulseBlock,
+    autonomyBlock, worldPulseBlock: worldPulseBlock,
     bind: bind,
     ver: '2.618.0'
   };

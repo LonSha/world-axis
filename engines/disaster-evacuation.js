@@ -174,10 +174,20 @@
 
     // 寻找可用避难所
     const availableShelters = [];
+    let previous = null;
     for (const [sid, sh] of _shelters.entries()) {
-      if (sh.sealed) continue;
-      // 避难所本身若在灾难受灾区则不可用
-      if (disaster.blockedPlaces.has(sh.placeId)) continue;
+      const usable = !sh.sealed && !disaster.blockedPlaces.has(sh.placeId);
+      if (sh.occupants.has(aid)) {
+        // 重试时保留仍安全的原床位，满员也无需再次分配。
+        if (usable) {
+          return {
+            ok: true, actorId: aid, status: 'evacuated', shelterId: sid,
+            shelterPlaceId: sh.placeId, remainingSlots: sh.capacity - sh.occupancy
+          };
+        }
+        previous = sh;
+      }
+      if (!usable) continue;
       const freeSlots = sh.capacity - sh.occupancy;
       if (freeSlots > 0) {
         availableShelters.push({
@@ -198,7 +208,7 @@
         targetShelterId: null,
         timestamp: clockNow('disaster-evacuation')
       };
-      _evacuations.set(aid, evacRecord);
+      if (!previous) _evacuations.set(aid, evacRecord);
       return {
         ok: false,
         status: 'shelter_exhausted',
@@ -211,6 +221,11 @@
     const chosen = availableShelters[0];
     const targetShelter = _shelters.get(chosen.shelterId);
 
+    // 确认有去处后再释放原床位。
+    if (previous) {
+      previous.occupants.delete(aid);
+      previous.occupancy -= 1;
+    }
     // 占用名额
     targetShelter.occupancy += 1;
     targetShelter.occupants.add(aid);

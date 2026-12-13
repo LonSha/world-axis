@@ -178,5 +178,35 @@ it('5.5 [NC-5] 非法空间冲突意图拒收 (invalid-conflict-intent)', () => 
   assert.strictEqual(r.reason, 'invalid-conflict-intent');
 });
 
+it('6.1 重试不重复占位，满员也保留原安置，离开后可再入住', () => {
+  const go = () => disasterEvac.dispatchEvacuation('lisi', 'forest_fringe', 'storm_flood_01');
+  const original = go();
+  assert.strictEqual(original.ok, true);
+  assert.strictEqual(original.remainingSlots, 0);
+  const sid = 'backup';
+  assert.ok(disasterEvac.registerShelter(sid, 'hill', 2).ok);
+  assert.strictEqual(go().shelterId, original.shelterId);
+  const status = () => disasterEvac.getShelterStatus(sid);
+  assert.strictEqual(status().occupancy, 0);
+  const other = () => disasterEvac.dispatchEvacuation('guest', 'forest_fringe', 'storm_flood_01');
+  assert.strictEqual(other().shelterId, sid);
+  assert.strictEqual(other().remainingSlots, 1);
+  assert.deepStrictEqual(status().occupants, ['guest']);
+  assert.ok(disasterEvac.leaveShelter('guest', sid).ok);
+  assert.strictEqual(status().occupancy, 0);
+  assert.strictEqual(other().remainingSlots, 1);
+});
+it('6.2 新灾情封锁原避难所，转移失败保留原位，成功后释放', () => {
+  assert.ok(disasterEvac.registerDisaster('second', 'flood', 'hill', 3).ok);
+  const move = () => disasterEvac.dispatchEvacuation('guest', 'hill', 'second');
+  const old = () => disasterEvac.getShelterStatus('backup');
+  assert.strictEqual(move().status, 'shelter_exhausted');
+  assert.strictEqual(old().occupancy, 1);
+  assert.ok(disasterEvac.registerShelter('third', 'ridge', 1).ok);
+  assert.strictEqual(move().shelterId, 'third');
+  assert.strictEqual(old().occupancy, 0);
+  assert.deepStrictEqual(old().occupants, []);
+  assert.deepStrictEqual(disasterEvac.getShelterStatus('third').occupants, ['guest']);
+});
 console.log(`\n=== 场景 17 专锁测试完成：通过 ${passed} 项，失败 ${failed} 项 ===`);
 if (failed > 0) process.exit(1);

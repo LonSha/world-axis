@@ -106,7 +106,13 @@ const FIELDS = ['purpose', 'nextConsumer', 'reviewAfter', 'disposition'];
 //   与既有 344 条 settings-registry-only 同族，追债口也一样（面板设置区渲染该模块）。
 //   所以这一条与 v2.653.1 那条「只许减」的纪律不矛盾：**减要下调常量，增要说明理由且理由不能是「新增了东西」**——
 //   这里是「原先更宽松的复查期被算回真值」，与 dead-export 那次「读数停止替它们遮着」同型。
-const KNOWN_OVERDUE_DEBT = 511;
+// v2.657.0（V44 自运转收口）跟位：511 -> 510（**下调**，按本锁自己的纪律「只许减；减少后必须同步下调常量」）。
+//   现场实测 overdue 510。减的这一条是 `bridge.setSettings`：它此前登记在 programmatic 面
+//   （settings-registry-only，复查期 2.529.0），而 `tests/self-running-world-v2657.js` 的 S4 段
+//   真的调了它开闸（`WA.bridge.setSettings({ enabled: true })`）=> 它已有真实消费者，
+//   按 O8 的纪律**过期登记必须删除**（不是改理由），于是它整条退出 programmatic 面，
+//   也退出 overdue 面。B2 与 N6 两向读同一读数，常量与现场一起降 —— 不是「少报」。
+const KNOWN_OVERDUE_DEBT = 510;
 
 // ══════════ A. 静态 ══════════
 function runA(A) {
