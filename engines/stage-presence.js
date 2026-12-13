@@ -299,7 +299,9 @@
                 candidateDoing: '',
                 carriedItem: '',
                 weariness: 10,
-                spareCoins: 15,
+                // v2.661.0：零钱未记录 ⇒ null（旧值 15 是凭空给的，面板会把它当事实显示）。
+                spareCoins: null,
+                spareCoinsSource: '',
                 roundsAway: 1,
                 misadventures: [],
                 reunionGossip: '',
@@ -397,7 +399,9 @@
         // 积累日常生计磨损 (精力与零钱花销)
         const wearRate = cfg.wearinessRate || 1.0;
         card.weariness = Math.min(100, Math.max(0, (card.weariness ?? 10) + Math.round((card.roundsAway % 5 === 0 ? -16 : 5) * wearRate)));
-        if (card.roundsAway % 3 === 0 && card.spareCoins > 2) {
+        // v2.661.0：零钱未记录时是 null，不是 0 —— 没有记录不等于「他已经没钱了」。
+        //   旧写法对 null 会走 `null > 2` 的比较（false），恰好不扣钱，但那是巧合而非判据。
+        if (card.roundsAway % 3 === 0 && Number.isFinite(card.spareCoins) && card.spareCoins > 2) {
           card.spareCoins = Math.max(0, card.spareCoins - 2); // 日常茶水干粮花销
         }
 

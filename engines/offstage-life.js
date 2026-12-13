@@ -233,14 +233,19 @@
     //   不在句首堆「牵挂·态度：」——两个冒号会把一句话读成一条 JSON。
     if (mood && mood.value) parts.push(mood.value + '（卡里写着·' + mood.field + '）');
     const readings = [];
+    // v2.661.0（自我纠正）：这一段原先标的是「读数」，暗示「从某处读来的事实」。查清源头之后不能这么写：
+    //   磨损 = `roundsAway % 5 === 0 ? -16 : +5` 的纯周期推进，零钱 = 每 3 轮 −2 的定额花销。
+    //   **它们不看事件、不看身份、不看世界状态**，只数轮次 —— 这是定时器，不是读数。
+    //   口径上的分水岭：引擎自己的量可以有基准（精力就是引擎的量，基准 10 是「基准」不是「事实」）；
+    //   而**世界的事实没记录就是没记录**（零钱属于后者，未记录时不再补默认值，见 markOffstage）。
+    //   形容词（疲乏 / 有些倦色）一并去掉：那句是从数字推出来的语气，不是任何人的真实状态。
     const w = Number(c.weariness);
-    if (Number.isFinite(w) && w >= 50) readings.push('磨损 ' + w + '（疲乏）');
-    else if (Number.isFinite(w) && w >= 25) readings.push('磨损 ' + w + '（有些倦色）');
-    if (c.spareCoins !== null && c.spareCoins !== undefined && Number.isFinite(Number(c.spareCoins)) && Number(c.spareCoins) <= 3) {
-      readings.push('零钱只剩 ' + Number(c.spareCoins));
+    if (Number.isFinite(w) && w >= 25) readings.push('磨损 ' + w + '（引擎节律·非事件）');
+    if (c.spareCoins !== null && c.spareCoins !== undefined && Number.isFinite(Number(c.spareCoins))) {
+      readings.push('零钱 ' + Number(c.spareCoins) + '（已记）');
     }
-    if (c.carriedItem) readings.push('带着 ' + c.carriedItem);
-    if (readings.length) parts.push(readings.join(' · ') + '（读数）');
+    if (c.carriedItem) readings.push('带着 ' + c.carriedItem + '（已记）');
+    if (readings.length) parts.push(readings.join(' · '));
     return parts.join('；');
   }
 
@@ -258,6 +263,10 @@
       const c = b.characters[k] || {};
       const nm = c.name || k;
       if (idCache[nm] === undefined) idCache[nm] = identityFromCard(wbList, nm);
+      // v2.661.0：`Number(null)` 是 0，直接拿它判有限会把「未记录」算成「零钱 0」——
+      //   0 是一个事实（他没钱了），null 是「不知道」。这两个在读侧必须分得开。
+      const sc = (c.spareCoins === null || c.spareCoins === undefined || c.spareCoins === '')
+        ? null : (Number.isFinite(Number(c.spareCoins)) ? Number(c.spareCoins) : null);
       const row = { name: nm, place: c.place || '',
         // v2.658.0（收敛·读口）：推进写的是 candidateDoing，这里原先只读 doing ⇒ 名册永远显示「待办=(空)」。
         //   现在把两边都摊出来：doing 是最后已知，candidateDoing 是这一轮在过什么日子。
@@ -271,7 +280,7 @@
         // v2.660.0（下一层）：读数面 —— 磨损 / 零钱 / 随身物，都是可复算的数字，
         //   给「他心里/身上还有什么」那一句用。不是猜，是读。
         weariness: Number(c.weariness) || 0,
-        spareCoins: Number.isFinite(Number(c.spareCoins)) ? Number(c.spareCoins) : null,
+        spareCoins: sc,
         carriedItem: c.carriedItem || '' };
       row.line = pointLine(row);
       row.witness = witnessOf(row, people);
@@ -350,7 +359,12 @@
         doingSource: arch ? 'preset' : '',
         carriedItem: clean(o.item || '', 40),
         weariness: Math.min(100, Math.max(0, Number(o.weariness) || 10)),
-        spareCoins: Number.isFinite(o.spareCoins) ? o.spareCoins : 12,
+        // v2.661.0：零钱是**世界的事实**（这个人兜里到底有多少），没记录就是没记录。
+        //   旧写法默认 12（stage-presence.js 建档处默认 15）——面板于是会说「零钱 12」，
+        //   而玩家从未说过这句话。与 R344 同一条纪律：能读就读，读不到留空；
+        //   也不填 0 —— 0 会被当成「他已经没钱了」这个事实。
+        spareCoins: Number.isFinite(o.spareCoins) ? o.spareCoins : null,
+        spareCoinsSource: Number.isFinite(o.spareCoins) ? 'card' : '',
         roundsAway: 0,
         misadventures: [],
         reunionGossip: '',

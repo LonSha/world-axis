@@ -13731,3 +13731,45 @@ R345 把「在哪、在做什么」说成一句话之后，剩下的差口就是
 门禁：version-consistency 24/0 · version-surface-gate pass(14) · readings-v2106 pass(61) ·
 scenario-38 PASS · self-running-world-v2657 72/0 · opt8-lexicon 73/0 · u4-export-lifecycle pass(41) ·
 o8-consumer-gate 38/0 · q9-evidence-ledger 69/0。
+## R347 · v2.661.0 · 自我纠正：磨损是定时器不是读数；零钱没记录就不显示
+
+R346 把 `weariness` / `spareCoins` 标成「（读数）——全是可复算的数字」。查了源头，这句话站不住：
+
+- `engines/stage-presence.js:401`：`weariness += (roundsAway % 5 === 0 ? -16 : +5) * rate`
+- `engines/stage-presence.js:402`：`roundsAway % 3 === 0 && spareCoins > 2` ⇒ `spareCoins -= 2`
+
+**它们不看事件、不看身份、不看世界状态，只数轮次**。这是定时器，不是读数。
+而初值也是编的：`markOffstage` 零钱默认 **12**、`sensePresence` 建档默认 **15**、精力默认 10。
+
+更难看的一处：R346 我写「9 轮就跑到 82（每轮 +8）」——两个数都不对。
+公式是「每 5 轮回升 16、其余每轮 +5」，按它 9 轮应该是 **34**（测试角色确实是 34），
+但真实那五个人是 **82**。差异说明**还有第二个累加点**：`stage-presence.js:537` 的
+`advanceDay` 内部 `routineSteps > 0` 时还会再调一次 `tickOffstageAutonomy`。
+所以这个数连「可复算」都不成立——它取决于一天里被推了几次，而那个次数没有任何读口。
+本轮**没有**去查清倍率（那属于 B 的活），只把话改对。
+
+口径上的分水岭（写进注释，是这次唯一的原则）：
+- **引擎自己的量可以有基准**：精力是引擎的量，基准 10 是「基准」，不是「某人的事实」；
+- **世界的事实没记录就是没记录**：零钱属于后者 ⇒ 未记录就给 `null`，**不填 12、也不填 0**
+  （0 会被读成「他已经没钱了」这个事实）。
+
+改动四处：
+- **① 标签如实**：`磨损 82（引擎节律·非事件）`。形容词「疲乏 / 有些倦色」一并去掉——
+  那是从数字推出来的语气，不是任何人的真实状态。
+- **② 零钱与随身物**：`零钱 2（已记）` / `带着 环保帆布袋（已记）`。只显示真记录过的值。
+- **③ `markOffstage` / `sensePresence` 的默认值撤掉**（12 / 15 → `null`），并补 `spareCoinsSource`。
+- **④ 读侧一个坑**：`Number(null)` 是 **0**，`roster` 里 `Number.isFinite(Number(c.spareCoins))` 对
+  `null` 返回 **true** ⇒ 面板显示「零钱 0（已记）」——把「不知道」显示成了「他没钱了」。
+  改成显式三形态判空。扣钱判断也补了 `Number.isFinite` 前置：旧写法 `null > 2` 恰好等于 false，
+  但那是**巧合**，不是判据。
+
+实证（`/tmp/mood.js`，脚本不入库）：**10 项全过**，新增两条负控制——
+- **N3**：未记录零钱的角色 ⇒ 面板完全不提零钱（`moodLine` 里没有「零钱」二字）；
+- **N4**：磨损必须标「引擎节律·非事件」，不许再用「读数」那种事实口吻。
+
+未改的：磨损的斜率本身（每 5 轮回升 16 / 其余 +5、倍率 `wearinessRate` 可调）原样保留。
+它要不要有源，是 B（`world` 出处）的事——A 只负责不再把它说成事实。
+
+门禁：version-consistency 24/0 · readings-v2106 pass(61) · scenario-18 PASS · scenario-38 PASS ·
+life-boundary-batch PASS · self-running-world-v2657 72/0 · opt8-lexicon 73/0 ·
+u4-export-lifecycle pass(41) · o8-consumer-gate 38/0。
