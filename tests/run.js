@@ -24714,6 +24714,20 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runLock('./offstage-mood-v2665.js');
   }
+  // v2.665.0+1（R352）：升版脚本**入库**。
+  //   它此前叫 `/tmp/bump3.js`，丢过两次（一次随 /tmp 清，一次随 /home/user 被别的项目的
+  //   清理脚本清空）。重建成本不只是「重打常量」，是重新踩三个坑：
+  //     ① `_note` 沿革词必须带 `v` 前缀，否则 readings 的 B7/B9 静默漏读；
+  //     ② 白名单有两种引号形态（`'2.664.0']` / `"2.664.0"]`），只认一种就漏；
+  //     ③ `s3-tx2-v2166.js` 的两个数组只有 version-surface-gate 管。
+  //   本节锁住的还有第一次 `--dry` 就抓到的一处「差点改写历史」：证据台账里**条目级**
+  //   `version` 是「该测试文件首次出现的版本」（`versionSource: "title"`），是历史事实，
+  //   只有**顶层** `version` 才是产品版本载体。naive 的 split/join 会把前者一起改掉，
+  //   而那种错**没有任何门禁会红** —— 索引重建时才覆盖。
+  section('v2.665.0+1（R352）：升版脚本入库 —— 改写面逐项校验，条目级「首见版本」不许动');
+  {
+    await runLock('./bump-version-tool.js');
+  }
   // ── 汇总 ──
 
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');

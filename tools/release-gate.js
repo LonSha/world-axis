@@ -36,6 +36,7 @@ const CHECKS = [
   { file: 'tools/release-manifest.js', why: '发版面：manifest / 台账 / 文档版本载体', ver: true },
   { file: 'tools/evidence-index.js', args: ['--check'], why: '证据索引与现场一致（不写，只对账）', ver: true },
   { file: 'tools/version-carrier-scan.js', args: ['--strict'], why: '版本载体**发现**：清单外不许有停在旧版本的盲区', ver: true },
+  { file: 'tests/bump-version-tool.js', why: '升版脚本：改写面逐项校验，条目级「首见版本」不许被改写' },
   { file: 'tests/offstage-mood-v2665.js', why: '退场角色「心里」那一层的出处（禁用位/模板/节律/零钱三态/世界线）' },
   { file: 'tests/self-running-world-v2657.js', why: '世界自运转：推进 → 结算 → 落账 → 外供' },
   { file: 'tests/scenario-v38-stage-presence-offstage-living.js', why: '在场与幕后生活的全链路场景' },
