@@ -81,6 +81,22 @@ function fresh(opts) {
     if (__c && (!__c.chat || !__c.chat.length)) __c.chat = [{ is_user: true, mes: 'ui-gate anchor', swipe_id: 0 }];
   } catch (e) {}
   uiDom.install(WA);                    // 必须在 ui/* 求值前：panel.js 求值时缓存 mainDoc/mainWin
+  // v2.665.0+1（R352）：`opts.resetStore` —— 建一个**干净世界**，用于「同进程内连续建两个世界」。
+  //   ── 为什么不改产品，只加开关 ──────────────────────────────────────
+  //   现场症状（v2.665.0 写 D 组时撞上）：第二次 fresh() 之后的名册里混着第一次的角色、
+  //   `roundsAway` 叠加到 18，目标角色被面板 `.slice(0,3)` 挤掉。
+  //   但**根因不是 `WA.store` 被复用**：`core/store.js` 每次求值都 `WA.store = {...}`
+  //   建的是新对象。跨调用存活的是**宿主侧的存档**（mock localStorage / chatMetadata 镜像），
+  //   而 `store.init()` 按 chatId 从那里载回来 —— 这正是 store.js 第 808 行注释里点过的
+  //   「LS.clear()+init() 会被持久 chatMetadata 镜像凭空重建 state 键」的同一件事。
+  //   所以修法不在产品侧：产品按 chat 恢复存档是**正确行为**（切聊天重载 store 就是它）。
+  //   缺的是 harness 的一个「这一趟我不要上一趟的档」开关。默认关闭 ⇒ 所有既有调用逐字不变。
+    if (opts.resetStore) {
+    try { global.localStorage.clear(); } catch (e) {}
+    // 注：**不清 chatMetadata**。mock 宿主里它是产品自己按 chat 管理的镜像，
+    // 清它会连同「切聊天重载」这条产品能力一起改口径；而 LS 清空后 store.init()
+    // 载不到 state 键，就已经是一个空世界（下方 D3/D4 两向验证了这一点）。
+  }
   try { WA.store.init(); } catch (e) {}
   if (WA.interceptor && WA.interceptor.install) WA.interceptor.install();
   if (WA.injectInspector && WA.injectInspector.init) WA.injectInspector.init();

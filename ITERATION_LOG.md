@@ -14064,3 +14064,27 @@ v2.663.0 的日历窗改动只对**新**登记生效，旧条目一条都没迁�
 `readings` / `opt8` / `o8` / `q9` / `u4` / `version-surface` / `q1` / `iteration-log`）。
 `u4` 的到期欠账按第八节上调到 594，`version-carrier-scan --strict` 盲区 0，
 `orphan-test-scan` 孤儿 0 且登记表为空（空着是健康的）。
+
+### 补记（R352）：第三节那条欠账的**根因判错了**
+
+R351 第三节写的是「`ui-gate-sync.fresh()` **非幂等** —— 同进程第二次调用拿到的 store 仍是第一份」。
+R352 动手去修时发现这句话是错的，错在把**现象**当**根因**：
+
+- `core/store.js` 每次求值都 `WA.store = {...}` 建**新对象**，根本不存在「拿到第一份 store」；
+- 真正跨调用存活的是**宿主侧的存档**（mock localStorage / chatMetadata 镜像），
+  `store.init()` 按 `chatId` 把它载回来；
+- 而「按聊天恢复存档」是产品的**正确行为** —— `core/interceptor.js` 切聊天时 `store.init()`
+  走的就是它（`core/store.js` 第 808 行还专门注释过「LS.clear()+init() 会被持久 chatMetadata
+  镜像凭空重建 state 键」）。
+
+所以这不是产品缺陷，是 **harness 缺一个「这一趟不要上一趟的档」的开关**。修法：
+`tests/ui-gate-sync.js` 的 `fresh({ resetStore: true })`（**默认关闭**，既有调用逐字不变）。
+
+`tests/offstage-mood-v2665.js` 的 D 组据此从「绕行」改成**两向判据**：
+D3 不带开关必须残留（保留上一趟的角色，实测为真）、D4 带开关必须干净（名册只有本轮登记的人）。
+**绕行代码删掉了，判据没少，反而多了一条**——这条判据还顺带守住了「harness 别哪天变成
+『永远干净』」：那种情况下 D3 会红。
+
+教训与第四节同型但更进一步：上一次是「我的口径比结论先错」，这一次是「我的根因比现象晚到」。
+`non-idempotent` 这种词描述的是**观察到的行为**，不是解释；写进台账的根因若没被一次实验
+验证过，它就只是一句听起来更像解释的描述。

@@ -41,8 +41,8 @@ const NAMES = ['测试甲', '测试乙', '测试丙', '王建国'];
  *  （`ui/pages/overview-world-pulse.js` 的 `.slice(0, 3)`），塞四个人进去时第 4 个永远不会
  *  出现在面板上，那时的「面板没渲染出世界线」既可能是接错、也可能只是被 slice 掉了 ——
  *  两种结论长一样，那就不是一个判据（R349 的 N8 就是这么假绿过一次）。 */
-function setup(entries, names) {
-  const W = sync.fresh({}).WA;
+function setup(entries, names, opts) {
+  const W = sync.fresh(opts || {}).WA;
   W.worldbook.seedEntries(entries || fixtures());
   W.calendar.setClock('第1日', { dayIndex: 1, iso: '2026-07-01' });
   (names || NAMES).forEach(function (n, i) {
@@ -146,20 +146,30 @@ function runAll(assert) {
     'C2b: 复原夹具后牵挂又读得出来（同一份 World 上三态可逆）');
 
   // ── D 面板面 ──────────────────────────────────────
-  // ⚠ 实测发现（本版新债，单独记账）：`ui-gate-sync.fresh()` **不是幂等的** ——
-  //   同一进程里第二次调用它，拿到的 store 仍是**第一份**（localStorage 没隔离），
-  //   于是「第二个世界」的名册里混着第一个世界的人，离场轮叠加成 18，目标角色被
-  //   `.slice(0,3)` 挤掉 —— 那时的「面板没渲染出世界线」既可能是接错、也可能只是被挤掉。
-  //   **所以这里不用第二次 fresh**，改成在同一份 World 上把前两个人的离场轮归零。
-  W.store.transact(function (d) {
-    const b = d.offstageLife && d.offstageLife.characters;
-    if (!b) return;
-    ['测试甲', '测试乙'].forEach(function (n) { if (b[n]) b[n].roundsAway = 0; });
-  }, 'test:trim-rounds-away');
-  const rowsPanel = W.offstageLife.roster() || [];
+  // v2.665.0 在这里**绕行**过：那时判定的根因是「`fresh()` 非幂等，第二次拿到的 store 仍是第一份」，
+  //   于是改成在同一份 World 上把前两人的 `roundsAway` 归零、再用 D0 断言目标角色在前 3 行内。
+  // v2.665.0+1（R352）查清了根因并修在 harness 上（`fresh({ resetStore: true })`）：
+  //   跨调用存活的不是 `WA.store`（它每次求值都是新对象），而是**宿主侧的存档**；
+  //   `store.init()` 按 chatId 把它载回来 —— 那是产品的正确行为（切聊天重载存档），
+  //   所以不能在产品侧「修」，只能给 harness 一个「这一趟不要上一趟的档」的开关。
+  // 下面把这个开关本身变成判据：**不带开关必须残留（D3 负控制），带开关必须干净（D4）**。
+  //   只验「带开关是干净的」是不够的 —— 若哪天 harness 变成「永远是干净的」，
+  //   不带开关的那一支仍然绿，而这条判据就再也测不到它本要防的东西了。
+  const Wcarry = setup(fixtures(), ['王建国']);
+  const carried = (Wcarry.offstageLife.roster() || []).map(function (r) { return r.name; });
+  assert(carried.length > 1 || carried.indexOf('测试甲') >= 0,
+    'D3: 负控制 —— 不带 resetStore 的第二次 fresh() 会带上上一趟的档（v2.665.0 撞上的就是这个）',
+    '名册=' + carried.join('/'));
+
+  const W2 = setup(fixtures(), ['王建国'], { resetStore: true });
+  const roster2 = (W2.offstageLife.roster() || []).map(function (r) { return r.name; });
+  assert(roster2.length === 1 && roster2[0] === '王建国',
+    'D4: 带 resetStore 的 fresh() 建出**干净世界**（名册只有本轮登记的人）', '名册=' + roster2.join('/'));
+
+  const rowsPanel = W2.offstageLife.roster() || [];
   assert(rowsPanel.slice(0, 3).some(function (r) { return r.name === '王建国'; }),
     'D0: 目标角色确实落在面板可见的前 3 行里（否则 D1/D2 会因「被 slice 掉」而假红/假绿）');
-  const pulse = W.panelWorldPulse.worldPulseBlock();
+  const pulse = W2.panelWorldPulse.worldPulseBlock();
   assert(/心里：/.test(pulse), 'D1: 面板真的渲染出「心里：」那一行');
   assert(/世界线·暗线/.test(pulse), 'D2: 面板把那句世界线也渲染出来了');
 
