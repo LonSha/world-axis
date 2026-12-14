@@ -135,6 +135,13 @@ const FIELDS = ['purpose', 'nextConsumer', 'reviewAfter', 'disposition'];
 //   真解未变：把旧条目的版本窗整体停用（一律视为「已到期待逐条复查」）或一次性迁移成日历窗，
 //   二者都属独立一批（要逐条动 700+ 条登记），本版只记账不动手。
 //   本次同样**没有**跑 --register。
+//   ⚠ 本版（R353）已把上面这条真解做掉了：594 条旧条目**全部**从版本窗迁成日历窗
+//   （`tests/review-window-map.json` 是逐条取证表，每条带 `supersededAt` + `commit`，可 `git show` 复核；
+//   `tools/review-window-migrate.js --check` 现在应报「仍是版本窗 0 条」）。
+//   ⇒ **594 的性质从此变了**：它不再是「版本窗被抬高的产物」，而是「真正该逐条复查的条数」。
+//   判据是 `tests/review-window-calendar.js` B1：当前版 / 2.900.0 / 9.9.9 三个 VERSION 下
+//   到期条数必须**相同**（594/594/594）。版本窗时代这条必然红 —— 因为它本来就会随版本号上涨。
+//   所以：此后升版**不再**允许上调本常量；它只许减（逐条复查后下调，或真删掉那些条目）。
 const KNOWN_OVERDUE_DEBT = 594;
 
 // ══════════ A. 静态 ══════════
@@ -162,13 +169,30 @@ function runA(A) {
   A(drifted.length === 0, 'A7 去向与形态同源（purpose === shape；漂移 ' + drifted.length + ' 条）');
   A(keys.every(function (k) { return ['keep', '应删除'].indexOf(led.programmatic[k].disposition) >= 0; }),
     'A8 disposition 落在有限词表内（keep / 应删除）');
-  // 复查期算术必须与窗口常量同源
-  const bad = keys.filter(function (k) {
-    const v = led.programmatic[k];
-    const p = CT.parseVersion(v.reviewAfter);
-    return !p || p[1] - CT.REVIEW_WINDOW_MINOR < 0;
+  // 复查期有两种合法形态：
+  //   ① **日历窗** `YYYY-MM-DD`：R353 起的默认口径（旧版本窗条目已整体迁移）；
+  //   ② **版本窗** `X.Y.Z`：只为读懂历史条目而保留，`reviewAfterOf()` 仍能算出来做对照。
+  //   两者都必须可解析；日期形态还必须是**真实存在的日期** —— `2026-02-30` 这种不会报错，
+  //   只会让 `dueCompare` 静默判成「还没到期」，也就是一条永远等不到的债（比坏值更坏）。
+  const bad = [];
+  let nDate = 0;
+  let nVer = 0;
+  keys.forEach(function (k) {
+    const raw = String((led.programmatic[k] || {}).reviewAfter || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      nDate++;
+      const d = new Date(raw + 'T00:00:00Z');
+      // 回环校验：假日期会被 Date 归一化成另一个日期，round-trip 就对不上
+      if (isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== raw) bad.push(k + '（假日期 ' + raw + '）');
+      return;
+    }
+    nVer++;
+    const p = CT.parseVersion(raw);
+    if (!p || p[1] - CT.REVIEW_WINDOW_MINOR < 0) bad.push(k + '（坏值 ' + raw + '）');
   });
-  A(bad.length === 0, 'A9 复查期都可解析（坏值 ' + bad.length + ' 条）');
+  A(bad.length === 0,
+    'A9 复查期都可解析（日历窗 ' + nDate + ' 条 / 版本窗 ' + nVer + ' 条，坏值 ' + bad.length + ' 条）',
+    bad.slice(0, 4).join(', '));
 }
 
 // ══════════ B. 运行时 ══════════

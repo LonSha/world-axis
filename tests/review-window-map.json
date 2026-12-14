@@ -1,0 +1,46 @@
+{
+  "_note": "版本 → 「该版本被取代的日期」取证表。日期不是估值：每条都指向一个提交，可 git show 复核。",
+  "_how": "git log -S \"const VERSION = 'V'\" --format=%H%cd --date=short -- index.js 的最后一行",
+  "windows": {
+    "2.529.0": {
+      "supersededAt": "2026-11-18",
+      "commit": "d35a3b976b",
+      "how": "下一版本 2.530.0 在仓库历史里首次出现的提交（git log -S，全仓面）"
+    },
+    "2.530.0": {
+      "supersededAt": "2026-11-19",
+      "commit": "af40824cff",
+      "how": "下一版本 2.531.0 在仓库历史里首次出现的提交（git log -S，全仓面）"
+    },
+    "2.562.0": {
+      "supersededAt": "2026-11-22",
+      "commit": "706584992a",
+      "how": "index.js 里 \"const VERSION = '2.562.0'\" 消失的那次提交（git log -S）"
+    },
+    "2.630.0": {
+      "supersededAt": "2026-12-05",
+      "commit": "27410cb88e",
+      "how": "index.js 里 \"const VERSION = '2.630.0'\" 消失的那次提交（git log -S）"
+    },
+    "2.645.0": {
+      "supersededAt": "2026-12-05",
+      "commit": "0ae07f874f",
+      "how": "index.js 里 \"const VERSION = '2.645.0'\" 消失的那次提交（git log -S）"
+    },
+    "2.652.0": {
+      "supersededAt": "2026-12-08",
+      "commit": "975b8dd3f2",
+      "how": "index.js 里 \"const VERSION = '2.652.0'\" 消失的那次提交（git log -S）"
+    },
+    "2.657.0": {
+      "supersededAt": "2026-12-12",
+      "commit": "6a87368643",
+      "how": "index.js 里 \"const VERSION = '2.657.0'\" 消失的那次提交（git log -S）"
+    },
+    "2.664.0": {
+      "supersededAt": "2026-12-13",
+      "commit": "5b852099fd",
+      "how": "index.js 里 \"const VERSION = '2.664.0'\" 消失的那次提交（git log -S）"
+    }
+  }
+}

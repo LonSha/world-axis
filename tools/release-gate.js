@@ -45,6 +45,7 @@ const CHECKS = [
   { file: 'tests/o8-consumer-gate-v2187.js', why: '消费面门禁' },
   { file: 'tests/q9-evidence-ledger-v2226.js', why: '证据台账' },
   { file: 'tests/u4-export-lifecycle-v2191.js', why: '导出面生命周期与复查窗（含到期欠账读数）' },
+  { file: 'tests/review-window-calendar.js', why: '复查窗是日历窗：三个不同 VERSION 下到期条数必须相同' },
   { file: 'tests/version-surface-gate-v2185.js', why: '版本面：源码里不许留旧版本字面量' },
   { file: 'tests/q1-load-integrity-v2211.js', why: '装载完整性（九个载体读得到）' },
   { file: 'tests/iteration-log-v2595.js', why: '迭代日志与提交面对账（末节版本必须等于 VERSION）' }

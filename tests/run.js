@@ -24728,6 +24728,15 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runLock('./bump-version-tool.js');
   }
+  // ── 复查窗迁日历（R353）──
+  //   本节全部建立在一次真实迁移之上：594 条 `reviewAfter` 从「版本窗」改成「日历窗」。
+  //   关键判据是 B1：**三个不同 VERSION 下到期条数必须相同**。版本窗时代这条必然红，
+  //   因为 `dueCompare` 会拿当前版本去比 —— 每次升版自动把到期条数抬高，欠账读数
+  //   就变成「越做越多」的假象。迁成日历窗之后，`594` 第一次成了「真正该复查的条数」。
+  section('v2.665.0+1（R353）：复查窗迁日历 —— 升版不再推高到期欠账');
+  {
+    await runLock('./review-window-calendar.js');
+  }
   // ── 汇总 ──
 
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');

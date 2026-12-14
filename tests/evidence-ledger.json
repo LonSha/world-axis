@@ -3,15 +3,15 @@
   "version": "2.665.0",
   "versionKind": "product",
   "counts": {
-    "total": 890,
+    "total": 891,
     "verified": 28,
-    "wired": 805,
+    "wired": 806,
     "consumed": 8,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
     "headlessLock": 480,
-    "headlessScript": 377
+    "headlessScript": 378
   },
   "rows": [
     {
@@ -8420,6 +8420,23 @@
       "acceptance": "wired"
     },
     {
+      "file": "tests/review-window-calendar.js",
+      "sha": "1dbf24183c24",
+      "version": "2.663.0",
+      "versionSource": "head",
+      "fileAnchor": null,
+      "commit": null,
+      "wired": {
+        "form": "runLock",
+        "line": 24738
+      },
+      "consumedBy": [],
+      "env": "headless-script",
+      "runnable": false,
+      "runnableExports": [],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/round-cost-ui-v2269.js",
       "sha": "93e2943d6486",
       "version": "2.269.0",
@@ -12744,7 +12761,7 @@
     },
     {
       "file": "tests/u4-export-lifecycle-v2191.js",
-      "sha": "0c2590dd801f",
+      "sha": "6ba7f1fad248",
       "version": "2.189.0",
       "versionSource": "head",
       "fileAnchor": "2191",

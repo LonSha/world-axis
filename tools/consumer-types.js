@@ -492,7 +492,9 @@ function buildLedger(res, prevProg) {
   const clean = classify({ ignoreRegistry: true });
   res = clean;
   const ver = versionOf();
-  const after = reviewAfterOf(ver);          // 版本窗：仅用于读懂旧条目，不再写给新条目
+  // 版本窗形态（`2.657.0`）**已整体停用**：v2.665.0+1（R353）把台账里 594 条旧版本窗
+  //   一次性迁成日历窗（取证表 `tests/review-window-map.json`）。`reviewAfterOf` 只留给
+  //   「读懂旧条目 / 复核旧提交」用，本函数不再调用它 —— 留着它反而容易被人当默认口径。
   const afterDate = reviewAfterDate();       // 日历窗：新条目（与形态变了的条目）写这个
   // ── 重建 ≠ 重新登记：复查期与理由不得因重建而顺延 ────────────────────────
   //   病灶（本趟实测）：下面原先无条件写 `reviewAfter: after`（= 当版小版本 + 6），
@@ -516,7 +518,7 @@ function buildLedger(res, prevProg) {
     programmatic[e.key] = {
       shape: shape,
       why: keep('why', REASONS[e.key] || SHAPE_WHY[shape]),
-      // U4 四项生命周期字段：去向按**形态**派生（可复算），复查期按版本窗
+      // U4 四项生命周期字段：去向按**形态**派生（可复算），复查期按日历窗
       purpose: shape,
       nextConsumer: keep('nextConsumer', NEXT_CONSUMER_OF[shape] || NEXT_CONSUMER_OF['query-api']),
       reviewAfter: keep('reviewAfter', afterDate),
@@ -530,7 +532,8 @@ function buildLedger(res, prevProg) {
       + '键 = ns.mem，值 = { shape（形态类别，有限词表）、why（该类的可读理由）'
       + ' + U4 四项：purpose（去向，**必须等于现场复算的 shape**）、'
       + 'nextConsumer（下一个消费者应该长什么样，由形态派生）、'
-      + 'reviewAfter（复查期 = 登记时小版本 + ' + REVIEW_WINDOW_MINOR + '）、'
+      + 'reviewAfter（复查期，**日历窗** `YYYY-MM-DD`：登记日 + ' + REVIEW_WINDOW_DAYS + ' 天；'
+      + 'v2.665.0+1 起旧版本窗条目已整体迁移，取证表 tests/review-window-map.json）、'
       + 'disposition（keep / 应删除，默认 keep）；三项分开报：overdue（超期）/ missing-field / purpose-stale }。'
       + '纪律：① 未登记的无消费者导出即红（tests/o8-consumer-gate-v2187.js）；'
       + '② 登记的 shape 必须与现场复算一致（形态变了而登记没改 ⇒ shape-stale 红）；'
