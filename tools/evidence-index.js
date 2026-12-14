@@ -303,6 +303,12 @@ function writeLedger(built) {
       const m = /VERSION\s*=\s*'([\d.]+)'/.exec(readText('index.js'));
       return m ? m[1] : null;
     })(),
+    // v2.665.0+1（R352，队列 #2）：本文件是**生成物**，必须自己声明 `versionKind`。
+    //   否则「给台账加 versionKind」这件事在第一次 `--write` 后就被冲掉，
+    //   而冲掉之后唯一的信号是 bump-version-tool 的 E1 变红 —— 那太晚了（要等门禁跑）。
+    //   语义：product = 这里的 version 是**产品版本**（跟位），entries 里的 version 是各证据
+    //   文件**首次出现的版本**（历史事实，不跟位）。
+    versionKind: 'product',
     counts: summary(built.rows),
     rows: built.rows
   };

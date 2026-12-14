@@ -1,5 +1,6 @@
 {
   "version": "2.295.0",
+  "versionKind": "ledger",
   "baseCommit": "edc4c44",
   "layer": "L3",
   "storageStress": {

@@ -161,5 +161,67 @@ console.log('\nD. --check 复用已有两把锁');
   A(r.status === 0, 'D2 真仓库上 --check 通过（版本面一致）', 'rc=' + r.status + ' ' + (r.stdout || '').slice(-160));
 }
 
+// ══════════ E. versionKind：台账自己声明「我这一版算不算产品版本位」 ══════════
+console.log('\nE. versionKind（队列 #2：把「哪本该跟位」从扫描器挪进台账）');
+{
+  // E1 每本带顶层 version 的 JSON 都必须声明 versionKind，且只有两个字
+  const KINDS = { product: 0, ledger: 0 };
+  const bad = [];
+  for (const d of ['tests', 'plans']) {
+    let names = [];
+    try { names = fs.readdirSync(path.join(BASE, d)); } catch (e) { continue; }
+    for (const n of names) {
+      if (!n.endsWith('.json')) continue;
+      const p = path.join(BASE, d, n);
+      const src = fs.readFileSync(p, 'utf8');
+      if (!/^ {1,2}"version": "/m.test(src)) continue;      // 没有顶层 version 的台账不在此列
+      let o;
+      try { o = JSON.parse(src); } catch (e) { bad.push(d + '/' + n + '(JSON 坏)'); continue; }
+      const k = o.versionKind;
+      if (k !== 'product' && k !== 'ledger') bad.push(d + '/' + n + '=' + String(k));
+      else KINDS[k]++;
+    }
+  }
+  A(bad.length === 0, 'E1 每本带顶层 version 的台账都显式声明 versionKind ∈ {product, ledger}',
+    bad.join(', '));
+  A(KINDS.product === 7, 'E2 声明 product 的台账恰 7 本（实 ' + KINDS.product + '）');
+  A(KINDS.ledger >= 5, 'E3 声明 ledger 的台账 ≥5 本（实 ' + KINDS.ledger + '）');
+
+  // E4 两向：product 声明集 === 升版脚本的 PRODUCT_LEDGERS 清单
+  const toolSrc = fs.readFileSync(TOOL, 'utf8');
+  const listBlock = /const PRODUCT_LEDGERS = \[([\s\S]*?)\];/.exec(toolSrc);
+  const inTool = listBlock ? (listBlock[1].match(/'([^']+)'/g) || []).map(s => s.slice(1, -1)) : [];
+  const declared = [];
+  for (const d of ['tests', 'plans']) {
+    let names = [];
+    try { names = fs.readdirSync(path.join(BASE, d)); } catch (e) { continue; }
+    for (const n of names) {
+      if (!n.endsWith('.json')) continue;
+      let o;
+      try { o = JSON.parse(fs.readFileSync(path.join(BASE, d, n), 'utf8')); } catch (e) { continue; }
+      if (o.versionKind === 'product') declared.push(d + '/' + n);
+    }
+  }
+  const onlyTool = inTool.filter(f => declared.indexOf(f) < 0);
+  const onlyDecl = declared.filter(f => inTool.indexOf(f) < 0);
+  A(inTool.length === 7 && onlyTool.length === 0 && onlyDecl.length === 0,
+    'E4 升版脚本的清单与台账的声明**完全一致**（多一份清单就是双真源）',
+    '清单独有=' + onlyTool.join(',') + ' 声明独有=' + onlyDecl.join(','));
+
+  // E5 扫描器不再持有那五个文件名（豁免从「文件名」变成「台账自述」）
+  const scanSrc = fs.readFileSync(path.join(BASE, 'tools/version-carrier-scan.js'), 'utf8');
+  const stillHardcoded = ['dead-table-triage.json', 'field-liveness-ledger.json', 'loose-readings.json',
+    'mock-boundary-ledger.json', 'phrase-coverage-ledger.json']
+    .filter(f => new RegExp("^\\s*'" + f.replace(/\./g, '\\.') + "':", 'm').test(scanSrc));
+  A(stillHardcoded.length === 0, 'E5 五本 schema 台账**不再**靠扫描器的文件名豁免',
+    stillHardcoded.join(','));
+
+  // E6 端到端：--strict 盲区 0（这条才是「真的没漏」的读数）
+  const r = cp.spawnSync(process.execPath, [path.join(BASE, 'tools/version-carrier-scan.js'), '--strict'],
+    { cwd: BASE, encoding: 'utf8', timeout: 300000 });
+  A(r.status === 0, 'E6 version-carrier-scan --strict 通过（清单外盲区 0）',
+    (r.stdout || '').split('\n').filter(l => l.indexOf('清单外') >= 0).join(' | ').slice(0, 140));
+}
+
 console.log('\n通过 ' + pass + ' / 失败 ' + fail);
 process.exitCode = fail ? 1 : 0;

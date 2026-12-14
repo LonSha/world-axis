@@ -1,5 +1,6 @@
 {
   "version": "2.295.0",
+  "versionKind": "ledger",
   "baseCommit": "b76159c",
   "layer": "L3",
   "host": {

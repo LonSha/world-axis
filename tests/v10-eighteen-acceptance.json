@@ -1,5 +1,6 @@
 {
   "version": "2.295.0",
+  "versionKind": "ledger",
   "baseCommit": "1115b36",
   "layer": "L2-L3",
   "plan": "V10 双九项 18 项全景验收矩阵",

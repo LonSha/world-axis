@@ -1,6 +1,7 @@
 {
   "_note": "替身与真源边界台账（OPV29-22）。口径：`require.cache[X] = 非空` 是替身注入（须逐文件登记）；`delete require.cache[X]` 是清缓存重读真源（安全，免登记）；注入目标解析到 engines/core/ui/render/index.js 一律红，无白名单。",
   "version": "2.529.0",
+  "versionKind": "ledger",
   "entries": [
     {
       "file": "tests/negative-control-audit-v2104.js",

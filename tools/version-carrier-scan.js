@@ -85,11 +85,11 @@ const EXEMPT = {
   'tests/readings-v2106.js': '负控制夹具里的假版本号（9.9.9 / 2.9.9），故意不合法',
   'tests/u9-fact-report-v2190.js': '同上，负控制夹具',
   'tests/opv29-z5-27-v2529.js': '同上，负控制夹具',
-  'tests/dead-table-triage.json': '台账自身的修订版本（`_note` 里写着建立版本），不跟产品升版',
-  'tests/field-liveness-ledger.json': '同上',
-  'tests/loose-readings.json': '同上',
-  'tests/mock-boundary-ledger.json': '同上',
-  'tests/phrase-coverage-ledger.json': '同上',
+  // v2.665.0+1（R352）：以下五条**已删** —— 它们不再靠文件名豁免，而靠台账自己声明的
+  //   `"versionKind": "ledger"` 分流（见 main() 里的 ledgerKind）。留下这行是为了让
+  //   「为什么少了五条」有据可查：豁免从「扫描器记得哪些文件特殊」变成「文件自己说它是哪一种」。
+  //   tests/dead-table-triage.json · tests/field-liveness-ledger.json · tests/loose-readings.json
+  //   tests/mock-boundary-ledger.json · tests/phrase-coverage-ledger.json
   'tests/v10-eighteen-acceptance.json': '验收记录：记的是「当时在哪一版验收的」，历史事实，不该改',
   'tests/v10-host-acceptance.json': '同上（另有一处 1.19.0 是**宿主** SillyTavern 的版本）',
   'tests/v10-r3-acceptance.json': '同上',
@@ -110,12 +110,29 @@ function walk(dir, out) {
   }
   return out;
 }
-
 function main() {
   const V = currentVersion();
   if (!V) { console.log('✗ 读不到 index.js 的 VERSION，不做任何结论'); return 1; }
   const files = walk(ROOT, []);
   const reg = registeredFiles();
+  // v2.665.0+1（R352，无人值守队列 #2）：`versionKind` 数据驱动。
+  //   此前「哪些台账的 version 不是产品版本位」靠 EXEMPT 里的五条硬编码文件名
+  //   （都写着「台账自身的修订版本」），这份知识漂在扫描器里，而**台账自己不知道自己是哪一种**。
+  //   现在每本台账显式声明 `"versionKind": "product" | "ledger"`：
+  //     · product ⇒ 必须跟位，是本扫描要监视的载体；
+  //     · ledger  ⇒ 该台账自身的修订版本，不跟产品升版 ⇒ 它的 version 命中直接记账为「按声明豁免」。
+  //   这样「哪本该跟位」由台账自己回答，扫描器不再持有第二份清单。
+  const kindCache = {};
+  function ledgerKind(rel) {
+    if (rel in kindCache) return kindCache[rel];
+    let k = null;
+    if (/\.json$/.test(rel)) {
+      try { const o = JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')); k = o && o.versionKind ? String(o.versionKind) : null; } catch (e) { k = null; }
+    }
+    kindCache[rel] = k;
+    return k;
+  }
+  const byKind = { product: 0, ledger: 0 };
   const hits = [];
   for (const abs of files) {
     const rel = path.relative(ROOT, abs).split(path.sep).join('/');
@@ -131,10 +148,16 @@ function main() {
         const lineNo = text.slice(0, m.index).split('\n').length;
         const line = lines[lineNo - 1] || '';
         if (NARRATIVE.test(line)) continue;
+        // 台账自己声明的口径：ledger 类不算产品版本位
+        const lk = ledgerKind(rel);
+        if (lk === 'ledger') { byKind.ledger++; continue; }
+        if (lk === 'product') byKind.product++;
         hits.push({ rel: rel, line: lineNo, kind: p.kind, val: val, stale: val !== V, reg: !!reg[rel] });
       }
     }
   }
+  console.log('   · 按台账声明分流：product 命中 ' + byKind.product + ' 处 · ledger 命中 ' + byKind.ledger + ' 处（后者不跟位，记账豁免）');
+
 
   const exempted = hits.filter(function (h) { return !!EXEMPT[h.rel]; });
   const live = hits.filter(function (h) { return !EXEMPT[h.rel]; });
