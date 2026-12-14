@@ -496,7 +496,12 @@ async function launch(root, options) {
     //   口径：只透传**内存类**参数，不放开整个 NODE_OPTIONS（后者刻意剥除，防外部注入
     //   改变被测代码行为）。参数面窄到三个已知键，别的 execArgv 一律不带。
     const memArgv = (process.execArgv || []).filter(function (a) {
-      return /^--max-old-space-size(=|$)|^--max-semi-space-size(=|$)|^--max-heap-size(=|$)/.test(a);
+      // v2.666.0（R356）：`--expose-gc` 也在这一窄面里。
+      //   为什么必须有它：`tests/section-mem.js` 的 WA_SECTION_MEM_GC=1 要跑「先清一次再读」
+      //   才能回答「堆涨到上限到底是泄漏还是懒 GC」——而 worker 拿不到这个开关 ⇒ 清不了 ⇒
+      //   读数永远是「含垃圾的 heapUsed」，那一问永远答不了（现场 nkU4kC：gcmarks=0）。
+      //   它不是内存尺寸参数，但它**只**把 global.gc 露出来，不改变被测代码行为面（没有模块读它）。
+      return /^--max-old-space-size(=|$)|^--max-semi-space-size(=|$)|^--max-heap-size(=|$)|^--expose-gc$/.test(a);
     });
     // v2.253.0：**外壳没带内存参数时补一个默认值**。上面那条只解决了「调用方给了会转发」，
     //   没解决「调用方不给」—— 而 `node tests/run.js` 的正常调用形态就是不给。

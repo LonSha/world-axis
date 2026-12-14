@@ -289,6 +289,9 @@ function __orphanCheck(where) {
 let __secT = 0, __secName = '起';
 let __slowSec119 = 0;
 const __sectionProgress = __layerOn ? null : require('./section-progress').recorder(path.dirname(BASE));
+// v2.666.0（R356 · OOM 定位）：节边界的内存读数。默认沉默（只在超过堆上限 60% 时打印一行），
+//   理由与三条口径写在 tests/section-mem.js 头部；这里只用它，不在这里算。
+const __sectionMem = require('./section-mem');
 function section(t) {
   __orphanCheck('节边界');
   const __verdict = __layerVerdict(t);
@@ -304,6 +307,12 @@ function section(t) {
   if (__secT) {
     if (__el119 > 60000) __slowSec119 += 1;
     console.log('  ⏱ ' + (__el119 / 1000).toFixed(2) + 's  ← ' + __secName + (__el119 > 60000 ? '  ⚠ 超 60s' : ''));
+    // v2.666.0（R356）：**另起一行**报内存，绝不拼在 ⏱ 行后面 —— 那一行的形态是
+    //   tools/shard-runner.js 的解析输入（`^ {2}⏱ ([\d.]+)s {2}← (.+?)( {2}⚠.*)?$`），
+    //   往节名后面加字会把「节名」撑脏，读数就成了假的。低于阈值时本函数返回 `''`，
+    //   一行都不打（正常跑一趟的输出逐字不变）。
+    const __mem119 = __sectionMem.note();
+    if (__mem119) console.log(__mem119);
   }
   __secT = Date.now(); __secName = t;
   __ctxRing.section = String(t);            // v2.110.0（#24）：失败行要能说清「是哪个 section」
@@ -24754,9 +24763,20 @@ await runScript('./story-window-evidence-v2518.js');
     await runLock('./worldline-suite-tool.js');
   }
   // ── 世界自运转把这两面带上（R355 加深）──
+  //   ⚠ R356 修：这里原来写成 `runLock`，而本文件是**纯脚本体**（顶层 async IIFE 直接跑完即退，
+  //   导出面为空）⇒ `runLock` 的 `require(spec).runAll(assert)` 必然抛「不是函数」，
+  //   于是这一节在 run.js 里恒红一条、而套件里恒绿（套件按脚本 spawn 跑）——
+  //   「绿在这里、红在那里」正是本仓点名过的假绿形态。纯脚本体一律 `runScript`。
   section('v2.665.0+1（R355）：世界自己转时，平行世界与世界线也跟着走');
   {
-    await runLock('./selfrun-worldline-v2665.js');
+    await runScript('./selfrun-worldline-v2665.js');
+  }
+  // ── OOM 定位（R356）：节边界内存读数 + 按序号切段的探测工具 ──
+  //   为什么这两件要进门禁：它们的价值全在「OOM 发生的那一刻读数已经在日志里」。
+  //   若只当普通测试挂着，下一次 OOM 仍只会留下 `Aborted` 两行 —— 回到这一轮之前的处境。
+  section('v2.666.0（R356）：OOM 定位 —— 节边界内存读数（默认沉默）+ 按序号切段探测');
+  {
+    await runLock('./section-mem-v2666.js');
   }
   // ── 汇总 ──
 

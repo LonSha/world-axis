@@ -447,8 +447,11 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 
 > 这份队列的用途只有一个：**下一个接手的人（或 AI）不必重新猜"现在该做什么"**。
 > 每条都写清「为什么现在做/不做」与「什么情况出现就重启」，与 `docs/UNATTENDED.md` 同一口径。
-> 当前门禁读数：`release-gate` **22/22 全绿**（2026-12-14）；`orphan-test-scan --strict` 孤儿 0；
-> 世界线/平行世界套件 `tools/worldline-suite.js` **10/10 · 710 判据 · 约 22s**。
+> 当前门禁读数：`release-gate` **23/23 全绿**（2026-12-14）；`orphan-test-scan --strict` 孤儿 0；
+> 世界线/平行世界套件 `tools/worldline-suite.js` **10/10 · 710 判据 · 约 22s**；
+> `tests/run.js` 全量在本机**跑不完是已知读数、不再是未知数**：cap 5120 ⇒ 死在第 429 节（v2.301.0 EXV11-9），
+> cap 2500 ⇒ 第 209 节，cap 1500 + 节边界强制 GC ⇒ 第 179 节；**强制 GC 后仍 8.9 MB/节** ⇒ 真泄漏（活对象被持有），
+> 不是懒 GC、也不是某一节自己胖。读数入口：`WA_SECTION_MEM_MB` / `WA_SECTION_MEM_GC=1` / `WA_SECTION_MEM_SNAPSHOT`。
 
 ## 队列（按优先级）
 
@@ -470,7 +473,7 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 |---|---|---|---|
 | A | **平行世界的高影响事件回灌「世界自转」**：现在 `parallel-world` 只在 after 链（回合）与面板推进，幕间结算只推时间轴 | 幕间结束后，"别处发生的事"能直接变成下一次注入里的后果（而不是等玩家再发一句话） | 需要一条**不调模型**的入口：只搬运已存在的 high/critical 事件进 worldBrief/changes；不许在幕间里插生成 |
 | B | **世界岔口的裁定闭环**：`origin:'world'` 目前只登记、没有 `choice` | 世界自己把岔口走完（结算时按影响分级选「兑现/延后/作废」），世界线第一次能**自己长完**一整条 | 需要一条规则来源（不能凭感觉）：优先用已有的 `causal` / `causal.endingsTree` 判据，不许新造打分 |
-| C | **run.js 的 OOM 定位**：`Isolated regression: … / Aborted` 目前只有两行日志 | 全仓「几条红」这个未知数才能被消掉；也才知道第 3 条队列（645 个单点引用）该不该动 | 用 `--only-v-section` 逐段跑，把「哪一节开始放大堆」量出来；**本机内存 900M 可用，不要一次跑全量** |
+| C | ~~**run.js 的 OOM 定位**~~ **✅ 已做（R356）**：死点/斜率/真假已全部量出（见上文三行读数） | 全仓「几条红」这个未知数仍在（要等泄漏修掉才量得完），但**「为什么跑不完」不再是未知数** | 剩余只有一段：**谁在持有**那 8.9 MB/节 —— 用 `WA_SECTION_MEM_SNAPSHOT=<file>` 抓一份堆快照，按 V8 格式读持有链 |
 | D | **把套件模式复制到其它族**：退场/经济/关系/时间轴各有 10~30 条锁同样只挂在 run.js 里 | 每一族都第一次拥有「一条命令就能跑、能进门禁」的读数 | 复制 `tools/worldline-suite.js` 的名单+并发+解析三件套；族名与判据数写进各自套件头注释 |
 
 ## 已在本轮清掉的（防重复劳动）
@@ -493,6 +496,18 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 - 世界线/平行世界这一族**只挂在 run.js 里**（而 run.js 在本机被 SIGABRT 打死）⇒ 实际是
   「挂着没人跑」→ `tools/worldline-suite.js`（10 条锁 · 710 判据 · 约 22s）+ 它自己的锁
   `tests/worldline-suite-tool.js`（17 项，含「解析出错时不许返回 NaN / 不许把没说话读成零失败」）
+- **OOM 到底死在哪一节，一直只有两行日志**（`Isolated regression: …` + `Aborted`） →
+  `tests/section-mem.js` 节边界内存读数：**默认沉默**（只在超堆上限 60% 才打一行）、**另起一行**
+  （`⏱` 行是 shard-runner/run-observer/slow-sections 三处的解析输入，绝不往节名后面加字）；
+  `WA_SECTION_MEM_GC=1`（先清一次再读 ⇒ 能分辨「泄漏」与「懒 GC」）、`WA_SECTION_MEM_SNAPSHOT=<file>`
+  （越阈值只抓一次堆快照）；配 `tools/oom-probe.js`（按序号切段、只认 `⛁` 行算斜率），
+  锁在 `tests/section-mem-v2666.js` **21 项**（含 4 个负控制：非法阈值 / 无 env 不调 GC / 无 global.gc 不假装已清 / ⛁ 行不被读成耗时）
+- 隔离器把 `--expose-gc` 也剥了 ⇒ `WA_SECTION_MEM_GC=1` 白跑一趟（`gcmarks=0`，读数是「没清过」的）→
+  把它加进那条**窄白名单**（只多露一个 `global.gc`，不放开 `NODE_OPTIONS`）
+- **上一轮我自己埋的假绿**：`tests/selfrun-worldline-v2665.js` 是纯脚本体（无 `module.exports`），
+  我却用 `runLock` 挂进 `run.js` ⇒ 那一节在 run.js 里恒红一条「不是函数」、而套件里恒绿 → 改成 `runScript`，锁 F1/F2
+- `fresh()` 每次留一坨？**实测否定**（/tmp 探针：4→42→42→43→43 MB）⇒ 泄漏不在 UI harness，别再往那儿查
+
 - **世界自转只转了半台机器**（主线账目会动，平行世界的钟停在离开那刻、世界线一个岔口都不长）
   → `interludeTick` 源 3 → 5：`parallel-world` 只推时间轴（`ageBy` 不调模型，到阈值点名
   `due-inference`）、`branch-tree` 把「伏笔到期」记成 `origin:'world'` 的岔口（按伏笔 id 去重）；
