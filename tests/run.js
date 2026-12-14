@@ -24777,6 +24777,7 @@ await runScript('./story-window-evidence-v2518.js');
   section('v2.666.0（R356）：OOM 定位 —— 节边界内存读数（默认沉默）+ 按序号切段探测');
   {
     await runLock('./section-mem-v2666.js');
+    await runLock('./heap-retainer-v2666.js');
   }
   // ── 汇总 ──
 

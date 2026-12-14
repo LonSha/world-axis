@@ -3,14 +3,14 @@
   "version": "2.665.0",
   "versionKind": "product",
   "counts": {
-    "total": 896,
+    "total": 897,
     "verified": 28,
-    "wired": 810,
+    "wired": 811,
     "consumed": 9,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
-    "headlessLock": 482,
+    "headlessLock": 483,
     "headlessScript": 381
   },
   "rows": [
@@ -3563,6 +3563,25 @@
         "runNegative"
       ],
       "acceptance": "unwired"
+    },
+    {
+      "file": "tests/heap-retainer-v2666.js",
+      "sha": "b629be26ff3e",
+      "version": "2.666.0",
+      "versionSource": "title",
+      "fileAnchor": "2666",
+      "commit": null,
+      "wired": {
+        "form": "runLock",
+        "line": 24780
+      },
+      "consumedBy": [],
+      "env": "headless-lock",
+      "runnable": false,
+      "runnableExports": [
+        "runAll"
+      ],
+      "acceptance": "wired"
     },
     {
       "file": "tests/horizon-receipt-versions.js",
@@ -11134,7 +11153,7 @@
       "version": "2.666.0",
       "versionSource": "title",
       "fileAnchor": "2666",
-      "commit": null,
+      "commit": "fcff1eb2",
       "wired": {
         "form": "runLock",
         "line": 24779
@@ -11153,7 +11172,7 @@
       "version": "2.666.0",
       "versionSource": "head",
       "fileAnchor": null,
-      "commit": null,
+      "commit": "fcff1eb2",
       "wired": null,
       "consumedBy": [
         "tests/section-mem-v2666.js"

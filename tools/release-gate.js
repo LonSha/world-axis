@@ -52,6 +52,7 @@ const CHECKS = [
   { file: 'tests/worldline-suite-tool.js', why: '套件自身：七种汇总形态都读得对、名单唯一真源、端到端 10/10' },
   { file: 'tests/selfrun-worldline-v2665.js', why: '世界自转带上这两面：平行世界时间轴 + 世界自长岔口（origin:world）' },
   { file: 'tests/section-mem-v2666.js', why: 'OOM 定位：节边界内存读数（默认沉默 / 可强制 GC）与按序号切段探测（21 项）' },
+  { file: 'tests/heap-retainer-v2666.js', why: '堆快照持有链定位器：跳过 weak 与 Stack roots 的负控制（9 项）' },
   { file: 'tests/version-surface-gate-v2185.js', why: '版本面：源码里不许留旧版本字面量' },
   { file: 'tests/q1-load-integrity-v2211.js', why: '装载完整性（九个载体读得到）' },
   { file: 'tests/iteration-log-v2595.js', why: '迭代日志与提交面对账（末节版本必须等于 VERSION）' }
