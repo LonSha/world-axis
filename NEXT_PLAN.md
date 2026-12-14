@@ -447,18 +447,18 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 
 > 这份队列的用途只有一个：**下一个接手的人（或 AI）不必重新猜"现在该做什么"**。
 > 每条都写清「为什么现在做/不做」与「什么情况出现就重启」，与 `docs/UNATTENDED.md` 同一口径。
-> 当前门禁读数：`release-gate` **16/16 全绿**（v2.665.0，tag 已发）；`orphan-test-scan --strict` 孤儿 0。
+> 当前门禁读数：`release-gate` **19/19 全绿**（2026-12-14）；`orphan-test-scan --strict` 孤儿 0。
 
 ## 队列（按优先级）
 
 | # | 事项 | 为什么排这里 | 改判条件 / 前置 |
 |---|---|---|---|
-| 1 | **把 `reviewAfter` 旧条目迁成日历窗**（700+ 条） | 唯一在持续增债的机制：每升一版就有一批版本窗条目跨线（v2.665.0 一次 +56） | 再出现一次成批过期（≥30 条同窗）即开工；需先写一个「按批迁移 + 逐条复核归属」的脚本与锁 |
-| 2 | 拆 `productVersion` / `schemaVersion` | 十本台账里 `version` 有两种含义，`version-carrier-scan` 的 `EXEMPT` 就是为它存在的 | 「哪本该跟位」再搞错一次即拆；否则不动 |
+| 1 | ~~**把 `reviewAfter` 旧条目迁成日历窗**~~ **✅ 已做完（R353）** | 唯一在持续增债的机制 —— 已断：594 条全为日历窗，升版不再推高 | 已完成：`tools/review-window-migrate.js` + `tests/review-window-map.json` + 9 项锁（B1 三版本到期数必须相同） |
+| 2 | ~~拆 `productVersion` / `schemaVersion`~~ **✅ 已做完（R352 后的队列 #2）** | 十本台账里 `version` 有两种含义 —— 已用数据声明化：`versionKind: product\|ledger` | 已完成：扫描器不再持有第二份清单，`EXEMPT` 22 → 12，锁在 `bump-version-tool.js` E 组 |
 | 3 | 消掉「仅一处引用」的单点（645 个） | 删 `run.js` 任意一行就多一个孤儿；这是 `tests/` 的结构性脆点 | 引入第二入口（分片 / 并行）时一并做；否则不动 |
 | 4 | `tests/run.js` 全量在本机跑通 | 全仓「现在几条红」仍是未知数（`REGRESSION_TRIAGE_113` 是 v2.274.0 的旧读数） | 有稳定宿主（足内存、无 proot 残留进程、能跑满 2h 不被清）即做；**本机不做**，see `docs/UNATTENDED.md` §5 |
 | 5 | 把 335 处 `Date.now()` / 23 文件 `Math.random` 收进可注入时钟 | 复现性靠运气；也是「同一输入两次不同结论」的潜在源 | 出现一次「同输入不同结论」的红灯即开工 |
-| 6 | `engines` 自述版本与产品版本语义统一 | 现在靠「语义不同」解释差异，靠注释维持 | 若有人把引擎自述版本当产品版本读用一次 |
+| 6 | ~~`engines` 自述版本与产品版本语义统一~~ **✅ 已做完（R354）** | 以前靠「语义不同」解释差异、靠注释维持 —— 现在是判据：头部一律 ≤ 产品版本，遗留只许减 | 已完成：`tools/engine-header-scan.js --strict`（进门禁）+ `tests/engine-header-version.js` 12 项锁 + `docs/VERSIONING.md` 把四张表并列写清 |
 
 ## 已在本轮清掉的（防重复劳动）
 
@@ -469,3 +469,11 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 - 升版脚本在仓库外（丢过两次）→ `tools/bump-version.js` + 27 项锁，含「条目级首见版本不许被改写」
 - `fresh()` 那条「非幂等」欠账：根因判错，实为宿主存档按 chat 恢复（产品正确行为）→
   harness 加 `fresh({resetStore:true})`，测试从绕行改成 D3/D4 两向判据
+- 复查窗是**版本窗**（`reviewAfter: '2.657.0'`，每升一版自动推高欠账）→ 594 条整体迁成
+  **日历窗**（`2026-12-12`），取证表 `tests/review-window-map.json` 每条带 commit，可 `git show` 复核；
+  `KNOWN_OVERDUE_DEBT=594` 从此只许减不许上调，锁在 `tests/review-window-calendar.js` B1
+- 台账顶层 `version` 两种含义混用（靠扫描器里的文件名豁免维持）→ 每本自己声明
+  `"versionKind": "product" | "ledger"`，`EXEMPT` 22 → 12，锁在 `bump-version-tool.js` E 组
+- 「引擎头自述版本」只靠注释解释（`engines/x.js (v…)` 易被读成产品版本）→ 变成判据：
+  `tools/engine-header-scan.js --strict`（三段式一律 ≤ 产品版本；遗留 102 条只许减），
+  `tests/engine-header-version.js` 12 项锁，`docs/VERSIONING.md` 把四张「版本表」并列写清

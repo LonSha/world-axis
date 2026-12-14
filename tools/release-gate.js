@@ -36,6 +36,7 @@ const CHECKS = [
   { file: 'tools/release-manifest.js', why: '发版面：manifest / 台账 / 文档版本载体', ver: true },
   { file: 'tools/evidence-index.js', args: ['--check'], why: '证据索引与现场一致（不写，只对账）', ver: true },
   { file: 'tools/version-carrier-scan.js', args: ['--strict'], why: '版本载体**发现**：清单外不许有停在旧版本的盲区', ver: true },
+  { file: 'tools/engine-header-scan.js', args: ['--strict'], why: '引擎头自述版本一律 ≤ 产品版本（头部记的是「改到哪一版为止」）', ver: true },
   { file: 'tests/bump-version-tool.js', why: '升版脚本：改写面逐项校验，条目级「首见版本」不许被改写' },
   { file: 'tests/offstage-mood-v2665.js', why: '退场角色「心里」那一层的出处（禁用位/模板/节律/零钱三态/世界线）' },
   { file: 'tests/self-running-world-v2657.js', why: '世界自运转：推进 → 结算 → 落账 → 外供' },
@@ -46,6 +47,7 @@ const CHECKS = [
   { file: 'tests/q9-evidence-ledger-v2226.js', why: '证据台账' },
   { file: 'tests/u4-export-lifecycle-v2191.js', why: '导出面生命周期与复查窗（含到期欠账读数）' },
   { file: 'tests/review-window-calendar.js', why: '复查窗是日历窗：三个不同 VERSION 下到期条数必须相同' },
+  { file: 'tests/engine-header-version.js', why: '引擎头自述版本：≤ 产品版本、遗留只许减（负控制走夹具树）' },
   { file: 'tests/version-surface-gate-v2185.js', why: '版本面：源码里不许留旧版本字面量' },
   { file: 'tests/q1-load-integrity-v2211.js', why: '装载完整性（九个载体读得到）' },
   { file: 'tests/iteration-log-v2595.js', why: '迭代日志与提交面对账（末节版本必须等于 VERSION）' }

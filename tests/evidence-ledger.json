@@ -3,14 +3,14 @@
   "version": "2.665.0",
   "versionKind": "product",
   "counts": {
-    "total": 891,
+    "total": 892,
     "verified": 28,
-    "wired": 806,
+    "wired": 807,
     "consumed": 8,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
-    "headlessLock": 480,
+    "headlessLock": 481,
     "headlessScript": 378
   },
   "rows": [
@@ -1782,6 +1782,25 @@
       "runnableExports": [
         "runAll",
         "runNegative"
+      ],
+      "acceptance": "wired"
+    },
+    {
+      "file": "tests/engine-header-version.js",
+      "sha": "11dfda5f3d20",
+      "version": "2.665.0",
+      "versionSource": "title",
+      "fileAnchor": null,
+      "commit": null,
+      "wired": {
+        "form": "runLock",
+        "line": 24746
+      },
+      "consumedBy": [],
+      "env": "headless-lock",
+      "runnable": false,
+      "runnableExports": [
+        "scan"
       ],
       "acceptance": "wired"
     },
@@ -8425,7 +8444,7 @@
       "version": "2.663.0",
       "versionSource": "head",
       "fileAnchor": null,
-      "commit": null,
+      "commit": "902310f0",
       "wired": {
         "form": "runLock",
         "line": 24738
