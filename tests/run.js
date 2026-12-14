@@ -24745,6 +24745,19 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runLock('./engine-header-version.js');
   }
+  // ── 世界线 / 平行世界套件（R355）──
+  //   这一族 9~10 条锁原来**只**挂在全量回归里，而全量在本机跑不通（隔离副本被 SIGABRT）
+  //   ⇒ 实际处境是「挂在那里，但没人跑」。本节把那一族拉成可控并发的套件，
+  //   外加一条「套件本身」的锁（它第一版把读数读错过两次：全角括号 + /g 正则拿不到捕获组）。
+  section('v2.665.0+1（R355）：世界线/平行世界套件 —— 从「挂着没人跑」变成「一次跑十条」');
+  {
+    await runLock('./worldline-suite-tool.js');
+  }
+  // ── 世界自运转把这两面带上（R355 加深）──
+  section('v2.665.0+1（R355）：世界自己转时，平行世界与世界线也跟着走');
+  {
+    await runLock('./selfrun-worldline-v2665.js');
+  }
   // ── 汇总 ──
 
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');

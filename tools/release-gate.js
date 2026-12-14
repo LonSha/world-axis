@@ -48,6 +48,9 @@ const CHECKS = [
   { file: 'tests/u4-export-lifecycle-v2191.js', why: '导出面生命周期与复查窗（含到期欠账读数）' },
   { file: 'tests/review-window-calendar.js', why: '复查窗是日历窗：三个不同 VERSION 下到期条数必须相同' },
   { file: 'tests/engine-header-version.js', why: '引擎头自述版本：≤ 产品版本、遗留只许减（负控制走夹具树）' },
+  { file: 'tools/worldline-suite.js', why: '世界线/平行世界套件：10 条锁一次跑完（不再「挂着没人跑」）' },
+  { file: 'tests/worldline-suite-tool.js', why: '套件自身：七种汇总形态都读得对、名单唯一真源、端到端 10/10' },
+  { file: 'tests/selfrun-worldline-v2665.js', why: '世界自转带上这两面：平行世界时间轴 + 世界自长岔口（origin:world）' },
   { file: 'tests/version-surface-gate-v2185.js', why: '版本面：源码里不许留旧版本字面量' },
   { file: 'tests/q1-load-integrity-v2211.js', why: '装载完整性（九个载体读得到）' },
   { file: 'tests/iteration-log-v2595.js', why: '迭代日志与提交面对账（末节版本必须等于 VERSION）' }

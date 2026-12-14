@@ -1,5 +1,12 @@
 /**
- * WorldAxis engines/branch-tree.js (v2.153.0) — 多结局分支树（RX6）
+ * WorldAxis engines/branch-tree.js (v2.665.0) — 多结局分支树（RX6）
+ *
+ * v2.665.0+1（R355）加深：分叉点多了 `origin`（`player` / `world`）。
+ *   原来这棵树只记**玩家选过**的岔口，于是「世界自己走到岔口」这件事在树上是不可见的：
+ *   幕间推三个月、伏笔到期，世界其实已经到了必须决定「兑现 / 延后 / 作废」的位置，
+ *   而树上零节点 —— 那棵树只忠实记录了玩家，没记录世界。
+ *   现在 `fork({origin:'world'})` 能记这种岔口：它没有 `choice`（世界尚未裁定），
+ *   且与玩家分叉分开计数（`stat().world` / `stat().player`）。
  *
  * ── 它治什么（缺口）──────────────────────────────────────────
  *   本仓已经能把「另选一条路」预演出来（`rehearsal.preview` / `checkPreview` / `apply`），
@@ -157,6 +164,11 @@
 
     const rec = { id: id, round: isFinite(round) ? Math.floor(round) : 0, at: at, prompt: prompt,
       options: options, parent: parent, choice: n.choice ? clean(n.choice, 80) : '',
+      // 「这一岔是谁走的」：玩家选的，还是**世界自己长出来的**（幕间结算里伏笔到期即岔口）。
+      // 为什么必须分记：两种分叉的裁定方不同 —— 玩家分叉有 choice，世界分叉暂时没有；
+      // 混在一本账里，树上就分不清「我选的」和「世界走到这里的」。
+      origin: (n.origin === 'world') ? 'world' : 'player',
+      source: clean(n.source, 40),
       previewId: (preview && preview.ok) ? preview.id : '',
       previewReason: (preview && preview.ok) ? '' : ((preview && preview.reason) || 'no-preview'),
       comparable: comparable };
@@ -208,7 +220,9 @@
     cur.forEach(function (x) { if (x && x.id) ids[x.id] = x; });
     const nodes = cur.filter(function (x) { return x && x.id; }).map(function (x) {
       return { id: x.id, round: x.round, label: x.prompt, options: (x.options || []).length,
-        choice: x.choice || '', preview: !!x.previewId };
+        choice: x.choice || '', preview: !!x.previewId,
+        // 缺这个字段的老记录一律读作 player：历史里没有「世界自长」这种形态。
+        origin: (x.origin === 'world') ? 'world' : 'player' };
     });
     const edges = [];
     let dangling = 0;
@@ -291,6 +305,9 @@
     return { enabled: !!cfg.enabled, nodes: cur.length, roots: cur.filter(function (x) { return x && !x.parent; }).length,
       withChoice: cur.filter(function (x) { return x && x.choice; }).length,
       withPreview: cur.filter(function (x) { return x && x.previewId; }).length,
+      // 两种分叉分开报：`world` = 世界自己长出来的（幕间里伏笔到期），`player` = 玩家选的。
+      world: cur.filter(function (x) { return x && x.origin === 'world'; }).length,
+      player: cur.filter(function (x) { return x && x.origin !== 'world'; }).length,
       forks: _stat.forks, refused: _stat.refused, lastReason: _stat.lastReason,
       caps: { maxNodes: cfg.maxNodes, maxOptions: cfg.maxOptions },
       faults: Object.assign({}, _stat.faults) };
@@ -303,5 +320,5 @@
     setSettings: function (patch) { return saveSettings(Object.assign(settings(), patch || {})); },
     fork: fork, choose: choose, tree: tree, compare: compare, replay: replay, stat: stat, reset: reset
   };
-  if (typeof WA.registerModule === 'function') WA.registerModule('engines/branch-tree.js', { kind: 'engine', ver: '2.153.0' });
+  if (typeof WA.registerModule === 'function') WA.registerModule('engines/branch-tree.js', { kind: 'engine', ver: '2.665.0' });
 })();

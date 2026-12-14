@@ -20,6 +20,8 @@
   const CAP_SNAPSHOTS = 12; // v2.35.0: 平行世界子树快照环形（不含设置）
   const INJECT_MODULE_SHOW = 5;  // 注入块事件条数上限
   const AUTO_MODES = ['manual', 'per_turn', 'every_n', 'dice'];
+  /** 幕间天数累计到多少，就算「该重新推演了」（只用于报 due，不折算推演次数）。 */
+  const AGE_DUE_DAYS = 7;
   const LS_KEY = 'worldaxis_parallel_settings_v1';
   const PW_DEF = { enabled: true, autoMode: 'manual', autoInterval: 5, diceEnabled: false, detailLevel: 'normal' };
   const PW_BOUNDS = { autoInterval: [1, 50] };
@@ -297,7 +299,19 @@
             res = (r2 && r2.ok)
               ? { ok: true, reason: reason, modules: (parsed.modules || []).length, npcs: (parsed.npcs || []).length }
               : { ok: false, reason: 'store-' + String((r2 && r2.error) || '?') };
-            if (res.ok) { __stat.advances++; WA.log('info', '平行世界推进（' + reason + '）：模块' + res.modules + ' / NPC' + res.npcs); }
+            if (res.ok) {
+              __stat.advances++;
+              WA.log('info', '平行世界推进（' + reason + '）：模块' + res.modules + ' / NPC' + res.npcs);
+              // 推演成功 ⇒「已经过去但还没推演」的天数清零。不清的话 `due` 会永远为真：
+              //   那是**假读数**，比不报更坏（它会让「该推演了」这条提示失效）。
+              try {
+                if (WA.store && typeof WA.store.transact === 'function') {
+                  WA.store.transact(function (draft) {
+                    if (draft.parallelWorld) draft.parallelWorld.agedDays = 0;
+                  }, 'parallelWorld:age-reset');
+                }
+              } catch (e) { /* 清零失败不影响本次推演结果 */ }
+            }
           } else { res = { ok: false, reason: 'empty-response' }; }
         } else { res = { ok: false, reason: 'bad-response' }; }
       } catch (e) {
@@ -312,6 +326,42 @@
       }
       return res;
     })();
+  }
+
+  // ── 幕间推进：让平行世界跟着世界时间一起走（本函数**不调模型**）──────────────
+  //   问题具体长这样：`advance()` 要 `apiRouter.call('inference')`，而幕间结算里没有模型
+  //   可用；于是玩家停三个月回来，主线账目都动了（债生息、伤恶化、伏笔到期），
+  //   平行世界的钟却还停在离开那一刻 —— **世界自己转的时候，别处是静止的**。
+  //   治法不是「让幕间去调模型」（那会把结算变成一次生成），而是先只推进**时间轴**：
+  //   `agedDays` 累加「已经过去但还没重新推演」的天数；到 `AGE_DUE_DAYS` 就报 `due`，
+  //   由调用方（面板 / 幕间摘要 / 下一次自动推演）决定何时真去推。
+  //   三条纪律：
+  //     ① **零天一个字节都不写**（与 interlude-tick 的「零天必零变化」同一条）；
+  //     ② **不把天数折算成推演次数**：天数就是天数，推演频次是模型侧的事，本模块不臆造换算；
+  //     ③ 成功推演后由 `advance()` 把计数清零 —— 否则 `due` 永远为真，那就是假读数。
+  function agedDaysNow() {
+    //   **直接读账**，不经 `pwState()`：那个函数是给面板/快照用的白名单投影（只投影
+    //   clock/npcs/relations/modules/round），新加的 `agedDays` 不在里面。用投影读数
+    //   会得到一个恒为 0 的「看起来正常」的值 —— 本锁 A2~A5 就是这么先红出来的。
+    let s = null;
+    try { s = WA.store.get(); } catch (e) { s = null; }
+    const pw = s && s.parallelWorld;
+    return Math.max(0, Math.floor(Number(pw && pw.agedDays) || 0));
+  }
+  function ageBy(days) {
+    const cfg = effSettings();
+    if (!cfg.enabled) return { ok: false, reason: 'disabled' };
+    const d = Math.max(0, Math.floor(Number(days) || 0));
+    if (!d) return { ok: true, reason: 'zero-days', days: 0, agedDays: agedDaysNow(), due: false, threshold: AGE_DUE_DAYS };
+    if (!WA.store || typeof WA.store.transact !== 'function') return { ok: false, reason: 'store-absent' };
+    const r = WA.store.transact(function (draft) {
+      draft.parallelWorld = draft.parallelWorld || { clock: '', npcs: [], relations: [], modules: [], round: 0 };
+      const pw = draft.parallelWorld;
+      pw.agedDays = Math.max(0, Math.floor(Number(pw.agedDays) || 0)) + d;
+    }, 'parallelWorld:age');
+    if (r && r.ok === false) return { ok: false, reason: 'store-' + String(r.error || '?') };
+    const aged = agedDaysNow();
+    return { ok: true, reason: 'aged', days: d, agedDays: aged, due: aged >= AGE_DUE_DAYS, threshold: AGE_DUE_DAYS };
   }
 
   // ── 手动编辑（面板录入，不走推演）──
@@ -367,10 +417,11 @@
       return saveSettings(WA.settingsBus ? WA.settingsBus.normalize(__PWR, next) : next);
     },
     buildPrompt: buildPrompt, buildParallelBlock: buildParallelBlock,
-    advance: advance, addNpc: addNpc, removeNpc: removeNpc, dropModule: dropModule,
+    advance: advance, ageBy: ageBy, AGE_DUE_DAYS: AGE_DUE_DAYS,
+    addNpc: addNpc, removeNpc: removeNpc, dropModule: dropModule,
     saveSnapshot: saveSnapshot, listSnapshots: listSnapshots, restoreSnapshot: restoreSnapshot, dropSnapshot: dropSnapshot,
     shouldAuto: shouldAuto, state: pwState,
-    stat() { return { running: running, advances: __stat.advances, failed: __stat.failed, notConfigured: __stat.notConfigured, lastAt: __stat.lastAt, lastErr: __stat.lastErr }; }
+    stat() { const aged = agedDaysNow(); return { running: running, advances: __stat.advances, failed: __stat.failed, notConfigured: __stat.notConfigured, lastAt: __stat.lastAt, lastErr: __stat.lastErr, agedDays: aged, due: aged >= AGE_DUE_DAYS, threshold: AGE_DUE_DAYS }; }
   };
   try { WA.__settingsRegs = (WA.__settingsRegs || []).concat([__PWR]); } catch (e) {}
 

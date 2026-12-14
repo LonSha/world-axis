@@ -1,5 +1,15 @@
 /**
- * WorldAxis engines/interlude-tick.js (v2.648.0) — EXV37-17 休止期世界推进
+ * WorldAxis engines/interlude-tick.js (v2.665.0) — EXV37-17 休止期世界推进
+ *
+ * v2.665.0+1（R355）加深：源从 3 台变成 5 台 —— 多出 `parallel-world` 与 `branch-tree`。
+ *   原来幕间只结「主线自己的账」（债生息 / 伤恶化 / 伏笔到期），于是玩家停三个月回来：
+ *   主线的账全动了，而**别处**（平行世界）停在离开那一刻、**世界线**上一个岔口都没长。
+ *   「世界自己转」如果只有主线转，那它是半台机器。第 4、5 个源补上这两面：
+ *     · `parallel-world`：只推时间轴（`ageBy` 不调模型；到阈值在 `gaps` 里点名
+ *       `due-inference` —— 幕间结账里不许插一次生成，否则结算变得不可复现）；
+ *     · `branch-tree`：伏笔到期 = 世界自己走到岔口 ⇒ 登记一格 `origin:'world'` 的分叉
+ *       （三条走法待裁定、**不给 choice**），与玩家分叉分开计数。
+ *   三条纪律照旧：零天一个源都不碰、不臆造换算、每条变化都能追到源。
  *
  * ── 它治什么（缺口）──────────────────────────────────────────────
  *   `interlude` 只提供「幕间」这个容器（open/line/close），**幕间里世界是静止的**：
@@ -22,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VER = '2.648.0';
+  const VER = '2.665.0';
 
   const LS_KEY = 'worldaxis_interlude_tick_settings_v1';
   const DEF = { enabled: true, maxDays: 3650, maxChanges: 40 };
@@ -95,6 +105,64 @@
     });
   }
 
+  /** 平行世界：只推**时间轴**（`ageBy` 不调模型），并把「该重新推演了」如实列成缺口。 */
+  //   为什么这里不调 `parallelWorld.advance()`：那是**一次生成**（走 apiRouter）。
+  //   幕间结算是「把已经过去的时间结账」，在里面插一次生成会让结算变成不可复现的生成调用。
+  //   所以分工是：幕间只让平行世界的**时间**跟着走（`agedDays` 累加、到阈值报 due），
+  //   真去推演仍由 after 链 / 面板在**有模型的时候**触发。
+  function tickParallel(days, changes, gaps, cap) {
+    const PW = WA.parallelWorld;
+    if (!PW || typeof PW.ageBy !== 'function') { gaps.push({ source: 'parallel-world', reason: 'absent' }); return; }
+    let r = null;
+    try { r = PW.ageBy(days); } catch (e) { r = null; }
+    if (!r || r.ok !== true) { gaps.push({ source: 'parallel-world', reason: (r && r.reason) || 'threw' }); return; }
+    if (!r.days) return;   // 零天不写（ageBy 自己也不会写，这里再守一道）
+    push(changes, { source: 'parallel-world', kind: 'clock', id: 'parallel',
+      text: '平行世界时间前进 ' + r.days + ' 天（累计未推演 ' + r.agedDays + ' 天，阈值 ' + r.threshold + '）' }, cap);
+    if (r.due) {
+      gaps.push({ source: 'parallel-world', reason: 'due-inference',
+        agedDays: r.agedDays, threshold: r.threshold });
+    }
+  }
+
+  /**
+   * 世界线：世界自己走到了岔口 ⇒ 在分支树上留一格（`origin: 'world'`）。
+   *
+   * 只在**伏笔到期**时登记：伏笔到期正是「世界到了必须决定兑现 / 延后 / 作废」的那一刻，
+   * 这是世界自运转里最像分叉的事件；而它又不是玩家选出来的，所以必须与玩家分叉分开记。
+   * 纪律：① 一次 tick 至多登记一条（防刷满分支树）；② 分支树关着 ⇒ 进 gaps 点名，不静默；
+   *      ③ 选项固定三条且**不给 choice** —— 世界还没裁定，先不许假装它落了子。
+   */
+  const WORLD_FORK_OPTIONS = ['兑现', '延后', '作废'];
+  function tickWorldFork(at, changes, gaps, cap) {
+    const BT = WA.branchTree;
+    if (!BT || typeof BT.fork !== 'function') { gaps.push({ source: 'branch-tree', reason: 'absent' }); return; }
+    // 摘要已满 ⇒ 先不登记：否则「树上多了一格、摘要里看不见」——变化被吞掉比不登记更坏。
+    if (changes.length >= cap) { gaps.push({ source: 'branch-tree', reason: 'capped' }); return; }
+    const due = changes.filter(function (c) { return c.source === 'payoff-deadline' && c.kind === 'overdue'; });
+    if (!due.length) return;   // 没有岔口就不登记（空登记会让树长出假节点）
+    const seed = due[0];
+    // 去重键用**伏笔 id**，不用整段文本：文本里带着「已逾期 N 天」，天数一变就被当成新岔口。
+    const key = '伏笔到期[' + clean(seed.id, 40) + ']';
+    const label = key + '：' + clean(seed.text, 100);
+    // 去重：同一个伏笔在**每一次**幕间结算里都会「仍然到期」，不去重就会每推一天长一格 ——
+    //   那不是「世界又分叉了」，那是同一件事被记了 N 次。
+    let seen = false;
+    try {
+      const t = (typeof BT.tree === 'function') ? BT.tree() : null;
+      seen = !!(t && Array.isArray(t.nodes) && t.nodes.some(function (n) { return n && String(n.label || '').indexOf(key) === 0; }));
+    } catch (e) { seen = false; }
+    if (seen) { gaps.push({ source: 'branch-tree', reason: 'already-noted' }); return; }
+    let r = null;
+    try {
+      r = BT.fork({ prompt: label, options: WORLD_FORK_OPTIONS.slice(),
+        origin: 'world', source: 'interlude-tick' });
+    } catch (e) { r = null; }
+    if (!r || r.ok !== true) { gaps.push({ source: 'branch-tree', reason: (r && r.reason) || 'threw' }); return; }
+    push(changes, { source: 'branch-tree', kind: 'world-fork', id: r.id,
+      text: '世界自己走到一个岔口：' + clean(seed.text, 60) + ' ⇒ 三条走法待裁定（' + WORLD_FORK_OPTIONS.join(' / ') + '）' }, cap);
+  }
+
   /** 伏笔：只读 foreshadow 面的到期清单（催收发生在 payoff-deadline，本模块不重复判）。 */
   function tickPayoff(at, changes, gaps, cap) {
     const PD = WA.payoffDeadline;
@@ -142,6 +210,10 @@
     tickCredit(at, changes, gaps, cap);
     tickInjury(rounds, changes, gaps, cap);
     tickPayoff(at, changes, gaps, cap);
+    // 世界自运转的两个「跟着走」：平行世界的时间轴、世界线自己的岔口。
+    //   顺序有讲究：两者都依赖前面已经算出的变化（岔口就是从「伏笔到期」里长出来的）。
+    tickParallel(days, changes, gaps, cap);
+    tickWorldFork(at, changes, gaps, cap);
     const capped = changes.length >= cap;
     if (capped) stati.capped++;
 
@@ -151,7 +223,7 @@
     stati.lastReason = changes.length ? 'advanced' : 'idle';
     return { ok: true, reason: statesReason(changes, gaps), days: days, at: at, rounds: rounds,
       count: changes.length, changes: changes.slice(), gaps: gaps.slice(), capped: capped,
-      sources: ['credit-ledger', 'injury-state', 'payoff-deadline'] };
+      sources: ['credit-ledger', 'injury-state', 'payoff-deadline', 'parallel-world', 'branch-tree'] };
   }
   function statesReason(changes, gaps) {
     if (changes.length) return 'advanced';

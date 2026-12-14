@@ -10,9 +10,10 @@
 //   每条破坏都「恰中 1 次」。
 //
 // ── 判据分组 ───────────────────────────────────────────────────
-//   A 装载面：两个口 / 三个源名钉死 / 零 localStorage / 零天分支在源调用之前。
-//   D 引擎行为：零天零变化且零调用、利息、伤病（需要轮）、伏笔到期、缺口单列、reason 三档。
-//   E 边界：坏天数、坏轮数、disabled、三源全缺席。
+//   A 装载面：两个口 / **五个**源名钉死（R355 由三源扩到五源）/ 零 localStorage / 零天分支在源调用之前。
+//   D 引擎行为：零天零变化且零调用、利息、伤病（需要轮）、伏笔到期、缺口单列、reason 三档、
+//              平行世界时间轴跟着走、伏笔到期长世界岔口。
+//   E 边界：坏天数、坏轮数、disabled、三源全缺席（此时平行世界仍跟着走、且不登记空岔口）。
 //   N 负控制：零天不早返回 / 天数顶轮 / 无息编变化 / 吞 unmeasured / 变化丢源 / 结束时刻不换算。
 'use strict';
 const fs = require('fs');
@@ -30,8 +31,8 @@ console.log('=== v37-ex17-v2648: EXV37-17 休止期世界推进 ===');
 // ── A 装载面 ────────────────────────────────────────────────────
 a(SRC.indexOf('function tick(') >= 0 && SRC.indexOf('function summary(') >= 0,
   'A1: tick / summary 各有自己的口');
-a(SRC.indexOf("sources: ['credit-ledger', 'injury-state', 'payoff-deadline']") >= 0,
-  'A2: 三个源名钉死（摘要里的 source 只能是这三个，不许自由发挥）');
+a(SRC.indexOf("sources: ['credit-ledger', 'injury-state', 'payoff-deadline', 'parallel-world', 'branch-tree']") >= 0,
+  'A2: 五个源名钉死（R355：三源 → 五源，加「平行世界时间轴」与「世界线岔口」，仍不许自由发挥）');
 a(SRC.indexOf('localStorage') < 0,
   'A3: 零 localStorage（设置走 settingsBus）');
 {
@@ -185,9 +186,18 @@ function scene(opt) { return load(SRC, mkWA(opt)); }
 {
   const WA = scene({ noCredit: true, noInjury: true, noPayoff: true });
   const r = WA.interludeTick.tick({ days: 10, at: T0 });
-  a(r.ok === true && r.count === 0 && r.gaps.length === 3
-    && r.gaps.map(function (g) { return g.source; }).join(',') === 'credit-ledger,injury-state,payoff-deadline',
-    'E4: 三个源全缺席 ⇒ 仍 ok，但三条缺口逐条点名（不静默报「世界没变化」）');
+  a(r.ok === true && r.gaps.slice(0, 3).map(function (g) { return g.source; }).join(',') === 'credit-ledger,injury-state,payoff-deadline',
+    'E4: 三源全缺席 ⇒ 仍 ok，但三条缺口逐条点名（不静默报「世界没变化」）');
+  // R355 的两向：主线三源缺席时，平行世界**要么照样跟着走、要么被点名缺席**——
+  //   两种都不许静默（本夹具的 scene 只装三台引擎，所以这里走的是「点名缺席」那一路；
+  //   真仓里平行世界在，走的是「clock 变化」那一路，两路由 tests/selfrun-worldline-v2665.js 覆盖）。
+  const hasPW = !!(WA.parallelWorld && typeof WA.parallelWorld.ageBy === 'function');
+  const pwChanges = r.changes.filter(function (c) { return c.source === 'parallel-world'; });
+  const pwGap = r.gaps.filter(function (g) { return g.source === 'parallel-world'; });
+  a(hasPW ? pwChanges.length === 1 : pwGap.length === 1,
+    'E4b: 平行世界在 ⇒ 时间轴前进一条；不在 ⇒ 缺口点名（两种都不许静默；实 hasPW=' + hasPW + '）');
+  a(!r.changes.some(function (c) { return c.source === 'branch-tree'; }),
+    'E4c: 没有到期伏笔 ⇒ 不登记世界岔口（不许长假节点）');
 }
 
 // ── N 负控制 ────────────────────────────────────────────────────

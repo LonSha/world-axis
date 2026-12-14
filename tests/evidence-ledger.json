@@ -3,15 +3,15 @@
   "version": "2.665.0",
   "versionKind": "product",
   "counts": {
-    "total": 892,
+    "total": 894,
     "verified": 28,
-    "wired": 807,
+    "wired": 809,
     "consumed": 8,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
     "headlessLock": 481,
-    "headlessScript": 378
+    "headlessScript": 380
   },
   "rows": [
     {
@@ -1791,7 +1791,7 @@
       "version": "2.665.0",
       "versionSource": "title",
       "fileAnchor": null,
-      "commit": null,
+      "commit": "27397c5e",
       "wired": {
         "form": "runLock",
         "line": 24746
@@ -11204,6 +11204,23 @@
       "acceptance": "wired"
     },
     {
+      "file": "tests/selfrun-worldline-v2665.js",
+      "sha": "86603b8c53b7",
+      "version": "2.665.0",
+      "versionSource": "title",
+      "fileAnchor": "2665",
+      "commit": null,
+      "wired": {
+        "form": "runLock",
+        "line": 24759
+      },
+      "consumedBy": [],
+      "env": "headless-script",
+      "runnable": false,
+      "runnableExports": [],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/session-v2119.js",
       "sha": "6bec5d4e554a",
       "version": "2.119.0",
@@ -13169,6 +13186,7 @@
         "tests/scenario-v71-v27-money-night-fire.js",
         "tests/scene-intent-v2542.js",
         "tests/self-running-world-v2657.js",
+        "tests/selfrun-worldline-v2665.js",
         "tests/session-v2119.js",
         "tests/settings-consumption-regression.js",
         "tests/settle-v2650.js",
@@ -14165,7 +14183,7 @@
     },
     {
       "file": "tests/v37-ex17-v2648.js",
-      "sha": "88041e94ec06",
+      "sha": "704d04b6bb03",
       "version": "2.648.0",
       "versionSource": "title",
       "fileAnchor": "2648",
@@ -17038,6 +17056,23 @@
       "wired": {
         "form": "runScript",
         "line": 22908
+      },
+      "consumedBy": [],
+      "env": "headless-script",
+      "runnable": false,
+      "runnableExports": [],
+      "acceptance": "wired"
+    },
+    {
+      "file": "tests/worldline-suite-tool.js",
+      "sha": "97e8a125efa7",
+      "version": "2.665.0",
+      "versionSource": "head",
+      "fileAnchor": null,
+      "commit": null,
+      "wired": {
+        "form": "runLock",
+        "line": 24754
       },
       "consumedBy": [],
       "env": "headless-script",
