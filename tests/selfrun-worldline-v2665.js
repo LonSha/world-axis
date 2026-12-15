@@ -161,6 +161,156 @@ function snapshotOf(WA) {
     && srcInter.indexOf('tickParallel(days, changes, gaps, cap);') >= 0,
     'D4 负控制：真源码里两处接线都在（读源码而不是读内存副本）');
 
+
+  // ══════════ E. 平行世界：高影响事件回灌主线（R358）══════════
+  console.log('\nE. backflow：把已经发生的 high/critical 搬回主线（不调模型）');
+  WA = boot();
+  A(!!(WA.parallelWorld && typeof WA.parallelWorld.backflow === 'function'),
+    'E0 真仓引擎里 backflow 存在（R358 新增的口）');
+
+  // E1 账上什么都没有 ⇒ 零条、零写
+  const b0 = snapshotOf(WA);
+  const r0 = WA.parallelWorld.backflow({ at: Date.now() });
+  A(r0.ok === true && r0.moved.length === 0 && snapshotOf(WA) === b0,
+    'E1 账上没有高影响事件 ⇒ moved 0 且一个字节都不写（零条不许编成「搬过了」）');
+
+  // E2 只有 high/critical 被搬，mid 一个都不动
+  const seedModules = function () {
+    WA.store.transact(function (d) {
+      d.parallelWorld = d.parallelWorld || { clock: '', npcs: [], relations: [], modules: [], round: 0 };
+      d.parallelWorld.modules = [
+        { id: 'pwmd_a', title: '老宅夜里塌了', impact_level: 'critical', perspective: '账房', detail: '压死了三个', at: 1 },
+        { id: 'pwmd_b', title: '米价翻倍', impact_level: 'high', perspective: '', detail: '', at: 2 },
+        { id: 'pwmd_c', title: '街口换了招牌', impact_level: 'mid', perspective: '掌柜', detail: '', at: 3 }
+      ];
+    }, 'test-seed-modules');
+  };
+  seedModules();
+  const r1 = WA.parallelWorld.backflow({ at: Date.now() });
+  const movedIds = r1.moved.map(function (m) { return m.id; }).sort().join(',');
+  A(r1.ok === true && movedIds === 'pwmd_a,pwmd_b',
+    'E2 只搬 high/critical：critical + high 各一条，mid 留在原地（实 ' + movedIds + '）',
+    JSON.stringify(r1.moved.map(function (m) { return m.id + ':' + m.impact_level; })));
+
+  // E3 一条只搬一次：再搬一次是零条（戳盖在模块自己身上，不新开第二份账）
+  const b1 = snapshotOf(WA);
+  const r2 = WA.parallelWorld.backflow({ at: Date.now() });
+  A(r2.moved.length === 0 && snapshotOf(WA) === b1,
+    'E3 同一条不搬第二次（moved 0、零写）—— 去重的戳在模块自己身上');
+
+  // E4 幕间真的带上了这一台：变化里有 backflow，年表里多出条目（注入面才叫「渗回主线」）
+  WA = boot();
+  seedModules();
+  const chro0 = ((WA.store.get() || {}).chronicle || []).length;
+  const tb = WA.interludeTick.tick({ days: 3, at: Date.now() });
+  const flows = tb.changes.filter(function (c) { return c.source === 'parallel-world' && c.kind === 'backflow'; });
+  const chro1 = ((WA.store.get() || {}).chronicle || []).length;
+  A(flows.length === 2 && chro1 === chro0 + 2 && tb.sources.indexOf('world-brief') >= 0,
+    'E4 幕间结算把两条高影响事件搬进年表（变化 2 条 / 年表 ' + chro0 + ' ⇒ ' + chro1 + '）',
+    JSON.stringify({ flows: flows.length, chro: [chro0, chro1], gaps: tb.gaps.map(function (g) { return g.source + ':' + g.reason; }) }));
+
+  // E5 关着 ⇒ 拒收且零写
+  WA.parallelWorld.setSettings({ enabled: false });
+  const b2 = snapshotOf(WA);
+  const r3 = WA.parallelWorld.backflow({ at: Date.now() });
+  A(r3.ok === false && r3.reason === 'disabled' && snapshotOf(WA) === b2,
+    'E5 关着：拒收（disabled）且一个字节都不写');
+  WA.parallelWorld.setSettings({ enabled: true });
+
+  // E6 负控制：搬运不许调模型（幕间里插一次生成会让结算不可复现）
+  const srcPW = fs.readFileSync(path.join(ROOT, 'engines/parallel-world.js'), 'utf8');
+  const bfBody = srcPW.slice(srcPW.indexOf('function backflow(o)'), srcPW.indexOf('const pw = WA.parallelWorld = {'));
+  A(bfBody.length > 200 && bfBody.indexOf('apiRouter') < 0 && bfBody.indexOf('advance(') < 0,
+    'E6 负控制：backflow 函数体内零 apiRouter / 零 advance —— 它只搬，不生成');
+
+  // ══════════ F. 世界线：世界自己把岔口走完（裁定闭环，R358）══════════
+  console.log('\nF. 世界岔口的裁定闭环（规则来源 = causal.endingsTree，不新造打分）');
+  WA = boot();
+  const realCausal = WA.causal;
+  const mkWorldFork = function (seed) {
+    return WA.branchTree.fork({ prompt: '伏笔到期[' + seed + ']：测试用岔口',
+      options: ['兑现', '延后', '作废'], origin: 'world', source: 'test' });
+  };
+
+  // F1 待裁的岔口被走完一次（choice 落在三条词表里）
+  const fk1 = mkWorldFork('fs-a');
+  WA.causal = { endingsTree: function () { return { ok: true, roots: 0, leaves: [], blocked: 0 }; } };
+  const tr1 = WA.interludeTick.tick({ days: 1, at: Date.now() });
+  WA.causal = realCausal;
+  const n1 = (WA.branchTree.tree().nodes || []).filter(function (n) { return n.id === fk1.id; })[0];
+  const ch1 = tr1.changes.filter(function (c) { return c.source === 'branch-tree' && c.kind === 'world-choice'; });
+  A(!!n1 && n1.choice !== '' && ['兑现', '延后', '作废'].indexOf(n1.choice) >= 0 && ch1.length === 1,
+    'F1 一 tick 之后那格有了 choice（实 ' + (n1 && n1.choice) + '），摘要里一条 world-choice');
+
+  // F2 零在途链 ⇒ 作废（世界没有下文）
+  const fk2 = mkWorldFork('fs-b');
+  WA.causal = { endingsTree: function () { return { ok: true, roots: 0, leaves: [], blocked: 0 }; } };
+  WA.interludeTick.tick({ days: 1, at: Date.now() });
+  WA.causal = realCausal;
+  const n2 = (WA.branchTree.tree().nodes || []).filter(function (x) { return x.id === fk2.id; })[0];
+  A(!!n2 && n2.choice === '作废', 'F2 causal 现场零在途链 ⇒ 世界判「作废」（实 ' + (n2 && n2.choice) + '）');
+
+  // F3 有链被阻断 ⇒ 延后（世界自己还卡着）
+  const fk3 = mkWorldFork('fs-c');
+  WA.causal = { endingsTree: function () {
+    return { ok: true, roots: 1, blocked: 1, leaves: [{ id: 'cs_1', reachable: ['cancelled'], blocked: true }] };
+  } };
+  WA.interludeTick.tick({ days: 1, at: Date.now() });
+  WA.causal = realCausal;
+  const n3 = (WA.branchTree.tree().nodes || []).filter(function (x) { return x.id === fk3.id; })[0];
+  A(!!n3 && n3.choice === '延后', 'F3 causal 说这条链 blocked ⇒ 世界判「延后」（实 ' + (n3 && n3.choice) + '）');
+
+  // F4 有在途链、零阻断 ⇒ 兑现（世界能走完）
+  const fk4 = mkWorldFork('fs-d');
+  WA.causal = { endingsTree: function () {
+    return { ok: true, roots: 1, blocked: 0, leaves: [{ id: 'cs_2', reachable: ['cancelled', 'settled'], blocked: false }] };
+  } };
+  WA.interludeTick.tick({ days: 1, at: Date.now() });
+  WA.causal = realCausal;
+  const n4 = (WA.branchTree.tree().nodes || []).filter(function (x) { return x.id === fk4.id; })[0];
+  A(!!n4 && n4.choice === '兑现', 'F4 causal 说可达 settled ⇒ 世界判「兑现」（实 ' + (n4 && n4.choice) + '）');
+
+  // F5 一 tick 至多裁一条（两格待裁 ⇒ 还剩一格空 choice）
+  const fk5 = mkWorldFork('fs-e');
+  const fk6 = mkWorldFork('fs-f');
+  WA.causal = { endingsTree: function () { return { ok: true, roots: 0, leaves: [], blocked: 0 }; } };
+  WA.interludeTick.tick({ days: 1, at: Date.now() });
+  WA.causal = realCausal;
+  const nodes5 = WA.branchTree.tree().nodes || [];
+  const left = [fk5, fk6].map(function (k) {
+    return (nodes5.filter(function (x) { return x.id === k.id; })[0] || {}).choice;
+  });
+  A(left.filter(function (c) { return c === ''; }).length === 1,
+    'F5 一 tick 只裁一条（两格里只剩一格待裁，实 ' + JSON.stringify(left) + '）');
+
+  // F6 本趟刚长出来的不裁：先结旧账、再走新路（顺序不是随口定的）
+  WA = boot();
+  const realPD2 = WA.payoffDeadline;
+  WA.payoffDeadline = { overdue: function () { return { ok: true, rows: [{ id: 'fs-new', title: '新房契', daysOver: 3 }], unmeasuredCount: 0 }; } };
+  const tf = WA.interludeTick.tick({ days: 1, at: Date.now() });
+  WA.payoffDeadline = realPD2;
+  const newNode = (WA.branchTree.tree().nodes || [])[0] || null;
+  A(tf.changes.some(function (c) { return c.kind === 'world-fork'; })
+    && !!newNode && newNode.origin === 'world' && newNode.choice === '',
+    'F6 本趟新长出来的岔口**不给 choice**（刚走到岔口就自己走完，那是过场不是分叉）',
+    JSON.stringify(newNode));
+
+  // F7 causal 缺席 ⇒ 点名而不是静默，且不落子
+  const fk7 = mkWorldFork('fs-g');
+  WA.causal = {};   // 空对象 ≈ 本环境没有这个引擎：宁可「口不在」，也不把别的源一起弄崩
+  const tr7 = WA.interludeTick.tick({ days: 1, at: Date.now() });
+  WA.causal = realCausal;
+  const n7 = (WA.branchTree.tree().nodes || []).filter(function (x) { return x.id === fk7.id; })[0];
+  const g7 = tr7.gaps.filter(function (g) { return g.source === 'causal' && g.reason === 'absent'; });
+  A(g7.length === 1 && !!n7 && n7.choice === '',
+    'F7 causal 缺席：点名 `causal:absent`，那格保持未裁（不静默、也不瞎裁）');
+
+  // F8 负控制：读的是真源码里的顺序（裁定在长岔口之前）
+  const srcInter2 = fs.readFileSync(path.join(ROOT, 'engines/interlude-tick.js'), 'utf8');
+  A(srcInter2.indexOf('tickWorldResolve(at, changes, gaps, cap);') > 0
+    && srcInter2.indexOf('tickWorldResolve(at, changes, gaps, cap);') < srcInter2.indexOf('tickWorldFork(at, changes, gaps, cap);'),
+    'F8 负控制：真源码里 tickWorldResolve 在 tickWorldFork **之前**（先结旧账再走新路）');
+
   console.log('\nSELFRUN-WORLDLINE-V2665: ' + (fail ? 'FAIL ' + fail + '/' + (pass + fail) : 'pass (' + pass + ')'));
   process.exitCode = fail ? 1 : 0;
 })();

@@ -8312,7 +8312,7 @@
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
       "src": "engines/interlude-tick.js",
       "refs": 0,
-      "tref": 31,
+      "tref": 39,
       "own": 6
     },
     "interop.probePartner": {

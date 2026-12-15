@@ -400,6 +400,53 @@
     return (r && r.ok) ? { ok: true } : { ok: false, reason: 'none' };
   }
 
+  // ── 幕间回灌：把**已经躺在账上的**高影响事件搬回主线（本函数**不调模型**）──────
+  //   缺口长这样：`advance()` 拿回来的 high/critical 事件只在注入块里露一眼
+  //   （`buildParallelBlock`，位置 after_last_user、depth 3）。玩家停三个月回来，
+  //   「别处发生的事」**一条都没进过主线的账** —— 它只活在那一次注入里，下一句话就散了。
+  //   治法：幕间结算时把已经存在的高影响事件**搬**进年表（`WA.worldBrief.record`）。
+  //   搬运不是生成：一条都不新造，只把存在的东西换个地方登记，所以结算仍然可复现
+  //   （与 `ageBy` 同一条纪律：幕间里不许插一次生成）。
+  //   三条纪律：
+  //     ① **零条不写盘**：没有可搬的就一个字节都不动（返回 `moved: []`，不返回一个理由
+  //        假装「搬过了」—— 读数里的零必须真的是零）；
+  //     ② **一条只搬一次**：盖戳盖在**模块自己身上**（`backflowedAt`），不新开容器 ——
+  //        新容器要配 cap、配 evict、配边界判据，一个字段能表达的别开一张表；
+  //     ③ 读不到账就如实拒收（`store-absent`），不拿空数组冒充「没有事」。
+  function backflow(o) {
+    const cfg = effSettings();
+    if (!cfg.enabled) return { ok: false, reason: 'disabled' };
+    const opt = o || {};
+    const min = IMPACTS.indexOf(opt.min) >= 0 ? opt.min : INJECT_MIN_IMPACT;
+    const cap = Math.max(1, Math.min(8, Math.floor(Number(opt.cap) || 4)));
+    const at = Number.isFinite(opt.at) ? Number(opt.at) : clockNow('parallel');
+    let st = null;
+    try { st = (WA.store && typeof WA.store.get === 'function') ? WA.store.get() : null; } catch (e) { st = null; }
+    if (!st || typeof st !== 'object' || !WA.store || typeof WA.store.transact !== 'function') {
+      return { ok: false, reason: 'store-absent' };
+    }
+    const pws = st.parallelWorld || {};
+    const mods = Array.isArray(pws.modules) ? pws.modules : [];
+    const hot = mods.filter(function (m) {
+      return m && m.id && !m.backflowedAt && IMPACTS.indexOf(m.impact_level) >= IMPACTS.indexOf(min);
+    }).slice(-cap);
+    if (!hot.length) {
+      return { ok: true, min: min, at: at, scanned: mods.length, moved: [] };
+    }
+    const ids = {};
+    hot.forEach(function (m) { ids[m.id] = true; });
+    const w = WA.store.transact(function (draft) {
+      draft.parallelWorld = draft.parallelWorld || { clock: '', npcs: [], relations: [], modules: [], round: 0 };
+      (draft.parallelWorld.modules || []).forEach(function (m) { if (m && ids[m.id]) m.backflowedAt = at; });
+    }, 'parallelWorld:backflow');
+    if (w && w.ok === false) return { ok: false, reason: 'store-' + String(w.error || '?') };
+    return { ok: true, min: min, at: at, scanned: mods.length,
+      moved: hot.map(function (m) {
+        return { id: m.id, title: String(m.title || ''), impact_level: m.impact_level,
+          perspective: String(m.perspective || ''), detail: String(m.detail || '') };
+      }) };
+  }
+
   const pw = WA.parallelWorld = {
     IMPACTS: IMPACTS, IMPACT_LABEL: IMPACT_LABEL, INJECT_MIN_IMPACT: INJECT_MIN_IMPACT,
     CAP_NPCS: CAP_NPCS, CAP_RELATIONS: CAP_RELATIONS, CAP_MODULES: CAP_MODULES, CAP_SNAPSHOTS: CAP_SNAPSHOTS,
@@ -418,6 +465,7 @@
     },
     buildPrompt: buildPrompt, buildParallelBlock: buildParallelBlock,
     advance: advance, ageBy: ageBy, AGE_DUE_DAYS: AGE_DUE_DAYS,
+    backflow: backflow,
     addNpc: addNpc, removeNpc: removeNpc, dropModule: dropModule,
     saveSnapshot: saveSnapshot, listSnapshots: listSnapshots, restoreSnapshot: restoreSnapshot, dropSnapshot: dropSnapshot,
     shouldAuto: shouldAuto, state: pwState,

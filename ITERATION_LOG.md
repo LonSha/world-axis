@@ -14088,3 +14088,37 @@ D3 不带开关必须残留（保留上一趟的角色，实测为真）、D4 �
 教训与第四节同型但更进一步：上一次是「我的口径比结论先错」，这一次是「我的根因比现象晚到」。
 `non-idempotent` 这种词描述的是**观察到的行为**，不是解释；写进台账的根因若没被一次实验
 验证过，它就只是一句听起来更像解释的描述。
+
+
+## R359 · 世界自运转的后半台：平行世界回灌 + 世界岔口裁定闭环（候选 A/B）
+
+R355 把平行世界与世界线挂进了幕间结算，但只挂了半台：**时间走了、事情没渗回来**，
+**岔口长出来了、世界自己不裁**。本批把这两半补完（`NEXT_PLAN.md` 的候选 A / B）。
+
+**A · 平行世界的高影响事件回灌主线（不调模型）**
+- `engines/parallel-world.js` 新增 `backflow({min, cap, at})`：把账上**已经存在的**
+  high/critical 事件（`modules` 里 `impact_level >= INJECT_MIN_IMPACT`）搬出来；
+  mid/low 一个都不动。零条 ⇒ 零写（返回 `moved: []`，不编一个「搬过了」）。
+- 去重戳记盖在**模块自己身上**（`backflowedAt`），不新开容器 —— 新容器要配 cap / evict /
+  边界判据，一个字段能表达的别开一张表。一条只搬一次。
+- `engines/interlude-tick.js` 新增 `tickParallelBackflow`：把搬出来的每一条同时写进
+  `changes`（`kind:'backflow'`）与年表（`WA.worldBrief.record`）—— 年表是**注入面**的真源，
+  只进 changes 数组等于只活在这一趟摘要里。年表拒收要点名（`world-brief:<reason>`）。
+- 落账时刻取 `min(结算时刻, now)`：年表不收「还没发生」的条目（它自己的 `not-happened` 纪律）。
+
+**B · 世界岔口的裁定闭环（规则来源 = `causal.endingsTree`）**
+- `tickWorldResolve`：**每 tick 至多裁一条**，且**只裁上一趟之前就长出来的**那一格
+  （顺序：`tickWorldResolve` 在 `tickWorldFork` 之前 —— 刚走到岔口就自己走完，那是过场不是分叉）。
+- 规则表全落在**已有读数**上，一个新权重都没加：
+  找到对应在途链（链 id 含伏笔 id）时按它的 `reachable/blocked` 判；找不到时按整棵树的
+  `roots === 0 ⇒ 作废` / `blocked > 0 ⇒ 延后` / 其余 `⇒ 兑现`。
+- 「分支树关着」只由 `tickWorldFork` 一个点播报：一轮里同一句 `branch-tree:disabled`
+  出现两遍，读起来像出了两个问题（D3 当场逮到，判据没动，改的是我的播报点）。
+
+**判据**：`tests/selfrun-worldline-v2665.js` 18 → **33 项**（E 组 7 条回灌两向、F 组 8 条裁定两向）；
+世界线/平行世界套件 10/10 · **725 判据**（原 710）。
+**跟位**：`tests/inventory-readings.json` refs 16593 → 16599 / members 7986 → 7987（新增 6 处引用
++ 1 个新成员，逐条可核）；`dead-export` 账本 tref 31 → 39（`--update` 后补回被它冲掉的
+`versionKind: product` —— 这是本仓记过的固化坑，又踩了一次）。
+**门禁**：`release-gate` 24/24 绿（471.4s）；`contract-scan` 契约漂移 0；`reject-code-gate`
+2174 码全部有归属（本批**没新增一个 reason 字面量**：回灌与裁定的失败一律复用既有码）。

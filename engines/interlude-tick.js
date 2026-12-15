@@ -125,6 +125,116 @@
     }
   }
 
+  /** 平行世界：把**已经发生**的高影响事件渗回主线（`backflow` 不调模型、不新造事实）。 */
+  //   与 `tickParallel` 的分工：那一台只让**时间轴**走（到阈值点 `due-inference`），
+  //   这一台把「别处已经发生、且影响够大」的事搬进年表 —— 于是玩家回来后的**下一次注入**
+  //   里就有后果了，不必等玩家再发一句话把世界叫醒（这正是 R355 那句「只转了半台机器」的
+  //   后半台：时间走了、事情也真的渗回来了）。
+  //   纪律：一条只搬一次（去重的戳记在 `parallel-world` 自己的 `backflowedAt` 上，这里不记第二份账）；
+  //   零条不编变化；年表拒收要**点名**（`world-brief:<reason>`），不静默当搬过。
+  const IMPACT_WORD = { high: '重大', critical: '致命' };
+  const IMPACT_OWNER = '平行世界';
+  function tickParallelBackflow(at, changes, gaps, cap) {
+    //   ⚠ 这里**不用局部别名**：`dead-export` 的静态归因只认 `parallelWorld.backflow` 这种
+    //   「命名空间.成员」形态；写成 `PW.backflow(...)` 会被判成「仅测试引用」，产品侧看起来零消费
+    //   —— 而那正是本仓最忌的「同一件事在读数上同形」。（`ageBy` 那边就是历史遗留的一例。）
+    if (!WA.parallelWorld || typeof WA.parallelWorld.backflow !== 'function') {
+      gaps.push({ source: 'parallel-world', reason: 'absent' }); return;
+    }
+    if (changes.length >= cap) { gaps.push({ source: 'parallel-world', reason: 'capped' }); return; }
+    const stamp = Math.min(at, clockNow());   // 年表不收「还没发生」的条目；搬运发生在玩家回来那一刻
+    let r = null;
+    try { r = WA.parallelWorld.backflow({ at: stamp, cap: Math.max(1, Math.min(4, cap - changes.length)) }); } catch (e) { r = null; }
+    if (!r || r.ok !== true) { gaps.push({ source: 'parallel-world', reason: (r && r.reason) || 'threw' }); return; }
+    const moved = Array.isArray(r.moved) ? r.moved : [];
+    if (!moved.length) return;
+    const WB = WA.worldBrief;
+    if (!WB || typeof WB.record !== 'function') { gaps.push({ source: 'world-brief', reason: 'absent' }); return; }
+    moved.forEach(function (m) {
+      const text = '别处发生的事：' + clean(m.title, 40)
+        + '（' + (IMPACT_WORD[m.impact_level] || '重大') + '）'
+        + (m.perspective ? '〔' + clean(m.perspective, 20) + '视角〕' : '')
+        + (m.detail ? '：' + clean(m.detail, 60) : '');
+      push(changes, { source: 'parallel-world', kind: 'backflow', id: m.id, text: text }, cap);
+      // 年表是**注入面**的真源：搬进去才算真渗回主线；只进 changes 数组等于只活在这一趟摘要里。
+      let w = null;
+      try { w = WB.record({ owner: clean(m.perspective, 40) || IMPACT_OWNER, text: text, at: stamp }); } catch (e) { w = null; }
+      if (!w || w.ok !== true) gaps.push({ source: 'world-brief', reason: (w && w.reason) || 'threw' });
+    });
+  }
+
+  /**
+   * 世界线：把**已经长出来的**世界岔口走完（裁定闭环）。
+   *
+   * v2.665.0+1（R358）加深：R355 只让世界走到岔口（登记一格 `origin:'world'`、不给 choice），
+   * 于是世界线永远停在「三条走法待裁定」—— 玩家不去点，这条线就**永远长不完**。
+   * 现在世界自己裁：**每 tick 至多裁一条**，且只裁「上一趟之前就长出来的」那一格
+   * （本趟刚长出来的留到下一趟 —— 刚走到岔口就自己走完，那不是分叉，是过场）。
+   *
+   * ── 规则来源（不能凭感觉）────────────────────────────────────────
+   *   唯一输入是 `WA.causal.endingsTree()` —— 那个口本来就是「从当前状态可达的终态集合」，
+   *   是**已有的判据**，本模块不新造任何打分或阈值：
+   *     · 找得到对应的在途链（链 id 含伏笔 id）：
+   *         可达 `settled` 且未 blocked ⇒ **兑现**（世界能把它走完）；
+   *         `blocked`（有因无果）      ⇒ **延后**（世界自己还卡着，先别落子）；
+   *         其余（无可达终态）          ⇒ **作废**。
+   *     · 找不到对应的在途链：拿整棵树的读数当分级依据 ——
+   *         `roots === 0`（世界一条在途链都没有）⇒ **作废**（这条岔口没有下文）；
+   *         `blocked > 0`（世界有链被卡住）        ⇒ **延后**；
+   *         其余（有在途链、零阻断）              ⇒ **兑现**。
+   *   三条走法全部落在「已有读数 → 现有词表」的映射上，一个权重都没加。
+   */
+  const WORLD_CHOICE_OF = { settle: '兑现', defer: '延后', drop: '作废' };
+  function tickWorldResolve(at, changes, gaps, cap) {
+    const BT = WA.branchTree;
+    if (!BT || typeof BT.choose !== 'function' || typeof BT.tree !== 'function') {
+      gaps.push({ source: 'branch-tree', reason: 'absent' }); return;
+    }
+    if (changes.length >= cap) { gaps.push({ source: 'branch-tree', reason: 'capped' }); return; }
+    let t = null;
+    try { t = BT.tree(); } catch (e) { t = null; }
+    if (!t || t.ok === false) {
+      //   「分支树关着」这件事**只由 `tickWorldFork` 一个点播报**：同一句 `branch-tree:disabled`
+      //   在一轮里出现两遍，读数看上去像出了两个问题，实际只有一个开关被关掉。这里的沉默
+      //   不是漏报 —— 关着的树上根本没有待裁的岔口，属于「无事可做」。其余不可用理由照报。
+      if (!t || t.reason !== 'disabled') gaps.push({ source: 'branch-tree', reason: (t && t.reason) || 'threw' });
+      return;
+    }
+    const pending = (t.nodes || []).filter(function (n) { return n && n.origin === 'world' && !n.choice; });
+    if (!pending.length) return;   // 没有待裁的岔口 ⇒ 一条都不碰（空裁定会让树长出假 choice）
+    const CA = WA.causal;
+    if (!CA || typeof CA.endingsTree !== 'function') { gaps.push({ source: 'causal', reason: 'absent' }); return; }
+    let et = null;
+    try { et = CA.endingsTree(); } catch (e) { et = null; }
+    if (!et || et.ok !== true) { gaps.push({ source: 'causal', reason: (et && et.reason) || 'threw' }); return; }
+    const leaves = Array.isArray(et.leaves) ? et.leaves : [];
+    const node = pending[0];
+    const seed = (String(node.label || '').match(/^伏笔到期\[([^\]]+)\]/) || [])[1] || '';
+    const hit = seed ? (leaves.filter(function (l) { return String(l.id || '').indexOf(seed) >= 0; })[0] || null) : null;
+    let kind = '', why = '';
+    if (hit) {
+      if (!hit.blocked && (hit.reachable || []).indexOf('settled') >= 0) {
+        kind = 'settle'; why = 'causal 说这条链可达 settled、未阻断';
+      } else if (hit.blocked) {
+        kind = 'defer'; why = 'causal 说这条链 blocked（有因无果）';
+      } else {
+        kind = 'drop'; why = 'causal 说这条链没有可达终态';
+      }
+    } else if (!leaves.length) {
+      kind = 'drop'; why = 'causal 现场零在途链，这条岔口没有下文';
+    } else if (Number(et.blocked) > 0) {
+      kind = 'defer'; why = 'causal 现场有 ' + et.blocked + ' 条被阻断的链，世界还卡着';
+    } else {
+      kind = 'settle'; why = 'causal 现场有 ' + leaves.length + ' 条在途链、零阻断';
+    }
+    const pick = WORLD_CHOICE_OF[kind];
+    let r0 = null;
+    try { r0 = BT.choose(node.id, pick); } catch (e) { r0 = null; }
+    if (!r0 || r0.ok !== true) { gaps.push({ source: 'branch-tree', reason: (r0 && r0.reason) || 'threw' }); return; }
+    push(changes, { source: 'branch-tree', kind: 'world-choice', id: node.id,
+      text: '世界自己把岔口走完了：' + clean(node.label, 60) + ' ⇒ ' + pick + '（' + why + '）' }, cap);
+  }
+
   /**
    * 世界线：世界自己走到了岔口 ⇒ 在分支树上留一格（`origin: 'world'`）。
    *
@@ -213,6 +323,11 @@
     // 世界自运转的两个「跟着走」：平行世界的时间轴、世界线自己的岔口。
     //   顺序有讲究：两者都依赖前面已经算出的变化（岔口就是从「伏笔到期」里长出来的）。
     tickParallel(days, changes, gaps, cap);
+    //   世界线的两半：**先结旧账**（把上一趟之前长出来的岔口裁掉），**再走新路**
+    //   （本趟的伏笔到期长出新岔口）。顺序反过来就会「刚长出来就自己走完」—— 那是过场，不是分叉。
+    //   平行世界的两半同理：先推时间轴（tickParallel），再把已经发生的高影响事件搬回主线。
+    tickWorldResolve(at, changes, gaps, cap);
+    tickParallelBackflow(at, changes, gaps, cap);
     tickWorldFork(at, changes, gaps, cap);
     const capped = changes.length >= cap;
     if (capped) stati.capped++;
@@ -223,7 +338,8 @@
     stati.lastReason = changes.length ? 'advanced' : 'idle';
     return { ok: true, reason: statesReason(changes, gaps), days: days, at: at, rounds: rounds,
       count: changes.length, changes: changes.slice(), gaps: gaps.slice(), capped: capped,
-      sources: ['credit-ledger', 'injury-state', 'payoff-deadline', 'parallel-world', 'branch-tree'] };
+      sources: ['credit-ledger', 'injury-state', 'payoff-deadline', 'parallel-world', 'branch-tree',
+        'world-brief', 'causal'] };
   }
   function statesReason(changes, gaps) {
     if (changes.length) return 'advanced';
