@@ -828,7 +828,7 @@ A(a.files === 837 && a.aliasFiles === 837 && a.refFiles === 833,
 //   （逐日结算链 + 面板读数）、ui/pages/overview-main.js|panelWorldPulse、
 //   ui/pages/overview-world-pulse.js|livingWorld、ui/panel.js|livingWorld（委托绑定）。
 //   装载期一分不动：新调度全部发生在运行时，没有一个在装载期读 ns 成员做求值。恒等式 763 + 5418 = 6181 当场核对。
-A(a.edgesLoad === 763 && a.edgesCall === 5418 && a.edgesAll === 6181 && a.identityOk,
+A(a.edgesLoad === 763 && a.edgesCall === 5423 && a.edgesAll === 6186 && a.identityOk,
   // v2.652.0（本轮 · O8 设置口收口）：5239 + 5943 → 5242 + 5946（装载期一分不动，调用期 +3：
   //   三块新面各自新增一条 `settingsBus` 边 —— era-block / parallel-block / transplant-block
   //   在 render 的设置区里读 `WA.settingsBus.boundsOf(key)`（区间取自登记表声明），

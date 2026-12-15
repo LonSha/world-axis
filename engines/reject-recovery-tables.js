@@ -615,6 +615,14 @@
     'knowledge-unknown': { kind: 'retry-same-input', why: '知情查询抛了或答了非 ok 结果（detail 里带下层原因）—— 同输入再问一次，不改状态' },
     'no-events-registered': { out: true, why: 'foreshadow.eventCheck：世界面还没有任何事件（早期存档 / 无头场景）—— 兑现照做，只是佐证无从核起，不是调用被拒' },
     'world-unreadable': { out: true, why: 'foreshadow.eventCheck：世界面答不了（eventsBetween 抛错或返非数组）—— 环境缺件，不是玩家该动手' },
+    // ── v2.666.0（R357 红项批）：幕间跳的三条缺口读数（与 NEUTRAL_FACE 同批，键集逐字同）──
+    //   due-inference：平行世界的天数累计够了、这一刻该做推断 —— 这是**提示**，不是拒绝；
+    //   capped：本轮改动的条数撞到 maxChanges 上界，多的没进账 —— 调大上界就够，不用玩家动手；
+    //   already-noted：岔口树里已经有同一个 label 的到期条目，这次只去重不再立一条 ——
+    //     重复立条目才是错，跳过是对的。
+    'due-inference': { out: true, why: 'interlude-tick 的平行世界到期提示：天数够了、该推断了，这是提醒不是拒绝' },
+    'capped': { out: true, why: 'interlude-tick 的改动条数撞上 maxChanges 上界：多的没入账，调上界即可，不是玩家该动手' },
+    'already-noted': { out: true, why: 'interlude-tick 的岔口去重读数：树里已有同 label 的到期条目，本次只跳过不重复立' },
   };
 /* 拒收面冻结快照（v2.203.0 现场实测 740 条）：至少在 `ok:false` 对象里出现过 ——
    *  只有这一面**才配恢复动作**。与现场的逐条一致性由 tests/reject-recovery-lock-v2192.js 核对。
@@ -1414,6 +1422,12 @@
     //   就是造数据（本表头注第 ② 条同理）。它与 `unknown-site` 不可同形：后者是拒收面，
     //   意思不同（参数非法 / 站点漏登记），故两条分别落在两面。
     'non-evict-site',
+    // ── v2.666.0（R357 红项批）：engines/parallel-world.js:364 的 `aged` 是**成功面** ──
+    //   `ageBy(days)` 返回 `{ ok:true, reason:'aged', days, agedDays, due, threshold }`：
+    //   它说的是「平行世界的时钟往前走了多少」，`due` 只是「够不够到推断到期」的读数，
+    //   这次推进本身一次都没被拒。给成功面编恢复动作就是造数据（本表头注第 ② 条同理），
+    //   故只入快照、不进 OVERRIDES，也不在规则表里占位。
+    'aged',
     'anonymous', 'applied', 'attenuated', 'checked', 'clean', 'first', 'first-baseline',
     'halted', 'interior-blocked', 'module-disabled', 'needs-real-device', 'no-elapsed', 'no-far',
     'not-in-table', 'ok', 'omniscient', 'out-of-lens', 'pass',
@@ -1620,6 +1634,15 @@
     //     这两条的另一出口是账上的 `eventCheckNote:'未核（…）'`（foreshadow.js:219），可复算。
     //   四条在 NEUTRAL_REVIEW 同批登记（A7 要求两表键集逐字相同）。
     'knowledge-source-absent', 'knowledge-unknown', 'no-events-registered', 'world-unreadable',
+    // ── v2.666.0（R357 红项批）：幕间跳三处**缺口读数**，对象不带 ok ⇒ 判不出面 ──
+    //   · due-inference（engines/interlude-tick.js:123）：平行世界累计天数到阈值时记的「该推断了」；
+    //     · capped（同文件 :141）：本轮变动数已达 cfg.maxChanges 上限，超出部分不入账的如实回报；
+    //     · already-noted（同文件 :155）：岔口树里已有同 label 的到期条目，去重时记的读数。
+    //   三条都写在 `gaps.push({ source, reason })` 这种**不带 ok** 的记录对象里 —— 它们是
+    //   「账上还缺什么」的清单项，不是某次调用被拒。给它们配恢复动作等于教玩家去修一件
+    //   本来就被如实记下的事（与 compact / earliest-unlocked 同一条边界），故一律 out:true。
+    //   三码在 NEUTRAL_REVIEW 同批登记（A7 要求两表键集逐字相同）。
+    'due-inference', 'capped', 'already-noted',
 
   ];
 
