@@ -3,7 +3,7 @@
 > 台账 version：`2.665.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2170** 个内联拒收码：见证 1163 / 死表 59 / 基线 948
+共 **2174** 个内联拒收码：见证 1163 / 死表 59 / 基线 948 / **未分类 4**
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
@@ -1003,7 +1003,7 @@
 | `still-in-transit` | engines/world.js | world.arrive：还没到点 ⇒ 位置未知，不提前落点（B2） |
 | `still-live` | engines/thread-sprout.js | V28 EXV28-15：线还开着就要「拾回」⇒ still-live（接着跟就行，不用回放） |
 | `storage-unavailable` | core/audit-log.js | auditLog.flush/restore：宿主没有 localStorage ⇒ 如实报 storage-unavailable（**不**返回 ok:true/written:0 —— 那会让「落盘成功」与「根本没落」同形，v2.112.0） |
-| `store-absent` | core/commit.js, core/exec.js, engines/act.js, engines/anonymous-mass.js, engines/campaign.js, engines/causal.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/coop.js, engines/crowd-contagion.js, engines/director-plan-log.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/jargon-debt.js, engines/liaison.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/phone-bridge.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/protagonist-gravity.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/record-decay.js, engines/relation-temp.js, engines/reward-lag.js, engines/rumor-weather.js, engines/stranger-face.js, engines/summarizer-adapter.js, engines/testimony-drift.js, engines/thread-anchor.js, engines/thread-churn.js, engines/thread-conflict.js, engines/thread-drop-reason.js, engines/thread-index.js, engines/thread-merge-guard.js, engines/thread-settled.js, engines/thread-visibility.js, engines/time-density.js, engines/trust-repair.js, engines/witness-pool.js, engines/world-promise.js, engines/world-reader.js, engines/world.js | 摘要适配：存档读口缺席拒收 |
+| `store-absent` | core/commit.js, core/exec.js, engines/act.js, engines/anonymous-mass.js, engines/campaign.js, engines/causal.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/coop.js, engines/crowd-contagion.js, engines/director-plan-log.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/jargon-debt.js, engines/liaison.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/parallel-world.js, engines/phone-bridge.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/protagonist-gravity.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/record-decay.js, engines/relation-temp.js, engines/reward-lag.js, engines/rumor-weather.js, engines/stranger-face.js, engines/summarizer-adapter.js, engines/testimony-drift.js, engines/thread-anchor.js, engines/thread-churn.js, engines/thread-conflict.js, engines/thread-drop-reason.js, engines/thread-index.js, engines/thread-merge-guard.js, engines/thread-settled.js, engines/thread-visibility.js, engines/time-density.js, engines/trust-repair.js, engines/witness-pool.js, engines/world-promise.js, engines/world-reader.js, engines/world.js | 摘要适配：存档读口缺席拒收 |
 | `store-unreadable` | engines/fact-continuity.js | 事实诊断：存档不可读不冒充空世界 |
 | `storyclock-disabled` | engines/time-ledger.js | timeLedger.read：storyclock 总开关关 ⇒ storyclock-disabled（注桩没开，回读也不算） |
 | `strayed` | engines/stall.js | stall：摊在人已不在的地方 ⇒ strayed 并就地收摊（回来的人不能对着空气改摊） |
@@ -1175,7 +1175,7 @@
 | `writes-absent` | engines/populate.js | EXV7-9：写口缺席（摘掉 world.addRoad）⇒ writes-absent 且 missing 点名 addRoad（拒绝在半套写面上播种） |
 | `wrongs-full` | engines/probe.js | probe.wrong：误指留痕达上限 ⇒ 不静默丢弃（查错人也要留下痕迹）（拓展⑤） |
 | `year-unknown` | engines/mass-memory.js, engines/memory-conflict.js, engines/record-decay.js | V39 EXV39-12：众人之忆的年份不可信 ⇒ year-unknown（不推进世代） |
-| `zero-days` | engines/interlude-tick.js | V37 EXV37-17：推进 0 天 ⇒ 直接报 zero-days（一个源都不碰） |
+| `zero-days` | engines/interlude-tick.js, engines/parallel-world.js | V37 EXV37-17：推进 0 天 ⇒ 直接报 zero-days（一个源都不碰） |
 
 ## 死表（已证不可达）（59）
 
@@ -2193,4 +2193,13 @@
 | `write-fail` | engines/choice-board.js, actors/registry.js, render/theater.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `writeDesk-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `zone-unsolved` | engines/local-grid.js, engines/spatial-bridge.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+
+## 未分类（门禁红灯）（4）
+
+| 码 | 出现之处 | 说明 |
+| --- | --- | --- |
+| `aged` | engines/parallel-world.js | 未分类 —— 门禁红灯 |
+| `already-noted` | engines/interlude-tick.js | 未分类 —— 门禁红灯 |
+| `capped` | engines/interlude-tick.js | 未分类 —— 门禁红灯 |
+| `due-inference` | engines/interlude-tick.js | 未分类 —— 门禁红灯 |
 

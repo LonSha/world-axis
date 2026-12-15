@@ -3570,7 +3570,7 @@
       "version": "2.666.0",
       "versionSource": "title",
       "fileAnchor": "2666",
-      "commit": null,
+      "commit": "9657a3f4",
       "wired": {
         "form": "runLock",
         "line": 24780
@@ -8245,7 +8245,7 @@
     },
     {
       "file": "tests/reject-v2780.js",
-      "sha": "77221602df99",
+      "sha": "eb08073ed241",
       "version": "2.78.0",
       "versionSource": "title",
       "fileAnchor": "2780",

@@ -12584,6 +12584,68 @@ function runWitness(WA, opts) {
       return out;
     });
   }
+  // ── v2.667.0（R357 · 红项修复）：R355 新增引擎带来的 4 个「无归属」内联码 ──
+  //   来源：`engines/parallel-world.js`（ageBy 的 aged）与 `engines/interlude-tick.js`
+  //   （due-inference / capped / already-noted）。它们被写进源码、却没被任何见证跑出来 ⇒
+  //   拒收码门禁把它们记成「未分类」（既无见证、也不在死表、也不在基线），于是
+  //   v2780 三集恒等式、v2150 契约面、tools2114 逐码核等一串判据同时红。
+  //   修法按既有惯例：逐条走**真 API**（依赖面可临时替身，跑完 finally 无条件还原）——
+  //   不把新码塞进基线（那等于把新债记成旧债，台账不得比现实胖）。
+  {
+    const IT = WA.interludeTick, PW = WA.parallelWorld;
+    // ① aged：平行世界时间轴前进 ⇒ 如实回执「时间被记下了多少天」
+    want('aged', 'R355：parallelWorld.ageBy 记下时间前进 ⇒ reason aged（带累计未推演天数与阈值）');
+    trip('aged', function () {
+      if (!PW || typeof PW.ageBy !== 'function') return null;
+      return [PW.ageBy(1).reason];
+    });
+    // ② due-inference：累计到阈值（AGE_DUE_DAYS=7）⇒ 幕间 tick 只列缺口，不在结算里插一次生成
+    want('due-inference', 'R355：平行世界累计未推演 ≥ 阈值 ⇒ 幕间 tick 出缺口 due-inference（结算里不插生成，保持可复现）');
+    trip('due-inference', function () {
+      if (!IT || typeof IT.tick !== 'function' || !PW || typeof PW.ageBy !== 'function') return null;
+      try { PW.ageBy(7); } catch (e) {}
+      const r = IT.tick({ days: 1 });
+      return ((r && r.gaps) || []).map(function (g) { return g.reason; });
+    });
+    // ③ capped / ④ already-noted：世界岔口登记的两个边界
+    want('capped', 'R355：幕间摘要已满（变化数到上限）⇒ 世界岔口不登记，如实进 gaps capped（变化被吞比不登记更坏）');
+    want('already-noted', 'R355：同一伏笔再次到期 ⇒ 不在分支树上重复长格，进 gaps already-noted');
+    const keepPD = WA.payoffDeadline, keepBT = WA.branchTree, keepCL = WA.creditLedger;
+    try {
+      // ③ 把变化数顶到上限：信用卡面返回远多于上限的活欠款（accrue 一律「真长了利息」）
+      WA.creditLedger = {
+        list: function () {
+          const rows = [];
+          for (let i = 0; i < 250; i++) rows.push({ id: '__wit_cl_' + i, status: 'open' });
+          return rows;
+        },
+        accrue: function () { return { ok: true, accrued: 1 }; }
+      };
+      WA.payoffDeadline = { overdue: function () { return { ok: true, rows: [{ id: '__wit_due', title: 'witness', daysOver: 3 }] }; } };
+      WA.branchTree = {
+        tree: function () { return { nodes: [] }; },
+        fork: function () { return { ok: true, id: '__wit_fork' }; }
+      };
+      trip('capped', function () {
+        const r = IT.tick({ days: 1 });
+        return ((r && r.gaps) || []).map(function (g) { return g.reason; });
+      });
+      // ④ 让分支树上已经挂着这条岔口（label 以「伏笔到期[__wit_due]」开头）⇒ 再次到期只提示
+      WA.creditLedger = { list: function () { return []; }, accrue: function () { return { ok: true, accrued: 0 }; } };
+      WA.branchTree = {
+        tree: function () { return { nodes: [{ label: '伏笔到期[__wit_due]：witness' }] }; },
+        fork: function () { return { ok: true, id: '__wit_fork2' }; }
+      };
+      trip('already-noted', function () {
+        const r = IT.tick({ days: 1 });
+        return ((r && r.gaps) || []).map(function (g) { return g.reason; });
+      });
+    } finally {
+      try { WA.payoffDeadline = keepPD; } catch (e) {}
+      try { WA.branchTree = keepBT; } catch (e) {}
+      try { WA.creditLedger = keepCL; } catch (e) {}
+    }
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 
