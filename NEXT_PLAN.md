@@ -474,7 +474,7 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 | A | ~~**平行世界的高影响事件回灌「世界自转」**~~ **✅ 已做（R359）**：现在 `parallel-world` 只在 after 链（回合）与面板推进，幕间结算只推时间轴 | 幕间结束后，"别处发生的事"能直接变成下一次注入里的后果（而不是等玩家再发一句话） | 需要一条**不调模型**的入口：只搬运已存在的 high/critical 事件进 worldBrief/changes；不许在幕间里插生成 |
 | B | ~~**世界岔口的裁定闭环**~~ **✅ 已做（R359）**：`origin:'world'` 目前只登记、没有 `choice` | 世界自己把岔口走完（结算时按影响分级选「兑现/延后/作废」），世界线第一次能**自己长完**一整条 | 需要一条规则来源（不能凭感觉）：优先用已有的 `causal` / `causal.endingsTree` 判据，不许新造打分 |
 | C | ~~**run.js 的 OOM 定位**~~ **✅ 已做（R356）**：死点/斜率/真假已全部量出（见上文三行读数） | 全仓「几条红」这个未知数仍在（要等泄漏修掉才量得完），但**「为什么跑不完」不再是未知数** | 剩余只有一段：**谁在持有**那 8.9 MB/节 —— 工具已备（`WA_SECTION_MEM_SNAPSHOT=<file>` + `tools/heap-retainer.js`），首轮给出一条最短强持有链：`global.__triggerEvent → eventHandlers["msg_recv"][n] → listeners["backstage:started"][0] → closure → code:ui/panel.js`（一次模块重装就多挂一个回调 ⇒ 多留一整代模块 + 2.3MB 源码串）。**已试过「节边界把本节新增的监听器截回去」，斜率 8.6 MB/节 不变、改动已回退** ⇒ 还有第二个持有者；下一步对同一份快照用 `matches()` + `pathToTarget()` 逐个分类 |
-| D | **把套件模式复制到其它族** · **⏳ 经济（R360）· 关系 · 时间轴（R361）已做**，只剩退场族（它没有独立锁面：散在混合锁里且 4 条读不出读数） | 每一族都第一次拥有「一条命令就能跑、能进门禁」的读数 | 已做：`tools/family-suite.js`（`FAMILIES` 唯一真源 · 受控并发 3 · 单条超时 180s · 拿不到汇总判红）+ `tests/family-suite-tool.js` 39 项；经济 6 条·264 判据 / 关系 4 条·164 判据 / 时间轴 5 条·138 判据（三族共 15 条锁 · 566 判据） |
+| D | ~~**把套件模式复制到其它族**~~ **✅ 已做（R360/R361/R363）**：四族全切完（经济 / 关系 / 时间轴 / 退场），**没有剩族** | 每一族都第一次拥有「一条命令就能跑、能进门禁」的读数 | 已做：`tools/family-suite.js`（`FAMILIES` 唯一真源 · 受控并发 3 · 单条超时 180s · 拿不到汇总判红）+ `tests/family-suite-tool.js` **41 项**；经济 6 条·264 判据 / 关系 4 条·164 判据 / 时间轴 5 条·138 判据 / 退场 5 条·276 判据（四族共 20 条锁 · 842 判据） |
 
 ## 已在本轮清掉的（防重复劳动）
 
@@ -525,10 +525,19 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 - **R355 埋的假绿**：`tests/worldline-suite-tool.js` 是纯脚本体（`module.exports` 为空）却用 `runLock` 挂 ⇒ 在 run.js 里恒红「is not a function」、单跑 17/17 恒绿 → 改 `runScript`（探针实测 `exports-type=object keys=[]`）。
 - **R359 漏跟的两条锁**：`tests/v37-ex17-v2648.js` A2（源名钉死还停在五源，实际已七源）与 E4b（平行世界现在有两个消费者，缺席时是**两条**缺口）→ 按新语义重钉，`pass=31 fail=2` → `pass=33 fail=0`。
 - **R361 又切两刀**：`relationship`（4 条 · 164 判据 · 11.6s）与 `timeline`（5 条 · 138 判据 · 4.7s）⇒ `node tools/family-suite.js relationship|timeline` 一族一跑。
+- **R363 切第三刀**：`offstage`（5 条 · 276 判据 · 3.7s）⇒ `node tools/family-suite.js offstage` 一族一跑；四族合计 **20 条锁 · 842 判据**。
 - **每族候选都逐个跑过真读数再收**：关系 5 条候选收 4（`relation-temp-v2267` 只打「全部通过」不带数）、时间轴 7 条收 5（`action-duration-clock` / `cascade-elapsed-time` 只打 PASS 不带数）—— **不收的 8 条在锁里逐条点名**（C7/C8）。
 - **新增四条解析形态**（都是真输出逼出来的）：`59 / 失败 0`、`20 通过 / 0 失败`、`合计：31 / 31`、`pass（5 组 · 断言 24 条）`、`PASS 80/80`。
 - **每条锁带 `sample`**（上一次真跑出来的最后一行）⇒ 锁能在不 spawn 全部族的情况下常守「解析器认得这族的读数形态」（C6）。
-- **退场族本轮没收**：它没有独立锁面（散在 finale / life-boundary / offstage 等混合锁里，8 条候选里 4 条读不出读数）⇒ 要么先给它们各补一行汇总，要么按内容重组；**猜错族归因比不做更坏**。
+- **退场族（R363 第三刀）：先造读数，后收族**：它散在 finale / life-boundary / offstage 等混合锁里，8 条候选里有 3 条**压根没打过汇总行**
+  （前两条只 `assert` 不说话，第三条有自跑块但只打自述）⇒ 不补读数就收族，等于把「读不出」当「全绿」。做法是**只加计数、不动断言**：
+  `scenario-v38-stage-presence-offstage-living.js` 与 `life-boundary-batch-regression.js` 把 `assert` 换成计数包装（11 个方法逐一包），
+  `offstage-mood-v2665.js` 在自己的 `a()` 里 `n += 1`，三条末尾各加一行 `…: pass (n)` ⇒ 实测 **65 / 37 / 24**，一条断言都没改。
+- **退场族的族名与内容对齐**：`offstage` 5 条 = 退场心情（24）/ 幕前幕后在场（65）/ 生活边界批（37）/ 终局批三（80）/ 玩家余波（70）⇒
+  `node tools/family-suite.js offstage` = **5/5 · 276 判据 · 3.7s**（最慢 offstage-mood 3.3s），四族合计 **20 条锁 · 842 判据**。
+- **D11 那条红是标题分隔符踩的**（自己写锁时踩的，记一笔）：族标题里关系 / 时间轴用 ` / `、退场面用 ` · `，判据却照抄了 `\/` ⇒
+  读数 276 判据全过、仍报红一条。修法是把分隔符段改成 `（退场[^）]*）全绿`（仍要求「退场面 + 全绿」同行），
+  不是放宽成「末行有字就算过」。**猜错的绿比红更坏，猜错的红要修对。**
 - **E9「世界实验室」早就交付了（本轮核过，别再开一刀）**：`engines/world-lab.js`（v2.203.0，85KB）已有
   `run / arms / diff / discard / exportAs / catalog / diagnose / stat`；面板入口在 `ui/panel.js`（worldLab 段）
   与 `ui/pages/tools-page.js`（kinds 读数）；专锁 `tests/s3-b3-e9-v2188.js`（`plans/E_EXPANSION.md` 头部也标「已交付」）。

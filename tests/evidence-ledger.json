@@ -3084,14 +3084,14 @@
     },
     {
       "file": "tests/family-suite-tool.js",
-      "sha": "bf45faefdd17",
+      "sha": "ab32f3570942",
       "version": "2.666.0",
       "versionSource": "title",
       "fileAnchor": null,
       "commit": "748d76d8",
       "wired": {
         "form": "runScript",
-        "line": 24797
+        "line": 24798
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -4255,7 +4255,7 @@
     },
     {
       "file": "tests/life-boundary-batch-regression.js",
-      "sha": "338b654a151c",
+      "sha": "302a9ceb3bfe",
       "version": null,
       "versionSource": null,
       "fileAnchor": null,
@@ -5626,7 +5626,7 @@
     },
     {
       "file": "tests/offstage-mood-v2665.js",
-      "sha": "444615ac3d81",
+      "sha": "7c563de91b48",
       "version": "2.665.0",
       "versionSource": "title",
       "fileAnchor": "2665",
@@ -10616,7 +10616,7 @@
     },
     {
       "file": "tests/scenario-v38-stage-presence-offstage-living.js",
-      "sha": "bd07c0751593",
+      "sha": "7367da549c1c",
       "version": null,
       "versionSource": null,
       "fileAnchor": null,

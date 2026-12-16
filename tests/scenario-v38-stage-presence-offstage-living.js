@@ -24,7 +24,15 @@
 //      - 未登记离场的全新陌生人调用唤醒拒绝（no-offstage-record）
 //      - 角色重新回到正文镜头后，其离场轮数 roundsAway 自动归零（在场重置）
 
-const assert = require('assert');
+// R363：给本锁一行**真读数**（族套件要拿它判「这条锁真的说话了」）。
+//   断言一条没改：包一层只做计数，`assert` 的语义与抛错原样来自 node:assert。
+const __assert = require('assert');
+let __n = 0;
+const __wrap = function (fn) { return function () { __n += 1; return fn.apply(__assert, arguments); }; };
+const assert = __wrap(__assert);
+['strictEqual', 'deepStrictEqual', 'notStrictEqual', 'deepEqual', 'notDeepStrictEqual', 'ok', 'equal', 'throws', 'doesNotThrow', 'match', 'includes'].forEach(function (k) {
+  if (typeof __assert[k] === 'function') assert[k] = __wrap(__assert[k]);
+});
 const path = require('path');
 const uiGate = require('./ui-gate-sync.js');
 const BASE = path.join(__dirname, '..');
@@ -188,6 +196,7 @@ async function runStagePresenceOffstageLivingTest() {
   assert.strictEqual(negTick.reason, 'disabled');
 
   console.log('[Scenario 38] 场景 38 全链路断言与 4 项破坏性负控制门禁全量通过！PASS');
+  console.log('SCENARIO-V38: pass (' + __n + ')');
 }
 
 runStagePresenceOffstageLivingTest();

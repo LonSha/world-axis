@@ -14200,3 +14200,38 @@ timeline 5/5 · 138 判据 · 4.7s（最慢 exp30-time-negotiation-v2233 4.6s）
   上一轮那个「先交无头切片」的提议是没核现场就说的，本轮把它从计划里抹掉。
 
 **本轮零代码改动**：只改 `NEXT_PLAN.md`（记下「E9 已在、别再开一刀」）。
+
+## R363 · 族套件第三刀：退场族（先补 3 条真读数，再按内容成族）
+候选 D 的最后一族。开工前先看现场：退场面 8 条候选里，`scenario-v38-stage-presence-offstage-living`、
+`life-boundary-batch-regression`、`offstage-mood-v2665` **压根没打过汇总行**（前两条只 `assert` 不说话，
+第三条有自跑块但只打自述）。收进来会让整族**永远 unparsed** —— 那就是自己造一把永红的锁。
+**做法：先造读数，后收族**（断言一条没改）：
+- `scenario-v38-stage-presence-offstage-living.js`：`const assert = require('assert')` 换成 `__assert` + 计数包装 `__wrap`，
+  11 个方法（strictEqual / deepStrictEqual / notStrictEqual / deepEqual / notDeepStrictEqual / ok / equal / throws / doesNotThrow / match / includes）逐一包，
+  末尾加 `SCENARIO-V38: pass (n)` ⇒ 实测 **pass (65)**。
+- `life-boundary-batch-regression.js`：同法，但锚点是 `const assert=require('assert')`（**无空格** —— 第一次 `ASSERT-ANCHOR-MISSING` 后才核对出来），
+  末尾 `LIFE-BOUNDARY-BATCH: pass (n)` ⇒ 实测 **pass (37)**。
+- `offstage-mood-v2665.js`：本来就有 `runAll` 与自跑块，只给 `a()` 里加 `n += 1`、末尾加 `OFFSTAGE-MOOD-V2665: pass (n)` ⇒ 实测 **pass (24)**。
+  三条改完各自单跑 rc=0、新读数行都在，才动族名单。
+**成族**：`tools/family-suite.js` 加第四族 `offstage`（title「退场面（退场 · 终局 · 余波）」），5 条锁 =
+offstage-mood-v2665(24) / scenario-v38-stage-presence-offstage-living(65) / life-boundary-batch-regression(37) /
+finale-batch3-v2524(`PASS 80/80`) / player-aftermath-v2635(`pass（70 项）`)，每条都带**它自己真跑出来的** `sample`；
+版本头 `v2.665.0+3 / R363`，头注释里「退场一族本轮没收」那段改成「先造读数、后收族」。
+**读数（现场）**：`node tools/family-suite.js offstage` ⇒ **5/5 · 276 判据 · 3.7s**（最慢 offstage-mood 3.3s），
+末行 `⇒ ✓ 退场面（退场 · 终局 · 余波）全绿`；四族合计 **20 条锁 · 842 判据**（economy 264 + relationship 164 + timeline 138 + offstage 276）。
+
+**锁**：`tests/family-suite-tool.js` 39 → **41 项**：WANT 四族条数、C1 改四族一起验、`noSummary` 从 8 条减到 **5 条**
+（三条已补读数的不再排除）、C7/C8 文案改「5 条」、D1 `--list` 15 → **20 条**、新增 **D10**（退场族真跑 `套件合计：5 / 5`）
+与 **D11**（末行全绿 + 判据 > 250，实 276）。
+**D11 第一次是红的，且是我自己写错的**：族标题里关系 / 时间轴用 ` / `、退场面用 ` · `，判据却照抄了 `\/` ⇒ 读数全过却报红一条。
+修法是把分隔符段改成 `（退场[^）]*）全绿`（仍要求「退场面 + 全绿」同行），不是放宽成「末行有字就算过」。
+
+**`tests/run.js`**：那一节改名为 `v2.666.0+2（R360/R361/R363）：族套件 —— 经济 6 / 关系 4 / 时间轴 5 / 退场 5 条锁，一族一跑`，
+注释块补 R363 那半句。分层选区实跑 `--only-v-section v2.666.0+2` ⇒ **通过 2801 / 失败 0**（8m28s），
+该节日志里 `FAMILY-SUITE-TOOL: pass (41)`。
+**门禁**：`release-gate` **24/24**（280.5s）；`evidence-index --write` → **898 条 · stale 4（sha 变，如实）**，
+随后 `--check` ⇒ **stale 0**、无 `.bak` 残留；`tests/iteration-log-v2595.js` rc=0。
+
+**队列现状**：候选 D（族套件四族）**已全部做完**。剩下的仍是三件：#3（645 个单点引用）、
+#5（可注入时钟：335 处 `Date.now()` / 23 文件 `Math.random`）、泄漏「第二个持有者」（R356 只截到第一条强持有链）。
+下一刀按用户批准的「全做」推到 **#5 可注入时钟**。

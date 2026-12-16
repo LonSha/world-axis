@@ -179,12 +179,14 @@ function runAll(assert) {
 module.exports = { runAll: runAll, fixtures: fixtures, setup: setup };
 
 if (require.main === module) {
-  let bad = 0;
+  let bad = 0, n = 0;
   const a = function (ok, name, extra) {
+    n += 1;
     if (ok) console.log('  ✓ ' + name);
     else { bad++; console.log('  ✗ ' + name + (extra ? '  [' + extra + ']' : '')); }
   };
   try { runAll(a); } catch (e) { bad++; console.log('  ✗ 抛出：' + (e && e.message)); }
   console.log('\n' + (bad ? '失败 ' + bad : '全部通过'));
+  console.log('OFFSTAGE-MOOD-V2665: pass (' + n + ')');
   process.exitCode = bad ? 1 : 0;
 }

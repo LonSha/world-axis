@@ -1,5 +1,13 @@
 'use strict';
-const assert=require('assert');
+// R363：给本锁一行真读数（族套件要拿它判「这条锁真的说话了」）。
+//   断言一条没改：包一层只做计数，assert 的语义与抛错原样来自 node:assert。
+const __assert = require('assert');
+let __n = 0;
+const __wrap = function (fn) { return function () { __n += 1; return fn.apply(__assert, arguments); }; };
+const assert = __wrap(__assert);
+['strictEqual', 'deepStrictEqual', 'notStrictEqual', 'deepEqual', 'notDeepStrictEqual', 'ok', 'equal', 'throws', 'doesNotThrow', 'match', 'includes'].forEach(function (k) {
+  if (typeof __assert[k] === 'function') assert[k] = __wrap(__assert[k]);
+});
 require('./mock.js');
 const W=require('./ui-gate-sync.js').fresh().WA;
 W.store.init(); W.life.setSettings({enabled:true});
@@ -60,3 +68,4 @@ const pure=JSON.stringify(W.store.get());
 assert.strictEqual(W.humanRealism.isExempt('未登记','energy'),false);
 assert.strictEqual(JSON.stringify(W.store.get()),pure);
 console.log('life boundary batch regression: PASS');
+console.log('LIFE-BOUNDARY-BATCH: pass (' + __n + ')');

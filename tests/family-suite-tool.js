@@ -86,12 +86,12 @@ A(S.classify({ out: 'PASS 7 / 7', code: 0 }).pass === 7 && S.classify({ out: 'PA
   'B7 classify 是纯函数：同一输入两次同结果（不读文件、不读写数）');
 
 // ══════════ C. 名单 ══════════
-console.log('\nC. 名单（唯一真源，三族一起验）');
+console.log('\nC. 名单（唯一真源，四族一起验）');
 const F = S.FAMILIES;
 const KEYS = Object.keys(F);
-const WANT = { economy: 6, relationship: 4, timeline: 5 };
-A(KEYS.length === 3 && KEYS.every(function (k) { return WANT[k] === F[k].locks.length; }),
-  'C1 三族条数对上：economy 6 / relationship 4 / timeline 5（实 '
+const WANT = { economy: 6, relationship: 4, timeline: 5, offstage: 5 };
+A(KEYS.length === 4 && KEYS.every(function (k) { return WANT[k] === F[k].locks.length; }),
+  'C1 四族条数对上：economy 6 / relationship 4 / timeline 5 / offstage 5（实 '
   + KEYS.map(function (k) { return k + '=' + F[k].locks.length; }).join(' / ') + '）');
 A(KEYS.every(function (k) {
   const f = F[k];
@@ -120,23 +120,20 @@ const noSummary = [
   'tests/round-cost-v2269.js',                  // 只打「全部通过」不带数
   'tests/relation-temp-v2267.js',               // 只打「全部通过」不带数
   'tests/action-duration-clock.js',             // 只打 PASS + 一句话
-  'tests/cascade-elapsed-time.js',              // 只打 PASS + 一句话
-  'tests/offstage-mood-v2665.js',               // 只打「全部通过」
-  'tests/scenario-v38-stage-presence-offstage-living.js', // 只打 PASS
-  'tests/life-boundary-batch-regression.js'     // 只打 PASS
+  'tests/cascade-elapsed-time.js'               // 只打 PASS + 一句话
 ];
 A(noSummary.every(function (f) { return ALL.every(function (x) { return x.file !== f; }); }),
-  'C7 读不出汇总的 8 条锁不在任何族里（否则整族永远 unparsed，等于自己造一把永红的锁）');
+  'C7 仍读不出汇总的 5 条锁不在任何族里（否则整族永远 unparsed，等于自己造一把永红的锁）');
 A(noSummary.every(function (f) { return fs.existsSync(path.join(BASE, f)); }),
-  'C8 被排除的 8 条确实存在（排除是**决定**，不是名字写错）');
+  'C8 被排除的 5 条确实存在（排除是**决定**，不是名字写错）');
 
 // ══════════ D. 端到端 ══════════
 (async function () {
-  console.log('\nD. 端到端：三族真跑（关系 / 时间轴）+ 未知族名 + JSON');
+  console.log('\nD. 端到端：逐族真跑（关系 / 时间轴 / 退场）+ 未知族名 + JSON');
   const lst = cp.spawnSync(process.execPath, [TOOL, '--list'], { cwd: BASE, encoding: 'utf8', timeout: 60000 });
   const lstOut = (lst.stdout || '') + (lst.stderr || '');
-  A(lst.status === 0 && (lstOut.match(/tests\/[\w.-]+\.js/g) || []).length === 15,
-    'D1 `--list` rc=0 且列出 15 条锁（实 ' + (lstOut.match(/tests\/[\w.-]+\.js/g) || []).length + '）');
+  A(lst.status === 0 && (lstOut.match(/tests\/[\w.-]+\.js/g) || []).length === 20,
+    'D1 `--list` rc=0 且列出 20 条锁（实 ' + (lstOut.match(/tests\/[\w.-]+\.js/g) || []).length + '）');
   const unk = cp.spawnSync(process.execPath, [TOOL, 'nosuchfamily'], { cwd: BASE, encoding: 'utf8', timeout: 60000 });
   const unkOut = (unk.stdout || '') + (unk.stderr || '');
   A(unk.status === 2 && !/条锁通过/.test(unkOut),
@@ -173,6 +170,15 @@ A(noSummary.every(function (f) { return fs.existsSync(path.join(BASE, f)); }),
   A(!!J && J.totalPass > 200 && relJudge > 120 && tlJudge > 110,
     'D9 三族判据总数：economy ' + (J ? J.totalPass : '?') + ' / relationship ' + relJudge
     + ' / timeline ' + tlJudge + '（各自门槛 200 / 120 / 110）');
+
+  const off = cp.spawnSync(process.execPath, [TOOL, 'offstage', '--jobs', '3'], { cwd: BASE, encoding: 'utf8', timeout: 600000 });
+  const offOut = (off.stdout || '') + (off.stderr || '');
+  A(off.status === 0 && /套件合计：5 \/ 5/.test(offOut),
+    'D10 退场族真跑 rc=0 且汇总「5 / 5 条锁通过」（rc=' + off.status + '）',
+    offOut.split('\n').slice(-6).join(' ⏎ '));
+  const offJudge = Number((offOut.match(/判据\s+(\d+)\s*项/) || [])[1]);
+  A(/退场面（退场[^）]*）全绿/.test(offOut) && offJudge > 250,
+    'D11 退场族末行全绿且判据 > 250（实 ' + offJudge + '）');
 
   console.log('\nFAMILY-SUITE-TOOL: ' + (fail ? 'FAIL ' + fail + '/' + (pass + fail) : 'pass (' + pass + ')'));
   process.exitCode = fail ? 1 : 0;

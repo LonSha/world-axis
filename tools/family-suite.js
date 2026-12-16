@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * WorldAxis tools/family-suite.js (v2.665.0+2 / R361) —— 族套件（候选 D：第二刀）
+ * WorldAxis tools/family-suite.js (v2.665.0+3 / R363) —— 族套件（候选 D：第三刀 · 退场族）
  *
  * ── 为什么要有它 ──────────────────────────────────────────────
  *  `tools/worldline-suite.js` 已经证明了一件事：把「一族锁」从 `tests/run.js` 里单独拉出来，
@@ -21,8 +21,9 @@
  * ── 族怎么进来的（一条硬规矩）────────────────────────────────
  *  候选是 grep 出来的，但**进不进名单看读数**：读不出汇总的锁**不收**（塞进来 = 整族永远 unparsed
  *  = 自己造一把永红的锁），并在 `tests/family-suite-tool.js` 里逐条点名「为什么排除」。
- *  退场一族本轮**没收**：它没有独立锁面（散落在 finale / life-boundary / offstage 等混合锁里，
- *  其中 4 条读不出读数）⇒ 要么先给它们各补一行汇总，要么按内容重组，**猜错族归因比不做更坏**。
+ *  R360/R361 时退场一族**没收**：它散落在 finale / life-boundary / offstage 等混合锁里，
+ *  其中 3 条读不出读数。R363 先把那 3 条**各补一行真读数**（断言包一层只做计数，断言一条没改），
+ *  再按内容成族 —— 顺序很重要：先造读数，后收族；反过来就是拿「跑过一遍」冒充读数。
  *
  * ── 用法 ─────────────────────────────────────────────────────
  *   node tools/family-suite.js --list          # 有哪些族、各几条锁
@@ -86,6 +87,22 @@ const FAMILIES = {
         sample: '合计：31 / 31' },
       { file: 'tests/exp30-time-negotiation-v2233.js', why: '时间协商（exp30 批）：时长谈不拢时怎么算',
         sample: 'EXP30-OPV4-3: 22 / 失败 0' }
+    ]
+  },
+  offstage: {
+    title: '退场面（退场 · 终局 · 余波）',
+    when: 'R363（候选 D 第三刀）：前三把锁原来只打「PASS」不带数，先各补一行真读数再成族',
+    locks: [
+      { file: 'tests/offstage-mood-v2665.js', why: '退场名册的那一层「心里」：出处面 / 世界线面 / 面板面',
+        sample: 'OFFSTAGE-MOOD-V2665: pass (24)' },
+      { file: 'tests/scenario-v38-stage-presence-offstage-living.js', why: '场景 38：在场与退场共处（含 4 项破坏性负控制）',
+        sample: 'SCENARIO-V38: pass (65)' },
+      { file: 'tests/life-boundary-batch-regression.js', why: '生死边界批：豁免 / 节律 / 注入不串味',
+        sample: 'LIFE-BOUNDARY-BATCH: pass (37)' },
+      { file: 'tests/finale-batch3-v2524.js', why: '终局批：收场时的世界状态与余留',
+        sample: 'PASS 80/80 (finale-batch3-v2524)' },
+      { file: 'tests/player-aftermath-v2635.js', why: '余波：玩家离开之后世界还剩什么',
+        sample: 'PLAYER-AFTERMATH-V2635: pass（70 项）' }
     ]
   }
 };
