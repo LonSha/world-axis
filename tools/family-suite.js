@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * WorldAxis tools/family-suite.js (v2.665.0+1 / R360) —— 族套件（候选 D 第一刀）
+ * WorldAxis tools/family-suite.js (v2.665.0+2 / R361) —— 族套件（候选 D：第二刀）
  *
  * ── 为什么要有它 ──────────────────────────────────────────────
  *  `tools/worldline-suite.js` 已经证明了一件事：把「一族锁」从 `tests/run.js` 里单独拉出来，
@@ -14,6 +14,15 @@
  *   ③ 拿不到通过数 ⇒ 记 `unparsed` 并**判红**：判据是「这条锁真的说话了」，不是「进程退了 0」。
  *   ④ 超时记 `timeout` 并判红；不当 pass，也不混进 fail（两种坏法处置不同：一个要加超时，一个要修锁）。
  *   ⑤ rc=0 但输出里根本没有汇总 ⇒ 仍是 `unparsed`（「没读数」比「读到坏数」更该红）。
+ *   ⑥ 每条锁带 `sample` —— **它上一次真实跑出来的最后一行**。加了这一列，`tests/family-suite-tool.js`
+ *      就能在**不 spawn 全部族**的情况下常守「这族的读数形态解析器认得」；样本写错 / 形态变了，当场红。
+ *      （样本必须真跑出来的，不许编：编出来的样本只是把我的解析器自己再念一遍。）
+ *
+ * ── 族怎么进来的（一条硬规矩）────────────────────────────────
+ *  候选是 grep 出来的，但**进不进名单看读数**：读不出汇总的锁**不收**（塞进来 = 整族永远 unparsed
+ *  = 自己造一把永红的锁），并在 `tests/family-suite-tool.js` 里逐条点名「为什么排除」。
+ *  退场一族本轮**没收**：它没有独立锁面（散落在 finale / life-boundary / offstage 等混合锁里，
+ *  其中 4 条读不出读数）⇒ 要么先给它们各补一行汇总，要么按内容重组，**猜错族归因比不做更坏**。
  *
  * ── 用法 ─────────────────────────────────────────────────────
  *   node tools/family-suite.js --list          # 有哪些族、各几条锁
@@ -22,43 +31,96 @@
  * 退出码：全绿 0；任一非 pass 1；族名不存在 2（**不静默跑全族**：猜错的绿比红更坏）。
  */
 'use strict';
-const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
 const BASE = path.join(__dirname, '..');
 
 /**
  * 族名单。**这是唯一真源**（见纪律 ①）。
- * 每条的 `why` 必须说清「它在测这一族的哪一面」—— 写不出来就说明它不该在这儿。
+ * 每条的 `why` 必须说清「它在测这一族的哪一面」；`sample` 是它上一次真实跑出的最后一行。
  */
 const FAMILIES = {
   economy: {
     title: '经济面（钱 / 成本 / 债）',
     when: 'R360（候选 D 第一刀）：这一族 6 条锁原来只挂在 run.js 里，全量跑不通 ⇒ 实际是「挂着没人跑」',
     locks: [
-      { file: 'tests/economy-v2119.js', why: '经济引擎本体：账目 / 交易 / 违约三段' },
-      { file: 'tests/eco-audit-v2154.js', why: '经济审计面：钱从哪来、到哪去、谁欠谁' },
-      { file: 'tests/costguard-timeledger-v2529.js', why: '成本守卫 × 时间台账：悬空成员收口（64 项）' },
-      { file: 'tests/round-cost-ui-v2269.js', why: '轮次成本的屏上读数（面板与账同源）' },
-      { file: 'tests/scenario-v14-credit-rupture.js', why: '场景 12：信用断裂的整条链（含 4 项真负控制）' },
-      { file: 'tests/scenario-v14-cost-foreshadow.js', why: '场景 13：代价与伏笔的先后（含 4 项真负控制）' }
+      { file: 'tests/economy-v2119.js', why: '经济引擎本体：账目 / 交易 / 违约三段',
+        sample: 'ECONOMY-V2119: pass (76)' },
+      { file: 'tests/eco-audit-v2154.js', why: '经济审计面：钱从哪来、到哪去、谁欠谁',
+        sample: 'ECO-AUDIT-V2154: pass 44 / fail 0' },
+      { file: 'tests/costguard-timeledger-v2529.js', why: '成本守卫 × 时间台账：悬空成员收口（64 项）',
+        sample: 'exv529 悬空成员收口: 全部通过（64 项）' },
+      { file: 'tests/round-cost-ui-v2269.js', why: '轮次成本的屏上读数（面板与账同源）',
+        sample: '通过 48 / 失败 0' },
+      { file: 'tests/scenario-v14-credit-rupture.js', why: '场景 12：信用断裂的整条链（含 4 项真负控制）',
+        sample: 'PASS 15 / 15' },
+      { file: 'tests/scenario-v14-cost-foreshadow.js', why: '场景 13：代价与伏笔的先后（含 4 项真负控制）',
+        sample: 'PASS 17 / 17' }
+    ]
+  },
+  relationship: {
+    title: '关系面（好感 / 关系网 / 关系温度）',
+    when: 'R361（候选 D 第二刀）：5 条候选里 4 条读得出读数，1 条（relation-temp-v2267）只打「全部通过」不带数 ⇒ 不收',
+    locks: [
+      { file: 'tests/b4-relation-v2117.js', why: '关系本体（b4 批）：好感 / 羁绊的加减与边界',
+        sample: 'B4-RELATION-V2117: pass (59)' },
+      { file: 'tests/opt6-relation-v2231.js', why: '关系面的优化项（opt6 批）：关系读数与消费口',
+        sample: 'OPT6-V2231: 59 / 失败 0' },
+      { file: 'tests/relation-temp-ui-v2267.js', why: '关系温度的屏上读数（面板与引擎同源）',
+        sample: '通过 29 / 失败 0' },
+      { file: 'tests/v7-relation-network-2288.js', why: '关系网：一张网上的双向边与「谁认识谁」',
+        sample: 'EXV7-4 RELATION NETWORK LOCK: pass (17)' }
+    ]
+  },
+  timeline: {
+    title: '时间轴面（世界钟 / 时长 / 时间桥）',
+    when: 'R361（候选 D 第二刀）：7 条候选里 5 条读得出读数；action-duration-clock 与 cascade-elapsed-time 只打 PASS 不带数 ⇒ 不收',
+    locks: [
+      { file: 'tests/playtime-v2156.js', why: '游玩时长 / 世界时间的基本读数',
+        sample: 'PLAYTIME-V2156: pass 31 / fail 0' },
+      { file: 'tests/time-axis-bridge-v2604.js', why: '时间轴桥：世界钟与回合钟之间的换算',
+        sample: 'TLX-1 专锁: pass (30)' },
+      { file: 'tests/worldtime-coupling-v2568.js', why: '世界时间耦合：时间走了，谁跟着走',
+        sample: 'WORLDTIME-COUPLING-V2568: pass（5 组 · 断言 24 条）' },
+      { file: 'tests/opv32-r1-memory-timeline-v2537.js', why: '记忆时间轴（opv32 批 R1）：记忆挂在哪一刻',
+        sample: '合计：31 / 31' },
+      { file: 'tests/exp30-time-negotiation-v2233.js', why: '时间协商（exp30 批）：时长谈不拢时怎么算',
+        sample: 'EXP30-OPV4-3: 22 / 失败 0' }
     ]
   }
 };
 
 const JOB_TIMEOUT = 180000;
 
-/** 从锁的输出里取「通过数 / 失败数」。**不带 /g**：带 /g 的 `match` 不给捕获组（踩过两遍）。 */
+/**
+ * 从锁的输出里取「通过数 / 失败数」。**不带 /g**：带 /g 的 `match` 不给捕获组（踩过两遍）。
+ * 顺序 = 从最具体到最宽；每条 `map` 自己解释「两个数分别是什么」—— 因为**第二个数不总是失败数**：
+ *   `PASS 15 / 15`、`合计：31 / 31` 的第二格是**总数**（fail = 总数 − 通过）。
+ *   本轮之前把 `PASS 15 / 15` 当失败数读过一次 ⇒ 两条全绿的锁被判红（`fail（失败 15）`），已钉成 A5。
+ */
 function parseSummary(out) {
   const s = String(out || '');
   const pats = [
-    { re: /通过\s*(\d+)\s*[\/／]\s*失败\s*(\d+)/, map: function (m) { return { pass: Number(m[1]), fail: Number(m[2]) }; } },
-    { re: /pass\s*(\d+)\s*[\/／]\s*fail\s*(\d+)/i, map: function (m) { return { pass: Number(m[1]), fail: Number(m[2]) }; } },
-    { re: /pass\s*[(（]\s*(\d+)\s*项?\s*[)）]/i, map: function (m) { return { pass: Number(m[1]), fail: 0 }; } },
-    { re: /全部通过[（(]\s*(\d+)\s*项[）)]/, map: function (m) { return { pass: Number(m[1]), fail: 0 }; } },
-    // 「PASS 15 / 15」的第二个数是**总数**不是失败数：fail = 总数 − 通过数（当成失败数会把全绿的锁判红，踩过）
-    { re: /PASS\s+(\d+)\s*[\/／]\s*(\d+)/, map: function (m) { const p = Number(m[1]), t = Number(m[2]); return { pass: p, fail: Math.max(0, t - p) }; } },
-    { re: /pass=(\d+)\s+fail=(\d+)/i, map: function (m) { return { pass: Number(m[1]), fail: Number(m[2]) }; } }
+    { re: /通过\s*(\d+)\s*[\/／]\s*失败\s*(\d+)/,
+      map: function (m) { return { pass: Number(m[1]), fail: Number(m[2]) }; } },
+    { re: /(\d+)\s*通过\s*[\/／]\s*(\d+)\s*失败/,
+      map: function (m) { return { pass: Number(m[1]), fail: Number(m[2]) }; } },
+    { re: /pass\s*(\d+)\s*[\/／]\s*fail\s*(\d+)/i,
+      map: function (m) { return { pass: Number(m[1]), fail: Number(m[2]) }; } },
+    { re: /(\d+)\s*[\/／]\s*失败\s*(\d+)/,
+      map: function (m) { return { pass: Number(m[1]), fail: Number(m[2]) }; } },
+    { re: /pass\s*[（(]\s*(\d+)\s*项?\s*[)）]/i,
+      map: function (m) { return { pass: Number(m[1]), fail: 0 }; } },
+    { re: /pass\s*[（(][^()（）]*?断言\s*(\d+)\s*条/i,
+      map: function (m) { return { pass: Number(m[1]), fail: 0 }; } },
+    { re: /全部通过[（(]\s*(\d+)\s*项[）)]/,
+      map: function (m) { return { pass: Number(m[1]), fail: 0 }; } },
+    { re: /PASS\s+(\d+)\s*[\/／]\s*(\d+)/,
+      map: function (m) { const p = Number(m[1]), t = Number(m[2]); return { pass: p, fail: Math.max(0, t - p) }; } },
+    { re: /合计[：:]\s*(\d+)\s*[\/／]\s*(\d+)/,
+      map: function (m) { const p = Number(m[1]), t = Number(m[2]); return { pass: p, fail: Math.max(0, t - p) }; } },
+    { re: /pass=(\d+)\s+fail=(\d+)/i,
+      map: function (m) { return { pass: Number(m[1]), fail: Number(m[2]) }; } }
   ];
   for (let i = 0; i < pats.length; i += 1) {
     const m = s.match(pats[i].re);

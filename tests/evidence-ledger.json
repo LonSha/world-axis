@@ -3084,19 +3084,20 @@
     },
     {
       "file": "tests/family-suite-tool.js",
-      "sha": "38940aadb204",
+      "sha": "bf45faefdd17",
       "version": "2.666.0",
       "versionSource": "title",
       "fileAnchor": null,
-      "commit": null,
+      "commit": "748d76d8",
       "wired": {
         "form": "runScript",
-        "line": 24796
+        "line": 24797
       },
       "consumedBy": [],
       "env": "headless-lock",
       "runnable": false,
       "runnableExports": [
+        "runAll",
         "audit"
       ],
       "acceptance": "wired"

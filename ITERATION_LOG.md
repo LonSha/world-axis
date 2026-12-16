@@ -14158,3 +14158,33 @@ consumed 9 / unwired 49），`tests/v37-ex17-v2648.js` 记 stale（sha 变，如
 dead 2569 / uiDead 6 **未动**（新工具的导出面全被自己的锁消费，没新增死子面）。
 
 **下一步**：候选 D 剩余三族（退场 / 关系 / 时间轴）逐族核名单后各切一刀；E9 世界实验室先交无头切片。
+
+## R361 · 族套件第二刀：关系 4 条 + 时间轴 5 条（候选 D 续）
+
+`tools/family-suite.js` 的 `FAMILIES` 从一族变成三族：economy 6 / relationship 4 / timeline 5，共 **15 条锁 · 566 判据**。
+
+**候选是 grep 出来的，但进不进名单看读数**（同 R360 口径）：
+- 关系面 5 条候选收 4：`relation-temp-v2267` 只打「全部通过」不带数 ⇒ 不收。
+- 时间轴面 7 条候选收 5：`action-duration-clock` / `cascade-elapsed-time` 只打 PASS 不带数 ⇒ 不收。
+- 退场族**本轮不收**：它没有独立锁面（散在 finale / life-boundary / offstage 等混合锁里，8 条候选里 4 条读不出读数）
+  ⇒ 要么先给它们各补一行汇总，要么按内容重组。**猜错族归因比不做更坏**。
+- 不收的 8 条在锁里逐条点名（C7 不在任何族 / C8 文件确实存在）—— 排除是**决定**，不是名字写错。
+
+**新增四条解析形态**（都是真输出逼出来的）：`59 / 失败 0`、`20 通过 / 0 失败`、`合计：31 / 31`（第二格是总数）、
+`pass（5 组 · 断言 24 条）`、`PASS 80/80`。每条 `map` 自己解释「两个数分别是什么」—— 第二个数不总是失败数。
+
+**每条锁带 `sample`**（它上一次真跑出来的最后一行）：锁能在**不 spawn 全部族**的情况下常守「这族的读数形态解析器认得」（C6）。
+样本不许编：编出来的样本只是把解析器自己再念一遍。
+
+**读数（现场）**：relationship 4/4 · 164 判据 · 11.6s（最慢 b4-relation-v2117 11.5s）；
+timeline 5/5 · 138 判据 · 4.7s（最慢 exp30-time-negotiation-v2233 4.6s）；economy 6/6 · 264 判据（未变）。
+
+**锁**：`tests/family-suite-tool.js` 32 → **39 项**（A 组 10 → 15 条形态、C 组改成三族一起验 + sample 判据、D 组三族真跑）；
+`tests/run.js` 那一节改名为 `v2.666.0+2（R360/R361）：族套件 —— 经济 6 / 关系 4 / 时间轴 5 条锁，一族一跑`；
+分层选区实跑 `--only-v-section v2.666.0+2` ⇒ **通过 2801 / 失败 0**（上轮那条 v37-ex17 红也随 R360 的修一起没了），
+该节 `✓ family-suite-tool.js 子进程 rc=0 · 33.5s · FAMILY-SUITE-TOOL: pass (39)`。
+
+**门禁**：`release-gate` **24/24**（316.0s）；`evidence-index --write` → 898 条（`tests/family-suite-tool.js` 记 stale，如实）；
+`dead-export-gate --check` dead 2569 / uiDead 6 **未动**。
+
+**下一步**：E9 世界实验室先交无头切片（引擎 + 判据，不上面板）；退场族要先补读数汇总才谈得上成族。
