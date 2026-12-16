@@ -644,3 +644,15 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 - 队列 #4（全量一次跑通）：**仍被泄漏卡住**。上限定在 6656 MB 时死点不是 OOM 而是总超时。
 - 泄漏「第二个持有者」：**✅ 已找到并修掉（R365）**——是 `tests/mock.js` 的两张宿主监听表（`eventHandlers` 5 条/代 + `__winHandlers` 1 条 storage/代）；`fresh()` 建新的一代之前现在先 `resetHostListeners()` 原地清表 ⇒ 斜率 **0.494 → 0.001 MB/iter**（清完为 0，说明没有第三个持有者）。
 - 本轮之后，68 条红里 **真·产品红已归零**（余下 9 条全部属于上面第二节的资源类）。下一次全量若仍在同一批节报红，先看堆曲线再动判据。
+### R366 · 缝合批六件（玩家侧热门卡的「判据级细节」）
+- 读了 LATENT / PENDULUM / GM 调度引擎 / 命运骰台 / GM2.30 世界书：**没有一个是机制层面的新东西**，
+  但有六个细节它们判得比我们细 ⇒ 只缝这六个（纯函数、零 store 写、零 DOM、零时钟、零 Math.random）：
+  `engines/vacancy-signal.js`（空位枯竭 4/8/容量 12 沉默）· `engines/protocol-repair.js`（盲检五岔口，绝不补造）·
+  `engines/quote-evidence.js`（q 必须原文连续切片）· `engines/theme-cycle-dedupe.js`（同 root 才算 dup，缺 root 不猜）·
+  `engines/resistance-lease.js`（L=改变阻力，租约只由强度派生，tick 幂等）·
+  `engines/prefix-replay-cache.js`（改第 i 楼 ⇒ i 之后全重算，缓存双上限）。
+- 锁 `tests/seam-batch-v2667.js` **82 项**（六组各带负控制）；`release-gate` 26 → **27 项**；
+  `module-cycle-gate-v2107` 跟位（843 / 6200 / 782 / 886·797·848）；`module-registry-gate --update` 落盘。
+- **还没接叙事消费点**（注入链/面板）：目前只有只读 stat 路由。下一轮若继续，按性价比先接
+  `quote-evidence`（审 q）与 `vacancy-signal`（空位提醒）—— 两者只改注入块，不改任何既有真源。
+- 营销层（一键开始卡 / 纯正则渲染条 / 三段式错误文案）**本轮不做**：那是入口与传播，不是判据。

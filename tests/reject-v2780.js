@@ -12646,6 +12646,68 @@ function runWitness(WA, opts) {
       try { WA.creditLedger = keepCL; } catch (e) {}
     }
   }
+  // ── v2.665.0（R366）：缝合批六台引擎的十个 reason 码 ─────────────────────
+  //   为什么必须见证、而不是丢进死表或存量基线：这十个码**全部可达且当场可复现**
+  //   （锁 tests/seam-batch-v2667.js 已在逐条断言它们）。其中 fresh / signal /
+  //   same-round 是**成功路径的 reason**，不是拒收码 —— 但门禁的扫描面只认
+  //   `reason: 'x'` 这个字面量形状、不猜语义，所以一律按「必须能真跑出来」记账。
+  //   现场立据：本段之前跑 reject-code-gate，这十个码整串落在「未分类」里
+  //   （另五个 capacity / expired / tick / empty-text / no-cache 已在存量基线，
+  //   因为它们的字面量早存在于别的引擎）——新债不能算进旧基线。
+  {
+    const VS = WA.vacancySignal, TD = WA.themeCycleDedupe,
+          RL = WA.resistanceLease, PC = WA.prefixReplayCache;
+    // ① fresh：空位表空着（没有任何槽位攒到 LIGHT=4 轮）⇒ 沉默，reason 走 fresh
+    want('fresh', 'R366 空位调度：没有槽位达到轻提醒阈值 ⇒ 不出信号（reason:fresh）');
+    trip('fresh', function () { return VS.plan({ slots: {} }).reason; });
+    // ② signal：同一槽位连续 4 轮同 id ⇒ 出轻提醒（阈值不是 3）
+    want('signal', 'R366 空位调度：同一槽位连续 4 轮同 id ⇒ 出轻提醒（reason:signal）');
+    trip('signal', function () {
+      let clock = null;
+      for (let i = 0; i < 4; i++) clock = VS.advance(clock, { mode: 'single', items: [{ id: 'wit-a' }] });
+      return VS.plan(clock).reason;
+    });
+    // ③ no-recent：近期档案为空 ⇒ 无从比较，判 unjudged（不猜重复）
+    want('no-recent', 'R366 跨周期去重：近期档案为空 ⇒ unjudged / reason:no-recent（不猜）');
+    trip('no-recent', function () { return TD.judge({ text: '雨还在下' }, []).reason; });
+    // ④ no-root：任一侧缺 root ⇒ unjudged（没有根就不裁决）
+    want('no-root', 'R366 跨周期去重：缺 root ⇒ unjudged / reason:no-root（不猜）');
+    trip('no-root', function () {
+      return TD.judge({ text: '雨还在下', root: '' }, [{ text: '雨还在下', root: '冷' }]).reason;
+    });
+    // ⑤ root-differs：根不同 ⇒ 是新的一份，即使字面一模一样
+    want('root-differs', 'R366 跨周期去重：root 不同 ⇒ new / reason:root-differs');
+    trip('root-differs', function () {
+      return TD.judge({ text: '雨还在下', root: '冷' }, [{ text: '雨还在下', root: '暖' }]).reason;
+    });
+    // ⑥ need-differs：同根但诉求变了 ⇒ new
+    want('need-differs', 'R366 跨周期去重：同 root 但 need 不同 ⇒ new / reason:need-differs');
+    trip('need-differs', function () {
+      return TD.judge({ text: '雨还在下', root: '冷', need: '求暖' },
+        [{ text: '雨还在下', root: '冷', need: '求静' }]).reason;
+    });
+    // ⑦ same-root：同根同诉求 ⇒ dup（换措辞也躲不过）
+    want('same-root', 'R366 跨周期去重：同 root 同 need ⇒ dup / reason:same-root');
+    trip('same-root', function () {
+      return TD.judge({ text: '雨还在下', root: '冷', need: '求暖' },
+        [{ text: '雨还在下', root: '冷', need: '求暖' }]).reason;
+    });
+    // ⑧ no-state：L=0（无状态）时 soften 如实拒收，不假装改动了阻力
+    want('no-state', 'R366 阻力租约：L=0 时 soften 如实拒收 / reason:no-state');
+    trip('no-state', function () { return RL.soften(RL.create(0), {}).reason; });
+    // ⑨ same-round：同一 seq 二次 tick 幂等（changed:false，状态逐字不变）
+    want('same-round', 'R366 阻力租约：同一 seq 二次 tick ⇒ 幂等 / reason:same-round');
+    trip('same-round', function () {
+      const st = RL.harden(RL.create(), { strength: 3 });
+      const a = RL.tick(st, 'wit-seq-1');
+      return RL.tick(a.state, 'wit-seq-1').reason;
+    });
+    // ⑩ no-parser：没给 parser 就明确报错（绝不假装跑过）
+    want('no-parser', 'R366 前缀重放缓存：scan 没有 parser ⇒ 明确拒收 / reason:no-parser');
+    trip('no-parser', function () {
+      return PC.scan(PC.create(), [{ role: 'user', body: 'wit' }], null).reason;
+    });
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 

@@ -293,6 +293,12 @@ function buildInner(result, version) {
          + 'advisory 面只记计数、不拦截。每条证据 refs/tref 为现场实测的引用数，判定时会复算比对。'
          + '判据口径与 tests/inventory.js 同源。',
     version: version,
+    // v2.665.0（R366）：`versionKind` 必须由生成器写出来。
+    //   现场：buildInner 原先只写 version，`--update` 一跑就把账本里
+    //   bump-version-tool 要求的 versionKind 抹掉 ⇒ E1/E2/E4 三红。
+    //   这是「生成器不写 = 下次 --update 必复发」的同一类伤，故在源头补。
+    versionKind: 'product',
+
     dead: {},
     uiDead: {}
   };

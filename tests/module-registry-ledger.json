@@ -1,15 +1,15 @@
 {
  "version": "2.665.0",
  "versionKind": "product",
- "loadOrderCount": 776,
+ "loadOrderCount": 782,
  "lazyCount": 63,
- "loadedCount": 783,
+ "loadedCount": 789,
  "uiCount": 56,
- "nsCount": 791,
+ "nsCount": 797,
  "totals": {
-  "loadEdges": 769,
+  "loadEdges": 775,
   "hardEdges": 0,
-  "callRefs": 1205,
+  "callRefs": 1217,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -374,6 +374,7 @@
     "engines/postal-relay.js",
     "engines/power-anchor.js",
     "engines/prefilter-gate.js",
+    "engines/prefix-replay-cache.js",
     "engines/preset-world.js",
     "engines/price-voice.js",
     "engines/proactive.js",
@@ -381,12 +382,14 @@
     "engines/probe.js",
     "engines/production.js",
     "engines/protagonist-gravity.js",
+    "engines/protocol-repair.js",
     "engines/psyche-dissociation.js",
     "engines/public-agenda.js",
     "engines/purify-scope-bridge.js",
     "engines/purify-scope.js",
     "engines/pursuit-chain.js",
     "engines/push-api-registry.js",
+    "engines/quote-evidence.js",
     "engines/reader-attention.js",
     "engines/reader-confusion.js",
     "engines/reader-inject-tier.js",
@@ -416,6 +419,7 @@
     "engines/request-viewer.js",
     "engines/research-closure.js",
     "engines/research.js",
+    "engines/resistance-lease.js",
     "engines/retrieval.js",
     "engines/reward-lag.js",
     "engines/rewriter.js",
@@ -535,6 +539,7 @@
     "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
     "engines/testimony-drift.js",
+    "engines/theme-cycle-dedupe.js",
     "engines/thread-anchor.js",
     "engines/thread-churn.js",
     "engines/thread-conflict.js",
@@ -567,6 +572,7 @@
     "engines/trust-repair.js",
     "engines/undercurrent-calendar.js",
     "engines/userlock.js",
+    "engines/vacancy-signal.js",
     "engines/vitals.js",
     "engines/ward-compact.js",
     "engines/wb-constraints.js",
@@ -1241,18 +1247,21 @@
     "engines/postal-relay.js",
     "engines/power-anchor.js",
     "engines/prefilter-gate.js",
+    "engines/prefix-replay-cache.js",
     "engines/preset-world.js",
     "engines/price-voice.js",
     "engines/probe-write.js",
     "engines/probe.js",
     "engines/production.js",
     "engines/protagonist-gravity.js",
+    "engines/protocol-repair.js",
     "engines/psyche-dissociation.js",
     "engines/public-agenda.js",
     "engines/purify-scope-bridge.js",
     "engines/purify-scope.js",
     "engines/pursuit-chain.js",
     "engines/push-api-registry.js",
+    "engines/quote-evidence.js",
     "engines/reader-attention.js",
     "engines/reader-confusion.js",
     "engines/reader-inject-tier.js",
@@ -1281,6 +1290,7 @@
     "engines/request-viewer.js",
     "engines/research-closure.js",
     "engines/research.js",
+    "engines/resistance-lease.js",
     "engines/retrieval.js",
     "engines/reward-lag.js",
     "engines/rewriter.js",
@@ -1399,6 +1409,7 @@
     "engines/tension-wakeup.js",
     "engines/terrain-hazard.js",
     "engines/testimony-drift.js",
+    "engines/theme-cycle-dedupe.js",
     "engines/thread-anchor.js",
     "engines/thread-churn.js",
     "engines/thread-conflict.js",
@@ -1431,6 +1442,7 @@
     "engines/trust-repair.js",
     "engines/undercurrent-calendar.js",
     "engines/userlock.js",
+    "engines/vacancy-signal.js",
     "engines/vitals.js",
     "engines/ward-compact.js",
     "engines/wb-constraints.js",
@@ -15140,6 +15152,120 @@
    "stateKeys": [
     "worldaxis_consequence_interest_settings_v1"
    ],
+   "consumedBy": []
+  },
+  "engines/vacancy-signal.js": {
+   "ns": [
+    "vacancySignal"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/protocol-repair.js": {
+   "ns": [
+    "protocolRepair"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/quote-evidence.js": {
+   "ns": [
+    "quoteEvidence"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/theme-cycle-dedupe.js": {
+   "ns": [
+    "themeCycleDedupe"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/resistance-lease.js": {
+   "ns": [
+    "resistanceLease"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/prefix-replay-cache.js": {
+   "ns": [
+    "prefixReplayCache"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
    "consumedBy": []
   },
   "engines/polish-bridge.js": {

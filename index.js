@@ -2082,6 +2082,14 @@
     'engines/protagonist-gravity.js', // EXV39-16 主角引力（世界为谁掉头的代价 · 台下的事能抵账）
     'engines/idle-fill.js',          // EXV39-17 空档填充（没人要求的那段时间不许空 · 不许塞满）
     'engines/consequence-interest.js', // EXV39-18 后果的息（同一后果重复发生会衰减 · 绝不归零）
+    // v2.665.0（R366 缝合批）：六台纯函数引擎。**排在 core/store.js 之后**（装载期要调 registerModule），
+    //   且与另五台同批；不登记进这两份清单 = 文件在、从不装载（表现为零引用）。
+    'engines/vacancy-signal.js',
+    'engines/protocol-repair.js',
+    'engines/quote-evidence.js',
+    'engines/theme-cycle-dedupe.js',
+    'engines/resistance-lease.js',
+    'engines/prefix-replay-cache.js',
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的

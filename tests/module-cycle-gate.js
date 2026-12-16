@@ -510,6 +510,14 @@ const NS_FIELD_MAP = {
   playerContra: 'engines/player-contra.js',
   playerReckon: 'engines/player-reckon.js',
   playerDeck: 'engines/player-deck.js',
+  // v2.665.0（R366 缝合批）：六台纯函数引擎。不登记 ⇒ 本门禁判「ns 面漂移（static-only）」6 条，
+  //   读数上像接线断裂，其实只是六个新文件。三处口径同批：本表 / 两份装载清单 / registerModule。
+  vacancySignal: 'engines/vacancy-signal.js',
+  protocolRepair: 'engines/protocol-repair.js',
+  quoteEvidence: 'engines/quote-evidence.js',
+  themeCycleDedupe: 'engines/theme-cycle-dedupe.js',
+  resistanceLease: 'engines/resistance-lease.js',
+  prefixReplayCache: 'engines/prefix-replay-cache.js',
 };
 
 /**

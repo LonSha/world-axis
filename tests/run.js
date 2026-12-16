@@ -1394,6 +1394,14 @@ const LOAD = [
   // v2.624.0（MY-1）：跨簿翻阅器。与 index.js LOAD_ORDER 同批 —— 排在 deck 之后，
   //   否则本文件装载期虽不读 deck，首次渲染会拿到空清单（engine-absent）。
   'engines/player-ledger.js',
+  // v2.665.0（R366 缝合批）：六台纯函数引擎。**排在 core/store.js 之后**（装载期要调 registerModule），
+  //   且与另五台同批；不登记进这两份清单 = 文件在、从不装载（表现为零引用）。
+  'engines/vacancy-signal.js',
+  'engines/protocol-repair.js',
+  'engines/quote-evidence.js',
+  'engines/theme-cycle-dedupe.js',
+  'engines/resistance-lease.js',
+  'engines/prefix-replay-cache.js',
   'compat/host.js', 'compat/mvu.js', 'compat/th-helper.js'
 ];
 for (const rel of LOAD) {
@@ -24815,8 +24823,16 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runScript('./host-listener-leak-v2665.js');
   }
+  // ── R366 缝合批：六个真缺口（空位调度 / 盲检修复 / 逐字引用 / 跨周期去重 / 阻力租约 / 前缀重放）──
+  //   来源是玩家侧 5 个热门酒馆脚本（LATENT / PENDULUM / GM 调度引擎 / 命运骰台 / GM2.30 世界书）：
+  //   它们的功能面我们早就覆盖，但 6 个「判据级细节」本仓此前是 0 命中（空位枯竭 / 盲检修复 /
+  //   逐字引用 / 跨周期去重 / 阻力租约 / 前缀重放）。六件都是纯函数、零 store 写、零 DOM；
+  //   锁在一把里（82 项，每件都带负控制），因为判据形态相同、拆开只多五次启动成本。
+  section('v2.665.0+5（R366）：缝合批六件 —— 空位调度 / 盲检修复 / 逐字引用 / 跨周期去重 / 阻力租约 / 前缀重放');
+  {
+    await runScript('./seam-batch-v2667.js');
+  }
   // ── 汇总 ──
-
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');
   console.log('  ⏱ 超 60s 的节：' + __slowSec119 + ' 个');
   console.log('\n══════════════════════');

@@ -39,6 +39,12 @@
   function defaultWorldState() {
     return {
       schemaVersion: SCHEMA_VERSION,
+      prefixReplayCache: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      resistanceLease: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      themeCycleDedupe: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      quoteEvidence: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      protocolRepair: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      vacancySignal: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
       memoryWear: { "items": {} },   // 2.648.0（EXV37-12）：可磨损记忆条目；上限 200（见 __BOUNDED_CAPS / evict.SITES）
       memeContagion: { "memes": {} },   // 2.648.0（EXV37-11）：种子念头容器；上限 40 条（见 __BOUNDED_CAPS / evict.SITES）
       //   v2.650.0（V37 B5/B6 引擎侧）：三台引擎各有一份只属于自己的现场账。
@@ -1897,6 +1903,12 @@
     return { state: target, filled: filled, conflicts: conflicts };
   }
   const __BOUNDED_CAPS = {
+    'prefixReplayCache.items': { cap: 200, kind: 'object', site: 'prefix-replay-cache.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'resistanceLease.items': { cap: 200, kind: 'object', site: 'resistance-lease.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'themeCycleDedupe.items': { cap: 200, kind: 'object', site: 'theme-cycle-dedupe.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'quoteEvidence.items': { cap: 200, kind: 'object', site: 'quote-evidence.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'protocolRepair.items': { cap: 200, kind: 'object', site: 'protocol-repair.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'vacancySignal.items': { cap: 200, kind: 'object', site: 'vacancy-signal.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'memoryWear.items': { cap: 'per-call', kind: 'object', site: 'memory-wear.js remember() 超限挤最旧' },   // 2.648.0（EXV37-12）
     'memeContagion.memes': { cap: 'per-call', kind: 'object', site: 'meme-contagion.js seed() 超限挤最旧' },   // 2.648.0（EXV37-11）
     'injuryState.items': { cap: 200, kind: 'object', site: 'injury-state.js trim()' },   // 2.524.0: OPV29-25 脚手架生成

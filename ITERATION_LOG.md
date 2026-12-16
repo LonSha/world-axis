@@ -14321,3 +14321,54 @@ C 斜率在**子进程**里量（父进程不一定带 `--expose-gc`）：修好
    但要等下一次全量实测才算数 —— **本机跑不完 ⇒ 不能记成「已解决」**。
 
 **队列现状**：#3（645 单点引用）、#4（全量跑通，本机不做）、泄漏「第二个持有者」**已找到并修掉**。
+
+## R366 · 缝合批六件：从玩家侧热门卡里只取「判据级细节」（v2.665.0 · 82 项锁）
+读了五个玩家侧热门脚本（LATENT 私心 931 行 / PENDULUM 钟摆 2620 行 / GM 调度引擎 23086 行 /
+命运骰台 StateLink 正则 / GM2.30 世界书 9 条）。**结论先说**：它们的机制没有一个是 WorldAxis 没有的
+（情绪半衰期、事件排期、暗线上限、日历农历、去重、确定性随机全部已交付）；真正缺的是六个**判据级细节**
+—— 也就是「同一件事，它们判得比我们细」的地方。本轮只缝这六个，不抄它们的皮（皮是营销层，另账）。
+| # | 来源 | 我们的缺口（现场读数） | 本轮落点 |
+|---|---|---|---|
+| 1 | LATENT vacancyClock / vacancyPlan | `intent-board` 只答「他在图什么」，不答「多久没有新的图」 | `engines/vacancy-signal.js` |
+| 2 | LATENT inspect / repair / 接续校验 | `盲检` / `修复请求` 全仓 **0 命中**：协议坏了没有机器判据决定修/重生成/从零 | `engines/protocol-repair.js` |
+| 3 | PENDULUM q 协议 | `逐字引用` 全仓 **0 命中**：申报只是模型自述，可拼接、改标点、加省略号 | `engines/quote-evidence.js` |
+| 4 | PENDULUM THEME_WINDOW=5 | `thread-dedupe` 只按 anchorRef 同源去重，答不了「换皮重复同一份感受」 | `engines/theme-cycle-dedupe.js` |
+| 5 | PENDULUM 下卷 L 级 / 削固 / 租约 | `mood-glide` 是时间驱动（半衰期回落），没有事件驱动的「越来越难改」 | `engines/resistance-lease.js` |
+| 6 | LATENT scan(rows, prefix) | `perf-baseline` 只观测耗时，没有前缀复用（500 楼每轮重算 500 次） | `engines/prefix-replay-cache.js` |
+**六件的共同形态**：纯函数、零 store 写、零 DOM、零时钟、零 Math.random（第 5 件的租约只由 strength 派生；
+第 6 件的哈希只作缓存键）。全部走 `tools/new-engine.js` 的七处接线 + 三处登记，再逐处改写成真实现。
+**每件都带负控制**（这是锁的价值，不是覆盖率）：
+- 空位：第 3 轮不许出声 / 同一 owner 两件事不算空位 / 容量 12 沉默而 11 仍提醒 / 模式外的槽位不出声；
+- 修复：没有旧档时**绝不**回 repair（只能 reboot）/ unknown 错误码不许当 ok / 生成中 wait 压过一切；
+- 引用：两段拼接、改标点、自加省略号、fact 引玩家原文、首尾空白不一致 **一律拒**（并给可操作理由）；
+- 去重：两边都没 root ⇒ unjudged（**不猜**）/ 同 root 换措辞仍 dup / root 不同即使字面相同也 new；
+- 租约：L 有界 0..5 / 同 seq 二次 tick 幂等 / 无状态 soften ⇒ no-state / 租约到期 L 只掉 1 不清零；
+- 前缀：改第 3 楼 ⇒ 前 2 复用、后 3 重算 / 改第 1 楼全重算 / 行数变短清越界 / 没有 parser 明确报错。
+**过程中真踩到的两处**（都写进代码注释，不藏）：
+① 空位计时首版从 0 起算 ⇒ 第 4 次 advance 只有 3 轮；改成「第一次看见就是第 1 轮」，阈值才是 4/8。
+② 前缀缓存首版只作废 `firstMiss + 1` 之后 ⇒ 改第 1 楼时**旧键**留在 0 位（实测 size 6 > 行数 5）。
+   改成从 `firstMiss` 起作废；这行注释现在是那次实测的现场。
+**跟位税（一次说清）**：六台进两份装载清单 + `tool-diag-tables` + `action-desk-routes` +
+`core/store` 骨架/上界 + `core/evict` + `module-cycle-gate` 的 NS_FIELD_MAP；
+`module-registry-gate --update` ⇒ 文件 789 / ns 797 / 装载期边 775；
+`module-cycle-gate-v2107` 的 B1 837→843、B2 769+5431=6200、B3 782、B5 886/797/848；
+`ns-consumer-ledger` 72 项复绿。
+**接线**：`tests/run.js` 新增一节 `v2.665.0+5（R366）`；`tools/release-gate.js` 清单 **26 → 27 项**；
+`docs/gates.md` 由 `tools/gen-gates-doc.js --write` 回填。
+**验收**：`node tests/seam-batch-v2667.js` ⇒ **82 / 82**（0 失败）；`module-cycle-gate` rc=0；
+`module-cycle-gate-v2107` 65 项 / 0 失败；`ns-consumer-ledger` 72 项 / 0 失败；
+`o8-consumer-gate` 38 / 0；`engine-header-scan --strict` / `version-carrier-scan --strict` /
+`clock-source-scan --check` / `q1-load-integrity` 全绿。
+**没做的（如实记）**：六件目前只到**判据层 + 锁 + 只读 stat 路由**（`engines/action-desk-routes.js` 六条，
+这是产品面真读点，所以 B5 的读面 +6）；**还没有叙事消费点**（注入链 / 面板）。
+这是刻意的：先让「判据真的判得出来」成立，下一轮再接消费点；否则接错了也看不出来。
+**尾账（同一轮里修门禁的三段，如实记）**：
+① `module-registry-gate --update` 会**抹掉**账本的 `versionKind` 字段 ⇒ `bump-version-tool` E1/E2/E4 三红；
+   手工回填后 33/0。同一晚 `tests/dead-export-gate.js --update` 又把同一伤重演了一次（它的 `buildInner()` 只写 version）——
+   **这次连根修了生成器**（buildInner 里写 versionKind），否则下次 --update 必复发。
+② `tools/sync-hardcoded.js --write` 只改 `tests/inventory-readings.json` 的五族读数，不改 `tests/dead-export-ledger.json`
+   ⇒ `--check` 仍报 ledgerDrift；须再跑 `tests/dead-export-gate.js --update`（dead 2569 → 2601）。
+③ 十个新 `reason` 码（fresh / signal / no-recent / no-root / root-differs / need-differs / same-root /
+   no-state / same-round / no-parser）起初全落在 `reject-code-gate` 的「未分类」——**正解是补可执行见证**，
+   不是删码、也不是塞进存量基线（那等于把新债记成旧债）。已在 `tests/reject-v2780.js` 的 runWitness 里
+   补十段真 API 见证：见证 1225 → 1235，门禁转绿。

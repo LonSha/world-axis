@@ -25,6 +25,30 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'prefixReplayCache.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.prefixReplayCache && typeof WA.prefixReplayCache.stat === 'function') return WA.prefixReplayCache.stat();
+      return { ok: false, refusal: 'prefix-replay-cache-unavailable' };
+    },
+    'resistanceLease.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.resistanceLease && typeof WA.resistanceLease.stat === 'function') return WA.resistanceLease.stat();
+      return { ok: false, refusal: 'resistance-lease-unavailable' };
+    },
+    'themeCycleDedupe.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.themeCycleDedupe && typeof WA.themeCycleDedupe.stat === 'function') return WA.themeCycleDedupe.stat();
+      return { ok: false, refusal: 'theme-cycle-dedupe-unavailable' };
+    },
+    'quoteEvidence.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.quoteEvidence && typeof WA.quoteEvidence.stat === 'function') return WA.quoteEvidence.stat();
+      return { ok: false, refusal: 'quote-evidence-unavailable' };
+    },
+    'protocolRepair.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.protocolRepair && typeof WA.protocolRepair.stat === 'function') return WA.protocolRepair.stat();
+      return { ok: false, refusal: 'protocol-repair-unavailable' };
+    },
+    'vacancySignal.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.vacancySignal && typeof WA.vacancySignal.stat === 'function') return WA.vacancySignal.stat();
+      return { ok: false, refusal: 'vacancy-signal-unavailable' };
+    },
     'memoryWear.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
       if (WA.memoryWear && typeof WA.memoryWear.stat === 'function') return WA.memoryWear.stat();
       return { ok: false, refusal: 'memory-wear-unavailable' };
