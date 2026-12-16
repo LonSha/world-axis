@@ -31,8 +31,13 @@ console.log('=== v37-ex17-v2648: EXV37-17 休止期世界推进 ===');
 // ── A 装载面 ────────────────────────────────────────────────────
 a(SRC.indexOf('function tick(') >= 0 && SRC.indexOf('function summary(') >= 0,
   'A1: tick / summary 各有自己的口');
-a(SRC.indexOf("sources: ['credit-ledger', 'injury-state', 'payoff-deadline', 'parallel-world', 'branch-tree']") >= 0,
-  'A2: 五个源名钉死（R355：三源 → 五源，加「平行世界时间轴」与「世界线岔口」，仍不许自由发挥）');
+  // R360 修（R359 漏跟）：R359 又加了两个源（`world-brief` 年表 / `causal` 结局树），
+  //   产品代码改了、这把锁里**钉死的字面量**没跟 ⇒ A2 红。这里改成「剥空白后整张表逐字比对」：
+  //   仍然钉死（名字与顺序都不许自由发挥），只是不再依赖源码怎么折行。
+  const flatSrc = SRC.replace(/\s+/g, ' ');
+  const wantSrc = "sources: ['credit-ledger', 'injury-state', 'payoff-deadline', 'parallel-world', 'branch-tree', 'world-brief', 'causal']";
+  a(flatSrc.indexOf(wantSrc) >= 0,
+    'A2: 七个源名钉死且顺序固定（R355 五源 → R359 七源：加「年表」与「结局树」，仍不许自由发挥）');
 a(SRC.indexOf('localStorage') < 0,
   'A3: 零 localStorage（设置走 settingsBus）');
 {
@@ -194,8 +199,12 @@ function scene(opt) { return load(SRC, mkWA(opt)); }
   const hasPW = !!(WA.parallelWorld && typeof WA.parallelWorld.ageBy === 'function');
   const pwChanges = r.changes.filter(function (c) { return c.source === 'parallel-world'; });
   const pwGap = r.gaps.filter(function (g) { return g.source === 'parallel-world'; });
-  a(hasPW ? pwChanges.length === 1 : pwGap.length === 1,
-    'E4b: 平行世界在 ⇒ 时间轴前进一条；不在 ⇒ 缺口点名（两种都不许静默；实 hasPW=' + hasPW + '）');
+  // R360 修（R359 漏跟）：平行世界现在有**两个消费者** —— 时间轴（tickParallel）与回灌（tickParallelBackflow）。
+  //   它缺席时两处各点一次「absent」，所以这里是 **2** 条缺口，不是 1 条：
+  //   合成一条的话，「回灌没跑」会被时间轴那条缺口盖住 —— 那正是本仓最忌的静默。
+  a(hasPW ? pwChanges.length >= 1 : (pwGap.length === 2 && pwGap.every(function (g) { return g.reason === 'absent'; })),
+    'E4b: 平行世界在 ⇒ 时间轴前进一条；不在 ⇒ **两条**缺口各点一次（时间轴 + 回灌，原因都写 absent）'
+      + '（两种都不许静默；实 hasPW=' + hasPW + ' / changes=' + pwChanges.length + ' / gaps=' + pwGap.length + '）');
   a(!r.changes.some(function (c) { return c.source === 'branch-tree'; }),
     'E4c: 没有到期伏笔 ⇒ 不登记世界岔口（不许长假节点）');
 }

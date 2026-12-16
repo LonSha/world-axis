@@ -474,7 +474,7 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 | A | ~~**平行世界的高影响事件回灌「世界自转」**~~ **✅ 已做（R359）**：现在 `parallel-world` 只在 after 链（回合）与面板推进，幕间结算只推时间轴 | 幕间结束后，"别处发生的事"能直接变成下一次注入里的后果（而不是等玩家再发一句话） | 需要一条**不调模型**的入口：只搬运已存在的 high/critical 事件进 worldBrief/changes；不许在幕间里插生成 |
 | B | ~~**世界岔口的裁定闭环**~~ **✅ 已做（R359）**：`origin:'world'` 目前只登记、没有 `choice` | 世界自己把岔口走完（结算时按影响分级选「兑现/延后/作废」），世界线第一次能**自己长完**一整条 | 需要一条规则来源（不能凭感觉）：优先用已有的 `causal` / `causal.endingsTree` 判据，不许新造打分 |
 | C | ~~**run.js 的 OOM 定位**~~ **✅ 已做（R356）**：死点/斜率/真假已全部量出（见上文三行读数） | 全仓「几条红」这个未知数仍在（要等泄漏修掉才量得完），但**「为什么跑不完」不再是未知数** | 剩余只有一段：**谁在持有**那 8.9 MB/节 —— 工具已备（`WA_SECTION_MEM_SNAPSHOT=<file>` + `tools/heap-retainer.js`），首轮给出一条最短强持有链：`global.__triggerEvent → eventHandlers["msg_recv"][n] → listeners["backstage:started"][0] → closure → code:ui/panel.js`（一次模块重装就多挂一个回调 ⇒ 多留一整代模块 + 2.3MB 源码串）。**已试过「节边界把本节新增的监听器截回去」，斜率 8.6 MB/节 不变、改动已回退** ⇒ 还有第二个持有者；下一步对同一份快照用 `matches()` + `pathToTarget()` 逐个分类 |
-| D | **把套件模式复制到其它族**：退场/经济/关系/时间轴各有 10~30 条锁同样只挂在 run.js 里 | 每一族都第一次拥有「一条命令就能跑、能进门禁」的读数 | 复制 `tools/worldline-suite.js` 的名单+并发+解析三件套；族名与判据数写进各自套件头注释 |
+| D | **把套件模式复制到其它族** · **⏳ 经济族已做（R360）**，退场/关系/时间轴三族待做：各有 10~30 条锁同样只挂在 run.js 里 | 每一族都第一次拥有「一条命令就能跑、能进门禁」的读数 | 已做：`tools/family-suite.js`（`FAMILIES` 唯一真源 · 受控并发 3 · 单条超时 180s · 拿不到汇总判红）+ `tests/family-suite-tool.js` 32 项；经济族 6 条锁 · 264 判据 · 约 11s |
 
 ## 已在本轮清掉的（防重复劳动）
 
@@ -519,6 +519,11 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
   `due-inference`）、`branch-tree` 把「伏笔到期」记成 `origin:'world'` 的岔口（按伏笔 id 去重）；
   锁在 `tests/selfrun-worldline-v2665.js` 18 项（零写快照 / 阈值两向 / 去重 / 关着时点名）
 
+- **「一族锁只挂在 run.js 里」被做成了通用件** → `tools/family-suite.js`（`FAMILIES` 是唯一真源；受控并发 3 / 单条超时 180s / 逐条读数 / **拿不到汇总一律判红**；未知族名 rc=2 且不静默跑全族）+ `tests/family-suite-tool.js` **32 项**（五类结果纯函数负控制、名单必须显式排除「读不出汇总」的锁）。
+- **经济族第一次拥有「一条命令跑完」**：`node tools/family-suite.js economy` ⇒ **6/6 · 264 判据 · 10.7s**（economy-v2119 76 / eco-audit-v2154 44 / costguard-timeledger-v2529 64 / round-cost-ui-v2269 48 / scenario-v14-credit-rupture 15 / scenario-v14-cost-foreshadow 17）。
+- **套件自己第一版就把读数读错**：`PASS 15 / 15` 的第二格是**总数**，被当成失败数 ⇒ 2 条全绿的锁被报 `fail（失败 15）` → 改成 `fail = 总数 − 通过`，并钉成 A5 常守。
+- **R355 埋的假绿**：`tests/worldline-suite-tool.js` 是纯脚本体（`module.exports` 为空）却用 `runLock` 挂 ⇒ 在 run.js 里恒红「is not a function」、单跑 17/17 恒绿 → 改 `runScript`（探针实测 `exports-type=object keys=[]`）。
+- **R359 漏跟的两条锁**：`tests/v37-ex17-v2648.js` A2（源名钉死还停在五源，实际已七源）与 E4b（平行世界现在有两个消费者，缺席时是**两条**缺口）→ 按新语义重钉，`pass=31 fail=2` → `pass=33 fail=0`。
 ## R357 · 全量回归第一次跑到底（队列 #4 的实测结论）
 
 **能跑到哪里**：cap 6656 + `--expose-gc` + `WA_SECTION_MEM_GC=1`（节边界强制 GC）⇒ 一节不漏地跑到了**第 479 节**，共完成 419 节、记 68 条红；死因不是 OOM（堆峰值 3046 MB / 上限 6848 MB），而是**默认 2.1 小时的总超时**（`WA_REGRESSION_TIMEOUT_MS` 默认 7560000，日志里的「中断摘要」就是它写的）。

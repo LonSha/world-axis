@@ -3,14 +3,14 @@
   "version": "2.665.0",
   "versionKind": "product",
   "counts": {
-    "total": 897,
+    "total": 898,
     "verified": 28,
-    "wired": 811,
+    "wired": 812,
     "consumed": 9,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
-    "headlessLock": 483,
+    "headlessLock": 484,
     "headlessScript": 381
   },
   "rows": [
@@ -3083,6 +3083,25 @@
       "acceptance": "wired"
     },
     {
+      "file": "tests/family-suite-tool.js",
+      "sha": "38940aadb204",
+      "version": "2.666.0",
+      "versionSource": "title",
+      "fileAnchor": null,
+      "commit": null,
+      "wired": {
+        "form": "runScript",
+        "line": 24796
+      },
+      "consumedBy": [],
+      "env": "headless-lock",
+      "runnable": false,
+      "runnableExports": [
+        "audit"
+      ],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/farfield-block-quota-v2573.js",
       "sha": "c42c34289862",
       "version": "2.573.0",
@@ -3573,7 +3592,7 @@
       "commit": "9657a3f4",
       "wired": {
         "form": "runLock",
-        "line": 24780
+        "line": 24786
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11156,7 +11175,7 @@
       "commit": "fcff1eb2",
       "wired": {
         "form": "runLock",
-        "line": 24779
+        "line": 24785
       },
       "consumedBy": [],
       "env": "headless-lock",
@@ -11266,7 +11285,7 @@
       "commit": "f2490a03",
       "wired": {
         "form": "runScript",
-        "line": 24772
+        "line": 24778
       },
       "consumedBy": [],
       "env": "headless-script",
@@ -14237,7 +14256,7 @@
     },
     {
       "file": "tests/v37-ex17-v2648.js",
-      "sha": "704d04b6bb03",
+      "sha": "8603ba0cd7ce",
       "version": "2.648.0",
       "versionSource": "title",
       "fileAnchor": "2648",
@@ -17125,8 +17144,8 @@
       "fileAnchor": null,
       "commit": "f2490a03",
       "wired": {
-        "form": "runLock",
-        "line": 24763
+        "form": "runScript",
+        "line": 24769
       },
       "consumedBy": [],
       "env": "headless-script",

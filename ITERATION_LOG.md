@@ -14122,3 +14122,39 @@ R355 把平行世界与世界线挂进了幕间结算，但只挂了半台：**�
 `versionKind: product` —— 这是本仓记过的固化坑，又踩了一次）。
 **门禁**：`release-gate` 24/24 绿（471.4s）；`contract-scan` 契约漂移 0；`reject-code-gate`
 2174 码全部有归属（本批**没新增一个 reason 字面量**：回灌与裁定的失败一律复用既有码）。
+
+## R360 · 族套件（候选 D 第一刀：经济族）
+
+把 `tools/worldline-suite.js` 那一套（受控并发 + 单条超时 + 逐条读数 + 拿不到汇总判红）**复制成通用件**，
+第一族选经济面。`FAMILIES` 是唯一真源，加锁 = 往数组里加一行；族名不存在返回 rc=2，**不静默跑全族**。
+
+**族名单怎么定的（不是抄目录名）**：`ls tests | grep -iE 'credit|debt|econom|cost|eco-'` 筛出 9 个候选，
+逐个跑出**真实汇总形态**再决定。六条能读出读数（`pass (76)` / `pass 44 / fail 0` / `全部通过（64 项）` /
+`通过 48 / 失败 0` / `PASS 15 / 15` / `PASS 17 / 17`），三条读不出（`cost-v2880` 是 `runAll` 形态、没有汇总行；
+`round-cost-v2269` 只打「全部通过」不带数；`scenario-v55-dungeon-eco-court-mesh` 未核）。
+后三条**显式排除**并写成 C6 判据：读不出汇总的锁塞进来 = 整族永远 unparsed = 自己造一把永红的锁。
+
+**读数（现场）**：`node tools/family-suite.js economy` ⇒ 6/6 · **264 判据** · 10.7s
+（economy-v2119 76 / eco-audit-v2154 44 / costguard-timeledger-v2529 64 / round-cost-ui-v2269 48 /
+scenario-v14-credit-rupture 15 / scenario-v14-cost-foreshadow 17），最慢一条 10.6s。
+
+**第一版就把读数读错（本轮自己逮到）**：`parseSummary` 把 `PASS 15 / 15` 的第二格当成失败数 ⇒
+两条全绿的锁被报 `fail（失败 15）`。标准答案是 **失败 = 总数 − 通过**；修完把这条钉成 A5，
+并顺带补上 `pass N / fail M` 形态（eco-audit 的真实输出）。**没改判据去迁就读数**：错的是解析，不是锁。
+
+**顺手修掉两处旧账（都是「绿在这里、红在那里」）**
+- R355 埋的假绿：`tests/worldline-suite-tool.js` 没有 `module.exports`，却用 `runLock` 挂
+  ⇒ run.js 里恒红「is not a function」、单跑 17/17 恒绿。探针现场 `/tmp/probe-runlock.js`：
+  `exports-type=object keys=[]` → `CALL-THROW(runAll)`。改 `runScript`（与 R356 对 selfrun-worldline 同规）。
+- R359 漏跟：`tests/v37-ex17-v2648.js` A2 的源名钉死还停在五源（实际七源：+`world-brief` / `causal`）；
+  E4b 还以为平行世界只有一个消费者（缺席时现在是**两条**缺口：时间轴 + 回灌 —— 合成一条会盖住静默）。
+  两条都按新语义重钉（字面量改成剥空白整表比对，不再依赖源码折行），`pass=31 fail=2` → `pass=33 fail=0`。
+
+**挂载**：`tests/run.js` 新节用 `runScript`（纯脚本体）。分层选区实跑 `--only-v-section v2.666.0+1` ⇒
+实跑 1 节 / 跳过 498 节，该节 `✓ family-suite-tool.js 子进程 rc=0 · 25.7s · FAMILY-SUITE-TOOL: pass (32)`。
+
+**门禁**：`release-gate` **24/24**（325.5s）；`evidence-index --write` → 898 条（verified 28 / wired 812 /
+consumed 9 / unwired 49），`tests/v37-ex17-v2648.js` 记 stale（sha 变，如实）；`dead-export-gate --check`
+dead 2569 / uiDead 6 **未动**（新工具的导出面全被自己的锁消费，没新增死子面）。
+
+**下一步**：候选 D 剩余三族（退场 / 关系 / 时间轴）逐族核名单后各切一刀；E9 世界实验室先交无头切片。

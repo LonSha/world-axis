@@ -24760,7 +24760,13 @@ await runScript('./story-window-evidence-v2518.js');
   //   外加一条「套件本身」的锁（它第一版把读数读错过两次：全角括号 + /g 正则拿不到捕获组）。
   section('v2.665.0+1（R355）：世界线/平行世界套件 —— 从「挂着没人跑」变成「一次跑十条」');
   {
-    await runLock('./worldline-suite-tool.js');
+    // ⚠ R360 修：这里原来写的是 `runLock`，而本文件是**纯脚本体**（顶层直接跑完即退，
+    //   `module.exports` 为空）⇒ `runLock` 的 `require(spec).runAll(assert)` 必然抛
+    //   「is not a function」：这一节在 run.js 里恒红、而同一文件单跑恒绿（本仓点名的假绿形态）。
+    //   现场探针（/tmp/probe-runlock.js，本轮实测）：`exports-type=object keys=[]`
+    //   → `CALL-THROW(runAll): mod[m] is not a function`，而单跑是 `WORLDLINE-SUITE-TOOL: pass (17)`。
+    //   判据一条没动，改的是**挂载方式**：纯脚本体一律 `runScript`（R356 对 selfrun-worldline 已立此规）。
+    await runScript('./worldline-suite-tool.js');
   }
   // ── 世界自运转把这两面带上（R355 加深）──
   //   ⚠ R356 修：这里原来写成 `runLock`，而本文件是**纯脚本体**（顶层 async IIFE 直接跑完即退，
@@ -24778,6 +24784,16 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runLock('./section-mem-v2666.js');
     await runLock('./heap-retainer-v2666.js');
+  }
+  // ── 族套件（R360 · 候选 D 第一刀：经济族）──
+  //   把 `tools/worldline-suite.js` 那条模式（受控并发 + 单条超时 + 逐条读数）复制成通用件，
+  //   第一族是经济面 6 条锁。为什么这条值得单开一节：那 6 条以前**只**挂在本文件里，
+  //   而全量在本机跑不通 ⇒ 实际处境是「挂着没人跑」。
+  //   本节挂的是**套件自己**的锁：它第一版把 `PASS 15 / 15` 的第二格（总数）当成失败数，
+  //   2 条全绿的锁被报成 `fail（失败 15）` —— 一个报读数的工具报错了数，比测试本身红更危险。
+  section('v2.666.0+1（R360）：族套件 —— 经济族 6 条锁从「挂在全量里没人跑」变成「一族一跑」');
+  {
+    await runScript('./family-suite-tool.js');
   }
   // ── 汇总 ──
 
