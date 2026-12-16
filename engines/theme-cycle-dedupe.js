@@ -77,6 +77,10 @@
     return Math.round((2 * hit / (A.length + B.length)) * 1000) / 1000;
   }
 
+  // v2.666.0（R367）：消费点的内存槽（不写 store）。无驱动 ⇒ 空串。
+  let lastJudge = null;
+  function remember(res) { lastJudge = res || null; return lastJudge; }
+  function last() { return lastJudge; }
   function judge(next, recent, opts) {
     opts = opts || {};
     stats.calls += 1;
@@ -118,6 +122,7 @@
 
   /** 下一轮提示。只有 dup 才出声（unjudged 是「不知道」，不是「重复」）。 */
   function buildBlock(res) {
+    if (res === undefined) res = lastJudge;
     if (!res || res.verdict !== 'dup') return '';
     const cyc = res.of && res.of.cycle != null ? '第 ' + res.of.cycle + ' 周期' : '近期档案';
     return '\n【跨周期去重】' + cyc + '已表达过同一根源的感受（同一份感受，不是新的一份）。'
@@ -140,6 +145,7 @@
   WA.themeCycleDedupe = {
     VERSION: VERSION, WINDOW: WINDOW,
     trim: trim, similarity: similarity, judge: judge, buildBlock: buildBlock,
+    remember: remember, last: last,
     stat: stat, reset: reset
   };
   if (typeof WA.registerModule === 'function') {

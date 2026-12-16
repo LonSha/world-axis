@@ -24832,6 +24832,22 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runScript('./seam-batch-v2667.js');
   }
+  // ── R367 缝合批的**叙事消费点**（这是 R366 记的欠账：六件当时只有判据层 + 锁 + 只读 stat）──
+  //   五段进注入链（源表 / def / SRC_NAME / VIS_NAMES / 分支五处同批）；prefixReplayCache 不进：
+  //   它是性能面（scan 缓存），没有 buildBlock，不占注入位。
+  //   「零驱动 ⇒ 零 token」是这段能上线的唯一理由：老用户注入逐字不变，锁 A 段逐条钉住它。
+  section('v2.666.0+1（R367）：缝合批的叙事消费点 —— 五段进注入链（零驱动即零 token）');
+  {
+    await runScript('./seam-consume-v2668.js');
+  }
+  // ── R367 营销层三件（入口与传播，不是判据）──
+  //   一键开始卡 / 纯正则渲染条 / 三段式错误文案。落在 ui/pages/overview-blocks.js（既有只读块集合），
+  //   概览页只接 marketingBlock 一个口。三条都零控件、零世界写、零时钟；锁里用**真正则 match 真示例**
+  //   证明状态条不会「复制出去是空壳」。
+  section('v2.666.0+2（R367）：营销层三件 —— 一键开始卡 / 纯正则渲染条 / 三段式错误文案');
+  {
+    await runScript('./marketing-v2669.js');
+  }
   // ── 汇总 ──
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');
   console.log('  ⏱ 超 60s 的节：' + __slowSec119 + ' 个');

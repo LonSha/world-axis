@@ -29,6 +29,9 @@
   const VERSION = '2.665.0';
   const LIGHT = 4, STRONG = 8, CAP = 12, BOX_CAP = 200;
   const stats = { adv: 0, plan: 0, light: 0, strong: 0, capacity: 0, fresh: 0, reset: 0 };
+  // v2.666.0（R367）：消费点的内存槽。**不写 store** —— state 只活在本轮进程里，
+  //   没有驱动就没有 state，buildBlock 于是返回空串（零 token，老用户注入逐字不变）。
+  let memClock = null, lastPlan = null;
 
   // 脚手架登记的容器位（本轮零写；留作下一轮消费点）。上界与 __BOUNDED_CAPS 同数。
   function trim(items) {
@@ -92,6 +95,16 @@
     return { v: 1, mode: mode, turn: ((prev && prev.turn) | 0) + 1, slots: slots };
   }
 
+  /** v2.666.0（R367）：注入链的**驱动口** —— 吃「在办条目」，推进一格并出信号。
+   *  真源：intentBoard.board() 的 rows（每人当前目标一条）。
+   *  为什么不写 store：这一格是「本轮的空位」不是世界事实，落盘反而成了第二真源。 */
+  function observe(items, opts) {
+    memClock = advance(memClock, { items: items, mode: (opts && opts.mode) || 'single' });
+    lastPlan = plan(memClock, opts || {});
+    return lastPlan;
+  }
+  function last() { return lastPlan; }
+  function resetObserve() { memClock = null; lastPlan = null; }
   /** 出信号。容量满 ⇒ 空数组 + reason:'capacity'（沉默是判据，不是失败）。 */
   function plan(clock, opts) {
     opts = opts || {};
@@ -124,6 +137,8 @@
 
   /** 给正文模型的一段提示。没有信号时**返回空串**（不占 token）。 */
   function buildBlock(result) {
+    // v2.666.0（R367）：无参调用 = 读本轮 observe() 的结果（注入链就是这么调的）。
+    if (result === undefined) result = lastPlan;
     const sig = (result && result.signals) || [];
     if (!sig.length) return '';
     const lines = sig.map(function (x) {
@@ -147,12 +162,14 @@
   function reset() {
     stats.adv = 0; stats.plan = 0; stats.light = 0; stats.strong = 0;
     stats.capacity = 0; stats.fresh = 0; stats.reset += 1;
+    memClock = null; lastPlan = null;
     return { ok: true };
   }
 
   WA.vacancySignal = {
     VERSION: VERSION, LIGHT: LIGHT, STRONG: STRONG, CAP: CAP,
     trim: trim, advance: advance, plan: plan, buildBlock: buildBlock,
+    observe: observe, last: last, resetObserve: resetObserve,
     stat: stat, reset: reset
   };
   if (typeof WA.registerModule === 'function') {

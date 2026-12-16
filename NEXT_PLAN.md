@@ -656,3 +656,13 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 - **还没接叙事消费点**（注入链/面板）：目前只有只读 stat 路由。下一轮若继续，按性价比先接
   `quote-evidence`（审 q）与 `vacancy-signal`（空位提醒）—— 两者只改注入块，不改任何既有真源。
 - 营销层（一键开始卡 / 纯正则渲染条 / 三段式错误文案）**本轮不做**：那是入口与传播，不是判据。
+
+### R367 · 叙事消费点 + 营销层三件（v2.665.0）
+- **五段进注入链**：`vacancySignal`（真源 intentBoard）/ `protocolRepair` / `quoteEvidence` /
+  `themeCycleDedupe` / `resistanceLease`；五处同批（SOURCES / def / SRC_NAME / VIS_NAMES / 分支）。
+  **零驱动 ⇒ 零 token**（无参 buildBlock 读本轮内存结果，没有就空串）⇒ 老用户注入逐字不变。
+- **营销层三件**落在 `ui/pages/overview-blocks.js`：`startCard` / `regexBar`（真正则 match 真示例）/
+  `errorCopy`（三段式）；概览页只接 `marketingBlock()` 一个口。
+- 锁 `seam-consume-v2668`（52）+ `marketing-v2669`（25）；`release-gate` 27 → **29 项**（gate=0）。
+- **仍缺驱动方**：`protocolRepair` / `quoteEvidence` 要挂在**输出后（after）链**（动生成管线，另立一轮）；
+  `themeCycleDedupe` / `resistanceLease` 要「本轮主题」与「改变阻力事件」两个真源。

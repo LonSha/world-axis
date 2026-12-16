@@ -58,6 +58,8 @@ const CHECKS = [
   { file: 'tools/clock-source-scan.js', args: ['--check'], why: '产品面零裸调 Date.now() / Math.random（唯一出口各一处，能单跑）' },
   { file: 'tests/host-listener-leak-v2665.js', why: '宿主监听表泄漏：清表口 + 斜率（修好 ≈0，负控制 0.499）' },
   { file: 'tests/seam-batch-v2667.js', why: '缝合批六件：空位调度 / 盲检修复 / 逐字引用 / 跨周期去重 / 阻力租约 / 前缀重放（82 项，含负控制）' },
+  { file: 'tests/seam-consume-v2668.js', why: '缝合批的叙事消费点：五段进注入链（五处同批）+ 零驱动即零 token（52 项，含负控制）' },
+  { file: 'tests/marketing-v2669.js', why: '营销层三件：一键开始卡 / 纯正则渲染条（真正则 match 真示例）/ 三段式错误文案（25 项）' },
   { file: 'tests/iteration-log-v2595.js', why: '迭代日志与提交面对账（末节版本必须等于 VERSION）' }
 ];
 

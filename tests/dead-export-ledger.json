@@ -11355,6 +11355,30 @@
       "tref": 0,
       "own": 4
     },
+    "panelOverviewBlocks.errorCopy": {
+      "reason": "self-only",
+      "detail": "ui/pages/overview-blocks.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/overview-blocks.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
+    "panelOverviewBlocks.regexBar": {
+      "reason": "self-only",
+      "detail": "ui/pages/overview-blocks.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/overview-blocks.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
+    "panelOverviewBlocks.startCard": {
+      "reason": "self-only",
+      "detail": "ui/pages/overview-blocks.js 内部自用、外部零引用（过度导出）",
+      "src": "ui/pages/overview-blocks.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 4
+    },
     "panelPaceBlock.bind": {
       "reason": "self-only",
       "detail": "ui/pages/pace-block.js 内部自用、外部零引用（过度导出）",
@@ -14059,14 +14083,6 @@
       "tref": 0,
       "own": 3
     },
-    "protocolRepair.buildBlock": {
-      "reason": "self-only",
-      "detail": "engines/protocol-repair.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/protocol-repair.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "protocolRepair.decide": {
       "reason": "self-only",
       "detail": "engines/protocol-repair.js 内部自用、外部零引用（过度导出）",
@@ -14074,6 +14090,22 @@
       "refs": 0,
       "tref": 0,
       "own": 7
+    },
+    "protocolRepair.last": {
+      "reason": "self-only",
+      "detail": "engines/protocol-repair.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/protocol-repair.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 14
+    },
+    "protocolRepair.remember": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/protocol-repair.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
     },
     "protocolRepair.reset": {
       "reason": "self-only",
@@ -14411,7 +14443,7 @@
       "tref": 3,
       "own": 3
     },
-    "quoteEvidence.buildBlock": {
+    "quoteEvidence.check": {
       "reason": "self-only",
       "detail": "engines/quote-evidence.js 内部自用、外部零引用（过度导出）",
       "src": "engines/quote-evidence.js",
@@ -14419,12 +14451,20 @@
       "tref": 0,
       "own": 3
     },
-    "quoteEvidence.check": {
+    "quoteEvidence.last": {
       "reason": "self-only",
       "detail": "engines/quote-evidence.js 内部自用、外部零引用（过度导出）",
       "src": "engines/quote-evidence.js",
       "refs": 0,
       "tref": 0,
+      "own": 3
+    },
+    "quoteEvidence.remember": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/quote-evidence.js",
+      "refs": 0,
+      "tref": 1,
       "own": 3
     },
     "quoteEvidence.reset": {
@@ -15555,6 +15595,14 @@
       "tref": 0,
       "own": 8
     },
+    "resistanceLease.last": {
+      "reason": "self-only",
+      "detail": "engines/resistance-lease.js 内部自用、外部零引用（过度导出）",
+      "src": "engines/resistance-lease.js",
+      "refs": 0,
+      "tref": 0,
+      "own": 3
+    },
     "resistanceLease.leaseFor": {
       "reason": "self-only",
       "detail": "engines/resistance-lease.js 内部自用、外部零引用（过度导出）",
@@ -15562,6 +15610,14 @@
       "refs": 0,
       "tref": 0,
       "own": 4
+    },
+    "resistanceLease.remember": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/resistance-lease.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 3
     },
     "resistanceLease.reset": {
       "reason": "self-only",
@@ -18411,7 +18467,7 @@
       "tref": 0,
       "own": 15
     },
-    "themeCycleDedupe.buildBlock": {
+    "themeCycleDedupe.judge": {
       "reason": "self-only",
       "detail": "engines/theme-cycle-dedupe.js 内部自用、外部零引用（过度导出）",
       "src": "engines/theme-cycle-dedupe.js",
@@ -18419,12 +18475,20 @@
       "tref": 0,
       "own": 3
     },
-    "themeCycleDedupe.judge": {
+    "themeCycleDedupe.last": {
       "reason": "self-only",
       "detail": "engines/theme-cycle-dedupe.js 内部自用、外部零引用（过度导出）",
       "src": "engines/theme-cycle-dedupe.js",
       "refs": 0,
       "tref": 0,
+      "own": 3
+    },
+    "themeCycleDedupe.remember": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用",
+      "src": "engines/theme-cycle-dedupe.js",
+      "refs": 0,
+      "tref": 1,
       "own": 3
     },
     "themeCycleDedupe.reset": {
@@ -19793,9 +19857,9 @@
       "src": "engines/vacancy-signal.js",
       "refs": 0,
       "tref": 0,
-      "own": 4
+      "own": 5
     },
-    "vacancySignal.buildBlock": {
+    "vacancySignal.last": {
       "reason": "self-only",
       "detail": "engines/vacancy-signal.js 内部自用、外部零引用（过度导出）",
       "src": "engines/vacancy-signal.js",
@@ -19809,15 +19873,23 @@
       "src": "engines/vacancy-signal.js",
       "refs": 0,
       "tref": 0,
-      "own": 8
+      "own": 9
     },
     "vacancySignal.reset": {
+      "reason": "test-only",
+      "detail": "仅测试引用（tests/run.js），产品代码零引用（上一版措辞与归因不符，已随归因更新）",
+      "src": "engines/vacancy-signal.js",
+      "refs": 0,
+      "tref": 1,
+      "own": 5
+    },
+    "vacancySignal.resetObserve": {
       "reason": "self-only",
       "detail": "engines/vacancy-signal.js 内部自用、外部零引用（过度导出）",
       "src": "engines/vacancy-signal.js",
       "refs": 0,
       "tref": 0,
-      "own": 5
+      "own": 3
     },
     "vacancySignal.trim": {
       "reason": "self-only",

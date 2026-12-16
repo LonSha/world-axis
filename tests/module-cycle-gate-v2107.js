@@ -397,7 +397,7 @@ function runAll(A) {
 // v2.665.0（R366 缝合批）跟位：六台纯函数引擎（vacancy / protocol-repair / quote / theme-dedupe /
 //   resistance-lease / prefix-replay）进产品面 ⇒ B1 三数 +6（837/837/833 -> 843/843/839）；
 //   B2 装载期 +6（每台尾部 registerModule 一条硬边）、调用期 +8（六台 stat 路由 + 两份门禁读取），
-//   恒等式 769 + 5431 = 6200 当场核对；B3 LOAD_ORDER 776 -> 782（六行，均排在 core/store.js 之后）；
+//   恒等式 769 + 5438 = 6207 当场核对（R367 五段消费点 + 1 处 intentBoard 真源引用）；B3 LOAD_ORDER 776 -> 782（六行，均排在 core/store.js 之后）；
 //   B5 三面 +6（六台 ns 在 engines/action-desk-routes.js 各有一条只读 stat 路由 ⇒ 读面不是零）。口径一字未改。
 A(a.files === 843 && a.aliasFiles === 843 && a.refFiles === 839,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
@@ -833,7 +833,7 @@ A(a.files === 843 && a.aliasFiles === 843 && a.refFiles === 839,
 //   （逐日结算链 + 面板读数）、ui/pages/overview-main.js|panelWorldPulse、
 //   ui/pages/overview-world-pulse.js|livingWorld、ui/panel.js|livingWorld（委托绑定）。
 //   装载期一分不动：新调度全部发生在运行时，没有一个在装载期读 ns 成员做求值。恒等式 763 + 5418 = 6181 当场核对。
-A(a.edgesLoad === 769 && a.edgesCall === 5431 && a.edgesAll === 6200 && a.identityOk,
+A(a.edgesLoad === 769 && a.edgesCall === 5438 && a.edgesAll === 6207 && a.identityOk,
   // v2.652.0（本轮 · O8 设置口收口）：5239 + 5943 → 5242 + 5946（装载期一分不动，调用期 +3：
   //   三块新面各自新增一条 `settingsBus` 边 —— era-block / parallel-block / transplant-block
   //   在 render 的设置区里读 `WA.settingsBus.boundsOf(key)`（区间取自登记表声明），

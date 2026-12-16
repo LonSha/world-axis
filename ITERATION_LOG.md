@@ -14372,3 +14372,61 @@ C 斜率在**子进程**里量（父进程不一定带 `--expose-gc`）：修好
    no-state / same-round / no-parser）起初全落在 `reject-code-gate` 的「未分类」——**正解是补可执行见证**，
    不是删码、也不是塞进存量基线（那等于把新债记成旧债）。已在 `tests/reject-v2780.js` 的 runWitness 里
    补十段真 API 见证：见证 1225 → 1235，门禁转绿。
+
+## R367 · 缝合批的叙事消费点 + 营销层三件（v2.665.0 · 52 + 25 项锁）
+
+R366 记的两笔欠账，本轮一起还：**六件引擎只到判据层**（没有叙事消费点）、**营销层三条没做**。
+
+### 一、叙事消费点：五段进注入链
+
+| 段 | 源 | 驱动方式 |
+|---|---|---|
+| vacancySignal | **真源**：`intentBoard.board()` 的在办条目（每人当前目标一条） | 注入链每轮 `observe(items,{mode:'multi'})` |
+| protocolRepair | 上一楼协议判定 | 显式 `remember(d)`（知道判定的那一步驱动） |
+| quoteEvidence | 申报的 q 清单 | 显式 `remember(res)` |
+| themeCycleDedupe | 本轮主题 root/need | 显式 `remember(res)` |
+| resistanceLease | 改变阻力状态 | 显式 `remember(st)`（新增 `buildBlock(st)`） |
+
+- `prefixReplayCache` **不进**注入源：它是性能面（scan 缓存），没有 buildBlock，不该占注入位。
+- **零驱动 ⇒ 零 token**：五段的 `buildBlock()` 无参调用读的是「本轮内存里记住的结果」，
+  没有驱动就是空串。这是老用户注入逐字不变的唯一硬保证（锁 A 段逐条钉住）。
+- 为什么四段只做「显式驱动」而不硬接真源：它们的输入是「上一楼判定 / 申报清单 / 本轮主题 / 阻力状态」，
+  注入链手里没有这些输入。**猜出来的判据比没有更坏** —— 猜出来的提醒永远没人答得出来。
+- 五处同批（inject-sources-v2560 的 A/B/C/D 判据）：`SOURCES` / `__REG.def` / `SRC_NAME` /
+  `ui/panel.js` 的 `VIS_NAMES` / 注入分支。每段守卫都读 `vis.<key>`（只判模块在不在 = 面板开关点了零效果）。
+
+### 二、营销层三件（入口与传播，不是判据）
+
+落在 `ui/pages/overview-blocks.js`（既有只读块集合），概览页只接 `marketingBlock()` 一个口：
+
+1. **一键开始卡** `startCard()`：三步（选世界 / 发一句 / 照常说）+ 一段可直接复制的开场句（无占位符）。
+2. **纯正则渲染条** `regexBar()`：给酒馆「正则替换」的查找式 + 替换式 + 示例文本，**不依赖 JS**。
+   锁里用**真正则 match 真示例**、三组捕获都非空（防「示例改了正则没改」⇒ 复制出去是空壳）。
+3. **三段式错误文案** `errorCopy(err)`：任何一句报错都答「发生了什么 / 为什么 / 怎么办」；
+   未知码**也**给三段（「没有原因」不是允许的答案），并把码写进文案（可复制给开发者）。
+
+三条都零控件、零世界写、零时钟；`marketingBlock()` 异常回空串（缺席好于假值）。
+
+### 三、跟位与门禁
+
+- 新增两把锁：`tests/seam-consume-v2668.js`（52 项）、`tests/marketing-v2669.js`（25 项）。
+- `tests/run.js` 新增两节（`v2.666.0+1` / `v2.666.0+2`）；`tools/release-gate.js` 清单 **27 → 29 项**。
+- `module-cycle-gate-v2107` B2 跟位：调用期 5431 → **5438**、总边 6200 → **6207**（五段消费点 + 1 处 intentBoard 引用 + 1 处 marketingBlock 读点）。
+- `tools/sync-hardcoded.js --write` 五族读数跟位；`tests/dead-export-gate.js --update`（dead 2601 → **2610**）；
+  `tools/evidence-index.js --write`；`tools/gen-gates-doc.js --write`（8 道门禁现场全 0 ✓）。
+- 上轮修的两处生成器根因（`versionKind` 写进 `buildInner`）**本轮回验通过**：`dead-export-gate --update` 之后
+  `versionKind` 仍在（`2.665.0 product 2610`），`bump-version-tool` 33/0 不再三红。
+
+### 验收
+
+`seam-consume-v2668` 52/52 · `marketing-v2669` 25/25 · `release-gate` **29/29（gate=0）** ·
+`readings-v2106` 61 项 · `bump-version-tool` 33/0 · `module-cycle` rc=0 · `cycle-v2107` 65 项 ·
+`ns-consumer-ledger` 72 项 · `o8-consumer-gate` 38/0 · `inject-sources-v2560` 20 项 ·
+`inject-vis-v2580` / `opv27-inject-explain-lock` / `v10-inject-pipeline` / `v9-owner-inject-2295` / `inject-value-v2150` 全绿。
+
+### 没做（如实记）
+
+- 四段「显式驱动」目前**没有产品面的驱动方**（注入链只读它们记住的结果）。谁该驱动它们：
+  `protocolRepair` 该由「上一楼协议判定」那一步驱动、`quoteEvidence` 该由「申报 q 的解析」那一步驱动 ——
+  这两处都在**输出后（after）链**，本轮没动 after 链（改它要动生成管线，另立一轮）。
+- `themeCycleDedupe` 与 `resistanceLease` 的驱动方还没有（前者要「本轮主题 root/need」，后者要「改变阻力事件」）。

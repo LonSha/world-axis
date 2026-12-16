@@ -1163,7 +1163,75 @@
   //   调用 v22OmensBlock() 却没有定义 —— overview-fold-v2254 的负控制当场
   //   ReferenceError。段体标记是拆段契约的边界，不是装饰；本次把标记移回
   //   函数之后，段体 335 → 491 行（esc 57 → 60 处），拆段锁读数同步更新。
+  // ── v2.666.0（R367）：营销层三件（入口与传播，不是判据）──────────────────────
+  //   为什么放在这里而不是新开引擎：这三件**不产生任何世界事实**，只产「玩家看得见的
+  //   入口与可复制文本」。放进概览块（既有只读块集合）零跟位税，也不给判据面添债。
+  //   三条都零控件（只拼字符串）、零世界写（不读也不写 store）、零时钟。
+  /** ① 一键开始卡：新玩家开局面只看到「三步」与一段可直接复制的开场话。 */
+  function startCard() {
+    const steps = [
+      ['1', '选一个世界', '到「世界」页生成或导入一个世界（已有就跳过这步）。'],
+      ['2', '把下面这句发出去', '复制到聊天框发送 —— 模型就会按世界轴的口径开始：'],
+      ['3', '以后照常说话', '你只要描述自己想做什么；世界轴会自己把时间、地点、在场的人喂给模型。']
+    ];
+    const opener = '【开局】请按 WorldAxis 的世界状态开始：先告诉我此刻的时间、地点、在场的人，然后等我说话。';
+    const rows = steps.map(function (st) {
+      return '<div class="wa-step"><b>' + esc(st[0]) + ' · ' + esc(st[1]) + '</b>'
+        + '<div style="opacity:0.8;font-size:12px">' + esc(st[2]) + '</div></div>';
+    }).join('');
+    return '<div class="wa-start-card">'
+      + '<div style="font-weight:600;margin-bottom:4px">三步开始</div>'
+      + rows
+      + '<pre style="white-space:pre-wrap;user-select:all;border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:4px 6px;margin:4px 0">' + esc(opener) + '</pre>'
+      + '</div>';
+  }
+  /** ② 纯正则渲染条：给酒馆「正则替换」用的一段配置，**不依赖 JS**（截图传播靠它）。 */
+  function regexBar() {
+    const find = '【世界轴】([^｜\\n]+)｜([^｜\\n]+)｜张力\\s*(\\d+)';
+    const repl = '<div class="wa-bar"><span class="wa-bar-t">$1</span> · <span class="wa-bar-p">$2</span> · <span class="wa-bar-x">张力 $3</span></div>';
+    return {
+      name: 'WorldAxis 状态条',
+      findRegex: find,
+      replaceString: repl,
+      note: '粘到酒馆 → 扩展 → 正则：查找上面那段，替换成下面那段；无需任何脚本。',
+      sample: '【世界轴】第 3 日 黄昏｜旧港·码头｜张力 7'
+    };
+  }
+  /** ③ 三段式错误文案：玩家看到的每一句报错都要能回答「发生了什么 / 为什么 / 怎么办」。 */
+  const ERR_COPY = {
+    'no-store': ['世界存档还没建', '第一次打开、或存档被清掉时，世界轴没有可读的状态', '先到「世界」页新建一局，再回来操作'],
+    'disabled': ['这个模块现在是关着的', '设置里它的总开关被关掉了（不是坏了）', '到设置页把对应开关打开，再试一次'],
+    'no-plan-engine': ['读不到计划引擎', '引擎没装载完或那一格被关掉，看板没有可读的链', '刷新面板；仍不行就看「引擎心跳」哪一格缺席'],
+    'no-cache': ['缓存还没建', '调用方没先 create()，所以没东西可读', '按 API 先 create 再 scan（这是程序顺序问题，不是数据问题）'],
+    'no-parser': ['没有可用的解析器', '调用方没传解析函数，scan 无法知道每一楼怎么解析', '把解析函数作为第三个参数传进去']
+  };
+  function errorCopy(err) {
+    const e = (typeof err === 'string') ? { code: err } : (err || {});
+    const code = String(e.code || 'unknown');
+    const hit = ERR_COPY[code];
+    const what = e.what || (hit ? hit[0] : ('操作没成功（' + code + '）'));
+    const why = e.why || (hit ? hit[1] : '系统只给出了错误码，没给原因 —— 这是缺的，不是「无原因」');
+    const how = e.how || (hit ? hit[2] : '把这段错误码发给开发者；或在「工具」页导出诊断');
+    return { code: code, what: what, why: why, how: how,
+      text: '发生了什么：' + what + '\n为什么：' + why + '\n怎么办：' + how };
+  }
+  /** 三件合一：概览页只接这一个口（少一个入口就少一处跟位）。 */
+  function marketingBlock() {
+    try {
+      const rb = regexBar();
+      const body = startCard()
+        + '<div class="wa-regex-bar" style="margin-top:6px;font-size:12px">纯正则状态条（复制即用，不装脚本）：'
+        + '<pre style="white-space:pre-wrap;user-select:all;border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:4px 6px">'
+        + esc(rb.sample + '\n→ 查找：' + rb.findRegex + '\n→ 替换：' + rb.replaceString) + '</pre></div>';
+      return foldCard('三步开始与状态条', '新玩家从这里开始', body, false);
+    } catch (e) {
+      // 缺席/异常一律回空串（与上面六块同一条纪律：缺席好于假值）
+      return '';
+    }
+  }
+
   const API = {
+    startCard: startCard, regexBar: regexBar, errorCopy: errorCopy, marketingBlock: marketingBlock,
     foldCard: foldCard,
     evictBlock: evictBlock,
     randBlock: randBlock,
@@ -1178,10 +1246,10 @@
     v35PlayerBlock: v35PlayerBlock,
     localGridBlock: localGridBlock,
     bind: bind,
-    ver: '2.520.0'
+    ver: '2.666.0'
   };
   WA.panelOverviewBlocks = API;
   if (typeof WA.registerModule === 'function') {
-    WA.registerModule('ui/pages/overview-blocks.js', { kind: 'ui', ver: '2.520.0' });
+    WA.registerModule('ui/pages/overview-blocks.js', { kind: 'ui', ver: '2.666.0' });
   }
 })();

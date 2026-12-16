@@ -704,6 +704,7 @@
         </div>
       </details>
       <div data-omniscient>${heartbeatBlock()}${evictBlock()}${randBlock()}${clockBlock()}${bridgeBlock()}${lonshaBlock()}${v22OmensBlock()}${v23StitchBlock()}${v24CivilBlock()}${localGridBlock()}${v36PlayerBlock()}${v35PlayerBlock()}</div>
+      ${(WA.panelOverviewBlocks && typeof WA.panelOverviewBlocks.marketingBlock === 'function') ? WA.panelOverviewBlocks.marketingBlock() : ''}
       ${(WA.playerEntryForms && typeof WA.playerEntryForms.render === 'function') ? WA.playerEntryForms.render() : ''}
       <details class="wa-details" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">
         <summary style="cursor:pointer;opacity:0.75;font-size:12px;">⚡ 工作流节点开关（${nodes.length}）</summary>

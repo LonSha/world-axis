@@ -31,6 +31,10 @@
   const VERSION = '2.665.0';
   const MIN = 0, MAX = 5, LEASE_MIN = 2, LEASE_MAX = 6, LOG_CAP = 8, BOX_CAP = 200;
   const stats = { create: 0, harden: 0, soften: 0, tick: 0, expired: 0, cleared: 0, reset: 0 };
+  // v2.666.0（R367）：消费点的内存槽（不写 store）。无驱动 ⇒ 空串。
+  let lastState = null;
+  function remember(st) { lastState = st || null; return lastState; }
+  function last() { return lastState; }
 
   function trim(items) {
     const ks = Object.keys(items || {});
@@ -130,6 +134,16 @@
     return { ok: true, state: out, changed: true, expired: expired, reason: expired ? 'expired' : 'tick' };
   }
 
+  /** v2.666.0（R367）：注入块。无参读本轮 remember 的 state；没有 state ⇒ 空串（不占 token）。 */
+  function buildBlock(st) {
+    if (st === undefined) st = lastState;
+    if (!st) return '';
+    const L = clamp(st.L);
+    if (L <= 0) return '';
+    const word = ['', '很容易被说动', '需要一点实际理由', '要有与根源相关的改善才动', '很难改，除非根源变化', '几乎改不动，只认事实'][L];
+    return '\n【改变阻力】当前 L=' + L + '（' + word + '）。L 是改变阻力，不是情绪强度；'
+      + '除非根源有实际变化，不要用几句好话就把他劝动。';
+  }
   function view(st) {
     const L = clamp(st && st.L);
     if (L <= 0) return '无状态（L=0）。';
@@ -155,7 +169,8 @@
   WA.resistanceLease = {
     VERSION: VERSION, MIN: MIN, MAX: MAX, LEASE_MIN: LEASE_MIN, LEASE_MAX: LEASE_MAX,
     trim: trim, create: create, leaseFor: leaseFor,
-    harden: harden, soften: soften, tick: tick, view: view,
+    harden: harden, soften: soften, tick: tick, view: view, buildBlock: buildBlock,
+    remember: remember, last: last,
     stat: stat, reset: reset
   };
   if (typeof WA.registerModule === 'function') {

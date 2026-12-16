@@ -3,15 +3,15 @@
   "version": "2.665.0",
   "versionKind": "product",
   "counts": {
-    "total": 901,
+    "total": 903,
     "verified": 28,
-    "wired": 815,
+    "wired": 817,
     "consumed": 9,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
     "headlessLock": 486,
-    "headlessScript": 382
+    "headlessScript": 384
   },
   "rows": [
     {
@@ -4784,6 +4784,23 @@
       "acceptance": "wired"
     },
     {
+      "file": "tests/marketing-v2669.js",
+      "sha": "ac1b0131003e",
+      "version": "2.665.0",
+      "versionSource": "title",
+      "fileAnchor": "2669",
+      "commit": null,
+      "wired": {
+        "form": "runScript",
+        "line": 24849
+      },
+      "consumedBy": [],
+      "env": "headless-script",
+      "runnable": false,
+      "runnableExports": [],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/member-surface-gate.js",
       "sha": "1834d22394bc",
       "version": "2.381.0",
@@ -5121,7 +5138,7 @@
     },
     {
       "file": "tests/module-cycle-gate-v2107.js",
-      "sha": "4908dd534987",
+      "sha": "faeb0b628250",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2107",
@@ -11210,7 +11227,7 @@
       "version": "2.665.0",
       "versionSource": "title",
       "fileAnchor": "2667",
-      "commit": null,
+      "commit": "289b9e25",
       "wired": {
         "form": "runScript",
         "line": 24833
@@ -11221,6 +11238,23 @@
       "runnableExports": [
         "scan"
       ],
+      "acceptance": "wired"
+    },
+    {
+      "file": "tests/seam-consume-v2668.js",
+      "sha": "2d80848de6cc",
+      "version": "2.665.0",
+      "versionSource": "title",
+      "fileAnchor": "2668",
+      "commit": null,
+      "wired": {
+        "form": "runScript",
+        "line": 24841
+      },
+      "consumedBy": [],
+      "env": "headless-script",
+      "runnable": false,
+      "runnableExports": [],
       "acceptance": "wired"
     },
     {

@@ -38,6 +38,10 @@
   const CODES = ['ok', 'no-tag', 'bad-json', 'structure', 'ambiguous', 'truncated', 'history-incomplete', 'unknown'];
   const BOX_CAP = 200;
   const stats = { decide: 0, none: 0, wait: 0, repair: 0, regen: 0, reboot: 0, reset: 0 };
+  // v2.666.0（R367）：消费点的内存槽（不写 store）。无驱动 ⇒ 空串。
+  let lastDecision = null;
+  function remember(d) { lastDecision = d || null; return lastDecision; }
+  function last() { return lastDecision; }
 
   function trim(items) {
     const ks = Object.keys(items || {});
@@ -97,6 +101,7 @@
 
   /** 下一轮注入用的那句话。none / wait 一律空串。 */
   function buildBlock(d) {
+    if (d === undefined) d = lastDecision;
     if (!d || d.silent) return '';
     if (d.action === 'repair') {
       return '\n【接续校验】' + reasonText(d.reason) + '（楼层 ' + (d.floor == null ? '未定位' : '#' + d.floor) + '）。'
@@ -150,6 +155,7 @@
   WA.protocolRepair = {
     VERSION: VERSION, ACTIONS: ACTIONS.slice(),
     trim: trim, decide: decide, buildBlock: buildBlock, toast: toast,
+    remember: remember, last: last,
     stat: stat, reset: reset
   };
   if (typeof WA.registerModule === 'function') {

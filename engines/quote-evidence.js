@@ -32,6 +32,10 @@
   const MIN = 4, SOFT_MAX = 60, HARD_MAX = 400, BOX_CAP = 200;
   const KINDS = ['express', 'fact', 'void'];
   const stats = { calls: 0, accepted: 0, rejected: 0, byCode: {}, reset: 0 };
+  // v2.666.0（R367）：消费点的内存槽（不写 store）。无驱动 ⇒ 空串。
+  let lastCheck = null;
+  function remember(res) { lastCheck = res || null; return lastCheck; }
+  function last() { return lastCheck; }
 
   function trim(items) {
     const ks = Object.keys(items || {});
@@ -102,6 +106,7 @@
 
   /** 下一轮提示。全绿时返回空串（不占 token）。 */
   function buildBlock(res) {
+    if (res === undefined) res = lastCheck;
     const bads = (res && res.rejected) || [];
     if (!bads.length) return '';
     const list = bads.slice(0, 6).map(function (x) {
@@ -129,7 +134,8 @@
 
   WA.quoteEvidence = {
     VERSION: VERSION, MIN: MIN, SOFT_MAX: SOFT_MAX, HARD_MAX: HARD_MAX,
-    trim: trim, check: check, buildBlock: buildBlock, stat: stat, reset: reset
+    trim: trim, check: check, buildBlock: buildBlock, stat: stat, reset: reset,
+    remember: remember, last: last
   };
   if (typeof WA.registerModule === 'function') {
     WA.registerModule('engines/quote-evidence.js', { kind: 'engine', ver: VERSION });

@@ -120,7 +120,11 @@
   // v2.542.2：'sceneIntent' —— 叙事脊柱 L1「本幕」。它**必须**与注入分支、def 默认值、显示名同批增长
   //   （v2.56.0 立的规矩：只加分支不加源表 = 开关点了零效果；只加源表不加分支 = 声明了没人消费）。
   //   tests/inject-sources-v2560.js 的 A/B/C/D 四面同时锁。
-  const SOURCES = ['sceneIntent', 'clock', 'background', 'people', 'currents', 'echoes', 'memory', 'opinion', 'pulse', 'ledger', 'digest', 'style',
+  const SOURCES = [
+    // v2.666.0（R367）：缝合批六件的消费点（源表 / def / SRC_NAME / VIS_NAMES / 分支**五处同批**）。
+    //   prefixReplayCache 不在此列：它是**性能面**（scan 缓存），没有 buildBlock，不该占注入位。
+    'vacancySignal', 'protocolRepair', 'quoteEvidence', 'themeCycleDedupe', 'resistanceLease',
+    'sceneIntent', 'clock', 'background', 'people', 'currents', 'echoes', 'memory', 'opinion', 'pulse', 'ledger', 'digest', 'style',
     'life', 'intel', 'org', 'longline',
     // v2.62.0: 'causal'（因果结算）。它**必须**与注入分支同时增长（v2.56.0 立的规矩）：
     //   只加分支不加源表 = 开关点了零效果（v2.38.0 的 echoes 原样复刻），
@@ -372,7 +376,7 @@
     //   没开过这个设置面的人不该凭空多出一段约束，也看不到它是哪来的。
     'directorRedline', 'rxCraftBrief', 'realityEngine'
   ];
-  const __REG = { key: LS_KEY, def: { sceneIntent: true, clock: true, background: true, people: true, currents: true, echoes: false, memory: true, opinion: false, pulse: true, ledger: true, digest: true,
+  const __REG = { key: LS_KEY, def: { vacancySignal: true, protocolRepair: true, quoteEvidence: true, themeCycleDedupe: true, resistanceLease: true, sceneIntent: true, clock: true, background: true, people: true, currents: true, echoes: false, memory: true, opinion: false, pulse: true, ledger: true, digest: true,
         // 默认 **false**：与 rules.craft「未开启时不额外约束」一致。默认 true 会让所有
         //   老用户凭空多出一段约束——而他们从没开过这个设置面，也看不到是哪来的。
 style: false,
@@ -665,6 +669,9 @@ style: false,
   }
 
   const SRC_NAME = {
+    // v2.666.0（R367）：五段消费源的显示名（缺此项 ⇒ 失败台账把英文键名写给用户看）。
+    vacancySignal: '空位调度', protocolRepair: '协议修复', quoteEvidence: '引用证据',
+    themeCycleDedupe: '跨周期去重', resistanceLease: '改变阻力',
     sceneIntent: '本幕（场景意图）',
     clock: '世界时间', pulse: '世界脉搏', background: '世界背景', people: '人物此刻',
     currents: '可感知暗流', echoes: '回声',
@@ -1719,6 +1726,41 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       // v2.542.2：叙事脊柱 L1 ——「本幕」必须是**第一项**（它是这一场的意图，其余事实围绕它分档）。
       //   零 token 边界：开关关 / 模块缺席 / 合成失败 / 无排期 ⇒ 空串，**一项都不 push**，
       //   关闭时注入字节与 v2.541.7 逐字节一致（判据见 tests/scene-intent-v2542.js 的 A 段）。
+      // v2.666.0（R367）：缝合批六件的**叙事消费点**。五段各自守卫、无驱动即零 token：
+      //   ① vacancySignal 有**真源驱动**（intentBoard 的在办条目）—— 每人当前目标连续 4 轮
+      //      没换 ⇒ 出轻提醒；没有看板 / 看板空 ⇒ 一项都不 push。
+      //   ② 其余四段只读「本轮显式驱动记住的结果」（remember）：它们的输入分别是
+      //      「上一楼协议判定」「申报的 q 清单」「本轮主题 root/need」「改变阻力状态」，
+      //      都必须在**知道那些输入的那一步**驱动；注入链不去猜（猜出来的判据比没有更坏）。
+      if (vis.vacancySignal && WA.vacancySignal) {
+        const vb = engineCall('vacancySignal', function () {
+          let rows = [];
+          try {
+            const b = WA.intentBoard && typeof WA.intentBoard.board === 'function' ? WA.intentBoard.board() : null;
+            if (b && b.ok && Array.isArray(b.rows)) rows = b.rows;
+          } catch (e) { rows = []; }
+          const list = rows.map(function (r) { return { id: r.goalId || r.name, owner: r.name }; });
+          WA.vacancySignal.observe(list, { mode: list.length ? 'multi' : 'single' });
+          return WA.vacancySignal.buildBlock();
+        });
+        if (vb) items.push({ source: '空位调度', content: vb });
+      }
+      if (vis.protocolRepair && WA.protocolRepair) {
+        const pb = engineCall('protocolRepair', function () { return WA.protocolRepair.buildBlock(); });
+        if (pb) items.push({ source: '协议修复', content: pb });
+      }
+      if (vis.quoteEvidence && WA.quoteEvidence) {
+        const qb = engineCall('quoteEvidence', function () { return WA.quoteEvidence.buildBlock(); });
+        if (qb) items.push({ source: '引用证据', content: qb });
+      }
+      if (vis.themeCycleDedupe && WA.themeCycleDedupe) {
+        const tb = engineCall('themeCycleDedupe', function () { return WA.themeCycleDedupe.buildBlock(); });
+        if (tb) items.push({ source: '跨周期去重', content: tb });
+      }
+      if (vis.resistanceLease && WA.resistanceLease) {
+        const rb = engineCall('resistanceLease', function () { return WA.resistanceLease.buildBlock(); });
+        if (rb) items.push({ source: '改变阻力', content: rb });
+      }
       if (vis.sceneIntent && WA.sceneIntent) {
         const si = engineCall('sceneIntent', function () { return WA.sceneIntent.buildBlock(); });
         if (si) items.push({ source: '本幕（场景意图）', content: si });

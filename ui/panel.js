@@ -42,7 +42,13 @@
    *   提升后两处引用同一份，新增源只需在此表加一行（`SOURCES` 仍是枚举真源，
    *   本表只是它的显示名；缺名时下游已有 `|| k` 兜底，不会渲染成 undefined）。
    */
-  const VIS_NAMES = { clock: '世界时间', background: '世界背景', people: '人物', currents: '暗流', echoes: '回声', memory: '记忆', opinion: '舆情', pulse: '世界脉搏', ledger: '重大事件账本', digest: '世界推演', style: '叙事工艺',
+  const VIS_NAMES = {
+    // v2.666.0（R367）：缝合批五段消费源的显示名。与 render/inject.js 的 SOURCES /
+    //   SRC_NAME 逐字同批登记 —— 只加源表不加显示名 ⇒ 注入页把开关渲染成裸英文键，
+    //   而那是玩家唯一能开关它的地方。
+    vacancySignal: '空位调度', protocolRepair: '协议修复', quoteEvidence: '引用证据',
+    themeCycleDedupe: '跨周期去重', resistanceLease: '改变阻力',
+    clock: '世界时间', background: '世界背景', people: '人物', currents: '暗流', echoes: '回声', memory: '记忆', opinion: '舆情', pulse: '世界脉搏', ledger: '重大事件账本', digest: '世界推演', style: '叙事工艺',
     // v2.56.0: v2.52.0~v2.55.0 新增的四条注入分支此前未登记源表，也**没在这里登记显示名**
     //   —— 面板会裸露英文键名（life/intel/org/longline）。补名与补源表是同一件事的两面。
     injectCollector: '结构汇流',
