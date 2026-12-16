@@ -14188,3 +14188,15 @@ timeline 5/5 · 138 判据 · 4.7s（最慢 exp30-time-negotiation-v2233 4.6s）
 `dead-export-gate --check` dead 2569 / uiDead 6 **未动**。
 
 **下一步**：E9 世界实验室先交无头切片（引擎 + 判据，不上面板）；退场族要先补读数汇总才谈得上成族。
+
+## R362 · 核账：E9 世界实验室早已交付（本轮不重做）
+
+上一轮把「E9 世界实验室无头切片」当成了待做项。本轮开工前先摸底，结果：**它已经在了**。
+- `engines/world-lab.js`（v2.203.0，85,347 字节）：`run / arms / diff / discard / exportAs / catalog / diagnose / stat`，
+  三路径（hold / a / b）同起点、逐项 `same / diff / unknown` 并**按来源标注**、丢副本无残留、可 `exportAs('blueprint')` 交 E8。
+- 面板入口也在：`ui/panel.js` 的 worldLab 段（开关 / 跑 / 逐臂 / 差异 / 导出 / 丢弃 / 目录）
+  与 `ui/pages/tools-page.js` 的 kinds 读数；专锁 `tests/s3-b3-e9-v2188.js`；`plans/E_EXPANSION.md` 头部标「已交付」。
+- 结论：**不重写**。再写一份引擎就是本仓点名的「第二真源」（同一个问题两个答案）；
+  上一轮那个「先交无头切片」的提议是没核现场就说的，本轮把它从计划里抹掉。
+
+**本轮零代码改动**：只改 `NEXT_PLAN.md`（记下「E9 已在、别再开一刀」）。
