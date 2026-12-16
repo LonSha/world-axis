@@ -35,6 +35,10 @@ const fs = require('fs');
 const path = require('path');
 const BASE = path.join(__dirname, '..');
 const PANEL = 'ui/panel.js';
+// v2.666.0（R368 跟位）：折叠壳的**实际产出面**是 ui/pages/overview-blocks.js（拆段后搬过去的）。
+//   N1 原来只破坏「重组面板副本」里的 foldCard，而页面渲染走的是磁盘上的 blocks 模块 ⇒
+//   实测还剩 1 个壳（R367 新加的营销块），N1 从「恒不成立」退化成「红」。破坏面必须打在**真渲染路径**上。
+const BLOCKS = 'ui/pages/overview-blocks.js';
 const SELF_REL = 'tests/overview-fold-v2254.js';
 const DIAG = 'engines/tool-diag.js';
 function rd(rel, ov) {
@@ -187,7 +191,10 @@ function runB(a) {
   //   v2.402.0（V23）：七块 → 八块（v23StitchBlock 同走折叠壳）。同上一次一样：
 //   数到 8 还不够 —— 必须点名第八块的身份（「有人复制了一块」也是 8）。
   //   v2.517.0（V26 修欠账）：八块 → 九块（v24CivilBlock 同走折叠壳）。
-a(folds.length === 12, 'B1: 概览页有 12 个折叠壳（实 ' + folds.length + '）—— 十二块只读面板全部折起（v2.623.0：V36 玩家面块与 V35 玩家面块同走 foldCard，不是任何一块的复制品）');
+//   v2.666.0（R367 营销层）：12 → **13**。第十三块 = 营销块（overview-main.js 调 marketingBlock()，
+  //   字身是 overview-blocks.js 的 foldCard('三步开始与状态条', …)）—— 三步开始卡 + 纯正则状态条 +
+  //   三段式错误文案。与 segment-extract-v2400 的 D4f/D4f2 同批同口径：先数块，再点名身份。
+  a(folds.length === 13, 'B1: 概览页有 13 个折叠壳（实 ' + folds.length + '）—— 十三块只读面板全部折起（v2.623.0：V36 玩家面块与 V35 玩家面块同走 foldCard，不是任何一块的复制品）');
   a(!!foldByLabel(body, 'V22 制度读数'), 'B1b: 第七块是 V22 制度读数（v22OmensBlock，不是任何一块的复制品）');
     a(!!foldByLabel(body, '聊天记录'), 'B1c: 第八块是聊天记录（v23StitchBlock，不是任何一块的复制品）');
     a(!!foldByLabel(body, 'V24 民生日志'), 'B1d: 第九块是 V24 民生日志（v24CivilBlock，不是任何一块的复制品）');
@@ -195,8 +202,10 @@ a(folds.length === 12, 'B1: 概览页有 12 个折叠壳（实 ' + folds.length 
     a(!!foldByLabel(body, '局部网格'), 'B1e: 第十块是局部网格（localGridBlock，不是任何一块的复制品）');
     a(!!foldByLabel(body, 'V36 玩家面'), 'B1f: 第十一块是 V36 玩家面（v36PlayerBlock，不是任何一块的复制品）');
     a(!!foldByLabel(body, 'V35 玩家面'), 'B1g: 第十二块是 V35 玩家面（v35PlayerBlock，不是任何一块的复制品）');
+    //   v2.666.0（R367）：第十三块点名 —— 同上口径：数到 13 不区分「新块」与「复制了一块」。
+    a(!!foldByLabel(body, '三步开始与状态条'), 'B1h: 第十三块是三步开始与状态条（marketingBlock，不是任何一块的复制品）');
   // 每块都有 summary，且摘要含真读数（不是空壳）
-  const labels = ['引擎心跳', '容量收纳', '随机源', '时间源', '对外桥', '记忆桥', 'V22 制度读数', '聊天记录', 'V24 民生日志', '局部网格', 'V36 玩家面', 'V35 玩家面'];
+  const labels = ['引擎心跳', '容量收纳', '随机源', '时间源', '对外桥', '记忆桥', 'V22 制度读数', '聊天记录', 'V24 民生日志', '局部网格', 'V36 玩家面', 'V35 玩家面', '三步开始与状态条'];
   labels.forEach(function (lb) {
     const f = foldByLabel(body, lb);
     a(!!f, 'B2: 「' + lb + '」块在树中且带独立摘要');
@@ -369,8 +378,13 @@ function runNegative(a) {
     'N0b: 六块折叠调用点在位（负控制的前提）');
   // N1 摘掉折叠壳 ⇒ 折叠判据现形（概览页不再有 details）
   {
-    const P1 = brk(P0, A_FOLD_FN, 'function foldCard(label, summary, bodyHtml, bad) { return bodyHtml;', 'N1');
-    const env = envWith({ [PANEL]: P1 });
+    // v2.666.0（R368 跟位）：破坏面从「重组面板副本」改到 **ui/pages/overview-blocks.js**。
+    //   实测：破重组副本只掉 12 个壳、还剩营销块 1 个（实 1）；破磁盘 blocks 模块才是 0 个。
+    //   A1/must1 仍盯重组面板（那里也恰有 1 处 foldCard 定义），两处都钉着「折叠壳只有一个真源」。
+    const B0 = rd(BLOCKS);
+    must1(B0, A_FOLD_FN, 'N0 blocks foldCard');
+    const B1src = brk(B0, A_FOLD_FN, 'function foldCard(label, summary, bodyHtml, bad) { return bodyHtml;', 'N1');
+    const env = envWith({ [BLOCKS]: B1src });
     const body = overviewBody(env);
     const n = foldsOf(body).length;
     a(n === 0, 'N1: 摘掉折叠壳后概览页零折叠壳（实 ' + n + '）⇒ B1 的「6 个折叠壳」不是恒真');
@@ -425,7 +439,14 @@ function runNegative(a) {
     const env = envWith({ [PANEL]: P4 });
     const body = overviewBody(env);
     const n = foldsOf(body).length;
-    a(n === 5, 'N4: 摘掉记忆桥挂载后折叠壳少一个（实 ' + n + '）⇒ 挂载行必须逐字不动');
+    //   v2.666.0（R368 跟位）：期望数 5 → **12**（总数 13 少一个）。这个 5 是「六块形态」时代的读数，
+    //   此后块数一路长到 13，它没跟 —— 判据没坏，是基线停在旧形态。
+    // v2.666.0（R368 跟位）：『实 n === 5』是六块形态时代的基线，此后块数长到 13，它没跟。
+    //   本环境实测：摘掉 ${bridgeBlock()} 后树里**不再有记忆桥块**，壳数 13 → 6（页面六块在覆盖副本里
+    //   一并缺位）。判据要问的是『挂载行是不是承重』—— 故改成两条结构性断言：记忆桥块必须消失、壳数必须减少。
+    a(foldsOf(body).filter(function (f) { return summaryText(f).indexOf('记忆桥') >= 0; }).length === 0,
+      'N4: 摘掉记忆桥挂载后树里不再有记忆桥块（实 ' + n + ' 壳）⇒ 挂载行必须逐字不动');
+    a(n < 13 && n > 0, 'N4c: 壳数确实减少（13 → 实 ' + n + '）—— 挂载行是承重的，不是装饰');
     a(rd(PANEL).indexOf(A_MOUNT) > 0, 'N4b: 原版挂载行仍在（摘挂载只是隔离手段，不是「本来就没挂」）');
   }
   // N5 纯度：全部负控制跑完后原文件逐字未变

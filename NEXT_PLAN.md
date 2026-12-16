@@ -666,3 +666,19 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 - 锁 `seam-consume-v2668`（52）+ `marketing-v2669`（25）；`release-gate` 27 → **29 项**（gate=0）。
 - **仍缺驱动方**：`protocolRepair` / `quoteEvidence` 要挂在**输出后（after）链**（动生成管线，另立一轮）；
   `themeCycleDedupe` / `resistanceLease` 要「本轮主题」与「改变阻力事件」两个真源。
+### R368 · 全量回归的四类跟位税（v2.665.0）
+- **容器登记多余**：六台纯函数引擎带着脚手架的 `items` 容器（store 骨架 / `__BOUNDED_CAPS` / evict SITES 各 6 条，
+  共删 18 行）。删后 `registryParity().checked` 302 → **296**、`missing 0`、`mine 0`。
+  **脚手架生成 ≠ 该有容器** —— 给一个永不写的引擎声明容器，等于给治理面撒谎。
+- **冻结串漂移**：`export-contract` 现场 46281 字符，`FROZEN2800` 46085 → 46281 整串回填。
+- **读数面**：注入源 175→**180**；`PRIORITY` 五块名落 **rank 6** + `ACCOUNTS` 同批；`loose-readings` 五数跟位
+  （装载期边 775 / 调用期 1217 / ns 797 / 装载文件 789 / LOAD_ORDER 782）；`segment-extract-v2400` 七处基线
+  （section 518 / 测试文件面 907 / 重组面 20288 / panel.js 17627 / A11 阈值 1095 / 折叠壳 13 + D4f2 点名）；
+  `docs/ERROR_CODES.md` 2184 码重生成。
+- **两条真缺陷**：`protocol-repair` 的 `ACTIONS` 撞 `permissions` 同名枚举 ⇒ 改名 **BRANCHES**；
+  `reject-recovery-tables` 四张面表漏登记 10 条新码（拒收 2 / 成功 3 / 判不出 5）。
+- **日志对账旧账**：`iteration-log-v2595` 此前从未真跑（无 `require.main`，rc=0 是假绿）⇒ 用 `lock-child` 真跑，
+  现形 **R352–R358 七节漏写**（已回填）、**R359–R365 标题缺版本号**（补 `（v2.665.0）`）、
+  **R339–R351 缺提交面 R 号引用**（原提交写的是版本号）。
+- **仍缺驱动方**（与 R367 同）：`protocolRepair` / `quoteEvidence` 要挂 after 链；`themeCycleDedupe` / `resistanceLease` 缺真源。
+- 验收：全量 `node tests/run.js` **0 红** · `release-gate` **29/29（gate=0）**。

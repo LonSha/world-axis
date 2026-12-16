@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * WorldAxis tests/section-mem-v2666.js — 「OOM 定位」那两件工具的判据（v2.666.0 · R356）
+ * WorldAxis tests/section-mem-v2666.js — 「OOM 定位」那两件工具的判据（v2.665.0 · R356）
  *
  * ── 它治什么 ────────────────────────────────────────────────
  *  全量回归在本机被 V8 上限打死（现场：`/tmp/worldaxis-regression-ZBZMTA` 只留 `Aborted`，

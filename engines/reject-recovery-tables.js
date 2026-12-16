@@ -623,6 +623,16 @@
     'due-inference': { out: true, why: 'interlude-tick 的平行世界到期提示：天数够了、该推断了，这是提醒不是拒绝' },
     'capped': { out: true, why: 'interlude-tick 的改动条数撞上 maxChanges 上界：多的没入账，调上界即可，不是玩家该动手' },
     'already-noted': { out: true, why: 'interlude-tick 的岔口去重读数：树里已有同 label 的到期条目，本次只跳过不重复立' },
+    // ── v2.666.0（R368 跟位）：theme-cycle-dedupe 的五条逐条定性 ──
+    //   四条是**正常判定结果**（out）：近轮没有可比对象 / 主题根不同 / 需求不同 / 根相同，
+    //   都是「去重判据这次给出的答案」—— 给它们配恢复动作等于教玩家改正文。
+    'no-recent': { out: true, why: '近几轮没有可比的旧主题 ⇒ 无需去重。不是出错，是这一轮没得比' },
+    //   一条是**缺入参**（request-setup）：这一轮没给主题根/需求，去重判据没法判，
+    //   补上「本轮想写什么」再算 —— 与 needs-rounds / no-adapter 同一支。
+    'no-root': { kind: 'request-setup', why: '这一轮没给主题根（本轮想写什么）⇒ 与近轮没法比。补上主题再判' },
+    'root-differs': { out: true, why: '主题根与近轮不同 ⇒ 判为新主题，正常放行' },
+    'need-differs': { out: true, why: '主题根相同但需求不同 ⇒ 判为新主题，正常放行' },
+    'same-root': { out: true, why: '主题根与近轮相同 ⇒ 判为重复。这是去重判据该说的话，不是拒收' },
   };
 /* 拒收面冻结快照（v2.203.0 现场实测 740 条）：至少在 `ok:false` 对象里出现过 ——
    *  只有这一面**才配恢复动作**。与现场的逐条一致性由 tests/reject-recovery-lock-v2192.js 核对。
@@ -1402,6 +1412,13 @@
     //   premature / settle-threw 均由规则表收住（premature→request-setup / threw→retry-same-input，
     //   实测 via:'rule'），**不写 OVERRIDES**（重复登记会让 A8 与规则表打架）。
     'condition-unmet', 'premature', 'settle-threw',
+    // ── v2.666.0（R368 跟位）：缝合批六件落地的面漏登记，核对器「现场有、快照没有」当场抓出 ──
+    //   病根与 v2.645.0（R338）同一类：新码只跟了生成物（docs/ERROR_CODES.md），没跟产品承诺表。
+    //   ① no-parser（engines/prefix-replay-cache.js:130）：调用方没给 parser ⇒ 缓存没法重放。
+    //      缺的是入参；但它落在 `ok:false` 字面量里 ⇒ 面就是拒收面（面由现场复算给，不由语义猜）。
+    'no-parser',
+    //   ② no-state（engines/resistance-lease.js:102）：要判「改变阻力」却没有状态可读。同上，ok:false ⇒ 拒收面。
+    'no-state',
   ];
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。
@@ -1530,6 +1547,12 @@
     //   ⇒ 如实回空、原文照发。给「这一轮没有事实」编恢复动作就是造数据（本表头注第 ② 条同理）。
     'no-facts',
 
+    // ── v2.666.0（R368 跟位）：三条成功面码 ──
+    //   fresh（engines/vacancy-signal.js:131）：本轮到岗名单为空 ⇒ 没有空位信号。这是「无事可报」，
+    //     不是「你被拒了」—— 给「没人等」配一句恢复动作就是造数据（本表头注第 ② 条）。
+    //   signal（同文件:135）：正常出信号。
+    //   same-round（engines/resistance-lease.js:121）：同一轮再问一次阻力、没有新改变 ⇒ 如实回 false。
+    'fresh', 'signal', 'same-round',
   ];
   /** 判不出面冻结快照（v2.192.0 现场实测 53 条），与 NEUTRAL_REVIEW 的键集**必须逐字相同**。 */
   const NEUTRAL_FACE = ['reader-tier',
@@ -1644,6 +1667,11 @@
     //   三码在 NEUTRAL_REVIEW 同批登记（A7 要求两表键集逐字相同）。
     'due-inference', 'capped', 'already-noted',
 
+    // ── v2.666.0（R368 跟位）：engines/theme-cycle-dedupe.js 的五条判定码 ──
+    //   机器判不出的原因与其他判不出面同形：返回体带 `verdict` 而不是 `ok`
+    //   （`{verdict:'new'|'dup'|'unjudged', reason:…}`），而面判据只看字面量里有没有 ok:false，
+    //   故归 neutral；语义上五条都不是「你做错了」，需要逐条人工定性（见 NEUTRAL_REVIEW）。
+    'no-recent', 'no-root', 'root-differs', 'need-differs', 'same-root',
   ];
 
   WA.rejectRecoveryTables = {

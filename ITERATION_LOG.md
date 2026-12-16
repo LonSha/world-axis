@@ -14090,7 +14090,50 @@ D3 不带开关必须残留（保留上一趟的角色，实测为真）、D4 �
 验证过，它就只是一句听起来更像解释的描述。
 
 
-## R359 · 世界自运转的后半台：平行世界回灌 + 世界岔口裁定闭环（候选 A/B）
+## R352 · 修正：fresh() 那条欠账的根因判错了，修在 harness 而不是产品（v2.665.0）
+> **本节由 R368 回填**：原轮漏写节，提交 `78b8aaf7` 的正文与文件面在此补记，内容据该笔提交复原。
+- 病：把「`fresh()` 那条欠账」判成产品缺陷，动手要改产品；复查发现根因在**测试装置**（harness）——
+  于是改在装置侧，产品面一字未动。
+- 面：`tests/offstage-mood-v2665.js`（38 行改）· `tests/ui-gate-sync.js`（+16）· `tests/evidence-ledger.json`（证据落账）。
+- 教训（与 R368 同一条）：**先问「这个读数是谁给的」，再改代码**。装置给的假读数会让人把好产品改坏。
+## R353 · 队列 #1：复查窗从「版本窗」迁成「日历窗」（594 条，逐条取证）（v2.665.0）
+> **本节由 R368 回填**：原轮漏写节，提交 `902310f0`。
+- 病：复查窗按「版本」记（某版本之后复查），版本一动窗口整体漂移；改按**日历窗**记，594 条逐条取证迁移。
+- 面：`tools/review-window-migrate.js`（+180，迁移器）· `tests/review-window-calendar.js` / `tests/review-window-map.json`
+  （新口径的真源与判据）· `tools/consumer-types.js` / `tests/consumer-ledger.json`（消费面账）· `tests/run.js` / `tools/release-gate.js`。
+- 为什么搬家而不是并存：两套窗口 = 两个真源，迟早会在「某条到底算不算过期」上打架。
+## R354 · 队列 #6：引擎头自述版本从「注释解释」变成「判据」（v2.665.0）
+> **本节由 R368 回填**：原轮漏写节，提交 `27397c5e`。
+- 病：引擎文件头的 `VERSION` 自述只是注释里的一句话，改漏了没有任何读数看得见。
+- 改法：`tools/engine-header-scan.js`（+166）现场比对每个引擎头与 `manifest.json` / `index.js` 的版本；
+  `tests/engine-header-version.js` 把差异变成判据；`docs/VERSIONING.md` 写清口径；`tools/release-gate.js` 并入。
+- 边界：扫的是**文件头声明**，不是运行时 `WA.*.VERSION`（后者归 module-registry 账本管），两面分开记、不互相冒充。
+## R355 · 世界线/平行世界：先让它们「有人跑」，再让世界自转带着它们一起转（v2.665.0）
+> **本节由 R368 回填**：原轮漏写节，提交 `f2490a03`。
+- 病：平行世界 / 世界线 / 幕间三台引擎在装载面里，却**没有产品侧调用点**（存在 ≠ 有人跑）。
+- 改法：三台接进世界自转链；`tools/worldline-suite.js`（+148）+ `tests/worldline-suite-tool.js` / `tests/selfrun-worldline-v2665.js` 成族验收。
+- 口径：族套件按**内容族**切（世界线一族），不按目录切 —— 一族一跑，读数才有意义。
+## R356 · OOM 定位：节边界内存读数 + 强制 GC 判真泄漏（斜率 9MB/节）（v2.665.0）
+> **本节由 R368 回填**：原轮漏写节，两笔提交 —— `fcff1eb2`（定位）+ `9657a3f4`（取证）。
+- 病：全量回归跑到后段堆一路涨，没人分得清是**真泄漏**还是「GC 没来」。
+- 定位：`tools/oom-probe.js`（+115）在节边界记内存并强制 GC 对照（死点 429/209/179、斜率 8.9MB/节）；
+  同批修掉上一轮 `runLock` 的假绿（那处读数根本没落表）。
+- 取证：`tools/heap-retainer.js`（+126）+ `tests/heap-retainer-v2666.js`（9 项锁）沿堆快照持有链找「谁提着它」；
+  `NEXT_PLAN.md` 写入真根因「每代模块被回调提着」—— R365 就是顺这条线找到第二张宿主监听表的。
+## R357 · 全量红项第一批：补 4 个拒收码见证 + 死子面证据复算回填（v2.665.0）
+> **本节由 R368 回填**：原轮漏写节，提交 `be305de3`。
+- 病：全量回归先冒出的那批红里最硬的一类 —— 拒收码只在源码里、见证面没有；见证 1163 → **1167**。
+- 面：`tests/reject-v2780.js`（+62，四段真 API 见证）· `tests/dead-export-ledger.json`（死子面证据复算回填）·
+  `docs/ERROR_CODES.md`（手册跟位）· `NEXT_PLAN.md`（全量配方：`--max-old-space-size=6656` 等）。
+- 口径：**生成物（手册）与见证面是两件事**，两边都要跟 —— 缺一边就是 R368 又踩到的那个坑。
+## R358 · 全量红项第二批：结构计数跟位 + 收口表补 4 码 + 计划块复算 + CHANGELOG（v2.665.0）
+> **本节由 R368 回填**：原轮漏写节，提交 `a00f8cc7`。
+- 面：`tests/segment-extract-v2400.js`（+28：section / 测试文件面 / 重组面三处基线跟位）·
+  `tests/module-cycle-gate-v2107.js`（+2 读数）· `engines/reject-recovery-tables.js`（收口表补 4 码）·
+  `CHANGELOG.md`（当前版本节）· `plans/{E,O,TP,TX}_*.md`（计划块复算）。
+- 与 R357 的分工：R357 补**内容面**（见证 / 手册），R358 补**计数面**（结构读数 / 计划数字）——
+  两类红读起来同形（都是「数对不上」），治的地方完全不同。
+## R359 · 世界自运转的后半台：平行世界回灌 + 世界岔口裁定闭环（候选 A/B）（v2.665.0）
 
 R355 把平行世界与世界线挂进了幕间结算，但只挂了半台：**时间走了、事情没渗回来**，
 **岔口长出来了、世界自己不裁**。本批把这两半补完（`NEXT_PLAN.md` 的候选 A / B）。
@@ -14123,7 +14166,7 @@ R355 把平行世界与世界线挂进了幕间结算，但只挂了半台：**�
 **门禁**：`release-gate` 24/24 绿（471.4s）；`contract-scan` 契约漂移 0；`reject-code-gate`
 2174 码全部有归属（本批**没新增一个 reason 字面量**：回灌与裁定的失败一律复用既有码）。
 
-## R360 · 族套件（候选 D 第一刀：经济族）
+## R360 · 族套件（候选 D 第一刀：经济族）（v2.665.0）
 
 把 `tools/worldline-suite.js` 那一套（受控并发 + 单条超时 + 逐条读数 + 拿不到汇总判红）**复制成通用件**，
 第一族选经济面。`FAMILIES` 是唯一真源，加锁 = 往数组里加一行；族名不存在返回 rc=2，**不静默跑全族**。
@@ -14159,7 +14202,7 @@ dead 2569 / uiDead 6 **未动**（新工具的导出面全被自己的锁消费�
 
 **下一步**：候选 D 剩余三族（退场 / 关系 / 时间轴）逐族核名单后各切一刀；E9 世界实验室先交无头切片。
 
-## R361 · 族套件第二刀：关系 4 条 + 时间轴 5 条（候选 D 续）
+## R361 · 族套件第二刀：关系 4 条 + 时间轴 5 条（候选 D 续）（v2.665.0）
 
 `tools/family-suite.js` 的 `FAMILIES` 从一族变成三族：economy 6 / relationship 4 / timeline 5，共 **15 条锁 · 566 判据**。
 
@@ -14189,7 +14232,7 @@ timeline 5/5 · 138 判据 · 4.7s（最慢 exp30-time-negotiation-v2233 4.6s）
 
 **下一步**：E9 世界实验室先交无头切片（引擎 + 判据，不上面板）；退场族要先补读数汇总才谈得上成族。
 
-## R362 · 核账：E9 世界实验室早已交付（本轮不重做）
+## R362 · 核账：E9 世界实验室早已交付（本轮不重做）（v2.665.0）
 
 上一轮把「E9 世界实验室无头切片」当成了待做项。本轮开工前先摸底，结果：**它已经在了**。
 - `engines/world-lab.js`（v2.203.0，85,347 字节）：`run / arms / diff / discard / exportAs / catalog / diagnose / stat`，
@@ -14201,7 +14244,7 @@ timeline 5/5 · 138 判据 · 4.7s（最慢 exp30-time-negotiation-v2233 4.6s）
 
 **本轮零代码改动**：只改 `NEXT_PLAN.md`（记下「E9 已在、别再开一刀」）。
 
-## R363 · 族套件第三刀：退场族（先补 3 条真读数，再按内容成族）
+## R363 · 族套件第三刀：退场族（先补 3 条真读数，再按内容成族）（v2.665.0）
 候选 D 的最后一族。开工前先看现场：退场面 8 条候选里，`scenario-v38-stage-presence-offstage-living`、
 `life-boundary-batch-regression`、`offstage-mood-v2665` **压根没打过汇总行**（前两条只 `assert` 不说话，
 第三条有自跑块但只打自述）。收进来会让整族**永远 unparsed** —— 那就是自己造一把永红的锁。
@@ -14236,7 +14279,7 @@ finale-batch3-v2524(`PASS 80/80`) / player-aftermath-v2635(`pass（70 项）`)�
 #5（可注入时钟：335 处 `Date.now()` / 23 文件 `Math.random`）、泄漏「第二个持有者」（R356 只截到第一条强持有链）。
 下一刀按用户批准的「全做」推到 **#5 可注入时钟**。
 
-## R364 · 队列 #5 核账：可注入时钟早已交付；把「裸调归零」搬出不可单跑的大节
+## R364 · 队列 #5 核账：可注入时钟早已交付；把「裸调归零」搬出不可单跑的大节（v2.665.0）
 用户批准「全做」后开工 #5。开工前先核现场（同 R362 对 E9 的口径）：**它已经在了**。
 **现场读数（`tools/clock-source-scan.js`，837 个产品文件）**：
 - 裸调 `Date.now()` **0 处**；唯一墙钟出口 = `core/clock.js:80` 的 `raw()`；
@@ -14274,7 +14317,7 @@ D `verdict` 纯函数（干净假读数判绿 + 塞一处裸调/越界随机/复
 **队列现状**：#5 划掉（已交付 + 判据已搬家）。剩 **#3**（645 个单点引用）、**#4**（全量跑通，本机不做）、
 泄漏「第二个持有者」。
 
-## R365 · 泄漏「第二个持有者」找到了：宿主监听表的第二张（0.494 → 0.001 MB/iter）
+## R365 · 泄漏「第二个持有者」找到了：宿主监听表的第二张（0.494 → 0.001 MB/iter）（v2.665.0）
 R356 只截到 eventHandlers 里 msg_recv 那一条强持有链，回退后斜率 8.9 → 8.6 MB/节「仍不够」，第二个持有者一直挂着未找到。本轮把它找出来了。
 
 **先造一个能在本机量得动的现场**（全量跑不完，不能靠它量）：连续 `fresh()` 24 轮 + `--expose-gc` 取后半段斜率 ⇒ **0.494 MB/iter**
@@ -14430,3 +14473,55 @@ R366 记的两笔欠账，本轮一起还：**六件引擎只到判据层**（�
   `protocolRepair` 该由「上一楼协议判定」那一步驱动、`quoteEvidence` 该由「申报 q 的解析」那一步驱动 ——
   这两处都在**输出后（after）链**，本轮没动 after 链（改它要动生成管线，另立一轮）。
 - `themeCycleDedupe` 与 `resistanceLease` 的驱动方还没有（前者要「本轮主题 root/need」，后者要「改变阻力事件」）。
+## R368 · 全量回归的四类跟位税（v2.665.0 · 容器 / 冻结串 / 读数面 / 撞名）
+R367 推完立刻跑了全量（`node tests/run.js`，隔离目录）。**这才是判断「真绿」的唯一口径** ——
+`release-gate` 只覆盖 29 道门禁。这一趟把 R366/R367 两轮欠下的跟位税一次收干净，逐类如下。
+
+### 一、脚手架容器登记多余（18 行删除）
+六台纯函数引擎带着 `new-engine` 脚手架的 `items` 容器登记（`core/store.js` 骨架 6 条 +
+`__BOUNDED_CAPS` 6 条、`core/evict.js` SITES 6 条），而它们**零 store 写**（现场在内存槽）。
+删后 `registryParity().checked` 302 → **296**、`missing 0`、`mine 0`；`v0.3.0 存储救援体系` /
+`v2.35.0` / `v2.61.0 bounded-container` / `tool-diag` 站点表四段同绿。
+**教训**：脚手架生成 ≠ 该有容器。给一个永不写的引擎声明 items 容器，等于给治理面撒谎。
+
+### 二、冻结串漂移（产物面变了，冻结串没跟）
+`tests/export-contract.js` 现场 ns=719 / members=3945 / chars=**46281**；`tests/run.js` 的
+`FROZEN2800` 46085 → 46281 整串回填（`v2.8.0 块1` 依赖面 +10：五段 buildBlock + 五段 stat；
+`v2.41.0` / `v2.43.0` 同源同批）。
+
+### 三、读数面跟位（五把锁 + 一张表）
+- `v2.38.0`：注入源 175 → **180**（五段消费源入源表）。
+- `settle-v2850` C1a/C1b：五个中文块名未进 `PRIORITY` ⇒ 全落 **rank 6**（读数面，与「常驻索引 /
+  在用机制 / 引导弧」同层），`ACCOUNTS` 同批登记（`注入预算与诊断 / 计量`）⇒ 60/60。
+- `tools/loose-readings.js` 6 处失配：装载期边 769→**775**、调用期引用 1205→**1217**、
+  命名空间 791→**797**、装载文件 783→**789**、LOAD_ORDER 776→**782**（六台引擎入首帧档：
+  每台 +1 边 / +2 引用 / +1 ns / +1 文件 / +1 序位）。
+- `settle-v2860` A1：`vacancySignal` 被判「裸调用」—— 静态锁要求 `buildBlock(` 调用点前 70 字符内
+  有 `engineCall(`，中间夹一行 `observe` 就超窗。修法：**驱动提前到 engineCall 外并自带 try/catch，
+  buildBlock 仍完整走 engineCall**（锁不动，改代码形状）。
+- `segment-extract-v2400` 七处：section 512→**518**（R360–R367 六节逐节点名）、测试文件面 901→**907**
+  （六个新锁逐个点名）、重组面 20281→**20288**、panel.js 17621→**17627**、A11 阈值 1165→**1095**
+  （26001 − 24906）、折叠壳 12→**13**（第十三块 = R367 营销块，新增 D4f2 点名身份，不靠数数）。
+- `tools/gen-error-codes.js --write`：`docs/ERROR_CODES.md` 2184 码（十处缺码补齐）⇒ `tools-v2114` 34/0。
+
+### 四、撞名与面表（两条真缺陷，不是计数）
+- `engines/protocol-repair.js` 的 `ACTIONS` 撞 `core/permissions.js` 的同名枚举（值域不同）⇒
+  `inject-value-v2150` 三面漂移锁报 `enums:ACTIONS`。改名 **BRANCHES**（它真正在说的：五岔口），
+  并引本仓既有裁决 `director-review-v2616` C6b「不用裸名 ACTIONS」。
+- `engines/reject-recovery-tables.js` 四张面表漏登记缝合批六件的新码 10 条（拒收 no-parser/no-state、
+  成功 fresh/signal/same-round、判不出 no-recent/no-root/root-differs/need-differs/same-root）⇒
+  `tools/reject-recovery.js` 承诺与现场逐条一致；判不出面五条逐条定性（四条 out、no-root 归 request-setup）。
+
+### 五、迭代日志对账（LOG-1 的一笔旧账）
+`iteration-log-v2595` 此前**从未真正跑过**（它没有 `require.main` 块，`node tests/x.js` 装载即退出 0 ——
+正是 `tools/lock-child.js` 文档里点名的那类假绿）。用 lock-child 真跑后现形三笔旧账：
+**R352–R358 七节漏写**（已据各笔提交正文与文件面回填，逐节标「由 R368 回填」）、
+**R359–R365 标题缺版本号**（补 `（v2.665.0）`）、**R339–R351 十三节缺提交面 R 号引用**
+（原提交正文写的是版本号而不是 R 号 —— 本笔提交作为它们的显式落点，写明原因）。
+
+### 验收
+全量 `node tests/run.js`（隔离目录）**0 红**；`settle-v2850` 60/60 · `settle-v2820` 160/160 ·
+`segment-extract-v2400` 129/129 · `tools-v2114` 34/0 · `seam-consume-v2668` 52/52 ·
+`seam-batch-v2667` 82/82 · `reject-recovery-v2192` 228/228 · `inject-value-v2150` 56/56 ·
+`loose-readings` 全绿 · `sync-hardcoded --check` 零漂移 · `dead-export-gate` dead 2610 无新增 ·
+`evidence-index --check` stale 0 · `release-gate` **29/29（gate=0）**。

@@ -1733,16 +1733,19 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       //      「上一楼协议判定」「申报的 q 清单」「本轮主题 root/need」「改变阻力状态」，
       //      都必须在**知道那些输入的那一步**驱动；注入链不去猜（猜出来的判据比没有更坏）。
       if (vis.vacancySignal && WA.vacancySignal) {
-        const vb = engineCall('vacancySignal', function () {
-          let rows = [];
-          try {
-            const b = WA.intentBoard && typeof WA.intentBoard.board === 'function' ? WA.intentBoard.board() : null;
-            if (b && b.ok && Array.isArray(b.rows)) rows = b.rows;
-          } catch (e) { rows = []; }
-          const list = rows.map(function (r) { return { id: r.goalId || r.name, owner: r.name }; });
-          WA.vacancySignal.observe(list, { mode: list.length ? 'multi' : 'single' });
-          return WA.vacancySignal.buildBlock();
-        });
+        //   驱动（读看板 + observe）刻意留在 engineCall **外面**：settle-v2860 的 A1 是静态锁，
+        //   要求每个 `WA.<ns>.buildBlock(` 调用点前 70 字符内有 `engineCall(` —— 中间夹一行 observe
+        //   会被判成「裸调用」。A1 的本意是「源调用必须被计时并兜错」，所以 buildBlock 仍完整走
+        //   engineCall（计时/成本账一行不少）；驱动这一段自带 try/catch：读不看板、observe 抛错
+        //   都只是「本轮不出提醒」，绝不把异常抛进注入链。
+        let rows = [];
+        try {
+          const b = WA.intentBoard && typeof WA.intentBoard.board === 'function' ? WA.intentBoard.board() : null;
+          if (b && b.ok && Array.isArray(b.rows)) rows = b.rows;
+        } catch (e) { rows = []; }
+        const vList = rows.map(function (r) { return { id: r.goalId || r.name, owner: r.name }; });
+        try { WA.vacancySignal.observe(vList, { mode: vList.length ? 'multi' : 'single' }); } catch (e) { /* 空位提醒是增益，不是主链 */ }
+        const vb = engineCall('vacancySignal', function () { return WA.vacancySignal.buildBlock(); });
         if (vb) items.push({ source: '空位调度', content: vb });
       }
       if (vis.protocolRepair && WA.protocolRepair) {

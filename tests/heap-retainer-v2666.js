@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * WorldAxis tests/heap-retainer-v2666.js — 「堆快照持有链定位器」的判据（v2.666.0 · R356）
+ * WorldAxis tests/heap-retainer-v2666.js — 「堆快照持有链定位器」的判据（v2.665.0 · R356）
  *
  * 为什么要有这把锁：`tools/heap-retainer.js` 的结论只有一个 —— **谁提着那 2.3MB 源码串**。
  *   两处「看起来也对、其实是假答案」的路径必须在它这里钉死：

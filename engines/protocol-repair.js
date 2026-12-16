@@ -28,13 +28,18 @@
  *   ⑤ 没有 last 时不出声：`buildBlock` 与 `toast` 都回空串（不冒充「检查过」）。
  *
  * ── 导出面 ──────────────────────────────────────────
- *   VERSION / ACTIONS / trim / decide / buildBlock / toast / stat / reset
+ *   VERSION / BRANCHES / trim / decide / buildBlock / toast / stat / reset
  */
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
   const VERSION = '2.665.0';
-  const ACTIONS = ['none', 'wait', 'repair', 'regen', 'reboot'];
+  // v2.666.0（R368 撞名修）：**不叫 ACTIONS**。`core/permissions.js` 里已有一个 ACTIONS
+  //   （READ_ACTOR / WRITE_ACTOR / …），同名枚举值域不一致会被 inject-value-v2150 的三面漂移锁
+  //   当场抓住（enums:ACTIONS）。本仓早有同一条裁决：tests/director-review-v2616.js 的 C6b
+  //   「不用裸名 ACTIONS（避开 permissions.js 的同名枚举）」—— 缝合批六件落地时漏了这条。
+  //   BRANCHES 才是它真正在说的东西：一轮对话该走哪个岔口（none/wait/repair/regen/reboot）。
+  const BRANCHES = ['none', 'wait', 'repair', 'regen', 'reboot'];
   const CODES = ['ok', 'no-tag', 'bad-json', 'structure', 'ambiguous', 'truncated', 'history-incomplete', 'unknown'];
   const BOX_CAP = 200;
   const stats = { decide: 0, none: 0, wait: 0, repair: 0, regen: 0, reboot: 0, reset: 0 };
@@ -141,7 +146,7 @@
 
   function stat() {
     return {
-      ok: true, ns: 'protocolRepair', version: VERSION, actions: ACTIONS.slice(),
+      ok: true, ns: 'protocolRepair', version: VERSION, branches: BRANCHES.slice(),
       calls: stats.decide,
       byAction: { none: stats.none, wait: stats.wait, repair: stats.repair, regen: stats.regen, reboot: stats.reboot }
     };
@@ -153,7 +158,7 @@
   }
 
   WA.protocolRepair = {
-    VERSION: VERSION, ACTIONS: ACTIONS.slice(),
+    VERSION: VERSION, BRANCHES: BRANCHES.slice(),
     trim: trim, decide: decide, buildBlock: buildBlock, toast: toast,
     remember: remember, last: last,
     stat: stat, reset: reset

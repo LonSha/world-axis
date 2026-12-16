@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * WorldAxis tests/family-suite-tool.js — 族套件（`tools/family-suite.js`）的锁（v2.666.0+2 / R360+R361）
+ * WorldAxis tests/family-suite-tool.js — 族套件（`tools/family-suite.js`）的锁（v2.665.0+2 / R360+R361）
  *
  * ── 为什么要锁一个「跑测试的工具」───────────────────────────────
  * R355 的世界线套件第一版把读数搞错两次，两次都**看起来像正常**：只认半角括号、

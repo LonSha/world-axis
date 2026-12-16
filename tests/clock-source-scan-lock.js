@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * WorldAxis tests/clock-source-scan-lock.js — 时间源/随机源「裸调归零」门禁件的锁（v2.666.0 / R364）
+ * WorldAxis tests/clock-source-scan-lock.js — 时间源/随机源「裸调归零」门禁件的锁（v2.665.0 / R364）
  *
  * 锁的是 `tools/clock-source-scan.js`。为什么要锁它：
  *   这件是把 G19/G20 里**可枚举**的那一半搬到能单跑的门禁里（G20 只活在 run.js 那个

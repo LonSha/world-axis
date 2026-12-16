@@ -3,13 +3,13 @@
 > 台账 version：`2.665.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2174** 个内联拒收码：见证 1163 / 死表 59 / 基线 948 / **未分类 4**
+共 **2184** 个内联拒收码：见证 1177 / 死表 59 / 基线 948
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
 **基线**=存量未分类（新增未分类码即红灯）。
 
-## 见证（可执行）（1163）
+## 见证（可执行）（1177）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -26,6 +26,7 @@
 | `affect-unavailable` | engines/action-desk-routes.js | action-desk 路由「affect.setChannel」在 owner affect 缺席时如实归因 affect-unavailable |
 | `aftermath-wait` | engines/gen-gate.js | B1：收尾后余波不够 ⇒ 报哪一道闸门卡着与还要等几轮（wait 是「还要等」，不是「不许」） |
 | `aftermathImpact-unavailable` | engines/action-desk-routes.js | action-desk 路由「aftermath.triggerIncident」在 owner aftermathImpact 缺席时如实归因 aftermathImpact-unavailable |
+| `aged` | engines/parallel-world.js | R355：parallelWorld.ageBy 记下时间前进 ⇒ reason aged（带累计未推演天数与阈值） |
 | `ahead-of-head` | engines/session.js | session.since：认的序号比服务端还多 ⇒ 这份客户端不是这条线上来的（拓展⑥） |
 | `alias-cycle` | actors/registry.js | registry.bindAlias：自指登记（旧名就是现名 ⇒ 这条边没有意义，v2.97.0 O9） |
 | `all-conflict` | engines/floor-settle.js | floorSettle.rollback：这一楼记的键全被后续楼层改过 ⇒ 无一可退，如实报 all-conflict |
@@ -57,6 +58,7 @@
 | `already-live` | engines/thread-sprout.js | V28 EXV28-12：同一条线接第二次 ⇒ already-live（不重复占版面） |
 | `already-named` | engines/stranger-face.js | V39 EXV39-11：陌生人脸已经有名字后再命名 ⇒ already-named（不许静默改名） |
 | `already-netted` | engines/pursuit-chain.js | V37 B3：已收网的链再落一条线索 ⇒ 拒收 already-netted |
+| `already-noted` | engines/interlude-tick.js | R355：同一伏笔再次到期 ⇒ 不在分支树上重复长格，进 gaps already-noted |
 | `already-open` | engines/hazard.js | hazard.weatherTrigger 同地同天气**不堆行**（只累加触发计数，v2.138.0 E7） |
 | `already-paid` | engines/payoff-deadline.js, engines/world-promise.js | V39 EXV39-14：世界承诺对已兑现的诺再违背 ⇒ already-paid（那叫翻案） |
 | `already-pinned` | engines/thread-anchor.js | V40 EXV40-11：已钉过再钉 ⇒ already-pinned（不许改写出处） |
@@ -263,6 +265,7 @@
 | `built` | engines/relation-temp.js | EXV6-3：关系温度正常生成 ⇒ built |
 | `cannot-afford` | engines/economy.js, engines/stall.js | economy.buy：钱不够就是不够 ⇒ 不把欠款伪装成成交（拓展③） |
 | `capacity-reached` | engines/bloodline-heritage.js, engines/dungeon-hazard-mesh.js, engines/ecosystem-cascade.js, engines/engineering-blueprint.js, engines/incarceration-jailbreak.js, engines/regiment-tactics.js, engines/theology-cult.js | 容量闸：已登记容量上限被读进注册入口 ⇒ 超限新建被拒并报 capacity-reached，而同 id 的存量仍可更新（不是「恒拒」） |
+| `capped` | engines/interlude-tick.js | R355：幕间摘要已满（变化数到上限）⇒ 世界岔口不登记，如实进 gaps capped（变化被吞比不登记更坏） |
 | `carries-world-facts` | engines/rule-pack.js | Y8：导入体顶层带着世界事实字段（人物/事件/地图）⇒ 写盘之前拒收并带回名单（不静默丢弃） |
 | `case-closed` | engines/ruling.js | EXP-6：这桩案子已执行完毕 ⇒ 如实报 case-closed（除退款外不再收指令）—— 与 bad-phase 分列：一个「案结了」、一个「顺序不对」 |
 | `case-not-ruled` | engines/ruling.js | EXP-6：还没裁决就执行不了 ⇒ 如实报 case-not-ruled（处罚只能来自定罪后的裁决） |
@@ -323,6 +326,7 @@
 | `downgrade-coverage` | engines/appearance.js | R254 appearance：升级那次把已登记的层覆盖数改小 ⇒ downgrade-coverage（不得推翻已有描写） |
 | `dream-unavailable` | engines/action-desk-routes.js | action-desk 路由「dream.weave」在 owner dream 缺席时如实归因 dream-unavailable |
 | `dropped` | engines/thread-sprout.js | V28 EXV28-12：放着不跟的线降成噪点，但留一条「你当时没去」的痕 ⇒ dropped |
+| `due-inference` | engines/interlude-tick.js | R355：平行世界累计未推演 ≥ 阈值 ⇒ 幕间 tick 出缺口 due-inference（结算里不插生成，保持可复现） |
 | `duplicate` | engines/collab.js, engines/events.js | events.schedule 同 id 且仍在活动态（不静默覆盖既有排期） |
 | `duplicate-blueprint` | engines/world-blueprint.js | worldBlueprint.save：同签名（换个名字仍是同一结构）存第二次 ⇒ 拒收并给出已有 id —— 库不是存档格，重复结构再多也只是噪声 |
 | `duplicate-hypothesis` | engines/probe.js | probe.open：两条候选指向同一 id ⇒ 不把同一个人记两遍（拓展⑤） |
@@ -391,6 +395,7 @@
 | `foreign-chat` | engines/world-blueprint.js, engines/world-seed.js | store.settleAsync：请求发出后已切换聊天 ⇒ 拒收 foreign-chat 并带出「从哪来到哪去」（A 的预览/响应不得落到 B） |
 | `foreign-owner` | engines/events.js | EXV8-3 排期兑现：本轮存在**别的执行者**认领的活动行 ⇒ 让路并报 foreign-owner（不抢外部 owner 的租约，也不把自己的抢不到说成「没有待办」） |
 | `foreshadow-unavailable` | engines/action-desk-routes.js | action-desk 路由「foreshadow.track」在 owner foreshadow 缺席时如实归因 foreshadow-unavailable |
+| `fresh` | engines/vacancy-signal.js | R366 空位调度：没有槽位达到轻提醒阈值 ⇒ 不出信号（reason:fresh） |
 | `gated-off` | engines/gen-gate.js | B1：总开关关闭 ⇒ gate 如实报 gated-off（不是「这一刻允许生成」） |
 | `gauge-unavailable` | engines/action-desk-routes.js | action-desk 路由「gauge.create」在 owner gauge 缺席时如实归因 gauge-unavailable |
 | `geo-absent` | engines/route-recompute.js | V37 EXV37-14：地貌引擎缺席 ⇒ 断点清单报 geo-absent（不猜哪条断） |
@@ -590,6 +595,7 @@
 | `need-3-points` | engines/map-editor.js | 地图编辑：两点画不出面 |
 | `need-confirm` | engines/chrono.js, engines/collab.js | chrono.applyUndo：缺 `{confirm:true}` ⇒ need-confirm（「试算」与「真做」必须分开说：默认走 undo 的 dryRun，绝不默认落地，v2.112.0 plan-2 #33） |
 | `need-cost` | engines/consequence-schedule.js | V28 EXV28-20：可付费撤回却没给代价凭证 ⇒ need-cost（不白撤） |
+| `need-differs` | engines/theme-cycle-dedupe.js | R366 跨周期去重：同 root 但 need 不同 ⇒ new / reason:need-differs |
 | `need-more` | engines/hearsay-ledger.js | V28 EXV28-11：碎片不够就不下结论 ⇒ need-more 并报出已有的维度 |
 | `need-receipt` | engines/coop.js | coop.confirm：回执拿不到（面缺席 / 拒收 / 抛错）⇒ 整笔不提交：世界零改动、提议仍 pending、可原样重试（拓展⑨ / U2 批次⑥） |
 | `need-resync` | engines/session.js | session.since：要的那段已挤出历史窗口 ⇒ 不假装没漏，先重同步（拓展⑥） |
@@ -674,6 +680,7 @@
 | `no-owner` | engines/world-brief.js | V28 EXV28-36：年表条目说不出是谁做的 ⇒ no-owner（年表不收来路不明的条） |
 | `no-pack` | engines/rule-pack.js, engines/stage.js | stage：还没采纳任何玩法包 ⇒ 不凭空给一个指标记进度（记进度/声明迁移同一道闸）（拓展⑦） |
 | `no-paragraph` | engines/rx-paragraph-mass.js | 读数面零段落 ⇒ 段落负担拒判（一段都没有时“均值段落长度”无意义） |
+| `no-parser` | engines/prefix-replay-cache.js | R366 前缀重放缓存：scan 没有 parser ⇒ 明确拒收 / reason:no-parser |
 | `no-path` | engines/far-account.js | OPV28-19：跨地点既没路也没花时间 ⇒ no-path（人不能瞬移） |
 | `no-penalty` | engines/ruling.js | EXP-6：没有这条处罚可撤销 ⇒ 如实报 no-penalty（处罚只能来自 enforce 的落账 —— 不凭 id 编一笔出来退） |
 | `no-people` | engines/day-route.js | EXV6-2：人物面空 ⇒ no-people（「没人可读」不是「今天谁都没动」） |
@@ -691,6 +698,7 @@
 | `no-reading` | engines/inject-delta.js, engines/inject-value.js, engines/plot-gauge.js, engines/round-cost.js | injectValue.settle：没有待结算的观察 ⇒ 如实拒答（不拿别的轮次凑数）（v2.150.0 RP4） |
 | `no-readings` | engines/world-brief.js | V28 EXV28-34：一条记录都没有还想说「世界近况」⇒ no-readings（不许空话） |
 | `no-receipt` | core/commit.js, engines/evidence-board.js, engines/mend.js | commit.replay：该 opId 从未提交过 ⇒ 拒收 no-receipt（「没提交过」与「提交过但归档没了」不可同形） |
+| `no-recent` | engines/theme-cycle-dedupe.js | R366 跨周期去重：近期档案为空 ⇒ unjudged / reason:no-recent（不猜） |
 | `no-records` | engines/relation-temp.js | EXV6-3：无关系/好感记录 ⇒ no-records |
 | `no-reference` | engines/model-fingerprint.js | 还没有参考指纹 ⇒ 如实 unknown（不把「没参考」读成「一致」） |
 | `no-region` | engines/map-editor.js | 地图编辑：重算归属时那点不在任何区内 |
@@ -698,6 +706,7 @@
 | `no-road-nearby` | engines/map-editor.js | 地图编辑：附近没有可贴的路 |
 | `no-roads` | engines/map-editor.js | 地图编辑：一张没有路的图上贴路 |
 | `no-room` | engines/populate.js | EXV7-9：地点容器满（24 格全占、地区根还要一格）⇒ no-room 且 site 点名满了的容器（不是「参数错了」） |
+| `no-root` | engines/theme-cycle-dedupe.js | R366 跨周期去重：缺 root ⇒ unjudged / reason:no-root（不猜） |
 | `no-rotation` | render/inject.js | 未注入过时照实拒答（不编一份空解释当答案，v2.90.0 O3） |
 | `no-round` | engines/intervention-meter.js, engines/reader-confusion.js, engines/reader-memory.js, engines/reward-lag.js, engines/rule-pack.js | reader-confusion.switchTo：轮次取不到 ⇒ no-round（不拿墙钟充叙事时间——那会让「离开几轮」变成「离开几毫秒」） |
 | `no-sample` | engines/model-fingerprint.js, engines/rx-craft-brief.js | 上一轮正文为空 ⇒ 不出块也不假装干净（空样本与“写得没问题”不是一回事） |
@@ -716,6 +725,7 @@
 | `no-skip` | engines/injury-state.js | V37 B4：感染/残的伤再挨一下 ⇒ 拒收 no-skip（不许把感染洗回 hurt） |
 | `no-source` | engines/inject-delta.js, engines/map-generator.js | V27 OPV27-9：explain() 查无此源 ⇒ no-source，原样报源名（不编「零重复」） |
 | `no-stamp` | engines/time-ledger.js | timeLedger.read：扫过楼层但正文没有时间标签 ⇒ no-stamp（扫了几层也报出来） |
+| `no-state` | engines/resistance-lease.js | R366 阻力租约：L=0 时 soften 如实拒收 / reason:no-state |
 | `no-steps` | engines/rehearsal.js | rehearsal：一步都没给 ⇒ 没有什么可试演的（空步表不是「安全通过」）（B7） |
 | `no-store` | engines/capacity-audit.js, engines/cataclysm-hazard.js, engines/chronicle-view.js, engines/covert-espionage.js, engines/epidemic-contagion.js, engines/relation-graph.js, engines/surgical-triage.js, engines/world-health.js, engines/world-lab.js | 聚合面读不到 store ⇒ 该栏如实拒算（E5 编年史 / O4 清点 / O5 健康中心共用；与「读到了是空」可分） |
 | `no-story-clock` | engines/agenda.js | agenda.upcoming：剧情钟未设定 ⇒ 整表拒算，不猜日期（E2·边界5） |
@@ -920,6 +930,7 @@
 | `road-crowded` | engines/world.js | 路段容量满 ⇒ 拒收且不落盘（v2.85.0 B2：走得通 ≠ 现在走得动） |
 | `roads-absent` | engines/route-recompute.js | V37 EXV37-14：atlas 与地图文档都没有路网端点 ⇒ 报 roads-absent（不编路） |
 | `role-taken` | engines/session.js | session.join：这个角色已有人在座 ⇒ 不悄悄顶掉他（要顶得显式 takeover）（拓展⑥） |
+| `root-differs` | engines/theme-cycle-dedupe.js | R366 跨周期去重：root 不同 ⇒ new / reason:root-differs |
 | `round-absent` | engines/thread-inject-budget.js | V40 EXV40-15：线冷却不给 round ⇒ round-absent（不拿「哪轮都没动」冒充「该冷了」） |
 | `round-not-recorded` | render/inject.js | 轮次坐标不符时照实拒答（不拿上一轮的当这一轮，v2.90.0 O3） |
 | `round-rewound` | engines/world-changes.js | V9 real owner rejection: round-rewound |
@@ -935,6 +946,8 @@
 | `same-event` | engines/event-collision.js | V37 EXV37-15：同一件事跟自己裁 ⇒ same-event（不许自己挤自己） |
 | `same-line` | engines/thread-merge-guard.js | V40 EXV40-10：与自身合并没有意义 ⇒ same-line |
 | `same-place` | engines/far-account.js | V28 EXV28-27：问的两头是同一个地方 ⇒ same-place（不必绕路） |
+| `same-root` | engines/theme-cycle-dedupe.js | R366 跨周期去重：同 root 同 need ⇒ dup / reason:same-root |
+| `same-round` | engines/resistance-lease.js | R366 阻力租约：同一 seq 二次 tick ⇒ 幂等 / reason:same-round |
 | `same-sign` | engines/stall.js | stall：招牌没变 ⇒ same-sign（不白改一次台账） |
 | `same-visit` | engines/social-encounter.js | 同次到访不产生重复相遇 |
 | `sanctuary-capacity` | engines/sanctuary-scramble.js | 庇护所数量闸：maxSanctuaries 读进 scramble ⇒ 批量与单发两条路的超限都报 sanctuary-capacity |
@@ -974,6 +987,7 @@
 | `short-stock` | engines/economy.js, engines/freight.js | stall：挂量超过手头可售 ⇒ short-stock 并报可售与所要（盐只有 5） |
 | `short-supply` | engines/survey.js | EXP-4：要把补给调进勘察单、但这个人手里的量不够 ⇒ 如实报 short-supply（先判后扣：一克都不动，不出现「扣了一半又失败」） |
 | `shortfall` | engines/org.js, engines/reasoning.js, engines/word-budget.js | OPV28-21：凭空多出来的东西说不出从谁来 ⇒ shortfall |
+| `signal` | engines/vacancy-signal.js | R366 空位调度：同一槽位连续 4 轮同 id ⇒ 出轻提醒（reason:signal） |
 | `slot-full` | engines/defer-token.js | deferToken：活槽位已满且是新键 ⇒ slot-full 并报上限（覆写老键不占新格） |
 | `slot-taken` | engines/gear.js | EXP-2：槽被同一持有人的另一件占了 ⇒ 如实报 slot-taken（要换得先脱 —— 不静默顶掉） |
 | `slot-unknown` | engines/offstage-queue.js | V28 EXV28-03：作息表里没有这个时段 ⇒ slot-unknown（不拿相邻时段顶替） |
@@ -1375,7 +1389,7 @@
 | `cannot-conflict-with-self` | engines/spatial-conflict.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `cannot-distort-in-current-status` | engines/foreshadow-tree.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `cannot-encounter-self` | engines/social-encounter.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `capacity` | engines/chrono.js, engines/collab.js, engines/events.js, engines/parallel-events.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `capacity` | engines/chrono.js, engines/collab.js, engines/events.js, engines/parallel-events.js, engines/vacancy-signal.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `capacity-exhausted` | engines/commons-governance.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `careChain-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `cascadeBus-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -1491,7 +1505,7 @@
 | `empty-step` | engines/dream.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `empty-string` | core/settings-bus.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `empty-target` | ui/panel-nav.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `empty-text` | engines/calendar-custom.js, engines/canon.js, engines/gen-gate.js, engines/history-search.js, engines/one-shot-mod.js, engines/player-lesson.js, engines/polish.js, engines/preset-world.js, engines/purify-scope.js, engines/reasoning.js, engines/request-viewer.js, engines/rewriter.js, engines/storyclock.js, engines/wb-search.js, engines/word-budget.js, render/theater.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `empty-text` | engines/calendar-custom.js, engines/canon.js, engines/gen-gate.js, engines/history-search.js, engines/one-shot-mod.js, engines/player-lesson.js, engines/polish.js, engines/preset-world.js, engines/purify-scope.js, engines/reasoning.js, engines/request-viewer.js, engines/rewriter.js, engines/storyclock.js, engines/theme-cycle-dedupe.js, engines/wb-search.js, engines/word-budget.js, render/theater.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `empty-transition` | engines/dream.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `engine-absent` | engines/hazard.js, engines/org.js, engines/player-index.js, engines/player-ledger.js, engines/rule-pack.js, engines/world.js, ui/journal.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `engine-missing` | engines/write-desk.js, ui/panel.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -1788,7 +1802,7 @@
 | `no-basis` | engines/branch-diff.js, engines/liaison.js, engines/threads.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-bids` | engines/action-desk.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-body` | ui/panel-fold.js, ui/panel-nav.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `no-cache` | engines/model-catalog.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `no-cache` | engines/model-catalog.js, engines/prefix-replay-cache.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-candidates` | engines/identity-match.js, engines/opinion.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-capacity` | engines/survival.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `no-cast` | engines/director-redline.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
@@ -2193,13 +2207,4 @@
 | `write-fail` | engines/choice-board.js, actors/registry.js, render/theater.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `writeDesk-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `zone-unsolved` | engines/local-grid.js, engines/spatial-bridge.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-
-## 未分类（门禁红灯）（4）
-
-| 码 | 出现之处 | 说明 |
-| --- | --- | --- |
-| `aged` | engines/parallel-world.js | 未分类 —— 门禁红灯 |
-| `already-noted` | engines/interlude-tick.js | 未分类 —— 门禁红灯 |
-| `capped` | engines/interlude-tick.js | 未分类 —— 门禁红灯 |
-| `due-inference` | engines/interlude-tick.js | 未分类 —— 门禁红灯 |
 

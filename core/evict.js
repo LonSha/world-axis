@@ -49,12 +49,6 @@
   //         kind: 'array'（默认）| 'object', why: 该容器为何必须有界 }
   // 站点名格式 模块.容器，与代码里的调用点字面量一一对应（门禁 G18 校验双向）。
   const SITES = {
-    'prefixReplayCache.items': { path: 'prefixReplayCache.items', cap: 200, kind: 'object', why: 'prefix-replay-cache 条目容器（OPV29-25 脚手架生成）' },
-    'resistanceLease.items': { path: 'resistanceLease.items', cap: 200, kind: 'object', why: 'resistance-lease 条目容器（OPV29-25 脚手架生成）' },
-    'themeCycleDedupe.items': { path: 'themeCycleDedupe.items', cap: 200, kind: 'object', why: 'theme-cycle-dedupe 条目容器（OPV29-25 脚手架生成）' },
-    'quoteEvidence.items': { path: 'quoteEvidence.items', cap: 200, kind: 'object', why: 'quote-evidence 条目容器（OPV29-25 脚手架生成）' },
-    'protocolRepair.items': { path: 'protocolRepair.items', cap: 200, kind: 'object', why: 'protocol-repair 条目容器（OPV29-25 脚手架生成）' },
-    'vacancySignal.items': { path: 'vacancySignal.items', cap: 200, kind: 'object', why: 'vacancy-signal 条目容器（OPV29-25 脚手架生成）' },
     'memoryWear.items': { path: 'memoryWear.items', cap: 'per-call', kind: 'object', why: '可磨损记忆容器（EXV37-12）：remember() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
     'memeContagion.memes': { path: 'memeContagion.memes', cap: 'per-call', kind: 'object', why: '念头容器（EXV37-11）：seed() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
     'injuryState.items': { path: 'injuryState.items', cap: 200, kind: 'object', why: 'injury-state 条目容器（OPV29-25 脚手架生成）' },

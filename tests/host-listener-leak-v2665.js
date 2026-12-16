@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * WorldAxis tests/host-listener-leak-v2665.js — 宿主监听表泄漏锁（v2.666.0 / R365）
+ * WorldAxis tests/host-listener-leak-v2665.js — 宿主监听表泄漏锁（v2.665.0 / R365）
  *
  * ── 它守的是哪一条（现场读数，不是估算）────────────────────────────
  *   `fresh()` 每建一代模块，都会往**两张模块级长活表**里挂回调：
