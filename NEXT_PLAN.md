@@ -513,6 +513,7 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
   堆 350MB 里 248MB 是**字符串**、其中 90MB 是 39 份同一份 `ui/panel.js` 源码（2.3MB/份）⇒ 泄漏的单位是
   「一整代模块的 Script（含源码串）」，不是一个对象。实测 mock 事件总线**每次 fresh() 每个事件 +1 个监听器**；
   但把节边界新增的监听器截回去后斜率仍是 8.6 MB/节 ⇒ 监听器只是**最短路径**，不是唯一持有者。
+  **R365 补记**：那次只截了 `eventHandlers` 一张表；漏掉的是 `window.addEventListener` 那张（`__winHandlers`）。两张一起清，斜率 0.494 → 0.001 MB/iter（连续 fresh 24 轮，`--expose-gc`）——「不是唯一持有者」的结论对，但「第二个持有者」其实就是**同一类东西的另一张表**。
 
 - **世界自转只转了半台机器**（主线账目会动，平行世界的钟停在离开那刻、世界线一个岔口都不长）
   → `interludeTick` 源 3 → 5：`parallel-world` 只推时间轴（`ageBy` 不调模型，到阈值点名
@@ -551,6 +552,18 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
   改成「只清字符、保留换行」；锁里 C9 真的去那一行读回来比对 —— **门禁点名点错行，比不点名更浪费人**。
 - **首版把 totals.now 的语义写成了两义**（把不调用 Date 的能力探测也加进去）⇒ 锁自己和自己对不上。
   定死：`totals.now` = **调用次数**（raw+guard+guardBad+ternary+ternaryBad+bare），probe 不算 —— 一个数只能有一种含义。
+- **R356 那条「第二个持有者」找到了（R365）：是另一张宿主监听表**。`tests/mock.js` 里有两张**模块级长活表**：
+  `eventHandlers`（`eventSource.on`，每代 5 条）与 `__winHandlers`（`window.addEventListener`，每代 1 条 `storage`）。
+  回调挂在表上 ⇒ 闭包 ⇒ 它那一代的 vm Context ⇒ 一整代模块对象（堆快照里就是 `global > __winHandlers > storage > [n] → closure → system/Context`，
+  以及 `global > WorldAxis > store > capsFor → closure → Context`）。
+- **现场读数（`--expose-gc`、连续 `fresh()` 24 轮、取后半段斜率）**：都不清 **0.494 MB/iter** · 只清 eventHandlers 0.149 ·
+  只清 `__winHandlers` 0.345 · **两张都清 0.000** ⇒ 这条泄漏的持有者就是这两张表，**没有第三个**。
+- **修法**：`tests/mock.js` 加 `resetHostListeners()`（**原地**清空两张表的数组，不换新对象），`ui-gate-sync.fresh()` 在装载新一代**之前**调它
+  （与既有清 `__settingsRegs` 同一个位置、同一个理由）。顺带修掉一处行为错：旧代回调会在新代世界里被 `__triggerEvent` 一并触发（同一事件处理 N 遍）。
+- **锁 `tests/host-listener-leak-v2665.js`（9 项）**：清表口存在且原地清 · 两代之后条数不翻倍（5→5 / 1→1）· 不许清成 0（新一代回调必须在）·
+  **子进程量斜率**：修好后 < 0.12（实测 −0.06）· 负控制（把 `resetHostListeners` 换成空函数）> 0.3（实测 0.499）· 两者差三倍以上。
+- **一个没变的事实（要诚实）**：这里修的是「每代 +0.49 MB」这一条；run.js 全量那 8.9 MB/节 是**每节里很多次 fresh 的累加**（18 次 ≈ 9 MB），
+  要等下一次全量实测才算数（本机跑不完 ⇒ 不能记成「已解决」）。
 - **E9「世界实验室」早就交付了（本轮核过，别再开一刀）**：`engines/world-lab.js`（v2.203.0，85KB）已有
   `run / arms / diff / discard / exportAs / catalog / diagnose / stat`；面板入口在 `ui/panel.js`（worldLab 段）
   与 `ui/pages/tools-page.js`（kinds 读数）；专锁 `tests/s3-b3-e9-v2188.js`（`plans/E_EXPANSION.md` 头部也标「已交付」）。
@@ -629,5 +642,5 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
 ### 队列现状
 
 - 队列 #4（全量一次跑通）：**仍被泄漏卡住**。上限定在 6656 MB 时死点不是 OOM 而是总超时。
-- 泄漏「第二个持有者」：未找到（R356 只截断到第一条强持有链，回退后斜率 8.9→8.6 MB/节，不够）。
+- 泄漏「第二个持有者」：**✅ 已找到并修掉（R365）**——是 `tests/mock.js` 的两张宿主监听表（`eventHandlers` 5 条/代 + `__winHandlers` 1 条 storage/代）；`fresh()` 建新的一代之前现在先 `resetHostListeners()` 原地清表 ⇒ 斜率 **0.494 → 0.001 MB/iter**（清完为 0，说明没有第三个持有者）。
 - 本轮之后，68 条红里 **真·产品红已归零**（余下 9 条全部属于上面第二节的资源类）。下一次全量若仍在同一批节报红，先看堆曲线再动判据。

@@ -63,6 +63,10 @@ function fresh(opts) {
   //   夹具会一路活到别的块、把「键归属对不上真实命名空间」变成非确定性失败。
   //   清空是安全的：产品模块全部无条件 concat，重装即完整重建（实测回到 54 条）。
   try { if (global.WorldAxis) global.WorldAxis.__settingsRegs = []; } catch (e) {}
+  // v2.666.0（R365）：**宿主监听表也要清**（与上面清 __settingsRegs 同一个理由：表是长活的，
+  //   而挂在表上的回调属于上一代）。不清的代价实测是 0.494 MB/iter（每轮 5 条 eventHandlers + 1 条 storage），
+  //   清完是 0.000 MB/iter；且旧代回调会在新代世界里被 __triggerEvent 重复触发（同一事件处理 N 遍）。
+  try { require('./mock.js').resetHostListeners(); } catch (e) {}
   // v2.61.0: 产品模块同样支持源码覆盖（与下方 ui/* 的 opts.srcOverride 同一口径）。
   //   用途：让「修复前形态」在**内存副本**上装载并重跑同款判据（真源码破坏，零文件改写）；
   //   默认路径逐字不变——未传 override 时仍直接读盘。

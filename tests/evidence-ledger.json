@@ -3,15 +3,15 @@
   "version": "2.665.0",
   "versionKind": "product",
   "counts": {
-    "total": 899,
+    "total": 900,
     "verified": 28,
-    "wired": 813,
+    "wired": 814,
     "consumed": 9,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
     "headlessLock": 485,
-    "headlessScript": 381
+    "headlessScript": 382
   },
   "rows": [
     {
@@ -1157,7 +1157,7 @@
       "version": "2.666.0",
       "versionSource": "title",
       "fileAnchor": null,
-      "commit": null,
+      "commit": "f086bec2",
       "wired": {
         "form": "runScript",
         "line": 24808
@@ -3682,6 +3682,23 @@
       "acceptance": "consumed"
     },
     {
+      "file": "tests/host-listener-leak-v2665.js",
+      "sha": "30d14aba5154",
+      "version": "2.666.0",
+      "versionSource": "title",
+      "fileAnchor": "2665",
+      "commit": null,
+      "wired": {
+        "form": "runScript",
+        "line": 24816
+      },
+      "consumedBy": [],
+      "env": "headless-script",
+      "runnable": false,
+      "runnableExports": [],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/hosted-face-v2646.js",
       "sha": "0ee7a16222eb",
       "version": "2.646.0",
@@ -4860,7 +4877,7 @@
     },
     {
       "file": "tests/mock.js",
-      "sha": "f6469b3f668c",
+      "sha": "08f5de04fe15",
       "version": "0.1.51",
       "versionSource": "head",
       "fileAnchor": null,
@@ -4924,6 +4941,7 @@
         "tests/horizon-receipt-versions.js",
         "tests/horizon-v2640.js",
         "tests/host-boot.js",
+        "tests/host-listener-leak-v2665.js",
         "tests/human-realism-transaction-regression.js",
         "tests/inject-value-v2150.js",
         "tests/injection-restore-lock-v2800.js",
@@ -13011,7 +13029,7 @@
     },
     {
       "file": "tests/ui-gate-sync.js",
-      "sha": "5bced98eaf67",
+      "sha": "5593ba43f11f",
       "version": null,
       "versionSource": null,
       "fileAnchor": null,
@@ -13105,6 +13123,7 @@
         "tests/hazard-weather-v2960.js",
         "tests/horizon-receipt-versions.js",
         "tests/horizon-v2640.js",
+        "tests/host-listener-leak-v2665.js",
         "tests/human-realism-transaction-regression.js",
         "tests/identity-batch1-v2524.js",
         "tests/identity-v2860.js",

@@ -30,14 +30,14 @@ node tests/run.js          # 全量回归：通过数 / 失败数现场打印；
 
 | 门禁 | 退出码 | 耗时 | 现场读数 |
 |---|---|---|---|
-| `node tests/export-contract.js` | 0 ✓ | 966ms | `713 / 3933 / 46094` |
-| `node tests/inventory.js` | 0 ✓ | 2542ms | `837` |
-| `node tests/test-surface-gate.js` | 0 ✓ | 2667ms | `903 / 810 / 900` |
-| `node tests/reject-code-gate.js` | 0 ✓ | 9406ms | `798 / 2174` |
-| `node tests/module-registry-gate.js` | 0 ✓ | 1032ms | `783 / 791` |
-| `node tests/module-cycle-gate.js` | 0 ✓ | 1842ms | `837 / 6188` |
-| `node tests/dead-export-gate.js` | 0 ✓ | 5608ms | `2569 / 6` |
-| `node tests/readings-v2106.js` | 0 ✓ | 81749ms | `16599 / 811 / 7987` |
+| `node tests/export-contract.js` | 0 ✓ | 1007ms | `713 / 3933 / 46094` |
+| `node tests/inventory.js` | 0 ✓ | 2951ms | `837` |
+| `node tests/test-surface-gate.js` | 0 ✓ | 3097ms | `904 / 811 / 901` |
+| `node tests/reject-code-gate.js` | 0 ✓ | 8546ms | `798 / 2174` |
+| `node tests/module-registry-gate.js` | 0 ✓ | 789ms | `783 / 791` |
+| `node tests/module-cycle-gate.js` | 0 ✓ | 1425ms | `837 / 6188` |
+| `node tests/dead-export-gate.js` | 0 ✓ | 5682ms | `2569 / 6` |
+| `node tests/readings-v2106.js` | 0 ✓ | 89319ms | `16599 / 811 / 7987` |
 <!-- GATES-READINGS:END -->
 > **怎么读这张表**：下面那一块是 `node tools/gen-gates-doc.js --write`
 > **现场跑门禁回填**的，不是手写。修改产品面后若读数变了，

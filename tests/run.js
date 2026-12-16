@@ -24807,6 +24807,14 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runScript('./clock-source-scan-lock.js');
   }
+  // ── 宿主监听表泄漏（R365：R356 那条「第二个持有者」找到了）──
+  //   fresh() 每建一代模块都往两张**模块级长活表**挂回调（eventHandlers 5 条 · __winHandlers 1 条 storage）；
+  //   回调→闭包→它那一代的 vm Context→一整代模块对象。实测 0.494 MB/iter；两张表都清 ⇒ 0.000。
+  //   本节挂的锁：清表口存在且**原地**清、fresh 两代不翻倍、子进程量斜率（修好后 ≈0 · 负控制 0.499）。
+  section('v2.666.0+4（R365）：宿主监听表泄漏 —— R356 那条「第二个持有者」找到了（0.494 → 0.001 MB/iter）');
+  {
+    await runScript('./host-listener-leak-v2665.js');
+  }
   // ── 汇总 ──
 
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');

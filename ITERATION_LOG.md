@@ -14273,3 +14273,51 @@ D `verdict` 纯函数（干净假读数判绿 + 塞一处裸调/越界随机/复
 
 **队列现状**：#5 划掉（已交付 + 判据已搬家）。剩 **#3**（645 个单点引用）、**#4**（全量跑通，本机不做）、
 泄漏「第二个持有者」。
+
+## R365 · 泄漏「第二个持有者」找到了：宿主监听表的第二张（0.494 → 0.001 MB/iter）
+R356 只截到 eventHandlers 里 msg_recv 那一条强持有链，回退后斜率 8.9 → 8.6 MB/节「仍不够」，第二个持有者一直挂着未找到。本轮把它找出来了。
+
+**先造一个能在本机量得动的现场**（全量跑不完，不能靠它量）：连续 `fresh()` 24 轮 + `--expose-gc` 取后半段斜率 ⇒ **0.494 MB/iter**
+（`tests/ui-gate-sync.js` 的 `fresh()` 是每一代模块的装载入口，也是 run.js 各节共用的那条路）。
+**按表逐个清，看斜率掉多少**（同一口径、同一台机）：
+| 清了什么 | 后半段斜率 |
+|---|---|
+| 都不清 | 0.494 MB/iter |
+| 只清 `eventHandlers` | 0.149 |
+| 只清 `__winHandlers` | 0.345 |
+| **两张都清** | **0.000**（24 轮 41.9 → 42.3 MB） |
+⇒ 这条泄漏的持有者**就是这两张表**，没有第三个。R356 那次的「仍不够」是因为只截了第一张：
+- `eventHandlers`（`SillyTavern.getContext().eventSource.on`）：每代 5 条（chat_changed / chat_completion_prompt_ready / gen_ended /
+  generate_after_combine_prompts / msg_recv）；
+- `__winHandlers`（`window.addEventListener`）：每代 1 条 `storage`。
+
+**堆快照侧证**（`/tmp/snapA2` = 3 轮、`/tmp/snapB2` = 12 轮；拍这两张时只清了 eventHandlers、`__winHandlers` 仍是原样）：
+按「根下 5 跳 + 边名」做归属差分，增长最大的一格是
+`global > __winHandlers > storage > [3..10] → closure → system/Context`（每格 Δn 2229 / 0.121 MB），
+以及 `global > WorldAxis > store > capsFor → closure → Context`（Δn 2201）—— 全是「闭包攥着一整代 vm Context」。
+—— 差分里仍能看到 `__winHandlers`，正因为拍快照时它还没被清：这条链就是修之前一直挂着的那个持有者。
+
+**修法（harness 侧，不动产品）**：
+- `tests/mock.js` 新增并导出 `resetHostListeners()`：把 `eventHandlers` 与 `global.__winHandlers` 的每个数组**原地** `length = 0`
+  （换新对象会让持有旧数组的代码看不见这次清理）；
+- `tests/ui-gate-sync.js` 的 `fresh()` 在装载新一代**之前**调它 —— 与既有清 `WA.__settingsRegs` 同一个位置、同一个理由（表是长活的，回调属于上一代）；
+- 顺带修掉一处**行为错**：旧代回调会在新代世界里被 `__triggerEvent` 一并触发（同一事件被处理 N 遍，且操作的是同一个 `window.WorldAxis`）。
+
+**锁 `tests/host-listener-leak-v2665.js`（9 项 · 14.4s）**：
+A 清表口存在 · 两张表**原地**清（数组对象不变）· B 连着 fresh 两代条数不翻倍（5→5 / 1→1）· **不许清成 0**（新一代回调必须在）·
+C 斜率在**子进程**里量（父进程不一定带 `--expose-gc`）：修好后 < 0.12（实测 −0.06）· **负控制**（把 `resetHostListeners` 换成空函数，复刻修之前）> 0.3（实测 0.499）· 两者差三倍以上。
+负控制那一条是这条锁的价值所在：它证明「判据量得出回归」，不是恒绿。
+
+**接线**：`tests/run.js` 新增一节 `v2.666.0+4（R365）：宿主监听表泄漏 —— R356 那条「第二个持有者」找到了（0.494 → 0.001 MB/iter）`；
+`tools/release-gate.js` 清单 **25 → 26 项**（新第 25 项 `tests/host-listener-leak-v2665.js`）。
+
+**验收**：`--only-v-section v2.666.0+4` ⇒ **通过 2801 / 失败 0**（11m03s，日志 `✓ host-listener-leak-v2665.js 子进程 rc=0 · 31.08s · HOST-LISTENER-LEAK-V2665: pass (9)`）；
+`evidence-index --write` ⇒ **900 条**（+1 条 = 新锁）· `--check` stale 0 · 无 `.bak`；`tests/q9-evidence-ledger-v2226.js` 69 / 失败 0；
+`release-gate` **26 / 26**。
+**两个必须说清的事实**：
+① `--only-v-section v2.12.0` 跑出 `rc=3 / No completed test summary`（`TypeError: Cannot read properties of undefined (reading 'name')`）——
+   **已用基线复现**（把本轮改动 `git checkout` 掉、同一命令、同一处异常）⇒ 是那节本来就不可单独跑，**不是本轮引入**；
+② 本轮修的是「每代 +0.49 MB」这一条；run.js 全量那 8.9 MB/节 = **每节里多次 fresh 的累加**（18 次 ≈ 9 MB，量级对得上），
+   但要等下一次全量实测才算数 —— **本机跑不完 ⇒ 不能记成「已解决」**。
+
+**队列现状**：#3（645 单点引用）、#4（全量跑通，本机不做）、泄漏「第二个持有者」**已找到并修掉**。

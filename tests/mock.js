@@ -167,7 +167,25 @@ global.__pushApiJson = (content, opts) => {
   });
 };
 
-module.exports = { mockChat, eventHandlers };
+/**
+ * v2.666.0（R365）—— 宿主监听表的清空口（**两张表一起清**）。
+ *
+ * 为什么要有它（现场读数，不是猜的）：`fresh()` 每建一代模块都会往这两张长活表里挂回调 ——
+ *   · `eventHandlers`（`SillyTavern.getContext().eventSource.on`）：每次 fresh 挂 5 条
+ *     （chat_changed / chat_completion_prompt_ready / gen_ended / generate_after_combine_prompts / msg_recv）；
+ *   · `__winHandlers`（`window.addEventListener`）：每次 fresh 挂 1 条 `storage`。
+ * 回调挂在表上 ⇒ 闭包 ⇒ 它那一代的 vm Context ⇒ 一整代模块对象与脚本。
+ * 实测（`--expose-gc` 下连续 fresh，24 轮，后半段斜率）：
+ *   都清 0.000 MB/iter · 只清 eventHandlers 0.149 · 只清 __winHandlers 0.345 · 都不清 0.494。
+ * 也就是说：**这一条泄漏的全部持有者就是这两张表**（清完斜率为 0，没有第三个持有者）。
+ * 顺带修掉一处行为错：旧代的回调会在新代的世界里被 `__triggerEvent` 一并触发（同一事件被处理 N 遍）。
+ */
+function resetHostListeners() {
+  Object.keys(eventHandlers).forEach(function (k) { eventHandlers[k].length = 0; });
+  const w = global.__winHandlers || {};
+  Object.keys(w).forEach(function (k) { w[k].length = 0; });
+}
+module.exports = { mockChat, eventHandlers, resetHostListeners };
 
 // ── WorldAxis命名空间最小基建（index.js职责，测试环境复刻）──
 const WA = global.WorldAxis = global.WorldAxis || {};
