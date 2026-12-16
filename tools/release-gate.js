@@ -55,6 +55,7 @@ const CHECKS = [
   { file: 'tests/heap-retainer-v2666.js', why: '堆快照持有链定位器：跳过 weak 与 Stack roots 的负控制（9 项）' },
   { file: 'tests/version-surface-gate-v2185.js', why: '版本面：源码里不许留旧版本字面量' },
   { file: 'tests/q1-load-integrity-v2211.js', why: '装载完整性（九个载体读得到）' },
+  { file: 'tools/clock-source-scan.js', args: ['--check'], why: '产品面零裸调 Date.now() / Math.random（唯一出口各一处，能单跑）' },
   { file: 'tests/iteration-log-v2595.js', why: '迭代日志与提交面对账（末节版本必须等于 VERSION）' }
 ];
 

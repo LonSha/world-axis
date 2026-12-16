@@ -14235,3 +14235,41 @@ finale-batch3-v2524(`PASS 80/80`) / player-aftermath-v2635(`pass（70 项）`)�
 **队列现状**：候选 D（族套件四族）**已全部做完**。剩下的仍是三件：#3（645 个单点引用）、
 #5（可注入时钟：335 处 `Date.now()` / 23 文件 `Math.random`）、泄漏「第二个持有者」（R356 只截到第一条强持有链）。
 下一刀按用户批准的「全做」推到 **#5 可注入时钟**。
+
+## R364 · 队列 #5 核账：可注入时钟早已交付；把「裸调归零」搬出不可单跑的大节
+用户批准「全做」后开工 #5。开工前先核现场（同 R362 对 E9 的口径）：**它已经在了**。
+**现场读数（`tools/clock-source-scan.js`，837 个产品文件）**：
+- 裸调 `Date.now()` **0 处**；唯一墙钟出口 = `core/clock.js:80` 的 `raw()`；
+- 守卫兜底 **543** 处（守卫声明 470 / 未紧贴 0）· 内联三目 59 处 · 能力探测 1 处（`engines/preset.js`）；
+- 裸调 `Math.random()` **0 处**；唯一随机出口 = `core/rand.js:186`（自动种子）。
+⇒ 队列里写的「335 处 `Date.now()` / 23 文件 `Math.random`」是 **G19/G20 之前**的旧读数；那两条纪律（`tests/run.js` 的 G19 随机源治理 /
+G20 时间源治理）早已把它们判成常守判据。**不重做**。
+
+**但核出了一个真缺口**：G19/G20 只活在 `tests/run.js` 的 `v2.22.0` 那一节里，而那一节在本机被点名**不可单独跑** ——
+`--only-v-section v2.22.0` 实测：**通过 2864 / 失败 0**（G20 那一串 `✓` 都在日志里，含「产品代码零裸调 Date.now()（去注释后，残留 无）」），
+收尾却是 `✗ 拒绝收尾：被点名的节不可单独跑 —— v2.22.0 块：展示映射漂移（…含负向自证）`（rc=3，10m17s）。
+也就是说：这条纪律的成立**依赖一条在本机跑不完的路径**。
+**处置**（不是重写 G20 —— 那是第二真源）：把其中**可枚举**的那一半（谁在裸调时间 / 谁在裸调随机）搬成能单跑、能进门禁的件。
+
+**新件 `tools/clock-source-scan.js`**（209 行）：
+- 产品面 = 与 G20 同一份 `PROD_DIRS`（core/engines/actors/direction/render/compat/ui + index.js）；
+- 去注释与五分类（raw / guard / ternary / probe / bare）**逐字对齐 G20**：两处口径漂移比不做更坏；
+- `--check` 的通过条件是「文件数 > 300 且裸调 0 且唯一出口各 1」——**扫不到数时先报错，不拿「0 处裸调」当清白**；
+- `--root DIR` 指向夹具树（锁里的负控制不抄仓库路径）、`--json` 给门禁与别的工具。
+
+**锁 `tests/clock-source-scan-lock.js`（22 项）**：A 夹具树五分类 + 负控制（注释里的提及不算 · 守卫兜底分家判红并点对行）·
+B 小树必须报「扫到的文件不足」· C 真仓库 `--check` rc=0 与 `--json` 读数（bare 0 / raw 1 / rand 1 / 未紧贴 0）·
+D `verdict` 纯函数（干净假读数判绿 + 塞一处裸调/越界随机/复制出口各自判红）。
+**两处自纠**：① 首版去注释整段删块注释 ⇒ 行号左移（`core/rand.js` 第 186 行报成第 90 行），改成「只清字符保留换行」，C9 真的去那一行读回来比对；
+② 首版 `totals.now` 把不调用 Date 的能力探测也算进去 ⇒ 锁 C8 自己和自己对不上，定死「totals.now = 调用次数，probe 不计」。
+
+**接线**：`tests/run.js` 新增一节 `v2.666.0+3（R364）：时间源 / 随机源裸调归零 —— 能单跑的门禁件 + 它自己的锁`
+（`runScript('./clock-source-scan-lock.js')`，实测 `✓ clock-source-scan-lock.js 子进程 rc=0 · 1.46s · CLOCK-SOURCE-SCAN-LOCK: pass (22)`）；
+`tools/release-gate.js` 清单 **24 → 25 项**（新第 24 项 `tools/clock-source-scan.js --check`）；
+`docs/gates.md` 回填（`tools/gen-gates-doc.js --write`，`tests/gates-doc-gen-v2400.js` 35 项复绿）。
+**门禁**：分层选区 `--only-v-section v2.666.0+3` ⇒ **通过 2801 / 失败 0**（9m47s）；
+`evidence-index --write` ⇒ **899 条**（+1 条 = 新锁）· `--check` stale 0 · 无 `.bak`；
+`inventory` / `module-registry-gate` / `test-surface-gate` / `dead-export-gate` / `orphan-test-scan --strict` 均 rc=0。
+
+**队列现状**：#5 划掉（已交付 + 判据已搬家）。剩 **#3**（645 个单点引用）、**#4**（全量跑通，本机不做）、
+泄漏「第二个持有者」。

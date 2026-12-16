@@ -3,14 +3,14 @@
   "version": "2.665.0",
   "versionKind": "product",
   "counts": {
-    "total": 898,
+    "total": 899,
     "verified": 28,
-    "wired": 812,
+    "wired": 813,
     "consumed": 9,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
-    "headlessLock": 484,
+    "headlessLock": 485,
     "headlessScript": 381
   },
   "rows": [
@@ -1148,6 +1148,25 @@
       "runnable": false,
       "runnableExports": [
         "runAll"
+      ],
+      "acceptance": "wired"
+    },
+    {
+      "file": "tests/clock-source-scan-lock.js",
+      "sha": "88825dc4745c",
+      "version": "2.666.0",
+      "versionSource": "title",
+      "fileAnchor": null,
+      "commit": null,
+      "wired": {
+        "form": "runScript",
+        "line": 24808
+      },
+      "consumedBy": [],
+      "env": "headless-lock",
+      "runnable": false,
+      "runnableExports": [
+        "scan"
       ],
       "acceptance": "wired"
     },
