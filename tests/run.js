@@ -461,13 +461,16 @@ async function runScript(spec, opt) {
   //   两次都被杀 / 正常非零退出，仍按 rc≠0 记红 —— 不把真红放宽成绿。
   const r = (function () {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const one = cp_spawnSync(process.execPath, [path.join(__dirname, path.basename(spec))], {
+      //   变量名必须是 `r`、行首必须是 `const r = cp_spawnSync(process.execPath, [path` ——
+      //   v2.105.0 的门禁超时锁按**这条签名**把每个 spawn 站点定位到具体行（现场 120 个调用点，
+      //   逐站点核对「自己的整段 options 里有 timeout」）。改个变量名就会让它报 site-missing（#177 实测）。
+      const r = cp_spawnSync(process.execPath, [path.join(__dirname, path.basename(spec))], {
         cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL',
         maxBuffer: 64 * 1024 * 1024
       });
-      if (one.status !== null) return one;
-      if (attempt === 0) console.log('  ↻ ' + path.basename(spec) + ' 子进程被信号杀掉（' + String(one.signal || 'unknown') + '），重试一次');
-      else return one;
+      if (r.status !== null) return r;
+      if (attempt === 0) console.log('  ↻ ' + path.basename(spec) + ' 子进程被信号杀掉（' + String(r.signal || 'unknown') + '），重试一次');
+      else return r;
     }
     return { status: null, signal: 'SIGKILL', stdout: '', stderr: '' };
   })();
