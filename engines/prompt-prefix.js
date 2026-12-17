@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const stat = { measures: 0, blocks: 0, refused: 0 };
 
   function str(v) { return typeof v === 'string' ? v : (v == null ? '' : String(v)); }

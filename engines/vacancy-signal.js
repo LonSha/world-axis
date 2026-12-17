@@ -26,7 +26,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const LIGHT = 4, STRONG = 8, CAP = 12, BOX_CAP = 200;
   const stats = { adv: 0, plan: 0, light: 0, strong: 0, capacity: 0, fresh: 0, reset: 0 };
   // v2.666.0（R367）：消费点的内存槽。**不写 store** —— state 只活在本轮进程里，

@@ -232,9 +232,9 @@
       // 另外两台在这条链上各管一段，各自如实交代（有读口就读，没读口就说明没有）。
       const out = [];
       if (WA.factionSchism && typeof WA.factionSchism.triggerSchism === 'function') {
-        out.push('裂不裂由 `engines/faction-schism.js` 判（它只判裂，不判怎么分）');
+        out.push('裂不裂由「势力裂变」这一台判（它只判裂，不判怎么分）');
       } else {
-        out.push('`engines/faction-schism.js` 未装载：这一页看不到「会不会裂」，只看得到「已经裂了怎么分」');
+        out.push('「势力裂变」没装载：这一页看不到「会不会裂」，只看得到「已经裂了怎么分」');
       }
       if (WA.shadowCouncil && typeof WA.shadowCouncil.view === 'function') {
         // v2.650.0（R244 收口）：读口补齐后这一层不再是「接线缺口」—— 改念现场读数。
@@ -510,11 +510,11 @@
       return paint(ctx, TITLE, ctx.empty('无法读取：`engines/thread-trace.js` 未装载 —— 不是「本地没有线」，是这项功能暂不可用。'));
     }
     if (!playerName()) {
-      return paint(ctx, TITLE, ctx.empty('不知道你是谁（宿主上下文里没有玩家名）—— 地点缺失，这一面没判：unknown。'));
+      return paint(ctx, TITLE, ctx.empty('不知道你是谁（宿主上下文里没有玩家名）—— 地点缺失，这一面没判（不是这里没事）。'));
     }
     const where = playerPlace();
     if (!where) {
-      return paint(ctx, TITLE, ctx.empty('不知道你在哪（行踪账里没记下地点）—— 按地点筛不了，这一面没判：unknown。'));
+      return paint(ctx, TITLE, ctx.empty('不知道你在哪（行踪账里没记下地点）—— 按地点筛不了，这一面没判（不是这里没事）。'));
     }
     let r = null, err = '';
     try { r = WA.threadTrace.byPlace(where); } catch (e) { err = String((e && (e.message || e)) || 'unknown'); }

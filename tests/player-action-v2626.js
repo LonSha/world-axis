@@ -412,7 +412,7 @@ console.log('C 缺口面（缺席 ≠ 没事可做）');
   // C12：读不到玩家身份 ⇒ 点名 SillyTavern，且**不**调 board
   const d6 = makeDesk();
   const r6 = render(pageCode, d6, { noWho: true });
-  a(/SillyTavern 未就绪/.test(r6.html), 'C12 读不到玩家身份 ⇒ 点名 SillyTavern（不猜「谁在做」）');
+  a(/宿主还没就绪/.test(r6.html), 'C12 读不到玩家身份 ⇒ 点名 SillyTavern（不猜「谁在做」）');
   a(d6.calls.board.length === 0, 'C13 身份不明时不调 board（不让引擎拿空名字猜）');
 }
 

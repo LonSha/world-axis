@@ -142,7 +142,7 @@ function scene(opt) { return load(SRC, mkWA(opt)); }
 {
   const WA = scene({});
   const r = WA.identityRead.view();
-  a(r.total === 0 && r.text === '还没有人立像（appearance 尚无登记）',
+  a(r.total === 0 && r.text === '还没有人立像（形象册里还没登记）',
     'D9: 空 store ⇒ 诚实空态（不编「已有 0 人」以外的任何像）');
 }
 {
@@ -204,7 +204,7 @@ function scene(opt) { return load(SRC, mkWA(opt)); }
   const WA = scene({ noStore: true });
   let r = null, threw = false;
   try { r = WA.identityRead.view(); } catch (e) { threw = true; }
-  a(threw === false && r.ok === true && r.total === 0 && r.text === '还没有人立像（appearance 尚无登记）',
+  a(threw === false && r.ok === true && r.total === 0 && r.text === '还没有人立像（形象册里还没登记）',
     'E3: store 不可用时总账不炸且如实空态（不编一个「立像 0 人」以外的结论）');
 }
 {
@@ -234,10 +234,10 @@ function missingNamed(src) {
 }
 function honestEmpty(src) {
   const WA = load(src, mkWA({}));
-  return WA.identityRead.view().text === '还没有人立像（appearance 尚无登记）';
+  return WA.identityRead.view().text === '还没有人立像（形象册里还没登记）';
 }
 {
-  const s = cut(SRC, "'还没有人立像（appearance 尚无登记）'", "'已经立好像了'", 'empty');
+  const s = cut(SRC, "'还没有人立像（形象册里还没登记）'", "'已经立好像了'", 'empty');
   a(honestEmpty(s) === false, 'N2: 空 store 编一个像 ⇒「空态必须诚实」变红');
   a(honestEmpty(SRC) === true, 'N2b: 原版上同款判据为真');
 }

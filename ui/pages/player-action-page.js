@@ -136,7 +136,7 @@
       who = c && c.name1 ? String(c.name1).trim() : '';
     } catch (e) { who = ''; }
     if (!who) {
-      return empty('读不到玩家身份（SillyTavern 未就绪）—— 行动桌需要知道「谁在做」，此刻不敢猜。');
+      return empty('读不到玩家身份（宿主还没就绪）—— 行动桌需要知道「谁在做」，此刻不敢猜。');
     }
 
     let pos = null;
@@ -502,7 +502,7 @@
       out += '<p class="wj-hint">摊板缺席（engines/stall.js 未装载）—— 开不了新的谈价场，'
         + '这不是没人卖东西。</p>';
     } else if (!place) {
-      out += '<p class="wj-hint">读不到你在哪（SillyTavern 未就绪 / world.where 没给地点），'
+      out += '<p class="wj-hint">读不到你在哪（宿主还没就绪 / 行踪账没给地点），'
         + '摊上的货先不列 —— 猜地点等于把谈价接到别处别人的摊上。</p>';
     } else {
       let b = null;

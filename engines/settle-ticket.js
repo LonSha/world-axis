@@ -34,7 +34,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const CAP = 200;
   const stat = { issued: 0, reused: 0, stepped: 0, committed: 0, failed: 0, evicted: 0, refused: 0, lastCode: '' };
   /** 票据：turnKey → 记录。插入顺序即老化顺序（Map 保序，省一个时间字段）。 */

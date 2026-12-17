@@ -31,7 +31,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const stat = { calls: 0, bounds: 0, refused: 0, lastCode: '' };
 
   /** 四档额度。cap 是百分制连续量的单轮最大变动幅度。 */

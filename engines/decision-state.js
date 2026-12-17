@@ -30,7 +30,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
 
   const STATUS = Object.freeze(['new', 'pending', 'decided', 'superseded', 'dropped']);
 

@@ -97,7 +97,7 @@
     if (out.mask) bits.push('假面口径「' + out.mask.face + '」');
     if (out.attireStyle) bits.push(out.attireStyle);
     out.total = out.sources.length;
-    out.text = bits.length ? bits.join(' · ') : '此人当前无面具、无衣着登记（可 setMask / setAttire 立起来）';
+    out.text = bits.length ? bits.join(' · ') : '此人当前无面具、无衣着登记（可戴面具 / 换衣着立起来）';
     out.rows = out.sources.map(function (k) { return { who: w, source: k }; });
     return out;
   }

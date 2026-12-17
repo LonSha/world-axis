@@ -41,7 +41,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const stat = { checks: 0, accepted: 0, rejected: 0, unchecked: 0, lastCode: '' };
 
   /** 认得的写入口身份。 */

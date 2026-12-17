@@ -63,6 +63,32 @@
   function nz(v) { return v == null ? '—' : String(v); }
   function errOf(e) { return String((e && (e.message || e)) || 'unknown'); }
 
+  // ── 译名表（v2.669.0）：玩家面不念英文代码 ───────────────────────────
+  //   为什么要有它：这一页早先把引擎 view()/report() 里的英文键名与代码直接念出来
+  //   （`sdc > book > body`、`屏障 true`、`submitted 0 · sent 0`、`explicit：6 canon：5`、
+  //   `ok false · reason too-few-samples`）。名字翻中文、固定代码翻中文，数值仍取引擎原值；
+  //   表里没有的全小写代码统一念「其他」——一个英文字都不甩给玩家。
+  function yn(v) { return v === true ? '是' : (v === false ? '否' : (v == null ? '—' : String(v))); }
+  const CN = {
+    // 分支优先级（branch-continuity 的 priority 键）
+    explicit: '明说', canon: '正典', context: '上下文', designed: '设定', entailed: '必然', unknown: '未知',
+    // 桥梁阶段（liaison 的 byStage 键；引擎自带 STAGE_CN，缺它时用这份）
+    submitted: '已提交到桥', sent: '已发送', delivered: '已送达', known: '对方已知晓', settled: '已产生后果',
+    // 叙事预设的十四件（narrative-preset 的 NARRATIVE 键）
+    offstageQueue: '场外排队', actStep: '行动步', tracePost: '痕迹帖', misbelief: '误信', threadSprout: '支线萌芽',
+    dormantLadder: '蛰伏阶梯', consequenceSchedule: '后果排期', appointment: '约期', timeLedger: '时辰账',
+    hearsayLedger: '传闻账', farAccount: '远处账', interlude: '幕间', letterPost: '书信往来', worldBrief: '世界简报',
+    // 花费账本的计数键（cost-guard 的 stat 键）
+    costs: '记账', routes: '路由', batches: '分批', debounced: '合并', recycles: '回收', warned: '警示',
+    refused: '拒收', lastReason: '上次原因',
+    // 纪元名（world-singularity 的 epoch）
+    'classical-era': '古典纪元', 'post-cataclysm-epoch': '劫后纪元',
+    // 拒绝原因
+    'too-few-samples': '样本太少', ok: '正常', 'bad-channel': '通道没登记', 'unknown-stage': '不认识的阶段',
+    'settle-not-here': '终档只能由结算给出', 'missing-deal': '没这笔约定', conflict: '与别的设定相冲'
+  };
+  function cn(k) { const t = String(k == null ? '' : k); if (!t) return '—'; return CN[t] || '其他'; }
+
   /** 十二块：每块一条读口，各自形状按真返回体写。 */
   const BLOCKS = [
     { id: 'clock', ns: 'worldClock', file: 'engines/world-clock.js', need: ['view'], title: '时辰信谁' },
@@ -90,7 +116,9 @@
     const order = Array.isArray(v.authorityOrder) ? v.authorityOrder : [];
     let body = '';
     if (v.enabled === false) body += hint(ctx, '这一层被关掉（settings 里关的）—— 关掉是选择，不是没有。');
-    if (order.length) body += hint(ctx, '先信谁：' + order.join(' > ')) + bullets(ctx, order);
+    const sl = v.sourceLabel && typeof v.sourceLabel === 'object' ? v.sourceLabel : {};
+    const srcName = function (id) { return sl[id] || '另一来源'; };
+    if (order.length) body += hint(ctx, '先信谁：' + order.map(srcName).join(' > ')) + bullets(ctx, order.map(srcName));
     else body += ctx.empty('还没有记下任何时辰来源。');
     if (v.semantics) body += hint(ctx, String(v.semantics));
     return paint(ctx, cf.title + '（' + order.length + ' 处）', body);
@@ -108,8 +136,8 @@
     const labelOf = v.channelLabel && typeof v.channelLabel === 'object' ? v.channelLabel : {};
     let body = '';
     if (v.enabled === false) body += hint(ctx, '这一层被关掉（settings 里关的）—— 关掉是选择，不是没有。');
-    body += hint(ctx, '屏障 ' + nz(v.barrier) + ' · 在途上限 ' + nz(v.maxInflight) + ' · 日志上限 ' + nz(v.maxLog));
-    if (ch.length) body += bullets(ctx, ch.map(function (id) { return (labelOf[id] || id) + '（' + id + '）'; }));
+    body += hint(ctx, '屏障 ' + yn(v.barrier) + ' · 在途上限 ' + nz(v.maxInflight) + ' · 日志上限 ' + nz(v.maxLog));
+    if (ch.length) body += bullets(ctx, ch.map(function (id) { return labelOf[id] || '另一通道'; }));
     else body += ctx.empty('还没有登记任何通道。');
     return paint(ctx, cf.title + '（' + ch.length + ' 道）', body);
   }
@@ -122,16 +150,18 @@
     try { v = WA.liaison.view({ limit: 5 }); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没人牵线。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没人牵线。'));
-    if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没人牵线。'));
+    if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(cn(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没人牵线。'));
     const recent = Array.isArray(v.recent) ? v.recent : [];
     const byStage = v.byStage && typeof v.byStage === 'object' ? v.byStage : {};
-    const stageLine = Object.keys(byStage).map(function (k) { return k + ' ' + byStage[k]; }).join(' · ');
+    const STAGE = (WA.liaison && WA.liaison.STAGE_CN) || {};
+    const stageName = function (k) { return STAGE[k] || CN[k] || '其他'; };
+    const stageLine = Object.keys(byStage).map(function (k) { return stageName(k) + ' ' + byStage[k]; }).join(' · ');
     let body = hint(ctx, '牵成 ' + nz(v.deals) + ' · 凭据 ' + nz(v.evidence) + ' · 待重试 ' + nz(v.pendingRetry)
       + (stageLine ? ' · 阶段：' + stageLine : ''));
     if (v.enabled === false) body += hint(ctx, '这一层被关掉（settings 里关的）—— 关掉是选择，不是没人牵线。');
     if (recent.length) {
       body += listOf(ctx, recent, function (r) { return r.act || r.opId || r.id; }, function (r) {
-        return [r.from && r.to ? r.from + ' → ' + r.to : '', r.stageLabel || r.stage, r.bridged ? '搭过桥' : '', r.dealId || ''];
+        return [r.from && r.to ? r.from + ' → ' + r.to : '', r.stageLabel || stageName(r.stage), r.bridged ? '搭过桥' : '', r.dealId || ''];
       }, { total: recent.length });
     } else body += ctx.empty('这会儿没人在两处之间牵线。');
     return paint(ctx, cf.title + '（近 ' + recent.length + ' 条）', body);
@@ -186,7 +216,7 @@
     const keys = Object.keys(pri);
     const stat = v.stat && typeof v.stat === 'object' ? v.stat : {};
     let body = hint(ctx, '判过 ' + nz(stat.judged != null ? stat.judged : stat.checked) + ' · 优先项 ' + keys.length);
-    if (keys.length) body += bullets(ctx, keys.map(function (k) { return k + '：' + nz(pri[k]); }));
+    if (keys.length) body += bullets(ctx, keys.map(function (k) { return cn(k) + '：' + nz(pri[k]); }));
     else body += ctx.empty('还没有登记任何优先级。');
     return paint(ctx, cf.title + '（' + keys.length + ' 项优先）', body);
   }
@@ -214,12 +244,14 @@
     try { v = WA.saveCurve.report(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没量过。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没量过。'));
-    if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason)) + '）—— 这条拒绝原因说的是「没量到」，不是没量过。'));
+    if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(cn(v.reason)) + '）—— 这条拒绝原因说的是「没量到」，不是没量过。'));
     const samples = Array.isArray(v.samples) ? v.samples : [];
     let body = hint(ctx, (v.text ? String(v.text) : ''));
     const growth = v.growth;
     if (growth && typeof growth === 'object') {
-      body += hint(ctx, Object.keys(growth).map(function (k) { return k + ' ' + nz(growth[k]); }).join(' · '));
+      body += hint(ctx, growth.ok === true
+        ? (growth.text ? String(growth.text) : '增长已算出')
+        : ('增长还算不出来（' + cn(growth.reason) + '）' + (growth.text ? ' —— ' + String(growth.text) : '')));
     } else if (growth != null) body += hint(ctx, '增长 ' + nz(growth));
     if (samples.length) {
       body += listOf(ctx, samples.slice(-5), function (r) { return r.label || r.path || r.id; }, function (r) {
@@ -237,10 +269,11 @@
     try { v = WA.worldSingularity.getSingularityState(); } catch (e) { err = errOf(e); }
     if (err) return paint(ctx, cf.title, ctx.empty('读取失败（' + ctx.esc(err) + '）—— 不是没有纪元。'));
     if (!v || typeof v !== 'object') return paint(ctx, cf.title, ctx.empty('这一面没有返回内容 —— 这是读不出来，不是没有纪元。'));
-    if (v.ok === false) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没有纪元。'));
-    const body = hint(ctx, '纪元 ' + nz(v.epoch) + ' · 张力 ' + nz(v.tension)
+    if (v.ok === false) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(cn(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没有纪元。'));
+    const ep = cn(v.epoch);
+    const body = hint(ctx, '纪元 ' + ep + ' · 张力 ' + nz(v.tension)
       + ' · 汇流已触发：' + (v.convergenceTriggered ? '是' : '否') + ' · 史章 ' + nz(v.historyCount));
-    return paint(ctx, cf.title + '（' + nz(v.epoch) + '）', body);
+    return paint(ctx, cf.title + '（' + ep + '）', body);
   }
 
   function blockLoop(ctx) {
@@ -270,7 +303,7 @@
     let body = '';
     if (v.enabled === false) body += hint(ctx, '这一层被关掉（settings 里关的）—— 关掉是选择，不是没有预设。');
     body += hint(ctx, '快照 ' + (v.snapshot ? '在' : '不在'));
-    if (narr.length) body += bullets(ctx, narr);
+    if (narr.length) body += bullets(ctx, narr.map(cn));
     else body += ctx.empty('还没有登记任何预设。');
     return paint(ctx, cf.title + '（' + narr.length + ' 条）', body);
   }
@@ -286,11 +319,11 @@
     const stat = v.stat && typeof v.stat === 'object' ? v.stat : {};
     let body = '';
     if (v.enabled === false) body += hint(ctx, '这一层被关掉（settings 里关的）—— 关掉是选择，不是没花过。');
-    body += hint(ctx, '这一轮选的是：' + (v.choice ? String(v.choice) : '（还没选）'));
+    body += hint(ctx, '这一轮选的是：' + (v.choice ? cn(v.choice) : '（还没选）'));
     const ks = Object.keys(stat);
-    if (ks.length) body += bullets(ctx, ks.map(function (k) { return k + '：' + nz(stat[k]); }));
+    if (ks.length) body += bullets(ctx, ks.map(function (k) { return cn(k) + '：' + (k === 'lastReason' ? cn(stat[k]) : nz(stat[k])); }));
     else body += ctx.empty('还没有任何计数。');
-    return paint(ctx, cf.title + (v.choice ? '（' + String(v.choice) + '）' : ''), body);
+    return paint(ctx, cf.title + (v.choice ? '（' + cn(v.choice) + '）' : ''), body);
   }
 
   const PAINTERS = [blockClock, blockPortal, blockLiaison, blockChapter, blockFact, blockBranch,

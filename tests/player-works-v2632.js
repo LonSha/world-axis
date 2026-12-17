@@ -137,7 +137,7 @@ function critRejectCodeShown(code) {
     const all = makeAll();
     all.liaison = { view: function () { return { ok: false, reason: 'store-unavailable' }; } };
     const r = render(code, { all: all });
-    return /store-unavailable/.test(r.html) && !/这会儿没人在两处之间牵线/.test(r.html);
+    return /这一面没读到（其他）/.test(r.html) && !/这会儿没人在两处之间牵线/.test(r.html) && !/store-unavailable/.test(r.html);
   } catch (e) { return false; }
 }
 function critEscActuallyUsed(code) {
@@ -203,12 +203,12 @@ console.log('B 渲染面');
   CELLS.forEach(function (c, i) {
     a(r.html.indexOf(c[2]) >= 0, 'B' + (i + 2) + ' 块渲染：' + c[2]);
   });
-  a(/先信谁：host &gt; os/.test(r.html), 'B14 时辰块把权威顺序真的上屏（hint 过 esc，> 上屏为 &gt;）');
-  a(/对话（chat）/.test(r.html), 'B15 门径块把通道标签拼上 id');
+  a(/先信谁：宿主 &gt; 另一来源/.test(r.html) && r.html.indexOf('host') < 0, 'B14 时辰块把权威顺序翻成中文上屏（hint 过 esc，> 上屏为 &gt;）');
+  a(/对话/.test(r.html) && r.html.indexOf('chat') < 0, 'B15 门径块只念通道中文标签，不拼英文 id');
   a(/甲 → 乙/.test(r.html), 'B16 牵线块的行明细真的上屏');
   a(/第一卷/.test(r.html) && /第 1 轮/.test(r.html), 'B17 章回块的章名与轮次上屏');
   a(/近三轮 \+12/.test(r.html), 'B18 存档曲线块的读数原样念');
-  a(/classical-era/.test(r.html) && /汇流已触发：否/.test(r.html), 'B19 纪元块的布尔念成「是/否」，不念 true/false');
+  a(/古典纪元/.test(r.html) && /汇流已触发：否/.test(r.html) && r.html.indexOf('classical-era') < 0, 'B19 纪元块的布尔念成「是/否」，不念 true/false，纪元名念中文');
   a(/条目 40 · 有名字 38 · 缺名 2/.test(r.html), 'B20 设置索引块的三个计数都在');
 }
 // ══════════════ C 缺口面（逐块拔掉） ══════════════
@@ -236,7 +236,7 @@ console.log('C 缺口面');
   const allReject = makeAll();
   allReject.worldSingularity = { getSingularityState: function () { return { ok: false, refusal: 'owner-store-unavailable' }; } };
   const r3 = render(code, { all: allReject });
-  a(/owner-store-unavailable/.test(r3.html), 'C16 纪元块的拒绝原因原样念（ownerCall 拒收不翻译成好消息）');
+  a(/这一面没读到（其他）/.test(r3.html) && r3.html.indexOf('owner-store-unavailable') < 0, 'C16 纪元块的拒绍原因翻成中文念（不翻译成好消息、不念英文码）');
   const allThrow = makeAll();
   allThrow.costGuard = { view: function () { throw new Error('boom-cost'); } };
   const r4 = render(code, { all: allThrow });
@@ -282,7 +282,7 @@ console.log('N 负控制');
   const b1 = brokenAll('这项功能暂不可用', '缺件', 12);
   a(critNamesAllWhenAbsent(code) === true, 'N1a 原版：缺席时点名十二台引擎 + 说这项功能暂不可用');
   a(critNamesAllWhenAbsent(b1) === false, 'N1b 破坏后：同款判据必须红');
-  const rejLine = "if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(nz(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没人牵线。'";
+  const rejLine = "if (v.ok !== true) return paint(ctx, cf.title, ctx.empty('这一面没读到（' + ctx.esc(cn(v.reason || v.refusal)) + '）—— 这条拒绝原因说的是「没读到」，不是没人牵线。'";
   const b2 = broken(rejLine, rejLine.replace('if (v.ok !== true)', 'if (false)'));
   a(critRejectCodeShown(code) === true, 'N2a 原版：拒绝原因原样念');
   a(critRejectCodeShown(b2) === false, 'N2b 破坏后：拒绝原因判据必须红');

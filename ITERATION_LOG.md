@@ -14708,3 +14708,47 @@ op01 裁定 · op02 钳制 · op03 票据 · op04 事实区间 · op05 波及面
 - 跑四：**29/29**（353.8s）。判据读数收敛：出口契约 46479 字符 · dead 2646 · 证据 908 条 stale 0。
 - 一条纪律重述：**新写的导出不要「没人用」** —— 新登记会把到期欠账顶高，而那条债「只许减」；
   这个锁就是在逼人「别挂死接口」。
+
+## R372 · 玩家面去黑话：26 块读面 + 开发者面全改说中文（v2.669.0）
+
+**为什么**：用户附了七张截图，质问「这么多英文泄露给玩家看吗」——实测玩家面 26 块读面（v43 十八块 + v44 八块）里，
+读口直接把引擎 `view()` 返回对象的**键名**原样念给了玩家：`enabled false · shapeOk true · shapeNote …`、
+`phase unset · seq 0 · cycles 0`、`ok false · reason missing-fields`。补第二句要求：「还有一件事，看看我们的开发者界面，英文不要留着」。
+
+### 一、根因不是「文案写错」，是「把对象键名当句子念」
+- `ui/pages/v43-faces.js` 的 `summarize()` 与 `ui/pages/v44-faces.js` 的 `readOne()`：`keys.map(k => k + ' ' + v[k])`。
+- 先做实测采集（`/tmp/dump-faces.js` 装整个产品渲 26 块），改前 103 个英文词条，高频 `enabled×14 shapeOk×14 view×16 buildBlock×12`。
+- 处置：两文件各加三张译名表 `FIELD_ZH`（约 80 键）/ `VALUE_ZH` / `READER_ZH`，字段名、布尔值、枚举码、读口名全改念中文；
+  **未登记字段只报「另有 N 项读数」**，**未登记的全小写内部码统一念「其他情况」**（带中文或大写的原样，人名地名不动）。
+  数值一律取引擎原值，不发明、不四舍五入。改后英文词条 103 → 5（剩下的全是 HTML 标签属性）。
+
+### 二、开发者面（手札 14 调试试 + 完整面板 40 页）
+- 手札侧：8 个 `player-*-page.js` + 4 台引擎 + `ui/journal.js` 的 6 处 toast/hint 文案。
+  做法是「加译名表 + 念中文」：gatekeep 的 `KIND_ZH`（network → 网络 / transient → 一时波动）、
+  works 的 `CN` + `yn()/cn()`（explicit → 明说 / submitted → 已提交到桥 / too-few-samples → 样本太少）、
+  thread 的 `OWNER_ZH`（threads → 悬案 / eccentric → 市井怪谈 / sprout → 支线萌芽）；权威顺序与通道一律改用引擎自带的 `sourceLabel` / `channelLabel`。
+- 面板侧（本轮新增）：`ui/panel.js`（17627 行）先扫可见文本：含中文的字符串字面量里还有 671 条带英文词。
+  用**词表 + 逐字面量改写**（只动含中文的字面量，并用「裸 `'module-missing'` 出现次数必须一字不差」当不变量）走一轮：
+  `module-missing` → 模块缺席 225 处、`disabled（…）` → 已关闭（…） 27 处、`enabled（…）` → 已开启（…） 9 处、
+  `missing-fields` → 缺字段、`unknown ≠ 中立` → 「未知」≠ 中立、`live 被改动了` → 正式态被改动了、
+  `view threw` → 读数时抛错、`读不到 store` → 读不到存储、`申报 empty` → 申报「空」等，共 30 条词规。
+  改写器先踩了两次坑并回滚重来：① 朴素全局正则把模板串的 `}` 吃掉/多写（实见 `data-page="overview}"`，
+  segment-extract D4e「概览页页签不在树中」当场报红）；② 正则字面量里的引号会让词法脱轨、把代码里的 `reason: 'module-missing'` 也改了。
+  最终版：手写状态机（区分注释 / 单双引号 / 模板串 / 正则字面量），并加「裸字面量计数不变」的不变量，不变量不成立就**不写盘**。
+- 面板侧残留：671 → 494 条，剩下的全是**接口名、字段名、文件名、格式名**（`WA.*` / `*.js` / `JSON` / `diagnose` /
+  `buildBlock` / `localStorage` / `key` / `enabled=false` 这类），它们是可查日志的锚点，**如实保留**；
+  己否要一并换成中文，留给用户定。`ui/console.js` 本轮未改（复修中曾被误改，已 `git checkout` 回退到逐字不变）。
+
+### 三、锁同步（改显示就改锁，不放宽）
+- `tests/v43-faces-v2667.js`（192 项）与 `tests/v44-engines-v2668.js`（95 项）：把「缺席点名引擎内部名」反转成「缺席不把内部名念给玩家」，
+  新增「未登记字段只报另有 1 项读数」；v44 的 `FIELD_ZH` 起初缺 `ok/reason` ⇒ 8 项红，补表后全绿。
+- 开发者面 8 把锁同步改断言与**负控制锚点**（不改锚点会让 N0「破坏锚点恰中 1 次」红）：
+  player-gatekeep（93/0）把 `op-x / network` 改 `op-x / 网络` 并加「不得出现 network」；
+  player-works（72/0）把「必须出现 store-unavailable」改「必须出现『这一面没读到（其他）』且不得出现英文码」；
+  player-action 142/0 ・ player-world 87/0 ・ player-know 88/0 ・ v37-op04 71/0 ・ v38-ex01 41/0 ・ v38-ex02 43/0 ・ v38-ex03 51/0 ・ v40-ex04 47/47。
+
+### 四、账本与收口
+- `tests/export_contract.txt` 46479 → 46488（面板文案让出口契约漂 9 字）⇒ `FROZEN2800` 逐字回填，`ledger-audit` 回到 all current。
+- `dead-export-gate --update`：dataOnly 1236 → 1235（本批把两处只读数据点接上了真消费）。
+- 十二道门禁单跑全绿：module-cycle / module-registry（797 文件 · 805 命名空间 · 调用期 1233）/ o8 38-0 / q1 64-0 /
+  segment-extract 129 项 / v43 四锁 / v44 95 项 / opv29 46-46 / bump-version 33-0 / ledger-audit all current。

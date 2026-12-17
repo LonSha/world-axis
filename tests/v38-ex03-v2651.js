@@ -142,7 +142,7 @@ function scene(opt) { return load(SRC, mkWA(opt)); }
     && r.sources.join(',') === 'masks,attireState',
     'D14: 现状合读：面具与衣着两段都在 ⇒ 一句话说清 + 出处逐台点名');
   const e = WA.disguiseWrite.view('路人');
-  a(e.total === 0 && e.text === '此人当前无面具、无衣着登记（可 setMask / setAttire 立起来）',
+  a(e.total === 0 && e.text === '此人当前无面具、无衣着登记（可戴面具 / 换衣着立起来）',
     'D15: 空态 ⇒ 如实说「没有」，并指出下一步能做什么（不留死胡同）');
 }
 {
@@ -284,11 +284,11 @@ function disabledBlocked(src) {
 function emptyHonest(src) {
   return safe(function () {
     const WA = load(src, mkWA({}));
-    return WA.disguiseWrite.view('路人').text === '此人当前无面具、无衣着登记（可 setMask / setAttire 立起来）';
+    return WA.disguiseWrite.view('路人').text === '此人当前无面具、无衣着登记（可戴面具 / 换衣着立起来）';
   });
 }
 {
-  const s = cut(SRC, "'此人当前无面具、无衣着登记（可 setMask / setAttire 立起来）'", "'一切正常'", 'empty');
+  const s = cut(SRC, "'此人当前无面具、无衣着登记（可戴面具 / 换衣着立起来）'", "'一切正常'", 'empty');
   a(emptyHonest(s) === false, 'N5: 空态编一句「一切正常」⇒「空态要诚实且指出下一步」变红');
   a(emptyHonest(SRC) === true, 'N5b: 原版上同款判据为真');
 }

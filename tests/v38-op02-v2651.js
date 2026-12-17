@@ -66,7 +66,7 @@ function mkWA(opt) {
     WA.disguiseWrite = {
       view: function (who) {
         if (o.viewThrows) throw new Error('boom-view');
-        if (o.noMask) return { ok: true, enabled: true, who: who, total: 0, text: '此人当前无面具、无衣着登记（可 setMask / setAttire 立起来）', rows: [] };
+        if (o.noMask) return { ok: true, enabled: true, who: who, total: 0, text: '此人当前无面具、无衣着登记（可戴面具 / 换衣着立起来）', rows: [] };
         return { ok: true, enabled: true, who: who, total: 2, text: '假面口径「商队伙计」 · 短褐', rows: [] };
       },
       setMask: function () { throw new Error('页面不许自己写'); },

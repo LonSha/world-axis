@@ -220,7 +220,7 @@
       authorityOrder: SOURCES.slice().sort(function (a, b) { return AUTHORITY[b] - AUTHORITY[a]; }),
       scanLimit: cfg.scanLimit, maxFields: cfg.maxFields,
       requireWeekday: cfg.requireWeekday, requireTime: cfg.requireTime, weekdays: WEEKDAYS.slice(),
-      semantics: '完整(date+weekday+time)才占权威 / 残缺重复脏端永久降权 / 同日才可跨楼佐证' };
+      semantics: '完整（日期+星期+时刻）才占权威 / 残缺重复脏端永久降权 / 同日才可跨楼佐证' };
   }
   function resetStat() {
     stat.judged = 0; stat.complete = 0; stat.incomplete = 0; stat.duplicate = 0; stat.dirty = 0;

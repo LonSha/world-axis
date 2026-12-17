@@ -122,7 +122,7 @@ function scene(opt) { return load(SRC, mkWA(opt)); }
 {
   const WA = scene({ list: [] });
   const r = WA.standing.view();
-  a(r.text === '还没有人立分量锚（powerAnchor 尚无登记）' && r.total === 0,
+  a(r.text === '还没有人立分量锚（分量册里还没登记）' && r.total === 0,
     'D10: 空账 ⇒ 诚实空态（不写「观感良好」）');
 }
 {

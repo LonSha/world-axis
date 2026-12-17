@@ -31,7 +31,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const stat = { calls: 0, evaluated: 0, clamped: 0, dropped: 0, passthrough: 0, refused: 0, lastCode: '' };
   const NUM_OPS = { delta: 1, replace: 1, add: 1 };
 

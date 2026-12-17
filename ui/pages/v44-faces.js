@@ -36,11 +36,46 @@
 
   function esc(ctx, s) { return typeof ctx.esc === 'function' ? ctx.esc(s) : String(s); }
 
+  // ── 译名表（v2.669.0）：玩家面不念引擎内部字段名 ──────────────────────
+  //   为什么要有它：本文件早先把 view() 的键名原样念出来
+  //   （`mode balanced · cap 0 · overreach false`）—— 玩家看到的是开发者黑话。
+  //   口径不变：只翻译**名字**，数值仍取引擎原值（不发明数字、不四舍五入）；
+  //   译名表里没有的键**不念英文原名**，只报「另有 N 项读数」。
+  const FIELD_ZH = {
+    ok: '可读', reason: '原因', mode: '档位模式', budget: '这轮额度', cap: '封顶', tier: '响应档', score: '筹码分', overreach: '越权',
+    calls: '查过', evaluated: '评过', clamped: '被钳', dropped: '被丢', passthrough: '原样放行',
+    open: '还开着', total: '总数', issued: '开过单', committed: '已结', failed: '失败', evicted: '被挤掉',
+    at: '时点', holding: '成立', touched: '牵动', outOfBounds: '越界', flipped: '翻了面',
+    transitions: '合法转换', checks: '查过', accepted: '放行', rejected: '拦下', unchecked: '没查',
+    blocks: '段落', stable: '稳的', volatile: '会变的', fresh: '新的', ratio: '可复用比例',
+    prefixChars: '复用字数', totalChars: '总字数', by: '按状态'
+  };
+  const VALUE_ZH = {
+    balanced: '平稳', strict: '从严', backfire: '反噬', frozen: '冻住', micro_step: '小步', breakthrough: '突破',
+    full_accept: '全收', conflicted_half_step: '半收', costly_advance: '代价推进', resist_pushback: '顶回去',
+    strip_delusion: '拆掉自欺', unset: '未设', disabled: '已关掉', 'missing-fields': '缺字段'
+  };
+  const READER_ZH = { view: '查看', stat: '统计' };
+  function zhField(k) { return FIELD_ZH[k] || ''; }
+  function zhValue(v) {
+    if (v === true) return '是';
+    if (v === false) return '否';
+    if (v == null) return '未定';
+    if (v === '') return '—';
+    if (typeof v === 'string') {
+      if (VALUE_ZH[v]) return VALUE_ZH[v];
+      // 未登记的全小写内部代码**不念英文**，只说「其他情况」；带中文或大写的原样。
+      if (/^[a-z][a-z0-9_-]*$/.test(v)) return '其他情况';
+      return v;
+    }
+    return String(v);
+  }
+
   /** 读一台：只调 view()/stat()。返回 {state, engine, name, text}。 */
   function readOne(e, ns, label) {
     if (!e) return { state: 'absent', engine: ns, name: label, text: '' };
     const fn = (typeof e.view === 'function') ? e.view : (typeof e.stat === 'function' ? e.stat : null);
-    if (!fn) return { state: 'no-reader', engine: ns, name: label, text: '这一台没有只读口（view/stat 一个都没有）—— 缺的是读口，不是数据' };
+    if (!fn) return { state: 'no-reader', engine: ns, name: label, text: '这一台没有只读口（查看 / 统计 一个都没有）—— 缺的是读口，不是数据' };
     let v;
     try { v = fn.call(e); } catch (err) {
       return { state: 'threw', engine: ns, name: label, text: String((err && (err.message || err)) || 'unknown').slice(0, 160) };
@@ -50,15 +85,22 @@
       const keys = Object.keys(v).filter(function (k) {
         const t = v[k];
         return t == null || typeof t === 'number' || typeof t === 'string' || typeof t === 'boolean';
-      }).slice(0, 8);
-      const text = keys.length ? keys.map(function (k) { return k + ' ' + String(v[k]).slice(0, 40); }).join(' · ') : '有读数（字段 ' + Object.keys(v).length + ' 个）';
+      });
+      const shown = [], unnamed = [];
+      for (let i = 0; i < keys.length; i++) {
+        const z = zhField(keys[i]);
+        if (z) { if (shown.length < 8) shown.push(z + ' ' + String(zhValue(v[keys[i]])).slice(0, 40)); }
+        else unnamed.push(keys[i]);
+      }
+      if (unnamed.length) shown.push('另有 ' + unnamed.length + ' 项读数');
+      const text = shown.length ? shown.join(' · ') : '有读数（字段 ' + Object.keys(v).length + ' 个）';
       return { state: 'ok', engine: ns, name: label, text: text };
     }
     return { state: 'ok', engine: ns, name: label, text: String(v).slice(0, 200) };
   }
 
   function line(ctx, r) {
-    if (r.state === 'absent') return '<li><b>' + esc(ctx, r.name) + '</b>：缺席（引擎 ' + esc(ctx, r.engine) + ' 未装载）—— 这不是没有这件事，是这项功能暂不可用。</li>';
+    if (r.state === 'absent') return '<li><b>' + esc(ctx, r.name) + '</b>：缺席（这一台没装载）—— 这不是没有这件事，是这项功能暂不可用。</li>';
     if (r.state === 'threw') return '<li><b>' + esc(ctx, r.name) + '</b>：读不出来（' + esc(ctx, r.text) + '）—— 这是读坏了，不是没有。</li>';
     if (r.state === 'no-reader') return '<li><b>' + esc(ctx, r.name) + '</b>：' + esc(ctx, r.text) + '</li>';
     if (r.state === 'empty') return '<li><b>' + esc(ctx, r.name) + '</b>：' + esc(ctx, r.text) + '</li>';

@@ -32,7 +32,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const CAP = 120;
   const stat = { calls: 0, touched: 0, outOfBounds: 0, flipped: 0, refused: 0, lastCode: '' };
 

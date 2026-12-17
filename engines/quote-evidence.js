@@ -28,7 +28,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const MIN = 4, SOFT_MAX = 60, HARD_MAX = 400, BOX_CAP = 200;
   const KINDS = ['express', 'fact', 'void'];
   const stats = { calls: 0, accepted: 0, rejected: 0, byCode: {}, reset: 0 };

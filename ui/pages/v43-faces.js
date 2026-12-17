@@ -44,6 +44,63 @@
   const READERS = ['view', 'read', 'report', 'buildBlock', 'stat', 'due', 'list', 'headcount', 'debt', 'detect', 'plan', 'statSample', 'safe'];
   const PURE = ['statePollutionFilter', 'storeMerge', 'streamGate']; // 纯函数族：没有状态读口（如实说明）
 
+  // ── 译名表（v2.669.0）：玩家面不念引擎内部字段名 ──────────────────────
+  //   为什么要有它：本文件早先把 view() 的键名原样念出来
+  //   （`enabled false · shapeOk true · shapeNote …`）—— 玩家看到的是开发者黑话。
+  //   口径不变：只翻译**名字**，数值仍取引擎原值（不发明数字、不四舍五入）；
+  //   译名表里没有的键**不念英文原名**，只报「另有 N 项读数」。
+  const FIELD_ZH = {
+    enabled: '已启用', shapeOk: '形状正常', shapeNote: '形状说明', storeKey: '存在哪', ok: '可读',
+    reason: '原因', total: '总数', tags: '标签', faces: '见过的脸', anonymous: '叫不出名的', named: '叫得出名的',
+    keys: '条目', fired: '已触发', muted: '已静音', scenes: '场景', exhausted: '已用尽', totalSpent: '共花',
+    crowds: '人群', selfSustaining: '自己撑住', saturated: '已到顶', calls: '查过', pieces: '片段',
+    maskedSentences: '被遮的句子', keptSentences: '留下的句子', maskedItems: '被遮的条目', ambiguousAllowed: '允许含糊',
+    slots: '槽位', closed: '已关', filled: '已填', count: '条数', heaviest: '最重的一条', ties: '并列',
+    events: '事件', textual: '写下来的', oral: '口耳相传的', rose: '被抬高', scar: '留了疤', packed: '已装',
+    items: '条目', casts: '出场', offstages: '场外', cast: '台上的人', phase: '相位', seq: '序号',
+    cycles: '轮数', places: '地方', rumors: '传言', hottest: '最热的一处', trials: '试算', open: '还开着',
+    who: '谁', kind: '哪一类', tier: '档位', facing: '朝向', heads: '头', arms: '手', legs: '腿',
+    capacity: '能拿多少', turn: '转身', move: '走动', idx: '第几级', rung: '当前一级', top: '顶上',
+    steps: '步子', current: '当前', devices: '手法',
+    unknownPassed: '未知放行', disabled: '已关掉', noFacts: '没确证', noActor: '没这个人', tooLong: '太长',
+    verbatimBroken: '原文被破', degraded: '降级', lastReason: '上次原因', targets: '目标', empty: '空',
+    coverage: '覆盖面', atFloor: '到底线', neutral: '中性', credit: '进账', net: '净额', limit: '上限',
+    over: '超出', biggest: '最大的一处'
+  };
+  // 值里的英文枚举（引擎原样给的代码）→ 中文；表里没有的按原样（多数是中文数据）。
+  const VALUE_ZH = {
+    unset: '未设', balanced: '平稳', strict: '从严', disabled: '已关掉', 'missing-fields': '缺字段',
+    missing: '没这条', applied: '已取值', 'actor-missing': '没这个人', backfire: '反噬', frozen: '冻住',
+    micro_step: '小步', breakthrough: '突破', full_accept: '全收', conflicted_half_step: '半收',
+    costly_advance: '代价推进', resist_pushback: '顶回去', strip_delusion: '拆掉自欺',
+    Inhale: '蓄势', Hold: '屏息', Exhale: '释放', Pause: '停顿',
+    'too-long': '太长', 'no-facts': '没确证', 'no-actor': '没这个人', 'verbatim-broken': '原文被破坏',
+    denied: '被拒', 'nothing-masked': '什么都没遮', none: '无', 'decide-visible': '判为可见',
+    'decide-hidden': '判为藏起',
+    anonymousMass: '无名之众', worldPromise: '世界的诺言', memoryConflict: '记忆冲突'
+  };
+  // 读口名也念中文（玩家不认 view / stat / buildBlock）。
+  const READER_ZH = {
+    view: '查看', read: '读取', report: '读数', buildBlock: '整块', stat: '统计', due: '到期',
+    list: '清单', headcount: '人数', debt: '欠账', detect: '探测', plan: '方案', statSample: '抽样', safe: '保全'
+  };
+  function zhField(k) { return FIELD_ZH[k] || ''; }
+  function zhReader(n) { return READER_ZH[n] || '读口'; }
+  function zhValue(v) {
+    if (v === true) return '是';
+    if (v === false) return '否';
+    if (v == null) return '未定';
+    if (v === '') return '—';
+    if (typeof v === 'string') {
+      if (VALUE_ZH[v]) return VALUE_ZH[v];
+      // 未登记的全小写内部代码（too-long / no-actor …）**不念英文**，只说「其他情况」；
+      // 带中文或大写的（人名、地名）原样——那是世界里的数据，不是引擎黑话。
+      if (/^[a-z][a-z0-9_-]*$/.test(v)) return '其他情况';
+      return v;
+    }
+    return String(v);
+  }
+
   function fnOf(e, names) {
     if (!e || (typeof e !== 'object' && typeof e !== 'function')) return null;
     for (let i = 0; i < names.length; i++) {
@@ -54,20 +111,27 @@
   /** 把引擎给的读数压成一行玩家能看的话（只挑原始字段，不加工结论）。 */
   function summarize(v) {
     if (v == null) return '';
-    if (typeof v === 'string') return v.slice(0, 200);
-    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (typeof v === 'string') return zhValue(v).slice(0, 200);
+    if (typeof v === 'number' || typeof v === 'boolean') return zhValue(v);
     if (Array.isArray(v)) return '共 ' + v.length + ' 条';
     if (typeof v === 'object') {
       const keys = Object.keys(v).filter(function (k) {
         const t = v[k];
         return t == null || typeof t === 'number' || typeof t === 'string' || typeof t === 'boolean';
-      }).slice(0, 6);
+      });
       if (!keys.length) {
         const arr = Object.keys(v).filter(function (k) { return Array.isArray(v[k]); }).slice(0, 4);
-        if (arr.length) return arr.map(function (k) { return k + ' ' + v[k].length + ' 条'; }).join(' · ');
+        if (arr.length) return arr.map(function (k) { return (zhField(k) || '另有一组') + ' ' + v[k].length + ' 条'; }).join(' · ');
         return '有读数（字段 ' + Object.keys(v).length + ' 个）';
       }
-      return keys.map(function (k) { return k + ' ' + String(v[k]).slice(0, 40); }).join(' · ');
+      const shown = [], unnamed = [];
+      for (let i = 0; i < keys.length; i++) {
+        const z = zhField(keys[i]);
+        if (z) { if (shown.length < 6) shown.push(z + ' ' + String(zhValue(v[keys[i]])).slice(0, 40)); }
+        else unnamed.push(keys[i]);
+      }
+      if (unnamed.length) shown.push('另有 ' + unnamed.length + ' 项读数');
+      return shown.length ? shown.join(' · ') : '有读数（字段 ' + Object.keys(v).length + ' 个）';
     }
     return '有读数';
   }
@@ -76,13 +140,13 @@
     if (!e) return { state: 'absent', engine: ns, name: label, text: '' };
     if (PURE.indexOf(ns) >= 0) return { state: 'pure', engine: ns, name: label, text: '这一台是纯函数件，没有可读状态（它只在被调用时判定，不存账）' };
     const hit = fnOf(e, READERS);
-    if (!hit) return { state: 'no-reader', engine: ns, name: label, text: '这一台没有只读口（view/read/report/stat 一个都没有）—— 缺的是读口，不是数据' };
+    if (!hit) return { state: 'no-reader', engine: ns, name: label, text: '这一台没有只读口（查看 / 读取 / 报告 / 统计 一个都没有）—— 缺的是读口，不是数据' };
     let v;
     try { v = hit.fn.call(e); } catch (err) {
       return { state: 'threw', engine: ns, name: label, text: String((err && (err.message || err)) || 'unknown').slice(0, 160), reader: hit.name };
     }
     const text = summarize(v);
-    if (!text) return { state: 'empty', engine: ns, name: label, text: '读口 ' + hit.name + '() 量过：空（不是没装载）', reader: hit.name };
+    if (!text) return { state: 'empty', engine: ns, name: label, text: '这一台用「' + zhReader(hit.name) + '」量过：空（不是没装载）', reader: hit.name };
     return { state: 'ok', engine: ns, name: label, text: text, reader: hit.name };
   }
 
@@ -94,11 +158,11 @@
   }
   function line(ctx, r) {
     const esc = ctx.esc;
-    if (r.state === 'absent') return '<li><b>' + esc(r.name) + '</b>：缺席（引擎 ' + esc(r.engine) + ' 未装载）—— 这不是没有这件事，是这项功能暂不可用。</li>';
+    if (r.state === 'absent') return '<li><b>' + esc(r.name) + '</b>：缺席（这一台没装载）—— 这不是没有这件事，是这项功能暂不可用。</li>';
     if (r.state === 'threw') return '<li><b>' + esc(r.name) + '</b>：读不出来（' + esc(r.text) + '）—— 这是读坏了，不是没有。</li>';
     if (r.state === 'no-reader') return '<li><b>' + esc(r.name) + '</b>：' + esc(r.text) + '</li>';
     if (r.state === 'pure') return '<li><b>' + esc(r.name) + '</b>：' + esc(r.text) + '</li>';
-    return '<li><b>' + esc(r.name) + '</b>：' + esc(r.text) + (r.reader ? '（读口 ' + esc(r.reader) + '）' : '') + '</li>';
+    return '<li><b>' + esc(r.name) + '</b>：' + esc(r.text) + (r.reader ? '（读法：' + esc(zhReader(r.reader)) + '）' : '') + '</li>';
   }
   function block(title, ctx, pairs) {
     const bad = need(ctx, title);
@@ -106,7 +170,7 @@
     const rows = pairs.map(function (p) { return readOne(p[0], p[1], p[2]); });
     // 全部缺席 ⇒ 用 empty（"这一块暂不可用"），不渲染空列表
     if (rows.every(function (r) { return r.state === 'absent'; })) {
-      return ctx.empty(title + '这一块暂不可用：' + rows.map(function (r) { return r.name + '（' + r.engine + '）'; }).join(' / ')
+      return ctx.empty(title + '这一块暂不可用：' + rows.map(function (r) { return r.name; }).join(' / ')
         + ' 都没有装载。这是功能缺席，不是世界没有这件事。');
     }
     return ctx.sec(title, '<ul class="wj-list">' + rows.map(function (r) { return line(ctx, r); }).join('') + '</ul>');

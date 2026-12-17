@@ -280,7 +280,7 @@
     if (!WA.stall || typeof WA.stall.board !== 'function') {
       gaps.push('stall（摊板）');
     } else if (!at.place) {
-      out.push(statRow(esc, '摊上的价', '读不到你在哪（SillyTavern 未就绪 / world.where 没给地点）—— 这不是各地一个价', '摊板'));
+      out.push(statRow(esc, '摊上的价', '读不到你在哪（宿主还没就绪 / 行踪账没给地点）—— 这不是各地一个价', '摊板'));
     } else {
       let b = null;
       try { b = WA.stall.board(at.place); } catch (e) { b = { ok: false, reason: 'threw' }; }
@@ -370,7 +370,7 @@
     if (!WA.insolvency || typeof WA.insolvency.read !== 'function') {
       gaps.push('insolvency（清算）');
     } else if (!at.who) {
-      out.push(statRow(esc, '清算', '读不到玩家身份（SillyTavern 未就绪）—— 问不到清算记录', '清算'));
+      out.push(statRow(esc, '清算', '读不到玩家身份（宿主还没就绪）—— 问不到清算记录', '清算'));
     } else {
       let iv = null;
       try { iv = WA.insolvency.read({ who: at.who }); } catch (e) { iv = { ok: false, reason: 'threw' }; }

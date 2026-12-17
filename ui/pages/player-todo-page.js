@@ -267,7 +267,7 @@
     if (!rows.length) return '';
     return sec('这些事怎么动（手札暂不带表单，得在扩展面板里做）',
       '<ul class="wj-list">' + rows.join('') + '</ul>'
-      + '<p class="wj-hint">本条只做点名：七源的写入操作参数各不相同（选项 label / 阶段 / '
+      + '<p class="wj-hint">本条只做点名：七源的写入操作参数各不相同（选项标签 / 阶段 / '
       + '金额 / 条款），本页不代玩家猜选项。</p>');
   }
   /**

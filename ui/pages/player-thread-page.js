@@ -267,11 +267,13 @@
       if (rows.length > 6) html += '<div class="wa-dim">另有 ' + E(rows.length - 6) + ' 条未列出</div>';
     }
     const owners = r.owners || {};
+    // 四本线账的中文名（v2.669.0：原来直接念 threads / eccentric / sprout / current）
+    const OWNER_ZH = { threads: '悬案', eccentric: '市井怪谈', sprout: '支线萌芽', current: '此刻的线' };
     const none = ['threads', 'eccentric', 'sprout', 'current']
       .filter(function (k) { return owners[k] && owners[k].live != null; });
     if (none.length) {
       html += '<div class="wa-dim">没有到期锚的：' + E(none.map(function (k) {
-        return k + ' ' + n(owners[k].live) + ' 条';
+        return (OWNER_ZH[k] || '另一本账') + ' ' + n(owners[k].live) + ' 条';
       }).join(' · ')) + ' —— 这几本账本来就不记期限，不是漏了。</div>';
     }
     if (arr(r.absent).length) {

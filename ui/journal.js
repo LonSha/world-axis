@@ -556,7 +556,7 @@
       //   不提前引用 JCTX —— 否则本页首帧就 ReferenceError。
       + (WA.playerThreadPage && typeof WA.playerThreadPage.page === 'function'
         ? WA.playerThreadPage.page(s, { esc: esc, sec: sec, empty: empty })
-        : '<div class="wj-hint">线总览缺席（ui/pages/player-thread-page.js 未装载）'
+        : '<div class="wj-hint">线总览缺席（「线索」这一页没装载）'
           + ' —— 上面三块仍可读，这一块读不到</div>');
   }
 
@@ -1263,7 +1263,7 @@
       }
       if (bal === null) {
         t.disabled = false;
-        toast('账本读不出结余（livelihood.ledgerView 缺席或读不出），不敢替你出这笔钱。');
+        toast('账本读不出结余（家计读口缺席或读不出），不敢替你出这笔钱。');
         return;
       }
       if (bal < need) {
@@ -1677,7 +1677,7 @@
         else { toast('预演没跑成：' + why); }
         return;
       }
-      if (r.untouched === false) { toast('⚠ 这次预演碰了真世界（untouched = false）：读数不可信，先查这一步。'); return; }
+      if (r.untouched === false) { toast('⚠ 这次预演碰了真世界（预演本该不碰世界）：读数不可信，先查这一步。'); return; }
       toast(String(r.text || '预演完了。') + (r.costText ? ' ' + String(r.costText) : ''));
       return;
     }
@@ -1705,7 +1705,7 @@
         const why = String((r && r.reason) || 'no-return');
         if (why === 'empty-plan') { toast('这份方案是空的：不登记。'); }
         else if (why === 'disabled') { toast('计划落地被关掉了。'); }
-        else if (why === 'no-hash') { toast('缺指纹算法（core/store.js 的 fnv1a）—— 不拿第二套 hash 顶替。'); }
+        else if (why === 'no-hash') { toast('缺指纹算法（存档的指纹口没装载）—— 不拿第二套算法顶替。'); }
         else { toast('没登记成：' + why); }
         return;
       }
@@ -1815,7 +1815,7 @@
       }
       if (fresh.state !== 'open') {
         t.disabled = false; render();
-        toast('这一场已经不在谈了（' + String(fresh.state || 'unknown') + '）。');
+        toast('这一场已经不在谈了（它现在的状态：' + (fresh.state === 'open' ? '在谈' : '已经收了') + '）。');
         return;
       }
       // ② 价一律从**这一次重查**的引擎字段取（不认页面上的旧价）。
@@ -1836,7 +1836,7 @@
         r = WA.bargainSession.offer({ id: id, n: n });
       } else {
         t.disabled = false;
-        toast('这一步不认识（mode=' + mode + '）。');
+        toast('这一步不认识（这一步的动作是「' + (mode === 'accept' ? '接价' : (mode === 'reopen' ? '重开' : (mode === 'at-cost' ? '按底线' : (mode === 'at-ask' ? '按标价' : '别的')))) + '」）。');
         return;
       }
       t.disabled = false;

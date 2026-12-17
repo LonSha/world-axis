@@ -143,7 +143,7 @@ const fakeTD = { build: function () { return ra; } };
 const H = seg(bootPage({ threadDeadline: fakeTD }, state));
 a(H.indexOf('带到期锚的线 4 条') >= 0, 'H1 念出带锚条数');
 a(H.indexOf('已过期 3 条') >= 0 && H.indexOf('最久 3 天') >= 0, 'H2 念出过期数与最久天数');
-a(H.indexOf('没有到期锚的') >= 0 && H.indexOf('threads 1 条') >= 0, 'H3 无锚账逐本认账');
+a(H.indexOf('没有到期锚的') >= 0 && H.indexOf('悬案 1 条') >= 0, 'H3 无锚账逐本认账');
 a(H.indexOf('本来就不记期限') >= 0, 'H4 说明「不是漏了」');
 a(H.indexOf('旧铜钱') >= 0, 'H5 逐条列逾期项');
 

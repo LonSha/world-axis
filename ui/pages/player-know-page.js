@@ -182,7 +182,7 @@
       html += sec('我知道什么 · 你信着的念头', empty('「念头传染」此功能不可用：' + a3.absent
         + ' —— 这不是你没听信什么，是这项功能暂不可用。'));
     } else if (!me) {
-      html += sec('我知道什么 · 你信着的念头', empty('拿不到你的名字（宿主上下文里没有 name1）'
+      html += sec('我知道什么 · 你信着的念头', empty('拿不到你的名字（宿主没有给出你的名字）'
         + ' —— 念头是按人取的，没有名字就查不了；这既不是「你没被传过」，也不是「传的都收回了」。'));
     } else {
       const ml = tryCall(function () { return WA.memeContagion.list(); }, null);
@@ -373,7 +373,7 @@
     } else {
       const me = playerName();
       if (!me) {
-        html += sec('你以为的', empty('拿不到你的名字（宿主上下文里没有 name1）'
+        html += sec('你以为的', empty('拿不到你的名字（宿主没有给出你的名字）'
           + ' —— 误信账是按人取的，没有名字就查不了；这既不是「你没有误信」，也不是「都查清了」。'));
       } else {
         let mv = null, merr = '';

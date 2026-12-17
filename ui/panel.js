@@ -794,7 +794,7 @@
           'no-facts': '开了但没事实：在「手动操作」（🎛）录目标/日程/羁绊/名册，或去「模型上下文」看六源开关',
           'fault': '读面坏了：不是「世界没事」——见下方故障段名，去工具页跑一次体检',
           'off': '六源全关：去「模型上下文」打开源开关（开关优先于状态声明）',
-          'live': '正常运转（本轮快照 live）'
+          'live': '正常运转（本轮快照为实时态）'
         };
         let h = '<div class="wa-item"><b>真空诊断</b>（运行状态 · 只读）：state = <b>' + esc(st) + '</b>'
           + '<div class="wa-dim">下一步：' + esc(nextOf[st] || '未知态（见 snapshotState 原文）') + '</div>';
@@ -967,7 +967,7 @@
          return '<div class="wa-sec">统一地图与关系视图</div><div class="wa-dim">（地点坐标 / 道路端点与在途货物 / 关系视图）</div>'
            + '<div class="wa-dim">坐标原始记录是 <code>region.places()</code>，分域原始记录是 <code>farfield.partition()</code>，关系拆<b>两层永不合并</b>：'
            + '<b>推导边</b>（由两势力态度档位算出，每条带 basis）与<b>已确立事实</b>（成对谈成的结果）。'
-           + '只在推导层出现、外交表里没有成对条目的一对报 <b>未知</b>（<b>unknown ≠ 中立</b>）。'
+           + '只在推导层出现、外交表里没有成对条目的一对报 <b>未知</b>（<b>「未知」≠ 中立</b>）。'
            + '端点没有坐标就如实记进「未落位」，<b>不补一份坐标</b>。本块<b>只读</b>，不改世界。'
            + '此刻：<b>' + (atOn ? '开' : '关') + '</b>。</div>'
            + '<label class="wa-row"><input id="wa-at-enabled" type="checkbox" ' + (atOn ? 'checked' : '') + '/> 启用统一地图与关系视图</label>'
@@ -1652,7 +1652,7 @@ const digest = ev.worldDigest;
             + `<input id="wa-dp-a" class="wa-input" aria-label="外交查对甲" placeholder="势力甲"/>`
             + `<input id="wa-dp-b" class="wa-input" aria-label="外交查对乙" placeholder="势力乙"/>`
             + `<button class="wa-btn wa-mini" id="wa-dp-pair" aria-label="查一对关系" title="就这两家此刻是什么关系：状态 + 两个方向各自的态度（非对称态度必须保留，不合成一个数）。没有成对条目就是 unknown —— 「未接触」不等于「中立」（中立是一个谈成过的状态）">查这对</button>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-applies" aria-label="查条款适用性" title="这一条款此刻对这两家适用吗：只回答适用性（生效中 = 适用），资源后果由调用方经 org 完成。未接触（unknown）时报「不适用」——「没谈过」与「谈崩了」绝不同形">条款适用？</button>`
+            + `<button class="wa-btn wa-mini" id="wa-dp-applies" aria-label="查条款适用性" title="这一条款此刻对这两家适用吗：只回答适用性（生效中 = 适用），资源后果由调用方经 org 完成。未接触（未知）时报「不适用」——「没谈过」与「谈崩了」绝不同形">条款适用？</button>`
             + `</div><div class="wa-row">`
             + `<input id="wa-dp-from" class="wa-input" aria-label="提案发起方" placeholder="发起方"/>`
             + `<input id="wa-dp-to" class="wa-input" aria-label="提案受方" placeholder="受方"/>`
@@ -1735,7 +1735,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
             + '<input id="wa-sc-round" class="wa-input wa-mini" aria-label="轮次" placeholder="轮次" value="1"/>'
             + '<input id="wa-sc-prompt" class="wa-input" aria-label="分歧点" placeholder="分歧点（你这个回合要玩家选什么）"/>'
             + '<input id="wa-sc-opts" class="wa-input" aria-label="选项" placeholder="选项（逗号分隔，至少两个）"/>'
-            + '<button class="wa-btn wa-mini" id="wa-sc-present" aria-label="登记选择点" title="登记选择点：选项的 ops 逐项过 rehearsal.preview 白名单预检；不足两项、无分歧点一律拒收（no-options / missing-fields）">登记</button>'
+            + '<button class="wa-btn wa-mini" id="wa-sc-present" aria-label="登记选择点" title="登记选择点：选项的 ops 逐项过 rehearsal.preview 白名单预检；不足两项、无分歧点一律拒收（no-options / 缺字段）">登记</button>'
             + '</div><div class="wa-row">'
             + '<input id="wa-sc-id" class="wa-input wa-mini" aria-label="选择点ID" placeholder="选择点 ID"/>'
             + '<input id="wa-sc-option" class="wa-input wa-mini" aria-label="选项标签" placeholder="选中哪个"/>'
@@ -2091,11 +2091,11 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
         return '<div class="wa-item wa-dim" id="wa-v39-mem-absent">记忆变质：引擎缺席（engines/memory-entropy.js）</div>';
       let v;
       try { v = WA.memoryEntropy.view(); }
-      catch (e) { return '<div class="wa-item wa-log-warn" id="wa-v39-mem-unreadable">记忆变质：读不出（view threw）</div>'; }
+      catch (e) { return '<div class="wa-item wa-log-warn" id="wa-v39-mem-unreadable">记忆变质：读不出（读数时抛错）</div>'; }
       if (!v || v.shapeOk !== true)
         return '<div class="wa-item wa-log-warn" id="wa-v39-mem-unreadable">记忆变质：读不出（' + esc((v && v.shapeNote) || 'shape-bad') + '）</div>';
       if (v.enabled !== true)
-        return '<div class="wa-item wa-dim" id="wa-v39-mem-refused">记忆变质：这一轴已关闭（disabled），不是「记忆清楚」</div>';
+        return '<div class="wa-item wa-dim" id="wa-v39-mem-refused">记忆变质：这一轴已关闭，不是「记忆清楚」</div>';
       const words = v.stageWord || {};
       const counts = (v.stages || []).map(function (stage) {
         return (words[stage] || stage) + ' ' + Number((v.byStage || {})[stage] || 0);
@@ -2896,8 +2896,8 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
         const cfg = WA.floorSettle.getSettings();
         let h = '<div class="wa-row"><label class="wa-row"><input type="checkbox" id="wa-fst-on"'
           + (cfg.enabled ? ' checked' : '') + '> 记账开关</label>'
-          + '<span class="wa-dim">未启用时 beginRound/endRound 一律拒收 disabled（不记也不退）</span></div>';
-        h += '<div class="wa-item">记账 ' + esc(String(v.entries)) + ' 楼 · live ' + esc(String(v.live))
+          + '<span class="wa-dim">未启用时 beginRound/endRound 一律拒收 已关闭（不记也不退）</span></div>';
+        h += '<div class="wa-item">记账 ' + esc(String(v.entries)) + ' 楼 · 正式态 ' + esc(String(v.live))
           + ' · 上限 ' + esc(String(v.maxFloors)) + '</div>';
         h += '<div class="wa-dim">轮 ' + esc(String(st.rounds)) + ' · 落账 ' + esc(String(st.journaled))
           + ' · 退回 ' + esc(String(st.rolledBack)) + ' 次 / ' + esc(String(st.restoredKeys)) + ' 键'
@@ -3619,7 +3619,7 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
         两条读数<b>不共用一枚按钮</b>：事件是「要跑的事」，承诺是「许下的话」，合成一枚就再也分不开。
         本页全是<b>只读</b>：不认领、不结算、不改任何状态。</div>
       <div class="wa-row">
-        <button class="wa-btn" id="wa-cal-events" title="事件钟未来轴（只读）：按时刻升序列出未来会发生什么。逐行标出是否已到点未认领（due）、周期还剩几轮（remainRuns）、条件触发的为什么没有时刻（unknown）。conditional 不排进时间序——条件是外部事实，本模块拒不猜它哪天成立">事件未来轴</button>
+        <button class="wa-btn" id="wa-cal-events" title="事件钟未来轴（只读）：按时刻升序列出未来会发生什么。逐行标出是否已到点未认领（due）、周期还剩几轮（remainRuns）、条件触发的为什么没有时刻（未知）。conditional 不排进时间序——条件是外部事实，本模块拒不猜它哪天成立">事件未来轴</button>
         <button class="wa-btn" id="wa-cal-commit" title="承诺台账（只读）：谁许下/欠下/瞒着/约定/划下了什么，各自到期窗口与是否已过期。五种 kind 的词表是原始记录，缺的那类报 0（不是不存在）。secret 不因是秘密就被藏起——本栏是作者面读数。只报到期<u>事实</u>，逾期怎么处置归 tick 与调用方">承诺台账</button>
       </div>
       <div id="wa-wh-ag-out" class="wa-out"></div>
@@ -4463,7 +4463,7 @@ ${emptyDrill}
         <button class="wa-btn" id="wa-td-drill" title="下钻一条：只给路由（去哪看 / 看哪条 / 哪个设置键），不执行确认动作">下钻一条</button>
         <button class="wa-btn" id="wa-td-flags" title="三旗标：unavailable（读不到）/ emptyAll（有源且全部自报无数据）/ allClear（读过且此刻没有待办）逐条分开报">空态三旗标</button>
         <button class="wa-btn" id="wa-td-recon" title="两账对读：把 WA.pendingCenter（八源）与 WA.unifiedPending（七探针）在**交集源**上逐条对照 —— 只报能证伪的分歧（在场性 / 故障）；条数不比相等，覆盖差不算错误；任一侧读不到时明说「对读不成立」而不是「一致」">两账对读</button>
-        <button class="wa-btn" id="wa-td-diag" title="自证面：八源在场性、empty 申报面（emptyAll 这盏灯能不能亮）、拒收与故障计数">诊断</button>
+        <button class="wa-btn" id="wa-td-diag" title="自证面：八源在场性、空申报面（emptyAll 这盏灯能不能亮）、拒收与故障计数">诊断</button>
         <button class="wa-btn" id="wa-td-act" title="可处理：把第一条带动作的待办**经来源模块自己的写入操作**处理掉（原始记录 pendingCenter.act()）—— 本页不新增确认逻辑，也不替玩家编参数">处理第一条</button>
       </div>
       <div id="wa-td-out" class="wa-out"></div>`;
@@ -4582,11 +4582,11 @@ ${emptyDrill}
               + ' · 纸册 ' + Number((rv.byMedium || {}).paper || 0) + ' · 口传 ' + Number((rv.byMedium || {}).oral || 0)
               + '（完整 ' + Number(rv.intact || 0) + ' / 已损 ' + Number(rv.damaged || 0) + ' / 全损 ' + Number(rv.lost || 0)
               + '）</div>'
-            : '<div class="wa-item wa-dim" id="wa-v39-record-refused">记载衰减：这一轴已关闭（disabled），不是「载体没有损耗」</div>')
+            : '<div class="wa-item wa-dim" id="wa-v39-record-refused">记载衰减：这一轴已关闭，不是「载体没有损耗」</div>')
           : '<div class="wa-item wa-log-warn" id="wa-v39-record-unreadable">记载衰减：读不出（'
             + esc((rv && rv.shapeNote) || 'shape-bad') + '）</div>';
       } catch (e) {
-        recordState = '<div class="wa-item wa-log-warn" id="wa-v39-record-unreadable">记载衰减：读不出（view threw）</div>';
+        recordState = '<div class="wa-item wa-log-warn" id="wa-v39-record-unreadable">记载衰减：读不出（读数时抛错）</div>';
       }
     }
     return `
@@ -4686,7 +4686,7 @@ ${emptyDrill}
         本页是<b>视图</b> —— 节点与边一律从既有表读，本页不落自己的边表、不写世界。此刻：
         <b>${live ? live.nodes + ' 节点 / ' + live.edges + ' 边' : (ok ? '图谱面读不出' : '图谱面缺席')}</b>、
         异常 <b>${anom}</b> 处（孤儿 / 悬空 / 绕圈）。
-        ${cfg ? '｜开关 <b>' + (cfg.enabled ? '开' : '关') + '</b>（关时建图拒收并如实报 disabled）' : '（设置面读不到：本体未装载）'}
+        ${cfg ? '｜开关 <b>' + (cfg.enabled ? '开' : '关') + '</b>（关时建图拒收并如实报「已关闭」）' : '（设置面读不到：本体未装载）'}
         ${live && live.probeSkew ? '⚠ 有 <b>' + live.probeSkew + '</b> 条边没进本轮环探测 —— 如实报，不假装查过。' : ''}</div>
       <div class="wa-row">
         <select id="wa-wg-kinds" class="wa-input" aria-label="节点类">
@@ -5575,7 +5575,7 @@ ${emptyDrill}
         const id = btn.getAttribute('data-op-id');
         const res = panelEl.querySelector('#wa-pulse-res');
         const setRes = function (t) { if (res) res.textContent = t; };
-        if (!WA.opportunity || typeof WA.opportunity.respond !== 'function') return setRes('未记录：module-missing（engines/opportunity.js 缺席）');
+        if (!WA.opportunity || typeof WA.opportunity.respond !== 'function') return setRes('未记录：模块缺席（engines/opportunity.js 缺席）');
         const r = (act === 'defer') ? WA.opportunity.respond(id, 'defer', { by: 86400000 }) : WA.opportunity.respond(id, act);
         if (!r || r.ok === false) return setRes('未记录：' + String((r && r.reason) || '未知原因') + (r && r.choices ? '（可选：' + r.choices.join('/') + '）' : ''));
         setRes('已' + (r.choice === 'defer' ? '缓办（窗口延长 1 天）' : '放弃') + ' · ' + String(r.id || '') + (r.source ? '（来源 ' + r.source + '）' : ''));
@@ -5592,7 +5592,7 @@ ${emptyDrill}
         const opt = btn.getAttribute('data-sc-opt');
         const res = panelEl.querySelector('#wa-pulse-res');
         const setRes = function (t) { if (res) res.textContent = t; };
-        if (!WA.storyChoice || typeof WA.storyChoice.confirm !== 'function') return setRes('未记录：module-missing（engines/story-choice.js 缺席）');
+        if (!WA.storyChoice || typeof WA.storyChoice.confirm !== 'function') return setRes('未记录：模块缺席（engines/story-choice.js 缺席）');
         let r = null;
         try { r = WA.storyChoice.confirm(id, opt); } catch (e) { return setRes('未记录：confirm-threw（' + String((e && e.message) || e).slice(0, 60) + '）'); }
         if (!r || r.ok === false) return setRes('未采纳：' + String((r && r.reason) || '未知原因') + (r && r.rejects ? '（预演拒收 ' + r.rejects.length + ' 条）' : ''));
@@ -6817,13 +6817,13 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.trOut) { const saved = $('#wa-tr-out'); if (saved) saved.textContent = panelEl.dataset.trOut; }
     { const el = $('#wa-tr-enabled');
       if (el) el.onchange = function () {
-        if (!WA.training) return trOut('未记录：module-missing');
+        if (!WA.training) return trOut('未记录：模块缺席');
         WA.training.setSettings({ enabled: !!el.checked });
         renderBody();
       };
     }
     on('#wa-tr-declare', () => {
-      if (!WA.training) return trOut('未记录：module-missing');
+      if (!WA.training) return trOut('未记录：模块缺席');
       const stages = trVal('#wa-tr-stages');
       const r = WA.training.declare(trVal('#wa-tr-name'), {
         mode: trVal('#wa-tr-mode') || 'stage',
@@ -6834,7 +6834,7 @@ on('#wa-desk-show', showDesk);
       trOut(r.ok ? ('已建账 ' + r.name + '（' + r.mode + ' · 阶段 ' + r.stages + '）') : ('未建账：' + String(r.reason)));
     });
     on('#wa-tr-ables', () => {
-      if (!WA.training) return trOut('未记录：module-missing');
+      if (!WA.training) return trOut('未记录：模块缺席');
       const rows = WA.training.abilitiesView();
       trOut(rows.length
         ? ('能力台账 ' + rows.length + ' 项 — ' + rows.map(function (a) {
@@ -6842,27 +6842,27 @@ on('#wa-desk-show', showDesk);
         : '能力台账空（还没建过账）');
     });
     on('#wa-tr-practice', () => {
-      if (!WA.training) return trOut('未记录：module-missing');
+      if (!WA.training) return trOut('未记录：模块缺席');
       const r = WA.training.practice(trVal('#wa-tr-who'), trVal('#wa-tr-name'), {});
       trOut(r.ok ? ('已练一次：' + r.who + '·' + r.ability + ' → ' + (r.mode === undefined ? '' : '')
         + (r.stageName ? ('第 ' + r.stage + ' 阶（' + r.stageName + '）') : ('熟练度 ' + r.points))
         + ' · 有效训练 ' + r.sessions + ' 次') : ('未记上：' + String(r.reason)));
     });
     on('#wa-tr-cancel', () => {
-      if (!WA.training) return trOut('未记录：module-missing');
+      if (!WA.training) return trOut('未记录：模块缺席');
       const r = WA.training.practice(trVal('#wa-tr-who'), trVal('#wa-tr-name'), { cancel: true });
       trOut(r.ok ? ('已取消一次：' + r.who + '·' + r.ability + ' —— **不加进度**（有效训练仍 ' + r.sessions + ' 次，取消 ' + (r.cancelled === undefined ? '?' : '已记') + '）')
         : ('未记上：' + String(r.reason)));
     });
     on('#wa-tr-can', () => {
-      if (!WA.training) return trOut('未记录：module-missing');
+      if (!WA.training) return trOut('未记录：模块缺席');
       const r = WA.training.can(trVal('#wa-tr-who'), trVal('#wa-tr-name'), parseFloat(trVal('#wa-tr-need')));
       trOut(r.ok ? (r.who + '·' + r.ability + ' 门槛 ' + r.need + '（' + r.mode + '）：' + (r.pass ? '够' : '不够')
         + ' — 现值 ' + (r.mode === 'stage' ? (r.have + (r.stageName ? '（' + r.stageName + '）' : '')) : r.have))
         : ('问不了：' + String(r.reason)));
     });
     on('#wa-tr-progress', () => {
-      if (!WA.training) return trOut('未记录：module-missing');
+      if (!WA.training) return trOut('未记录：模块缺席');
       const rows = WA.training.progress(trVal('#wa-tr-who'));
       trOut(rows.length
         ? ('进度 ' + rows.length + ' 条 — ' + rows.map(function (r) {
@@ -6871,7 +6871,7 @@ on('#wa-desk-show', showDesk);
         : '还没有任何进度（没练过 —— 这与「这一面被关掉了」不是一回事）');
     });
     on('#wa-tr-diag', () => {
-      if (!WA.training) return trOut('未记录：module-missing');
+      if (!WA.training) return trOut('未记录：模块缺席');
       const v = WA.training.view();
       trOut('能力成长 · ' + (v.enabled ? '开' : '关') + ' · 两制 ' + v.modes.join('/')
         + ' · 上限 声明 ' + v.maxAbilities + ' / 进度 ' + v.maxRows + ' / 熟练度 ' + v.pointsCap
@@ -6892,68 +6892,68 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.grOut) { const saved = $('#wa-gr-out'); if (saved) saved.textContent = panelEl.dataset.grOut; }
     { const el = $('#wa-gr-enabled');
       if (el) el.onchange = function () {
-        if (!WA.gear) return grOut('未记录：module-missing');
+        if (!WA.gear) return grOut('未记录：模块缺席');
         WA.gear.setSettings({ enabled: !!el.checked });
         renderBody();
       };
     }
     on('#wa-gr-make', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const r = WA.gear.make(grVal('#wa-gr-name'), {
         holder: grVal('#wa-gr-holder'), durability: grNum('#wa-gr-dur') });
       grOut(r.ok ? ('已造一件：' + r.name + ' · id ' + r.id + ' · 持有人 ' + (r.holder || '(无)') + ' · 耐久 ' + r.durability)
         : ('未造上：' + String(r.reason)));
     });
     on('#wa-gr-slot-add', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const r = WA.gear.declareSlot(grVal('#wa-gr-slot'));
       grOut(r.ok ? ('已声明槽位 ' + r.name + (r.replaced ? '（覆盖）' : '')) : ('未声明：' + String(r.reason)));
     });
     on('#wa-gr-slots', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const v = WA.gear.view();
       grOut(v.slots.length ? ('槽位 ' + v.slots.length + ' 个 — ' + v.slots.map(function (s) { return s.name; }).join('/'))
         : '世界还没声明任何槽位（没声明的槽 equip 会拒收 no-such-slot —— 这是刻意的：装备槽按需启用）');
     });
     on('#wa-gr-use', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const r = WA.gear.use(grVal('#wa-gr-id'), { by: grVal('#wa-gr-by'), wear: grNum('#wa-gr-wear') });
       grOut(r.ok ? ('用过一次：' + r.name + '（' + r.id + '）· 次数 ' + r.uses + ' · 耐久 ' + r.durability
         + (r.wornOut ? ' —— **已耗尽**' : '')) : ('没用上：' + String(r.reason)));
     });
     on('#wa-gr-canuse', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const r = WA.gear.canUse(grVal('#wa-gr-id'), grVal('#wa-gr-by'));
       grOut(r.ok ? (r.who + ' 对 ' + r.name + '：' + (r.pass ? '能用' : '不能用')
         + (r.why ? '（' + r.why + '）' : '') + ' — 持有人 ' + (r.holder || '(无)') + ' · 耐久 ' + r.durability)
         : ('问不了：' + String(r.reason)));
     });
     on('#wa-gr-lend', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const r = WA.gear.lend(grVal('#wa-gr-id'), grVal('#wa-gr-to'), { from: grVal('#wa-gr-by') });
       grOut(r.ok ? ('已借出：' + r.name + ' ' + r.from + ' → ' + r.to + '（原持有人当场失去使用权）')
         : ('未借出：' + String(r.reason)));
     });
     on('#wa-gr-equip', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const r = WA.gear.equip(grVal('#wa-gr-id'), grVal('#wa-gr-slot'));
       grOut(r.ok ? ('已装备：' + r.name + ' → 槽「' + r.slot + '」（持有人 ' + r.holder + '）')
         : ('未装上：' + String(r.reason)));
     });
     on('#wa-gr-unequip', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const r = WA.gear.unequip(grVal('#wa-gr-id'));
       grOut(r.ok ? ('已卸下：' + r.name + '（原槽 ' + r.was + '）') : ('未卸下：' + String(r.reason)));
     });
     on('#wa-gr-repair', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const r = WA.gear.repair(grVal('#wa-gr-id'), { by: grVal('#wa-gr-by'),
         material: grVal('#wa-gr-mat'), amount: grNum('#wa-gr-amt') });
       grOut(r.ok ? ('已修好：' + r.name + ' · 耐久 ' + r.durability + ' · 用掉 ' + r.material + '×' + r.spent + ' · 修过 ' + r.repairs + ' 次')
         : ('未修好：' + String(r.reason)));
     });
     on('#wa-gr-list', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const rows = WA.gear.list(grVal('#wa-gr-holder'));
       grOut(rows.length
         ? ('物件 ' + rows.length + ' 件 — ' + rows.map(function (x) {
@@ -6962,7 +6962,7 @@ on('#wa-desk-show', showDesk);
         : '还没有任何物件（没造过 —— 这与「这一面被关掉了」不是一回事）');
     });
     on('#wa-gr-diag', () => {
-      if (!WA.gear) return grOut('未记录：module-missing');
+      if (!WA.gear) return grOut('未记录：模块缺席');
       const v = WA.gear.view();
       grOut('唯一物件 · ' + (v.enabled ? '开' : '关') + ' · 携带三态 ' + v.carries.join('/')
         + ' · 上限 物件 ' + v.maxItems + ' / 槽 ' + v.maxSlots + ' / 耐久 ' + v.maxDurability
@@ -6983,19 +6983,19 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.pdOut) { const saved = $('#wa-pd-out'); if (saved) saved.textContent = panelEl.dataset.pdOut; }
     { const el = $('#wa-pd-enabled');
       if (el) el.onchange = function () {
-        if (!WA.production) return pdOut('未记录：module-missing');
+        if (!WA.production) return pdOut('未记录：模块缺席');
         WA.production.setSettings({ enabled: !!el.checked });
         renderBody();
       };
     }
     on('#wa-pd-fac-add', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.declareFacility(pdVal('#wa-pd-fac'), { slots: pdNum('#wa-pd-slots') });
       pdOut(r.ok ? ('已声明设施 ' + r.name + '（工位 ' + r.slots + (r.replaced ? ' · 覆盖' : '') + (r.clamped ? ' · 已夹到上限' : '') + '）')
         : ('未声明：' + String(r.reason)));
     });
     on('#wa-pd-facs', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const v = WA.production.view();
       pdOut(v.facilities.length
         ? ('设施 ' + v.facilities.length + ' 个 — ' + v.facilities.map(function (f) {
@@ -7003,7 +7003,7 @@ on('#wa-desk-show', showDesk);
         : '世界还没声明任何设施（没声明的设施上开不出工单 —— 这是刻意的：设施按需启用）');
     });
     on('#wa-pd-open', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.open({
         recipe: pdVal('#wa-pd-recipe'), qty: pdNum('#wa-pd-qty'), days: pdNum('#wa-pd-days'),
         by: pdVal('#wa-pd-by'), facility: pdVal('#wa-pd-fac'), place: pdVal('#wa-pd-place') });
@@ -7012,7 +7012,7 @@ on('#wa-desk-show', showDesk);
         : ('未开上：' + String(r.reason)));
     });
     on('#wa-pd-advance', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.advance(pdVal('#wa-pd-id'));
       pdOut(r.ok ? ('推进 ' + r.moved + ' 天：' + r.done + '/' + r.days + ' · 状态 ' + r.status
         + (r.readyToDeliver ? ' —— **可以交货了**' : ''))
@@ -7020,31 +7020,31 @@ on('#wa-desk-show', showDesk);
           + (r.material ? ' —— 第 ' + r.day + ' 天缺 ' + r.material + '（需 ' + r.need + '，手上 ' + r.have + '）' : '')));
     });
     on('#wa-pd-pause', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.pause(pdVal('#wa-pd-id'));
       pdOut(r.ok ? ('已停工：' + r.id + '（' + r.done + '/' + r.days + ' · 原因 ' + r.why + '）') : ('未停工：' + String(r.reason)));
     });
     on('#wa-pd-resume', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.resume(pdVal('#wa-pd-id'));
       pdOut(r.ok ? ('已复工：' + r.id + '（' + r.done + '/' + r.days + '）' + (r.changed === false ? ' —— 本来就在跑（无操作）' : ''))
         : ('未复工：' + String(r.reason)));
     });
     on('#wa-pd-resupply', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.resupply(pdVal('#wa-pd-id'), {
         material: pdVal('#wa-pd-mat'), amount: pdNum('#wa-pd-amt'), by: pdVal('#wa-pd-by') });
       pdOut(r.ok ? ('已预留 ' + r.material + ' ×' + r.amount + '（从 ' + r.by + ' 手里扣进本单预留池）· 池内 '
         + JSON.stringify(r.reserve)) : ('未预留：' + String(r.reason)));
     });
     on('#wa-pd-staff', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.staff(pdVal('#wa-pd-id'), pdVal('#wa-pd-who'), { shift: pdVal('#wa-pd-shift') });
       pdOut(r.ok ? ('已排班：' + r.who + ' · 时段 ' + r.shift + '（本单 ' + r.crew + ' 人）' + (r.replaced ? ' · 覆盖' : ''))
         : ('未排上：' + String(r.reason) + (r.busy ? '（占用者 ' + r.busy + '）' : '')));
     });
     on('#wa-pd-deliver', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.deliver(pdVal('#wa-pd-id'), {
         place: pdVal('#wa-pd-place'), routeId: pdVal('#wa-pd-route') });
       pdOut(r.ok ? ('已交货：' + r.id + ' → ' + r.place + ' · 入库 ' + JSON.stringify(r.made)
@@ -7053,13 +7053,13 @@ on('#wa-desk-show', showDesk);
         : ('未交货：' + String(r.reason) + (r.status ? '（状态 ' + r.status + '）' : '')));
     });
     on('#wa-pd-cancel', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const r = WA.production.cancel(pdVal('#wa-pd-id'));
       pdOut(r.ok ? ('已取消：' + r.id + ' · 退回 ' + JSON.stringify(r.returned) + ' 给 ' + r.by
         + '（已推进 ' + r.done + '/' + r.days + ' 天如实保留）') : ('未取消：' + String(r.reason)));
     });
     on('#wa-pd-list', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const rows = WA.production.list({});
       pdOut(rows.length
         ? ('工单 ' + rows.length + ' 张 — ' + rows.map(function (x) {
@@ -7068,14 +7068,14 @@ on('#wa-desk-show', showDesk);
         : '还没有任何工单（没开过 —— 这与「这一面被关掉了」不是一回事）');
     });
     on('#wa-pd-view', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const v = WA.production.view();
       pdOut('在产 ' + v.counts.open + ' 张 / 共 ' + v.counts.jobs + ' 张 · 已交货 ' + v.counts.delivered
         + ' · 设施 ' + v.facilities.map(function (f) { return f.name + ' ' + f.used + '/' + f.slots; }).join(' / ')
         + ' · 状态集 ' + v.statuses.join('/'));
     });
     on('#wa-pd-diag', () => {
-      if (!WA.production) return pdOut('未记录：module-missing');
+      if (!WA.production) return pdOut('未记录：模块缺席');
       const v = WA.production.view();
       pdOut('持续生产 · ' + (v.enabled ? '开' : '关') + ' · 状态 ' + v.statuses.join('/')
         + '（占工位 ' + v.openStatus.join('/') + '）· 上限 单 ' + v.maxJobs + ' / 设施 ' + v.maxFacilities
@@ -7099,20 +7099,20 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.svOut) { const saved = $('#wa-sv-out'); if (saved) saved.textContent = panelEl.dataset.svOut; }
     { const el = $('#wa-sv-enabled');
       if (el) el.onchange = function () {
-        if (!WA.survey) return svOut('未记录：module-missing');
+        if (!WA.survey) return svOut('未记录：模块缺席');
         WA.survey.setSettings({ enabled: !!el.checked });
         renderBody();
       };
     }
     on('#wa-sv-spot-add', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.declareSpot(svVal('#wa-sv-spot'), { place: svVal('#wa-sv-place'), days: svNum('#wa-sv-days') });
       svOut(r.ok ? ('已声明勘察点 ' + r.name + ' @ ' + r.place + ' · 往返 ' + r.days + ' 天'
         + (r.replaced ? ' · 覆盖' : '') + (r.clamped ? ' · 已夹到上限' : ''))
         : ('未声明：' + String(r.reason) + (r.place ? ('（' + r.place + '）') : '')));
     });
     on('#wa-sv-spots', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const v = WA.survey.view();
       svOut(v.spots.length
         ? ('勘察点 ' + v.spots.length + ' 处 — ' + v.spots.map(function (x) {
@@ -7120,14 +7120,14 @@ on('#wa-desk-show', showDesk);
         : '还没有声明任何勘察点（没声明过 —— 这与「这一面被关掉了」不是一回事）');
     });
     on('#wa-sv-survey', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.survey({ who: svVal('#wa-sv-who'), spot: svVal('#wa-sv-spot'), from: svVal('#wa-sv-from') });
       svOut(r.ok ? ('已出发 ' + r.id + '：' + r.who + ' ' + r.from + ' → ' + r.to
         + '（勘察点 ' + r.spot + ' · 工期 ' + r.days + ' 天 · 补给 ' + r.supply + '）')
         : ('未出发：' + String(r.reason) + (r.hint ? (' —— ' + r.hint) : '')));
     });
     on('#wa-sv-advance', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.advance({ id: svVal('#wa-sv-id'), days: 1 });
       if (!r.ok) return svOut('未推进：' + String(r.reason));
       svOut('推进 ' + r.movedCount + ' 张 · 暂停 ' + r.pausedCount + ' 张 · 抵达 ' + r.arrivedCount + ' 张'
@@ -7135,46 +7135,46 @@ on('#wa-desk-show', showDesk);
         + (r.pausedCount ? (' — 缺补给停在：' + r.paused.map(function (x) { return x.id + '(' + (x.why || '') + ')'; }).join(' ')) : ''));
     });
     on('#wa-sv-resupply', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.resupply(svVal('#wa-sv-id'), { by: svVal('#wa-sv-who'), amount: svNum('#wa-sv-supply') });
       svOut(r.ok ? ('已补 ' + r.amount + ' 份补给（从 ' + r.by + ' 手里扣进本单池）· 池内 ' + r.supply)
         : ('未补：' + String(r.reason) + (r.have !== undefined ? ('（手里只有 ' + r.have + '）') : '')));
     });
     on('#wa-sv-pause', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.pause(svVal('#wa-sv-id'), {});
       svOut(r.ok ? ('已停工：' + r.id + '（' + r.done + '/' + r.days + ' · 原因 ' + r.why + '）') : ('未停工：' + String(r.reason)));
     });
     on('#wa-sv-resume', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.resume(svVal('#wa-sv-id'));
       svOut(r.ok ? ('已复工：' + r.id + '（' + r.done + '/' + r.days + '）' + (r.changed === false ? ' —— 本来就在跑（无操作）' : ''))
         : ('未复工：' + String(r.reason)));
     });
     on('#wa-sv-halt', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.halt(svVal('#wa-sv-id'), {});
       svOut(r.ok ? ('已中止：' + r.id + '（' + r.done + '/' + r.days + '）· ' + r.note) : ('未中止：' + String(r.reason)));
     });
     on('#wa-sv-report', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.report({ from: svVal('#wa-sv-who'), to: svVal('#wa-sv-to'), place: svVal('#wa-sv-place2') });
       svOut(r.ok ? ('已转述：' + r.from + ' → ' + r.to + ' 关于 ' + r.place + '，认知 ' + r.before + ' → ' + r.know + ' · ' + r.note)
         : ('未转述：' + String(r.reason) + (r.hint ? (' —— ' + r.hint) : '')));
     });
     on('#wa-sv-confirm', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.confirm(svVal('#wa-sv-who'), svVal('#wa-sv-place2'), {});
       svOut(r.ok ? ('已确认：' + r.who + ' 对 ' + r.place + ' 的认知 ' + r.before + ' → ' + r.know)
         : ('未确认：' + String(r.reason) + (r.hint ? (' —— ' + r.hint) : '')));
     });
     on('#wa-sv-knows', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.knowsOf(svVal('#wa-sv-who'), svVal('#wa-sv-place2'));
       svOut(r.who + ' 对 ' + r.place + '：' + r.know + (r.known ? ('（经由 ' + (r.via || '未记录') + '）') : '（还不知道）'));
     });
     on('#wa-sv-routes', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.routesOf(svVal('#wa-sv-who'));
       svOut(r.who + ' 知道 ' + r.places.length + ' 个地点（亲历 ' + r.confirmed + ' · 听说 ' + r.heard + '）'
         + (r.places.length ? (' — ' + r.places.map(function (x) { return x.place + '(' + x.know + ')'; }).join(' ')) : '')
@@ -7182,7 +7182,7 @@ on('#wa-desk-show', showDesk);
         + (r.roads.length ? (' — ' + r.roads.map(function (x) { return x.a + '-' + x.b; }).join(' ')) : ''));
     });
     on('#wa-sv-fog', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const r = WA.survey.fog(svVal('#wa-sv-who'));
       // 只报数不报名：未发现的地点一个名字都不出现在读数里（带了名字就等于没遮）。
       svOut(r.who + ' 已知 ' + r.knownCount + ' / ' + r.totalPlaces + ' 处地点'
@@ -7190,7 +7190,7 @@ on('#wa-desk-show', showDesk);
         + ' · 说得出 ' + (r.totalRoads - r.hiddenRoads) + ' / ' + r.totalRoads + ' 条路');
     });
     on('#wa-sv-list', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const rows = WA.survey.list({});
       svOut(rows.length
         ? ('勘察单 ' + rows.length + ' 张 — ' + rows.map(function (x) {
@@ -7199,7 +7199,7 @@ on('#wa-desk-show', showDesk);
         : '还没有任何勘察单（没出发过 —— 这与「这一面被关掉了」不是一回事）');
     });
     on('#wa-sv-view', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const v = WA.survey.view();
       svOut('探索 · ' + (v.enabled ? '开' : '关') + ' · 认知分档 ' + v.knows.join('/')
         + '（在途档 ' + v.openStatus.join('/') + '）· 上限 勘察点 ' + v.maxSpots + ' / 认知 ' + v.maxViews
@@ -7208,7 +7208,7 @@ on('#wa-desk-show', showDesk);
         + ' 张（在途 ' + v.counts.open + ' · 已抵达 ' + v.counts.arrived + '）');
     });
     on('#wa-sv-diag', () => {
-      if (!WA.survey) return svOut('未记录：module-missing');
+      if (!WA.survey) return svOut('未记录：模块缺席');
       const v = WA.survey.view();
       svOut('探索与地理发现 · ' + (v.enabled ? '开' : '关') + ' · 认知 ' + v.knows.join('/')
         + ' · 状态 ' + v.statuses.join('/') + '（在途 ' + v.openStatus.join('/') + '）'
@@ -7295,12 +7295,12 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.noeOut) { const saved = $('#wa-noe-out'); if (saved) saved.textContent = panelEl.dataset.noeOut; }
     { const el = $('#wa-noe-enabled');
       if (el) el.onchange = function () {
-        if (!WA.noesis) return noeOut('未记录：module-missing', true);
+        if (!WA.noesis) return noeOut('未记录：模块缺席', true);
         WA.noesis.setSettings({ enabled: !!el.checked });
         noeOut('已记录 ' + (el.checked ? 'enabled' : 'disabled'), true);
       }; }
     on('#wa-noe-knows', () => {
-      if (!WA.noesis || !WA.noesis.knows) return noeOut('未记录：module-missing', true);
+      if (!WA.noesis || !WA.noesis.knows) return noeOut('未记录：模块缺席', true);
       const r = WA.noesis.knows(noeVal('#wa-noe-person'), noeVal('#wa-noe-fact'));
       if (!r.ok) return noeOut('未记录：' + (r.reason || '未知原因'), true);
       const verdict = r.known === true ? '知道' : (r.known === false ? '不该知道' : '未登记');
@@ -7309,15 +7309,15 @@ on('#wa-desk-show', showDesk);
         + (r.knownBy && r.knownBy.length ? ' · 知情源：' + r.knownBy.join('、') : ''), true);
     });
     on('#wa-noe-scan', () => {
-      if (!WA.noesis || !WA.noesis.leakScan) return noeOut('未记录：module-missing', true);
+      if (!WA.noesis || !WA.noesis.leakScan) return noeOut('未记录：模块缺席', true);
       const p = noeVal('#wa-noe-person'), f = noeVal('#wa-noe-fact');
-      if (!p || !f) return noeOut('未记录：missing-fields（人物与秘密名都要填，逐条核）', true);
+      if (!p || !f) return noeOut('未记录：缺字段（人物与秘密名都要填，逐条核）', true);
       const r = WA.noesis.leakScan([{ person: p, factId: f, uttered: true }]);
       noeOut(r.count ? ('穿帮留痕 ' + r.count + ' 处：' + r.leaks.map(function (x) { return x.person + ' 说出了「' + x.fact + '」（' + x.reason + '）'; }).join('；') + ' · 只留痕不删文')
         : '未发现穿帮（' + p + ' 对「' + f + '」的知情边界成立）', true);
     });
     on('#wa-noe-boundary', () => {
-      if (!WA.noesis || !WA.noesis.boundary) return noeOut('未记录：module-missing', true);
+      if (!WA.noesis || !WA.noesis.boundary) return noeOut('未记录：模块缺席', true);
       // v2.140.0（F1）：本枚原名「边界读数」——它只读 boundary()，于是**两道辅助闸的开关位
       //   在面板上完全不可见**：感知半径与时点闸真关还是真开，只能靠引擎读数去猜。现同时
       //   读 stat() 的设置三态 —— stat 因此有了一个**独立于 boundary 的外部消费方**
@@ -7335,10 +7335,10 @@ on('#wa-desk-show', showDesk);
     //   只在测试里活的导出不算交付）；UI_BINDINGS 就是这两处消费方的接线真源。
     //   两者共用上方「人物 / 事实」两个输入框：人物与事实各支持多个（用「、」分隔）。
     on('#wa-noe-gate', () => {
-      if (!WA.noesis || !WA.noesis.gateScene) return noeOut('未记录：module-missing', true);
+      if (!WA.noesis || !WA.noesis.gateScene) return noeOut('未记录：模块缺席', true);
       const ps = noeVal('#wa-noe-person').split(/[\u3001,\uff0c]/).map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
       const fs2 = noeVal('#wa-noe-fact').split(/[\u3001,\uff0c]/).map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
-      if (!ps.length || !fs2.length) return noeOut('未记录：missing-fields（人物与事实各填至少一个，多个用「、」分隔）', true);
+      if (!ps.length || !fs2.length) return noeOut('未记录：缺字段（人物与事实各填至少一个，多个用「、」分隔）', true);
       const g = WA.noesis.gateScene(ps, fs2);
       if (!g.ok) return noeOut('未记录：' + (g.reason || '未知原因'), true);
       noeOut('生成前闸门：' + g.persons + ' 人 × ' + g.facts + ' 事 ⇒ ' + (g.allow ? '全放行' : ('拦下 ' + g.blocked.length + ' 条'))
@@ -7346,9 +7346,9 @@ on('#wa-desk-show', showDesk);
         + ' · 只报不改正文', true);
     });
     on('#wa-noe-perceive', () => {
-      if (!WA.noesis || !WA.noesis.perceive) return noeOut('未记录：module-missing', true);
+      if (!WA.noesis || !WA.noesis.perceive) return noeOut('未记录：模块缺席', true);
       const p = noeVal('#wa-noe-person'), pid = noeVal('#wa-noe-fact');
-      if (!p || !pid) return noeOut('未记录：missing-fields（人物与地点名都要填）', true);
+      if (!p || !pid) return noeOut('未记录：缺字段（人物与地点名都要填）', true);
       const r = WA.noesis.perceive(p, pid);
       if (!r.ok) return noeOut('未记录：' + (r.reason || '未知原因'), true);
       const word = r.range === 'present' ? '在场' : (r.range === 'out' ? '不可达' : (r.range === 'impaired' ? '在场但没注意到' : '未知'));
@@ -7360,9 +7360,9 @@ on('#wa-desk-show', showDesk);
     //   本枚只答「在不在岗」，不答「知不知道」（人下班了，知道的事不会忘 —— 那是另一个真源）。
     //   组织名走「事实」输入框（与其余五枚共用），不是新造一个控件：本闸门的锚点是**组织**不是事实。
     on('#wa-noe-duty', () => {
-      if (!WA.noesis || !WA.noesis.duty) return noeOut('未记录：module-missing', true);
+      if (!WA.noesis || !WA.noesis.duty) return noeOut('未记录：模块缺席', true);
       const p = noeVal('#wa-noe-person'), org = noeVal('#wa-noe-fact');
-      if (!p || !org) return noeOut('未记录：missing-fields（人物与组织名都要填；本闸门问的是「他在这个组织中在不在岗」）', true);
+      if (!p || !org) return noeOut('未记录：缺字段（人物与组织名都要填；本闸门问的是「他在这个组织中在不在岗」）', true);
       const r = WA.noesis.duty(p, org);
       if (r.known !== true) return noeOut('无话可说：任职面缺席（' + p + ' 在该组织无任职记录，或该组织查不到）'
         + ' —— 「查不到」不等于「不在岗」，故如实报缺席而不是替他答一个', true);
@@ -7378,9 +7378,9 @@ on('#wa-desk-show', showDesk);
     //   三态口径与引擎同源：**不回落成「原版」**（问不出来 ≠ 是原版）；
     //   只报不改（更正记录是叙事决定，不是引擎决定 —— 与 leakScan 同规）。
     on('#wa-noe-fidelity', () => {
-      if (!WA.noesis || !WA.noesis.fidelity) return noeOut('未记录：module-missing', true);
+      if (!WA.noesis || !WA.noesis.fidelity) return noeOut('未记录：模块缺席', true);
       const p = noeVal('#wa-noe-person'), f = noeVal('#wa-noe-fact');
-      if (!p || !f) return noeOut('未记录：missing-fields（人物与事实名都要填）', true);
+      if (!p || !f) return noeOut('未记录：缺字段（人物与事实名都要填）', true);
       const r = WA.noesis.fidelity(p, f);
       if (r.reason === 'fidelity-off') return noeOut('无话可说：记忆失真面这一轴已关（fidelity-off）'
         + ' —— 「这一轴没查」不等于「他记的是原版」，故如实报缺席', true);
@@ -7407,13 +7407,13 @@ on('#wa-desk-show', showDesk);
     };
     { const el = $('#wa-lfn-enabled');
       if (el) el.addEventListener('change', function () {
-        if (!WA.lifeline) return lfnOut('未记录：module-missing', true);
+        if (!WA.lifeline) return lfnOut('未记录：模块缺席', true);
         WA.lifeline.setSettings({ enabled: !!el.checked });
         lfnOut('已记录 ' + (el.checked ? 'enabled' : 'disabled'), true);
       });
     }
     on('#wa-lfn-register', () => {
-      if (!WA.lifeline || !WA.lifeline.register) return lfnOut('未记录：module-missing', true);
+      if (!WA.lifeline || !WA.lifeline.register) return lfnOut('未记录：模块缺席', true);
       const r = WA.lifeline.register(lfnVal('#wa-lfn-person'), lfnVal('#wa-lfn-cond'),
         { kind: lfnVal('#wa-lfn-kind'), course: 'onset', limits: llSplit(lfnVal('#wa-lfn-limits')),
           care: llSplit(lfnVal('#wa-lfn-care')), replace: true });
@@ -7421,7 +7421,7 @@ on('#wa-desk-show', showDesk);
       lfnOut('已登记 ' + r.who + '「' + r.cond + '」（' + r.kind + '）⇒ ' + r.course, true);
     });
     on('#wa-lfn-advance', () => {
-      if (!WA.lifeline || !WA.lifeline.advance) return lfnOut('未记录：module-missing', true);
+      if (!WA.lifeline || !WA.lifeline.advance) return lfnOut('未记录：模块缺席', true);
       const r = WA.lifeline.advance(lfnVal('#wa-lfn-person'), lfnVal('#wa-lfn-cond'), lfnVal('#wa-lfn-course'));
       if (!r.ok) {
         return lfnOut('未记录：' + (r.reason || '未知原因')
@@ -7430,7 +7430,7 @@ on('#wa-desk-show', showDesk);
       lfnOut('程段：' + r.who + '「' + r.cond + '」' + r.from + ' → ' + r.to, true);
     });
     on('#wa-lfn-capacity', () => {
-      if (!WA.lifeline || !WA.lifeline.capacityOf) return lfnOut('未记录：module-missing', true);
+      if (!WA.lifeline || !WA.lifeline.capacityOf) return lfnOut('未记录：模块缺席', true);
       const r = WA.lifeline.capacityOf(lfnVal('#wa-lfn-person'));
       if (!r.ok) return lfnOut('未记录：' + (r.reason || '未知原因'), true);
       if (!r.known) return lfnOut('容量：未记录（此人没有任何已登记的病况 —— 查不到，不是「他很健康」）', true);
@@ -7446,14 +7446,14 @@ on('#wa-desk-show', showDesk);
           + (fl ? ' · 拒收 ' + fl : '') : ''), true);
     });
     on('#wa-lfn-gap', () => {
-      if (!WA.lifeline || !WA.lifeline.careGap) return lfnOut('未记录：module-missing', true);
+      if (!WA.lifeline || !WA.lifeline.careGap) return lfnOut('未记录：模块缺席', true);
       const r = WA.lifeline.careGap(lfnVal('#wa-lfn-person'), lfnVal('#wa-lfn-cond'));
       if (!r.ok) return lfnOut('未记录：' + (r.reason || '未知原因'), true);
       lfnOut('照护缺口：已落账 ' + r.done.length + ' 步；未落账 ' + (r.gap.length ? r.gap.join('、') : '（无）')
         + ' · 只答流程差，不写结果', true);
     });
     on('#wa-lfn-view', () => {
-      if (!WA.lifeline || !WA.lifeline.view) return lfnOut('未记录：module-missing', true);
+      if (!WA.lifeline || !WA.lifeline.view) return lfnOut('未记录：模块缺席', true);
       const r = WA.lifeline.view(lfnVal('#wa-lfn-person'));
       if (!r.ok) return lfnOut('未记录：' + (r.reason || '未知原因'), true);
       if (!r.count) return lfnOut('明细：未记录（此人没有已登记的状况）', true);
@@ -7474,7 +7474,7 @@ on('#wa-desk-show', showDesk);
     };
     { const el = $('#wa-per-enabled');
       if (el) el.addEventListener('change', function () {
-        if (!WA.perspective) return perOut('未记录：module-missing', true);
+        if (!WA.perspective) return perOut('未记录：模块缺席', true);
         WA.perspective.setSettings({ enabled: !!el.checked });
         perOut('已记录 ' + (el.checked ? 'enabled' : 'disabled'), true);
       });
@@ -7489,20 +7489,20 @@ on('#wa-desk-show', showDesk);
       return '合法（' + (r.reason || '') + '）';
     };
     on('#wa-per-assign', () => {
-      if (!WA.perspective || !WA.perspective.assign) return perOut('未记录：module-missing', true);
+      if (!WA.perspective || !WA.perspective.assign) return perOut('未记录：模块缺席', true);
       const r = WA.perspective.assign(perVal('#wa-per-scene'), perVal('#wa-per-lens'), perSplit(perVal('#wa-per-persons')), { replace: true });
       if (!r.ok) return perOut('未记录：' + (r.reason || '未知原因')
         + (r.allowed ? '（可选视角：' + r.allowed.join('/') + '）' : ''), true);
       perOut('已登记 ' + r.scene + ' ⇒ ' + r.lens + '（视角人物 ' + r.persons.length + ' 位）', true);
     });
     on('#wa-per-current', () => {
-      if (!WA.perspective || !WA.perspective.current) return perOut('未记录：module-missing', true);
+      if (!WA.perspective || !WA.perspective.current) return perOut('未记录：模块缺席', true);
       const r = WA.perspective.current(perVal('#wa-per-scene'));
       if (!r.ok) return perOut('当前视角：未记录（' + (r.reason || '未知原因') + ' —— 没登记就是没登记，不按全知写）', true);
       perOut('当前视角：' + r.scene + ' ⇒ ' + r.lens + '（视角人物 ' + r.persons.length + ' 位，历史 ' + r.history.length + ' 条）', true);
     });
     on('#wa-per-allows', () => {
-      if (!WA.perspective || !WA.perspective.allows) return perOut('未记录：module-missing', true);
+      if (!WA.perspective || !WA.perspective.allows) return perOut('未记录：模块缺席', true);
       const r = WA.perspective.allows({ scene: perVal('#wa-per-scene'), who: perVal('#wa-per-who'),
         channel: perVal('#wa-per-channel'), access: perVal('#wa-per-access') });
       // 两态严格分开：ok:false 是「查不出来」（缺字段 / 场景未登记 / 模块关），
@@ -7511,7 +7511,7 @@ on('#wa-desk-show', showDesk);
       perOut('裁决：' + r.who + ' / ' + r.channel + ' ⇒ ' + perWord(r), true);
     });
     on('#wa-per-leak', () => {
-      if (!WA.perspective || !WA.perspective.leakScan) return perOut('未记录：module-missing', true);
+      if (!WA.perspective || !WA.perspective.leakScan) return perOut('未记录：模块缺席', true);
       const r = WA.perspective.leakScan([{ written: true, scene: perVal('#wa-per-scene'), who: perVal('#wa-per-who'),
         channel: perVal('#wa-per-channel'), access: perVal('#wa-per-access') }]);
       if (!r.ok) return perOut('未记录：' + (r.reason || '未知原因'), true);
@@ -7520,7 +7520,7 @@ on('#wa-desk-show', showDesk);
         + ' · 只留痕不删文', true);
     });
     on('#wa-per-boundary', () => {
-      if (!WA.perspective || !WA.perspective.boundary) return perOut('未记录：module-missing', true);
+      if (!WA.perspective || !WA.perspective.boundary) return perOut('未记录：模块缺席', true);
       const b = WA.perspective.boundary();
       const st = (WA.perspective && WA.perspective.stat) ? WA.perspective.stat() : null;
       const fl = (st && st.faults) ? Object.keys(st.faults).map(function (k) { return k + '×' + st.faults[k]; }).join(' ') : '';
@@ -7530,7 +7530,7 @@ on('#wa-desk-show', showDesk);
         + (fl ? ' · 拒收 ' + fl : ''), true);
     });
     on('#wa-per-block', () => {
-      if (!WA.perspective || !WA.perspective.buildBlock) return perOut('未记录：module-missing', true);
+      if (!WA.perspective || !WA.perspective.buildBlock) return perOut('未记录：模块缺席', true);
       const t = WA.perspective.buildBlock();
       perOut(t ? ('注入块：' + t.split(String.fromCharCode(10)).length + ' 行 · 不列视角人物名（防剧透）')
         : '注入块：空（开关未开，零 token 占用）', true);
@@ -7570,20 +7570,20 @@ on('#wa-desk-show', showDesk);
     };
     { const el = $('#wa-sed-enabled');
       if (el) el.onchange = function () {
-        if (!WA.sediment || !WA.sediment.setSettings) return sedOut('未记录：module-missing', true);
+        if (!WA.sediment || !WA.sediment.setSettings) return sedOut('未记录：模块缺席', true);
         WA.sediment.setSettings({ enabled: !!el.checked });
         // 「不再注入」与「抹掉了历史」是两件事：关掉之后既有痕迹仍在存档里，明说。
-        sedOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（既有痕迹保留在存档里，只是不再进正文）'), true);
+        sedOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（既有痕迹保留在存档里，只是不再进正文）'), true);
       };
     }
     on('#wa-sed-settle', () => {
-      if (!WA.sediment || !WA.sediment.settle) return sedOut('未记录：module-missing', true);
+      if (!WA.sediment || !WA.sediment.settle) return sedOut('未记录：模块缺席', true);
       const r = WA.sediment.settle(sedVal('#wa-sed-place'), { key: sedVal('#wa-sed-key'), text: sedVal('#wa-sed-text'), trace: sedVal('#wa-sed-trace') });
       if (!r.ok) return sedOut(sedErr(r), true);
       sedOut('已登记 ' + r.place + ' · ' + r.key + ' ⇒ ' + r.trace + (r.updated ? '（同键更新：痕迹只升不降）' : '（新增）') + '，此处共 ' + r.size + ' 条', true);
     });
     on('#wa-sed-feel', () => {
-      if (!WA.sediment || !WA.sediment.feel) return sedOut('未记录：module-missing', true);
+      if (!WA.sediment || !WA.sediment.feel) return sedOut('未记录：模块缺席', true);
       const r = WA.sediment.feel(sedVal('#wa-sed-place'));
       if (!r.ok) return sedOut(sedErr(r), true);
       // absent 与「空列表」分开：查不到就说查不到，不回落成「这里什么都没发生过」。
@@ -7592,12 +7592,12 @@ on('#wa-desk-show', showDesk);
         + r.rows.map(function (x) { return x.label + '·' + (x.text || x.key) + (x.faded ? '（已淡）' : ''); }).join('；'), true);
     });
     on('#wa-sed-block', () => {
-      if (!WA.sediment || !WA.sediment.buildBlock) return sedOut('未记录：module-missing', true);
+      if (!WA.sediment || !WA.sediment.buildBlock) return sedOut('未记录：模块缺席', true);
       const t = WA.sediment.buildBlock(sedVal('#wa-sed-place'));
       sedOut(t ? t : '本轮不进正文（关闭 / 无地点 / 此处无痕迹 / 只剩传说档 —— 四种局面都可能是空块）', true);
     });
     on('#wa-sed-stat', () => {
-      if (!WA.sediment || !WA.sediment.stat) return sedOut('未记录：module-missing', true);
+      if (!WA.sediment || !WA.sediment.stat) return sedOut('未记录：模块缺席', true);
       const s = WA.sediment.stat();
       const c = s.caps || {};
       sedOut('沉积台账：' + (s.enabled ? '开' : '关') + '｜地方 ' + s.places + '/' + c.places
@@ -7608,7 +7608,7 @@ on('#wa-desk-show', showDesk);
     //   这个答「分布在哪些地方、各自什么档」。合成一枚之后，「总数正常但某地痕迹全淡」
     //   这种局面在界面上看不出来。
     on('#wa-sed-places', () => {
-      if (!WA.sediment || !WA.sediment.placesView) return sedOut('未记录：module-missing', true);
+      if (!WA.sediment || !WA.sediment.placesView) return sedOut('未记录：模块缺席', true);
       const pv = WA.sediment.placesView({ maxPlaces: 12 });
       if (!pv.ok) return sedOut('未记录：' + (pv.reason || '未知原因'), true);
       if (!pv.total) return sedOut('地点沉积台账：尚无任何地点留有痕迹（不是「都没了」—— 是还没登记过）', true);
@@ -7634,33 +7634,33 @@ on('#wa-desk-show', showDesk);
     };
     { const el = $('#wa-ot-enabled');
       if (el) el.onchange = function () {
-        if (!WA.offlineTick || !WA.offlineTick.setSettings) return otOut('未记录：module-missing', true);
+        if (!WA.offlineTick || !WA.offlineTick.setSettings) return otOut('未记录：模块缺席', true);
         WA.offlineTick.setSettings({ enabled: !!el.checked });
         // 「不再锚」与「抹掉了锚」是两件事：关掉之后既有锚仍在存档里，明说。
-        otOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（既有锚保留在存档里，只是不再保护离线推演）'), true);
+        otOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（既有锚保留在存档里，只是不再保护离线推演）'), true);
       };
     }
     on('#wa-ot-anchor', () => {
-      if (!WA.offlineTick || !WA.offlineTick.anchor) return otOut('未记录：module-missing', true);
+      if (!WA.offlineTick || !WA.offlineTick.anchor) return otOut('未记录：模块缺席', true);
       const r = WA.offlineTick.anchor(otVal('#wa-ot-path'), { kind: otVal('#wa-ot-kind'), text: otVal('#wa-ot-note') });
       if (!r.ok) return otOut(otErr(r), true);
       otOut('已锚 ' + r.path + ' · ' + r.kind + (r.created ? '（新增）' : '（同一条记录不会重复添加刷新）'), true);
     });
     on('#wa-ot-anchors', () => {
-      if (!WA.offlineTick || !WA.offlineTick.anchorPaths) return otOut('未记录：module-missing', true);
+      if (!WA.offlineTick || !WA.offlineTick.anchorPaths) return otOut('未记录：模块缺席', true);
       const ps = WA.offlineTick.anchorPaths();
       const st = (typeof WA.offlineTick.stat === 'function') ? WA.offlineTick.stat() : {};
       otOut(ps.length ? '在场锚 ' + ps.length + '/' + ((st.caps || {}).anchors || '-') + '：' + ps.join('、')
                       : '无在场锚（离线推演不保护任何路径；「没登记过」不是「不必保护」）', true);
     });
     on('#wa-ot-release', () => {
-      if (!WA.offlineTick || !WA.offlineTick.release) return otOut('未记录：module-missing', true);
+      if (!WA.offlineTick || !WA.offlineTick.release) return otOut('未记录：模块缺席', true);
       const r = WA.offlineTick.release(otVal('#wa-ot-path'));
       if (!r.ok) return otOut(otErr(r), true);
       otOut('已释放 ' + r.path + '（行保留为已释放——「曾经锚过」是复盘材料）', true);
     });
     on('#wa-ot-tick', () => {
-      if (!WA.offlineTick || !WA.offlineTick.tick) return otOut('未记录：module-missing', true);
+      if (!WA.offlineTick || !WA.offlineTick.tick) return otOut('未记录：模块缺席', true);
       let r = null;
       // **必须在事务里调用**（与本模块边界一致：它只改 draft.offlineTick，自己不开事务）。
       //   本枚不接 apply：面板不替世界推演（推进由既有引擎负责），故如实报 no-apply。
@@ -7672,18 +7672,18 @@ on('#wa-desk-show', showDesk);
         + (r.reason ? '（' + r.reason + '）' : ''), true);
     });
     on('#wa-ot-summary', () => {
-      if (!WA.offlineTick || !WA.offlineTick.summary) return otOut('未记录：module-missing', true);
+      if (!WA.offlineTick || !WA.offlineTick.summary) return otOut('未记录：模块缺席', true);
       const r = WA.offlineTick.summary();
       if (!r.ok) return otOut(otErr(r), true);
       otOut(r.lines.join(' '), true);
     });
     on('#wa-ot-block', () => {
-      if (!WA.offlineTick || !WA.offlineTick.buildBlock) return otOut('未记录：module-missing', true);
+      if (!WA.offlineTick || !WA.offlineTick.buildBlock) return otOut('未记录：模块缺席', true);
       const t = WA.offlineTick.buildBlock();
       otOut(t ? t : '本轮不进正文（关闭 / 无批次 / 无内容 —— 三种局面都可能是空块）', true);
     });
     on('#wa-ot-stat', () => {
-      if (!WA.offlineTick || !WA.offlineTick.stat) return otOut('未记录：module-missing', true);
+      if (!WA.offlineTick || !WA.offlineTick.stat) return otOut('未记录：模块缺席', true);
       const s = WA.offlineTick.stat();
       const c = s.caps || {};
       otOut('离线台账：' + (s.enabled ? '开' : '关') + '｜锚 ' + s.anchors + '/' + c.anchors
@@ -7701,14 +7701,14 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.orOut) { const saved = $('#wa-or-out'); if (saved) saved.textContent = panelEl.dataset.orOut; }
     { const el = $('#wa-pt-enabled');
       if (el) el.onchange = function () {
-        if (!WA.playtime || !WA.playtime.setSettings) return orOut('未记录：module-missing', true);
+        if (!WA.playtime || !WA.playtime.setSettings) return orOut('未记录：模块缺席', true);
         WA.playtime.setSettings({ enabled: !!el.checked });
         // 「不再记」与「抹掉了基准」是两件事：关掉之后既有基准仍在盘上，明说。
-        orOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（既有活动基准保留在盘上，只是不再更新）'), true);
+        orOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（既有活动基准保留在盘上，只是不再更新）'), true);
       };
     }
     on('#wa-pt-read', () => {
-      if (!WA.playtime || !WA.playtime.lastActive) return orOut('未记录：module-missing', true);
+      if (!WA.playtime || !WA.playtime.lastActive) return orOut('未记录：模块缺席', true);
       const names = (WA.playtime.SOURCE_NAMES || []).join('／');
       const r = WA.playtime.lastActive();
       // 「从没记过」（no-baseline）与「读存储失败」（readFails > 0）是两件事，分开报。
@@ -7723,7 +7723,7 @@ on('#wa-desk-show', showDesk);
         + ' 次｜四种时间：' + names, true);
     });
     on('#wa-pt-touch', () => {
-      if (!WA.playtime || !WA.playtime.touch) return orOut('未记录：module-missing', true);
+      if (!WA.playtime || !WA.playtime.touch) return orOut('未记录：模块缺席', true);
       const r = WA.playtime.touch({ force: true });
       if (!r.ok) return orOut(otErr(r), true);
       orOut(r.updated ? ('已更新基准：' + r.chatId + ' @ ' + r.at + '（第 ' + r.updates + ' 次）')
@@ -7731,13 +7731,13 @@ on('#wa-desk-show', showDesk);
     });
     { const el = $('#wa-or-enabled');
       if (el) el.onchange = function () {
-        if (!WA.offlineReturn || !WA.offlineReturn.setSettings) return orOut('未记录：module-missing', true);
+        if (!WA.offlineReturn || !WA.offlineReturn.setSettings) return orOut('未记录：模块缺席', true);
         WA.offlineReturn.setSettings({ enabled: !!el.checked });
-        orOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（既有票据与台账保留，只是不再自动恢复）'), true);
+        orOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（既有票据与台账保留，只是不再自动恢复）'), true);
       };
     }
     on('#wa-or-recover', () => {
-      if (!WA.offlineReturn || !WA.offlineReturn.recover) return orOut('未记录：module-missing', true);
+      if (!WA.offlineReturn || !WA.offlineReturn.recover) return orOut('未记录：模块缺席', true);
       const r = WA.offlineReturn.recover({ trigger: 'panel' });
       if (!r.ok) return orOut(otErr(r), true);
       if (r.first) return orOut('已落基准（首见这个聊天没有活动基准：「不知道你走了多久」不等于「你走了零秒」）', true);
@@ -7746,14 +7746,14 @@ on('#wa-desk-show', showDesk);
         + (r.protectedRows ? ' · 保护跳过 ' + r.protectedRows + ' 行' : ''), true);
     });
     on('#wa-or-stat', () => {
-      if (!WA.offlineReturn || !WA.offlineReturn.stat) return orOut('未记录：module-missing', true);
+      if (!WA.offlineReturn || !WA.offlineReturn.stat) return orOut('未记录：模块缺席', true);
       const s = WA.offlineReturn.stat();
       orOut('恢复台账：' + (s.enabled ? '开' : '关') + '｜恢复 ' + s.recovers + ' 次 / 跳过 ' + s.skips
         + ' / 失败 ' + s.fails + '（重试 ' + s.retries + '）· 票据复核 ' + s.ticketChecks
         + '（其中陈旧 ' + s.staleTickets + '）｜最近 ' + (s.lastReason || '-'), true);
     });
     on('#wa-ff-stat', () => {
-      if (!WA.farfield || !WA.farfield.stat) return otOut('未记录：module-missing', true);
+      if (!WA.farfield || !WA.farfield.stat) return otOut('未记录：模块缺席', true);
       const s = WA.farfield.stat();
       const c = s.caps || {};
       otOut('远方脉搏：' + (s.enabled ? '开' : '关') + (s.autoOn ? '／自动推进开' : '') + '｜近场 ' + s.nearCount + ' / 远场 ' + s.farCount
@@ -7764,7 +7764,7 @@ on('#wa-desk-show', showDesk);
         + '｜自动 ' + (s.autoTicks || 0) + ' 次（首调 ' + (s.autoFirsts || 0) + '）', true);
     });
     on('#wa-ff-partition', () => {
-      if (!WA.farfield || !WA.farfield.partition) return otOut('未记录：module-missing', true);
+      if (!WA.farfield || !WA.farfield.partition) return otOut('未记录：模块缺席', true);
       const p = WA.farfield.partition();
       otOut('分区（划分线 ' + p.nearDays + ' 天）：近场 ' + p.near.length + ' 处'
         + (p.near.length ? '（' + p.near.map(function (x) { return x.name; }).join('、') + '）' : '')
@@ -7773,7 +7773,7 @@ on('#wa-desk-show', showDesk);
         + '；已报备 ' + p.known + ' 处（远场是简化的：只记大势，不替远方编人名与明细）', true);
     });
     on('#wa-ff-pending', () => {
-      if (!WA.farfield || !WA.farfield.pending) return otOut('未记录：module-missing', true);
+      if (!WA.farfield || !WA.farfield.pending) return otOut('未记录：模块缺席', true);
       const p = WA.farfield.pending();
       otOut(p.count ? '在途 ' + p.count + ' 条：' + p.rows.map(function (m) {
         return m.place + '·' + m.trend + '（延迟 ' + m.delayDays + ' 天）';
@@ -7781,13 +7781,13 @@ on('#wa-desk-show', showDesk);
     });
     { const el = $('#wa-ff-auto');
       if (el) el.onchange = function () {
-        if (!WA.farfield || !WA.farfield.setSettings) return otOut('未记录：module-missing', true);
+        if (!WA.farfield || !WA.farfield.setSettings) return otOut('未记录：模块缺席', true);
         WA.farfield.setSettings({ auto: !!el.checked });
         otOut('已记录 auto=' + (el.checked ? 'on' : 'off') + '（总开关另有其开关：关着时自动也不跑）');
       };
     }
     on('#wa-ff-tick', () => {
-      if (!WA.farfield || !WA.farfield.auto) return otOut('未记录：module-missing', true);
+      if (!WA.farfield || !WA.farfield.auto) return otOut('未记录：模块缺席', true);
       let r = null;
       try {
         WA.store.transact(function (draft) { r = WA.farfield.auto(draft, {}); }, 'farfield:auto-panel');
@@ -7798,7 +7798,7 @@ on('#wa-desk-show', showDesk);
         + ' · 新脉搏 ' + r.pulses + ' · 落地 ' + r.delivered + (r.held ? ' · 封路扣留 ' + r.held : '') + '｜游标 ' + r.to, true);
     });
     on('#wa-ff-transfer', () => {
-      if (!WA.farfield || !WA.farfield.transferPack) return otOut('未记录：module-missing', true);
+      if (!WA.farfield || !WA.farfield.transferPack) return otOut('未记录：模块缺席', true);
       const r = WA.farfield.transferPack({});
       otOut(r.ok ? ('转移包 ' + r.count + '/' + r.cap + ' 条' + (r.count ? '：' + r.rows.map(function (x) { return x.place + '·' + x.said; }).join('；') : '（近场还没有远方消息）')
         + '｜在途 ' + r.inFlight + ' 条不进包')
@@ -7806,16 +7806,16 @@ on('#wa-desk-show', showDesk);
     });
     { const el = $('#wa-ff-enabled');
       if (el) el.onchange = function () {
-        if (!WA.farfield || !WA.farfield.setSettings) return otOut('未记录：module-missing', true);
+        if (!WA.farfield || !WA.farfield.setSettings) return otOut('未记录：模块缺席', true);
         WA.farfield.setSettings({ enabled: !!el.checked });
         // 「不再推进」与「远场停了」是两件事：关掉后既有大事记与在途传闻仍在存档里。
-        otOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（既有大事记与在途传闻保留在存档里，只是不再推进）'), true);
+        otOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（既有大事记与在途传闻保留在存档里，只是不再推进）'), true);
       };
     }
     // ── v2.152.0（RP6/RP7）：性能与水位段（与 offline 页共用输出区）──
     const rpOut = function (text) { setOut('#wa-rp-out', text); };
     on('#wa-rp-stat', () => {
-      if (!WA.renderPerf || !WA.renderPerf.renderStat) return rpOut('未记录：module-missing');
+      if (!WA.renderPerf || !WA.renderPerf.renderStat) return rpOut('未记录：模块缺席');
       const s = WA.renderPerf.renderStat();
       rpOut(s.pages ? '渲染读数：' + s.pages + ' 页 · ' + s.observed + ' 次 · 拒收 ' + s.rejected
         + '｜' + s.rows.slice(0, 8).map(function (r) {
@@ -7823,7 +7823,7 @@ on('#wa-desk-show', showDesk);
         }).join('；') : '还没有渲染读数（先切几次页）');
     });
     on('#wa-rp-trend', () => {
-      if (!WA.renderPerf || !WA.renderPerf.renderTrend) return rpOut('未记录：module-missing');
+      if (!WA.renderPerf || !WA.renderPerf.renderTrend) return rpOut('未记录：模块缺席');
       const t = WA.renderPerf.renderTrend();
       rpOut(t.rows.length ? t.basis + '｜' + t.rows.slice(0, 8).map(function (r) {
         return r.page + ' 近10=' + r.short + ' / 近50=' + r.mid + ' / 全窗=' + r.full;
@@ -7836,33 +7836,33 @@ on('#wa-desk-show', showDesk);
       const missing = [];
       if (!(WA.renderPerf && WA.renderPerf.reset)) missing.push('renderPerf');
       if (!(WA.storageForecast && WA.storageForecast.reset)) missing.push('storageForecast');
-      if (missing.length) return rpOut('未清空：module-missing（' + missing.join('、') + '）');
+      if (missing.length) return rpOut('未清空：模块缺席（' + missing.join('、') + '）');
       WA.renderPerf.reset();
       WA.storageForecast.reset();
       rpOut('观测环已清空：渲染样本与存储样本都回到 0。存档与配置未动（只清进程态读数）');
     });
     { const el = $('#wa-rp-enabled');
       if (el) el.onchange = function () {
-        if (!WA.renderPerf || !WA.renderPerf.setSettings) return rpOut('未记录：module-missing');
+        if (!WA.renderPerf || !WA.renderPerf.setSettings) return rpOut('未记录：模块缺席');
         WA.renderPerf.setSettings({ enabled: !!el.checked });
-        rpOut('已记录 ' + (el.checked ? 'enabled（从此每次重绘入账）' : 'disabled（已入账的读数保留，只是不再记新的）'));
+        rpOut('已记录 ' + (el.checked ? '已开启（从此每次重绘入账）' : '已关闭（已入账的读数保留，只是不再记新的）'));
       };
     }
     { const el = $('#wa-sf-enabled');
       if (el) el.onchange = function () {
-        if (!WA.storageForecast || !WA.storageForecast.setSettings) return rpOut('未记录：module-missing');
+        if (!WA.storageForecast || !WA.storageForecast.setSettings) return rpOut('未记录：模块缺席');
         WA.storageForecast.setSettings({ enabled: !!el.checked });
-        rpOut('已记录 ' + (el.checked ? 'enabled（下一轮结算后开始采样）' : 'disabled（已采样本保留在内存环里，只是不再采）'));
+        rpOut('已记录 ' + (el.checked ? '已开启（下一轮结算后开始采样）' : '已关闭（已采样本保留在内存环里，只是不再采）'));
       };
     }
     on('#wa-sf-sample', () => {
-      if (!WA.storageForecast || !WA.storageForecast.sample) return rpOut('未记录：module-missing');
+      if (!WA.storageForecast || !WA.storageForecast.sample) return rpOut('未记录：模块缺席');
       const r = WA.storageForecast.sample();
       rpOut(r.ok ? '样本已入账：第 ' + r.round + ' 轮 · ' + r.bytes + ' 字节 · 环内 ' + r.count + ' 条'
         : '未入账：' + r.reason + (r.need ? '（需 ≥' + r.need + ' 条）' : ''));
     });
     on('#wa-sf-forecast', () => {
-      if (!WA.storageForecast || !WA.storageForecast.forecast) return rpOut('未记录：module-missing');
+      if (!WA.storageForecast || !WA.storageForecast.forecast) return rpOut('未记录：模块缺席');
       const r = WA.storageForecast.forecast();
       if (!r.ok) return rpOut('未预测：' + r.reason + (r.need ? '（样本 ' + r.samples + '/' + r.need + '）' : ''));
       rpOut('水位预测：' + r.samples + ' 样本 · 窗口 ' + r.windowRounds + ' 轮 · 增速 ' + r.slopeBytesPerRound
@@ -7871,7 +7871,7 @@ on('#wa-desk-show', showDesk);
         }).join('；') + '（' + r.note + '）');
     });
     on('#wa-sf-stat', () => {
-      if (!WA.storageForecast || !WA.storageForecast.stat) return rpOut('未记录：module-missing');
+      if (!WA.storageForecast || !WA.storageForecast.stat) return rpOut('未记录：模块缺席');
       const s = WA.storageForecast.stat();
       rpOut('水位台账：' + (s.enabled ? '开' : '关') + '｜样本环 ' + s.samplesInRing + '/' + s.cap
         + '（第 ' + s.firstRound + '–' + s.lastRound + ' 轮）· 预测 ' + s.forecasts + ' 次'
@@ -7880,7 +7880,7 @@ on('#wa-desk-show', showDesk);
     // ── v2.153.0（RX5/RX6）：剧情深度与分支树段（与性能与水位段共用输出区）──
     const pgOut = function (text) { setOut('#wa-pg-out', text); };
     on('#wa-pg-read', () => {
-      if (!WA.plotGauge || !WA.plotGauge.tension) return pgOut('未记录：module-missing');
+      if (!WA.plotGauge || !WA.plotGauge.tension) return pgOut('未记录：模块缺席');
       // 面板读数**也走 push:false**：打开面板不该改变走向（「看一次」与「推一次」是两件事）。
       const r = WA.plotGauge.tension({ push: false });
       if (!r.ok) return pgOut('不足：' + r.reason
@@ -7893,13 +7893,13 @@ on('#wa-desk-show', showDesk);
         }).join('；'));
     });
     on('#wa-pg-trend', () => {
-      if (!WA.plotGauge || !WA.plotGauge.trend) return pgOut('未记录：module-missing');
+      if (!WA.plotGauge || !WA.plotGauge.trend) return pgOut('未记录：模块缺席');
       const t = WA.plotGauge.trend();
       if (!t.ok) return pgOut('不足：' + t.reason + (t.need ? '（样本 ' + t.samples + '/' + t.need + ' —— 两个点连不成趋势）' : ''));
       pgOut('走向 ' + t.direction + '｜' + t.from + ' → ' + t.to + '（Δ' + t.delta + '）· ' + t.samples + ' 点｜' + t.basis);
     });
     on('#wa-pg-advice', () => {
-      if (!WA.plotGauge || !WA.plotGauge.advice) return pgOut('未记录：module-missing');
+      if (!WA.plotGauge || !WA.plotGauge.advice) return pgOut('未记录：模块缺席');
       const a = WA.plotGauge.advice();
       if (!a.ok) return pgOut('不足：' + a.reason);
       pgOut('张力 ' + a.score + '（' + a.band + '）｜' + a.rows.map(function (x) {
@@ -7907,7 +7907,7 @@ on('#wa-desk-show', showDesk);
       }).join('／') + '｜' + a.basis);
     });
     on('#wa-pg-stat', () => {
-      if (!WA.plotGauge || !WA.plotGauge.stat) return pgOut('未记录：module-missing');
+      if (!WA.plotGauge || !WA.plotGauge.stat) return pgOut('未记录：模块缺席');
       const s = WA.plotGauge.stat();
       pgOut('深度仪台账：' + (s.enabled ? '开' : '关') + '｜读数 ' + s.gauges + ' 次 · 拒收 ' + s.rejected
         + (s.lastReason ? '（最近：' + s.lastReason + '）' : '') + '｜趋势环 ' + s.samples + '/' + s.caps.maxPulses
@@ -7915,9 +7915,9 @@ on('#wa-desk-show', showDesk);
     });
     { const el = $('#wa-pg-enabled');
       if (el) el.onchange = function () {
-        if (!WA.plotGauge || !WA.plotGauge.setSettings) return pgOut('未记录：module-missing');
+        if (!WA.plotGauge || !WA.plotGauge.setSettings) return pgOut('未记录：模块缺席');
         WA.plotGauge.setSettings({ enabled: !!el.checked });
-        pgOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（趋势环清空，已读过的数不再留）'));
+        pgOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（趋势环清空，已读过的数不再留）'));
       };
     }
     const btVal = function (id) { return ((($(id) || {}).value) || '').trim(); };
@@ -7928,7 +7928,7 @@ on('#wa-desk-show', showDesk);
         + ((r && r.have !== undefined) ? '（给了 ' + r.have + ' 条，至少需 ' + r.need + ' 条）' : '');
     };
     on('#wa-bt-fork', () => {
-      if (!WA.branchTree || !WA.branchTree.fork) return pgOut('未记录：module-missing');
+      if (!WA.branchTree || !WA.branchTree.fork) return pgOut('未记录：模块缺席');
       // 走法用逗号分隔——至少两条（一条走法的「选择」是流水账，不是分叉）。
       const opts = btVal('#wa-bt-opts').split(/[,，]/).map(function (x) { return x.trim(); }).filter(function (x) { return !!x; });
       const r = WA.branchTree.fork({ round: Number(btVal('#wa-bt-round')), prompt: btVal('#wa-bt-prompt'), options: opts });
@@ -7937,13 +7937,13 @@ on('#wa-desk-show', showDesk);
         + (r.preview && r.preview.ok ? '·预览 ' + r.preview.id : '·无预览（未给 steps ⇒ 不跑 rehearsal）'));
     });
     on('#wa-bt-choose', () => {
-      if (!WA.branchTree || !WA.branchTree.choose) return pgOut('未记录：module-missing');
+      if (!WA.branchTree || !WA.branchTree.choose) return pgOut('未记录：模块缺席');
       const r = WA.branchTree.choose(btVal('#wa-bt-id'), btVal('#wa-bt-choice'));
       if (!r.ok) return pgOut(btErr(r));
       pgOut('已记录 ' + r.id + ' ⇒ 选了「' + r.choice + '」');
     });
     on('#wa-bt-replay', () => {
-      if (!WA.branchTree || !WA.branchTree.replay) return pgOut('未记录：module-missing');
+      if (!WA.branchTree || !WA.branchTree.replay) return pgOut('未记录：模块缺席');
       const r = WA.branchTree.replay(btVal('#wa-bt-id'));
       // not-comparable 必须照实说：那是「这份预演钉的世界已经变了」，不是「回放成功」。
       if (!r.ok) return pgOut(btErr(r) + (r.why ? '（' + r.why + '）' : '')
@@ -7951,7 +7951,7 @@ on('#wa-desk-show', showDesk);
       pgOut('可回放 ' + r.id + '：预览 ' + r.previewId + (r.choice ? ' ⇒ 选了「' + r.choice + '」' : '（尚未记录实际选择）'));
     });
     on('#wa-bt-tree', () => {
-      if (!WA.branchTree || !WA.branchTree.tree) return pgOut('未记录：module-missing');
+      if (!WA.branchTree || !WA.branchTree.tree) return pgOut('未记录：模块缺席');
       const t = WA.branchTree.tree();
       if (!t.ok) return pgOut('不足：' + t.reason);
       if (!t.nodes.length) return pgOut('还没有分叉点（本模块零自动登记 —— 谁在哪个点分叉由调用方决定）');
@@ -7961,14 +7961,14 @@ on('#wa-desk-show', showDesk);
         }).join('；'));
     });
     on('#wa-bt-nodes', () => {
-      if (!WA.branchTree || !WA.branchTree.stat) return pgOut('未记录：module-missing');
+      if (!WA.branchTree || !WA.branchTree.stat) return pgOut('未记录：模块缺席');
       const s = WA.branchTree.stat();
       pgOut('分支台账：' + (s.enabled ? '开' : '关') + '｜节点 ' + s.nodes + '/' + s.caps.maxNodes + '（根 ' + s.roots
         + '）· 已选 ' + s.withChoice + ' · 有预览 ' + s.withPreview + '｜登记 ' + s.forks + ' 次 · 拒收 ' + s.refused
         + (s.lastReason ? '（最近：' + s.lastReason + '）' : ''));
     });
     on('#wa-bt-compare', () => {
-      if (!WA.branchTree || !WA.branchTree.compare) return pgOut('未记录：module-missing');
+      if (!WA.branchTree || !WA.branchTree.compare) return pgOut('未记录：模块缺席');
       const ea = $('#wa-bt-a'), eb = $('#wa-bt-b');
       const r = WA.branchTree.compare((ea && ea.value) || '', (eb && eb.value) || '');
       if (!r.ok) return pgOut('不足：' + r.reason + (r.missing ? '（缺：' + r.missing + '）' : '')
@@ -7978,9 +7978,9 @@ on('#wa-desk-show', showDesk);
     });
     { const el = $('#wa-bt-enabled');
       if (el) el.onchange = function () {
-        if (!WA.branchTree || !WA.branchTree.setSettings) return pgOut('未记录：module-missing');
+        if (!WA.branchTree || !WA.branchTree.setSettings) return pgOut('未记录：模块缺席');
         WA.branchTree.setSettings({ enabled: !!el.checked });
-        pgOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（账本不动，只是不再登记新点）'));
+        pgOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（账本不动，只是不再登记新点）'));
       };
     }
     // ── v2.154.0（RX4 世界联网面）：九枚控件 + 一个输出区（渲染在联网页）。
@@ -8001,21 +8001,21 @@ on('#wa-desk-show', showDesk);
     };
     { const el = $('#wa-nb-enabled');
       if (el) el.onchange = function () {
-        if (!WA.worldBridge || !WA.worldBridge.setSettings) return nbOut('未记录：module-missing', true);
+        if (!WA.worldBridge || !WA.worldBridge.setSettings) return nbOut('未记录：模块缺席', true);
         WA.worldBridge.setSettings({ enabled: !!el.checked });
         // 「不再联网」与「传过来的传说被删了」是两件事：关掉后既有传说仍在存档里。
-        nbOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（既有传说与导入签名保留在存档里，只是不再导出／导入／转投）'), true);
+        nbOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（既有传说与导入签名保留在存档里，只是不再导出／导入／转投）'), true);
       };
     }
     on('#wa-nb-ident', () => {
-      if (!WA.worldBridge || !WA.worldBridge.setSettings) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.setSettings) return nbOut('未记录：模块缺席', true);
       const t = $('#wa-nb-title'), p = $('#wa-nb-player');
       WA.worldBridge.setSettings({ worldTitle: (t && t.value ? t.value.trim() : ''), playerName: (p && p.value ? p.value.trim() : '') });
       const k = WA.worldBridge.worldKey();
       nbOut('已记录身份：' + k.label + '｜签名 ' + (k.sig || '(不成签名：' + (k.complete ? '?' : '缺 ' + (!k.title ? 'worldTitle' : 'playerName')) + ')'), true);
     });
     on('#wa-nb-key', () => {
-      if (!WA.worldBridge || !WA.worldBridge.worldKey) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.worldKey) return nbOut('未记录：模块缺席', true);
       const k = WA.worldBridge.worldKey();
       nbOut('世界签名：' + (k.sig || '(不成签名)')
         + '｜titleId ' + (k.titleId || '-') + ' · playerId ' + (k.playerId || '-')
@@ -8023,7 +8023,7 @@ on('#wa-desk-show', showDesk);
         + '拿半份身份去判「是不是同一个世界」是假判据）', true);
     });
     on('#wa-nb-seed', () => {
-      if (!WA.worldBridge || !WA.worldBridge.seed) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.seed) return nbOut('未记录：模块缺席', true);
       if (!WA.store || !WA.store.transact) return nbOut('未记录：store-unavailable', true);
       let r = null;
       // **必须在事务里调用**（seed 改的是 draft.worldBridge，自己不开事务 —— 与本仓边界一致）。
@@ -8032,7 +8032,7 @@ on('#wa-desk-show', showDesk);
       nbOut('已落种子 ' + r.sig + '（第 ' + r.seeds + ' 次）· ' + r.label, true);
     });
     on('#wa-nb-export', () => {
-      if (!WA.worldBridge || !WA.worldBridge.exportLegends) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.exportLegends) return nbOut('未记录：模块缺席', true);
       const r = WA.worldBridge.exportLegends();
       if (!r.ok) return nbOut(nbErr(r) + (r.reason === 'no-chronicle' ? '（编年史还是空的 —— 推演几轮后才有大事可传）' : ''), true);
       __nbPack = r.pack;
@@ -8041,14 +8041,14 @@ on('#wa-desk-show', showDesk);
         + '｜包已暂存本页，导入时留空即用它', true);
     });
     on('#wa-nb-import', () => {
-      if (!WA.worldBridge || !WA.worldBridge.importLegends) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.importLegends) return nbOut('未记录：模块缺席', true);
       const box = $('#wa-nb-pack');
       const raw = box && box.value ? box.value.trim() : '';
       let pack = __nbPack;
       if (raw) {
         try { pack = JSON.parse(raw); } catch (e) { return nbOut('未记录：bad-payload（粘贴的不是合法 JSON）', true); }
       }
-      if (!pack) return nbOut('未记录：missing-fields（pack）—— 先导出一次，或把传说包 JSON 粘进输入框', true);
+      if (!pack) return nbOut('未记录：缺字段（pack）—— 先导出一次，或把传说包 JSON 粘进输入框', true);
       const r = WA.worldBridge.importLegends(pack, { remember: true });
       if (!r.ok) return nbOut(nbErr(r), true);
       if (!r.added) return nbOut('已记录 0 条：' + r.reason + '（' + r.dup + ' 条都收过 —— 「都收过」不是「别处什么都没传」）', true);
@@ -8056,14 +8056,14 @@ on('#wa-desk-show', showDesk);
         + '（存的是「听说的」，不是本世界的事实）', true);
     });
     on('#wa-nb-legends', () => {
-      if (!WA.worldBridge || !WA.worldBridge.view) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.view) return nbOut('未记录：模块缺席', true);
       const v = WA.worldBridge.view();
       nbOut(v.count ? '传说 ' + v.count + ' 条：' + v.rows.slice(0, 8).map(function (x) {
         return x.id + '「' + x.title + '」(' + x.label + '·来自 ' + (x.fromTitle || x.from) + (x.heard ? '·已传开 ' + x.heard + ' 次' : '') + ')';
       }).join('；') : '还没有收下任何传说（联网面关着也会是空的 —— 两种局面在「台账」里可分辨）', true);
     });
     on('#wa-nb-relay', () => {
-      if (!WA.worldBridge || !WA.worldBridge.toRumor) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.toRumor) return nbOut('未记录：模块缺席', true);
       const box = $('#wa-nb-lg');
       const r = WA.worldBridge.toRumor(box && box.value ? box.value.trim() : '');
       if (!r.ok) {
@@ -8073,12 +8073,12 @@ on('#wa-desk-show', showDesk);
         + ' · rumor 链 ' + r.chain + ' · 已传开 ' + r.heard + ' 次', true);
     });
     on('#wa-nb-block', () => {
-      if (!WA.worldBridge || !WA.worldBridge.buildBlock) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.buildBlock) return nbOut('未记录：模块缺席', true);
       const t = WA.worldBridge.buildBlock();
       nbOut(t ? t : '本轮不进正文（关闭 / 无传说 —— 两种局面都可能是空块，台账可分辨）', true);
     });
     on('#wa-nb-stat', () => {
-      if (!WA.worldBridge || !WA.worldBridge.stat) return nbOut('未记录：module-missing', true);
+      if (!WA.worldBridge || !WA.worldBridge.stat) return nbOut('未记录：模块缺席', true);
       const s = WA.worldBridge.stat();
       const c = s.caps || {};
       const f = s.faults || {};
@@ -8099,14 +8099,14 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.ecOut) setOut('#wa-ec-out', panelEl.dataset.ecOut);
     { const el = $('#wa-ec-enabled');
       if (el) el.onchange = function () {
-        if (!WA.ecoAudit || !WA.ecoAudit.setSettings) return ecOut('未记录：module-missing', true);
+        if (!WA.ecoAudit || !WA.ecoAudit.setSettings) return ecOut('未记录：模块缺席', true);
         WA.ecoAudit.setSettings({ enabled: !!el.checked });
         // 「不再扫」与「扫过是干净的」是两件事：关掉后上一次读数仍在，但已不是**当前**世界的读数。
-        ecOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（上一次读数还在，但它已不是当前世界的读数了）'), true);
+        ecOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（上一次读数还在，但它已不是当前世界的读数了）'), true);
       };
     }
     on('#wa-ec-save', () => {
-      if (!WA.ecoAudit || !WA.ecoAudit.setSettings) return ecOut('未记录：module-missing', true);
+      if (!WA.ecoAudit || !WA.ecoAudit.setSettings) return ecOut('未记录：模块缺席', true);
       const rd = function (id) { const e = $(id); return !!(e && e.checked); };
       WA.ecoAudit.setSettings({ timelineEnabled: rd('#wa-ec-tl'), spaceEnabled: rd('#wa-ec-sp'),
         cognitionEnabled: rd('#wa-ec-cog'), causalEnabled: rd('#wa-ec-cau') });
@@ -8116,7 +8116,7 @@ on('#wa-desk-show', showDesk);
         + '（关掉的那一类不进扫描，读数里如实标 off —— 不拿「没扫」冒充「没问题」）', true);
     });
     on('#wa-ec-sweep', () => {
-      if (!WA.ecoAudit || !WA.ecoAudit.sweep) return ecOut('未记录：module-missing', true);
+      if (!WA.ecoAudit || !WA.ecoAudit.sweep) return ecOut('未记录：模块缺席', true);
       const r = WA.ecoAudit.sweep();
       if (!r.ok) return ecOut('未记录：' + r.reason, true);
       ecOut('已扫：' + r.ms + 'ms · 问题 ' + r.total + '（error ' + r.errors + ' · warn ' + r.warns + '）'
@@ -8126,7 +8126,7 @@ on('#wa-desk-show', showDesk);
         + '（只报不改 —— 自动改架空的正是「世界为什么自洽」本身）', true);
     });
     on('#wa-ec-issues', () => {
-      if (!WA.ecoAudit || !WA.ecoAudit.lastSweep) return ecOut('未记录：module-missing', true);
+      if (!WA.ecoAudit || !WA.ecoAudit.lastSweep) return ecOut('未记录：模块缺席', true);
       const r = WA.ecoAudit.lastSweep();
       if (r.reason === 'stale') return ecOut('上一份自洽读数已过期，需重新扫描。', true);
       if (!r.ok) return ecOut('还没有扫描读数（先按一次「扫描」）—— 「没扫过」不等于「扫过是干净的」', true);
@@ -8135,7 +8135,7 @@ on('#wa-desk-show', showDesk);
         + r.issues.map(function (i) { return '[' + i.level + ']' + i.code + '「' + (i.detail || '') + '」'; }).join('；'), true);
     });
     on('#wa-ec-last', () => {
-      if (!WA.ecoAudit || !WA.ecoAudit.lastSweep) return ecOut('未记录：module-missing', true);
+      if (!WA.ecoAudit || !WA.ecoAudit.lastSweep) return ecOut('未记录：模块缺席', true);
       const r = WA.ecoAudit.lastSweep();
       if (r.reason === 'stale') return ecOut('上一份自洽读数已过期，需重新扫描。', true);
       if (!r.ok) return ecOut('never-swept：本会话还没扫过。审计读到的是**当前世界**的自洽性，'
@@ -8147,7 +8147,7 @@ on('#wa-desk-show', showDesk);
         + (r.failedSections ? ' · 没做成 ' + r.failedSections + ' 个小节' : ''), true);
     });
     on('#wa-ec-stat', () => {
-      if (!WA.ecoAudit || !WA.ecoAudit.stat) return ecOut('未记录：module-missing', true);
+      if (!WA.ecoAudit || !WA.ecoAudit.stat) return ecOut('未记录：模块缺席', true);
       const s = WA.ecoAudit.stat();
       const f = s.faults || {};
       const fk = Object.keys(f).map(function (k) { return k + '×' + f[k]; }).join('、');
@@ -8182,13 +8182,13 @@ on('#wa-desk-show', showDesk);
     const wsVal = function (sel) { const el = $(sel); return (el && el.value) ? String(el.value).trim() : ''; };
     { const el = $('#wa-ws-enabled');
       if (el) el.onchange = function () {
-        if (!WA.worldSeed || !WA.worldSeed.setSettings) return wsOut('未记录：module-missing', true);
+        if (!WA.worldSeed || !WA.worldSeed.setSettings) return wsOut('未记录：模块缺席', true);
         WA.worldSeed.setSettings({ enabled: !!el.checked });
-        wsOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（库内种子仍留在存档里，只是不再提取／保存／播种）'), true);
+        wsOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（库内种子仍留在存档里，只是不再提取／保存／播种）'), true);
       };
     }
     on('#wa-ws-extract', () => {
-      if (!WA.worldSeed || !WA.worldSeed.extract) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.extract) return wsOut('未记录：模块缺席', true);
       const r = WA.worldSeed.extract();
       if (!r.ok) return wsOut(wsErr(r) + (r.reason === 'nothing-to-extract' ? '（四张结构表全空 —— 不产空种子）' : ''), true);
       wsOut('已提取 签名 ' + r.sig + '｜势力 ' + r.counts.powers + ' · 关系节点 ' + r.counts.nodes
@@ -8196,7 +8196,7 @@ on('#wa-desk-show', showDesk);
         + '｜本种子不含：' + r.excluded.join('/') + '（存的是格局，不是进度 —— 有进度的种子播出来是续集）', true);
     });
     on('#wa-ws-save', () => {
-      if (!WA.worldSeed || !WA.worldSeed.save) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.save) return wsOut('未记录：模块缺席', true);
       const t = wsVal('#wa-ws-tags');
       const r = WA.worldSeed.save(wsVal('#wa-ws-name'), t);
       if (!r.ok) return wsOut(wsErr(r), true);
@@ -8205,7 +8205,7 @@ on('#wa-desk-show', showDesk);
       renderBody();
     });
     on('#wa-ws-list', () => {
-      if (!WA.worldSeed || !WA.worldSeed.list) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.list) return wsOut('未记录：模块缺席', true);
       const r = WA.worldSeed.list();
       if (!r.rows.length) return wsOut('库是空的（还没保存过种子）—— 这不是「没有可存的格局」', true);
       wsOut(r.rows.map(function (x) {
@@ -8214,7 +8214,7 @@ on('#wa-desk-show', showDesk);
       }).join('；'), true);
     });
     on('#wa-ws-get', () => {
-      if (!WA.worldSeed || !WA.worldSeed.get) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.get) return wsOut('未记录：模块缺席', true);
       const r = WA.worldSeed.get(wsVal('#wa-ws-id'));
       if (!r.ok) return wsOut(wsErr(r), true);
       const sd = r.row.seed || {};
@@ -8224,7 +8224,7 @@ on('#wa-desk-show', showDesk);
         + '｜时代 ' + ((sd.era && (sd.era.label || sd.era.title)) || '无'), true);
     });
     on('#wa-ws-sow', () => {
-      if (!WA.worldSeed || !WA.worldSeed.sow) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.sow) return wsOut('未记录：模块缺席', true);
       const v = wsVal('#wa-ws-variance');
       const r = WA.worldSeed.sow(wsVal('#wa-ws-id'), v === '' ? undefined : v);
       if (!r.ok) return wsOut(wsErr(r), true);
@@ -8238,7 +8238,7 @@ on('#wa-desk-show', showDesk);
         + '／回声 ' + p.progress.echoes + '）—— 重开一局这个动作属于宿主，不属于本引擎', true);
     });
     on('#wa-ws-drop', () => {
-      if (!WA.worldSeed || !WA.worldSeed.drop) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.drop) return wsOut('未记录：模块缺席', true);
       const r = WA.worldSeed.drop(wsVal('#wa-ws-id'));
       if (!r.ok) return wsOut(wsErr(r), true);
       wsOut('已删除 ' + r.id + '｜库内剩 ' + r.total + ' 个', true);
@@ -8260,7 +8260,7 @@ on('#wa-desk-show', showDesk);
     const parImport = $('#wa-par-import'); if (parImport) parImport.onclick = function () { const r = WA.playerArchive.importSeedPack(($('#wa-par-input') || {}).value || ''); if (r && r.id && $('#wa-ws-id')) $('#wa-ws-id').value = r.id; parOut(r); };
     // v2.158.0（S3 + SP6）：转移包 / 导入包 / 初始化预览 / 初始化确认 四处理器。
     on('#wa-ws-pack', () => {
-      if (!WA.worldSeed || !WA.worldSeed.transferPack) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.transferPack) return wsOut('未记录：模块缺席', true);
       const r = WA.worldSeed.transferPack(wsVal('#wa-ws-id'));
       if (!r.ok) return wsOut(wsErr(r), true);
       const pk = r.pack;
@@ -8270,7 +8270,7 @@ on('#wa-desk-show', showDesk);
         + ' · 地名 ' + pk.counts.places + '\n' + JSON.stringify(pk), true);
     });
     on('#wa-ws-import', () => {
-      if (!WA.worldSeed || !WA.worldSeed.importPack) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.importPack) return wsOut('未记录：模块缺席', true);
       const raw = wsVal('#wa-ws-packin');
       if (!raw) return wsOut('未记录：请先粘贴转移包 JSON', true);
       let pk;
@@ -8281,7 +8281,7 @@ on('#wa-desk-show', showDesk);
         + '｜库内 ' + r.total + ' 个 —— 下一步「初始化预览」', true);
     });
     on('#wa-ws-init', () => {
-      if (!WA.worldSeed || !WA.worldSeed.initPreview) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.initPreview) return wsOut('未记录：模块缺席', true);
       const v = wsVal('#wa-ws-variance');
       const r = WA.playerArchive.previewSeed(wsVal('#wa-ws-id'), v === '' ? undefined : v);
       if (!r.ok) return wsOut(wsErr(r), true);
@@ -8296,7 +8296,7 @@ on('#wa-desk-show', showDesk);
         + (r.retainNote ? '\n' + r.retainNote : ''), true);
     });
     on('#wa-ws-confirm', () => {
-      if (!WA.worldSeed || !WA.worldSeed.initConfirm) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.initConfirm) return wsOut('未记录：模块缺席', true);
       const r = WA.worldSeed.initConfirm();
       if (!r.ok) return wsOut(wsErr(r), true);
       if (r.reason === 'already') {
@@ -8310,7 +8310,7 @@ on('#wa-desk-show', showDesk);
       renderBody();
     });
     on('#wa-ws-stat', () => {
-      if (!WA.worldSeed || !WA.worldSeed.stat) return wsOut('未记录：module-missing', true);
+      if (!WA.worldSeed || !WA.worldSeed.stat) return wsOut('未记录：模块缺席', true);
       const s = WA.worldSeed.stat();
       const f = s.faults || {};
       const fk = Object.keys(f).map(function (k) { return k + '×' + f[k]; }).join('、');
@@ -8333,13 +8333,13 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.bpOut) setOut('#wa-bp-out', panelEl.dataset.bpOut);
     { const el = $('#wa-bp-enabled');
       if (el) el.onchange = function () {
-        if (!WA.worldBlueprint || !WA.worldBlueprint.setSettings) return bpOut('未记录：module-missing', true);
+        if (!WA.worldBlueprint || !WA.worldBlueprint.setSettings) return bpOut('未记录：模块缺席', true);
         WA.worldBlueprint.setSettings({ enabled: !!el.checked });
-        bpOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（库内蓝图仍留在存档里，只是不再导出／保存／安装）'), true);
+        bpOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（库内蓝图仍留在存档里，只是不再导出／保存／安装）'), true);
       };
     }
     on('#wa-bp-export', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.exportBlueprint) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.exportBlueprint) return bpOut('未记录：模块缺席', true);
       const r = WA.worldBlueprint.exportBlueprint({ keep: wsVal('#wa-bp-keep') || undefined });
       if (!r.ok) return bpOut(wsErr(r) + (r.reason === 'empty-blueprint' ? '（四张结构表全空 —— 不产空蓝图）' : ''), true);
       bpOut('已导出 签名 ' + r.bpSig + '｜保留层级 ' + r.blueprint.keep + '｜人物 ' + r.counts.people
@@ -8348,7 +8348,7 @@ on('#wa-desk-show', showDesk);
         + '｜本蓝图不含：' + r.excluded.join('/') + '（搬的是结构，不是这一局发生过什么）', true);
     });
     on('#wa-bp-save', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.save) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.save) return bpOut('未记录：模块缺席', true);
       const r = WA.worldBlueprint.save(wsVal('#wa-bp-name'), wsVal('#wa-bp-tags'));
       if (!r.ok) return bpOut(wsErr(r), true);
       bpOut('已保存 ' + r.id + '「' + r.name + '」｜库内 ' + r.total + ' 张'
@@ -8357,7 +8357,7 @@ on('#wa-desk-show', showDesk);
       renderBody();
     });
     on('#wa-bp-list', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.list) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.list) return bpOut('未记录：模块缺席', true);
       const r = WA.worldBlueprint.list();
       if (!r.rows.length) return bpOut('库是空的（还没保存过蓝图）—— 这不是「没有可搬的世界」', true);
       bpOut(r.rows.map(function (x) {
@@ -8366,7 +8366,7 @@ on('#wa-desk-show', showDesk);
       }).join('；'), true);
     });
     on('#wa-bp-get', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.get) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.get) return bpOut('未记录：模块缺席', true);
       const r = WA.worldBlueprint.get(wsVal('#wa-bp-id'));
       if (!r.ok) return bpOut(wsErr(r), true);
       const bp = r.row.bp || {};
@@ -8377,14 +8377,14 @@ on('#wa-desk-show', showDesk);
         + '｜时代 ' + ((bp.era && (bp.era.label || bp.era.title)) || '无'), true);
     });
     on('#wa-bp-drop', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.drop) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.drop) return bpOut('未记录：模块缺席', true);
       const r = WA.worldBlueprint.drop(wsVal('#wa-bp-id'));
       if (!r.ok) return bpOut(wsErr(r), true);
       bpOut('已删除 ' + r.id + '｜库内剩 ' + r.total + ' 张', true);
       renderBody();
     });
     on('#wa-bp-check', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.checkIntegrity) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.checkIntegrity) return bpOut('未记录：模块缺席', true);
       const g = WA.worldBlueprint.get(wsVal('#wa-bp-id'));
       if (!g.ok) return bpOut(wsErr(g), true);
       const ic = WA.worldBlueprint.checkIntegrity(g.row.bp);
@@ -8395,7 +8395,7 @@ on('#wa-desk-show', showDesk);
         + (ic.unknownKeys.length ? '未知顶层键 ' + ic.unknownKeys.slice(0, 8).join('、') : ''), true);
     });
     on('#wa-bp-empty', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.targetEmpty) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.targetEmpty) return bpOut('未记录：模块缺席', true);
       const ec = WA.worldBlueprint.targetEmpty();
       bpOut(ec.empty
         ? '当前是空新局（12 项逐格清点全空）—— 可以安装蓝图'
@@ -8403,7 +8403,7 @@ on('#wa-desk-show', showDesk);
           + '（蓝图安装只作用于空新局 —— 不覆盖既有存档；要装请先开新局）', true);
     });
     on('#wa-bp-preview', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.previewImport) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.previewImport) return bpOut('未记录：模块缺席', true);
       const g = WA.worldBlueprint.get(wsVal('#wa-bp-id'));
       if (!g.ok) return bpOut(wsErr(g), true);
       const r = WA.worldBlueprint.previewImport(g.row.bp);
@@ -8418,7 +8418,7 @@ on('#wa-desk-show', showDesk);
         + (r.retainNote ? '\n' + r.retainNote : ''), true);
     });
     on('#wa-bp-import', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.importBlueprint) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.importBlueprint) return bpOut('未记录：模块缺席', true);
       const r = WA.worldBlueprint.importBlueprint();
       if (r.ok && r.reason === 'already') {
         bpOut('这个世界已从蓝图（签名 ' + r.bpSig + '）安装过 —— 本次不重装（安装于 ' + r.installedAt + '）', true);
@@ -8433,7 +8433,7 @@ on('#wa-desk-show', showDesk);
       renderBody();
     });
     on('#wa-bp-stat', () => {
-      if (!WA.worldBlueprint || !WA.worldBlueprint.stat) return bpOut('未记录：module-missing', true);
+      if (!WA.worldBlueprint || !WA.worldBlueprint.stat) return bpOut('未记录：模块缺席', true);
       const s = WA.worldBlueprint.stat();
       const f = s.faults || {};
       const fk = Object.keys(f).map(function (k) { return k + '×' + f[k]; }).join('、');
@@ -8456,9 +8456,9 @@ on('#wa-desk-show', showDesk);
     if (panelEl.dataset.seedOut) setOut('#wa-seed-out', panelEl.dataset.seedOut);
     { const el = $('#wa-seed-enabled');
       if (el) el.onchange = function () {
-        if (!WA.playableSeed || !WA.playableSeed.setSettings) return seedOut('开局播种不可用：module-missing（engines/playable-seed.js 缺席 —— 这一栏读的是它的开关与读数）', true);
+        if (!WA.playableSeed || !WA.playableSeed.setSettings) return seedOut('开局播种不可用：模块缺席（engines/playable-seed.js 缺席 —— 这一栏读的是它的开关与读数）', true);
         WA.playableSeed.setSettings({ enabled: !!el.checked });
-        seedOut('已记录 ' + (el.checked ? 'enabled（装完蓝图会自动播种）' : 'disabled（补播与自动播种一并拒收；已播过的行不因此消失 —— 那是世界事实，不是开关）'), true);
+        seedOut('已记录 ' + (el.checked ? '已开启（装完蓝图会自动播种）' : '已关闭（补播与自动播种一并拒收；已播过的行不因此消失 —— 那是世界事实，不是开关）'), true);
         renderBody();
       };
     }
@@ -8481,7 +8481,7 @@ on('#wa-desk-show', showDesk);
     }
     on('#wa-seed-view', () => {
       const sv = seedView();
-      if (!sv) return seedOut('开局播种不可用：module-missing（engines/playable-seed.js 缺席 —— 这一栏读的是它的读数，缺席时不拿空表冒充）', true);
+      if (!sv) return seedOut('开局播种不可用：模块缺席（engines/playable-seed.js 缺席 —— 这一栏读的是它的读数，缺席时不拿空表冒充）', true);
       const c = sv.counts || {};
       // 台账用 stat()、逐行明细用 preview()：前者是**本会话已发生的事**，后者是**此刻要播什么**。
       //   两个问题不能拿一个读数答（view() 给的是汇总；「谁在追什么」只能逐行看）。
@@ -8523,7 +8523,7 @@ on('#wa-desk-show', showDesk);
         + (sv.note ? '<div class="wa-dim">' + esc(sv.note) + '</div>' : ''), true);
     });
     on('#wa-seed-replay', () => {
-      if (!WA.playableSeed || typeof WA.playableSeed.seed !== 'function') return seedOut('开局播种不可用：module-missing（engines/playable-seed.js 缺席）', true);
+      if (!WA.playableSeed || typeof WA.playableSeed.seed !== 'function') return seedOut('开局播种不可用：模块缺席（engines/playable-seed.js 缺席）', true);
       const r = WA.playableSeed.seed({});
       if (!r || !r.ok) {
         // 「没有已安装蓝图」与「播了但被拒」是两种处置：前者先去装蓝图，后者去查拒因。
@@ -8605,13 +8605,13 @@ on('#wa-desk-show', showDesk);
     };
     { const el = $('#wa-dc-enabled');
       if (el) el.onchange = function () {
-        if (!WA.depCheck || !WA.depCheck.setSettings) return dcOut('未记录：module-missing', true);
+        if (!WA.depCheck || !WA.depCheck.setSettings) return dcOut('未记录：模块缺席', true);
         WA.depCheck.setSettings({ enabled: !!el.checked });
-        dcOut('已记录 ' + (el.checked ? 'enabled' : 'disabled（既不体检也不出计划；已读过的结论不因此失效）'), true);
+        dcOut('已记录 ' + (el.checked ? 'enabled' : '已关闭（既不体检也不出计划；已读过的结论不因此失效）'), true);
       };
     }
     on('#wa-dc-catalog', () => {
-      if (!WA.depCheck || !WA.depCheck.catalog) return dcOut('未记录：module-missing', true);
+      if (!WA.depCheck || !WA.depCheck.catalog) return dcOut('未记录：模块缺席', true);
       const c = WA.depCheck.catalog();
       dcOut('体检口径：体裁 ' + c.kinds.join('/') + '｜依赖类目 ' + c.depKinds.join('/')
         + '｜依赖状态 ' + c.depStates.join('/') + '｜总判 ' + c.verdicts.join('/') + '\n'
@@ -8635,7 +8635,7 @@ on('#wa-desk-show', showDesk);
         + ' · 人物 ' + ((pick.ids && pick.ids.people || []).length) + '）—— 按「开始体检」出报告', true);
     });
     on('#wa-dc-check', () => {
-      if (!WA.depCheck || !WA.depCheck.check) return dcOut('未记录：module-missing', true);
+      if (!WA.depCheck || !WA.depCheck.check) return dcOut('未记录：模块缺席', true);
       const pl = dcPayload();
       if (!pl.ok) return dcOut(pl.reason + '：' + pl.why, true);
       const r = WA.depCheck.check(pl.value);
@@ -8643,7 +8643,7 @@ on('#wa-desk-show', showDesk);
       dcOut('体检完成（纯读：世界与这份文件都一个字没动）\n' + dcReport(r), true);
     });
     on('#wa-dc-plan', () => {
-      if (!WA.depCheck || !WA.depCheck.prepare) return dcOut('未记录：module-missing', true);
+      if (!WA.depCheck || !WA.depCheck.prepare) return dcOut('未记录：模块缺席', true);
       const pl = dcPayload();
       if (!pl.ok) return dcOut(pl.reason + '：' + pl.why, true);
       const r = WA.depCheck.prepare(pl.value);
@@ -8657,7 +8657,7 @@ on('#wa-desk-show', showDesk);
             + (r.known && !r.known.length ? '\n本侧迁移链是空的 —— 没有任何可用的转换步骤' : '')), true);
     });
     on('#wa-dc-diag', () => {
-      if (!WA.depCheck || !WA.depCheck.diagnose) return dcOut('未记录：module-missing', true);
+      if (!WA.depCheck || !WA.depCheck.diagnose) return dcOut('未记录：模块缺席', true);
       const d = WA.depCheck.diagnose();
       const s = WA.depCheck.stat();
       const vs = d.versionSources;
@@ -8685,14 +8685,14 @@ on('#wa-desk-show', showDesk);
     const rpkVal = function (sel) { const el = $(sel); return (el && el.value !== undefined && el.value !== null) ? String(el.value).trim() : ''; };
     { const el = $('#wa-rp-enabled');
       if (el) el.onchange = function () {
-        if (!WA.rulePack || !WA.rulePack.setSettings) return rpkOut('未记录：module-missing');
+        if (!WA.rulePack || !WA.rulePack.setSettings) return rpkOut('未记录：模块缺席');
         WA.rulePack.setSettings({ enabled: !!el.checked });
-        rpkOut(el.checked ? '已记录 enabled（从此可保存 / 切换 / 导入 / 跑模板）'
-          : '已记录 disabled（已存下的包原样留在设置族里，只是保存 / 切换 / 导入 / 跑模板一并拒收）');
+        rpkOut(el.checked ? '已记录：已开启（从此可保存 / 切换 / 导入 / 跑模板）'
+          : '已记录：已关闭（已存下的包原样留在设置族里，只是保存 / 切换 / 导入 / 跑模板一并拒收）');
       };
     }
     on('#wa-rp-save', () => {
-      if (!WA.rulePack || !WA.rulePack.save) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.save) return rpkOut('未记录：模块缺席');
       const r = WA.rulePack.save(rpkVal('#wa-rp-name'), { note: rpkVal('#wa-rp-note') });
       if (!r.ok) {
         // 存不下的时候把**当前规则面**摊出来（`current`）：`empty-surface` 与「引擎不在」
@@ -8709,7 +8709,7 @@ on('#wa-desk-show', showDesk);
       rpkOut('已存包 ' + r.name + '（' + r.keys + ' 键 · 指纹 ' + r.sig + (r.replaced ? ' · 覆盖了同名旧包' : '') + '）', true);
     });
     on('#wa-rp-list', () => {
-      if (!WA.rulePack || !WA.rulePack.list) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.list) return rpkOut('未记录：模块缺席');
       const l = WA.rulePack.list();
       // 名称框里填了名字 ⇒ 顺带报**这一包的明细**（`get`）。
       //   为什么合在这里：切包与导出都以「名字」为入口，而名字对应的到底是哪一套键
@@ -8731,7 +8731,7 @@ on('#wa-desk-show', showDesk);
       }).join('；') + detail);
     });
     on('#wa-rp-apply', () => {
-      if (!WA.rulePack || !WA.rulePack.apply) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.apply) return rpkOut('未记录：模块缺席');
       const r = WA.rulePack.apply(rpkVal('#wa-rp-name'));
       if (!r.ok) return rpkOut('未切换：' + r.reason, true);
       // v2.654.0 收口：回执必须**点名状态**（「幂等跳过」），而不是描述一句过程
@@ -8744,20 +8744,20 @@ on('#wa-desk-show', showDesk);
         + (r.partial ? ' —— **部分成功**：不做「已切干净」的声明' : ''), true);
     });
     on('#wa-rp-drop', () => {
-      if (!WA.rulePack || !WA.rulePack.drop) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.drop) return rpkOut('未记录：模块缺席');
       const r = WA.rulePack.drop(rpkVal('#wa-rp-name'));
       rpkOut(r.ok ? ('已删包 ' + r.name + '（还剩 ' + r.remaining + ' 个）—— 只动包清单，世界一个字节没碰')
         : ('未删：' + r.reason), true);
     });
     on('#wa-rp-export', () => {
-      if (!WA.rulePack || !WA.rulePack.exportPack) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.exportPack) return rpkOut('未记录：模块缺席');
       const r = WA.rulePack.exportPack(rpkVal('#wa-rp-name'));
       rpkOut(r.ok ? ('导出 ' + r.name + '：' + r.keys + ' 键 · ' + r.bytes + ' 字节 · 源指纹 ' + (r.pack && r.pack.sig)
         + '\n' + r.text + '\n（纯读：导出不改任何设置）')
         : ('未导出：' + r.reason), true);
     });
     on('#wa-rp-import', () => {
-      if (!WA.rulePack || !WA.rulePack.importPack) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.importPack) return rpkOut('未记录：模块缺席');
       const r = WA.rulePack.importPack(rpkVal('#wa-rp-tpl'));
       if (!r.ok) return rpkOut('未导入：' + r.reason + (r.detail ? '（' + r.detail + '）' : '')
         + (r.hint ? '\n' + r.hint : ''), true);
@@ -8766,7 +8766,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + r.note, true);
     });
     on('#wa-rp-tpl-list', () => {
-      if (!WA.rulePack || !WA.rulePack.template) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.template) return rpkOut('未记录：模块缺席');
       const T = WA.rulePack.template.list();
       if (!T.length) return rpkOut('还没登记模板（这与「跑过了没生效」不是一回事）');
       rpkOut('模板清单：' + T.map(function (t) {
@@ -8774,7 +8774,7 @@ on('#wa-desk-show', showDesk);
       }).join('；'));
     });
     on('#wa-rp-tpl-run', () => {
-      if (!WA.rulePack || !WA.rulePack.template) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.template) return rpkOut('未记录：模块缺席');
       // 一步：先把输入框里那一坨登记成模板（全判通过才落地），再按预算跑一轮。
       //   为什么合成一步：模板是**本会话内存态**，分开两步时用户很容易只登记不跑、
       //   或跑的是上一版模板 —— 而两者在界面上长得一样。
@@ -8797,7 +8797,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + r.note, true);
     });
     on('#wa-rp-catalog', () => {
-      if (!WA.rulePack || !WA.rulePack.catalog) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.catalog) return rpkOut('未记录：模块缺席');
       const c = WA.rulePack.catalog();
       rpkOut('规则包口径（格式 v' + c.format + '）\n可进包的模块：' + c.modules.join('、')
         + '\n容量：包 ' + c.bounds.maxPacks + ' / 每包键 ' + c.bounds.maxKeys
@@ -8814,7 +8814,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + c.notes.rollback + '\n' + c.notes.compose, true);
     });
     on('#wa-rp-diag', () => {
-      if (!WA.rulePack || !WA.rulePack.diagnose) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.diagnose) return rpkOut('未记录：模块缺席');
       const d = WA.rulePack.diagnose();
       const s = WA.rulePack.stat();
       const miss = Object.keys(d.deps).filter(function (k) { return !d.deps[k]; });
@@ -8832,7 +8832,7 @@ on('#wa-desk-show', showDesk);
     // ── v2.203.0（Y8）四件事：说明 / 查冲突 / 开档定档 / 回滚栈 + 强制启用 ──────
     //   全部挂在本区块**既有**的输出口上（`#wa-rp-out`）—— 不新开页签、不新开读数区。
     on('#wa-rp-check', () => {
-      if (!WA.rulePack || !WA.rulePack.detect) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.detect) return rpkOut('未记录：模块缺席');
       const want = rpkVal('#wa-rp-name');
       const tpl = rpkVal('#wa-rp-tpl');
       // 三种比法各对应一条真源：有名字 ⇒ 包 vs 当前面；模板框里有 JSON ⇒ 导入体预检（写盘之前）；
@@ -8854,7 +8854,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + r.note, true);
     });
     on('#wa-rp-compose', () => {
-      if (!WA.rulePack || !WA.rulePack.compose) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.compose) return rpkOut('未记录：模块缺席');
       const c = WA.rulePack.compose({ pack: rpkVal('#wa-rp-name') });
       rpkOut((c.ready ? '✅ ' : '⚠ ') + c.line
         + '\n规则面：' + (c.rules.ok ? ('包「' + c.rules.pack + '」解得开' + (c.rules.absent && c.rules.absent.length ? ' · 有一类冲突判不了（' + esc(c.rules.absent.map(function (x) { return x.source; }).join('、')) + '）' : ''))
@@ -8864,14 +8864,14 @@ on('#wa-desk-show', showDesk);
         + '\n' + c.note, true);
     });
     on('#wa-rp-admit', () => {
-      if (!WA.rulePack || !WA.rulePack.admit) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.admit) return rpkOut('未记录：模块缺席');
       const a = WA.rulePack.admit(rpkVal('#wa-rp-name'));
       if (a.ok) return rpkOut('可以启用「' + a.name + '」（与当前面不冲突' + (a.comparable ? '' : '；但有一类冲突**判不了**，见诊断') + '）');
       rpkOut('不予启用「' + (a.name || '?') + '」：' + a.reason
         + (a.hint ? '\n' + esc(a.hint) : ''), true);
     });
     on('#wa-rp-force', () => {
-      if (!WA.rulePack || !WA.rulePack.apply) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.apply) return rpkOut('未记录：模块缺席');
       const r = WA.rulePack.apply(rpkVal('#wa-rp-name'), { force: true });
       if (!r.ok) return rpkOut('未切换：' + r.reason, true);
       rpkOut('已<b>强制</b>切到 ' + r.name + '：写回 ' + r.applied.length + ' 键'
@@ -8880,7 +8880,7 @@ on('#wa-desk-show', showDesk);
         + '\n回滚栈深度 ' + r.rollbackDepth + (r.historyTrimmed ? '（已满，丢了最旧一步）' : '') + ' —— 后悔了就按「回滚一步」', true);
     });
     on('#wa-rp-rollback', () => {
-      if (!WA.rulePack || !WA.rulePack.rollback) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.rollback) return rpkOut('未记录：模块缺席');
       const r = WA.rulePack.rollback({});
       if (!r.ok) return rpkOut('未回滚：' + r.reason + (r.hint ? '（' + r.hint + '）' : ''), true);
       rpkOut('已回滚到 ' + new Date(r.rolledBackTo.at).toLocaleString() + ' 那一刻（来源 ' + r.rolledBackTo.site + '）'
@@ -8893,7 +8893,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + r.note, true);
     });
     on('#wa-rp-history', () => {
-      if (!WA.rulePack || !WA.rulePack.history) return rpkOut('未记录：module-missing');
+      if (!WA.rulePack || !WA.rulePack.history) return rpkOut('未记录：模块缺席');
       const h = WA.rulePack.history();
       if (!h.depth) return rpkOut('回滚栈是空的（栈是在每次「切到这个包」时压的，存包不压）—— 这与「引擎不在」不是一回事');
       rpkOut('回滚栈：' + h.depth + ' / ' + h.cap + ' 步（自栈顶往下）\n' + h.rows.slice().reverse().map(function (x, i) {
@@ -8904,14 +8904,14 @@ on('#wa-desk-show', showDesk);
     // ── E9 世界实验室（同一页；与「三条路先看看」这条线同族）─────────────────
     { const el = $('#wa-wl-enabled');
       if (el) el.onchange = function () {
-        if (!WA.worldLab || !WA.worldLab.setSettings) return wlbOut('未记录：module-missing');
+        if (!WA.worldLab || !WA.worldLab.setSettings) return wlbOut('未记录：模块缺席');
         WA.worldLab.setSettings({ enabled: !!el.checked });
-        wlbOut(el.checked ? '已记录 enabled（可以跑实验了；实验只落在隔离副本里）'
-          : '已记录 disabled（跑实验与导出蓝图一并拒收；已跑过的读数只是内存态，本来就没落盘）');
+        wlbOut(el.checked ? '已记录：已开启（可以跑实验了；实验只落在隔离副本里）'
+          : '已记录：已关闭（跑实验与导出蓝图一并拒收；已跑过的读数只是内存态，本来就没落盘）');
       };
     }
     on('#wa-wl-run', () => {
-      if (!WA.worldLab || !WA.worldLab.run) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.run) return wlbOut('未记录：模块缺席');
       const aTxt = rpkVal('#wa-wl-a'), bTxt = rpkVal('#wa-wl-b');
       const r = WA.worldLab.run({ a: aTxt, b: bTxt });
       if (!r.ok) {
@@ -8933,22 +8933,22 @@ on('#wa-desk-show', showDesk);
         return x.cn + (x.ok ? '跑成(' + x.done + '步/拒' + x.refused + ')' : ('<b>拒收</b> ' + x.reason));
       }).join(' · ')
         + '\nlive 前 ' + r.liveBefore + ' → 后 ' + r.liveAfter
-        + ' ⇒ ' + (r.liveUnchanged ? '**零写入**（实测一致）' : '<b>live 被改动了</b>（这一栏是实测差，不是声明）')
+        + ' ⇒ ' + (r.liveUnchanged ? '**零写入**（实测一致）' : '<b>正式态被改动了</b>（这一栏是实测差，不是声明）')
         + '\n' + r.note, true);
     });
     on('#wa-wl-arms', () => {
-      if (!WA.worldLab || !WA.worldLab.arms) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.arms) return wlbOut('未记录：模块缺席');
       const r = WA.worldLab.arms();
       if (!r.ok) return wlbOut('还没跑过实验：' + r.reason + '（先按「跑三条路径」）');
       wlbOut('实验 ' + r.id + (r.stale ? ' · <b>已过期</b>（' + esc(r.staleReason) + ' —— 世界变过了，要当前结论就重跑）' : ' · 未过期')
-        + '｜live 零写 ' + (r.liveUnchanged ? '是（实测）' : '否')
+        + '｜对正式态零写 ' + (r.liveUnchanged ? '是（实测）' : '否')
         + '\n' + r.rows.map(function (x) {
           return x.cn + '：' + (x.ok ? ('步 ' + x.steps + ' · 跑成 ' + x.done + ' / 拒 ' + x.refused + ' · 副本事务 ' + x.writes + ' · 指纹 ' + (x.fingerprint ? '有' : '缺'))
             : ('<b>未跑成</b> ' + x.reason));
         }).join('\n'), true);
     });
     on('#wa-wl-diff', () => {
-      if (!WA.worldLab || !WA.worldLab.diff) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.diff) return wlbOut('未记录：模块缺席');
       const d = WA.worldLab.diff();
       if (!d.ok) return wlbOut('不做对比：' + d.reason + '\n' + (d.why || ''), true);
       const ST = { same: '相同', diff: '不同', unknown: 'unknown（读不到 —— 不冒充相同也不冒充不同）' };
@@ -8966,7 +8966,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + d.note, true);
     });
     on('#wa-wl-export', () => {
-      if (!WA.worldLab || !WA.worldLab.exportAs) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.exportAs) return wlbOut('未记录：模块缺席');
       const r = WA.worldLab.exportAs('blueprint');
       if (!r.ok) return wlbOut('未导出：' + r.reason + (r.hint ? '（' + r.hint + '）' : ''), true);
       wlbOut('已导出起点世界为蓝图：' + r.keys + ' 个顶层键'
@@ -8974,12 +8974,12 @@ on('#wa-desk-show', showDesk);
         + '\n' + r.attach + '\n' + r.note, true);
     });
     on('#wa-wl-discard', () => {
-      if (!WA.worldLab || !WA.worldLab.discard) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.discard) return wlbOut('未记录：模块缺席');
       const r = WA.worldLab.discard();
-      wlbOut((r.discarded ? '已丢弃实验 ' + r.id : '本就没有实验可丢') + ' —— ' + r.note + '（本模块没有任何一条把副本写回 live 的路径）');
+      wlbOut((r.discarded ? '已丢弃实验 ' + r.id : '本就没有实验可丢') + ' —— ' + r.note + '（本模块没有任何一条把副本写回正式态 的路径）');
     });
     on('#wa-wl-catalog', () => {
-      if (!WA.worldLab || !WA.worldLab.catalog) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.catalog) return wlbOut('未记录：模块缺席');
       const c = WA.worldLab.catalog();
       wlbOut('世界实验室口径（格式 v' + c.format + '）\n三条路径：' + c.arms.map(function (x) { return x.cn + '(' + x.id + ')'; }).join(' / ')
         + '（一步上限 ' + c.maxSteps + '）'
@@ -8989,7 +8989,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + c.notes.stale + '\n' + c.notes.noRollback + '\n' + c.notes.noRewind + '\n' + c.notes.noTimer, true);
     });
     on('#wa-wl-diag', () => {
-      if (!WA.worldLab || !WA.worldLab.diagnose) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.diagnose) return wlbOut('未记录：模块缺席');
       const d = WA.worldLab.diagnose();
       const s = WA.worldLab.stat();
       const miss = Object.keys(d.deps).filter(function (k) { return !d.deps[k]; });
@@ -8997,7 +8997,7 @@ on('#wa-desk-show', showDesk);
       const st = WA.worldLab.staleness();
       wlbOut('实验室诊断：' + (d.enabled ? '开' : '关') + '｜实验 ' + (d.hasLab ? d.labId : '无')
         + ' · 过期 ' + (d.hasLab ? (d.stale ? '<b>是</b>（' + esc(d.staleReason) + '）' : '否') : '不适用')
-        + ' · live 零写 ' + (d.liveUnchanged === null ? '不适用' : (d.liveUnchanged ? '是（实测）' : '<b>否</b>'))
+        + ' · 对正式态零写 ' + (d.liveUnchanged === null ? '不适用' : (d.liveUnchanged ? '是（实测）' : '<b>否</b>'))
         + '｜步数上限 ' + d.maxSteps
         + '\n逐臂：' + (d.arms.length ? d.arms.map(function (x) {
           return x.id + (x.ok ? '✓(步' + x.done + ')' : ('✗' + x.reason)) + (x.hasFingerprint ? '·指纹有' : '·指纹缺');
@@ -9013,7 +9013,7 @@ on('#wa-desk-show', showDesk);
     // ── v2.203.0（Y9）四件事：沙盒推进 / 结果报告 / 选择性采纳 / 拍引擎联动 ────
     //   同样挂在本区块**既有**输出口（`#wa-wl-out`）上 —— 不新开页签、不新开读数区。
     on('#wa-wl-sim', () => {
-      if (!WA.worldLab || !WA.worldLab.simulate) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.simulate) return wlbOut('未记录：模块缺席');
       const n = Number(rpkVal('#wa-wl-rounds'));
       const r = WA.worldLab.simulate({ rounds: (isFinite(n) && n > 0) ? n : undefined });
       if (!r.ok) return wlbOut('未推演：' + r.reason + (r.hint ? '（' + esc(r.hint) + '）' : ''), true);
@@ -9023,11 +9023,11 @@ on('#wa-desk-show', showDesk);
           return '#' + x.n + (x.changed === null ? '✗' + x.reason : ('变' + x.changed + '/过期' + x.expired + (x.diffs ? '·差' + x.diffs : '')));
         }).join(' ')
         + '\nlive 前 ' + r.liveBefore + ' → 后 ' + r.liveAfter
-        + ' ⇒ ' + (r.liveUnchanged ? '**零写入**（实测一致）' : '<b>live 被改动了</b>（这一栏是实测差，不是声明）')
+        + ' ⇒ ' + (r.liveUnchanged ? '**零写入**（实测一致）' : '<b>正式态被改动了</b>（这一栏是实测差，不是声明）')
         + '\n' + r.note, true);
     });
     on('#wa-wl-report', () => {
-      if (!WA.worldLab || !WA.worldLab.report) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.report) return wlbOut('未记录：模块缺席');
       const r = WA.worldLab.report({});
       if (!r.ok) return wlbOut('还没跑过沙盒推进：' + r.reason + '（先按「沙盒推进」）');
       wlbOut('报告 ' + r.id + '（' + r.rounds + ' 轮 · 原因 ' + r.causeTotal + ' 条'
@@ -9041,7 +9041,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + r.note, true);
     });
     on('#wa-wl-adopt', () => {
-      if (!WA.worldLab || !WA.worldLab.adopt) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.adopt) return wlbOut('未记录：模块缺席');
       const n = Number(rpkVal('#wa-wl-index'));
       const r = WA.worldLab.adopt({ index: (isFinite(n) ? Math.floor(n) : 0) });
       if (!r.ok) {
@@ -9055,7 +9055,7 @@ on('#wa-desk-show', showDesk);
         + '\n' + r.note, true);
     });
     on('#wa-wl-adapters', () => {
-      if (!WA.worldLab || !WA.worldLab.adapterTable) return wlbOut('未记录:module-missing');
+      if (!WA.worldLab || !WA.worldLab.adapterTable) return wlbOut('未记录:模块缺席');
       const t = WA.worldLab.adapterTable({});
       if (!t.ok) return wlbOut('未判定:' + t.reason, true);
       wlbOut('适配器表 ' + t.counts.total + ' 类 · 顺序 ' + t.order.join(' → ')
@@ -9065,14 +9065,14 @@ on('#wa-desk-show', showDesk);
           return '· ' + r.order + ' ' + r.label + '(' + r.engine + '.' + r.member + ') → <b>' + r.handling + '</b>'
             + '\n    判据 ' + esc(r.handlingWhy)
             + (r.outReason ? ' [来源答:' + esc(r.outReason) + ']' : '')
-            + '\n    实测 副本写 ' + r.writes + ' · 直调store ' + r.directWrites + ' · 副本读 ' + r.reads
-            + ' · live零写 ' + (r.liveSame === null ? '不适用' : (r.liveSame ? '是' : '<b>否</b>'))
+            + '\n    实测 副本写 ' + r.writes + ' · 直调存储 ' + r.directWrites + ' · 副本读 ' + r.reads
+            + ' · 对正式态零写 ' + (r.liveSame === null ? '不适用' : (r.liveSame ? '是' : '<b>否</b>'))
             + (r.cfgRestored === false ? ' · <b>临时开关未还原</b>' : '');
         }).join('\n')
         + '\n' + t.scope + '\n' + t.note, true);
     });
     on('#wa-wl-advance', () => {
-      if (!WA.worldLab || !WA.worldLab.advance) return wlbOut('未记录:module-missing');
+      if (!WA.worldLab || !WA.worldLab.advance) return wlbOut('未记录:模块缺席');
       const n = Number(rpkVal('#wa-wl-advrounds'));
       const r = WA.worldLab.advance({ rounds: (isFinite(n) && n > 0) ? n : undefined });
       if (!r.ok) return wlbOut('未推进:' + r.reason + (r.hint ? '(' + esc(r.hint) + ')' : ''), true);
@@ -9082,7 +9082,7 @@ on('#wa-desk-show', showDesk);
         + (r.skipped.length ? '\n未进计划:' + r.skipped.map(function (x) { return x.key + '(' + x.handling + ')'; }).join('、') : '')
         + '\n逐轮:' + r.rows.map(function (x) { return '#' + x.n + '步' + x.steps + '/变' + x.changed; }).join(' ')
         + '\nlive 前 ' + r.liveBefore + ' → 后 ' + r.liveAfter
-        + ' ⇒ ' + (r.liveUnchanged ? '**零写入**(实测一致)' : '<b>live 被改动了</b>(实测差)')
+        + ' ⇒ ' + (r.liveUnchanged ? '**零写入**(实测一致)' : '<b>正式态被改动了</b>(实测差)')
         + (r.seedAsked !== null ? '\n种子 你要 ' + r.seedAsked + ' · 前 ' + r.seedBefore + ' → 后 ' + r.seedAfter
             + ' ⇒ ' + (r.seedUnchanged ? '推进没换种子(可重放)' : '<b>种子被换了</b>') : '')
         + (r.multi ? '\n多种子 ' + r.multi.runs + ' 次 · 不同结果 ' + r.multi.distinct + ' 种 · '
@@ -9091,7 +9091,7 @@ on('#wa-desk-show', showDesk);
     });
 
     on('#wa-wl-beats', () => {
-      if (!WA.worldLab || !WA.worldLab.beats) return wlbOut('未记录：module-missing');
+      if (!WA.worldLab || !WA.worldLab.beats) return wlbOut('未记录：模块缺席');
       const r = WA.worldLab.beats({ ahead: 4 });
       if (!r.ok) return wlbOut('未推演：' + r.reason + (r.hint ? '（' + esc(r.hint) + '）' : ''), true);
       wlbOut('拍引擎推演：模式 <b>' + r.mode + '</b> · 往前 ' + r.ahead + ' 拍'
@@ -10867,10 +10867,10 @@ on('#wa-desk-show', showDesk);
     //   wa-bp-enabled 范式）。读面渲染初值，写面落模块设置键；module-missing 如实报，不猜。
     { const el = $('#wa-dp-enabled');
       if (el) el.onchange = function () {
-        if (!WA.diplomacy || !WA.diplomacy.setSettings) return dpOut('未记录：module-missing', true);
+        if (!WA.diplomacy || !WA.diplomacy.setSettings) return dpOut('未记录：模块缺席', true);
         WA.diplomacy.setSettings({ enabled: !!el.checked });
-        dpOut('已记录 ' + (el.checked ? 'enabled（提案 / 答复 / 签约 / 履约链恢复可用；注入源「外交事实」随总开关出正文）'
-          : 'disabled（pairs 与 proposals 仍留在存档里，只是不再提案、不再签约、不再注入）'), true);
+        dpOut('已记录 ' + (el.checked ? '已开启（提案 / 答复 / 签约 / 履约链恢复可用；注入源「外交事实」随总开关出正文）'
+          : '已关闭（pairs 与 proposals 仍留在存档里，只是不再提案、不再签约、不再注入）'), true);
       };
     }
     const dpWhy = function (r) {
@@ -10955,9 +10955,9 @@ on('#wa-desk-show', showDesk);
     const agOut = function (text) { panelEl.dataset.agOut = text; const o = $('#wa-ag-out'); if (o) o.textContent = text; };
     { const el = $('#wa-ag-enabled');
       if (el) el.onchange = function () {
-        if (!WA.agency || !WA.agency.setSettings) return agOut('未记录：module-missing', true);
+        if (!WA.agency || !WA.agency.setSettings) return agOut('未记录：模块缺席', true);
         WA.agency.setSettings({ enabled: !!el.checked });
-        agOut('已记录 ' + (el.checked ? 'enabled（调度 / 回执链恢复可用；注入源「行动调度」随总开关出正文）' : 'disabled（调度 / 回执链暂停；注入源「行动调度」不出正文）'));
+        agOut('已记录 ' + (el.checked ? '已开启（调度 / 回执链恢复可用；注入源「行动调度」随总开关出正文）' : '已关闭（调度 / 回执链暂停；注入源「行动调度」不出正文）'));
       };
     }
     on('#wa-ag-schedule', () => {
@@ -10988,7 +10988,7 @@ on('#wa-desk-show', showDesk);
     const frOut = function (text) { panelEl.dataset.frOut = text; const o = $('#wa-fr-out'); if (o) o.textContent = text; };
     on('#wa-fr-enabled', () => {
     // v2.173.0（TX4b）：on() 是 onclick 接线，三参形态会把 onclick 赋成字符串
-        if (!WA.freight || !WA.freight.setSettings) return frOut('未记录：module-missing');
+        if (!WA.freight || !WA.freight.setSettings) return frOut('未记录：模块缺席');
         // v2.137.0 实机点击面实测：同一页里先点导航控件会切页并重渲染，随后点到的是**已脱树**的旧控件，
         //   处理器读的仍是「本页字段」⇒ 直接读 null 会抛 TypeError（未捕获，是实机缺陷不是测试瑕疵）。
         //   读不到字段就如实不落设置：宁可这一下不生效，也不替世界伪造一个 enabled=false。
@@ -11095,7 +11095,7 @@ on('#wa-desk-show', showDesk);
       const js = function (r) { try { return JSON.stringify(r); } catch (e) { return String(r); } };
       // ── TX4 剧情选择点 ──
       sw('#wa-sc-enabled', function () {
-        if (!WA.storyChoice) return out('#wa-sc-out', '未记录：module-missing');
+        if (!WA.storyChoice) return out('#wa-sc-out', '未记录：模块缺席');
         WA.storyChoice.setSettings({ enabled: !!(this.checked) });
         out('#wa-sc-out', '已记录 ' + (this.checked ? 'enabled' : 'disabled'));
       });
@@ -11103,7 +11103,7 @@ on('#wa-desk-show', showDesk);
       //   与剧情选择同款形态：开关走模块自己的 setSettings（单一真源是 __settingsRegs），
       //   容量走同一口；两个只读按钮只转述窗口自己的读数，不重算世界事实。
       sw('#wa-sw-enabled', function () {
-        if (!WA.storyWindow) return out('#wa-sw-out', '未记录：module-missing');
+        if (!WA.storyWindow) return out('#wa-sw-out', '未记录：模块缺席');
         WA.storyWindow.setSettings({ enabled: !!(this.checked) });
         out('#wa-sw-out', '已记录 ' + (this.checked ? 'enabled' : 'disabled'));
       });
@@ -11120,7 +11120,7 @@ on('#wa-desk-show', showDesk);
         };
       });
       act('#wa-sw-view', function () {
-        if (!WA.storyWindow) return out('#wa-sw-out', '未记录：module-missing');
+        if (!WA.storyWindow) return out('#wa-sw-out', '未记录：模块缺席');
         const cur = WA.storyWindow.current();
         if (!cur) return out('#wa-sw-out', '还没有窗口（正文推进后才会开一个）');
         const ph = (cur.choiceOutcome && cur.choiceOutcome.phase) || '未介入';
@@ -11129,7 +11129,7 @@ on('#wa-desk-show', showDesk);
           + (cur.responseCount ? ' · 按过但没成 ' + cur.responseCount + ' 次' : ''));
       });
       act('#wa-sw-evidence', function () {
-        if (!WA.storyWindow) return out('#wa-sw-out', '未记录：module-missing');
+        if (!WA.storyWindow) return out('#wa-sw-out', '未记录：模块缺席');
         const ev = WA.storyWindow.evidence();
         const part = function (label, g) {
           return label + '：' + g.verdict + (g.reasons && g.reasons.length ? '（' + g.reasons.join('；') + '）' : '');
@@ -11167,7 +11167,7 @@ on('#wa-desk-show', showDesk);
       });
       // ── TX6 委托履约 ──
       sw('#wa-cm-enabled', function () {
-        if (!WA.commission) return out('#wa-cm-out', '未记录：module-missing');
+        if (!WA.commission) return out('#wa-cm-out', '未记录：模块缺席');
         WA.commission.setSettings({ enabled: !!(this.checked) });
         out('#wa-cm-out', '已记录 ' + (this.checked ? 'enabled' : 'disabled'));
       });
@@ -11215,7 +11215,7 @@ on('#wa-desk-show', showDesk);
       // ── TX7 线索调查 ──
       //   前缀是 wa-inv-* 而非 wa-iv-*：后者被 v2.150.0 的注入价值榜单占用（同一个 id 空间）。
       sw('#wa-inv-enabled', function () {
-        if (!WA.investigation) return out('#wa-inv-out', '未记录：module-missing');
+        if (!WA.investigation) return out('#wa-inv-out', '未记录：模块缺席');
         WA.investigation.setSettings({ enabled: !!(this.checked) });
         out('#wa-inv-out', '已记录 ' + (this.checked ? 'enabled' : 'disabled'));
       });
@@ -11260,7 +11260,7 @@ on('#wa-desk-show', showDesk);
       });
       // ── TX8 灾后余波 ──
       sw('#wa-af-enabled', function () {
-        if (!WA.aftermath) return out('#wa-af-out', '未记录：module-missing');
+        if (!WA.aftermath) return out('#wa-af-out', '未记录：模块缺席');
         WA.aftermath.setSettings({ enabled: !!(this.checked) });
         out('#wa-af-out', '已记录 ' + (this.checked ? 'enabled' : 'disabled'));
       });
@@ -11306,7 +11306,7 @@ on('#wa-desk-show', showDesk);
       });
       // ── TX9 运营项目 ──
       sw('#wa-ops-enabled', function () {
-        if (!WA.operations) return out('#wa-ops-out', '未记录：module-missing');
+        if (!WA.operations) return out('#wa-ops-out', '未记录：模块缺席');
         WA.operations.setSettings({ enabled: !!(this.checked) });
         out('#wa-ops-out', '已记录 ' + (this.checked ? 'enabled' : 'disabled'));
       });
@@ -11576,12 +11576,12 @@ on('#wa-desk-show', showDesk);
       };
       const ckCfg = $('#wa-ck-enabled');
       if (ckCfg) ckCfg.onchange = function () {
-        if (!WA.checkpoints || !WA.checkpoints.setSettings) return ckOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.checkpoints || !WA.checkpoints.setSettings) return ckOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         WA.checkpoints.setSettings({ enabled: !!ckCfg.checked });
         // 自动档的开关**不是**这个总开关（是 autoEvery）—— 关掉它不等于关掉自动快照，
         //   这句话必须当场说出来，否则用户会以为「关了它就什么都不存了」。
         const st = WA.checkpoints.getSettings();
-        ckOut('<div class="wa-log wa-log-info">已记录 ' + (ckCfg.checked ? 'enabled' : 'disabled（保存 / 载入 / 分叉一并拒收）')
+        ckOut('<div class="wa-log wa-log-info">已记录 ' + (ckCfg.checked ? 'enabled' : '已关闭（保存 / 载入 / 分叉一并拒收）')
           + '。注意：自动快照的开关是「节奏」(autoEvery)，此刻为 '
           + (st.autoEvery > 0 ? ('每 ' + st.autoEvery + ' 轮一份 —— 它**不受**本开关管辖') : '关') + '。</div>');
       };
@@ -11814,9 +11814,9 @@ on('#wa-desk-show', showDesk);
       };
       const slCfg = $('#wa-sl-enabled');
       if (slCfg) slCfg.onchange = function () {
-        if (!WA.storyLoop || !WA.storyLoop.setSettings) return slOut('<div class="wa-log wa-log-err">未记录:module-missing</div>');
+        if (!WA.storyLoop || !WA.storyLoop.setSettings) return slOut('<div class="wa-log wa-log-err">未记录:模块缺席</div>');
         WA.storyLoop.setSettings({ enabled: !!slCfg.checked });
-        slOut('<div class="wa-log wa-log-info">已记录 ' + (slCfg.checked ? 'enabled' : 'disabled(五个口一并拒收)') + '</div>');
+        slOut('<div class="wa-log wa-log-info">已记录 ' + (slCfg.checked ? 'enabled' : '已关闭(五个口一并拒收)') + '</div>');
       };
       on('#wa-sl-contracts', () => {
         if (!WA.storyLoop || !WA.storyLoop.contracts) return slOut('<div class="wa-log wa-log-err">未加载</div>');
@@ -11899,9 +11899,9 @@ on('#wa-desk-show', showDesk);
       };
       const rtCfg = $('#wa-rt-enabled');
       if (rtCfg) rtCfg.onchange = function () {
-        if (!WA.retrieval || !WA.retrieval.setSettings) return rtOut('<div class="wa-log wa-log-err">未记录:module-missing</div>');
+        if (!WA.retrieval || !WA.retrieval.setSettings) return rtOut('<div class="wa-log wa-log-err">未记录:模块缺席</div>');
         WA.retrieval.setSettings({ enabled: !!rtCfg.checked });
-        rtOut('<div class="wa-log wa-log-info">已记录 ' + (rtCfg.checked ? 'enabled' : 'disabled(buildBlock 返回空串)') + '</div>');
+        rtOut('<div class="wa-log wa-log-info">已记录 ' + (rtCfg.checked ? 'enabled' : '已关闭(buildBlock 返回空串)') + '</div>');
       };
       on('#wa-rt-contracts', () => {
         if (!WA.retrieval || !WA.retrieval.contracts) return rtOut('<div class="wa-log wa-log-err">未加载</div>');
@@ -12016,9 +12016,9 @@ on('#wa-desk-show', showDesk);
       };
       const bdCfg = $('#wa-bd-enabled');
       if (bdCfg) bdCfg.onchange = function () {
-        if (!WA.branchDiff || !WA.branchDiff.setSettings) return bdOut('<div class="wa-log wa-log-err">未记录:module-missing</div>');
+        if (!WA.branchDiff || !WA.branchDiff.setSettings) return bdOut('<div class="wa-log wa-log-err">未记录:模块缺席</div>');
         WA.branchDiff.setSettings({ enabled: !!bdCfg.checked });
-        bdOut('<div class="wa-log wa-log-info">已记录 ' + (bdCfg.checked ? 'enabled' : 'disabled(三个口一并拒收)') + '</div>');
+        bdOut('<div class="wa-log wa-log-info">已记录 ' + (bdCfg.checked ? 'enabled' : '已关闭(三个口一并拒收)') + '</div>');
       };
       const bdHist = $('#wa-bd-history');
       if (bdHist) bdHist.onchange = function () {
@@ -12100,7 +12100,7 @@ on('#wa-desk-show', showDesk);
         + '><b>' + atEsc(a) + '</b>' + (b ? '<div class="wa-dim">' + atEsc(b) + '</div>' : '') + '</div>';
       const atWhy = (r) => ((r && r.reason) || '?') + (r && r.source ? '（来源 ' + r.source + '）' : '');
       on('#wa-at-enabled', () => {
-        if (!WA.atlas) return atOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.atlas) return atOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         const el = $('#wa-at-enabled');
         WA.atlas.setSettings({ enabled: !!el.checked });
         renderBody();
@@ -12161,7 +12161,7 @@ on('#wa-desk-show', showDesk);
           + (r.facts.length ? r.facts.slice(0, 8).map(function (f) {
             return atRow('［事实］' + f.a + ' — ' + f.b, f.stateLabel + (f.treaty ? '　有生效条款' : '　无生效条款'));
           }).join('') : '')
-          + (r.gaps.length ? '<div class="wa-dim">未知对 ' + r.gaps.length + ' 个（仅派生、外交表无成对条目 —— <b>unknown ≠ 中立</b>）：'
+          + (r.gaps.length ? '<div class="wa-dim">未知对 ' + r.gaps.length + ' 个（仅派生、外交表无成对条目 —— <b>「未知」≠ 中立</b>）：'
             + atEsc(r.gaps.slice(0, 4).map(function (g) { return g.a + '—' + g.b; }).join('、')) + '</div>' : ''));
       });
       on('#wa-at-unplaced', () => {
@@ -12533,7 +12533,7 @@ on('#wa-desk-show', showDesk);
           + '</div>');
         return;
       }
-      if (r.outcome === 'empty') { auditOut('<div class="wa-item"><b>带外核对</b>：卷里一条都没有（empty）——「空卷」不等于「核过且一致」，本口不把它算作通过。</div>'); return; }
+      if (r.outcome === 'empty') { auditOut('<div class="wa-item"><b>带外核对</b>：卷里一条都没有（空）——「空卷」不等于「核过且一致」，本口不把它算作通过。</div>'); return; }
       const seqLine = r.seqOk ? '序号链完整（' + r.entries + ' 条逐条 +1，无跳号）'
         : '<b>序号链断了</b> ' + (r.seqBroken || []).length + ' 处（首处第 ' + ((r.seqBroken || [{}])[0].at | 0) + ' 条：期望 seq=' + ((r.seqBroken || [{}])[0].want) + '，实为 ' + esc(String((r.seqBroken || [{}])[0].got)) + '）'
           + '——这卷被改过，或由别的东西拼出来';
@@ -12803,7 +12803,7 @@ on('#wa-desk-show', showDesk);
       const out = $('#wa-diag-out'); if (!out || !WA.floorSettle) return;
       try {
         const rows = WA.floorSettle.list().filter(function (r) { return r.state === 'live'; });
-        if (!rows.length) { out.innerHTML = '<div class="wa-log wa-log-warn">没有可退的记账（live 为 0）</div>'; return; }
+        if (!rows.length) { out.innerHTML = '<div class="wa-log wa-log-warn">没有可退的记账（正式态为 0）</div>'; return; }
         const r = WA.floorSettle.rollback(rows[rows.length - 1].floor);
         out.innerHTML = '<div class="wa-log wa-log-' + (r.ok ? 'info' : 'warn') + '">'
           + (r.ok ? '✓ 已退回第 ' + esc(String(r.floor)) + ' 楼：' + esc(String(r.restored)) + ' 键'
@@ -12817,7 +12817,7 @@ on('#wa-desk-show', showDesk);
       try {
         WA.floorSettle.setSettings({ enabled: !!fstOn.checked });
         if (out) out.innerHTML = '<div class="wa-log wa-log-info">✓ 楼层结算记账已' + (fstOn.checked ? '启用' : '关闭')
-          + '（关闭后轮边界一律拒收 disabled：不记也不退）</div>';
+          + '（关闭后轮边界一律拒收：不记也不退）</div>';
       } catch (e) { if (out) out.textContent = '切换失败：' + (e && e.message); }
     };
     const fstFrom = $('#wa-fst-from');
@@ -12825,7 +12825,7 @@ on('#wa-desk-show', showDesk);
       const out = $('#wa-diag-out'); if (!out || !WA.floorSettle) return;
       try {
         const rows = WA.floorSettle.list().filter(function (r) { return r.state === 'live'; });
-        if (!rows.length) { out.innerHTML = '<div class="wa-log wa-log-warn">没有可退的记账（live 为 0）</div>'; return; }
+        if (!rows.length) { out.innerHTML = '<div class="wa-log wa-log-warn">没有可退的记账（正式态为 0）</div>'; return; }
         // 「从该楼起全退」默认作用于最近一笔：面板不替用户猜「哪一楼算起点」，
         //   要退更早的一段请先点「看范围」确认后面还有几楼。
         const r = WA.floorSettle.rollbackFrom(rows[rows.length - 1].floor);
@@ -12959,7 +12959,7 @@ on('#wa-desk-show', showDesk);
             + '<br><span class="wa-dim">' + esc(x.duty) + ' · ' + esc(x.detail) + '（凭 ' + esc(x.evidence) + '）</span></div>';
         }).join('');
         html += '<div class="wa-dim">' + esc(WA.interop.summaryText())
-          + ' —— 「探不出」（unknown）与「它不在」（absent）处置相反，故分列不合并。</div>';
+          + ' —— 「探不出」（未知）与「它不在」（缺失）处置相反，故分列不合并。</div>';
         out.innerHTML = html;
       } catch (e) { out.textContent = '互操作面读取失败：' + (e && e.message); }
     };
@@ -13922,7 +13922,7 @@ on('#wa-desk-show', showDesk);
     //   阈值/上限走**同一个写口** setSettings（settingsBus.saveOrThrow：写后读回校验、失败分桶），
     //   故这里按返回的 r.ok 如实报「未落盘」——不吞掉写失败（吞了就成了「点了像成功」）。
     const ivWrite = function (patch) {
-      if (!WA.injectValue || !WA.injectValue.setSettings) return '未落盘：module-missing';
+      if (!WA.injectValue || !WA.injectValue.setSettings) return '未落盘：模块缺席';
       let r = null;
       try { r = WA.injectValue.setSettings(patch); } catch (e) { return '未落盘：' + String((e && e.message) || e); }
       if (!r || r.ok !== true) return '未落盘：' + ((r && r.reason) || 'write-failed');
@@ -14355,7 +14355,7 @@ on('#wa-desk-show', showDesk);
       const capWhy = function (reason) {
         const M = {
           disabled: '这一面关着（上面的开关打开后才有清点）',
-          'no-store': '读不到 store —— 这一栏此刻无从计算',
+          'no-store': '读不到存储 —— 这一栏此刻无从计算',
           'not-found': '点名的那一项不在册',
           'bad-value': '参数越界（不静默夹住）'
         };
@@ -14363,9 +14363,9 @@ on('#wa-desk-show', showDesk);
       };
       const capCfg = $('#wa-cap-enabled');
       if (capCfg) capCfg.onchange = function () {
-        if (!WA.capacityAudit || !WA.capacityAudit.setSettings) return capOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.capacityAudit || !WA.capacityAudit.setSettings) return capOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         WA.capacityAudit.setSettings({ enabled: !!capCfg.checked });
-        capOut('<div class="wa-log wa-log-info">已记录 ' + (capCfg.checked ? 'enabled（四栏恢复可用）' : 'disabled（四栏一并拒收）') + '</div>');
+        capOut('<div class="wa-log wa-log-info">已记录 ' + (capCfg.checked ? '已开启（四栏恢复可用）' : '已关闭（四栏一并拒收）') + '</div>');
       };
       on('#wa-cap-oblig', () => {
         if (!WA.capacityAudit) return capOut('<div class="wa-log wa-log-err">存储压力面未加载</div>');
@@ -14453,7 +14453,7 @@ on('#wa-desk-show', showDesk);
       const pblWhy = function (reason) {
         const M = {
           disabled: '这一面关着（上面的开关打开后才有读数）',
-          'no-store': '读不到 store —— 档位无从判定',
+          'no-store': '读不到存储 —— 档位无从判定',
           'no-bytes': '现场字节读数取不到（既无 saveStat 也无 sizeAudit）—— 如实报「判不出」，不默认成小局',
           'no-perf-trace': 'perf-trace 缺席 —— 预算表无从冻结（本模块不自带副本：自带副本就是第二本账）'
         };
@@ -14461,9 +14461,9 @@ on('#wa-desk-show', showDesk);
       };
       const pblCfg = $('#wa-pbl-enabled');
       if (pblCfg) pblCfg.onchange = function () {
-        if (!WA.perfBaseline || !WA.perfBaseline.setSettings) return pblOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.perfBaseline || !WA.perfBaseline.setSettings) return pblOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         WA.perfBaseline.setSettings({ enabled: !!pblCfg.checked });
-        pblOut('<div class="wa-log wa-log-info">已记录 ' + (pblCfg.checked ? 'enabled（四钮恢复可用）' : 'disabled（四钮一并拒收）') + '</div>');
+        pblOut('<div class="wa-log wa-log-info">已记录 ' + (pblCfg.checked ? '已开启（四钮恢复可用）' : '已关闭（四钮一并拒收）') + '</div>');
       };
       on('#wa-pbl-bands', () => {
         if (!WA.perfBaseline) return pblOut('<div class="wa-log wa-log-err">性能基线面未加载</div>');
@@ -14634,7 +14634,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       });
       const caSum = $('#wa-ca-summary');
       if (caSum) caSum.onchange = function () {
-        if (!WA.capabilityAudit || !WA.capabilityAudit.setSettings) return ctOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.capabilityAudit || !WA.capabilityAudit.setSettings) return ctOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         const r = WA.capabilityAudit.setSettings({ showSummary: !!caSum.checked });
         ctOut('<div class="wa-log wa-log-' + (r && r.ok === false ? 'warn' : 'info') + '">' + (r && r.ok === false
           ? '未记录：' + esc(ctWhy(r.reason))
@@ -14680,7 +14680,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       const whWhy = function (reason) {
         const M = {
           disabled: '这一面关着（上面的开关打开后才有摘要）',
-          'no-store': '读不到 store —— 这一栏此刻无从计算'
+          'no-store': '读不到存储 —— 这一栏此刻无从计算'
         };
         return M[reason] || ('拒收：' + String(reason || '?'));
       };
@@ -14697,9 +14697,9 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       };
       const whCfg = $('#wa-wh-enabled');
       if (whCfg) whCfg.onchange = function () {
-        if (!WA.worldHealth || !WA.worldHealth.setSettings) return whOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.worldHealth || !WA.worldHealth.setSettings) return whOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         WA.worldHealth.setSettings({ enabled: !!whCfg.checked });
-        whOut('<div class="wa-log wa-log-info">已记录 ' + (whCfg.checked ? 'enabled（摘要与下钻恢复可用）' : 'disabled（摘要与下钻一并拒收 —— 读数会一直空，这与「无事可办」不是一回事）') + '</div>');
+        whOut('<div class="wa-log wa-log-info">已记录 ' + (whCfg.checked ? '已开启（摘要与下钻恢复可用）' : '已关闭（摘要与下钻一并拒收 —— 读数会一直空，这与「无事可办」不是一回事）') + '</div>');
       };
       on('#wa-wh-view', () => {
         if (!WA.worldHealth) return whOut('<div class="wa-log wa-log-err">世界健康中心未加载</div>');
@@ -14767,9 +14767,9 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       });
       const agCfg = $('#wa-wh-ag-enabled');
       if (agCfg) agCfg.onchange = function () {
-        if (!WA.agenda || !WA.agenda.setSettings) return agOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.agenda || !WA.agenda.setSettings) return agOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         WA.agenda.setSettings({ enabled: !!agCfg.checked });
-        agOut('<div class="wa-log wa-log-info">已记录 ' + (agCfg.checked ? 'enabled' : 'disabled（日程整表拒收）') + '</div>');
+        agOut('<div class="wa-log wa-log-info">已记录 ' + (agCfg.checked ? 'enabled' : '已关闭（日程整表拒收）') + '</div>');
       };
       on('#wa-wh-ag-view', () => {
         if (!WA.agenda) return agOut('<div class="wa-log wa-log-err">世界日程未加载</div>');
@@ -15015,14 +15015,14 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       });
       const cvOut = function (html) { const o = $('#wa-wh-cv-out'); if (o) o.innerHTML = html; };
       const cvWhy = function (reason) {
-        const M = { disabled: '这一面关着（上面的开关打开后才有纪事）', 'no-store': '读不到 store —— 这一栏此刻无从计算' };
+        const M = { disabled: '这一面关着（上面的开关打开后才有纪事）', 'no-store': '读不到存储 —— 这一栏此刻无从计算' };
         return M[reason] || ('拒收：' + String(reason || '?'));
       };
       const cvCfg = $('#wa-wh-cv-enabled');
       if (cvCfg) cvCfg.onchange = function () {
-        if (!WA.chronicleView || !WA.chronicleView.setSettings) return cvOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.chronicleView || !WA.chronicleView.setSettings) return cvOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         WA.chronicleView.setSettings({ enabled: !!cvCfg.checked });
-        cvOut('<div class="wa-log wa-log-info">已记录 ' + (cvCfg.checked ? 'enabled' : 'disabled（纪事视图一并拒收）') + '</div>');
+        cvOut('<div class="wa-log wa-log-info">已记录 ' + (cvCfg.checked ? 'enabled' : '已关闭（纪事视图一并拒收）') + '</div>');
       };
       on('#wa-wh-cv-view', () => {
         if (!WA.chronicleView) return cvOut('<div class="wa-log wa-log-err">世界纪事未加载</div>');
@@ -15097,15 +15097,15 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
         if (r.allClear) {
           return '<span class="wa-dim">（读过、此刻没有待办）</span>'
             + (r.emptyReported === 0
-              ? '<span class="wa-dim">（注意：来源未申报 empty ⇒ 「都办完了」与「从来没有数据」此刻<b>不可区分</b>）</span>' : '');
+              ? '<span class="wa-dim">（注意：来源未申报「空」 ⇒ 「都办完了」与「从来没有数据」此刻<b>不可区分</b>）</span>' : '');
         }
         return '';
       };
       const pcCfg = $('#wa-pc-enabled');
       if (pcCfg) pcCfg.onchange = function () {
-        if (!WA.pendingCenter || !WA.pendingCenter.setSettings) return pcOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.pendingCenter || !WA.pendingCenter.setSettings) return pcOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         WA.pendingCenter.setSettings({ enabled: !!pcCfg.checked });
-        pcOut('<div class="wa-log wa-log-info">已记录 ' + (pcCfg.checked ? 'enabled（事项列表与下钻恢复可用）' : 'disabled（事项列表与下钻一并拒收 —— 读数会一直空，这与「没有待办」不是一回事）') + '</div>');
+        pcOut('<div class="wa-log wa-log-info">已记录 ' + (pcCfg.checked ? '已开启（事项列表与下钻恢复可用）' : '已关闭（事项列表与下钻一并拒收 —— 读数会一直空，这与「没有待办」不是一回事）') + '</div>');
       };
       const pcRow = function (x) {
         return '<div class="wa-item"><b>' + esc(x.title || '(无描述)') + '</b> <span class="wa-dim">' + esc(x.kind) + '</span>'
@@ -15191,7 +15191,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
         const d = WA.pendingCenter.diagnose();
         pcOut('<div class="wa-log wa-log-' + (d.closedLoop ? 'info' : 'warn') + '">自证面：闭环 ' + (d.closedLoop ? '✓' : '✗')
           + '　版本 ' + esc(d.version) + '　来源 ' + d.sourceCount + ' 个</div>'
-          + '<div class="wa-item">empty 申报面：' + d.emptyReporterCount + ' / ' + d.liveSources
+          + '<div class="wa-item">空申报面：' + d.emptyReporterCount + ' / ' + d.liveSources
           + '（为 0 ⇒ 「有源但没数据」这一态<b>亮不了</b>，不是「从没出过」）</div>'
           + Object.keys(d.checks).map(function (k) {
             return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<span class="wa-dim">缺席</span>') + '</div>';
@@ -15207,7 +15207,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       const cpWhy = function (reason) {
         const M = {
           disabled: '战役层关着（先打开上面的开关）',
-          'store-absent': 'store 不在场 —— 没有可落盘的进度面',
+          'store-absent': '存储不在场 —— 没有可落盘的进度面',
           'no-scene': '还没开局（先选场景 id 再点开局）',
           'unknown-scene': '未知场景 id —— 本模块不兜底，请用蓝图里真实存在的 id',
           'blueprint-absent': '蓝图模块缺席 ⇒ 拿不到场景模板（本模块不兜底模板）',
@@ -15219,7 +15219,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
         return M[reason] || ('拒收：' + String(reason || '?'));
       };
       on('#wa-cp-enabled', () => {
-        if (!WA.campaign) return cpOut('<div class="wa-log wa-log-err">未记录：module-missing</div>');
+        if (!WA.campaign) return cpOut('<div class="wa-log wa-log-err">未记录：模块缺席</div>');
         const el = $('#wa-cp-enabled');
         // v2.620.0（V34 收口）：体检卡上的「去哪看」会切页重绘，旧页控件被点到时 el 可能已离树。
         //   此时没有可写的值面 —— 直接返回，不抛（控件离树 ⇒ 用户点不到，不该是异常）。
@@ -16053,7 +16053,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
           : '<span class="wa-dim">中心关着 ⇒ 该旗标不成立</span>') + '</div>'
         + '<div class="wa-item">③ allClear（读过且此刻没有待办）：'
         + (r ? f(r.allClear, '是', '否') + '　条目 ' + esc(String((r.rows || []).length)) : '<span class="wa-dim">中心关着 ⇒ 该旗标不成立</span>') + '</div>'
-        + (d ? '<div class="wa-item">empty 申报面：在场源 ' + esc(String(d.liveSources)) + ' / 申报 empty 的 '
+        + (d ? '<div class="wa-item">空申报面：在场源 ' + esc(String(d.liveSources)) + ' / 申报「空」 的 '
           + esc(String(d.emptyReporterCount)) + ' ⇒ emptyAll 这盏灯<b>' + (d.emptyAllReachable ? '可亮' : '不可亮（无人申报）')
           + '</b>　' + (d.emptyAllReachable ? '' : '<span class="wa-dim">' + esc(String(d.note || '')) + '</span>') + '</div>'
           : '<div class="wa-dim">诊断口不可用（<code>pendingCenter.diagnose</code> 缺席）—— 申报面读不出。</div>')
@@ -16138,7 +16138,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
             return k + ' ' + v.live + '/' + v.declared;
           }).join('、')) + '</div>' : '')
         + '<div class="wa-item">源面：共 ' + esc(String(d.sourceCount)) + ' 源，在场 ' + esc(String(d.liveSources))
-        + '，申报 empty 的 ' + esc(String(d.emptyReporterCount)) + ' ⇒ emptyAll '
+        + '，申报「空」 的 ' + esc(String(d.emptyReporterCount)) + ' ⇒ emptyAll '
         + (d.emptyAllReachable ? '<b>可达</b>' : '<span class="wa-dim">不可达（来源不申报时两种「空」不可区分）</span>') + '</div>'
         + (st ? '<div class="wa-item">本进程计数：读 ' + esc(String(st.reads)) + ' 次 · 拒收 ' + esc(String(st.refused))
           + ' 次 · 动作成功 ' + esc(String(st.acts == null ? 0 : st.acts))
@@ -16283,7 +16283,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
         + '　<code>' + esc(String(kind)) + '</code></div>'
         + '<div class="wa-dim">它不是本仓快照/蓝图 —— 粘到这里导入会被拒（本仓不认这套形状）。'
         + '去对应导入入口：世界书 / 正则 / 预设 / 角色卡各有自己的页。</div>'
-        + '<div class="wa-dim">判据按「越不容易被别的类型冒充」排序（正则 → 脚本 → 卡 → 世界书 → 美化 → 预设），认不出就 unknown。</div>');
+        + '<div class="wa-dim">判据按「越不容易被别的类型冒充」排序（正则 → 脚本 → 卡 → 世界书 → 美化 → 预设），认不出就记「认不出」。</div>');
     });
     on('#wa-wps-check', () => {
       const S = WA.worldSnapshot;
@@ -17303,7 +17303,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       sel.onchange = function () {
         const out = panelEl.querySelector('#wa-view-out');
         const set = function (t) { if (out) out.textContent = t; };
-        if (!WA.perspective || typeof WA.perspective.setView !== 'function') return set('未记录：module-missing');
+        if (!WA.perspective || typeof WA.perspective.setView !== 'function') return set('未记录：模块缺席');
         const r = WA.perspective.setView(sel.value);
         const __gv = outletGate('clipboard');
         // 两态严格分开：ok:false 是「没记上」（表外值），ok:true 才是本体

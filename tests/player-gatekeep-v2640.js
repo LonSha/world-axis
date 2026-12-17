@@ -155,8 +155,8 @@ function critStructured(code) {
   try {
     const r = render(code, {});
     const body = bodyOf(segOf(r.html, '故障上下文'));
-    return body.indexOf('op-x / network') >= 0 && /\u7b2c 7 \u6b21/.test(body)
-      && body.indexOf('network / transient') >= 0
+    return body.indexOf('op-x / 网络') >= 0 && /\u7b2c 7 \u6b21/.test(body)
+      && body.indexOf('网络 / 一时波动') >= 0 && body.indexOf('network') < 0
       && r.html.indexOf('[object Object]') < 0 && /环上限 20/.test(body);
   } catch (e) { return false; }
 }
@@ -363,11 +363,11 @@ console.log('N 负控制');
   const b2 = brokenAll('if (set && set.enabled === false)', 'if (false && set && set.enabled === false)', 7);
   a(critOffSeven(code) === true, 'N2a 原版：七台各自关掉都只影响自己，fault 块照常');
   a(critOffSeven(b2) === false, 'N2b 破坏后：开关判据必须红（破坏打在行为上）');
-  const b3 = broken("return hint(ctx, '最近一次：' + nz(c.operation) + ' / ' + nz(c.kind) + '（第 ' + nz(c.seq) + ' 次）');",
+  const b3 = broken("return hint(ctx, '最近一次：' + nz(c.operation) + ' / ' + kindZh(c.kind) + '（第 ' + nz(c.seq) + ' 次）');",
     "return hint(ctx, String(c));");
   a(critStructured(code) === true, 'N3a 原版：lastCtx 渲染成人话');
   a(critStructured(b3) === false, 'N3b 破坏后（改成 String(c)）⇒ 结构化判据必须红（会出 [object Object]）');
-  const b4 = broken("return hint(ctx, '可重试的两类：' + r.join(' / '));", "return hint(ctx, '可重试的两类：' + String(r.length));");
+  const b4 = broken("return hint(ctx, '可重试的两类：' + r.map(kindZh).join(' / '));", "return hint(ctx, '可重试的两类：' + String(r.length));");
   a(critStructured(code) === true && critStructured(b4) === false, 'N4 把数组改成数组长度 ⇒ 结构化判据必须红');
   const b5 = broken("if (!(n > 0)) return hint(ctx, '这一局还没拒收过。');", 'if (false) return hint(ctx, 1);');
   a(critRefusedScoped(code) === true, 'N5a 原版：refused 只在两块里念');

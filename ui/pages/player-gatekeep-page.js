@@ -54,18 +54,21 @@
     if (!(n > 0)) return hint(ctx, '这一局还没拒收过。');
     return hint(ctx, '拒收过 ' + n + ' 次，最近一次：' + nz(st.lastReason));
   }
+  /** 故障类代码 → 中文（玩家不认 network / transient 这种内部类名）。 */
+  const KIND_ZH = { network: '网络', transient: '一时波动', timeout: '超时', parse: '解析', unknown: '不明' };
+  function kindZh(k) { return KIND_ZH[k] || '其他'; }
   /** 最近一次故障上下文：lastCtx 是对象或 null，**不许**直接渲染。 */
   function lastCtxLine(ctx, st) {
     const c = st && st.lastCtx;
     if (!c || typeof c !== 'object') return hint(ctx, '还没捕过异常。');
-    return hint(ctx, '最近一次：' + nz(c.operation) + ' / ' + nz(c.kind) + '（第 ' + nz(c.seq) + ' 次）');
+    return hint(ctx, '最近一次：' + nz(c.operation) + ' / ' + kindZh(c.kind) + '（第 ' + nz(c.seq) + ' 次）');
   }
   /** 可重试两类：retriable 是字符串数组，**不许**当数字念。 */
   function retriableLine(ctx, st) {
     const r = st && st.retriable;
     if (!Array.isArray(r)) return '';
     if (!r.length) return hint(ctx, '当前没有可重试的故障类。');
-    return hint(ctx, '可重试的两类：' + r.join(' / '));
+    return hint(ctx, '可重试的两类：' + r.map(kindZh).join(' / '));
   }
   const BLOCKS = [
     { id: 'advance', ns: 'advanceIdem', file: 'engines/advance-idempotence.js', title: '推进重复不叠加', port: 'advanceIdem.stat()', sw: 'getSettings', read: 'stat' },

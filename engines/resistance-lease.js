@@ -28,7 +28,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.668.0';
+  const VERSION = '2.669.0';
   const MIN = 0, MAX = 5, LEASE_MIN = 2, LEASE_MAX = 6, LOG_CAP = 8, BOX_CAP = 200;
   const stats = { create: 0, harden: 0, soften: 0, tick: 0, expired: 0, cleared: 0, reset: 0 };
   // v2.666.0（R367）：消费点的内存槽（不写 store）。无驱动 ⇒ 空串。

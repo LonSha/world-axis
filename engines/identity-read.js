@@ -125,7 +125,7 @@
     if (c.attire) parts.push('换装 ' + c.attire + ' 人');
     if (c.masks) parts.push('假面 ' + c.masks + ' 张');
     if (c.personaAnchor) parts.push('人设锚 ' + c.personaAnchor + ' 条');
-    const text = total ? parts.join(' · ') : '还没有人立像（appearance 尚无登记）';
+    const text = total ? parts.join(' · ') : '还没有人立像（形象册里还没登记）';
     return { ok: true, enabled: true, total: total, text: text, counts: c, rows: [] };
   }
 

@@ -91,7 +91,7 @@
     let list = [];
     try { list = WA.powerAnchor.list() || []; } catch (e) { list = []; }
     const total = Array.isArray(list) ? list.length : 0;
-    const text = total ? ('立分量锚 ' + total + ' 人') : '还没有人立分量锚（powerAnchor 尚无登记）';
+    const text = total ? ('立分量锚 ' + total + ' 人') : '还没有人立分量锚（分量册里还没登记）';
     return { ok: true, enabled: true, total: total, text: text, rows: [] };
   }
 

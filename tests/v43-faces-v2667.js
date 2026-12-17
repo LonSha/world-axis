@@ -49,16 +49,23 @@ a(Object.keys(OPS).every(function (k) { return base.ids.indexOf(k) >= 0; }), 'A 
 console.log('■ A 组：逐块四态');
 Object.keys(OPS).forEach(function (id) {
   const engines = OPS[id];
-  // ① 缺席：一个都不给 ⇒ 必须点名每个引擎（不是「暂无」）
+  // ① 缺席：一个都不给 ⇒ 必须点名（不是「暂无」），而且**不把引擎内部名念给玩家**（v2.669.0）
   const absentHtml = base.render(id, CTX);
   a(absentHtml.indexOf('EMPTY[') === 0, id + ' 全缺席走 empty（不是空串）');
-  a(engines.every(function (e) { return absentHtml.indexOf(e) >= 0; }), id + ' 缺席点名全部引擎（' + engines.join('/') + '）');
+  a(engines.every(function (e) { return absentHtml.indexOf(e) < 0; }), id + ' 缺席时不把引擎内部名念给玩家（' + engines.join('/') + '）');
+  a(absentHtml.indexOf('都没有装载') >= 0, id + ' 缺席说清「都没有装载」（点名的是中文块名）');
   // ② 有读数：每台 view 给一个字段
   const okEngines = {};
-  engines.forEach(function (e) { okEngines[e] = { view: function () { return { n: 7 }; } }; });
+  engines.forEach(function (e) { okEngines[e] = { view: function () { return { enabled: true, total: 7 }; } }; });
   const okHtml = load(okEngines).render(id, CTX);
-  a(okHtml.indexOf('n 7') >= 0, id + ' 有读数原样显示（n 7）');
+  a(okHtml.indexOf('已启用 是') >= 0 && okHtml.indexOf('总数 7') >= 0, id + ' 有读数翻成中文念（已启用 是 · 总数 7）');
+  a(okHtml.indexOf('enabled') < 0 && okHtml.indexOf('shapeOk') < 0, id + ' 有读数时不念英文原字段名');
   a(okHtml.indexOf('★') < 0 && okHtml.indexOf('EMPTY[') < 0, id + ' 有读数时不走缺席分支');
+  // ②b 未登记的字段：不许念英文原名，只报条数
+  const unkEngines = {};
+  engines.forEach(function (e) { unkEngines[e] = { view: function () { return { n: 7 }; } }; });
+  const unkHtml = load(unkEngines).render(id, CTX);
+  a(unkHtml.indexOf('另有 1 项读数') >= 0 && unkHtml.indexOf('n 7') < 0, id + ' 未登记字段只报「另有 1 项读数」，不念英文键名');
   // ③ 抛错：第一台读口抛
   const badEngines = {};
   engines.forEach(function (e, i) {

@@ -49,15 +49,21 @@ const IDS = Object.keys(OPS);
 console.log('■ A 组：八块读面逐块四态');
 IDS.forEach(function (id) {
   const ns = OPS[id];
-  // ① 缺席：点名引擎，且说清「不是没有这件事」
+  // ① 缺席：点名的是中文块名，且**不把引擎内部名念给玩家**（v2.669.0）
   const f0 = load({});
   const html0 = f0.render(id, CTX);
-  a(html0.indexOf(ns) >= 0 && /缺席/.test(html0) && /不是没有/.test(html0),
-    'A ' + id + ' 缺席时点名引擎 ' + ns + ' 并说明不是「没有」');
-  // ② 有读数：原样显示引擎给的字段
-  const eng = {}; eng[ns] = { view: function () { return { a: 1, b: 'x' }; } };
+  a(/缺席/.test(html0) && /不是没有/.test(html0) && html0.indexOf(ns) < 0,
+    'A ' + id + ' 缺席时说清不是「没有」，且不念引擎内部名 ' + ns);
+  // ② 有读数：字段名翻成中文念（值取引擎原值）
+  const eng = {}; eng[ns] = { view: function () { return { total: 3, ok: false }; } };
   const html1 = load(eng).render(id, CTX);
-  a(html1.indexOf('a 1') >= 0 && html1.indexOf('b x') >= 0, 'A ' + id + ' 有读数时原样显示字段');
+  a(html1.indexOf('总数 3') >= 0 && html1.indexOf('可读 否') >= 0, 'A ' + id + ' 有读数时翻成中文念字段');
+  a(html1.indexOf('total 3') < 0 && html1.indexOf('false') < 0, 'A ' + id + ' 有读数时不念英文原字段名与 true/false');
+  // ②b 未登记字段：只报条数，不念英文键名
+  const engU = {}; engU[ns] = { view: function () { return { a: 1, b: 'x' }; } };
+  const html1u = load(engU).render(id, CTX);
+  a(html1u.indexOf('另有 2 项读数') >= 0 && html1u.indexOf('a 1') < 0 && html1u.indexOf('b x') < 0,
+    'A ' + id + ' 未登记字段只报「另有 2 项读数」，不念英文键名');
   // ③ 抛错：说「读不出来」，不是「空」
   const engT = {}; engT[ns] = { view: function () { throw new Error('boom-' + id); } };
   const html2 = load(engT).render(id, CTX);
