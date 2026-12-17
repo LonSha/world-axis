@@ -734,12 +734,22 @@
   //   段体在 ui/pages/v43-faces.js（只读 / 四态 / 零控件）。本层只做「挂到哪一页」。
   //   未装载 v43-faces.js 时 `WA.v43Faces` 不存在 ⇒ 逐字返回原页（老锁用假 WA 跑，不受牵动）。
   const V43_PAGE_BLOCKS = { act: ['op01'], people: ['op02', 'op04'], world: ['op03', 'op06', 'op11', 'op15'], todo: ['op05'], know: ['op07'], now: ['op08', 'op10', 'op13', 'op14'], ledger: ['op09'], readfeel: ['op12'], housekeep: ['op16'], saves: ['op17'], threads: ['op18'] };
+  // ── v2.668.0（V44-B1～B8）：缝合批 8 块读面按页挂载 ──────────────────
+  //   段体在 ui/pages/v44-faces.js（只读 / 四态 / 零控件）。本层只做「挂到哪一页」。
+  //   与 v43 的 18 块同一套挂法：未装载 v44-faces.js 时 `WA.v44Faces` 不存在 ⇒ 逐字返回原页。
+  const V44_PAGE_BLOCKS = { readfeel: ['op01', 'op02'], ledger: ['op03'], know: ['op04'], world: ['op05'], threads: ['op06'], saves: ['op07'], now: ['op08'] };
   function pageWithV43(id, s) {
     let h = PAGES[id](s);
     if (!WA.v43Faces || typeof WA.v43Faces.render !== 'function') return h;
     const ids = V43_PAGE_BLOCKS[id];
-    if (!ids) return h;
-    for (let i = 0; i < ids.length; i++) h += WA.v43Faces.render(ids[i], JCTX);
+    if (ids) for (let i = 0; i < ids.length; i++) h += WA.v43Faces.render(ids[i], JCTX);
+    // v2.668.0（V44）：第二层段体挂在同一守卫之后 —— 两条缺席路径都是「逐字返回原页」：
+    //   · v43Faces 缺席 ⇒ 本函数第一行就 return h（老页面锁不受牵动）；
+    //   · v44Faces 缺席 ⇒ 本行就 return h（与 v43 同形，锁字面可直接咬住）。
+    //   为什么不让 v44 单独成一层：段体的追加顺序是「v43 块 → v44 块」，独立成层会把顺序翻过来。
+    if (!WA.v44Faces || typeof WA.v44Faces.render !== 'function') return h;
+    const ids44 = V44_PAGE_BLOCKS[id];
+    if (ids44) for (let j = 0; j < ids44.length; j++) h += WA.v44Faces.render(ids44[j], JCTX);
     return h;
   }
 

@@ -25,6 +25,38 @@
       if (typeof H[k] !== 'function') { throw new Error('action-desk-routes: 缺少本地函数 ' + k + '（工厂参数不全）'); }
     });
   const ROUTES = {
+    'writeCheck.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.writeCheck && typeof WA.writeCheck.stat === 'function') return WA.writeCheck.stat();
+      return { ok: false, refusal: 'write-check-unavailable' };
+    },
+    'promptPrefix.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.promptPrefix && typeof WA.promptPrefix.stat === 'function') return WA.promptPrefix.stat();
+      return { ok: false, refusal: 'prompt-prefix-unavailable' };
+    },
+    'decisionState.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.decisionState && typeof WA.decisionState.stat === 'function') return WA.decisionState.stat();
+      return { ok: false, refusal: 'decision-state-unavailable' };
+    },
+    'changeBlast.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.changeBlast && typeof WA.changeBlast.stat === 'function') return WA.changeBlast.stat();
+      return { ok: false, refusal: 'change-blast-unavailable' };
+    },
+    'factInterval.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.factInterval && typeof WA.factInterval.stat === 'function') return WA.factInterval.stat();
+      return { ok: false, refusal: 'fact-interval-unavailable' };
+    },
+    'settleTicket.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.settleTicket && typeof WA.settleTicket.stat === 'function') return WA.settleTicket.stat();
+      return { ok: false, refusal: 'settle-ticket-unavailable' };
+    },
+    'damperClamp.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.damperClamp && typeof WA.damperClamp.stat === 'function') return WA.damperClamp.stat();
+      return { ok: false, refusal: 'damper-clamp-unavailable' };
+    },
+    'damperRuling.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
+      if (WA.damperRuling && typeof WA.damperRuling.stat === 'function') return WA.damperRuling.stat();
+      return { ok: false, refusal: 'damper-ruling-unavailable' };
+    },
     'prefixReplayCache.stat': function () {   // 2.524.0: OPV29-25 脚手架生成（只读路由，无副作用）
       if (WA.prefixReplayCache && typeof WA.prefixReplayCache.stat === 'function') return WA.prefixReplayCache.stat();
       return { ok: false, refusal: 'prefix-replay-cache-unavailable' };

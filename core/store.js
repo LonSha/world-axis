@@ -39,6 +39,14 @@
   function defaultWorldState() {
     return {
       schemaVersion: SCHEMA_VERSION,
+      writeCheck: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      promptPrefix: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      decisionState: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      changeBlast: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      factInterval: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      settleTicket: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      damperClamp: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
+      damperRuling: { "items": {}, "_stats": { "calls": 0 } },   // 2.524.0: OPV29-25 脚手架生成（骨架出生在这里）
       memoryWear: { "items": {} },   // 2.648.0（EXV37-12）：可磨损记忆条目；上限 200（见 __BOUNDED_CAPS / evict.SITES）
       memeContagion: { "memes": {} },   // 2.648.0（EXV37-11）：种子念头容器；上限 40 条（见 __BOUNDED_CAPS / evict.SITES）
       //   v2.650.0（V37 B5/B6 引擎侧）：三台引擎各有一份只属于自己的现场账。
@@ -1897,6 +1905,14 @@
     return { state: target, filled: filled, conflicts: conflicts };
   }
   const __BOUNDED_CAPS = {
+    'writeCheck.items': { cap: 200, kind: 'object', site: 'write-check.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'promptPrefix.items': { cap: 200, kind: 'object', site: 'prompt-prefix.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'decisionState.items': { cap: 200, kind: 'object', site: 'decision-state.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'changeBlast.items': { cap: 200, kind: 'object', site: 'change-blast.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'factInterval.items': { cap: 200, kind: 'object', site: 'fact-interval.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'settleTicket.items': { cap: 200, kind: 'object', site: 'settle-ticket.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'damperClamp.items': { cap: 200, kind: 'object', site: 'damper-clamp.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
+    'damperRuling.items': { cap: 200, kind: 'object', site: 'damper-ruling.js trim()' },   // 2.524.0: OPV29-25 脚手架生成
     'memoryWear.items': { cap: 'per-call', kind: 'object', site: 'memory-wear.js remember() 超限挤最旧' },   // 2.648.0（EXV37-12）
     'memeContagion.memes': { cap: 'per-call', kind: 'object', site: 'meme-contagion.js seed() 超限挤最旧' },   // 2.648.0（EXV37-11）
     'injuryState.items': { cap: 200, kind: 'object', site: 'injury-state.js trim()' },   // 2.524.0: OPV29-25 脚手架生成

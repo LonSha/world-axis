@@ -62,7 +62,10 @@ function check() {
 if (require.main === module) {
   if (process.argv.indexOf('--write-baseline') >= 0) {
     const files = engineFiles();
-    fs.writeFileSync(BASE_FILE, JSON.stringify({ version: '2.667.0', at: new Date().toISOString(), count: files.length, files: files }, null, 1) + '\n');
+    // v2.668.0：基线是**快照**，不带顶层 version/versionKind（否则 version-carrier-scan --strict
+    //   判它是清单外的旧版本位）—— 测量时在哪一版记在 atVersion 里，语义是「测量时点」。
+    const curVer = (fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8').match(/const VERSION = '(\d+\.\d+\.\d+)'/) || [])[1] || '';
+    fs.writeFileSync(BASE_FILE, JSON.stringify({ atVersion: curVer, at: new Date().toISOString(), count: files.length, files: files }, null, 1) + '\n');
     console.log('已写基线：' + files.length + ' 台 → tests/engine-triad-baseline.json');
     process.exit(0);
   }

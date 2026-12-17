@@ -27,7 +27,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.667.0';
+  const VERSION = '2.668.0';
   const CAP = 768, CHAR_CAP = 2000000, BOX_CAP = 200;
 
   function trim(items) {

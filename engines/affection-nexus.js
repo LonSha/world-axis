@@ -179,6 +179,28 @@
 
     // 限制在标准区间 [-100.00, 100.00]
     rec.fondness = Math.max(-100.0, Math.min(100.0, Math.round(targetFondness * 100) / 100));
+    // ── 5. 单轮涨跌配额（v2.668.0 · V44-A1 叙事阻尼器接入口）────────────────
+    //   它治什么：上面四条算子都在算「这一次情感会走到哪」，但**没有一条**在问「一轮之内最多能
+    //     走多远」。于是『我抱住她』和『我为她屠了整座城』可以拿到同样的单轮涨幅，玩家把一场
+    //     戏塞满十个高光，好感照样一路涨到质变锁 —— 阻尼器治的就是这个：按本轮的**筹码充分度**
+    //     给单轮变动定一个上限（frozen ±1 / micro_step ±5 / breakthrough ±12，越权 ⇒ backfire）。
+    //   为什么只在 opts.ruling 存在时才动作：本引擎有既有调用方与既有读数（test-affection-nexus
+    //     用的一直是「只给 delta」的老形状）。没递裁定 ⇒ 一字不动，老行为逐字保留；递了才钳。
+    //   钳不动的情形全都**如实报**（damper.note），不静默 —— 本仓不许「悄悄改数」。
+    let damperNote = '';
+    if (opts.ruling && WA.damperRuling && typeof WA.damperRuling.deltaBounds === 'function') {
+      const b = WA.damperRuling.deltaBounds(opts.ruling, 'affection.fondness', prevFondness);
+      if (b) {
+        const rawSpan = Math.round((rec.fondness - prevFondness) * 100) / 100;
+        const clampedSpan = Math.max(b.min, Math.min(b.max, rawSpan));
+        if (clampedSpan !== rawSpan) {
+          rec.fondness = Math.max(-100.0, Math.min(100.0, Math.round((prevFondness + clampedSpan) * 100) / 100));
+          damperNote = '【单轮配额】本轮好感变动 ' + rawSpan + ' 超出裁定额度（' + (opts.ruling.budget || '?') + ' · ±'
+            + b.cap + '），已钳到 ' + clampedSpan + '。';
+        }
+      }
+    }
+    if (damperNote) note = (note ? note + ' ' : '') + damperNote;
     rec.lastUpdatedTurn = opts.turn || rec.lastUpdatedTurn;
 
     // 动态调整情感锚定防御（若好感高，伴侣轨的依恋度提升）

@@ -21,6 +21,14 @@
   const WA = G.WorldAxis = G.WorldAxis || {};
 
   const MODULE_EXPORTS = {
+    'engines/write-check.js': 'writeCheck',   // 2.524.0: OPV29-25 脚手架生成
+    'engines/prompt-prefix.js': 'promptPrefix',   // 2.524.0: OPV29-25 脚手架生成
+    'engines/decision-state.js': 'decisionState',   // 2.524.0: OPV29-25 脚手架生成
+    'engines/change-blast.js': 'changeBlast',   // 2.524.0: OPV29-25 脚手架生成
+    'engines/fact-interval.js': 'factInterval',   // 2.524.0: OPV29-25 脚手架生成
+    'engines/settle-ticket.js': 'settleTicket',   // 2.524.0: OPV29-25 脚手架生成
+    'engines/damper-clamp.js': 'damperClamp',   // 2.524.0: OPV29-25 脚手架生成
+    'engines/damper-ruling.js': 'damperRuling',   // 2.524.0: OPV29-25 脚手架生成
     'engines/prefix-replay-cache.js': 'prefixReplayCache',   // 2.524.0: OPV29-25 脚手架生成
     'engines/resistance-lease.js': 'resistanceLease',   // 2.524.0: OPV29-25 脚手架生成
     'engines/theme-cycle-dedupe.js': 'themeCycleDedupe',   // 2.524.0: OPV29-25 脚手架生成
@@ -797,6 +805,10 @@
     'ui/pages/player-rehearse-page.js': 'playerRehearsePage',
     // v2.644.0（R328）：手札「铺陈」页签（ui/pages/player-stitch-page.js）。
     'ui/pages/player-stitch-page.js': 'playerStitchPage',
+    // v2.668.0（V44 缝合批）：两批读面段体 —— 都在 ui/journal.js 的 pageWithV43 里被读（有产品读点），
+    //   故可进 MODULE_EXPORTS（零读模块才不能进：出口契约会当它「必须有读点」）。
+    'ui/pages/v43-faces.js': 'v43Faces',
+    'ui/pages/v44-faces.js': 'v44Faces',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',

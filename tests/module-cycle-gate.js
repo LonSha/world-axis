@@ -306,6 +306,19 @@ const UI_NS = {
   // v2.667.0（OPV43-01～18）：18 块线面读面（ui/pages/v43-faces.js）。
   //   它是 UI 段体、不是引擎：不进 LOAD_ORDER，不登记就会被判 ns 面漂移（static-only）。
   v43Faces: 'UI 手札 18 块线面读面(ui/pages/v43-faces.js)',
+  // v2.668.0（V44-A1～A8 / B1～B8）：缝合批 8 台引擎 + 读面段体。
+  //   八台引擎进 LOAD_ORDER（脚手架的五处接线已登记）；v44Faces 是 UI 段体、不进 LOAD_ORDER，
+  //   不登记就会被判 ns 面漂移（static-only）——这正是 v43Faces 当时踩过的同一条。
+  damperRuling: '叙事阻尼·裁定槽与配额(engines/damper-ruling.js)',
+  damperClamp: '叙事阻尼·提案硬钳制(engines/damper-clamp.js)',
+  settleTicket: '结算票据·事务/幂等/续跑(engines/settle-ticket.js)',
+  factInterval: '事实区间·按时刻求值(engines/fact-interval.js)',
+  changeBlast: '波及面预览·只答不落修订(engines/change-blast.js)',
+  decisionState: '创作决策状态机·一张转换表(engines/decision-state.js)',
+  // 注意：不叫 writeGate —— 那个名字已被 index.js 的写侧闸门转出与 store.writeGate 占着。
+  writeCheck: '单一写入检查·属主/限值/依赖(engines/write-check.js)',
+  promptPrefix: '前缀经济·最长稳定前缀读数(engines/prompt-prefix.js)',
+  v44Faces: 'UI 手札 8 块缝合批读面(ui/pages/v44-faces.js)',
   playerTodoPage: 'UI 手札「待办」页签(ui/pages/player-todo-page.js)',
   // v2.628.0（R313）：手札「存档」页签（ui/pages/player-saves-page.js）。
   //   与 tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /

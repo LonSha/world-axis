@@ -33,7 +33,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.667.0';
+  const VERSION = '2.668.0';
   // v2.666.0（R368 撞名修）：**不叫 ACTIONS**。`core/permissions.js` 里已有一个 ACTIONS
   //   （READ_ACTOR / WRITE_ACTOR / …），同名枚举值域不一致会被 inject-value-v2150 的三面漂移锁
   //   当场抓住（enums:ACTIONS）。本仓早有同一条裁决：tests/director-review-v2616.js 的 C6b

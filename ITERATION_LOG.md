@@ -14638,3 +14638,58 @@ R367 推完立刻跑了全量（`node tests/run.js`，隔离目录）。**这才
 - 版本：`v2.665.0 → v2.667.0`（`tools/bump-version.js --to 2.667.0`）；账本 `module-registry --update`（789/797/775/1217）、
   证据索引重建（907 条 · stale 0）、出口契约未变（719/3945/46281）。
 - 待办：`git tag v2.667.0` 需在收口提交之后打（`version-consistency` 有一条「回退源 tag 存在」）。
+
+## R371 · V44 缝合批：九家外部仓只取机制 —— 8 台引擎 + 8 块读面 + 阻尼器真接进好感（v2.668.0）
+
+**为什么**：用户给了九家外部仓，点名 dsh-tavern 的「叙事阻尼器」好评很多，并要求「每个仓库都认真读过，不是只看这个」。
+读完源码（不是 README）之后，把**能缝的机制全部缝进来**；缝不进来的（向量检索 / 实例管理）**如实登记**，不装作缝了。
+
+**版权口径（先定，再动手）**：dsh-tavern / neuro-book / OpenNovelWriter / CicaTavern = AGPL-3.0；
+Tavern-In-AGY / silky = Apache-2.0；LoomStudio / galgame-with-comfyUI = **无许可**；
+本仓 `LICENSE` 写「尚未授予开源许可」。故一律**只取机制、自己写实现、头注释登记来源与许可**，不复制任何上游源码。
+
+### 一、A 线 8 台引擎（`tools/new-engine.js --check` 七处锚点先验，再 `--name/--ns` 生成，再覆盖为真实实现）
+- A1 `damper-ruling`（188 行）：四档额度 backfire/frozen/micro_step/breakthrough（±6/±1/±5/±12，严苛 ±4/±1/±3/±8）、
+  五档响应、四个裁定槽、`NON_ATTITUDE` 白名单先挡（金钱/回合/日期这类**不归阻尼器管**）、`deltaBounds` 对非态度量返回 `null`。
+- A2 `damper-clamp`（146 行）：逐条 `report` 带 requested/applied/dropped；夹成 0 就**整条丢弃**，不静默改数。
+- A3 `settle-ticket`（186 行）：`issue`(幂等) → `begin` → `step` → `commit`/`fail`；收据、续跑、Map 保序老化（cap 200）。
+- A4 `fact-interval`（123 行）：事实七态 + `holds` / `factsAt` / `overlaps` / `explain` —— 设定成立与否是**区间**问题。
+- A5 `change-blast`（134 行）：波及面预览，`changed:false` 恒真（**只答不落修订**）。
+- A6 `decision-state`（145 行）：`TRANSITIONS` 转换表唯一真源；`can` / `required` / `apply`（回新对象，不改原）。
+- A7 `write-check`（159 行）：属主 / 限值 / 依赖三查；不认得的属主一律拒。
+- A8 `prompt-prefix`（128 行）：以「最长稳定前缀」比率为准（不是边累加），告诉宿主这一轮能复用多少。
+
+### 二、撞名（本轮最值钱的一次现场发现）
+想把 A7 叫 `writeGate` ⇒ 撞了 `index.js` 的 `WA.writeGate()` 与 `core/store.js` 的 `store.writeGate()`
+（load-integrity 那条闸）。**同名会覆盖对外口且现场不报错**，只会「闸门不再挡写」。
+处置：删 `engines/write-gate.js` 与六处接线（index LOAD_ORDER / tests/run LOAD / tool-diag MODULE_EXPORTS /
+store 骨架与 cap / evict SITES / action-desk 路由），改生成 `write-check` / `writeCheck`，头注释写明这个坑。
+`ns-consumer-ledger.json` 里 `writeGate` 那条（`readonly-api`、零产品面读）**保持不动** —— 本批没给它加读点，定性仍准。
+
+### 三、真接入（这一步才算缝上）
+- `engines/affection-nexus.js` 的 `evolveAffection` 加第 5 步「单轮涨跌配额」：**只在宿主递了 `opts.ruling` 时才钳**，
+  没递 ⇒ 老行为逐字保留（`test-affection-nexus.js` 全绿）。钳动一律如实写进 `message`（不静默）。
+- 实测三条：不递裁定 30 → `appliedDelta 12.01`；`micro_step`(±5) → **5**；`backfire` → **0**（正向只许下调或持平）。
+
+### 四、B 线 8 块读面（`ui/pages/v44-faces.js`，95 行）
+op01 裁定 · op02 钳制 · op03 票据 · op04 事实区间 · op05 波及面 · op06 决策状态 · op07 写闸 · op08 前缀经济；
+五条边界与 v43 同一套。挂载进 `ui/journal.js` 的 `pageWithV43`，**挂在 v43 同一守卫之后**
+（`if (!WA.v44Faces || ...) return h;`）—— 独立成层会把「v43 块 → v44 块」的追加顺序翻过来。
+
+### 五、锁与跟位（都是现场实测，不是推算）
+- 新锁 `tests/v44-engines-v2668.js`（**79 项**）：A 读面四态 · B **行为**（阻尼器真咬住好感三条）· C 挂载点字面 · D 来源登记。
+  挂进 `tests/run.js` 新一节（不挂 = 未豁免孤儿，N1b/N1h/C4b/C4e 实测会红）。
+- `BASE_SECTION_CC 519 → 520` · `BASE_TEST_FILES 911 → 912` · A6b 上限 `2600 → 2610 → 2620` ·
+  A11 阈值 `1067 → 1059 → 1046`（26001 − 24955，只读公式算）。
+- 装载次序：八台引擎的 LOAD 行**不能留在头部**（装载期读 `WA.store`，而 `core/store.js` 在第 17 位）⇒
+  移到**引擎段尾**；`module-cycle-gate` 的「装载期次序违规」转绿。
+- 账本/读数：`module-registry-gate --update`（文件 797 / 命名空间 805 / 装载期边 783 / 调用期引用 1233）·
+  `engine-triad-check --write-baseline`（746 → 754，**只在前 8 台三样齐之后**才追认）·
+  `dead-export-gate --update`（dead 2610 → 2647）· `sync-hardcoded --write`（refs 16640 / namespaces 825 /
+  members 8131 / dead 2647 / dataOnly 1235）· `opv23_backfill_frozen2800.js`（出口契约 46281 → 46434）·
+  `evidence-index --write`（908 条 · stale 0）。
+- 收口读数：引擎 **746 → 754** · 有自述 **746 → 754** · 玩家面可见 **532 → 540** ·
+  `loaded 797 = loadOrder 792 − ui 58 + lazy 63` · `withNs 754 = 540 + 214` · `engines 754 = withNs` · `visible 540 = 524 + 16`。
+- 门禁全绿（单跑命令）：`node tests/v44-engines-v2668.js` · `node tests/v43-faces-v2667.js` ·
+  `node tests/segment-extract-v2400.js` · `node tests/module-cycle-gate.js` · `node tests/module-registry-gate.js` ·
+  `node tools/ledger-audit.js`（all current）。

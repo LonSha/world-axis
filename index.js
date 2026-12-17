@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.667.0';
+  const VERSION = '2.668.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1889,6 +1889,11 @@
     //   排在后面会让首屏少 18 块（不是报错，是「少读了」，比报错更难发现）。
     //   零写、零控件、零落盘：只调各引擎的只读口（view / read / report / stat / buildBlock）。
     'ui/pages/v43-faces.js',
+    // v2.668.0（V44-B1～B8）：缝合批 8 块读面（裁定 / 钳制 / 票据 / 事实区间 / 波及面 /
+    //   决策状态 / 写闸 / 前缀经济）。同样必须排在 ui/journal.js **之前** ——
+    //   journal 的 pageWithV43 在渲染期惰性读 WA.v44Faces，排在后面就少读 8 块。
+    //   零写、零控件、零落盘：只调各引擎的只读口（view / stat）。
+    'ui/pages/v44-faces.js',
     'ui/pages/player-action-page.js',
     // v2.627.0（R312）：玩家待办面页面（手札「待办」页签的页面体）。
     //   必须在 ui/journal.js 之前 —— journal 的 pageTodo 渲染期惰性读 WA.playerTodoPage，
@@ -2095,6 +2100,18 @@
     'engines/theme-cycle-dedupe.js',
     'engines/resistance-lease.js',
     'engines/prefix-replay-cache.js',
+    // v2.668.0（V44 缝合批）：八台引擎插在**引擎段尾**（不是头部）。
+    //   为什么不能留在头部：这八台在装载期就读 WA.store（registerModule 走 store），
+    //   而 core/store.js 排在 LOAD_ORDER 第 17 位 —— 放头部就是「供的人后装」，
+    //   module-cycle-gate 的装载期次序违规会红。
+    'engines/write-check.js',   // 2.524.0: OPV29-25 脚手架生成（接线位；依赖只在调用期读）
+    'engines/prompt-prefix.js',   // 2.524.0: OPV29-25 脚手架生成（接线位；依赖只在调用期读）
+    'engines/decision-state.js',   // 2.524.0: OPV29-25 脚手架生成（接线位；依赖只在调用期读）
+    'engines/change-blast.js',   // 2.524.0: OPV29-25 脚手架生成（接线位；依赖只在调用期读）
+    'engines/fact-interval.js',   // 2.524.0: OPV29-25 脚手架生成（接线位；依赖只在调用期读）
+    'engines/settle-ticket.js',   // 2.524.0: OPV29-25 脚手架生成（接线位；依赖只在调用期读）
+    'engines/damper-clamp.js',   // 2.524.0: OPV29-25 脚手架生成（接线位；依赖只在调用期读）
+    'engines/damper-ruling.js',   // 2.524.0: OPV29-25 脚手架生成（接线位；依赖只在调用期读）
   ];
   // ── 惰性档（v2.529.0 · OPV29-04）：首帧不装，首帧后由 engines/lazy-load.js 串行补装 ──
   //   凭什么可以延迟：这每一条的产品读点都是零，定性记在 tests/ns-consumer-ledger.json 的
@@ -2217,7 +2234,7 @@
   //     commit → push → `git tag vX.Y.Z && git push origin vX.Y.Z`。
   //     判据见 tools/version-consistency.js ⑥:tag 必须**真的存在**且指向的提交里 VERSION 等于本版
   //     —— tag 没打出来时回退源就是 404,那不是「晚点补」而是「此刻不可用」,所以它当场红。
-  const BUILD_ID = 'v2.667.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
+  const BUILD_ID = 'v2.668.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,

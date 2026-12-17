@@ -1,14 +1,14 @@
 {
- "version": "2.667.0",
- "loadOrderCount": 783,
+  "version": "2.668.0",
+ "loadOrderCount": 792,
  "lazyCount": 63,
- "loadedCount": 789,
- "uiCount": 57,
- "nsCount": 797,
+ "loadedCount": 797,
+ "uiCount": 58,
+ "nsCount": 805,
  "totals": {
-  "loadEdges": 775,
+  "loadEdges": 783,
   "hardEdges": 0,
-  "callRefs": 1217,
+  "callRefs": 1233,
   "ghostRefs": 32
  },
  "loadErrors": {},
@@ -102,6 +102,7 @@
     "engines/cascade-bus.js",
     "engines/cataclysm-hazard.js",
     "engines/celestial-omens.js",
+    "engines/change-blast.js",
     "engines/channel-probe.js",
     "engines/chapters.js",
     "engines/char-forge.js",
@@ -136,7 +137,10 @@
     "engines/crowd-contagion.js",
     "engines/crowd-flow.js",
     "engines/ctx-boundary.js",
+    "engines/damper-clamp.js",
+    "engines/damper-ruling.js",
     "engines/day-route.js",
+    "engines/decision-state.js",
     "engines/deep-clean.js",
     "engines/degrade-audit.js",
     "engines/demographic-flow.js",
@@ -179,6 +183,7 @@
     "engines/fact-age-bridge.js",
     "engines/fact-age.js",
     "engines/fact-continuity.js",
+    "engines/fact-interval.js",
     "engines/faction-chronicle.js",
     "engines/faction-graph.js",
     "engines/family.js",
@@ -380,6 +385,7 @@
     "engines/probe-write.js",
     "engines/probe.js",
     "engines/production.js",
+    "engines/prompt-prefix.js",
     "engines/protagonist-gravity.js",
     "engines/protocol-repair.js",
     "engines/psyche-dissociation.js",
@@ -489,6 +495,7 @@
     "engines/session.js",
     "engines/settings-desk.js",
     "engines/settings-index.js",
+    "engines/settle-ticket.js",
     "engines/setup-commit.js",
     "engines/setup-plan.js",
     "engines/shadow-council.js",
@@ -602,6 +609,7 @@
     "engines/world-singularity.js",
     "engines/world-snapshot.js",
     "engines/world-tables.js",
+    "engines/write-check.js",
     "engines/write-desk.js",
     "engines/write-rehearsal.js",
     "engines/write-serial.js",
@@ -989,6 +997,7 @@
     "engines/cartography-survey.js",
     "engines/cataclysm-hazard.js",
     "engines/celestial-omens.js",
+    "engines/change-blast.js",
     "engines/channel-probe.js",
     "engines/char-forge.js",
     "engines/character-drive.js",
@@ -1022,7 +1031,10 @@
     "engines/crowd-contagion.js",
     "engines/crowd-flow.js",
     "engines/ctx-boundary.js",
+    "engines/damper-clamp.js",
+    "engines/damper-ruling.js",
     "engines/day-route.js",
+    "engines/decision-state.js",
     "engines/deep-clean.js",
     "engines/degrade-audit.js",
     "engines/demographic-flow.js",
@@ -1059,6 +1071,7 @@
     "engines/fact-age-bridge.js",
     "engines/fact-age.js",
     "engines/fact-continuity.js",
+    "engines/fact-interval.js",
     "engines/faction-chronicle.js",
     "engines/faction-graph.js",
     "engines/family.js",
@@ -1252,6 +1265,7 @@
     "engines/probe-write.js",
     "engines/probe.js",
     "engines/production.js",
+    "engines/prompt-prefix.js",
     "engines/protagonist-gravity.js",
     "engines/protocol-repair.js",
     "engines/psyche-dissociation.js",
@@ -1360,6 +1374,7 @@
     "engines/session.js",
     "engines/settings-desk.js",
     "engines/settings-index.js",
+    "engines/settle-ticket.js",
     "engines/setup-commit.js",
     "engines/setup-plan.js",
     "engines/shadow-council.js",
@@ -1471,6 +1486,7 @@
     "engines/world-singularity.js",
     "engines/world-snapshot.js",
     "engines/world-tables.js",
+    "engines/write-check.js",
     "engines/write-desk.js",
     "engines/write-rehearsal.js",
     "engines/write-serial.js",
@@ -15267,6 +15283,158 @@
    "stateKeys": [],
    "consumedBy": []
   },
+  "engines/write-check.js": {
+   "ns": [
+    "writeCheck"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/prompt-prefix.js": {
+   "ns": [
+    "promptPrefix"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/decision-state.js": {
+   "ns": [
+    "decisionState"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/change-blast.js": {
+   "ns": [
+    "changeBlast"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/fact-interval.js": {
+   "ns": [
+    "factInterval"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/settle-ticket.js": {
+   "ns": [
+    "settleTicket"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/damper-clamp.js": {
+   "ns": [
+    "damperClamp"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
+  "engines/damper-ruling.js": {
+   "ns": [
+    "damperRuling"
+   ],
+   "requires": [
+    "registerModule"
+   ],
+   "requiresFiles": [
+    "core/store.js"
+   ],
+   "providerOrderOk": true,
+   "callRefs": [
+    "clock",
+    "modules"
+   ],
+   "ghostRefs": [],
+   "stateKeys": [],
+   "consumedBy": []
+  },
   "engines/polish-bridge.js": {
    "ns": [
     "polishBridge"
@@ -16598,6 +16766,5 @@
    ],
    "consumedBy": []
   }
- },
- "versionKind": "product"
+ }
 }

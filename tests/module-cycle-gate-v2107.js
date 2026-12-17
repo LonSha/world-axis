@@ -399,7 +399,7 @@ function runAll(A) {
 //   B2 装载期 +6（每台尾部 registerModule 一条硬边）、调用期 +8（六台 stat 路由 + 两份门禁读取），
 //   恒等式 769 + 5438 = 6207 当场核对（R367 五段消费点 + 1 处 intentBoard 真源引用）；B3 LOAD_ORDER 776 -> 782（六行，均排在 core/store.js 之后）；
 //   B5 三面 +6（六台 ns 在 engines/action-desk-routes.js 各有一条只读 stat 路由 ⇒ 读面不是零）。口径一字未改。
-A(a.files === 843 && a.aliasFiles === 843 && a.refFiles === 839,
+A(a.files === 853 && a.aliasFiles === 853 && a.refFiles === 849,
     'B1 文件面 ' + a.files + ' / 解析出别名 ' + a.aliasFiles + ' / 有引用 ' + a.refFiles
     + '（覆盖率三数一起报，不许只报边数）');
   // v2.124.0（R4 · 补 v2.123.0 欠账）：1054 / 1091 → 1057 / 1094。
@@ -833,7 +833,7 @@ A(a.files === 843 && a.aliasFiles === 843 && a.refFiles === 839,
 //   （逐日结算链 + 面板读数）、ui/pages/overview-main.js|panelWorldPulse、
 //   ui/pages/overview-world-pulse.js|livingWorld、ui/panel.js|livingWorld（委托绑定）。
 //   装载期一分不动：新调度全部发生在运行时，没有一个在装载期读 ns 成员做求值。恒等式 763 + 5418 = 6181 当场核对。
-A(a.edgesLoad === 769 && a.edgesCall === 5438 && a.edgesAll === 6207 && a.identityOk,
+A(a.edgesLoad === 777 && a.edgesCall === 5490 && a.edgesAll === 6267 && a.identityOk,
   // v2.652.0（本轮 · O8 设置口收口）：5239 + 5943 → 5242 + 5946（装载期一分不动，调用期 +3：
   //   三块新面各自新增一条 `settingsBus` 边 —— era-block / parallel-block / transplant-block
   //   在 render 的设置区里读 `WA.settingsBus.boundsOf(key)`（区间取自登记表声明），
@@ -975,7 +975,7 @@ A(a.edgesLoad === 769 && a.edgesCall === 5438 && a.edgesAll === 6207 && a.identi
   // v2.644.0（R320）跟位：LOAD_ORDER 677 -> 678（+1 = ui/pages/player-aftermath-page.js）。
   // v2.655.0 跟位（V41 §2 第二批）：LOAD_ORDER 771 -> 773（两个新引擎各一行，且都在 worldbook 之前）。
 // v2.656.0 跟位（V42）：LOAD_ORDER 773 -> 776（三台新引擎各一行，且都在 render/inject.js 之前）。
-A(a.edgesLoad >= 20 && a.orderLen === 782,
+A(a.edgesLoad >= 20 && a.orderLen === 792,
     'B3 次序判据只在运行时定案的 ' + a.edgesLoad + ' 条装载期边上判（LOAD_ORDER ' + a.orderLen + ' 条）');
   A(a.orderViolation.length === 0,
     'B4 装载期边零次序违规（供者 LOAD_ORDER 下标恒 < 消费方）');
@@ -1147,7 +1147,7 @@ A(a.edgesLoad >= 20 && a.orderLen === 782,
 // v2.656.0 跟位（V42）：877/786/837 -> 880/791/842。提供方 +3（sentenceSplit / epistemicGraph /
 //   epistemicMask），账本 +3 由 module-registry-gate --update 实测落盘，读面 +3 是这三个 ns
 //   真有产品读点（epistemic-mask.js 与 render/inject.js）。
-A(a.nsProvided === 886 && a.nsLedger === 797 && a.nsRead === 848,
+A(a.nsProvided === 896 && a.nsLedger === 805 && a.nsRead === 875,
     'B5 命名空间面：静态提供方 ' + a.nsProvided + ' / 账本 ' + a.nsLedger + ' / 读面 ' + a.nsRead);
   // v2.529.0（缝合批 19 件）：静态提供方 +19、账本（module-registry --update 后）+19；
   //   读面不变 569 —— 19 件目前没有产品读点，这是**如实读数**，不是判据放宽
@@ -1196,7 +1196,7 @@ A(a.nsProvided === 886 && a.nsLedger === 797 && a.nsRead === 848,
   //   ⇒ 差值天然 +1。强约束未动：nsFaceDrift 为 0。
   // v2.644.0（R318）跟位：差 69 -> 70（ui 层 ns 刻意不进账本，同型 +1）。
   // v2.644.0（R320）跟位：差 71 -> 72（ui 层 ns 刻意不进账本，同型 +1）。
-  A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 89,
+  A(a.nsFaceDrift.length === 0 && a.nsProvided - a.nsLedger === 91,
     'B6 ns 面差 ' + (a.nsProvided - a.nsLedger) + ' 个全部有登记理由（入口/UI/内部前缀），零未登记漂移');
   // v2.153.0（RX5+RX6）：零读 ns 22 → 21（plotGauge 与 branchTree 都被 tool-diag 与面板真读，
   //   从零读名单里离场）。
@@ -1246,7 +1246,7 @@ A(a.nsProvided === 886 && a.nsLedger === 797 && a.nsRead === 848,
 //   这十二台在静态读面里早已有产品读者（engines/action-desk-routes.js 的路由表、
 //   engines/tool-diag-tables.js 的诊断表），本来就不在零读名单上；本批让玩家看见它们，
 //   不改变静态读面的记账。tests/ns-consumer-ledger.json 因此一条也不用销（实跑 pass 72）。
-A(a.deadNs.length === 42, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不红：消费者可能是 tests/宿主）');
+A(a.deadNs.length === 25, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不红：消费者可能是 tests/宿主）');
   A(a.crossFileWrite.length === 0 && a.staleRegistration.length === 0
     && a.unreflected.length === 0 && a.ownerMismatch.length === 0,
     'B8 四条硬判据全绿（跨文件写 ' + a.crossFileWrite.length + ' / 过期登记 '
@@ -1281,7 +1281,7 @@ A(a.deadNs.length === 42, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
   //   且它有真读者（ui/journal.js 的 pageWorks）⇒ 计入「在用」而非零读。
   // v2.644.0（R318）跟位：51/58 -> 52/59（登记表 +1 = playerCivicPage，有真读者 pageCivic）。
   // v2.644.0（R320）跟位：53/60 -> 54/61（登记表 +1 = playerAftermathPage，有真读者 pageAftermath）。
-  A(a.registeredUsed === 77 && a.registeredTotal === 84,
+  A(a.registeredUsed === 87 && a.registeredTotal === 94,
     'B10 登记面在用 ' + a.registeredUsed + '/' + a.registeredTotal
     + '（v2.600.0 实测：未在用的 7 个均属取数型入口 ns，只在 index.js 内部自用；v2.181.0：UI 主题层 9 个 ns 全部接上真读者）');
   // v2.153.0（RX5+RX6）：两个新引擎进账本 ⇒ 账本缺项文件面收缩，缺项 5 不变（UI 层仍 4 文件）。
@@ -1317,7 +1317,7 @@ A(a.deadNs.length === 42, 'B7 零读 ns ' + a.deadNs.length + ' 个（只报不�
   // v2.644.0（R318）跟位：37 -> 38（新增 ui/pages/player-civic-page.js，ui 层有意不进账本）。
   // v2.644.0（R320）跟位：账本缺项 39 -> 40（+1 = ui/pages/player-aftermath-page.js；入口 + 十三个 ui 文件）。
 
-  A(a.runtimeMissing === 57 && a.ledgerAvailable,
+  A(a.runtimeMissing === 59 && a.ledgerAvailable,
     'B11 账本缺项文件 ' + a.runtimeMissing + ' 个（入口 + 十二个 ui 文件，如实报出）');
   // 次序判据方向的两向自证（用假产品面，不碰真文件）
   const fakeOk = M.audit({

@@ -29,7 +29,7 @@
 (function () {
   'use strict';
   const WA = window.WorldAxis = window.WorldAxis || {};
-  const VERSION = '2.667.0';
+  const VERSION = '2.668.0';
   const WINDOW = 5, BOX_CAP = 200;
   const stats = { calls: 0, dup: 0, new: 0, unjudged: 0, invalid: 0, reset: 0 };
 
