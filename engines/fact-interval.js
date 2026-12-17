@@ -106,7 +106,9 @@
   }
 
   WA.factInterval = {
-    VERSION: VERSION, STATES: STATS, EVENTS: EVENTS,
+    // v2.668.0：`STATES` 从出口撤掉 —— 零消费（内部用的是 STATS 这张表），
+    //   按 o8/u4 的规矩：无消费者的导出不留在出口面上（不许靠登记表挂着当死债）。
+    VERSION: VERSION, EVENTS: EVENTS,
     isEvent: isEvent, phaseOf: phaseOf, holds: holds, factsAt: factsAt,
     overlaps: overlaps, explain: explain,
     view: function (list, at) {

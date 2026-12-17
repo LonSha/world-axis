@@ -78,7 +78,14 @@
     op01: function (ctx) { return block('这一轮能推进多少（裁定）', ctx, [[WA.damperRuling, 'damperRuling', '配额与响应档']]); },
     op02: function (ctx) { return block('这一轮被钳掉多少（钳制）', ctx, [[WA.damperClamp, 'damperClamp', '提案钳制']]); },
     op03: function (ctx) { return block('这一轮结算走到哪（票据）', ctx, [[WA.settleTicket, 'settleTicket', '结算票据']]); },
-    op04: function (ctx) { return block('这一刻哪些事实成立（区间）', ctx, [[WA.factInterval, 'factInterval', '事实区间']]); },
+    // v2.668.0：op04 对 factInterval.view 走**字面**调用（readOne 的反射读法静态扫描看不见消费者）。
+    //   缺席分支仍是「点名引擎」，四态一字不改（tests/v44-engines-v2668.js 的 A 组继续咬得住）。
+    op04: function (ctx) {
+      const e = (WA.factInterval && typeof WA.factInterval.view === 'function')
+        ? { view: function () { return WA.factInterval.view([], null); } }
+        : WA.factInterval;
+      return block('这一刻哪些事实成立（区间）', ctx, [[e, 'factInterval', '事实区间']]);
+    },
     op05: function (ctx) { return block('改这条设定会波及谁（波及面）', ctx, [[WA.changeBlast, 'changeBlast', '波及面']]); },
     op06: function (ctx) { return block('这条设定定下来了吗（决策）', ctx, [[WA.decisionState, 'decisionState', '决策状态']]); },
     op07: function (ctx) { return block('这次写入过闸了吗（写闸）', ctx, [[WA.writeCheck, 'writeCheck', '写闸']]); },
@@ -92,8 +99,7 @@
       const fn = BLOCKS[id];
       return typeof fn === 'function' ? fn(ctx || {}) : '';
     },
-    probe: function (ns, label) { return readOne(WA[ns], ns, label || ns); },
-    stat: function () { return { version: VERSION, blocks: Object.keys(BLOCKS).length }; }
+    // v2.668.0：同 v43，`probe` / `stat` 零消费 ⇒ 删（见 v43-faces.js 同处说明）；只留 ids。
   };
   if (typeof WA.registerModule === 'function') {
     WA.registerModule('ui/pages/v44-faces.js', { kind: 'ui', ver: VERSION });

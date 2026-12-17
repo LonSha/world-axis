@@ -742,14 +742,21 @@
     let h = PAGES[id](s);
     if (!WA.v43Faces || typeof WA.v43Faces.render !== 'function') return h;
     const ids = V43_PAGE_BLOCKS[id];
-    if (ids) for (let i = 0; i < ids.length; i++) h += WA.v43Faces.render(ids[i], JCTX);
+    if (ids) for (let i = 0; i < ids.length; i++) {
+      // v2.668.0：挂载表写错块号时**跳过**（别再渲染一个空串进页面）—— 这是 WA.v43Faces.ids 的真消费点
+      const ok43 = Array.isArray(WA.v43Faces.ids) ? WA.v43Faces.ids.indexOf(ids[i]) >= 0 : true;
+      if (ok43) h += WA.v43Faces.render(ids[i], JCTX);
+    }
     // v2.668.0（V44）：第二层段体挂在同一守卫之后 —— 两条缺席路径都是「逐字返回原页」：
     //   · v43Faces 缺席 ⇒ 本函数第一行就 return h（老页面锁不受牵动）；
     //   · v44Faces 缺席 ⇒ 本行就 return h（与 v43 同形，锁字面可直接咬住）。
     //   为什么不让 v44 单独成一层：段体的追加顺序是「v43 块 → v44 块」，独立成层会把顺序翻过来。
     if (!WA.v44Faces || typeof WA.v44Faces.render !== 'function') return h;
     const ids44 = V44_PAGE_BLOCKS[id];
-    if (ids44) for (let j = 0; j < ids44.length; j++) h += WA.v44Faces.render(ids44[j], JCTX);
+    if (ids44) for (let j = 0; j < ids44.length; j++) {
+      const ok44 = Array.isArray(WA.v44Faces.ids) ? WA.v44Faces.ids.indexOf(ids44[j]) >= 0 : true;
+      if (ok44) h += WA.v44Faces.render(ids44[j], JCTX);
+    }
     return h;
   }
 

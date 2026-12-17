@@ -6483,14 +6483,6 @@
       "tref": 0,
       "own": 6
     },
-    "factInterval.view": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
-      "src": "engines/fact-interval.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 1
-    },
     "factionGraph.setSettings": {
       "reason": "test-only",
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
@@ -20123,38 +20115,6 @@
       "tref": 0,
       "own": 3
     },
-    "v43Faces.probe": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
-      "src": "ui/pages/v43-faces.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 1
-    },
-    "v43Faces.stat": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
-      "src": "ui/pages/v43-faces.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 1
-    },
-    "v44Faces.probe": {
-      "reason": "unwired",
-      "detail": "产品与测试均零引用（能力未接线）",
-      "src": "ui/pages/v44-faces.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 1
-    },
-    "v44Faces.stat": {
-      "reason": "self-only",
-      "detail": "ui/pages/v44-faces.js 内部自用、外部零引用（过度导出）",
-      "src": "ui/pages/v44-faces.js",
-      "refs": 0,
-      "tref": 0,
-      "own": 3
-    },
     "vacancySignal.advance": {
       "reason": "self-only",
       "detail": "engines/vacancy-signal.js 内部自用、外部零引用（过度导出）",
@@ -21263,6 +21223,6 @@
     }
   },
   "advisory": {
-    "dataOnly": 1239
+    "dataOnly": 1236
   }
 }

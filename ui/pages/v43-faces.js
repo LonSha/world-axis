@@ -141,9 +141,9 @@
       if (typeof fn !== 'function') return '';
       return fn(ctx || {});
     },
-    // 供锁使用：逐台原始读数（不改任何状态）
-    probe: function (ns, label) { return readOne(WA[ns], ns, label || ns); },
-    stat: function () { return { version: VERSION, blocks: Object.keys(BLOCKS).length, readers: READERS.slice() }; }
+    // v2.668.0：`probe` / `stat` 两个口**删掉**了 —— 全仓零消费（产品面与测试面都不读它们），
+    //   按本仓 o8/u4 的规矩：无消费者的导出要么接上、要么删掉（不许靠登记表挂着当死债）。
+    //   `ids` 留着：tests/v43-faces-v2667.js 按它逐块点名，且 journal 的挂载表用它做去重守卫。
   };
   if (typeof WA.registerModule === 'function') {
     WA.registerModule('ui/pages/v43-faces.js', { kind: 'ui', ver: VERSION });
