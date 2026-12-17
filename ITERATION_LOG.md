@@ -14693,3 +14693,18 @@ op01 裁定 · op02 钳制 · op03 票据 · op04 事实区间 · op05 波及面
 - 门禁全绿（单跑命令）：`node tests/v44-engines-v2668.js` · `node tests/v43-faces-v2667.js` ·
   `node tests/segment-extract-v2400.js` · `node tests/module-cycle-gate.js` · `node tests/module-registry-gate.js` ·
   `node tools/ledger-audit.js`（all current）。
+
+### 六、发版门禁四跑（29/29 前踩到的红，逐个修在源头）
+- 跑一：26/29 —— `q1 [N6]` 留了 `.bak`（`sync-e2e-readings --write` 的备份）；`bump-version-tool E1/E2/E4`
+  `--update` 重建账本时把 `versionKind` 丢了；`o8 B1/B2/C1` 7 个无消费者导出未登记。
+- 跑二：26/29 —— `evidence-index` / `q9` 的 stale（sha 变了）＋ `review-window-calendar A2` 复查窗日期不在映射表。
+- 跑三：28/29 —— `u4 B2/N6`：把 7 个导出登记进去把「到期待复查」从 594 顶到 601，而 **`KNOWN_OVERDUE_DEBT` 只许减**。
+  ⇒ 反手按本仓规矩处理**导出本身**：「要么接上真消费者、要么删掉」，**不动常量**：
+  - 删 `v43Faces.probe` / `v43Faces.stat` / `v44Faces.probe` / `v44Faces.stat`（全仓零消费）；
+  - 撤 `factInterval.STATES` 出口（内部用的是 `STATS`，零消费）；
+  - 接真消费者：`op04` 对 `factInterval.view` 改**字面**调用；`journal` 用 `v43Faces.ids` / `v44Faces.ids`
+    做挂载表去重守卫（写错块号就跳过，不再渲染空串）。
+  - 结果：到期欠账仍是 **594**（一条没动），o8 38/0 · u4 pass(43) · 日历锁 9/0。
+- 跑四：**29/29**（353.8s）。判据读数收敛：出口契约 46479 字符 · dead 2646 · 证据 908 条 stale 0。
+- 一条纪律重述：**新写的导出不要「没人用」** —— 新登记会把到期欠账顶高，而那条债「只许减」；
+  这个锁就是在逼人「别挂死接口」。
