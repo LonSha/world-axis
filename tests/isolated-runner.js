@@ -228,7 +228,13 @@ function prepare(root, task, logFd) {
   const token = crypto.randomBytes(24).toString('hex');
   writeJson(path.join(task, MARK), { token, work, source: root, parent: process.pid, start: identity(process.pid) });
   fs.unlinkSync(archive);
-  return { work, before, env: { ...env, WA_ISOLATED_TOKEN: token, WA_ISOLATED_WORK: work } };
+  // v2.666.0（R369）：把**源仓根**一并交给副本。理由：副本是用 `git archive HEAD` 摊开的，
+  //   再 `git init` 建一个「Independent baseline」提交 —— 它有 .git，但**没有任何 tag、没有历史**。
+  //   于是「回退源 tag vX.Y.Z 存在」这类**真 git 面**的静态门禁在副本里必然红（现场：
+  //   smart-runner 的 L0 层 ⇒ tools/version-consistency.js rc=1 ⇒ 整层不通过 ⇒ #438 段红）。
+  //   这不是「副本该造一个假 tag」能糊过去的（那会让判据读到自己造的答案），故改为把
+  //   源仓路径交下去，由需要 git 的判据显式回源查询（见 tools/version-consistency.js 的 GIT_ROOT）。
+  return { work, before, env: { ...env, WA_ISOLATED_TOKEN: token, WA_ISOLATED_WORK: work, WA_SOURCE_ROOT: root } };
 }
 function isWorker(root) {
   if (!process.env.WA_ISOLATED_TOKEN || !process.env.WA_ISOLATED_WORK) return false;

@@ -376,7 +376,7 @@
     //   没开过这个设置面的人不该凭空多出一段约束，也看不到它是哪来的。
     'directorRedline', 'rxCraftBrief', 'realityEngine'
   ];
-  const __REG = { key: LS_KEY, def: { vacancySignal: true, protocolRepair: true, quoteEvidence: true, themeCycleDedupe: true, resistanceLease: true, sceneIntent: true, clock: true, background: true, people: true, currents: true, echoes: false, memory: true, opinion: false, pulse: true, ledger: true, digest: true,
+  const __REG = { key: LS_KEY, def: { sceneIntent: true, vacancySignal: true, protocolRepair: true, quoteEvidence: true, themeCycleDedupe: true, resistanceLease: true, clock: true, background: true, people: true, currents: true, echoes: false, memory: true, opinion: false, pulse: true, ledger: true, digest: true,
         // 默认 **false**：与 rules.craft「未开启时不额外约束」一致。默认 true 会让所有
         //   老用户凭空多出一段约束——而他们从没开过这个设置面，也看不到是哪来的。
 style: false,

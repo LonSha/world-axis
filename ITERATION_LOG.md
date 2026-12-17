@@ -14533,3 +14533,65 @@ R367 推完立刻跑了全量（`node tests/run.js`，隔离目录）。**这才
 `seam-batch-v2667` 82/82 · `reject-recovery-v2192` 228/228 · `inject-value-v2150` 56/56 ·
 `loose-readings` 全绿 · `sync-hardcoded --check` 零漂移 · `dead-export-gate` dead 2610 无新增 ·
 `evidence-index --check` stale 0 · `release-gate` **29/29（gate=0）**。
+
+## R369 · 全量回归第二批跟位税 + 三处「一直没真跑过」现形（v2.665.0 · 504 段）
+### 一、接线缺键（真缺陷，不是计数）
+`render/inject.js` 的 `__REG.def` 里 `sceneIntent` 排在 `vacancySignal` 之后，而 `SOURCES` 里它本来就在**首位**
+（新源入表即首键）⇒ `scene-intent-v2542` 的 E3「def 有默认值」与 F1「负控制构造成功」双红。
+改法是**把 `sceneIntent` 挪到 def 首位**，不是放宽判据 —— 两处（SOURCES / def）本来就是同批纪律的两面，
+一面新、一面旧才是红的原因。修后 48/0，且 `inject-sources-v2560` 20/20、`v11-source-contract` 30/30、
+`settle-v2850` 60/60、`settle-v2860` 22/22、`cost-v2880` 59/59 一起复核无回归。
+### 二、七把 opv29 子锁的读数跟位（全部同一个来源：R366 六台脚手架引擎 + 五段新源 + 营销块）
+- `z1-04` B1：LOAD_ORDER 解析 **776 → 782**（同文件 B10 的 `led.loadOrderCount`、`module-cycle-gate` 的
+  `orderLen`、账本 json 早已是 782，只有这一条停在 776 —— 与 v2.623.0 的 659/660 同一种病）。
+- `z1-05` D2：逐页真量 **1859 → 1865**；D3 首屏 **50/33590 → 51/35004**（已核对 `773d77ac` 对
+  `ui/pages/overview-blocks.js` 的 +70 行 = 营销块「三步开始与状态条」，不是页变胖、也不是重复挂载）。
+- `z1-07` A2 表体量 **2953 → 2959**、A4a `MODULE_EXPORTS` **811 → 817**（六台引擎一台一行入册）。
+- `z1-08` A2 路由表 **2897 → 2921**、A5a 拒收码 **191 → 197**、B3b 路由 **1044 → 1050**
+  （六条 `*.stat` 只读路由，一条 4 行 + 一个 `*-unavailable` 码）。
+- `z1-09` A6 三面 **1900/159/111 → 1902/163/119**、A7 `NEUTRAL_REVIEW` **111 → 119**（与 A6 同源，两处一起动）。
+- `z1-10` A2 **174 → 179**（本轮五段新源同批进 PRIORITY 与 `ACCOUNTS_ROWS`，rank 全落 6）。
+- `z6-13` 扫描面 **2165 → 2184**、在用 **2106 → 2125**、有玩家话 **1633 → 1646**、裸码 **228 → 230**。
+### 三、拒绝「降线」的那一条：覆盖率 87.6 < 87.7 时怎么办
+`phrase-coverage` 的达标线是 87.7%，新码进来后现场掉到 **1644 / 1876 = 87.6%**。本仓的规矩是「抬线不降线」：
+不调低 `BASELINE_PERCENT`，而是**把分子拉回来** —— 给 `reject-phrase.js` 的 `threw` 簇补 `-thrown$`、
+`closed` 簇补 `^archived$|-archived$`（两条同族裸码：`contrast-thrown` 与 `archived`，此前一直落空）⇒
+**1646 / 1876 = 87.7%**，与达标线严格相等，簇数与判据形态都不动。
+**如实记一处操作事故**：第一版补丁用 `String.replace` 的替换串里带了 `` $` ``，而 JS 的替换串会把它解释成
+「匹配位置之前的全部文本」⇒ 整个 `reject-phrase.js` 被写坏（`node -c` 当场 SyntaxError）。
+没有靠记忆回滚：`git checkout --` 该文件后改用 `split/join`（不解释 `$` 模式）重做，并加了一次 `node -c` 闸门。
+### 四、两本计划书的读数对账（都不改历史读数）
+- `plans/V29_MASTER_PLAN.md`：`tools/plan-readings.js` 报 **7 条 stale** ⇒ 回填 `tests/*.js` 904 /
+  `engines/*.js` 746 / 装载期边 775 / `backstage` 88K / 内联码 2184 / 见证 1177（两处）。0 stale。
+- `plans/V40_MASTER_PLAN.md`：`reconcile-v40-v2654` 报 8 条对账失败。**没有改那两段历史读数**
+  （本文件自己写着「改历史读数等于伪造记录」），而是在末尾追加一节「v2.666.0（R368 清跟位税）」写新现场
+  ——对账器的口径就是「取最后一条」：文件 789 / ns 797 / 装载边 775 / 调用引用 1217、契约串 46,281 字符
+  （`ns=719 members=3945`）、拒收 产品文件 804 / 内联码 2184 / 见证 1235 / 死表 59 / 基线 948。
+  契约内部口径 713/3924 → **719/3945** 同步（+6 命名空间 = R366 六台引擎）。对账 15 项全平。
+### 五、三把「一直没真跑过」的锁：挂载档位现形（本轮最重的一笔）
+全量回归里五段红是这样来的：`self-running-world-v2657` / `offstage-mood-v2665` 抛 `WA.log is not a function`，
+`bump-version-tool` / `review-window-calendar` / `engine-header-version` 抛 `require(...)[m] is not a function`。
+**五把独立 spawn 全部 rc=0**（72 / 24 / 33 / 9 / 12 项），也就是说它们此前在 `runLock` 下**从未真正跑起来**
+（抛在入口）。后三把根本不导出 `runAll`（纯脚本体，本文件 425 行处早已写明这是「挂载方式与文件形态不符」）。
+⇒ 五处按本仓既有档位改 `runScript`（子进程 rc 即结论，同 `attire-state-v2583` 的先例）。
+改完之后 **`bump-version-tool` 第一次真跑就抓到一条**：它在隔离副本里 `--check` rc=1 —— 根因不是它自己。
+### 六、副本里没有 tag：一条真 git 面的静态门禁永远红
+隔离回归的副本是 `git archive HEAD` 摊开 + `git init` 一个 baseline 提交：**有 .git，但没有 tag、没有历史**。
+于是 `tools/version-consistency.js` 的「回退源 tag vX.Y.Z 存在（否则 CDN 是 404）」在副本里恒假 ⇒
+`smart-runner` 的 L0 层（两道静态门禁）整层不通过 ⇒ #438 段红；连带 `bump-version-tool` 的 D2 也红。
+修法两条：
+1. `tests/isolated-runner.js` 把**源仓根**以 `WA_SOURCE_ROOT` 交给副本（不是造一个假 tag —— 那会让判据读到自己造的答案）；
+2. `tools/version-consistency.js` 的 git 查询走 `const GIT_ROOT = process.env.WA_SOURCE_ROOT || BASE;`，
+   不传时逐字不变。复核：把新判据拷进副本 + 带 env ⇒ `bump-version-tool` 33/0、`version-consistency` 28 项全通过。
+### 七、两笔如实记的账（本轮**不修**，进 NEXT_PLAN）
+1. **`LOAD_ORDER` 里三条重复登记**：`payoff-deadline` / `intervention-meter` / `interlude-tick` 各出现两遍
+   （`index.js` 1829–1831 与 1834–1836 是同一段注释 + 三行的复制），自 V37 B6 起就在。
+   不修的理由不是「它无害」，是它**已经进了权威读数**：账本 `loadOrderCount` 782、`module-cycle-gate.orderLen`
+   782、`opv29-z1-04` B10 的恒等式 789 = 782 − 56 + 63 都按 782 咬合。删掉三条要连带账本 782→779、
+   契约面、`edgesOf` 求和与五处判据一起动 —— 那该是单独一轮，不该塞在清跟位税里顺手做。
+2. **共享上下文里 `WA` 被谁改形，仍未定位**：本轮只把五把锁改走子进程（退出码即结论），
+   没有回答「前面哪一段把 `WA.log` 弄丢了」。这是真欠账，不能因为红变绿就算完。
+### 验收
+全量 `node tests/run.js`（隔离目录 `h2Vql0`）**504 段 0 红**（pass 29041+）；
+`evidence-index` 903 条 · stale 0；`q9-evidence-ledger` 69/0；`segment-extract-v2400` 129/129；
+`reconcile-v40-v2654` 15 项全平；`opv29` 七把子锁 46/21/24/23/20/14/27/35 全绿；`scene-intent-v2542` 48/0。

@@ -464,7 +464,10 @@ function runAll(a) {
   //      / v2.610.0 narrowConsumers 这几批进表时，本判据的基线一直没跟）。这两条属既存欠账，本轮顺手补上；
   //   +1 本轮（outcomeDice）。判据仍是「相等」，没有放宽。
   // v2.620.0 HEAD 对照与当前树均为 174 项；本批没有新增 SOURCES。
-  a(j.sources.length === 175, 'v11src: [T1] SOURCES 解析到 ' + j.sources.length + ' 项（既有 174 + 真实引擎 1）');
+    // v2.666.0（R368 跟位）：175 → **180**（+5）。R367 把缝合批五段叙事消费点接进注入链
+  //   （空位调度 / 协议修复 / 引用证据 / 跨周期去重 / 改变阻力），五处同批登记（SOURCES / def /
+  //   SRC_NAME / VIS_NAMES / 分支），源表因此多五个唯一项。
+  a(j.sources.length === 180, 'v11src: [T1] SOURCES 解析到 ' + j.sources.length + ' 项（既有 179 + 真实引擎 1）');
   //   v2.407.0 跟位：runtimeKeys 144 → 150（memoryRelay/stageSession 为 v2.402.0 V10 新增，
   //   summarizerAdapter/director/branchContinuity/factContinuity 为 v2.407.0 三缝新增）；
   //   SOURCES 仍 144 —— 六台都没有 def/VIS_NAMES/vis.X 注入契约，走白名单 A 归属。
@@ -481,7 +484,8 @@ function runAll(a) {
   //   撤一个导出就在本面减一台 —— 这是本判据正确的方向（表跟位，不是放宽）。
   //   同时白名单 A 的 offstageLife 条目已删（见 NON_SOURCE_BUILDBLOCK 段注释），
   //   故 T7 的两条闭合等式在 196 上仍然成立。
-  a(j.runtimeKeys.length === 196, 'v11src: [T1] 运行时 buildBlock 命名空间 ' + j.runtimeKeys.length + ' 台（既有 196，v2.624.0 撤出 offstageLife 后跟位）');
+    // v2.666.0（R368 跟位）：196 → **201**（+5，与上面同批：五段消费点各自的 buildBlock 命名空间）。
+  a(j.runtimeKeys.length === 201, 'v11src: [T1] 运行时 buildBlock 命名空间 ' + j.runtimeKeys.length + ' 台（既有 196，v2.624.0 撤出 offstageLife 后跟位；v2.666.0 +5 五段消费点）');
   a(j.missingDef.length === 0, 'v11src: [T2] 源表每项在 def 有默认值（缺: ' + (j.missingDef.join(',') || '无') + '）');
   a(j.missingName.length === 0, 'v11src: [T3] 源表每项有面板显示名（缺: ' + (j.missingName.join(',') || '无') + '）');
   a(j.missingVis.length === 0, 'v11src: [T4] 源表每项有 vis 读取点（缺: ' + (j.missingVis.join(',') || '无') + '）');

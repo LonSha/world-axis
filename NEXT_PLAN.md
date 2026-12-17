@@ -682,3 +682,20 @@ V30 范围为九台基础引擎与九项产品化。分档默认关闭；开启�
   **R339–R351 缺提交面 R 号引用**（原提交写的是版本号）。
 - **仍缺驱动方**（与 R367 同）：`protocolRepair` / `quoteEvidence` 要挂 after 链；`themeCycleDedupe` / `resistanceLease` 缺真源。
 - 验收：全量 `node tests/run.js` **0 红** · `release-gate` **29/29（gate=0）**。
+
+### R369 · 全量回归第二批跟位税 + 三处「一直没真跑过」现形（v2.665.0）
+- **接线缺键**：`render/inject.js` 的 `__REG.def` 里 `sceneIntent` 回到**首位**（与 `SOURCES` 同序），
+  `scene-intent-v2542` E3/F1 双红关闭（48/0）。
+- **七把 opv29 子锁读数跟位**（同一来源：R366 六台引擎 + 五段新源 + 营销块）：LOAD_ORDER 782 / 逐页真量 1865 /
+  MODULE_EXPORTS 817 / 路由 1050 码 197 / 三面 1902-163-119 / PRIORITY 179 / 扫描面 2184。
+- **拒绝降线**：覆盖率 87.6 < 87.7 时不调低基线，而是给 `threw`/`closed` 两簇补 `-thrown$` 与 `archived`
+  ⇒ 1646/1876 = 87.7% 与线**严格相等**。
+- **两本计划书对账**：V29 七条 stale 回填；V40 **不改历史读数**，末尾追加新现场一节（文件 789 / ns 797 /
+  装载边 775 / 引用 1217、契约 46,281 与 ns=719 members=3945、拒收 804-2184-1235-59-948）。
+- **五把「挂载即抛」的锁改走 `runScript`**（子进程 rc 即结论）：它们此前从未真正跑起来。
+  改完立刻抓到一条：`bump-version-tool` 在副本里 `--check` rc=1。
+- **副本无 tag 的结构性红**：`isolated-runner` 交出 `WA_SOURCE_ROOT`，`version-consistency` 的 git 查询回源；
+  不给副本造假 tag（那会让判据读到自己造的答案）。
+- **仍欠的账**：① `LOAD_ORDER` 三条重复登记（已进 782 的权威读数，须单独一轮才动）；
+  ② 共享上下文里 `WA` 被哪一段改形**仍未定位**。
+- 验收：全量 504 段 **0 红**、`release-gate` 复跑、`evidence-index` stale 0。

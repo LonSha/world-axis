@@ -39,6 +39,14 @@
   //   oneShotMod.flush 四条路由），产品侧出现真实调用点 ⇒ 「真零调用」前提失效，
   //   四条裁决移除；它们的轮次/时机驱动由路由执行面承接（driver-ledger L2r）。
   const ENTRIES = [
+    // ── v2.666.0（R368 跟位）：R366 缝合批六件带进来两个「推进动词」命名的出口，产品面零调用 ──
+    //   两台都**不**是 drive（零参调不出正确语义：都要调用方给上一轮状态），也**不**是 dead
+    //   （两者都有真实消费路径 —— 注入链读的是 buildBlock()，advance/tick 是它们自带的递推口）。
+    //   按四类语义裁 `entry`（需业务入口）。
+    { api: 'vacancySignal.advance', cls: 'entry', driver: null,
+      reason: '空位递推要「上一轮状态 + 本轮到岗名单」两个业务入参（advance(prev, input)），轮次给不出；注入链走 observe+buildBlock 只读路径' },
+    { api: 'resistanceLease.tick', cls: 'entry', driver: null,
+      reason: '阻力租约递减要状态对象与轮次号（tick(st, seq)），由调用方持有状态；注入链只读 buildBlock，不自己推' },
     { api: 'checkpoints.tick', cls: 'drive', driver: { method: 'tick' },
       reason: '自动快照推进：读自身 autoEvery 与内部计数，零参自足' },
     // v2.620.0 跟位：V30 读者面 pacing-fatigue 的 `step` 是**纯递推函数**

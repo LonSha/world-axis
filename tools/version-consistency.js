@@ -92,8 +92,14 @@ const bid = (idx.match(/const BUILD_ID = '([^']+)';/) || [])[1];
 ok('index.js BUILD_ID 形态是版本 tag（vX.Y.Z）', /^v\d+\.\d+\.\d+$/.test(String(bid || '')),
   '实际=' + bid + ' —— v2.664.0 起回退源用 tag，不再是提交 sha');
 ok('BUILD_ID 等于当前版本 tag', bid === ('v' + V), 'BUILD_ID=' + bid + ' / 应为 v' + V);
+// v2.666.0（R369）：git 面的查询回**源仓**跑。
+//   为什么不是 BASE：全量回归把仓摊进隔离副本（`git archive` + `git init` + 一个 baseline 提交），
+//   副本里**没有任何 tag**，于是「回退源 tag 存在」在副本里恒假 —— 那不是「tag 丢了」，
+//   是「这个副本本来就不承载发布面」。源仓根由 tests/isolated-runner.js 以 WA_SOURCE_ROOT 交下来；
+//   不传时（正常单跑）就是 BASE，行为逐字不变。
+const GIT_ROOT = process.env.WA_SOURCE_ROOT || BASE;
 function gitOut(args) {
-  const r = spawnSync('git', args, { cwd: BASE, encoding: 'utf8' });
+  const r = spawnSync('git', args, { cwd: GIT_ROOT, encoding: 'utf8' });
   return (r.status === 0 && r.stdout) ? r.stdout.trim() : '';
 }
 function tagCommitOf(name) {

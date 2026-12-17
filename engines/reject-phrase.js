@@ -87,7 +87,10 @@
       id: 'threw', label: '内部出错',
       //   v2.656.0（V42）跟位：覆盖率读数点名两条同族裸码 —— `div-zero`（除数为 0）与裸 `error`（未包装的异常），
       //     它们说的都是「内部出错了，不是玩法限制」，重试有意义（throws 是瞬时失败的一类）。
-      re: /(-threw$|-throw$|^throw-|exception|crashed|^div-zero$|^error$)/i,
+      //   v2.666.0（R368 清跟位税）：覆盖率被新码拉低到 87.6%（1644/1876，达标线 87.7）⇒ 逐条点名裸码里
+      //     contrast-thrown 与 -threw 是同一件事（引擎抛了异常，重试有意义），只是拼成了 -thrown；
+      //     archived 与 sealed / frozen 同一件事（这条路已经关了）。补两条同族后缀，不动簇数、不动基线。
+      re: /(-threw$|-throw$|-thrown$|^throw-|exception|crashed|^div-zero$|^error$)/i,
       phrase: '内部出错了（不是玩法限制）：先重试一次；仍失败就记下这一步，反馈时带上它。'
     },
     // ── v2.569.0 第二批八簇（同一动因：覆盖率读数把「真裸码」点名到 248 条）──────
@@ -106,7 +109,7 @@
     },
     {
       id: 'closed', label: '这条路已经关了',
-      re: /(-closed$|^closed|^closed_|^sealed$|-sealed$|^settled$|^settle-|^terminal$|-terminal$|^frozen$|^finished$|^irreversible$|^tries-exhausted$|^design-exhausted$|^redesign-exhausted$)/i,
+      re: /(-closed$|^closed|^closed_|^sealed$|-sealed$|^settled$|^settle-|^terminal$|-terminal$|^frozen$|^finished$|^archived$|-archived$|^irreversible$|^tries-exhausted$|^design-exhausted$|^redesign-exhausted$)/i,
       phrase: '这条路已经关了（结案 / 封了 / 次数用完 / 不可逆）：别再试同一条，去开另一条线。'
     },
     {

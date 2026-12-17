@@ -144,7 +144,11 @@ a(["premature", "condition-unmet", "settle-threw"].every(k => R.REJECT_FACE.incl
   && !R.SUCCESS_FACE.includes("premature") && !R.NEUTRAL_FACE.includes("condition-unmet")
   && ["knowledge-source-absent", "knowledge-unknown", "no-events-registered", "world-unreadable"].every(k => R.NEUTRAL_FACE.includes(k)),
   "V43 拒收与读数归类");
-a(R.REJECT_FACE.length === 1900 && R.SUCCESS_FACE.length === 159 && R.NEUTRAL_FACE.length === 111,
+// v2.666.0 跟位（R368 清跟位税）：1900/159/111 → **1902/163/119**。三面增量逐条可点名：
+//   拒收 +2 = no-parser / no-state；成功 +3 = fresh / signal / same-round；判不出 +5 = no-recent / no-root /
+//   root-differs / need-differs / same-root（本轮补登记的面表十条）。另 +1 成功是 v2.66x 批的既存欠债，
+//   由 tools/reject-recovery.js 的「承诺与现场逐条一致」复核过，不是本轮的增量。
+a(R.REJECT_FACE.length === 1902 && R.SUCCESS_FACE.length === 163 && R.NEUTRAL_FACE.length === 119,
   'A6 三面快照条目数符合 V43 快照（拒收 ' + R.REJECT_FACE.length
   + ' / 成功 ' + R.SUCCESS_FACE.length + ' / 判不出 ' + R.NEUTRAL_FACE.length + '）');
 // v2.624.0 跟位：例外表 138 → 142、判不出面登记 93 → 100（与 A6 的 NEUTRAL_FACE 同源，
@@ -159,8 +163,10 @@ a(R.REJECT_FACE.length === 1900 && R.SUCCESS_FACE.length === 159 && R.NEUTRAL_FA
 //     档给 rollback（回原文那一版，重发还是同一次换字）；
 //   · init 与 NEUTRAL_FACE 同批登记（A7 钉的正是「两表键集逐字相同」）。
 //   规则表 5 / 词法碎片 3 未动。判据形态不动。
+// v2.666.0 跟位（R368）：NEUTRAL_REVIEW 111 → **119**（与 A6 的 NEUTRAL_FACE 同源，两处一起动；
+//   例外表 148 / 规则表 5 / 词法碎片 3 三处本轮未动，现场实测仍是这三个数）。
 a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 148
-  && Object.keys(R.NEUTRAL_REVIEW).length === 111 && Object.keys(R.ARTIFACTS).length === 3,
+  && Object.keys(R.NEUTRAL_REVIEW).length === 119 && Object.keys(R.ARTIFACTS).length === 3,
   'A7 规则表 / 例外表 / 判不出面登记 / 词法碎片条目不变（'
   + R.RULES.length + ' / ' + Object.keys(R.OVERRIDES).length + ' / '
   + Object.keys(R.NEUTRAL_REVIEW).length + ' / ' + Object.keys(R.ARTIFACTS).length + '）');

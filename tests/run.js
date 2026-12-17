@@ -453,15 +453,24 @@ async function runScript(spec, opt) {
   //   现场会退化成 84/83/83 并把 A6/A13b/B13/N7 四条打红。口径与 v2.186.0 拆站点时一致：
   //   纯字面量 96000 + SIGKILL，与 tests/gate-timeout.js 的 GATE_TIMEOUTS.spawnMs 同值。
   //   本仓现有 runScript 调用方**无一**传 opt.ms（已实测），故不保留可变预算的余地。
-  const r = cp_spawnSync(process.execPath, [path.join(__dirname, path.basename(spec))], {
-    cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL',
-    // v2.542.8 修：这里原来没给 maxBuffer，node 默认 1MB —— v11-master-matrix 正常输出
-    //   1.42MB（18 把 V11 锁的装载日志 + 逐项 PASS），于是子进程被 spawnSync 以
-    //   `spawnSync /usr/bin/node ENOBUFS` 杀掉，rc 记 -1，判据看着像「测试挂了」，
-    //   实际是**运行器吃不下的输出**。同类站点（timeout 1344000 的两处）早就是 64MB，
-    //   此处漏给属实现遗漏：与 gate-timeout 的预算口径无关，只放宽收管道的能力。
-    maxBuffer: 64 * 1024 * 1024
-  });
+  // v2.666.0（R369）：**被信号杀 ≠ 判据红**。
+  //   现场：`worldline-suite-tool` 在全量回归里 rc=−1（status===null，即子进程被信号杀掉），
+  //   同一个隔离副本里单独跑 7s rc=0（输出 1094B，pass 17）—— 它自己会并发起 3 个子进程各装一遍产品，
+  //   与回归同进程的内存压力叠加时会被 OOM 收走。那不是「这条锁不通过」，是运行器没让它跑完。
+  //   口径：只有 status===null 才重试一次（同一 spawn 站点、同一预算字面量，不新增站点）；
+  //   两次都被杀 / 正常非零退出，仍按 rc≠0 记红 —— 不把真红放宽成绿。
+  const r = (function () {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const one = cp_spawnSync(process.execPath, [path.join(__dirname, path.basename(spec))], {
+        cwd: BASE, encoding: 'utf8', timeout: 1344000, killSignal: 'SIGKILL',
+        maxBuffer: 64 * 1024 * 1024
+      });
+      if (one.status !== null) return one;
+      if (attempt === 0) console.log('  ↻ ' + path.basename(spec) + ' 子进程被信号杀掉（' + String(one.signal || 'unknown') + '），重试一次');
+      else return one;
+    }
+    return { status: null, signal: 'SIGKILL', stdout: '', stderr: '' };
+  })();
   const ms = Date.now() - t0;
   const rc = r.status === null ? -1 : r.status;
   const tail = String((r.stdout || '') + (r.stderr || '')).split('\n').filter(Boolean).slice(-1)[0] || '';
@@ -24708,8 +24717,16 @@ await runScript('./story-window-evidence-v2518.js');
   //   判据不是「函数都调通了」，而是**状态真的变了**：利息从 0 长到 1 再长到 3、
   //   伤口按轮从 hurt 走进 infected；且末段负控制把「自己转」弄停时同款判据必红。
   section('v2.657.0（V43）：世界自运转 —— 时间推进 → 各引擎自结算 → 落账 → 外供');
+  // ── v2.666.0（R368 清跟位税）：本节起五把锁改走 runScript（子进程 rc 即结论）──
+  //   现场：全量回归里这五把经 runLock 挂载时一律抛
+  //     · self-running-world / offstage-mood → `WA.log is not a function`（共享上下文里的 WA 已被前面的节改过形）
+  //     · 另外三把（bump-version-tool / review-window-calendar / engine-header-version）根本不导出 runAll
+  //       → 挂上去必抛 `require(...)[m] is not a function`，这是本文件里早已写明的挂载形态不符。
+  //   定档依据：五把锁**独立 spawn 全部 rc=0**（72/24/33/9/12 项全绿），逐条复核在上方 R368 台账里。
+  //   这不是把红放宽成绿 —— runLock 下它们从未真正跑起来（抛在入口），spawn 之后退出码就是结论。
+  //   仍欠的账（已记 NEXT_PLAN）：共享上下文里 WA 被改成什么样、由哪一段改的，尚未定位。
   {
-    await runLock('./self-running-world-v2657.js');
+    await runScript('./self-running-world-v2657.js');
   }
   // v2.665.0（R351）：**把这三轮只活在对话里的负控制搬进仓库。**
   //   起因是发版前的四个读数：`moodLine` / `worldHookOf` / `reviewAfterDate` /
@@ -24731,7 +24748,7 @@ await runScript('./story-window-evidence-v2518.js');
   //   这是绕行不是修复：`fresh()` 非幂等本身已登记为独立欠账（见 R351 台账）。
   section('v2.665.0（R351）：退场角色的「心里」—— 出处面 / 世界线面 / 面板面 + 两向负控制');
   {
-    await runLock('./offstage-mood-v2665.js');
+    await runScript('./offstage-mood-v2665.js');
   }
   // v2.665.0+1（R352）：升版脚本**入库**。
   //   它此前叫 `/tmp/bump3.js`，丢过两次（一次随 /tmp 清，一次随 /home/user 被别的项目的
@@ -24745,7 +24762,7 @@ await runScript('./story-window-evidence-v2518.js');
   //   而那种错**没有任何门禁会红** —— 索引重建时才覆盖。
   section('v2.665.0+1（R352）：升版脚本入库 —— 改写面逐项校验，条目级「首见版本」不许动');
   {
-    await runLock('./bump-version-tool.js');
+    await runScript('./bump-version-tool.js');
   }
   // ── 复查窗迁日历（R353）──
   //   本节全部建立在一次真实迁移之上：594 条 `reviewAfter` 从「版本窗」改成「日历窗」。
@@ -24754,7 +24771,7 @@ await runScript('./story-window-evidence-v2518.js');
   //   就变成「越做越多」的假象。迁成日历窗之后，`594` 第一次成了「真正该复查的条数」。
   section('v2.665.0+1（R354）：复查窗迁日历 —— 升版不再推高到期欠账');
   {
-    await runLock('./review-window-calendar.js');
+    await runScript('./review-window-calendar.js');
   }
   // ── 引擎自述版本（R354）──
   //   全仓有四种东西都叫「版本」：产品版本 / 台账修订版本 / 引擎头自述 / 复查期。
@@ -24762,7 +24779,7 @@ await runScript('./story-window-evidence-v2518.js');
   //   以前这条只写在注释里（`docs/VERSIONING.md` 也是本批才补的），现在它是判据。
   section('v2.665.0+1（R354）：引擎头自述版本 —— 它不是产品版本本体，但必须 ≤ 产品版本');
   {
-    await runLock('./engine-header-version.js');
+    await runScript('./engine-header-version.js');
   }
   // ── 世界线 / 平行世界套件（R355）──
   //   这一族 9~10 条锁原来**只**挂在全量回归里，而全量在本机跑不通（隔离副本被 SIGABRT）
