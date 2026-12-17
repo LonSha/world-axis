@@ -198,6 +198,9 @@ Object.keys(modules).forEach(function (rel) {
 
 const report = {
   version: VERSION,
+  // v2.668.0 修：--update 重建账本时版 versionKind 丢了（bump-version-tool E1/E2/E4 红：带顶层 version 的
+  //   台账必须显式声明 versionKind）。生成器不写 = 下次 --update 必复发，故在源头补。
+  versionKind: 'product',
   loadOrderCount: LOAD_ORDER.length,
   lazyCount: LAZY_ORDER.length,
   loadedCount: LOAD.length,

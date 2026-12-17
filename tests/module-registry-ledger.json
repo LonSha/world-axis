@@ -1,5 +1,6 @@
 {
-  "version": "2.668.0",
+ "version": "2.668.0",
+ "versionKind": "product",
  "loadOrderCount": 792,
  "lazyCount": 63,
  "loadedCount": 797,
