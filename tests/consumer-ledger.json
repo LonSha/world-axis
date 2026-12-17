@@ -4760,7 +4760,7 @@
       "why": "读面口：ui/pages/v44-faces.js 的 op04 用**反射**取 view（readOne 只认 e.view/e.stat，不写 ns.member）⇒ 静态扫描看不见消费者",
       "purpose": "query-api",
       "nextConsumer": "诊断节 / 读面锁按需取用",
-      "reviewAfter": "2026-12-31",
+      "reviewAfter": "2026-12-13",
       "disposition": "keep"
     },
     "factInterval.STATES": {
@@ -4768,7 +4768,7 @@
       "why": "数据常量：事实七态表，供读面与测试按需取用",
       "purpose": "data-const",
       "nextConsumer": "诊断节 / 读面锁按需取用",
-      "reviewAfter": "2026-12-31",
+      "reviewAfter": "2026-12-13",
       "disposition": "keep"
     },
     "v43Faces.probe": {
@@ -4776,7 +4776,7 @@
       "why": "读面探针：probe(ns,label)，诊断/锁按需探测一台引擎在该块的读数",
       "purpose": "query-api",
       "nextConsumer": "诊断节 / 读面锁按需取用",
-      "reviewAfter": "2026-12-31",
+      "reviewAfter": "2026-12-13",
       "disposition": "keep"
     },
     "v43Faces.stat": {
@@ -4784,7 +4784,7 @@
       "why": "读面自述：{version,blocks}，诊断节与锁核【18 块在不在】",
       "purpose": "query-api",
       "nextConsumer": "诊断节 / 读面锁按需取用",
-      "reviewAfter": "2026-12-31",
+      "reviewAfter": "2026-12-13",
       "disposition": "keep"
     },
     "v43Faces.ids": {
@@ -4792,7 +4792,7 @@
       "why": "读面块号表：18 个块 id，挂载表与锁逐块点名",
       "purpose": "query-api",
       "nextConsumer": "诊断节 / 读面锁按需取用",
-      "reviewAfter": "2026-12-31",
+      "reviewAfter": "2026-12-13",
       "disposition": "keep"
     },
     "v44Faces.probe": {
@@ -4800,7 +4800,7 @@
       "why": "读面探针：probe(ns,label)，同 v43 同形（本批 8 块）",
       "purpose": "query-api",
       "nextConsumer": "诊断节 / 读面锁按需取用",
-      "reviewAfter": "2026-12-31",
+      "reviewAfter": "2026-12-13",
       "disposition": "keep"
     },
     "v44Faces.ids": {
@@ -4808,7 +4808,7 @@
       "why": "读面块号表：8 个块 id（op01～op08）",
       "purpose": "query-api",
       "nextConsumer": "诊断节 / 读面锁按需取用",
-      "reviewAfter": "2026-12-31",
+      "reviewAfter": "2026-12-13",
       "disposition": "keep"
     }
   },

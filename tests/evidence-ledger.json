@@ -5182,7 +5182,7 @@
     },
     {
       "file": "tests/module-registry-gate.js",
-      "sha": "bcffdf5ce75a",
+      "sha": "36cb7bb6a5e2",
       "version": "2.83.0",
       "versionSource": "title",
       "fileAnchor": null,
@@ -16045,7 +16045,7 @@
       "version": "2.668.0",
       "versionSource": "head",
       "fileAnchor": "2668",
-      "commit": null,
+      "commit": "feb661c4",
       "wired": {
         "form": "runScript",
         "line": 24899
