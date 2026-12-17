@@ -24253,7 +24253,7 @@ await runScript('./story-window-evidence-v2518.js');
     //   「runPins 钉 0 处」（它数的正是本行这个字面量）。
     //   v2.623.0 跟位：2.620.0 → 2.623.0（本批 V35 十八台 + V36 十八台；升版只改这一处，
     //   漏改就是全量两红：本段严格相等断言 + U9 事实报告的「runPins 钉 0 处」。）
-    const __wantPin293 = '2.665.0';
+    const __wantPin293 = '2.667.0';
     assert(__verPin293 === __wantPin293,
       '入口 VERSION === ' + __wantPin293 + '（实 ' + __verPin293 + '）—— 严格相等，不是前缀；'
       + '否则 U9 事实报告的「runPins」这项在空集上恒真');
@@ -24869,6 +24869,14 @@ await runScript('./story-window-evidence-v2518.js');
   section('v2.666.0+2（R367）：营销层三件 —— 一键开始卡 / 纯正则渲染条 / 三段式错误文案');
   {
     await runScript('./marketing-v2669.js');
+  }
+  // ── v2.667.0（V43 双计划 36 项）：判据不再背数字 / 归因表 / 回归器六件 / 18 块读面 ──
+  section('v2.667.0（V43 双计划 36 项）：恒等式读数 · 归因表 · 回归器 · 18 块读面');
+  {
+    await runScript('./v43-readings-lock.js');
+    await runScript('./v43-attribution-lock.js');
+    await runScript('./v43-faces-v2667.js');
+    await runScript('./v43-regtools-lock.js');
   }
   // ── 汇总 ──
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');

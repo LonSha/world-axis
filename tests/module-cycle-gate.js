@@ -303,6 +303,9 @@ const UI_NS = {
   //   与 tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /
   //   engines/tool-diag-tables.js OPTIONAL_EXPORTS 同批（四处副本口径必须一致）。
   //   读者是 ui/journal.js 的 pageTodo（真调 page(s, JCTX)）⇒ 不是 static-only。
+  // v2.667.0（OPV43-01～18）：18 块线面读面（ui/pages/v43-faces.js）。
+  //   它是 UI 段体、不是引擎：不进 LOAD_ORDER，不登记就会被判 ns 面漂移（static-only）。
+  v43Faces: 'UI 手札 18 块线面读面(ui/pages/v43-faces.js)',
   playerTodoPage: 'UI 手札「待办」页签(ui/pages/player-todo-page.js)',
   // v2.628.0（R313）：手札「存档」页签（ui/pages/player-saves-page.js）。
   //   与 tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /

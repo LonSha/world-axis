@@ -14595,3 +14595,46 @@ R367 推完立刻跑了全量（`node tests/run.js`，隔离目录）。**这才
 全量 `node tests/run.js`（隔离目录 `h2Vql0`）**504 段 0 红**（pass 29041+）；
 `evidence-index` 903 条 · stale 0；`q9-evidence-ledger` 69/0；`segment-extract-v2400` 129/129；
 `reconcile-v40-v2654` 15 项全平；`opv29` 七把子锁 46/21/24/23/20/14/27/35 全绿；`scene-intent-v2542` 48/0。
+
+## R370 · V43 双计划 36 项：判据不再背数字 + 不可见先归因 + 18 块真缺读面（v2.667.0）
+
+### 一、开工现场的三条读数（都是先测后立项）
+- 引擎 746 · 有自述 ns **664** · 可见 **473** · 不可见 **191**（`node tools/face-coverage.js`）
+- 读数形裸数字 **426** 处（`node tools/bare-readings.js`）· 直读账本的锁 15 把 · 引用 MODULE_EXPORTS 的 86 把
+- R369 三趟全量回归全死在半路：跟位税 → 锚点签名 `#177` → OOM/信号（没有一趟拿到干净结论）
+
+### 二、EXV43-09 的翻案（本批最贵的一条）
+- 原立项写「82 台无自述，要补 82 个产品改动」。开工先看现场：这 82 台**都有**自述
+  （`WA.theologyCult = theologyCult;` / `WA.rxSentenceLength = api;` 这类**标识符右值**形态），
+  是 `tools/face-coverage.js` 的 `nsOf` 正则读不到 ⇒ 它们被**排除在分母外**（既不算可见也不算不可见）。
+- 修一条正则（只收标识符右值，不吞 `WA.x = y.z`），82 台一台不差回到分母：
+  **有自述 664 → 746 · 可见 473 → 502 · 不可见 191 → 244**。
+- 教训写进纪律：**判据面读错方向时，整条计划的立项依据都是假的**（「读数器瞎了」≠「产品缺自述」）。
+
+### 三、A 线 18 项（判据与装置）
+- 01/02/03：`tests/readings.js`（既有 owner，**扩展不新建**）加 `liveSnapshot()` / `IDENTITIES` / `identityReport()` / `identityGate()`；
+  CLI `tools/readings-verify.js`、`tools/readings-heal.js`（恒等式不成立 ⇒ 拒改 rc=2；命中 0 处 ⇒ 拒改 rc=3；默认 dry-run）。
+  四条恒等式现场全平：`loaded 789 = 782 − 56 + 63` · `withNs 746 = 502 + 244` · `engines 746 = withNs` · `visible 502 = 486 + 16`。
+- 04：`tools/anchor-registry.js` 4 条字面锚点（每条写清「谁在按它定位」）；负控制：`const r = cp_spawnSync(...)` 改名后命中归零。
+- 05：`tools/bare-readings.js`（904 个测试文件 / 1357 处整数比较 / 426 处读数形；`tests/run.js` 33 处最集中）。
+- 06：`tools/retax-metrics.js` → `tests/retax-metrics.json`（只追加），首条 426/4/4/全平。
+- 07/08：`tools/face-attribution.js` → `tests/face-attribution.json`：244 台 = 真内部 **44** + 引擎内消费 **170** + 真缺读面 **30**；`--check` 空理由即红。
+- 10：`tools/engine-triad-check.js` + `tests/engine-triad-baseline.json`（746 台既有基线，不追认历史；只拦新增）。
+- 11/12：可见性恒等式 + `tools/face-attribution-diff.js`（现场 244 = 盘上 244）。
+- 13–18：`tools/reg-resume.js`（能不能续）/ `reg-verdict.js`（六态死因）/ `reg-log-index.js`（分段索引）/
+  `reg-single.js`（红段单跑命令）/ `reg-diff.js`（两趟差）；**18 复用 `tools/slow-sections.js`**（不新建第二套）。
+
+### 四、B 线 18 项（真缺读面 30 台全部接上）
+- 段体一份 `ui/pages/v43-faces.js`：18 块 / 覆盖 30 台 / 五条边界（零写 · 四态各一句话 · 不发明数字 · 字面 `WA.<ns>` 读口 · 缺席点名引擎）。
+- 挂载：`ui/journal.js` 的 `pageWithV43`（按页分发，`V43_PAGE_BLOCKS`）；`WA.v43Faces` 缺席时**逐字返回原页**（老页面锁不受牵动）。
+- `index.js` 装载清单登记（排在 `ui/journal.js` 之前，否则首屏少 18 块且不报错）。
+- 纯函数族（`statePollutionFilter` / `storeMerge` / `streamGate`）如实说「没有可读状态」，**不硬塞假读口**。
+- 收口读数：可见 **502 → 532** · 不可见 **244 → 214** · 真缺读面 **30 → 0**。
+
+### 五、配套锁与跟位
+- 新锁 4 把：`v43-readings-lock`（31）· `v43-attribution-lock`（28）· `v43-faces-v2667`（138）· `v43-regtools-lock`（28）；
+  在 `tests/run.js` 新增一节登记。
+- 跟位：`BASE_SECTION_CC 518 → 519`（+1 节）· `BASE_TEST_FILES 907 → 911`（+4 锁）· A11 阈值 `1075 → 1067`（26001 − 24934，只读公式算）。
+- 版本：`v2.665.0 → v2.667.0`（`tools/bump-version.js --to 2.667.0`）；账本 `module-registry --update`（789/797/775/1217）、
+  证据索引重建（907 条 · stale 0）、出口契约未变（719/3945/46281）。
+- 待办：`git tag v2.667.0` 需在收口提交之后打（`version-consistency` 有一条「回退源 tag 存在」）。

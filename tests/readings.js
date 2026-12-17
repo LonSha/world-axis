@@ -565,7 +565,70 @@ function snapshotDrift(expected = frozen(), live = measure()) {
   return drift;
 }
 
+// ── v2.667.0（EXV43-01/02/03）：账本三分法 + 玩家面覆盖的**双边恒等式** ──────────
+//   既有本文件管的是「清册面 / 台账条目数」那一族（SITE_RE_A/B/C）：同一个数字出现在多处，
+//   比对一致性 —— 但**没有一边是从另一个字段算出来的**，所以它回答不了「哪一边变了」。
+//   R369 三次全量回归咬人的是另一族：`loaded 789 = loadOrder 782 − ui 56 + lazy 63`，
+//   等号两边来自账本不同字段；一边动另一边不动就红，而且红得能指出方向。
+//   这里加的是**双边恒等式**（identity），不是第二张读数表：同一个 owner，同一个文件。
+const LEDGER_KEYS = ['files', 'ns', 'loadOrder', 'lazy', 'loaded', 'ui'];
+function ledgerSnapshot() {
+  const l = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/module-registry-ledger.json'), 'utf8'));
+  return {
+    files: Object.keys(l.modules || {}).length, ns: l.nsCount, loadOrder: l.loadOrderCount,
+    lazy: l.lazyCount, loaded: l.loadedCount, ui: l.uiCount, version: l.version
+  };
+}
+function faceSnapshot() {
+  const m = require(path.join(ROOT, 'tools/face-coverage.js')).measure();
+  return {
+    engines: m.engines, withNs: m.withNs, visible: m.visibleCount, invisible: m.invisibleCount,
+    playableVisible: m.byFamily.playable.visible, infraVisible: m.byFamily.infra.visible,
+    playableInvisible: m.byFamily.playable.invisible, infraInvisible: m.byFamily.infra.invisible,
+    playerFaceFiles: m.playerFaceFiles, playerNsRead: m.playerNsRead
+  };
+}
+/** 全部读数（键名稳定；锁可以直接比，不写死数字）。 */
+function liveSnapshot() { return Object.assign({}, ledgerSnapshot(), faceSnapshot()); }
+/** 恒等式：`lhs` 必须等于 `rhs` 按 `ops` 逐项算出来的值。 */
+const IDENTITIES = [
+  { id: 'loaded=loadOrder-ui+lazy', lhs: 'loaded', rhs: ['loadOrder', 'ui', 'lazy'], ops: ['-', '+'],
+    why: '装载数 = 装载序 − UI 台 + 懒加载台（账本三分法）' },
+  { id: 'withNs=visible+invisible', lhs: 'withNs', rhs: ['visible', 'invisible'], ops: ['+'],
+    why: '有自述的引擎只分两种：玩家面读得到 / 读不到，第三态不存在' },
+  { id: 'engines=withNs', lhs: 'engines', rhs: ['withNs'], ops: [],
+    why: 'EXV43-09 修 nsOf 盲区后 746/746 全部有自述；不相等 = 又有文件没被读到' },
+  { id: 'visible=playable+infra', lhs: 'visible', rhs: ['playableVisible', 'infraVisible'], ops: ['+'],
+    why: '可见总数 = 可玩类可见 + 基础设施类可见（分族是显式枚举）' }
+];
+function identityReport() {
+  const s = liveSnapshot();
+  const rows = IDENTITIES.map(function (it) {
+    const l = s[it.lhs];
+    let acc = s[it.rhs[0]];
+    for (let i = 0; i < it.ops.length; i++) {
+      const v = s[it.rhs[i + 1]];
+      acc = it.ops[i] === '-' ? acc - v : acc + v;
+    }
+    const missing = [it.lhs].concat(it.rhs).some(function (k) { return typeof s[k] !== 'number'; });
+    return { id: it.id, lhsKey: it.lhs, lhs: l, rhsKeys: it.rhs, rhs: acc, delta: missing ? null : l - acc,
+      missing: missing, ok: !missing && l === acc, why: it.why };
+  });
+  return { ok: rows.every(function (r) { return r.ok; }), rows: rows, snapshot: s };
+}
+/**
+ * EXV43-03：**恒等式不成立就拒绝回填**。
+ *   跟位税里最贵的不是「改数字」，是「把真缺陷当成数字旧了抹平」—— 那个动作没有痕迹。
+ *   本函数是回填前的闸门：只有 identityReport().ok 才放行；不成立就返回 refuse + 逐条 delta。
+ */
+function identityGate() {
+  const rep = identityReport();
+  if (rep.ok) return { ok: true, why: 'ok', rows: rep.rows };
+  return { ok: false, why: 'identity-broken', rows: rep.rows.filter(function (r) { return !r.ok; }) };
+}
 module.exports = { SNAPSHOT, frozen, snapshotDrift,
+  LEDGER_KEYS: LEDGER_KEYS, ledgerSnapshot: ledgerSnapshot, faceSnapshot: faceSnapshot,
+  liveSnapshot: liveSnapshot, IDENTITIES: IDENTITIES, identityReport: identityReport, identityGate: identityGate,
   FIELD_OF: FIELD_OF,
   LEDGERS: LEDGERS,
   MESSAGE_LABEL: MESSAGE_LABEL,

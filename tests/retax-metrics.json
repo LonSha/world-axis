@@ -1,0 +1,22 @@
+{
+ "series": [
+  {
+   "at": "2026-12-17T08:52:30.906Z",
+   "bare": 426,
+   "anchors": 4,
+   "identity": 4,
+   "witness": true,
+   "anchorOk": true,
+   "atVersion": "2.665.0"
+  },
+  {
+   "at": "2026-12-17T09:35:30.756Z",
+   "atVersion": "2.667.0",
+   "bare": 428,
+   "anchors": 4,
+   "identity": 4,
+   "witness": true,
+   "anchorOk": true
+  }
+ ]
+}

@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.665.0';
+  const VERSION = '2.667.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1884,6 +1884,11 @@
     // v2.626.0（R311）：玩家动作面页面（手札「行动」页签的页面体）。
     //   必须在 ui/journal.js 之前 —— journal 的 pageAct 装载期就要读 WA.playerActionPage，
     //   排在后面会让首次渲染走到「接线缺口」降级行。
+    // v2.667.0（OPV43-01～18）：18 块线面读面（真缺读面 30 台的只读投影）。
+    //   必须排在 ui/journal.js **之前** —— journal 的 pageWithV43 在渲染期惰性读 WA.v43Faces；
+    //   排在后面会让首屏少 18 块（不是报错，是「少读了」，比报错更难发现）。
+    //   零写、零控件、零落盘：只调各引擎的只读口（view / read / report / stat / buildBlock）。
+    'ui/pages/v43-faces.js',
     'ui/pages/player-action-page.js',
     // v2.627.0（R312）：玩家待办面页面（手札「待办」页签的页面体）。
     //   必须在 ui/journal.js 之前 —— journal 的 pageTodo 渲染期惰性读 WA.playerTodoPage，
@@ -2212,7 +2217,7 @@
   //     commit → push → `git tag vX.Y.Z && git push origin vX.Y.Z`。
   //     判据见 tools/version-consistency.js ⑥:tag 必须**真的存在**且指向的提交里 VERSION 等于本版
   //     —— tag 没打出来时回退源就是 404,那不是「晚点补」而是「此刻不可用」,所以它当场红。
-  const BUILD_ID = 'v2.665.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
+  const BUILD_ID = 'v2.667.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,

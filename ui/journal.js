@@ -730,6 +730,18 @@
     return WA.playerStitchPage.page(s, JCTX);
   }
   const PAGES = { now: pageNow, away: pageAway, people: pagePeople, threads: pageThreads, mine: pageMine, assets: pageAssets, act: pageAct, todo: pageTodo, saves: pageSaves, know: pageKnow, world: pageWorld, works: pageWorks, civic: pageCivic, ledger: pageLedger, aftermath: pageAftermath, surface: pageSurface, bearing: pageBearing, housekeep: pageHousekeep, origin: pageOrigin, gatekeep: pageGatekeep, readfeel: pageReadfeel, rehearse: pageRehearse, stitch: pageStitch, settings: pageSettings };
+  // ── v2.667.0（OPV43-01～18）：18 块线面读面按页挂载 ──────────────────
+  //   段体在 ui/pages/v43-faces.js（只读 / 四态 / 零控件）。本层只做「挂到哪一页」。
+  //   未装载 v43-faces.js 时 `WA.v43Faces` 不存在 ⇒ 逐字返回原页（老锁用假 WA 跑，不受牵动）。
+  const V43_PAGE_BLOCKS = { act: ['op01'], people: ['op02', 'op04'], world: ['op03', 'op06', 'op11', 'op15'], todo: ['op05'], know: ['op07'], now: ['op08', 'op10', 'op13', 'op14'], ledger: ['op09'], readfeel: ['op12'], housekeep: ['op16'], saves: ['op17'], threads: ['op18'] };
+  function pageWithV43(id, s) {
+    let h = PAGES[id](s);
+    if (!WA.v43Faces || typeof WA.v43Faces.render !== 'function') return h;
+    const ids = V43_PAGE_BLOCKS[id];
+    if (!ids) return h;
+    for (let i = 0; i < ids.length; i++) h += WA.v43Faces.render(ids[i], JCTX);
+    return h;
+  }
 
   // ── 外壳 ──
   let root = null, lastFocus = null, busy = false, lastDown = null, lastTapAt = 0, lastTapKind = '';
@@ -854,7 +866,7 @@
     //   旧偏好存在磁盘上，不回落就是「底部没有任何高亮、正文却是那一页」的鬼状态。
     if (!devMode() && PLAYER_TABS.indexOf(pref.tab) < 0) { pref.tab = 'now'; allHit = null; }
     let html = '';
-    try { const s = state(); openUnread = unread(s); html = allHit ? searchHtml(allHit) : PAGES[pref.tab](s); } catch (e) { html = empty('这一页暂时打不开。可以在设置里打开开发者模式看看原因。'); }
+    try { const s = state(); openUnread = unread(s); html = allHit ? searchHtml(allHit) : pageWithV43(pref.tab, s); } catch (e) { html = empty('这一页暂时打不开。可以在设置里打开开发者模式看看原因。'); }
     if (pref.tab === 'now' && !allHit) html = (WA.panelNowPage?.render?.('pending') || '') + html;
     body.innerHTML = '<div class="wj-page">' + html + '</div>';
     if (pref.tab === 'now' && WA.panelNowPage) {
@@ -1933,7 +1945,7 @@
     TABS.forEach(function (t) {
       if (typeof PAGES[t.id] !== 'function') { skipped.push(t.label); return; }
       let html = '';
-      try { html = PAGES[t.id](s) || ''; } catch (e) { skipped.push(t.label); return; }
+      try { html = pageWithV43(t.id, s) || ''; } catch (e) { skipped.push(t.label); return; }
       const lines = stripText(html).split('\n');
       const hits = [];
       for (let i = 0; i < lines.length && hits.length < 5; i++) {

@@ -1,0 +1,1731 @@
+{
+ "at": "2026-12-17T09:05:38.476Z",
+ "source": {
+  "engines": 746,
+  "withNs": 746,
+  "visible": 532,
+  "invisible": 214
+ },
+ "tiers": {
+  "real-internal": 44,
+  "internal-consumer": 170,
+  "missing-face": 0
+ },
+ "total": 214,
+ "rows": [
+  {
+   "file": "action-cost-feedback.js",
+   "ns": [
+    "actionCostFeedback"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "action-desk-routes.js",
+   "ns": [
+    "actionDeskRoutes"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "action-methods.js",
+   "ns": [
+    "actionMethods"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "activity.js",
+   "ns": [
+    "activity"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "affect.js",
+   "ns": [
+    "affect"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 4 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "anomaly-mutation.js",
+   "ns": [
+    "anomalyMutation"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "api-vault.js",
+   "ns": [
+    "apiVault"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "appearance-lexicon.js",
+   "ns": [
+    "appearanceLexicon"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "appearance.js",
+   "ns": [
+    "appearance"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "arc-guide.js",
+   "ns": [
+    "arcGuide"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "artifice-degradation.js",
+   "ns": [
+    "artificeDegradation"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "attire-state.js",
+   "ns": [
+    "attireState"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "backstage-protocols.js",
+   "ns": [
+    "backstageProtocols"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "backstage-tone.js",
+   "ns": [
+    "backstageTone"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "beat.js",
+   "ns": [
+    "beat"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 10 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "binding.js",
+   "ns": [
+    "binding"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "branch-transplant.js",
+   "ns": [
+    "branchTransplant"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "bureaucracy-ascension.js",
+   "ns": [
+    "bureaucracyAscension"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "calendar-custom.js",
+   "ns": [
+    "calendarPlan"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "card-file.js",
+   "ns": [
+    "cardFile"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "chat-guard.js",
+   "ns": [
+    "chatGuard"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "chatcache.js",
+   "ns": [
+    "chatcache"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "cognitive-poisoning.js",
+   "ns": [
+    "cognitivePoisoning"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "collateral-rupture.js",
+   "ns": [
+    "collateralRupture"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "compare.js",
+   "ns": [
+    "compare"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "conspiracy-weaver.js",
+   "ns": [
+    "conspiracyWeaver"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "contest.js",
+   "ns": [
+    "contest"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "continuity-guard.js",
+   "ns": [
+    "continuityGuard"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "contraband.js",
+   "ns": [
+    "contraband"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "contract-audit.js",
+   "ns": [
+    "digest",
+    "contractAudit"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "contrast.js",
+   "ns": [
+    "contrast"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "controllability.js",
+   "ns": [
+    "controllability"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "coop.js",
+   "ns": [
+    "coop"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 4 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "coordinate.js",
+   "ns": [
+    "coordinate"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "cost-preview.js",
+   "ns": [
+    "costPreview"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "counterfactual-echo.js",
+   "ns": [
+    "counterfactualEcho"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "courier-dispatch.js",
+   "ns": [
+    "courierDispatch"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "covert-espionage.js",
+   "ns": [
+    "covertEspionage"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "ctx-boundary.js",
+   "ns": [
+    "ctxBoundary"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "digest.js",
+   "ns": [
+    "digest"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "dilemma-bargain.js",
+   "ns": [
+    "dilemmaBargain"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "director-redline.js",
+   "ns": [
+    "directorRedline"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "director.js",
+   "ns": [
+    "director"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 6 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "dream.js",
+   "ns": [
+    "dream"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "dynastic-lineage.js",
+   "ns": [
+    "dynasticLineage"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "ecosystem-predation.js",
+   "ns": [
+    "ecosystemPredation"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "elapsed-evidence.js",
+   "ns": [
+    "elapsedEvidence"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "elsewhere.js",
+   "ns": [
+    "elsewhere"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 6 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "ensemble.js",
+   "ns": [
+    "ensemble"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "environment-interference.js",
+   "ns": [
+    "environmentInterference"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "environmental-capacity.js",
+   "ns": [
+    "envCapacity"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 5 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "epidemic-contagion.js",
+   "ns": [
+    "epidemicContagion"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "epistemic-graph.js",
+   "ns": [
+    "epistemicGraph"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "era-cycle.js",
+   "ns": [
+    "eraCycle"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "fact-age.js",
+   "ns": [
+    "factAge"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "family-ops.js",
+   "ns": [
+    "familyOps"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "flashbulb-lock.js",
+   "ns": [
+    "flashbulbLock"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "floor-census.js",
+   "ns": [
+    "floorCensus"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "floor-favorites.js",
+   "ns": [
+    "floorFavorites"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "floor-hide.js",
+   "ns": [
+    "floorHide"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "floor-scrub.js",
+   "ns": [
+    "floorScrub"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "floor-snapshot.js",
+   "ns": [
+    "floorSnapshot"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "foreshadow-germination.js",
+   "ns": [
+    "foreshadowGermination"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "gauge.js",
+   "ns": [
+    "gauge"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "gen-timing.js",
+   "ns": [
+    "genTiming"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "geophysical-reshaping.js",
+   "ns": [
+    "geophysicalReshaping"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 4 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "green-keys.js",
+   "ns": [
+    "greenKeys"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "hearsay-ledger.js",
+   "ns": [
+    "hearsayLedger"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "ideology-memetics.js",
+   "ns": [
+    "ideologyMemetics"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "idiosyncrasy.js",
+   "ns": [
+    "idiosyncrasy"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "inject-budget-tables.js",
+   "ns": [
+    "injectBudgetTables"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "inject-channel.js",
+   "ns": [
+    "injectChannel"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "inject-tier.js",
+   "ns": [
+    "injectTier"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "inline-tags.js",
+   "ns": [
+    "inlineTags"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "institutional-schism.js",
+   "ns": [
+    "institutionalSchism"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "intake-dispatch.js",
+   "ns": [
+    "intake"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "interlude.js",
+   "ns": [
+    "interlude"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "interrogation-tell.js",
+   "ns": [
+    "interrogationTell"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "judicial-inquest.js",
+   "ns": [
+    "judicialInquest"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "lens-culling.js",
+   "ns": [
+    "lensCulling"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "life-profile.js",
+   "ns": [
+    "lifeProfile"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "limits.js",
+   "ns": [
+    "limits"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "lingqi.js",
+   "ns": [
+    "lingqi"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "macro-guard.js",
+   "ns": [
+    "macroGuard"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "marginal.js",
+   "ns": [
+    "marginal"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "masks.js",
+   "ns": [
+    "masks"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "metabolism-clock.js",
+   "ns": [
+    "metabolismClock",
+    "metabolism"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 5 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "mixed-index.js",
+   "ns": [
+    "mixedIndex"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "mob-stampede.js",
+   "ns": [
+    "mobStampede"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "modelink.js",
+   "ns": [
+    "modelink"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "mood-glide.js",
+   "ns": [
+    "moodGlide"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "moral-dilemma.js",
+   "ns": [
+    "moralDilemma"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "motive-arbitration.js",
+   "ns": [
+    "motiveArbitration"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "msg-align.js",
+   "ns": [
+    "msgAlign"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "narrative-dice.js",
+   "ns": [
+    "narrativeDice"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "narrow-consumers.js",
+   "ns": [
+    "narrowConsumers"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "one-shot-mod.js",
+   "ns": [
+    "oneShotMod"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "outcome-dice.js",
+   "ns": [
+    "outcomeDice"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 4 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "output-guard.js",
+   "ns": [
+    "outputGuard"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "path-echo.js",
+   "ns": [
+    "pathEcho"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 4 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "perception-manipulation.js",
+   "ns": [
+    "perceptionManipulation"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "persona-anchor.js",
+   "ns": [
+    "personaAnchor"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "personal-inventory.js",
+   "ns": [
+    "personalInventory"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "phase-transition.js",
+   "ns": [
+    "phaseTransition"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "plan-baseline-guard.js",
+   "ns": [
+    "planBaselineGuard"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "pmem.js",
+   "ns": [
+    "pmem"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "polish.js",
+   "ns": [
+    "polish"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "prefix-replay-cache.js",
+   "ns": [
+    "prefixReplayCache"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "preset-world.js",
+   "ns": [
+    "presetWorld"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "preset.js",
+   "ns": [
+    "preset"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "protocol-repair.js",
+   "ns": [
+    "protocolRepair"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "purify-scope.js",
+   "ns": [
+    "purifyScope"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "quota.js",
+   "ns": [
+    "quota"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "quote-evidence.js",
+   "ns": [
+    "quoteEvidence"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "reader-inject-tier.js",
+   "ns": [
+    "readerInjectTier"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "reader-load.js",
+   "ns": [
+    "readerLoad"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "reader-memory.js",
+   "ns": [
+    "readerMemory"
+   ],
+   "tier": "real-internal",
+   "reason": "基础设施族（face-coverage 的 INFRA_PATTERNS 显式枚举）：玩家面不该出现"
+  },
+  {
+   "file": "reading-bookmark.js",
+   "ns": [
+    "readingBookmark"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "reasoning.js",
+   "ns": [
+    "reasoning"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 4 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "refine.js",
+   "ns": [
+    "refine"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rehearsal.js",
+   "ns": [
+    "rehearsal"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 6 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rehearse.js",
+   "ns": [
+    "preflight"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "reject-phrase.js",
+   "ns": [
+    "rejectPhrase"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "reject-recovery-tables.js",
+   "ns": [
+    "rejectRecoveryTables"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "request-viewer.js",
+   "ns": [
+    "requestViewer"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "research.js",
+   "ns": [
+    "research"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 5 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "resistance-lease.js",
+   "ns": [
+    "resistanceLease"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rewriter.js",
+   "ns": [
+    "rewriter"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "ruin-mechanism.js",
+   "ns": [
+    "ruinMechanism"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "ruling.js",
+   "ns": [
+    "ruling"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rumor-cognition.js",
+   "ns": [
+    "rumorCognition"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-action-verb.js",
+   "ns": [
+    "rxActionVerb"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-adverb-load.js",
+   "ns": [
+    "rxAdverbLoad"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-beat-density.js",
+   "ns": [
+    "rxBeatDensity"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-chapter-beat.js",
+   "ns": [
+    "rxChapterBeat"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-clause-chain.js",
+   "ns": [
+    "rxClauseChain"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-cliche-density.js",
+   "ns": [
+    "rxClicheDensity"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-connective-density.js",
+   "ns": [
+    "rxConnectiveDensity"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-de-run.js",
+   "ns": [
+    "rxDeRun"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-dialogue-ratio.js",
+   "ns": [
+    "rxDialogueRatio"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-dialogue-tag.js",
+   "ns": [
+    "rxDialogueTag"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-emotion-arc.js",
+   "ns": [
+    "rxEmotionArc"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-foreshadow-debt.js",
+   "ns": [
+    "rxForeshadowDebt"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-hook-load.js",
+   "ns": [
+    "rxHookLoad"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-image-repeat.js",
+   "ns": [
+    "rxImageRepeat"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-info-density.js",
+   "ns": [
+    "rxInfoDensity"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-numeral-load.js",
+   "ns": [
+    "rxNumeralLoad"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-paragraph-flow.js",
+   "ns": [
+    "rxParagraphFlow"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-paragraph-mass.js",
+   "ns": [
+    "rxParagraphMass"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-place-anchor.js",
+   "ns": [
+    "rxPlaceAnchor"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-pov-mix.js",
+   "ns": [
+    "rxPovMix"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-promise-ledger.js",
+   "ns": [
+    "rxPromiseLedger"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-pronoun-load.js",
+   "ns": [
+    "rxPronounLoad"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-prose-voice.js",
+   "ns": [
+    "rxProseVoice"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-question-load.js",
+   "ns": [
+    "rxQuestionLoad"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-quote-balance.js",
+   "ns": [
+    "rxQuoteBalance"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-repetition.js",
+   "ns": [
+    "rxRepetition"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-scene-cut.js",
+   "ns": [
+    "rxSceneCut"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-sensory-spread.js",
+   "ns": [
+    "rxSensorySpread"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-sentence-length.js",
+   "ns": [
+    "rxSentenceLength"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-setup-payoff.js",
+   "ns": [
+    "rxSetupPayoff"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-stakes-ledger.js",
+   "ns": [
+    "rxStakesLedger"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-tag-dump.js",
+   "ns": [
+    "rxTagDump"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-tension-curve.js",
+   "ns": [
+    "rxTensionCurve"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-time-anchor.js",
+   "ns": [
+    "rxTimeAnchor"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-transition-quality.js",
+   "ns": [
+    "rxTransitionQuality"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "rx-translationese.js",
+   "ns": [
+    "rxTranslationese"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "sanctuary-scramble.js",
+   "ns": [
+    "sanctuaryScramble"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "scene-intent.js",
+   "ns": [
+    "sceneIntent"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "scene-slice.js",
+   "ns": [
+    "sceneSlice"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "sentence-split.js",
+   "ns": [
+    "sentenceSplit"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "service-network.js",
+   "ns": [
+    "serviceNetwork"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 6 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "setup-plan.js",
+   "ns": [
+    "setupPlan"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "shared-awareness.js",
+   "ns": [
+    "sharedAwareness"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "siege-attrition.js",
+   "ns": [
+    "siegeAttrition"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "slot-cap-enforcer.js",
+   "ns": [
+    "slotCapEnforcer"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "slot-format.js",
+   "ns": [
+    "slotFormat"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "somatic-trauma.js",
+   "ns": [
+    "somaticTrauma"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "spatial-acoustics.js",
+   "ns": [
+    "spatialAcoustics"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "spatial-conflict.js",
+   "ns": [
+    "spatialConflict"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "spotlight.js",
+   "ns": [
+    "spotlight"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "stale-guard.js",
+   "ns": [
+    "staleGuard"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "story-rhythm.js",
+   "ns": [
+    "storyRhythm"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "story-tone.js",
+   "ns": [
+    "storyTone"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "storyclock.js",
+   "ns": [
+    "storyclock"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "summarizer-adapter.js",
+   "ns": [
+    "summarizerAdapter"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "summarizer.js",
+   "ns": [
+    "summarizer"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 4 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "supply-choke.js",
+   "ns": [
+    "supplyChoke"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "survival.js",
+   "ns": [
+    "survival"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "suspense-ledger.js",
+   "ns": [
+    "suspenseLedger"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 4 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "tactical-combat.js",
+   "ns": [
+    "tacticalCombat"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "tech-lineage.js",
+   "ns": [
+    "techLineage"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "temperament.js",
+   "ns": [
+    "temperament"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "temporal-lock.js",
+   "ns": [
+    "temporalLock"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "tension-wakeup.js",
+   "ns": [
+    "tensionWakeup"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "terrain-hazard.js",
+   "ns": [
+    "terrainHazard"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "theme-cycle-dedupe.js",
+   "ns": [
+    "themeCycleDedupe"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "thread-cooldown.js",
+   "ns": [
+    "threadCooldown"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "thread-dedupe.js",
+   "ns": [
+    "threadDedupe"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "thread-drop-reason.js",
+   "ns": [
+    "threadDropReason"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "thread-receipt.js",
+   "ns": [
+    "threadReceipt"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "trace-post.js",
+   "ns": [
+    "tracePost"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "universal-routine.js",
+   "ns": [
+    "universalRoutine"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "vacancy-signal.js",
+   "ns": [
+    "vacancySignal"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "vitals.js",
+   "ns": [
+    "vitals"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "warrant.js",
+   "ns": [
+    "warrant"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "wb-constraints.js",
+   "ns": [
+    "wbConstraints"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 2 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "wb-index.js",
+   "ns": [
+    "wbIndex"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "weather.js",
+   "ns": [
+    "weather"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 6 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "whisper-backchannel.js",
+   "ns": [
+    "whisperBackchannel"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "word-budget.js",
+   "ns": [
+    "wordBudget"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "world-lab-tables.js",
+   "ns": [
+    "worldLabTables"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "world-tables.js",
+   "ns": [
+    "worldTables"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 1 台引擎消费，玩家面零读点（经上游看见）"
+  },
+  {
+   "file": "write-serial.js",
+   "ns": [
+    "writeSerial"
+   ],
+   "tier": "internal-consumer",
+   "reason": "被 3 台引擎消费，玩家面零读点（经上游看见）"
+  }
+ ]
+}

@@ -54,6 +54,14 @@ function nsOf(src) {
   let m;
   const reDecl = /WA\.([A-Za-z_$][\w$]*)\s*=\s*(?:\{|Object\.assign|function|\(|\[)/g;
   while ((m = reDecl.exec(src))) push(m[1]);
+  // ── v2.667.0（EXV43-09 读数器盲区）：`WA.<ns> = <标识符>;` 这一形态旧正则读不到 ──
+  //   现场：82 台引擎被判「无自述 ns」，于是被**排除在分母之外**（既不算可见也不算不可见），
+  //   而它们其实都有自述：`WA.theologyCult = theologyCult;` / `WA.rxSentenceLength = api;`。
+  //   这不是「82 台没写自述」，是读数器瞎了 —— 两者后果完全不同：前者要补 82 个产品改动，
+  //   后者只需修一条正则。判据面读错方向，整条计划的立项依据就都是假的。
+  //   只收**标识符右值**（`= foo;` / `= foo` 行尾），不吞 `WA.x = y.z`、`WA.x = 1` 这类形态。
+  const reIdent = /WA\.([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_$][\w$]*)\s*(?:;|\n)/g;
+  while ((m = reIdent.exec(src))) push(m[1]);
   const reReg = /registerModule\(\s*'([A-Za-z_$][\w$]*)'/g;
   while ((m = reReg.exec(src))) push(m[1]);
   return out;
