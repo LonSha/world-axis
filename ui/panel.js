@@ -11131,30 +11131,71 @@ on('#wa-desk-show', showDesk);
       }
     });
     panelEl.querySelectorAll('.wa-chan').forEach(box => {
+      const channel = box.dataset.chan;
+      const base = box.querySelector('.wa-ch-base');
+      const key = box.querySelector('.wa-ch-key');
+      const model = box.querySelector('.wa-ch-model');
+      const hint = box.querySelector('.wa-cat-hint');
+      const report = text => { if (hint) hint.textContent = text; };
+      let preview = null, keyEdited = false;
+      function draft() {
+        const baseUrl = base.value.trim(), apiKey = key.value.trim();
+        const changedUrl = baseUrl !== base.defaultValue.trim();
+        if (!changedUrl && apiKey === key.defaultValue.trim()) return null;
+        if (changedUrl && apiKey && (apiKey === '@vault' || (!keyEdited && apiKey === key.defaultValue))) {
+          throw new Error('地址已更改，请为新地址重新填写 Key，避免误发旧密钥');
+        }
+        return { baseUrl, apiKey };
+      }
+      function clearOptions() {
+        preview = null;
+        const old = box.querySelector('.wa-ch-cands');
+        if (old) old.remove();
+      }
+      base.oninput = () => { clearOptions(); report('连接信息已修改，可直接拉取清单'); };
+      key.oninput = () => { keyEdited = true; base.oninput(); };
       box.querySelector('.wa-ch-save').onclick = () => {
-        WA.apiRouter.setChannel(box.dataset.chan, { baseUrl: box.querySelector('.wa-ch-base').value.trim(), apiKey: box.querySelector('.wa-ch-key').value.trim(), model: box.querySelector('.wa-ch-model').value.trim() });
-        renderBody();
+        try {
+          const connection = draft();
+          WA.apiRouter.setChannel(channel, { baseUrl: base.value.trim(), apiKey: key.value.trim(), model: model.value.trim() });
+          if (connection && WA.modelCatalog) {
+            WA.modelCatalog.clearChannel(channel);
+            if (preview) WA.modelCatalog.ingest({ channel, models: preview });
+          }
+          renderBody();
+        } catch (e) { report('保存失败：' + e.message); }
       };
-      // v2.517.0（OPV26-5 UI 面）：拉取清单按钮 —— 调引擎 refresh（网络壳），只读渲染回执。
-      //   fetch-failed 时把引擎带回的 stale 旧清单如实展示，不拿空清单冒充事实。
+      // 只更新当前卡片：不丢其他输入，不把试拉结果写入已保存通道。
       const fetchBtn = box.querySelector('.wa-ch-fetch');
       if (fetchBtn) fetchBtn.onclick = async () => {
         fetchBtn.disabled = true;
+        const beforeUrl = base.value, beforeKey = key.value;
+        report('正在拉取模型…');
         try {
-          const r = await WA.modelCatalog.refresh({ channel: box.dataset.chan });
-          if (r && r.ok) { renderBody(); return; }
-          const hintEl = box.querySelector('.wa-cat-hint');
-          // v2.670.0：把引擎带回的**实测原因**（HTTP 401 / 网络层 / 未填 Key）一并显示。
-          //   此前只显示通用 hint（「网络/鉴权/端点」三个可能），用户分不出是哪一个
-          //   ⇒ 「拉不到模型」不可定位。现在原话摆出来（引擎侧已截到 200 字）。
-          const __why = (r && r.message) ? (' ｜ 实测：' + r.message) : '';
-          if (hintEl) hintEl.textContent = ((r && r.hint) ? r.hint : 'fetch-failed：拉取失败') + __why;
-          if (r && r.stale && r.stale.length) {
-            hintEl && (hintEl.innerHTML = esc('拉取失败，窗口内旧清单仍可用（' + r.stale.length + ' 个）') + '<br/><select class="wa-input wa-ch-cands"><option value="">— 旧清单 —</option>'
-              + r.stale.map(m => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('') + '</select>');
-          }
-        } catch (e) { /* 引擎层故障不拖垮面板 */ }
-        fetchBtn.disabled = false;
+          const connection = draft();
+          if (!WA.modelCatalog) { report('模型目录未加载，请刷新插件'); return; }
+          const r = await WA.modelCatalog.refresh({ channel, draft: connection });
+          if (base.value !== beforeUrl || key.value !== beforeKey) { report('连接信息已修改，请重新拉取'); return; }
+          clearOptions();
+          const models = r.ok ? (r.preview || WA.modelCatalog.list({ channel }).models) : r.stale;
+          if (!r.ok) report((r.message || r.hint || (r.reason === 'disabled' ? '模型目录已关闭' : '拉取失败'))
+            + (models && models.length ? '（下方为缓存的旧清单）' : ''));
+          else if (!models || !models.length) report('服务端返回了空清单，可手动填写模型名');
+          else report('已拉取 ' + models.length + ' 个模型，选好后请点「保存」' + (r.hint || ''));
+          if (!models || !models.length) return;
+          if (r.preview) preview = r.preview;
+          const list = box.ownerDocument.createElement('select');
+          list.className = 'wa-input wa-ch-cands';
+          const add = (label, value) => {
+            const opt = box.ownerDocument.createElement('option');
+            opt.textContent = label; opt.value = value; list.appendChild(opt);
+          };
+          add(r.ok ? '— 请选择模型 —' : '— 旧清单 —', '');
+          models.forEach(m => add(m, m));
+          list.onchange = () => { if (list.value) model.value = list.value; };
+          model.insertAdjacentElement('afterend', list);
+        } catch (e) { report('拉取失败：' + e.message); }
+        finally { fetchBtn.disabled = false; }
       };
       // v2.614.0（R289 · A 案人工触发）：身份探针按钮 —— **唯一**由玩家显式发起真请求的口。
       //   走引擎 runOnce（它自己不 hook fetch，只经 apiRouter.call 发出）；本按钮不并发、不排队、

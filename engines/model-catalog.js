@@ -58,7 +58,7 @@
     if (!channel) { stat.refused++; stat.lastReason = 'missing-channel';
       return { ok: false, reason: 'missing-channel', hint: 'missing-channel：这份清单是哪个渠道的？' }; }
     const raw = Array.isArray(s.models) ? s.models : [];
-    const seen = {};
+    const seen = Object.create(null);
     const models = [];
     raw.forEach(function (m) {
       const name = str(typeof m === 'string' ? m : (m && (m.id || m.name)));
@@ -67,6 +67,7 @@
       models.push(name);
     });
     const capped = models.slice(0, cfg.maxModels);
+    if (s.preview) return { ok: true, preview: capped, models: capped.length, total: models.length };
     CACHE[channel] = { models: capped, at: num(s.at) || wallNow(), total: models.length };
     stat.ingests++;
     return { ok: true, channel: channel, models: capped.length, total: models.length,
@@ -84,14 +85,14 @@
       return { ok: false, reason: 'fetch-failed', hint: 'fetch-failed：apiRouter.fetchModels 不在（装载顺序或宿主缺 fetch）' };
     }
     try {
-      const models = await WA.apiRouter.fetchModels(channel);
+      const models = await WA.apiRouter.fetchModels(channel, s.draft);
       stat.refreshes++;
-      const r = ingest({ channel: channel, models: models });
+      const r = ingest({ channel: channel, models: models, preview: !!s.draft });
       return Object.assign({}, r, { refreshed: true });
     } catch (e) {
       stat.fetchFails++; stat.lastReason = 'fetch-failed';
       //  如实报失败：返回空清单会让上层以为「服务端一个模型都没有」——那是假事实
-      const prev = CACHE[channel];
+      const prev = s.draft ? null : CACHE[channel];
       return { ok: false, reason: 'fetch-failed', channel: channel,
         message: String((e && e.message) || e).slice(0, 200),
         stale: cacheValid(prev, cfg) ? prev.models.slice() : null,
@@ -156,6 +157,7 @@
     return { ok: true };
   }
   WA.modelCatalog = {
+    clearChannel: function (channel) { delete CACHE[channel]; },
     ingest: ingest, refresh: refresh, check: check, audit: audit, list: list,
     stat: statView, reset: reset, setSettings: saveSettings, getSettings: settings
   };

@@ -13954,7 +13954,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     //   这是「判据真在测东西」的铁证：若把「真显示」换成「能渲染但读不到真源」，
     //   那么 B/C 组必然失败。这里用一个独立环境重现该对照，防止「假页面」蒙混过关。
     {
-      var srcP2330 = require('fs').panelFaceSrc();
+      var srcP2330 = panelFaceSrc();
       var shell2330 = srcP2330.replace('function renderMemory() {', 'function renderMemory() { return "<div class=\\"wa-sec\\">记忆</div>";');
       assert(shell2330 !== srcP2330, 'v2330: （负控制锚点）renderMemory 可被替换为空壳');
       var envShell2330 = __uiGateFresh({ srcOverride: { 'ui/panel.js': shell2330 } });

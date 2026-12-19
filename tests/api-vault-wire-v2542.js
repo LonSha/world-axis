@@ -54,7 +54,7 @@ function boot(opts) {
     setTimeout: setTimeout, clearTimeout: clearTimeout, Promise: Promise,
     AbortController: typeof AbortController !== 'undefined' ? AbortController : function () { this.signal = {}; this.abort = function () {}; },
     DOMException: typeof DOMException !== 'undefined' ? DOMException : function (m) { this.message = m; },
-    fetch: function () { return Promise.reject(new Error('no-fetch-in-lock')); }
+    fetch: o.fetch || function () { return Promise.reject(new Error('no-fetch-in-lock')); }
   };
   vm.createContext(box);
   vm.runInContext(SRC, box, { filename: REL });
@@ -87,6 +87,30 @@ function fakeVault(mode) {
 const tick = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
 
 (async function main() {
+  // 不预先给路由塞一个已就绪的仓：检查生产顺序及首次请求的等待路径。
+  {
+    const idx = fs.readFileSync(path.join(BASE, 'index.js'), 'utf8').split('const LOAD_ORDER = [')[1].split('];')[0];
+    const at = idx.indexOf("'engines/api-vault.js'");
+    a(at >= 0 && at < idx.indexOf("'core/api-router.js'"), '密钥仓先于路由装载');
+    const V = fakeVault();
+    V.prime = async () => { await tick(); V._cache.default = 'fixture'; return { ok: true }; };
+    const sent = [];
+    const B = boot({ vault: V, seed: { worldaxis_api_channels_v1: {
+      default: {baseUrl:'https://fixture.invalid/v1',apiKey:'@vault',model:'m'},
+      judge: {baseUrl:'https://other.invalid/v1',apiKey:'@vault',model:'m'}
+    } }, fetch: async (url, opts) => {
+      sent.push(opts.headers.Authorization);
+      return {ok:true,json:async()=>({data:[{id:'m'}],choices:[{message:{content:'ok'}}]})};
+    }});
+    const first = await Promise.all([B.router.fetchModels('default'), B.router.call('inference', [], {})]);
+    a(first[0][0] === 'm' && first[1] === 'ok' && sent.length === 2 && sent.every(h => h === 'Bearer fixture'), '首次拉取和生成均等待预热');
+    let refused = false;
+    try { await B.router.fetchModels('judge'); } catch (e) { refused = e.kind === 'vault-not-ready'; }
+    a(refused && sent.length === 2, '独立通道缺密钥时不向其他地址转发默认 Key');
+    B.router.setChannel('default', {apiKey:'replacement'});
+    await B.router.fetchModels('default');
+    a(sent[2] === 'Bearer replacement', '改 Key 立即拉取使用新配置');
+  }
   // ── 1. 负控 A：vault 不可用 ⇒ 全链旧明文（零行为变化）──
   {
     const B = boot({ vault: { available: function () { return false; }, save: function () { return Promise.reject(new Error('nope')); }, peek: function () { return ''; } } });

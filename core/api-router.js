@@ -47,7 +47,7 @@
     if (stored !== KEY_REF) return stored || '';
     const V = WA.apiVault;
     if (!V || typeof V.peek !== 'function') return '';
-    const v = V.peek(name) || V.peek('default') || '';
+    const v = V.peek(name) || '';
     if (!v) __vaultStat.notReady++;
     return v;
   }
@@ -60,16 +60,40 @@
       if (WA.log) WA.log('warn', 'apiRouter：密钥仓不可用（' + why + '），通道[' + name + '] 退回明文存储 —— 安全升级不阻断生成');
     } catch (e) { if (WA.log) WA.log('error', 'apiRouter：退回明文也失败 ' + ((e && e.message) || e)); }
   }
-  /** 存进仓；失败就退回明文（纪律②）。 */
+  // 同一通道的写入排在预热之后；请求只等自己的写入，不阻塞插件启动。
+  let vaultReady = Promise.resolve();
+  const pendingKeys = new Map();
   function stashKey(name, plain) {
-    const V = WA.apiVault;
-    if (!V || typeof V.save !== 'function') { writeBackPlain(name, plain, 'no-vault'); return; }
-    const onFail = function (e) { __vaultStat.writeFail++; writeBackPlain(name, plain, (e && e.message) || e || 'save-failed'); };
-    try {
-      const r = V.save(name, plain);
-      if (r && typeof r.then === 'function') r.then(null, onFail);
-      else if (r !== true) onFail('save-false');
-    } catch (e) { onFail(e); }
+    const prior = pendingKeys.get(name) || vaultReady;
+    const task = prior.then(async function () {
+      if (pendingKeys.get(name) !== task) return;
+      try {
+        if (await WA.apiVault.save(name, plain) !== true) throw new Error('save-false');
+      } catch (e) {
+        __vaultStat.writeFail++;
+        if (pendingKeys.get(name) === task && (loadCfg()[name] || {}).apiKey === KEY_REF) {
+          writeBackPlain(name, plain, 'save-failed');
+        }
+      }
+    }).finally(function () { if (pendingKeys.get(name) === task) pendingKeys.delete(name); });
+    pendingKeys.set(name, task);
+  }
+  async function channelForRequest(name) {
+    const raw = loadCfg();
+    const owner = raw[name] ? name : 'default';
+    if (raw[owner] && raw[owner].apiKey === KEY_REF) {
+      let timer;
+      try {
+        const deadline = new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            const err = new Error('等待密钥仓超时，请重试'); err.kind = 'vault-not-ready'; reject(err);
+          }, 10000);
+        });
+        await Promise.race([vaultReady, deadline]);
+        while (pendingKeys.has(owner)) await Promise.race([pendingKeys.get(owner), deadline]);
+      } finally { clearTimeout(timer); }
+    }
+    return router.getChannel(name);
   }
   /** 装载时一次：预热缓存 + 存量明文迁移。永不抛（装载期不能停摆），失败只记账。 */
   function vaultBoot() {
@@ -95,23 +119,25 @@
       if (r && typeof r.then === 'function') p = r;
       else p = Promise.resolve({ ok: r !== false });   // 同步返回也认（引擎侧不抛，改报 ok:false）
     } catch (e) { p = Promise.resolve({ ok: false }); }
-    return Promise.resolve(p).then(function (pr) {
+    vaultReady = Promise.resolve(p).then(function (pr) {
       // 预热没成（引擎自报 ok:false）与抛错同归一格：缓存里没有 key，下一次生成链会说话。
       __vaultStat.boot = (pr && pr.ok === false) ? 'prime-failed' : 'ready';
-      migrate.forEach(function (n) {
+      const migrations = migrate.map(function (n) {
         const plain = cfg[n].apiKey;
+        if (pendingKeys.has(n) || (loadCfg()[n] || {}).apiKey !== plain) return;
         const commit = function () {
           const c2 = loadCfg();
           if (c2[n] && c2[n].apiKey === plain) { c2[n].apiKey = KEY_REF; saveCfg(c2); __vaultStat.migrated++; }
         };
         try {
           const r = V.save(n, plain);
-          if (r && typeof r.then === 'function') r.then(commit, function () { __vaultStat.migrateFail++; });
+          if (r && typeof r.then === 'function') return r.then(commit, function () { __vaultStat.migrateFail++; });
           else if (r === true) commit(); else __vaultStat.migrateFail++;
         } catch (e) { __vaultStat.migrateFail++; }
       });
-      return { ok: true, pending: migrate.length };
-    }, function () { __vaultStat.boot = 'prime-failed'; return { ok: false }; });
+      return Promise.all(migrations);
+    }).catch(function () { __vaultStat.boot = 'prime-failed'; });
+    return vaultReady;
   }
 
   // 并发限制（默认3，可改）
@@ -152,7 +178,8 @@
 
     getChannel(name) {
       const cfg = loadCfg();
-      const c = cfg[name] || cfg.default || {};
+      if (!cfg[name]) name = 'default'; // 继承时地址与密钥来自同一通道
+      const c = cfg[name] || {};
       return {
         baseUrl: (c.baseUrl || '').replace(/\/+$/, ''),
         // v2.542.24：落盘值可能是占位符 @vault ⇒ 从仓里同步解（旧明文原样返回）
@@ -219,13 +246,13 @@
       }
     },
     async _callInner(channel, messages, opts, t0Call) {
-      const cfg = this.getChannel(channel);
+      const cfg = await channelForRequest(channel);
       if (!cfg.baseUrl) { const e = new Error('通道[' + channel + ']未配置Base URL'); e.kind = 'not-configured'; throw e; }
       if (!cfg.model) { const e = new Error('通道[' + channel + ']未配置模型'); e.kind = 'not-configured'; throw e; }
       // v2.542.24：占位符落盘但缓存还没解出来 ⇒ 给出可执行成因，而不是一个没头没脑的 401。
       if (!cfg.apiKey) {
         let refd = false;
-        try { const raw = loadCfg() || {}; refd = !!((raw[channel] && raw[channel].apiKey === KEY_REF) || (raw.default && raw.default.apiKey === KEY_REF)); } catch (e) { /* 读不出配置走通用错误 */ }
+        try { const raw = loadCfg() || {}; refd = (raw[channel] || raw.default || {}).apiKey === KEY_REF; } catch (e) { /* 读不出配置走通用错误 */ }
         if (refd) {
           const e = new Error('通道[' + channel + '] 的 API Key 在加密仓里尚未解出（密钥仓未就绪）—— 稍候重试，或用面板重填一次该通道的 Key');
           e.kind = 'vault-not-ready'; e.vaultBoot = __vaultStat.boot; throw e;
@@ -529,40 +556,45 @@
      * v2.670.0：拉取失败必须说清是哪一种。此前一律只抛一句「拉取模型失败 <status>」
      *   —— 网络层抛错（fetch 自己 reject：DNS / TLS / CORS / 无网）与 HTTP 401（Key 不对）
      *   在调用方眼里长得一模一样，面板又只显示通用 hint，于是「拉不到模型」根本定位不了。
-     *   现在三类分开报：未填 Key / 网络层 / HTTP（带状态 + 服务端原话前 200 字）。
+     *   区分配置、密钥仓、网络、HTTP、超时和响应格式；不回显可能含敏感信息的原文。
      *   另外：Key 为空时**不发请求**（发了也只是一定 401，白花一次预检）。
      */
-    async fetchModels(channel) {
-      const cfg = this.getChannel(channel);
-      if (!cfg.baseUrl) throw new Error('未配置 Base URL（通道[' + String(channel || 'default') + ']）');
-      if (!cfg.apiKey) {
-        const e = new Error('API Key 为空（通道[' + String(channel || 'default') + ']）—— 先填 Key 再点保存');
-        e.kind = 'not-configured'; throw e;
+    async fetchModels(channel, draft) {
+      // 草稿不合并已保存的 Key，也不写入通道配置。
+      const cfg = draft ? { baseUrl: String(draft.baseUrl || '').trim().replace(/\/+$/, ''), apiKey: String(draft.apiKey || '').trim() }
+        : await channelForRequest(channel);
+      if (!cfg.baseUrl) throw new Error('请填写 Base URL（例如 https://api.openai.com/v1）');
+      if (!cfg.apiKey || cfg.apiKey === KEY_REF) {
+        const raw = loadCfg();
+        const locked = !draft && (raw[channel] || raw.default || {}).apiKey === KEY_REF;
+        const e = new Error(locked ? '密钥仓未能读取此通道的 Key，请重填后保存' : '请填写该地址的 API Key');
+        e.kind = locked ? 'vault-not-ready' : 'not-configured'; throw e;
       }
       const url = cfg.baseUrl + '/models';
-      let res;
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 30000);
       try {
-        res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + cfg.apiKey } });
+        const res = await fetch(url, { headers: { Authorization: 'Bearer ' + cfg.apiKey }, signal: ac.signal });
+        if (!res.ok) {
+          const auth = res.status === 401 || res.status === 403;
+          const err = new Error('HTTP ' + res.status + (auth ? '：请核对 Key 和模型列表权限' : '：请核对 Base URL 与服务状态'));
+          err.kind = auth ? 'auth' : 'http'; err.status = res.status; throw err;
+        }
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : data && data.data;
+        const ids = Array.isArray(rows) ? rows.map(m => typeof m === 'string' ? m : m && m.id)
+          .filter(id => typeof id === 'string' && id.trim()) : [];
+        if (!Array.isArray(rows) || (rows.length && !ids.length)) {
+          const err = new Error('模型列表格式不符：请确认 Base URL 指向兼容 /models 的接口');
+          err.kind = 'invalid-json'; throw err;
+        }
+        return ids;
       } catch (e) {
-        const err = new Error('网络层失败（fetch 自己抛错）：' + String((e && e.message) || e) + ' · url=' + url);
-        err.kind = 'network'; throw err;
-      }
-      if (!res.ok) {
-        let body = '';
-        try { body = await res.text(); } catch (e2) { body = ''; }
-        const auth = (res.status === 401 || res.status === 403);
-        const err = new Error('HTTP ' + res.status + (auth ? '（鉴权失败：Key 无效 / 过期 / 无此权限）' : '')
-          + (body ? (' · 服务端原话：' + String(body).slice(0, 200)) : '')
-          + ' · url=' + url);
-        err.kind = auth ? 'auth' : 'http'; err.status = res.status; throw err;
-      }
-      let data;
-      try { data = await res.json(); }
-      catch (e3) {
-        const err = new Error('响应不是 JSON（可能被网关/验证页拦了）· url=' + url);
-        err.kind = 'invalid-json'; throw err;
-      }
-      return (data.data || []).map(m => m.id).filter(Boolean);
+        if (e && e.kind) throw e;
+        const parse = e && e.name === 'SyntaxError';
+        const err = new Error(ac.signal.aborted ? '拉取模型超时（30 秒）' : parse ? '响应不是 JSON，请检查 Base URL' : '网络请求失败，请检查地址、网络和浏览器跨域限制');
+        err.kind = parse ? 'invalid-json' : 'network'; throw err;
+      } finally { clearTimeout(timer); }
     }
   };
   // v2.542.24：装载即预热（异步、不 await：装载期不能被 IndexedDB 拖住）。

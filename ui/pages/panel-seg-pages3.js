@@ -242,12 +242,12 @@
     const __cnVerdict = (function () {
       const ready = chs.filter(function (c) { return !!(c.cfg && (c.cfg.baseUrl || c.cfg.apiKey)); });
       const line1 = ready.length
-        ? ('能用：已配好 ' + ready.length + ' 个通道（' + ready.map(function (c) { return c.name; }).join(' / ') + '）')
+        ? ('已填写连接信息（尚未验证）：' + ready.length + ' 个通道（' + ready.map(function (c) { return c.name; }).join(' / ') + '）')
         : '还不能用：一个通道都没配 —— 发消息会失败，先在各行的 Base URL 与 Key 上填一条真能通的';
       const pick = ready[0] || chs[0] || null;
       const pcfg = (pick && pick.cfg) || {};
       const line2 = pick
-        ? ('走哪条：' + pick.name + (pcfg.model ? (' · 模型 ' + esc(pcfg.model)) : ' · 模型名还空着（空着就只能靠服务端默认，出问题不好判断是谁的锅）'))
+        ? ('走哪条：' + pick.name + (pcfg.model ? (' · 模型 ' + esc(pcfg.model)) : ' · 请先选择或填写模型名并保存，否则无法发送消息'))
         : '走哪条：还没有通道可选';
       const q = WA.apiRouter.queueLength();
       const line3 = '出问题去哪看：同时最多 ' + WA.apiRouter.getConcurrency() + ' 个请求'
@@ -270,7 +270,7 @@
             // v2.517.0（OPV26-5 UI 面）：模型清单候选下拉。UI 只读引擎（modelCatalog.list），不自算。
             //   清单未拉取/过期（no-cache）时如实展示，不拿空清单冒充事实。
             const cat = (WA.modelCatalog && WA.modelCatalog.list) ? WA.modelCatalog.list({ channel: c.name }) : null;
-            if (!cat || !cat.ok) return '<div class="wa-dim wa-cat-hint">清单未拉取：点「拉取清单」从服务端获取候选，或直接手打模型名</div>';
+            if (!cat || !cat.ok) return '<div class="wa-dim wa-cat-hint">填好地址和 Key 即可拉取，选好模型后再点「保存」</div>';
             const ms = cat.models || [];
             return '<div class="wa-row"><select class="wa-input wa-ch-cands"><option value="">— 从清单选择（共 ' + ms.length + ' 个）—</option>'
               + ms.map(m => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('')

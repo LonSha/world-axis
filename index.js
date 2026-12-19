@@ -359,6 +359,12 @@
     //   都在调用期取，故排在 store 之后不产生环。
     'core/sandbox.js', 'core/plugin.js',
     'core/evict.js',          // v2.13.0: 挤出侧单一出口（必须先于各引擎装载）
+    // v2.542.24：api-vault 同病同批回首帧。api-router 是首帧装载的核心件，本版起它
+    //   在**唯一的**读写路径上真调 WA.apiVault（vaultOn / save / peek / prime）——
+    //   vault 留在惰性档里时，首帧保存 API Key 会静默退回明文（安全升级被降级）。
+    //   尾部调 WA.registerModule（由 store 提供）⇒ 装载期边在惰性档时就已计入，移回首帧不增。
+    'engines/api-vault.js',
+    // 路由装载时立即预热仓；晚装会导致刷新后 @vault 永远解不出。
     'core/api-router.js',
     // ── V31 正文度量的共用底座（v2.619.0）────────────────────────────────
     //   rx-scan：纯文本几何（分段 / 断句 / 对白区间 / 词表命中 / 复读区间），
@@ -453,11 +459,6 @@
     //   惰性档只放「产品源面零出现」的模块；既然面板要读它，它就得在首帧面。尾部
     //   调 WA.registerModule（由 store 提供）⇒ 装载期边 +1；store 在下标之前，order-violation 仍 0。
     'engines/story-export.js',
-    // v2.542.24：api-vault 同病同批回首帧。api-router 是首帧装载的核心件，本版起它
-    //   在**唯一的**读写路径上真调 WA.apiVault（vaultOn / save / peek / prime）——
-    //   vault 留在惰性档里时，首帧保存 API Key 会静默退回明文（安全升级被降级）。
-    //   尾部调 WA.registerModule（由 store 提供）⇒ 装载期边在惰性档时就已计入，移回首帧不增。
-    'engines/api-vault.js',
     // v2.542.25：import-kind 同病同批回首帧。面板「这是哪种文件？」按钮真调
     //   WA.importKind.detectText / describe —— 惰性档里时首帧点它会静默少功能（D1 拦的就是这个）。
     //   惰性档只放「产品源面零出现」的模块；面板要读它，它就得在首帧面。

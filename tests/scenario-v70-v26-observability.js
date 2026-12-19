@@ -408,7 +408,7 @@ const viaDeskUnknown = WA.actionDesk.plan('modelReceipt.nonexistent', {});
 eq(viaDeskUnknown.ok, false, '未知 route 真被拒');
 eq(viaDeskUnknown.reason, 'unknown-action', '拒收码 unknown-action（不猜一个 owner 去写）');
 //  ③ UI 面：模型字段不再是「只有手打」的孤岛
-const panelSrc = rd('ui/panel.js');
+const panelSrc = require('./panel-source.js').panelSource();
 ok(panelSrc.indexOf('wa-ch-fetch') >= 0, 'UI 通道卡片有「拉取清单」按钮');
 ok(panelSrc.indexOf('wa-ch-cands') >= 0, 'UI 通道卡片有候选下拉');
 ok(panelSrc.indexOf('WA.modelCatalog.refresh') >= 0, '按钮真调引擎 refresh（不是空壳按钮）');
