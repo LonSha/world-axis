@@ -10,7 +10,7 @@ let pass = 0, fail = 0;
 function a(c, m) { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ ' + m); } }
 const REL = 'ui/pages/tension-curve-block.js';
 const SRC = fs.readFileSync(path.join(BASE, REL), 'utf8');
-const PANEL = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL = require('./panel-source.js').panelSource();
 console.log('=== v38-op13-v2651: OPV38-13 张力曲线（看得见） ===');
 
 // ── A 源码面 ──

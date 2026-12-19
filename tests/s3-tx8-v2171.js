@@ -10,7 +10,7 @@ const INJ = fs.readFileSync("render/inject.js", "utf8");
 // OPV29-10：PRIORITY / ACCOUNTS 已搬到 engines/inject-budget-tables.js，读「引擎+表」合并面。
 const BUD = fs.readFileSync('engines/inject-budget.js', 'utf8')
   + fs.readFileSync('engines/inject-budget-tables.js', 'utf8');
-const PAN = fs.readFileSync("ui/panel.js", "utf8");
+const PAN = require('./panel-source.js').panelSource();
 const IDX = fs.readFileSync("index.js", "utf8");
 // OPV29-07：注册表/校验表已搬到 engines/tool-diag-tables.js，读「引擎+表」合并面。
 const DIAG = require('./diag-source.js')();

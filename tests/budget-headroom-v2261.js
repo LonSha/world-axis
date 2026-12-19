@@ -124,7 +124,7 @@ assert((DIAG_SRC.match(/WA\.injectBudget\.budgetView\(b\)/g) || []).length === 1
 assert(/out\.budget\.headroom = \{/.test(DIAG_SRC), 'A11 诊断包落 headroom 字段');
 assert(/out\.budget\.advice = bv\.advice;/.test(DIAG_SRC), 'A12 诊断包落 advice 字段');
 
-const PANEL_SRC = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL_SRC = require('./panel-source.js').panelSource();
 const rp = (function () {
   const s = PANEL_SRC.indexOf('function renderInject()');
   const e = PANEL_SRC.indexOf('function renderInjectValue', s);
@@ -479,7 +479,7 @@ eq(pFull.overBudget, false, 'O3 恰好用满不报超支');
 eq(pFull.headroom.saturated, true, 'O4 但它是饱和的（故不能用 overBudget 冒充 saturated）');
 
 // 假绿③：面板与诊断若各自做减法，「算不算饱和」会得出两种结论 —— 本版收敛到一个口
-const srcPanel = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const srcPanel = require('./panel-source.js').panelSource();
 const srcDiag = require('./diag-source.js')();
 assert(/budgetView/.test(srcPanel) && /budgetView/.test(srcDiag), 'O5 面板与诊断都走 budgetView（不各自现算）');
 assert((srcPanel.match(/b\.cap - b\.used/g) || []).length === 0, 'O6 面板不再自己做「cap - used」（收敛完成）');

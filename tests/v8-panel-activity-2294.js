@@ -43,7 +43,7 @@ a(noSwitch.length > 0 && d.rows.some(r => noSwitch.indexOf(r.key) >= 0 && r.stat
  let mutant=false;try{mutant=predicate(load({[rel]:broken}));}catch(e){mutant=false;}
  a(!mutant,'source-mutated classifier fails the same predicate');
  // A table alone cannot wash L3 green: remove the real panel call, retain catalog.
- const panel=fs.readFileSync(path.join(BASE,'ui/panel.js'),'utf8');
+ const panel=require('./panel-source.js').panelSource();
  const noConsumer=panel.replace(/WA\.writeDesk\.call\(/g,'WA.writeDesk.removedCall(');
  const N=prefetch(load(),{'ui/panel.js':noConsumer});
  a(!N.driverLedger.view().layerNames.L2p.includes('karma'),'catalog without executable panel call cannot prove reachability');

@@ -163,7 +163,7 @@ function judge(a) {
   a(r.hsFilled === true && r.hsNoOmni === true, 'v2214 P7a 检索动态出口玩家视角有输出零 omni');
   a(r.wgFilled === true && r.wgNoOmni === true, 'v2214 P7b 图谱动态出口玩家视角有输出零 omni');
   // P8 结构锚点（源码面）
-  const src = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const src = require('./panel-source.js').panelSource();
   a((src.split('stageOut(body, ').length - 1) === 1,
     'v2214 P8a renderBody 走 stageOut 恰一次');
   a((src.split('WA.perspective.applyView(stage)').length - 1) === 1,
@@ -179,7 +179,7 @@ function runNegative(a) {
   try { return negativeBody(a); } finally { restoreView(__keepNeg); }
 }
 function negativeBody(a) {
-  const src = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const src = require('./panel-source.js').panelSource();
   const byKey = {};
   BROKEN.forEach(function (b) {
     const n = src.split(b.from).length - 1;

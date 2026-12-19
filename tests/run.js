@@ -6627,7 +6627,14 @@ const __ctxGuard = require('./context-guard.js').boundary();
     const ENGINE_RENDER_FILES_H = [
       'engines/world-reader.js',   // v2.405.0 R246：世界脉搏卡的唯一出口（引擎侧渲染）
     ];
+    // v2.670.0（R373 补二）：采集面里的 `ui/panel.js` 必须读**重组面**。
+    //   病（现场）：渲染体按页搬到 `ui/pages/panel-seg-pages*.js` 后，宿主文件里只剩下转发壳，
+    //   而壳里带着**模块缺席降级行**（`id="wa-world-absent"` 等 33 枚）。采集面扫宿主文件，
+    //   就把这些「页面没起来才渲染的降级容器」当成了「面板渲染的控件」⇒ 一条条报成未覆盖。
+    //   读重组面（= 拆前面，D3a 钉住）后它们根本不在面上；段文件本身仍按原样读入（两份并集，
+    //   同一 id 去重在下面 `renderedH` 的 indexOf 里）。
     const uiSrcJoinH = uiFilesH.concat(ENGINE_RENDER_FILES_H).map(function (f) {
+      if (f === 'ui/panel.js') return panelFaceSrc();
       try { return fs.readFileSync(path.join(BASE, f), 'utf8'); } catch (e) { return ''; }
     }).join('\n');
     let mH;

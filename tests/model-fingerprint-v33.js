@@ -116,7 +116,7 @@ const run = (style, extra) => F.runOnce(Object.assign({ channel: 'inference', ba
   ok((src.match(/function fingerprint\(/g) || []).length === 1, 'G3 指纹算法只有一个函数');
 
   // ── H：连接页 ──
-  const panel = fs.readFileSync(path.join(__dirname, '..', 'ui/panel.js'), 'utf8');
+  const panel = require('./panel-source.js').panelSource();
   ok(/wa-ch-fp"/.test(panel) && /wa-ch-fp-pin"/.test(panel), 'H1 连接页有「数值指纹」「设为参考」按钮');
   ok(/F\.runOnce\(\{ channel: box\.dataset\.chan \}\)/.test(panel), 'H2 按钮只经 runOnce 发');
   ok(/F\.view\(c\.name\)/.test(panel), 'H3 读数行读 view');

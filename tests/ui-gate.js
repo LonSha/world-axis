@@ -56,7 +56,7 @@ async function main() {
     '逐页探针覆盖全部 ' + pageIds.length + ' 个页面（实 ' + pages.tested + '）');
   assert(pages.failures.length === 0, '全部页面渲染成树且控件可在树中找到', pages.failures.join('；'));
   {
-    const psrc = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const psrc = require('./panel-source.js').panelSource();
     const reg = psrc.match(/const RENDERERS = \{([\s\S]*?)\};/);
     assert(!!reg, 'RENDERERS 字面量可定位（静态不变式的锚点）');
     const rk = reg ? Array.from(new Set((reg[1].match(/([A-Za-z_$][\w$]*)\s*:/g) || [])
@@ -189,7 +189,7 @@ async function main() {
     assert(probe.querySelector('#p2').checked === true, '（自证）解析器保留 checked 属性');
     const r0 = checkPages(env, countControls);
     assert(r0.failures.length === 0, '（基线）未破坏时逐页探针零失败（实 ' + r0.tested + ' 页）');
-    const src = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const src = require('./panel-source.js').panelSource();
     const doctored = src.replace('function renderLogs() {', 'function renderLogs() { throw new Error(\'ui-gate-probe\');');
     assert(doctored !== src, '（自证）注入点 A 命中（renderLogs）');
     const env2 = fresh({ srcOverride: { 'ui/panel.js': doctored } });
@@ -222,7 +222,7 @@ async function main() {
     assert(r.controls >= 100, '逐页渲染出的可交互控件被真实点到（实 ' + r.controls + ' 个）');
     assert(r.thrown.length === 0, '（正向）全部控件点击零同步抛出', r.thrown.join('；'));
     assert(r.rejections.length === 0, '（正向）点击后无未处理 Promise 拒绝（异步出口写回不炸）', r.rejections.join('；'));
-    const srcP = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const srcP = require('./panel-source.js').panelSource();
     // 负向 A：调用点裸 prompt（真实反映「有人写了裸 prompt()」；不能回退 askText 内部——
     //   它自带 try/catch，ReferenceError 会被吞掉而无法现形）
     const bA = srcP.replace(
@@ -281,7 +281,7 @@ async function main() {
     const e2 = fresh();
     const WA2 = e2.WA, dom2 = e2.dom;
     const panel2 = dom2.getElementById('wa-panel');
-    const psrc = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const psrc = require('./panel-source.js').panelSource();
     const askPages = [];
     psrc.split('\n').forEach(function (line) {
       if (line.indexOf('id:') < 0 || line.indexOf('ask:') < 0) return;

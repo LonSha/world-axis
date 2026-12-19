@@ -12,7 +12,7 @@ const ctx = vm.createContext(global);
 for (const rel of LOAD) vm.runInContext(fs.readFileSync(path.join(BASE, rel), 'utf8'), ctx, { filename: rel });
 const WA = global.WorldAxis || ctx.WorldAxis;
 const P = WA.channelProbe;
-const PANEL = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL = require('./panel-source.js').panelSource();
 const ENG = fs.readFileSync(path.join(BASE, 'engines/channel-probe.js'), 'utf8');
 
 let pass = 0, fail = 0;

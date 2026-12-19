@@ -33,7 +33,7 @@ function runAll(a) {
   const rel = 'engines/arc-guide-bridge.js';
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   const injSrc = fs.readFileSync(path.join(ROOT, 'render/inject.js'), 'utf8');
-  const panelSrc = fs.readFileSync(path.join(ROOT, 'ui/panel.js'), 'utf8');
+  const panelSrc = require('./panel-source.js').panelSource();
   const idxSrc = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
   const runSrc = fs.readFileSync(path.join(ROOT, 'tests/run.js'), 'utf8');
 

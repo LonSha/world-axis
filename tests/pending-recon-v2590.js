@@ -60,7 +60,7 @@ function runAll(a) {
 
   const engRel = 'engines/pending-recon.js';
   const engSrc = fs.readFileSync(path.join(ROOT, engRel), 'utf8');
-  const panelSrc = fs.readFileSync(path.join(ROOT, 'ui/panel.js'), 'utf8');
+  const panelSrc = require('./panel-source.js').panelSource();
 
   // ── A 静态契约 ────────────────────────────────────────────────
   a(R.VERSION === '2.590.0', 'A1: 引擎版本 2.590.0（实 ' + R.VERSION + '）');

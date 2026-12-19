@@ -37,7 +37,7 @@ function runAll(a) {
   a(!!ME, 'A0b: WA.mapEditor 在位（生成器是它的调用方，不是替代品）');
 
   // ── A 接线 ───────────────────────────────────────────────────
-  const panelSrc = fs.readFileSync(path.join(ROOT, 'ui/panel.js'), 'utf8');
+  const panelSrc = require('./panel-source.js').panelSource();
   a(/const PAGE_CAT = \{[\s\S]*?\bmap: 'world'/.test(panelSrc), "A1: PAGE_CAT 登记 map: 'world'（页/分类双表闭合）");
   a(panelSrc.indexOf("{ id: 'map', icon:") >= 0, 'A2: PAGES 有地图页项（页 id 纯小写）');
   a(panelSrc.indexOf('map: renderMapDesk,') >= 0, 'A3: RENDERERS 成对挂载 renderMapDesk');

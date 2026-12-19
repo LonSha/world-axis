@@ -44,7 +44,7 @@ function runAll(a) {
   const pageRel = 'ui/pages/faces-page.js';
   const engSrc = fs.readFileSync(path.join(ROOT, engRel), 'utf8');
   const pageSrc = fs.readFileSync(path.join(ROOT, pageRel), 'utf8');
-  const panelSrc = fs.readFileSync(path.join(ROOT, 'ui/panel.js'), 'utf8');
+  const panelSrc = require('./panel-source.js').panelSource();
   a(D.VERSION === '2.589.0', 'A1: 引擎版本 2.589.0（实 ' + D.VERSION + '）');
   ['list', 'flip', 'restore', 'diagnose', 'summaryText', 'face', 'stat', '__reset'].forEach(function (k, i) {
     a(typeof D[k] === 'function', 'A2.' + (i + 1) + ': 导出 ' + k + '()');

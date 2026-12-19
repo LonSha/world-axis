@@ -53,7 +53,7 @@ function runA() {
     'A12: 动作面自证是**可红**判据（表与现场不符即 ok=false），不是自报家门');
   a(/version: '2.209.0'/.test(src), 'A13: 模块自报 2.209.0');
   // ⑥ 消费方（仓规：无消费方不挂导出）
-  const pan = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const pan = require('./panel-source.js').panelSource();
   a(pan.indexOf('WA.pendingCenter.act(') >= 0,
     'A14: 面板真调 act()（字面形态 WA.<ns>.<口> —— 引用面清册只认这种形态）');
   a(pan.indexOf('wa-td-act') >= 0, 'A15: 面板有「处理第一条」控件');

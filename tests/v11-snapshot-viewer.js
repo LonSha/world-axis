@@ -2,7 +2,7 @@
 // 查看器实际源码片段的受控输入测试；不代替真实宿主验收。
 const fs = require('fs');
 const path = require('path');
-const source = fs.readFileSync(path.join(__dirname, '../ui/panel.js'), 'utf8');
+const source = require('./panel-source.js').panelSource();
 function check(src) {
   const start = src.indexOf('        const rawSnap =');
   const end = src.indexOf('        const b = li.budget;', start);

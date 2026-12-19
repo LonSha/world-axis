@@ -9,7 +9,7 @@ let pass = 0, fail = 0;
 function a(c, m) { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; console.log('  ✗ ' + m); } }
 const REL = 'ui/pages/parallel-block.js';
 const SRC = fs.readFileSync(path.join(BASE, REL), 'utf8');
-const PANEL = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL = require('./panel-source.js').panelSource();
 const CODE = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
 console.log('=== v38-op17-v2651: OPV38-17 并排对照（平行世界页） ===');
 

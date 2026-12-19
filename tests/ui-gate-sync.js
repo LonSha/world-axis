@@ -269,6 +269,16 @@ async function checkClickable(env, opts) {
 //   opts.srcOverride 可替换某文件源码，供负向自证（注入一处漂移，判据必须现形）。
 function _wdRead(rel, override) {
   if (override && override[rel] !== undefined) return override[rel];
+  // v2.670.0（R373 补二）：`ui/panel.js` 这一面必须读**重组面**。
+  //   病（现场）：渲染体按页搬到 `ui/pages/panel-seg-pages*.js` 之后，宿主文件里只剩转发壳；
+  //   本探针要的锚点（`'鼎盛':` / `'血盟':` / `clock: '世界时间'` / `missingKey: ` …）分别在
+  //   renderPeople / renderEvents / renderInject / renderMemory 的段体里 ⇒ 读宿主文件直接
+  //   `anchor not found`，而那是**探针输入面变窄**，不是产品漂移（它要断言的映射一条没变）。
+  //   重组面由 `tests/panel-source.js` 按标记就地拼回，逐字等于拆前面（segment-extract D3a 钉住）。
+  //   负向自证照旧：`opts.srcOverride['ui/panel.js']` 优先生效，注入的漂移仍在重组面上被看见。
+  if (rel === 'ui/panel.js') {
+    try { return require('./panel-source.js').panelSource(); } catch (e) { /* 拼不出来就退回文件面，并让它自己报红 */ }
+  }
   return fs.readFileSync(path.join(BASE, rel), 'utf8');
 }
 function _wdObjAt(src, anchor) {

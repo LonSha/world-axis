@@ -28,7 +28,7 @@
 const fs = require('fs');
 const path = require('path');
 const BASE = path.join(__dirname, '..');
-const SRC = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const SRC = require('./panel-source.js').panelSource();
 
 function parse(src) {
   const r = {};

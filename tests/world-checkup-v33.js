@@ -73,7 +73,7 @@ W.roundCost.build = keepRC;
 ok('F3 源抛错 ⇒ state=fault 且带报错', item(r, 'inject').state === 'fault' && item(r, 'inject').text.indexOf('boom') >= 0);
 
 // ── G. 玩家面：健康页顶部有世界体检卡，读的就是 build()
-const panelSrc = require('fs').readFileSync('ui/panel.js', 'utf8');
+const panelSrc = require('./panel-source.js').panelSource();
 const m = panelSrc.match(/function renderHealth\(\) \{[\s\S]*?return `\s*\$\{worldCheckupCard\(\)\}/);
 ok('G1 健康页首段是世界体检卡', !!m);
 ok('G2 健康页体检卡转发 worldCheckup.card', /function worldCheckupCard\(\)[\s\S]{0,400}WA\.worldCheckup\.card\(\)/.test(panelSrc));

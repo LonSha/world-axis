@@ -44,7 +44,7 @@ function runAll(a) {
   const idxSrc = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
   const runSrc = fs.readFileSync(path.join(ROOT, 'tests/run.js'), 'utf8');
   const toolsSrc = fs.readFileSync(path.join(ROOT, 'ui/pages/tools-page.js'), 'utf8');
-  const panelSrc = fs.readFileSync(path.join(ROOT, 'ui/panel.js'), 'utf8');
+  const panelSrc = require('./panel-source.js').panelSource();
   const injSrc = fs.readFileSync(path.join(ROOT, 'render/inject.js'), 'utf8');
   const cnt = function (s, n) { return String(s).split(n).length - 1; };
   // 计数只算**代码面**：头注里列了那四个写口的名字（「本文件 0 处 transact( …」），

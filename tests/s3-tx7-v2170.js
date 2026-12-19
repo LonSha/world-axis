@@ -11,7 +11,7 @@ const INJ = fs.readFileSync('render/inject.js', 'utf8');
 //   A11/A12 问的是「这条源在不在预算表里」，所以读「引擎 + 表」合并面（锚点不放宽）。
 const BUD = fs.readFileSync('engines/inject-budget.js', 'utf8')
   + fs.readFileSync('engines/inject-budget-tables.js', 'utf8');
-const PAN = fs.readFileSync('ui/panel.js', 'utf8');
+const PAN = require('./panel-source.js').panelSource();
 const IDX = fs.readFileSync('index.js', 'utf8');
 const DIAG = require('./diag-source.js')();
 const MAN = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));

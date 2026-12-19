@@ -26,7 +26,7 @@ function a(cond, msg) { if (cond) { pass++; console.log('  ✓ ' + msg); } else 
 const S_REL = 'ui/settings.js';
 const S = fs.readFileSync(path.join(BASE, S_REL), 'utf8');
 const UM = fs.readFileSync(path.join(BASE, 'core/usage-meter.js'), 'utf8');
-const PANEL = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL = require('./panel-source.js').panelSource();
 function cnt(s, n) { return s.split(n).length - 1; }
 const I0 = S.indexOf('function usageWhatIUseHtml()');
 const I1 = S.indexOf('function snapshotDiffHtml()');

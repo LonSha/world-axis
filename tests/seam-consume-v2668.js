@@ -25,7 +25,7 @@ const sync = require(path.join(__dirname, 'ui-gate-sync.js'));
 const WA = sync.fresh().WA;
 const BASE = path.join(__dirname, '..');
 const INJECT = fs.readFileSync(path.join(BASE, 'render/inject.js'), 'utf8');
-const PANEL = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL = require('./panel-source.js').panelSource();
 let pass = 0, fail = 0;
 function A(cond, name, extra) {
   if (cond) { pass++; console.log('  ✓ ' + name); }

@@ -181,7 +181,7 @@ async function verifyAll18() {
 
   // --- EXV9-7: 设置项检索 ---
   try {
-    const panelJs = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelJs = require('./panel-source.js').panelSource();
     const ok = panelJs.includes('wa-setting-search') && panelJs.includes('applySettingSearch');
     results['EXV9-7'] = { ok, desc: '设置检索 input 与搜索逻辑在场' };
   } catch (e) {

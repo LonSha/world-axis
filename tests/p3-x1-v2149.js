@@ -255,7 +255,7 @@ function probeRefs(WA) {
   const sd = WA.sediment || {};
   const want = ['TRACES', 'LADDER', 'LABEL', 'getSettings', 'setSettings', 'settle', 'feel', 'buildBlock', 'stat'];
   const miss = want.filter(function (k) { return typeof sd[k] === 'undefined'; });
-  const src = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const src = require('./panel-source.js').panelSource();
   const used = ['setSettings', 'settle', 'feel', 'buildBlock', 'stat', 'getSettings', 'TRACES', 'LABEL'];
   const usedMiss = used.filter(function (k) { return src.indexOf('WA.sediment.' + k) < 0; });
   return { miss: miss, usedMiss: usedMiss };

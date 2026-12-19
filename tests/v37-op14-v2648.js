@@ -25,7 +25,7 @@ const PAGE_P = path.join(BASE, 'ui/pages/timeline-page.js');
 const PAGE = fs.readFileSync(PAGE_P, 'utf8');
 const LEDGER = fs.readFileSync(path.join(BASE, 'engines/time-ledger.js'), 'utf8');
 const STORY = fs.readFileSync(path.join(BASE, 'engines/storyclock.js'), 'utf8');
-const PANEL = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL = require('./panel-source.js').panelSource();
 const INDEX = fs.readFileSync(path.join(BASE, 'index.js'), 'utf8');
 console.log('=== v37-op14-v2648: OPV37-14 时间轴页 ===');
 

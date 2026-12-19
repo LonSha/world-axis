@@ -242,7 +242,7 @@ function probeWiring() {
 
 function probeDiagPanel() {
   const td = require('./diag-source.js')();
-  const pn = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const pn = require('./panel-source.js').panelSource();
   const ids = ['wa-iv-refresh', 'wa-iv-enabled', 'wa-iv-zero', 'wa-iv-max'];
   return { hasSec: td.indexOf('function secInjectValue()') > 0,
     hasCollect: td.indexOf('injectValue: secInjectValue()') > 0,

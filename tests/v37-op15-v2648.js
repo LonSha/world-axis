@@ -29,7 +29,7 @@ const COLL = fs.readFileSync(path.join(BASE, 'engines/event-collision.js'), 'utf
 const FLOOR = fs.readFileSync(path.join(BASE, 'engines/floor-order.js'), 'utf8');
 const TEMP = fs.readFileSync(path.join(BASE, 'engines/temporal-lock.js'), 'utf8');
 const INTER = fs.readFileSync(path.join(BASE, 'engines/interrupt-cost.js'), 'utf8');
-const PANEL = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL = require('./panel-source.js').panelSource();
 const INDEX = fs.readFileSync(path.join(BASE, 'index.js'), 'utf8');
 console.log('=== v37-op15-v2648: OPV37-15 世界页「这几天同时发生了什么」 ===');
 

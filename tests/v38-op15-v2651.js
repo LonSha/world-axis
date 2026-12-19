@@ -13,7 +13,7 @@ function a(c, m) { if (c) { pass++; console.log('  ✓ ' + m); } else { fail++; 
 const REL = 'ui/pages/suspense-block.js';
 const SRC = fs.readFileSync(path.join(BASE, REL), 'utf8');
 const ENGINE = fs.readFileSync(path.join(BASE, 'engines/suspense-read.js'), 'utf8');
-const PANEL = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+const PANEL = require('./panel-source.js').panelSource();
 console.log('=== v38-op15-v2651: OPV38-15 未爆的雷（找得到） ===');
 
 // ── A 源码面 ──
