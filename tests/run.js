@@ -85,6 +85,14 @@ require('./local-grid-v2519.js');
 require('./spatial-bridge-v2521.js');
 
 const BASE = path.join(__dirname, '..');
+
+// ── v2.670.0（R373）：**「面板源码」这一面有两个读法，静态扫描必须读重组面** ──
+//   病（现场实测）：渲染体按页拆进 `ui/pages/panel-seg-*.js` 后，磁盘上的 `ui/panel.js` 只剩转发壳；
+//   而几十处判据仍 `readFileSync(ui/panel.js)` 去 `indexOf` 段体里的锚点 ⇒ 输入面比事实窄，结论稳定地错
+//   （全量回归 22 项红全是这个形状：人物档案 9 项、推演入账 4 项、小剧场 3 项、绑定守卫 1 项…）。
+//   重组面 `panelSource()` 逐字等于拆前文件（由 `segment-extract-v2400` 的 D3a 钉住），故这里换读法不是放宽：
+//   它读的正是拆前那一面。需要**文件本体**的地方（装进 vm、数行数、查标记对）仍读文件，不经过此口。
+const panelFaceSrc = function () { return require('./panel-source.js').panelSource(); };
 let pass = 0, fail = 0;
 const failures = [];
 // v2.380.0（V10 hosted 档位）：**实机验证的显式跳过通道**（与分层选区同一条 O6 纪律：
@@ -2798,7 +2806,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   assert(/settings 迁移: \d+ 次/.test(rpt220) && /损坏隔离累计: \d+ 次/.test(rpt220), '报告含 settingsBus 迁移/隔离累计统计');
 
   // ── 6. 面板源码断言：体检输出透出 settingsBus 统计 ──
-  const panelSrc220 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const panelSrc220 = panelFaceSrc();
   assert(panelSrc220.indexOf('settingsBus.stats.quarantines') >= 0, '面板体检透出 settingsBus 隔离累计');
   assert(/保留最近 5 个/.test(panelSrc220), '面板标注隔离键保留窗口');
 
@@ -3775,7 +3783,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   assert(WA.store.read('unregisteredArray', null) !== null, '未登记容器不被结算自动删除（登记义务不隐含强删）');
 
   // ── 8. 面板接线（D 块动作渲染）──
-  const panelSrc600 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const panelSrc600 = panelFaceSrc();
   assert(panelSrc600.indexOf('capacityDrifted') >= 0, '面板透出容量治理信号（signals → 容量行）');
 
   // ── 清理现场 ──
@@ -5353,7 +5361,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   fresh2100();
   section('v2.1.0 块2：世界钟自动推进（修功能级失效）');
   const cSrc2100 = fs.readFileSync(path.join(BASE, 'engines/calendar.js'), 'utf8');
-  const pSrcCal2100 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const pSrcCal2100 = panelFaceSrc();
   assert(typeof WA.calendar.autoAdvance === 'function', 'calendar.autoAdvance 存在');
   assert(typeof WA.calendar.stat === 'function', 'calendar.stat 存在（可观测）');
   const calNode2100 = WA.workflow.list('after').find(function (n) { return n.id === 'calendar.autoAdvance'; });
@@ -5426,7 +5434,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   fresh2100();
   section('v2.1.0 块3：AI 剧情弧线接入（修功能级失效）');
   const oSrc2100 = fs.readFileSync(path.join(BASE, 'direction/oracle.js'), 'utf8');
-  const uSrc2100 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+  const uSrc2100 = panelFaceSrc();
   assert(typeof WA.oracle.generatePlanSafe === 'function', 'oracle.generatePlanSafe 存在（面板入口）');
   assert(typeof WA.oracle.stat === 'function', 'oracle.stat 存在（可观测）');
   assert(uSrc2100.indexOf('wa-or-gen') > 0, '面板渲染了「AI 生成弧线」按钮');
@@ -5512,7 +5520,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   fresh2100();
   section('v2.1.0 块4：死事件治理（修功能级失效）');
   {
-    const uSrcD2100 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const uSrcD2100 = panelFaceSrc();
     const sSrcD2100 = fs.readFileSync(path.join(BASE, 'core/store.js'), 'utf8');
     assert(uSrcD2100.indexOf('STATE_EVENTS.forEach') > 0, '面板订阅已接线');
     assert(uSrcD2100.indexOf('__rerStat.ran') > 0, '重绘计数在位');
@@ -5781,7 +5789,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   fresh2200();
   section('v2.2.0 块1：小剧场对外接口（修功能级失效）');
   {
-    const uSrcA2200 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const uSrcA2200 = panelFaceSrc();
     const tSrcA2200 = fs.readFileSync(path.join(BASE, 'render/theater.js'), 'utf8');
     assert(typeof WA.theater.send === 'function', 'theater.send 存在（剧场产物出口）');
     assert(typeof WA.theater.stat === 'function', 'theater.stat 存在（可观测）');
@@ -6081,7 +6089,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
     const profSrcD2200 = fs.readFileSync(path.join(BASE, 'actors/profile.js'), 'utf8');
     const dSrcD2200 = require('./diag-source.js')();
     const sSrcD2200 = fs.readFileSync(path.join(BASE, 'core/store.js'), 'utf8');
-    const pSrcD2200 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pSrcD2200 = panelFaceSrc();
 
     // D1. 接入位 + 静态锚点（防假接线）
     assert(typeof WA.registry.setProfileSafe === 'function', 'registry.setProfileSafe 存在（安全写入入口）');
@@ -6238,7 +6246,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
     fresh2200();
     const sbSrcE2200 = fs.readFileSync(path.join(BASE, 'core/settings-bus.js'), 'utf8');
     const sSrcE2200 = fs.readFileSync(path.join(BASE, 'core/store.js'), 'utf8');
-    const pSrcE2200 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pSrcE2200 = panelFaceSrc();
     const dSrcE2200 = require('./diag-source.js')();
 
     // E1. 接入位 + 静态锚点
@@ -6395,7 +6403,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
     fresh2200();
     const bsSrcF2200 = fs.readFileSync(path.join(BASE, 'engines/backstage.js'), 'utf8');
     const dSrcF2200 = require('./diag-source.js')();
-    const pSrcF2200 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pSrcF2200 = panelFaceSrc();
 
     // F1. 接入位
     assert(typeof WA.backstage.applyResult === 'function' && typeof WA.backstage.applyStat === 'function', 'applyResult / applyStat 可用');
@@ -6582,7 +6590,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
   {
     fresh2200();
     const dSrcH2200 = require('./diag-source.js')();
-    const pSrcH2200 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pSrcH2200 = panelFaceSrc();
 
     // H1. 分层结构
     const grpH = WA.toolDiag.UI_BINDINGS;
@@ -7132,7 +7140,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
         assert(setSrc2300.indexOf(id) > 0, '设置页有随机事件控件 ' + id);
       });
     assert(setSrc2300.indexOf('WA.horizon.setSettings(') > 0, '设置页写回走 horizon.setSettings（单一真源）');
-    const panelSrc2300 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2300 = panelFaceSrc();
     assert(panelSrc2300.indexOf('WA.horizon.stat()') > 0, '概览页泳道消费 stat()（通道开关对用户可见）');
     //   ⚠ 静态锚点只证明「控件渲染出来了」，不证明「控件能点」——必须真 DOM 验绑定。
     //   （本批正是因为发现块3b 绑定漏了 '#' 前缀而补此断言：id 选择器写错时控件照常渲染、
@@ -7211,7 +7219,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
     }
 
     // C11. UI 守卫覆盖全部页面（v2.2.0 块8 只守了 8/9 页——设置页整页在守卫之外）
-    const pagesSrc2300 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pagesSrc2300 = panelFaceSrc();
     const pageIds2300 = [];
     // v2.382.0 判据输入面修正：原正则 `/\{ id: '([a-z]+)', icon:/g` 会**同时命中两个数组**——
     //   `const PAGES = [...]`（页面清单，223–354 行）与 `const CATS = [...]`（分类清单，358–370 行），
@@ -8900,7 +8908,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       // ④ 双消费端接线：诊断 + 健康分（「新规则必须接双消费端」）
       const diagG15 = require('./diag-source.js')();
       const storeSrcG15 = fs.readFileSync(path.join(BASE, 'core/store.js'), 'utf8');
-      const panelG15 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+      const panelG15 = panelFaceSrc();
       assert(diagG15.indexOf('settingsBus.readFailed') > 0 && diagG15.indexOf('store.readFailed') > 0,
         '诊断消费读侧结论（两域各一条议题）');
       assert(storeSrcG15.indexOf('storage.readFailed') > 0 && storeSrcG15.indexOf('storage.readActivity') > 0,
@@ -9941,7 +9949,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
   {
     const dgS = require('./diag-source.js')();
     const stS = fs.readFileSync(path.join(BASE, 'core/store.js'), 'utf8');
-    const pnS = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pnS = panelFaceSrc();
     assert(dgS.indexOf('WA.settingsBus.readStat') > 0, '诊断采集 settingsBus 读侧台账');
     assert(dgS.indexOf('WA.store.readStat') > 0, '诊断采集 store 读侧台账（两域独立裸读点，只报一处另一半仍不可见）');
     assert(dgS.indexOf("key: 'settingsBus.readFailed'") > 0, '诊断出 settingsBus 读侧议题');
@@ -10145,7 +10153,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
     assert(busS.indexOf('v2.10.0') > 0, 'settings-bus 读侧出口留痕');
     assert(storeS.indexOf('v2.10.0') > 0, 'store 读侧归因留痕');
     assert(require('./diag-source.js')().indexOf('v2.10.0') > 0, '诊断消费端留痕');
-    assert(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8').indexOf('v2.10.0') > 0, '面板消费端留痕');
+    assert(panelFaceSrc().indexOf('v2.10.0') > 0, '面板消费端留痕');
   }
   // ══════════════════════════════════════════════════════════════════════════
   // v2.11.0：「活性面治理」——读出入口的第三个面、指纹的读侧消费、死面的分级与接线
@@ -10370,7 +10378,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       '（正向）盖章写失败记 failed（实 ' + (WA.settingsBus.stats.schemaStatus.failed || 0) + '）');
     // 双消费端
     const diagB = require('./diag-source.js')();
-    const panelB = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelB = panelFaceSrc();
     assert(diagB.indexOf('settingsBus.schemaStale') > 0 && diagB.indexOf('settingsBus.schemaStampFailed') > 0,
       '诊断消费指纹状态（陈旧 / 盖章失败两条议题）');
     assert(diagB.indexOf('sbDiag.schema') > 0, '诊断的指纹判据取自采集面（同源，不自造读取）');
@@ -10422,7 +10430,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
   // ── 块4：面C 死面接线（真功能断链接通消费端） ──
   section('v2.11.0 块4：面C 死面接线（真功能断链接通真实消费端）');
   {
-    const panelC = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelC = panelFaceSrc();
     const diagC = require('./diag-source.js')();
     // 声明面读数走合并面（OPV29-11 把 __REG_B 搬到 backstage-protocols.js）：
     //   判据问的是「声明里有没有这个子键」，不是「它写在哪个文件」。
@@ -10669,7 +10677,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       assert(probe.querySelector('#p2').checked === true, '（自证）解析器保留 checked 属性');
       const r0 = __uiGateCheckPages(env, countControls);
       assert(r0.failures.length === 0, '（基线）未破坏时逐页探针零失败（实 ' + r0.tested + ' 页）');
-      const src = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+      const src = panelFaceSrc();
       const doctored = src.replace('function renderLogs() {', 'function renderLogs() { throw new Error(\'ui-gate-probe\');');
       assert(doctored !== src, '（自证）注入点 A 命中（renderLogs）');
       const env2 = __uiGateFresh({ srcOverride: { 'ui/panel.js': doctored } });
@@ -10707,7 +10715,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
       assert(rc.controls >= 100, '（正向）逐页控件被真实点到（实 ' + rc.controls + ' 个）');
       assert(rc.thrown.length === 0, '（正向）全部控件点击零同步抛出', rc.thrown.join('；'));
       assert(rc.rejections.length === 0, '（正向）点击后无未处理 Promise 拒绝', rc.rejections.join('；'));
-      const srcP18 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+      const srcP18 = panelFaceSrc();
       const bA18 = srcP18.replace(
         "on('#wa-set-clock', () => { const v = askText(",
         "on('#wa-set-clock', () => { const v = prompt(");
@@ -13932,7 +13940,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     //   这是「判据真在测东西」的铁证：若把「真显示」换成「能渲染但读不到真源」，
     //   那么 B/C 组必然失败。这里用一个独立环境重现该对照，防止「假页面」蒙混过关。
     {
-      var srcP2330 = require('fs').readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+      var srcP2330 = require('fs').panelFaceSrc();
       var shell2330 = srcP2330.replace('function renderMemory() {', 'function renderMemory() { return "<div class=\\"wa-sec\\">记忆</div>";');
       assert(shell2330 !== srcP2330, 'v2330: （负控制锚点）renderMemory 可被替换为空壳');
       var envShell2330 = __uiGateFresh({ srcOverride: { 'ui/panel.js': shell2330 } });
@@ -15690,7 +15698,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     assert(injAfter2460.filter(function (i) { return i.source === '变量驱动'; }).length === 0,
       'v2460: 清空后本回合不注入（空块不进 ctx.injections）');
     // ── 接线面：面板真实消费这组导出（否则整组会被判「功能级死导出」） ──
-    const panelSrc2460 = fs2460.readFileSync(path2460.join(__dirname, '..', 'ui/panel.js'), 'utf8');
+    const panelSrc2460 = panelFaceSrc();
     ['listDerives', 'listRules', 'evaluate', 'buildBlock', 'snapshot', 'lastEval', 'lastFailure',
       'setDerive', 'removeDerive', 'clearDerives', 'setRule', 'removeRule', 'clearRules',
       'OPS', 'MAX_DERIVES', 'MAX_RULES'].forEach(function (mem) {
@@ -15904,7 +15912,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
       assert(injSrc2470.indexOf('routedContents') < 0, 'v2470: [静态] 内容指纹判据已摘除（误伤通道关闭）');
       assert(injSrc2470.indexOf('traceSummary') > 0, 'v2470: [静态] 去向账与合计写入快照');
       // 接线面：面板真实消费去向账与槽位快照（否则「可答」只停在引擎里）
-      const panelSrc2470 = fs2470.readFileSync(path2470.join(__dirname, '..', 'ui/panel.js'), 'utf8');
+      const panelSrc2470 = panelFaceSrc();
       assert(panelSrc2470.indexOf('traceSummary') > 0, 'v2470: [接线] 面板消费 traceSummary');
       assert(panelSrc2470.indexOf('注入项去向') > 0, 'v2470: [接线] 面板渲染「注入项去向」区块');
       assert(panelSrc2470.indexOf('Array.isArray(ps) ? ps') > 0,
@@ -16198,7 +16206,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
       const srcInj2480 = fsH2480.readFileSync(pathH2480.join(__dirname, '..', 'render/inject.js'), 'utf8');
       const srcAud2480 = fsH2480.readFileSync(pathH2480.join(__dirname, '..', 'engines/inject-slot-audit.js'), 'utf8');
       const srcDiag2480 = require('./diag-source.js')();
-      const srcPan2480 = fsH2480.readFileSync(pathH2480.join(__dirname, '..', 'ui/panel.js'), 'utf8');
+      const srcPan2480 = panelFaceSrc();
       assert(srcInj2480.indexOf('const landedKeys = Array.isArray(slotRes.landed)') >= 0,
         'v2480: [静态] 渲染侧按真名单登记接管键位');
       assert(srcInj2480.indexOf('if (applied > 0) {') >= 0,
@@ -16236,7 +16244,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     const srcInj2490 = fs2490.readFileSync(path2490.join(__dirname, '..', 'render/inject.js'), 'utf8');
     const srcAud2490 = fs2490.readFileSync(path2490.join(__dirname, '..', 'engines/inject-slot-audit.js'), 'utf8');
     const srcDiag2490 = require('./diag-source.js')();
-    const srcPan2490 = fs2490.readFileSync(path2490.join(__dirname, '..', 'ui/panel.js'), 'utf8');
+    const srcPan2490 = panelFaceSrc();
 
     // ── A 组：写侧 ──
     assert(srcInj2490.indexOf('mainCount: mainItems.length,') >= 0,
@@ -18197,7 +18205,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     assert(permSrc2111.indexOf("permissions.deny") > 0,
       "#67: 被拒也留痕（只记允许的审计表会让「没有记录」与「当时被拒」读起来一样）");
     // ② #69 的真消费方 + 两处历史真缺陷的回归。
-    const panelSrc2111 = fs.readFileSync(path.join(BASE, "ui/panel.js"), "utf8");
+    const panelSrc2111 = panelFaceSrc();
     // 判据用**调用形态**（`escapeHtml(`），不是裸串——面板的注释里正当提到了这个名字
     //   （说明这处历史缺陷），拿裸串判会把一句正当的告诫当成缺陷（R95(35) 的原形）。
     assert(panelSrc2111.indexOf("escapeHtml(") < 0,
@@ -18504,7 +18512,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     await runLock('./audit-vol-v2121.js', 'runNegative');
     // 真消费方判据（与 v2.98.0 磁带卷段同规格）：新增导出必须有真消费者，否则是死面。
     //   本版的两处消费者：面板两枚按钮（导出 / 带外核对）+ 诊断 secAudit（只读口）。
-    const panelSrc2121 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2121 = panelFaceSrc();
     assert(panelSrc2121.indexOf('WA.auditLog.exportVol()') > 0,
       'v2121: 面板真调 auditLog.exportVol（否则「导出审计」按钮是个空壳）');
     assert(panelSrc2121.indexOf('WA.auditLog.verifyVolWith(') > 0,
@@ -18528,7 +18536,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     await runLock('./explain-budget-v2122.js');
     await runLock('./explain-budget-v2122.js', 'runNegative');
     // 真消费方判据：明细必须有真读者，否则「逐项说出来」只是导出了一个没人看的字段。
-    const panelSrc2122 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2122 = panelFaceSrc();
     assert(panelSrc2122.indexOf('om.budget.foldedDetail') > 0
       && panelSrc2122.indexOf('om.budget.droppedDetail') > 0,
       'v2122: 面板逐项真读折叠 / 丢弃明细（否则「哪条挤掉了哪条」读的人仍看不到）');
@@ -18610,7 +18618,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     assert(sbSrc2125.indexOf('notIsolated: [') > 0 && sbSrc2125.indexOf('Object.isFrozen') > 0,
       'v2125: 「明确不做」的清单与真判据探针同时在场（只报做了什么 = 假称更强）');
     // 零控件：P7 是机制层收口，不是面板功能。
-    assert(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8').indexOf('isolationReport') < 0,
+    assert(panelFaceSrc().indexOf('isolationReport') < 0,
       'v2125: 面板零渲染（机制层收口不重复展示同一读数）');
   }
   // ── v2.126.0（优化计划 P8）：锚点审计覆盖到非统一锁 ──
@@ -18676,7 +18684,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
       'v2127: backstage 真调 plan.chainBlock（没有它，链状态到不了推演引擎 —— 而那正是 X1 的全部意义）');
     assert(backSrc2127.indexOf('WA.entities.buildEntitiesBlock()') > 0,
       'v2127: 挂载点没有挤掉既有的实体段（插在既有段之间，不是替换）');
-    const panelSrc2127 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2127 = panelFaceSrc();
     assert(panelSrc2127.indexOf('WA.plan.chain(planWho())') > 0,
       'v2127: 面板真读链读数（chain 的第二处读者 —— 纯读数出口不该只活在测试里）');
     assert(panelSrc2127.indexOf('wa-plan-view') > 0 && panelSrc2127.indexOf('wa-plan-chain') < 0,
@@ -18750,7 +18758,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     const probeSrc2128 = fs.readFileSync(path.join(BASE, 'engines/probe.js'), 'utf8');
     assert(probeSrc2128.indexOf('secProbe') < 0,
       'v2128: X4 的导出口注释不再把诊断的能力申报说成「读者」（注释不得声称不存在的读者）');
-    const panelSrc2128 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2128 = panelFaceSrc();
     assert(panelSrc2128.indexOf('WA.inst.approve(') > 0 && panelSrc2128.indexOf('WA.inst.authority(') > 0,
       'v2128: X5 的两处读者在面板上（批准走专用口 authority 真读；能力申报不算读者）');
     assert(panelSrc2128.indexOf('WA.session.identify(') > 0 && panelSrc2128.indexOf('WA.session.identity()') > 0,
@@ -18978,7 +18986,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     const ulSrc2137 = fs.readFileSync(path.join(BASE, 'tests/ui-live-v2137.js'), 'utf8');
     assert(ulSrc2137.indexOf('数组专属方法') > 0 && ulSrc2137.indexOf('REPO') !== 0,
       'v2137/O14: 抓到的形态已升格为静态判据（A6：产品面零 `querySelectorAll` 链）');
-    const panelSrc2137 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2137 = panelFaceSrc();
     assert(panelSrc2137.indexOf('Array.prototype.filter.call(panelEl.querySelectorAll') > 0,
       'v2137/O14: 活体缺陷的修法在**产品源**里（不是只在测试里断言）');
     // 通道不许自造装载面副本：产品序与 UI 清单必须取自既有单一真源
@@ -19033,7 +19041,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     const tdSrc2146 = require('./diag-source.js')();
     assert(tdSrc2146.indexOf('wa-causal-ripple') > 0 && tdSrc2146.indexOf('wa-causal-endings') > 0,
       'v2146: UI_BINDINGS 登记 wa-causal-ripple / wa-causal-endings 两出口');
-    const panelSrc2146 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2146 = panelFaceSrc();
     assert((panelSrc2146.split('id="wa-causal-ripple"').length - 1) === 1
       && (panelSrc2146.split('id="wa-causal-endings"').length - 1) === 1,
       'v2146: 面板两按钮 id 各恰 1 次（渲染面）');
@@ -19055,7 +19063,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     const tdSrc2147 = require('./diag-source.js')();
     assert(tdSrc2147.indexOf('wa-causal-trace') > 0 && tdSrc2147.indexOf('wa-causal-trace-key') > 0,
       'v2147: UI_BINDINGS 登记 wa-causal-trace / wa-causal-trace-key 两出口');
-    const panelSrc2147 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2147 = panelFaceSrc();
     assert((panelSrc2147.split('id="wa-causal-trace"').length - 1) === 1
       && (panelSrc2147.split('id="wa-causal-trace-key"').length - 1) === 1,
       'v2147: 面板按钮 + 输入框 id 各恰 1 次（渲染面）');
@@ -19073,7 +19081,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
       'v2148: tapeStore 实现并导出磁带仓库');
     // 六控件的接线真源是 tool-diag.UI_BINDINGS；每个 ID 另在 panel 渲染恰一次。
     const tdSrc2148 = require('./diag-source.js')();
-    const panelSrc2148 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2148 = panelFaceSrc();
     const storeIds2148 = ['wa-cw-store-save', 'wa-cw-store-list', 'wa-cw-store-load',
       'wa-cw-store-drop', 'wa-cw-store-id', 'wa-cw-store-out'];
     storeIds2148.forEach(function (id) {
@@ -19103,7 +19111,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     // 十三枚控件的接线真源是 tool-diag.UI_BINDINGS；每个 ID 另在 panel 渲染恰一次。
     // 渲染了不登记 ⇒ 「渲染了但绑定的 id 写错」这类断裂在这批控件上永不可见。
     const tdSrc2149 = require('./diag-source.js')();
-    const panelSrc2149 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2149 = panelFaceSrc();
     const viewIds2149 = ['wa-view-sel', 'wa-view-out'];
     const sedIds2149 = ['wa-sed-enabled', 'wa-sed-place', 'wa-sed-trace', 'wa-sed-key', 'wa-sed-text',
       'wa-sed-settle', 'wa-sed-feel', 'wa-sed-block', 'wa-sed-stat', 'wa-sed-out'];
@@ -19181,7 +19189,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
       'v2150: interceptor 在 after 链推进世界之前结算（推进后 round 已 ++，每轮都会被判成轮次不符）');
     // 四枚控件的接线真源是 tool-diag.UI_BINDINGS；每个 ID 另在 panel 渲染恰一次。
     const tdSrc2150 = require('./diag-source.js')();
-    const panelSrc2150 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2150 = panelFaceSrc();
     assert(tdSrc2150.indexOf('function secInjectValue()') > 0
       && tdSrc2150.indexOf('injectValue: secInjectValue()') > 0,
       'v2150: 诊断面新增 secInjectValue 且挂进 collect（诊断节真源）');
@@ -19341,7 +19349,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     assert(inj2151.indexOf('WA.offlineTick.buildBlock()') >= 0 && inj2151.indexOf('WA.farfield.buildBlock()') >= 0,
       'v2151: 离线摘要与已听闻远方消息由真实注入消费');
     const td2151 = require('./diag-source.js')();
-    const panel2151 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panel2151 = panelFaceSrc();
     assert(td2151.indexOf('secOfflineTick()') >= 0 && td2151.indexOf('secFarfield()') >= 0,
       'v2151: 两个新引擎纳入诊断读数');
     assert(panel2151.indexOf('wa-ot-enabled') >= 0 && panel2151.indexOf('wa-ff-enabled') >= 0,
@@ -19377,7 +19385,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
       'v2152: 两个观测面都不登记 store 骨架（没有存档容器可管）');
     assert(cvSrc2152.indexOf('storageForecast') < 0 && cvSrc2152.indexOf('renderPerf') < 0,
       'v2152: 两个观测面都不登记逐出点（观测环的界由模块自带 cap 承担）');
-    const pnl2152 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pnl2152 = panelFaceSrc();
     assert(pnl2152.indexOf('WA.renderPerf.observe(currentPage') >= 0,
       'v2152: 面板渲染链真实分流进观测面（不是只声明不消费）');
     assert(pnl2152.indexOf('wa-rp-enabled') >= 0 && pnl2152.indexOf('wa-sf-enabled') >= 0,
@@ -19446,7 +19454,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
       'v2153: 两个新引擎纳入诊断读数');
     assert(tdg2153.indexOf('WA.plotGauge.tension({ push: false })') >= 0,
       'v2153: 诊断面对张力取**无副作用**读数（不推趋势环，否则「打开诊断」本身会改变走向）');
-    const pnl2153 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pnl2153 = panelFaceSrc();
     assert(pnl2153.indexOf('wa-pg-enabled') >= 0 && pnl2153.indexOf('wa-bt-enabled') >= 0,
       'v2153: 面板配置控件对两个新引擎都有真实渲染面');
     await runLock('./plot-gauge-v2153.js'); await runLock('./plot-gauge-v2153.js', 'runNegative');
@@ -19519,7 +19527,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
       'v2154: 两个新模块登记进诊断的模块导出表并纳入诊断读数（登记面缺席即判「模块没载」）');
     assert(tdg2154.indexOf("page: 'net'") >= 0,
       'v2154: 联网页控件进 UI_BINDINGS 守卫组（渲染了不登记，「渲染了但 id 写错」永不可见）');
-    const pnl2154 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pnl2154 = panelFaceSrc();
     assert(pnl2154.indexOf("{ id: 'net', icon:") >= 0 && pnl2154.indexOf('net: renderNet') >= 0
       && pnl2154.indexOf('function renderNet()') >= 0,
       'v2154: 面板「联网」页真渲染（页表 + 渲染器映射 + 函数体三件齐）');
@@ -19653,7 +19661,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
       'v2156: SRC_LABEL 收录 playtime（活动基准读回点有可读标签）');
     assert(slBody2156.indexOf('offlineReturn') < 0,
       'v2156: SRC_LABEL **不收录** offlineReturn（零 localStorage ⇒ 无归因来源；收了就是把没发生的事记账）');
-    const pnl2156 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const pnl2156 = panelFaceSrc();
     assert(pnl2156.indexOf('id="wa-pt-enabled"') >= 0 && pnl2156.indexOf('id="wa-or-enabled"') >= 0
       && pnl2156.indexOf("on('#wa-pt-read'") >= 0 && pnl2156.indexOf("on('#wa-pt-touch'") >= 0
       && pnl2156.indexOf("on('#wa-or-recover'") >= 0 && pnl2156.indexOf("on('#wa-or-stat'") >= 0
@@ -20790,7 +20798,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
   //   数字化一律附真源），验收四条由专锁逐条判（同刻对照 + 零写入不变式 + 真源码破坏两向自证）。
   section('v2.198.0（第二批·Y1 + Y2）：拍控制中心 + 章节生成工作台（同批交付）');
   {
-    const panelSrc2198 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2198 = panelFaceSrc();
     // ① 页表 / 渲染器 / 守卫登记三处同源（加页而漏渲染器、或渲染了不登记，都当场现形）
     assert(panelSrc2198.indexOf("{ id: 'beat', icon: '🎯', label: '叙事节奏' },") > 0,
       'v2200: 「拍」页已进 PAGES（页 id 纯小写 —— tests/run.js 的 C11 页清单解析器只认 [a-z]+）');
@@ -20832,7 +20840,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
     //   不可拆批）⇒ 两者共用同一个版本号，不各自长成一个版本。
     //   本节的判据面与 Y2 专锁**同源但不同层**：这里判「接线三处齐做 + 单一真源
     //   的两个点名字串在位 + 与 Y1 同页共存」；专锁判运行时同刻对照与零写入不变式。
-    const panelSrc2198b = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2198b = panelFaceSrc();
     assert(panelSrc2198b.indexOf("{ id: 'chapter', icon: '📖', label: '章节' },") > 0,
       'v2201: 「章节」页已进 PAGES（页 id 纯小写 —— C11 页清单解析器只认 [a-z]+）');
     assert(panelSrc2198b.indexOf('chapter: renderChapterWorkbench,') > 0,
@@ -20873,7 +20881,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
   //   哪一源不可读 / 聚合零写入），验收四条由专锁逐条判。
   section('v2.199.0（第三批·Y4）：待办中心（单一入口的只读聚合面）');
   {
-    const panelSrc2199 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2199 = panelFaceSrc();
     const diagSrc2199 = require('./diag-source.js')();
     // ① 页表 / 渲染器 / 守卫登记三处同源
     assert(panelSrc2199.indexOf("{ id: 'todo', icon: '📌', label: '待办' },") > 0,
@@ -20923,7 +20931,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
   }
   section('v2.200.0（第四批·Y5）：世界快照与整包搬运（把一个世界搬走 / 搬进来）');
   {
-    const panelSrc2200 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2200 = panelFaceSrc();
     const diagSrc2200 = require('./diag-source.js')();
     const engSrc2200 = fs.readFileSync(path.join(BASE, 'engines/world-snapshot.js'), 'utf8');
     // ① 页表 / 渲染器 / 守卫登记三处同源（渲染了不登记 ⇒ 绑定断裂永不可见）
@@ -20990,7 +20998,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
   }
   section('v2.201.0（第四批·Y6）：世界历史检索（跨六个库的**一个**检索入口）');
   {
-    const panelSrc2201 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2201 = panelFaceSrc();
     const diagSrc2201 = require('./diag-source.js')();
     const engSrc2201 = fs.readFileSync(path.join(BASE, 'engines/history-search.js'), 'utf8');
     // ① 页表 / 渲染器 / 守卫登记三处同源（渲染了不登记 ⇒ 绑定断裂永不可见）
@@ -21058,7 +21066,7 @@ section('v2.146.0（F2+W3）：后果涟漪网 + 多结局分支预演 —— �
   }
   section('v2.202.0（第四批·Y7）：地图与关系可视化（视图面 —— 节点 / 边 / 异常在同一幅画面里）');
   {
-    const panelSrc2202 = fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8');
+    const panelSrc2202 = panelFaceSrc();
     const diagSrc2202 = require('./diag-source.js')();
     const setSrc2202 = fs.readFileSync(path.join(BASE, 'ui/settings.js'), 'utf8');
     const engSrc2202 = fs.readFileSync(path.join(BASE, 'engines/world-graph.js'), 'utf8');
