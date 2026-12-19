@@ -767,1245 +767,60 @@
   }
   // <<<OPV23-1 OVERVIEW-MAIN END>>>
 
+  // <<<OPV2670-PAGES2 BEGIN>>>
+  // v2.670.0（A 方案第二阶段）：本组页面渲染体已按页搬到 ui/pages/panel-seg-pages2.js
+  //   段体（原 770–2251 行区间内的 3 个函数）逐字未改，只是搬了文件。
+  //   依赖 7 个：__devMode / __memQ / _msRefBadge / _msRefToggle / _msTs / esc / navBtn（全部每次渲染前重新注入）。
+  //   缺席时**报读数缺口** —— 返回空串会让「没有内容」与「模块未装载」同形。
+  function __segBind_panelSegPages2() {
+    if (!WA.panelSegPages2 || typeof WA.panelSegPages2.bind !== 'function') return false;
+    WA.panelSegPages2.bind({ __devMode: __devMode, __memQ: __memQ, _msRefBadge: _msRefBadge, _msRefToggle: _msRefToggle, _msTs: _msTs, esc: esc, navBtn: navBtn, __wbScan: __wbScan });
+    return true;
+  }
   function renderWorld() {
-  /** v2.648.0（V37 OPV37-15）：世界页「这几天同时发生了什么」的转发。
-   *  块的正文在 ui/pages/world-collision-block.js（与 map/timeline 同一契约：页面模块只拼 HTML）。
-   *  缺席时**报读数缺口** —— 返回空串会让「没有裁决」与「这几天只有一条线」同形。
-   *  顺序一律取 eventCollision.order() 的裁决结果；裁决引擎缺席时块内自己明说「未裁决」。 */
-  function worldCollisionBlockHtml() {
-    if (!(WA.panelWorldCollisionBlock && typeof WA.panelWorldCollisionBlock.render === 'function')) {
-      return '<section class="wa-sec">这几天同时发生了什么</section>'
-        + '<div class="wa-dim" id="wa-wc-block-absent">同时事件块缺席（ui/pages/world-collision-block.js 未装载）'
-        + ' —— 这不是「这几天没同时发生什么」，是未能读取的项目</div>';
+    if (!__segBind_panelSegPages2()) {
+      return '<div class="wa-dim" id="wa-world-absent">renderWorld 段体缺席（ui/pages/panel-seg-pages2.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    return WA.panelWorldCollisionBlock.render();
+    return WA.panelSegPages2.renderWorld();
   }
-    const s = WA.store.get();
-    // v2.301.0（EXV11-2）：世界真空诊断看板 —— 合成 snapshotState 五态 + yieldAttrib 逐台归因，
-    //   纯只读（不写存档、不跑引擎），每态给出可执行下一步。
-    const vacuum = (function () {
-      try {
-        const hasSnapshot = WA.render && typeof WA.render.snapshotState === 'function';
-        const R = hasSnapshot ? WA.render.snapshotState() : null;
-        const st = (R && R.state) || null;
-        if (!st) return '<div class="wa-item wa-dim">' + (hasSnapshot ? '本轮还没有可显示的世界快照。' : (__devMode ? '暂时无法判断世界记录是否为空。' : '世界记录暂时无法读取。')) + '</div>';
-        const nextOf = {
-          'no-session': '没开局：去开局页（🌱）一键立骨架，或在「手动操作」里喂第一批事实',
-          'no-facts': '开了但没事实：在「手动操作」（🎛）录目标/日程/羁绊/名册，或去「模型上下文」看六源开关',
-          'fault': '读面坏了：不是「世界没事」——见下方故障段名，去工具页跑一次体检',
-          'off': '六源全关：去「模型上下文」打开源开关（开关优先于状态声明）',
-          'live': '正常运转（本轮快照为实时态）'
-        };
-        let h = '<div class="wa-item"><b>真空诊断</b>（运行状态 · 只读）：state = <b>' + esc(st) + '</b>'
-          + '<div class="wa-dim">下一步：' + esc(nextOf[st] || '未知态（见 snapshotState 原文）') + '</div>';
-        if (R.faults && R.faults.length) h += '<div class="wa-log-warn">取数失败段：' + esc(R.faults.join('、')) + '</div>';
-        try {
-          const ya = (WA.healthPreflight && typeof WA.healthPreflight.yieldAttrib === 'function')
-            ? WA.healthPreflight.yieldAttrib({ limit: 8 }) : null;
-          if (ya && ya.ok && Array.isArray(ya.rows) && ya.rows.length) {
-            h += '<div class="wa-dim">引擎采样（含非空产出；前 ' + ya.rows.length + ' 台）：'
-              + ya.rows.map(function (r) { return esc(r.key || r.engine || '?') + (r.why ? '（' + esc(String(r.why).slice(0, 40)) + '）' : ''); }).join('、')
-              + '</div>';
-          }
-        } catch (e2) {}
-        // v2.539.3（六页内容重写 · 世界页）：诊断让位给结论。
-        //  病（现场）：世界页首屏第一块是「真空诊断」，玩家看到的是 state = live、
-        //    引擎采样（含非空产出；前 8 台）—— 这是运维语言，不是「我的世界怎么了」。
-        //  治法：① 正常态（live 且无取数失败段）时把整块收进折叠，标题只说「运行诊断（正常）」；
-        //       ② 非正常态照原样展开 —— 那时它确实是玩家该看的第一件事。
-        if (st === 'live' && !(R.faults && R.faults.length)) {
-          h = '<details class="wa-collapse"><summary>运行诊断（正常 · 只读）</summary>' + h + '</details>';
-        }
-        return h + '</div>';
-      } catch (e) { return '<div class="wa-item wa-dim">真空诊断读取失败（' + esc(String(e && e.message || e).slice(0, 60)) + '）</div>'; }
-    })();
-    // v2.539.3（六页内容重写 · 世界页）：结论卡 —— 玩家打开这页要的是三句话，不是二十个读数。
-    //  每条都带「没有时怎么办」：空态不是「尚无 X」，而是「还没有 X —— 去做 Y」。
-    //  取数全部来自 store 既有字段（clock / background / worldFacts），零新状态、零引擎调用。
-    const __verdict = (function () {
-      const lines = [];
-      lines.push((s.clock && s.clock.label)
-        ? ('时间：' + s.clock.label)
-        : '时间：还没设定 —— 世界钟没走，「今天 / 明天」就没有锚点');
-      const bgLen = String((s.background && s.background.text) || '').length;
-      lines.push(bgLen
-        ? ('背景：已写 ' + bgLen + ' 字（角色的语气与禁忌从这里来）')
-        : '背景：还没写 —— 这是模型「像不像这个世界」的主要依据');
-      const wf = (s.worldFacts || []).length;
-      lines.push(wf
-        ? ('权威事实：' + wf + ' 条（已结算，注入时压过推测）')
-        : '还没有已确认的世界事实。');
-      return '<div class="wa-verdict"><b>此刻</b><ul>'
-        + lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
-        + '</ul></div>';
-    })();
-    return `
-      ${__verdict}
-      ${vacuum}
-      ${worldCollisionBlockHtml()}
-      ${(function () {
-        // v2.536.0：世界账本 —— 玩家端第一眼要答的问题不是「某台引擎算得对不对」，
-        //   而是「我的世界现在有哪些账」。本块**枚举 store 的顶层键**（不硬编码清单）：
-        //   数组报条目数、对象报字段数、标量报值，空的一律不列（空账报「0 条」会让页面变成
-        //   一堵「都是 0」的墙）。它只读、不改、不落盘；键是数据，所以不登记为控件。
-        //   为什么用折叠：账簿是「按需翻」的东西，常开会把世界页的主线挤下去。
-        if (!WA.schemaView || typeof WA.schemaView.render !== 'function') {
-          return '<div class="wa-dim">视图层缺席（ui/schema-view.js 未装载）</div>';
-        }
-        const rows = [];
-        Object.keys(s).sort().forEach(function (k) {
-          const v = s[k];
-          let val = '';
-          if (Array.isArray(v)) { if (!v.length) return; val = v.length + ' 条'; }
-          else if (v && typeof v === 'object') {
-            const n = Object.keys(v).length;
-            if (!n) return;
-            val = n + ' 项';
-          } else {
-            if (v === '' || v === null || v === undefined) return;
-            val = String(v).slice(0, 24);
-          }
-          rows.push({ k: k, v: val });
-        });
-        return WA.schemaView.render({
-          blocks: [{
-            type: 'collapse',
-            title: '世界账本（这台世界现在有 ' + rows.length + ' 类账）',
-            children: [{ type: 'kv', rows: rows.slice(0, 40), empty: '这台世界还是空的：去开局页立骨架' }]
-          }]
-        });
-      })()}
-      <div class="wa-sec">世界钟 <button class="wa-btn wa-mini" id="wa-set-clock">设定</button> <button class="wa-btn wa-mini" id="wa-next-day" title="推进一天（保留时段由引擎单一实现决定）">下一日</button></div>
-      <div class="wa-kv"><span>当前</span><b>${esc(s.clock.label || '未设定')}</b></div>
-      ${(() => {
-        // v2.1.0: 自动推进可见（此前 suggestAdvance 零消费，时间只能手动设）
-        if (!WA.calendar || typeof WA.calendar.stat !== 'function') return '<div class="wa-dim">自动推进不可用（世界钟模块缺失）</div>';
-        const cs = WA.calendar.stat();
-        return `<label class="wa-node"><input type="checkbox" id="wa-cal-auto" ${cs.auto ? 'checked' : ''}/><span class="wa-node-label">正文时间词自动推进</span></label>
-          <div class="wa-dim">已推进 ${cs.advanced} 次 / 检查 ${cs.runs} 次 · 去重跳过 ${cs.deduped} · 无时间词 ${cs.noSignal}${cs.lastLabel ? ' · 最近：' + esc(cs.lastKind) + ' → ' + esc(cs.lastLabel) : ''}</div>`;
-      })()}
-      <div class="wa-sec">世界背景设定</div>
-      <textarea id="wa-bg" class="wa-ta" placeholder="填写世界背景/基调/规则（纯框架，不预设内容）…">${esc(s.background.text)}</textarea>
-      <button class="wa-btn" id="wa-save-bg" title="保存世界背景/基调/规则（纯框架，不预设内容）">保存背景</button>
-       <div class="wa-sec">权威世界事实（${s.worldFacts.length}）</div>
-       <div class="wa-list">${s.worldFacts.slice(-15).reverse().map(f => `<div class="wa-item"><b>${esc(f.key)}</b> = ${esc(f.value)}</div>`).join('') || '<div class="wa-empty">尚无已结算事实</div>'}</div>
-       ${(() => {
-         // v2.96.0（X3）：传播链**只读**概览。放在事实列表正下方——因为「起一条链」的入参
-         //   就是这上面列出的 fact key，两者必须看得到彼此（否则用户得去人物页猜 key）。
-         //   这里不引入任何控件（纯文本）：控件一律登记在人物页那一组，避免同一出口两处渲染。
-         const cfg = (WA.rumor && WA.rumor.getSettings) ? WA.rumor.getSettings() : null;
-         if (!cfg) return '<div class="wa-sec">传播与辟谣</div><div class="wa-dim">模块未装载</div>';
-         if (!cfg.enabled) return '<div class="wa-sec">传播与辟谣</div><div class="wa-dim">关闭（未记录、未注入；在人物页打开）</div>';
-         const fv = (typeof WA.rumor.fullView === 'function') ? WA.rumor.fullView() : null;
-         const rows = (fv && fv.ok && Array.isArray(fv.chains)) ? fv.chains : [];
-         if (!rows.length) return '<div class="wa-sec">传播与辟谣</div><div class="wa-dim">尚无传播链（起链后此处显示每条链停在哪一层）</div>';
-         return '<div class="wa-sec">传播与辟谣（' + rows.length + '）</div>'
-           + '<div class="wa-list">' + rows.slice(-8).map(function (c) {
-               return '<div class="wa-item"><b>' + esc(c.factKey) + '</b> <span class="wa-dim">@' + esc(c.layer)
-                 + ' · ' + esc(String(c.hopCount)) + ' 跳 · 隐瞒 ' + esc(String(c.suppressed))
-                 + (c.intact ? '' : ' · <b>已被改写</b>') + '</span></div>';
-             }).join('') + '</div>';
-       })()}
-      <div class="wa-sec">暗流（${s.currents.length}）</div>
-      ${WA.storylineAdvance ? `<div class="wa-row"><label><input id="wa-current-auto-on" type="checkbox" ${WA.storylineAdvance.getSettings().enabled?'checked':''}/>启用显式托管暗流推进</label><label>每阶段轮数 <input id="wa-current-auto-turns" type="number" min="1" max="30" value="${WA.storylineAdvance.getSettings().turnsPerStage}"/></label></div><div class="wa-dim">仅五段暗流可单独托管；估算日历不作为事实期限，不重写剧情正文。</div>` : ''}
-      <div class="wa-list">${s.currents.slice(-10).reverse().map(c => `<div class="wa-item"><span class="wa-badge wa-vis-${c.visibility}">${c.visibility}</span> <b>${esc(c.title)}</b> <span class="wa-dim">${esc(c.stage)}</span>${['起线','延展','成形','收束','淡出'].includes(c.stage)?` <button class="wa-btn wa-mini" data-current-auto="${esc(c.id)}" aria-label="${esc(c.title)}：${c.autoAdvance?'停止':'启用'}自动阶段推进">${c.autoAdvance?'停止托管':'托管推进'}</button>`:''}<div class="wa-dim">${esc(c.summary || '').slice(0, 120)}</div></div>`).join('') || '<div class="wa-empty">暂无暗流</div>'}</div>
-      <div class="wa-sec">纪事（${s.chronicle.length}）</div>
-      <div class="wa-list">${s.chronicle.slice(-10).reverse().map(c => `<div class="wa-item wa-dim">${esc(c.title)} — ${esc((c.summary || '').slice(0, 80))}</div>`).join('') || '<div class="wa-empty">暂无纪事</div>'}</div>
-      ${(() => {
-        // v2.35.0: 世界书蓝绿灯选择/覆写/触发预览（此前引擎有、面板零入口）
-        if (!WA.worldbook) return '<div class="wa-sec">世界书</div><div class="wa-dim">世界书模块未加载</div>';
-        const trig = (typeof WA.worldbook.triggerEnabled === 'function') ? WA.worldbook.triggerEnabled() : false;
-        // v2.568.0（引擎深度第二主线收口）：常驻条目的关键词闸开关。
-        //   此前这开关位只有 API、没有渲染面 —— 产品里根本打不开，等于能力未接线。
-        //   默认关（关闭时 activationOf 行为逐字不变），打开后常驻条目本轮无绿灯命中就不注。
-        const autoGreen = (typeof WA.worldbook.getAutoGreen === 'function') ? WA.worldbook.getAutoGreen() === true : false;
-        if (typeof WA.worldbook.peekEntries === 'function') WA.worldbook.peekEntries();
-        const rows = (typeof WA.worldbook.previewActivation === 'function') ? WA.worldbook.previewActivation(__wbScan) : [];
-        const ovOpts = (WA.worldbook.OVERRIDE_VALUES || ['const', 'key', 'off']);
-        const list = rows.length ? rows.map(function (r) {
-          const ov = r.override || 'auto';
-          const sel = ovOpts.map(function (v) { return '<option value="' + v + '"' + (ov === v ? ' selected' : '') + '>' + (v === 'const' ? '常驻' : v === 'key' ? '关键词' : '关闭') + '</option>'; }).join('');
-          return '<div class="wa-item"><label class="wa-node"><input type="checkbox" data-wb-sel="' + esc(r.id) + '" ' + (r.selected ? 'checked' : '') + '/><span class="wa-node-label"><b>' + esc(r.title) + '</b></span></label>'
-            + ' <select class="wa-input wa-w60" data-wb-ov="' + esc(r.id) + '"><option value="auto"' + (ov === 'auto' ? ' selected' : '') + '>自动</option>' + sel + '</select>'
-            + ' <span class="wa-badge' + (r.active ? ' wa-on' : '') + '">' + (r.active ? '注入' : '跳过') + '</span>'
-            + '<div class="wa-dim">' + esc(r.world || '') + ' · ' + esc(r.reason || '') + ((r.keys && r.keys.length) ? ' · 键 ' + esc(r.keys.slice(0, 4).join('/')) : '') + '</div></div>';
-        }).join('') : '<div class="wa-empty">当前没有已载入的世界书条目。</div>';
-        return '<div class="wa-sec">世界书蓝绿灯（' + rows.length + '）</div>'
-          + '<label class="wa-node"><input type="checkbox" id="wa-wb-trigger" ' + (trig ? 'checked' : '') + '/><span class="wa-node-label">关键词触发（关=已选全量注入）</span></label>'
-          + '<label class="wa-node"><input type="checkbox" id="wa-wb-autogreen" ' + (autoGreen ? 'checked' : '') + '/><span class="wa-node-label">常驻条目先过关键词闸（关=常驻一律注入）</span></label>'
-          + '<div class="wa-row"><button class="wa-btn wa-mini" id="wa-wb-refresh" title="从酒馆当前世界书载入条目（失败则保留缓存）">刷新条目</button>'
-          + '<button class="wa-btn wa-mini" id="wa-wb-preview" title="用扫描文本预览蓝绿灯命中">预览触发</button></div>'
-          + '<textarea id="wa-wb-scan" class="wa-ta" placeholder="扫描文本（预览关键词命中，可空）">' + esc(__wbScan) + '</textarea>'
-          + '<div class="wa-list" id="wa-wb-list">' + list + '</div>'
-          + '<div id="wa-wb-out" class="wa-out"></div>';
-      })()}
-      ${(() => {
-         // v2.151.0（RX3）：远方世界脉搏（只读概览）。控件一律登记在「会话」页，本块**不引入任何控件**
-         //   （纯文本），避免同一出口两处渲染（同 v2.96.0 传播链只读块挂在世界页的惯例）。
-         if (!WA.farfield || typeof WA.farfield.stat !== 'function') return '<div class="wa-sec">远方世界脉搏</div><div class="wa-dim">模块未装载</div>';
-         const fcfg = (typeof WA.farfield.getSettings === 'function') ? WA.farfield.getSettings() : null;
-         if (!fcfg) return '<div class="wa-sec">远方世界脉搏</div><div class="wa-dim">模块未装载</div>';
-         if (!fcfg.enabled) return '<div class="wa-sec">远方世界脉搏</div><div class="wa-dim">关闭（远场不推进，也不注入；在会话页打开）</div>';
-         const st = WA.farfield.stat();
-         const pend = (typeof WA.farfield.pending === 'function') ? WA.farfield.pending() : null;
-         const prows = (pend && Array.isArray(pend.rows)) ? pend.rows : [];
-         return '<div class="wa-sec">远方世界脉搏（近场 ' + st.nearCount + ' 处 / 远场 ' + st.farCount + ' 处）</div>'
-           + '<div class="wa-dim">近场由眼前的世界自行呈现，本块只报远场。划分线以 region.places() 的距离为原始记录（本模块不另存一份地区表）。</div>'
-           + '<div class="wa-dim">远方大事记 ' + st.pulses + ' · 在途传闻 ' + st.pendingInFlight + ' · 已传到近场 ' + st.heard + ' · 已失真 ' + st.distorted + '</div>'
-           + (prows.length ? '<div class="wa-list">' + prows.slice(-8).map(function (m) {
-               return '<div class="wa-item"><b>' + esc(m.place) + '</b> <span class="wa-dim">' + esc(String(m.trend))
-                 + ' · 距离延迟 ' + esc(String(m.delayDays)) + ' 天</span></div>';
-             }).join('') + '</div>'
-              : '<div class="wa-dim">无在途传闻（远场还静着，或已全部落地）</div>');
-        })()}
-      ${(() => {
-         // v2.187.0（E6）：统一世界地图与关系视图。**只读**——本块不改世界：
-         //   它把 region（坐标）/ economy+freight（道路与在途）/ faction-graph + diplomacy（关系两层）
-         //   / sediment（痕迹）/ farfield（远近分域）摆进同一屏。
-         const acfg = (WA.atlas && WA.atlas.getSettings) ? WA.atlas.getSettings() : null;
-         const atOn = !!(acfg && acfg.enabled);
-         return '<div class="wa-sec">统一地图与关系视图</div><div class="wa-dim">（地点坐标 / 道路端点与在途货物 / 关系视图）</div>'
-           + '<div class="wa-dim">坐标原始记录是 <code>region.places()</code>，分域原始记录是 <code>farfield.partition()</code>，关系拆<b>两层永不合并</b>：'
-           + '<b>推导边</b>（由两势力态度档位算出，每条带 basis）与<b>已确立事实</b>（成对谈成的结果）。'
-           + '只在推导层出现、外交表里没有成对条目的一对报 <b>未知</b>（<b>「未知」≠ 中立</b>）。'
-           + '端点没有坐标就如实记进「未落位」，<b>不补一份坐标</b>。本块<b>只读</b>，不改世界。'
-           + '此刻：<b>' + (atOn ? '开' : '关') + '</b>。</div>'
-           + '<label class="wa-row"><input id="wa-at-enabled" type="checkbox" ' + (atOn ? 'checked' : '') + '/> 启用统一地图与关系视图</label>'
-           + '<div class="wa-row">'
-           + '<button class="wa-btn" id="wa-at-view" title="一次取全：地点 / 道路 / 在途 / 推导边 / 事实边 / 未落位">读地图</button>'
-           + '<button class="wa-btn" id="wa-at-places" title="地点坐标系：距离、渠道、受阻、远近分域与本地痕迹">地点表</button>'
-           + '<button class="wa-btn" id="wa-at-routes" title="道路端点与在途货物（已到 / 已取消的不再画在路上）">道路与在途</button>'
-           + '<button class="wa-btn" id="wa-at-rel" title="关系两层分列 + 仅派生无事实的未知对 + 派生边截断提示">关系两层</button>'
-           + '<button class="wa-btn" id="wa-at-unplaced" title="出现在端点里却没有坐标的名字 —— 如实报出，不补坐标">未落位</button>'
-           + '<button class="wa-btn" id="wa-at-diag" title="自证面：七处来源是否齐备、快照可读、两层各有多少、源缺席与源抛错分列">诊断</button>'
-           + '</div>'
-           + '<div id="wa-at-out" class="wa-out"></div>'
-           + '<div class="wa-sec" style="margin-top:10px">空间位置感知与视口控制</div>'
-           + '<div class="wa-dim">基于物理坐标系、多级消歧与 App 级视口漫游。正文末尾写 <code>&lt;位置 人物="角色名"&gt;街区·具体地点&lt;/位置&gt;</code> 即刻自动解析落位，并以 <code>【空间常识与位移透镜】</code> 实时反哺相对距离与生活圈。</div>'
-           + '<div class="wa-row">'
-           + '<button class="wa-btn" id="wa-geo-locs" title="查看当前在场各角色最新空间坐标与实测落位">角色落位表</button>'
-           + '<button class="wa-btn" id="wa-geo-feed" title="构建正文注入块预览（相对物理距离与周边 800m 生活圈）">正文透镜预览</button>'
-           + '<button class="wa-btn" id="wa-geo-sample" title="注入东京大舞台基准坐标样例库（新宿/涩谷/秋叶原/初星学园等）">载入基准坐标库</button>'
-           + '<button class="wa-btn" id="wa-geo-diag" title="空间位置追踪引擎状态诊断">空间诊断</button>'
-           + '<button class="wa-btn" id="wa-geo-svg" title="渲染 SVG 画布与同地点角色聚类视图">SVG漫游画布</button>'
-           + '</div>'
-           + '<details class="wa-details" style="margin-top:6px;">'
-           + '<summary style="cursor:pointer;opacity:0.75;font-size:12px;">🌐 微观物理与高级拓扑感知（展开专家操作）</summary>'
-           + '<div class="wa-row" style="margin-top:6px;">'
-           + '<button class="wa-btn wa-mini" id="wa-geo-adv-topo" title="查看微观分形拓扑：区-街-店-室四级树与营业/门禁状态">拓扑层级与门禁</button>'
-           + '<button class="wa-btn wa-mini" id="wa-geo-adv-transit" title="测算多模态通勤代价与深夜滞留仲裁">通勤与滞留推演</button>'
-           + '<button class="wa-btn wa-mini" id="wa-geo-adv-occl" title="测算视线物理遮蔽与声学信噪比分贝衰减">视听遮蔽与耳语</button>'
-           + '<button class="wa-btn wa-mini" id="wa-geo-adv-trace" title="查看当前地点物理残留物证与半衰期衰减">物证与感官痕迹</button>'
-           + '<button class="wa-btn wa-mini" id="wa-geo-adv-hud" title="微观物理环境与生理体征 HUD 胶囊">微观物理HUD</button>'
-           + '<button class="wa-btn wa-mini" id="wa-phys-v16-dash" title="沙盘动态微气候与机能体征全局监控大盘">物理大盘</button>'
-           + '</div></details>'
-           + '<div id="wa-geo-out" class="wa-out"></div>';
-       })()}`;
-
-  }
-
   function renderPeople() {
-    // v2.231.0（拓展 EXP-1）：能力成长的开关常驻读数 ——
-    //   「还没练过」与「这一面被关掉了」必须分得开（同 v2.164.0 起的惯例）。
-    const trOn = !!(WA.training && WA.training.getSettings && WA.training.getSettings().enabled);
-    // v2.231.0（拓展 EXP-2）：唯一物件的开关常驻读数 —— 同款纪律（「还没有物件」与
-    //   「这一面被关掉了」必须分得开）。
-    const grOn = !!(WA.gear && WA.gear.getSettings && WA.gear.getSettings().enabled);
-    // v2.231.0（拓展 EXP-3）：持续生产的开关常驻读数 —— 同款纪律（「还没开过单」与
-    //   「这一面被关掉了」必须分得开）。
-    const pdOn = !!(WA.production && WA.production.getSettings && WA.production.getSettings().enabled);
-    // v2.231.7（回归收口 · EXP-4 补账）：探索与地理发现的开关常驻读数 —— 同款纪律
-    //   （「还没勘察过」与「这一面被关掉了」必须分得开）。
-    //   本段此前**根本没有渲染**：27 个 wa-sv-* 早已登记进 UI_BINDINGS，ui/panel.js
-    //   却零命中 —— 守卫表里躺着一整面僵尸登记，而「渲染了但绑定写错 id」这类断裂
-    //   在这 27 个控件上永不可见（守卫表的全部意义正是拦这个）。本次把三件补齐。
-    const svOn = !!(WA.survey && WA.survey.getSettings && WA.survey.getSettings().enabled);
-    const s = WA.store.get();
-    const relationNetworkBlock = (function () {
-      try {
-        if (!WA.relationTemp || typeof WA.relationTemp.network !== 'function') return '<div class=\"wa-dim\" id=\"wa-bond-network-block\">关系六型图读数不可用（engines/relation-temp.js 缺席）</div>';
-        const r = WA.relationTemp.network();
-        if (!r || r.ok !== true) {
-          if (r && r.reason === 'bonds-disabled') return '<div class=\"wa-bond-network wa-bond-network-quiet\" id=\"wa-bond-network-block\">关系六型登记模块已关闭（不是没有关系记录）</div>';
-          return '<div class=\"wa-dim\" id=\"wa-bond-network-block\">关系六型图读数不可用（' + esc(String((r && r.reason) || 'unknown')) + '）</div>';
-        }
-        if (r.quiet === true) return '<div class=\"wa-bond-network wa-bond-network-quiet\" id=\"wa-bond-network-block\"><div class=\"wa-dim\">' + esc(r.hint || '暂无登记在案的关系六型') + '</div></div>';
-        const cfg = WA.relationTemp.getSettings ? WA.relationTemp.getSettings() : {};
-        const lines = r.rows.map(function (x) {
-          const typ = cfg.showTypes === false ? '结构显示已隐藏' : x.types.join('、');
-          let temp = '无对应人物温度记录';
-          if (x.temperature) temp = '温度 ' + x.temperature.value.toFixed(1) + '（' + x.temperature.band + '）' + (x.temperature.trust == null ? '' : ' · 信任 ' + x.temperature.trust);
-          let why = '';
-          if (cfg.showReason !== false) why = x.recent && x.recent.hasRecord ? (' · 最近依据：' + (x.recent.reason || '未注明原因')) : (' · 最近依据：' + ((x.recent && x.recent.reason) || '近期无事件记录'));
-          return '<div class=\"wa-bond-network-line\"><b>' + esc(x.a) + ' ↔ ' + esc(x.b) + '</b>｜结构：' + esc(typ) + '｜' + esc(temp) + esc(why) + '</div>';
-        }).join('');
-        return '<div class=\"wa-bond-network wa-bond-network-live\" id=\"wa-bond-network-block\"><div class=\"wa-bond-network-head\">关系六型图（' + esc(String(r.rows.length)) + ' 条' + (r.player ? ' · 温度基准：' + esc(r.player) : '') + '）</div>' + lines + (r.truncated ? '<div class=\"wa-dim\">另有 ' + esc(String(r.dropped)) + ' 条登记关系未展开（本屏上限 ' + esc(String(r.cap)) + ' 条）</div>' : '') + '</div>';
-      } catch (e) {
-        return '<div class=\"wa-dim\" id=\"wa-bond-network-block\">关系六型图读数异常：' + esc((e && e.message) || e) + '</div>';
-      }
-    })();
-    const reg = WA.registry.list();
-    const people = Object.values(s.people);
-    // v2.209.0（优化 6）：人物行带**记录锚点**（导航协议用）。
-    //   键取 `people:<存档键>` —— 与 engines/history-search.js 的 mk('people', id, …) 逐字同源
-    //   （那边 ref 就是存档键），于是「从检索跳过来要停的那一条」与本页这一行是同一个串。
-    //   为什么保留 Object.values：面板多处（档案、观测、身份对照）消费的是值数组，
-    //   改成 entries 会牵动一片与本次无关的读数；故另取一份键表，按同名配对。
-const peopleIds = Object.keys(s.people);
-    /** v2.209.0（优化 6）：人物行的记录键 `people:<存档键>`。
-     *  按**同名**在键表里找第一条 —— 找不到就返回空（不硬编一个假键：
-     *  假键会让跳转「看起来成功了」而永远定位不上）。 */
-    const recKeyOf = function (name) {
-      const n = String(name == null ? '' : name);
-      for (let i = 0; i < peopleIds.length; i++) {
-        const v = s.people[peopleIds[i]];
-        if (v && String(v.name == null ? '' : v.name) === n) return 'people:' + peopleIds[i];
-      }
-      return '';
-    };
-    // v2.62.0：身份 ↔ 存档键对照表。`idStat()` 的 drifted 非空即说明
-    //   「有人带着长期状态，却从未被登记过身份」——这在此前**完全不可观测**。
-    const settleRows = (function () {
-      const w = (s.world && typeof s.world === 'object') ? s.world : {};
-      const js = (Array.isArray(w.journeys) ? w.journeys : []).filter(function (j) { return j && j.status === 'in-transit'; });
-      const wx = (s.weather && Array.isArray(s.weather.rows)) ? s.weather.rows : [];
-      const df = (WA.difficulty && typeof WA.difficulty.effective === 'function') ? WA.difficulty.effective() : null;
-      const jLine = js.length
-        ? js.slice(0, 4).map(function (j) { return esc(j.person) + ' ' + esc(j.from) + '→' + esc(j.to) + ' 剩' + j.left + '分'; }).join('；')
-        : '无';
-      const wLine = wx.length
-        ? wx.slice(0, 4).map(function (x) { return esc(x.place) + ' ' + esc(x.kind); }).join('；')
-        : '未登记';
-      const dLine = !df ? '模块未装载'
-        : (df.enabled ? (esc(df.resistance) + ' / ' + esc(df.stance) + ' / ' + esc(df.pace)) : '关闭（中性值，不改结算）');
-      return '<div class="wa-item wa-dim">在途：' + jLine + '</div>'
-        + '<div class="wa-item wa-dim">天气：' + wLine + '</div>'
-        + '<div class="wa-item wa-dim">难度：' + dLine + '</div>';
-    })();
-    const idRows = (function () {
-      if (!WA.registry || typeof WA.registry.idStat !== 'function') return '<div class="wa-item wa-dim">身份模块不可用</div>';
-      const st = WA.registry.idStat();
-      const ks = Object.keys(st.worldKeys || {});
-      const head = '<div class="wa-item wa-dim">已绑定 ' + st.bound + ' 人 · 活动槽 ' + st.slotUsed + '/' + st.slotCapacity
-        + ' · 有身份但未占本轮槽 ' + st.beyondSlots + ' 人'
-        + (st.drifted ? ' · <b>身份缺失 ' + st.stateWithoutId.length + ' 人</b>（有状态无编号）' : '') + '</div>';
-      // v2.91.0 O4：跨模块身份引用的悬空——**只报不删**。
-      //   关系 / 量值 / 承诺三类行里的 target 是名字引用：被改名、被解除绑定、或从来
-      //   没登记过时，行仍原样留着，而此前任何出口都看不见这一层。
-      //   这里只给「几条 + 前几条」：给太多等于把这条读数淹掉，逐条明细走诊断页。
-      const dang = (typeof WA.registry.danglingRefs === 'function') ? WA.registry.danglingRefs() : null;
-      const dangRow = (dang && dang.rows)
-        ? '<div class="wa-item wa-dim"><b>悬空引用 ' + dang.rows + ' 条</b>（指向未登记的名字：'
-          + dang.items.slice(0, 4).map(function (x) { return esc(x.from) + '→' + esc(x.target) + '（' + esc(x.kind) + '）'; }).join('；')
-          + (dang.rows > 4 ? ' 等' : '') + ' · 只报不删，确认后再改）</div>'
-        : '';
-      if (!ks.length) return head + dangRow;
-      return head + dangRow + ks.map(function (k) {
-        return '<div class="wa-item">' + esc(k) + ' → ' + (st.worldKeys[k] || '<b>未绑定</b>') + '</div>';
-      }).join('');
-    })();
-    return `
-      <details class="wa-details" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">
-        <summary style="cursor:pointer;opacity:0.75;font-size:12px;">⚙️ 深度因果与底层人物调度机制（展开专家面板）</summary>
-<div class="wa-sec">长线伏笔（承诺回收时刻）</div>
-      <label class="wa-row"><input id="wa-ll-enabled" type="checkbox" ${WA.longline && WA.longline.getSettings().enabled ? 'checked' : ''}/> 启用长线伏笔提醒</label>
-      <div class="wa-row"><input id="wa-ll-id" class="wa-input" placeholder="伏笔 id"/><input id="wa-ll-due" class="wa-input" placeholder="分钟（多久后应收）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-ll-promise">设定承诺</button><button class="wa-btn" id="wa-ll-sweep">扫描欠账</button></div>
-      <div id="wa-ll-out" class="wa-out"></div>
-      <div class="wa-sec">资源与组织</div>
-      <label class="wa-row"><input id="wa-org-enabled" type="checkbox" ${WA.org && WA.org.getSettings().enabled ? 'checked' : ''}/> 启用资源与组织</label>
-      <div class="wa-row"><input id="wa-org-kind" class="wa-input" placeholder="faction 或 person"/><input id="wa-org-name" class="wa-input" placeholder="持有者"/><input id="wa-org-item" class="wa-input" placeholder="资源"/><input id="wa-org-qty" class="wa-input" placeholder="数量"/></div>
-      <div class="wa-row"><input id="wa-org-to-kind" class="wa-input" placeholder="接收类型"/><input id="wa-org-to-name" class="wa-input" placeholder="接收者"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-org-grant">入库</button><button class="wa-btn" id="wa-org-transfer">转移</button><button class="wa-btn" id="wa-org-check">检查余额</button><button class="wa-btn" id="wa-org-ledger">资源账本</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-org-export" title="导出一卷流水（纯读：不挤出、不清空、不改计数）——跨会话全量对账靠它">导出流水</button><button class="wa-btn" id="wa-org-reconcile" title="把上一次导出的流水卷与本侧当前存量比对（带外 = 本侧环形已挤出、只有外来卷才核得到）">带外对账</button><button class="wa-btn" id="wa-org-climate" title="读数：当前经济气候（繁荣/平稳/衰退/动荡）与最近信号；只读 evolution.economy，不回落成「平稳」">经济风</button></div>
-      <div class="wa-row"><input id="wa-org-person" class="wa-input" placeholder="成员姓名"/><input id="wa-org-role" class="wa-input" placeholder="职阶 novice/member/steward/chief 或 帮闲/管事/主事/当家"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-org-assign" title="编入名册或改任（同一人重复编入 = 改职，不叠加——「本来就是他」与「刚收进来」必须可区分）">编入</button><button class="wa-btn" id="wa-org-credit" title="记功：只记在册者，单次上限 99；够门槛只报 ready，不自动晋升（晋升是显式决策，不是记账的副作用）">记功</button><button class="wa-btn" id="wa-org-promote" title="晋升：贡献够门槛才升一阶；不够就照实报差多少——不四舍五入、不「看表现」">晋升</button><button class="wa-btn" id="wa-org-roster" title="名册：逐人职阶 / 贡献 / 欠薪 / 下一阶门槛 / 本期应付 + 当前经济风（两档同账不同词）">名册</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-org-pay" title="发薪：逐人把本期应付从势力转给本人（走 transfer——同一支笔，自动进流水与带外对账）；发不出就记欠薪，不静默减半">发薪</button><button class="wa-btn" id="wa-org-settle" title="补发欠薪：只补得起的量，余额照实留着（不把「还欠着」抹成「清了」）">补发欠薪</button><button class="wa-btn" id="wa-org-penalize" title="罚没：本人 → 势力一次 transfer 走完（不是「先 grant 再扣」两步——两步之间没有原子性，中途失败会凭空多出资源）">罚没</button></div>
-      <div class="wa-row"><input id="wa-org-project" class="wa-input" placeholder="项目名（如 修堤）"/><input id="wa-org-needs" class="wa-input" placeholder="所需物资：粮100、布20"/><input id="wa-org-due" class="wa-input" placeholder="期限(可空)"/><input id="wa-org-why" class="wa-input" placeholder="欠账原因（登记欠账必填）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-org-proj-open" title="立项目：目标 + 所需物资逐项刻数 + 发起人；同名未结项的项目拒收（并存两个同名项目，账面就答不出交付的货进了哪一个）">立项目</button><button class="wa-btn" id="wa-org-proj-deliver" title="交付：本人 → 势力一次 transfer（同一支笔，自动进流水与带外对账），并记进该项目的覆盖；只收清单上有的东西——把无关物资倒进来算进度，等于进度可伪造">交付物资</button><button class="wa-btn" id="wa-org-proj-view" title="项目读数：逐项目状态 / 需求 / 已覆盖 / 缺口 + 当前档位（精确档给刻数、叙事档给词、不可读即 unknown——不给词）">项目</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-org-proj-close" title="结项：全部覆盖才算完成；缺多少就报多少（shortfall），不把「差一点」写成「完成」">结项</button><button class="wa-btn" id="wa-org-owe" title="登记债务：谁欠谁、欠什么、为什么。没有原因字段的欠账，日后没人答得出它是怎么来的">登记欠账</button><button class="wa-btn" id="wa-org-debt-settle" title="清偿欠账：只还得起的量（债可分批），余额照实留着；走 transfer（人 → 势力），与罚没同一支笔">清偿欠账</button><button class="wa-btn" id="wa-org-debts" title="债权债务双向读数：逐条带对象与原因，不汇总成净额（净额会把「甲欠我 10 粮」与我欠甲 10 布抵成 0）">债务</button></div>
-      <div id="wa-org-out" class="wa-out"></div>
-      <div class="wa-sec">机会与题材配方（B6）</div>
-      <div class="wa-row"><input id="wa-rec-name" class="wa-input" placeholder="配方名 urban/mystery/business/survival（留空看当前档）"/><button class="wa-btn" id="wa-rec-view" title="配方预览：装配面 + 规则冲突 + 基础事实核对结论。纯计算、不落设置——预览不改任何东西（wrote 恒为 null）">配方预览</button><button class="wa-btn" id="wa-rec-seed" title="取一条场景种子（取用制）：不调就一个字节都不进上下文；场景只含起手情形，不含人名与世界设定">取场景</button></div><button class="wa-btn" id="wa-lex-view" title="世界词汇面（只读）：这一局的货币叫什么、有哪些基准价与合法配方、判定维度是哪几个、扩展题材有哪些，以及逐条自洽（缺什么 / 核不了什么 / 哪些在沿用旧常量）。不写设置、不改世界">世界词汇</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-opp-run" title="扫描机会：把世界状态的变化收敛成「此刻可参与的窗口」（承诺逾期/项目缺口/目标互斥/情报未核实/欠账未清/因果后果到期）。到窗口末尾的在途行转「作废」，已接/已拒永不重开">扫描机会</button><button class="wa-btn" id="wa-opp-view" title="机会读数：在途窗口逐条带「涉及谁 / 窗口多久」；涉及者未记录就印未记录，不猜一个人名填上">机会读数</button></div>
-      <div id="wa-rec-out" class="wa-out"></div>
-      <div class="wa-sec">因果与情报</div>
-      <label class="wa-row"><input id="wa-intel-enabled" type="checkbox" ${WA.intel && WA.intel.getSettings().enabled ? 'checked' : ''}/> 启用因果与情报</label>
-      <div class="wa-row"><input id="wa-intel-cause" class="wa-input" placeholder="已有前因"/><input id="wa-intel-effect" class="wa-input" placeholder="结果"/></div>
-      <div class="wa-row"><input id="wa-intel-person" class="wa-input" placeholder="知情人物"/><input id="wa-intel-claim" class="wa-input" placeholder="情报"/><input id="wa-intel-source" class="wa-input" placeholder="来源"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-intel-link">加因果</button><button class="wa-btn" id="wa-intel-add">加情报</button><button class="wa-btn" id="wa-intel-network" title="只读情报网；如同时填了防全知人物/事实，则转交 noesis.leakScan">情报网</button><button class="wa-btn" id="wa-intel-project" title="认知投影（只读）：这个人此刻对这一条「知道多少」。走 intel.project —— 真相只读，谁有资格听由取证档决定；无资格时**只报条数、不报内容**（「他手上有东西但看不到真相」与「他什么都没听说」是两种处境：前者会被一轮追问逼出破绽，后者不会）。查不出来与「知道得对」不许同形">查认知投影</button><button class="wa-btn" id="wa-intel-correct" title="更正：辟谣只对收到过该说法的人生效。此人从没听说过这条就报 nothing-to-correct —— 不做「更正」旁路把一条新说法塞进空脑子（那与 addIntel 是不同的口子）。旧说法标 retracted 并留痕，不删行">更正认知</button></div>
-      <div id="wa-intel-out" class="wa-out"></div>
-      <div class="wa-sec">防全知闸门（这个人此刻该不该知道这件事）</div>
-      <label class="wa-row"><input id="wa-noe-enabled" type="checkbox" ${WA.noesis && WA.noesis.getSettings().enabled ? 'checked' : ''}/> 启用防全知闸门</label>
-      <div class="wa-row"><input id="wa-noe-person" class="wa-input" placeholder="人物"/><input id="wa-noe-fact" class="wa-input" placeholder="事实 / 秘密名"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-noe-knows" title="裁决：这个人此刻该不该知道这件事。四个归因码分开报——没登记过（not-registered）/登记了但此人不知（not-holder）/人不在场（out-of-range）/时辰未到（premature），合成一个「不知」就答不出是边界没划、人不在场、还是时辰未到">裁决知情</button><button class="wa-btn" id="wa-noe-scan" title="事后泄露扫描：把「人物=秘密名」逐条核，检出有谁说出了它不该知道的事。只留痕不删文——删文是叙事决定，不是引擎决定">泄露扫描</button><button class="wa-btn" id="wa-noe-boundary" title="防全知引擎现场（几个知情面在把门 / 裁决数 / 穿帮留痕数）。穿帮数与扫描数分开报——真穿帮多要改边界，扫得勤只是用法不同">边界读数</button><button class="wa-btn" id="wa-noe-gate" title="生成前闸门：一组人物 × 一组事实，逐条答「哪些人不该知道哪些事」。只报不改正文——自动改写会把作者的笔抢走（与 E11「只报不改」同一条纪律）">生成前闸门</button><button class="wa-btn" id="wa-noe-perceive" title="感知半径：这个人此刻能否感知那个地点发生的事。三态封闭（在场 / 可达 / 不可达），不可达如实报 out-of-range——不回落成可达">感知半径</button><button class="wa-btn" id="wa-noe-duty" title="在岗闸门：此人此刻在不在这个岗上（在职 ≠ 在岗）。三态封闭——任职面缺席报「无话可说」/ 在职但被日程占住报 off-duty（等排班）/ 压根不在职报 not-in-office（走任职流程）。两码不合并，也不回落成「在岗」；只答在不在岗，不答知不知道（人下班了知道的事不会忘）">在岗闸门</button><button class="wa-btn" id="wa-noe-fidelity" title="记忆失真核查：此人手里记的是不是原版（记着 ≠ 记对）。三态封闭——传播面缺席/此人不在链上报「无话可说」/ 接到的是原版报 faithful / 接到的是被改写过的版本报 distorted 并带出改写前后的值。只报不改：更正记录是叙事决定，不是引擎决定。与「知情裁决」严格分开——人记岔了不等于他不知道">记忆失真核查</button></div>
-      <div id="wa-noe-out" class="wa-out"></div>
-      <div class="wa-sec">生理与照护层（带着什么状况、到哪一段、限制什么）</div>
-      <label class="wa-row"><input id="wa-lfn-enabled" type="checkbox" ${WA.lifeline && WA.lifeline.getSettings().enabled ? 'checked' : ''}/> 启用生理与照护层</label>
-      <div class="wa-row"><input id="wa-lfn-person" class="wa-input" placeholder="人物"/><input id="wa-lfn-cond" class="wa-input" placeholder="状况名（不是症状描述）"/></div>
-      <div class="wa-row"><input id="wa-lfn-kind" class="wa-input" placeholder="类别 acute/chronic/injury/mental/neuro/trauma/disability/reproductive"/><input id="wa-lfn-limits" class="wa-input" placeholder="限制（多个用「、」：energy/sleep/cognition/sensory/mobility/social/work/medication）"/></div>
-      <div class="wa-row"><input id="wa-lfn-care" class="wa-input" placeholder="照护已落账步骤（多个用「、」：triage/exam/diagnosis/treatment/monitoring/rehab/access）"/><button class="wa-btn" id="wa-lfn-register" title="登记一个病况。**这是本模块唯一的创建口**——病况只能被登记，不能被推断（零「由症状推病名」）。同名重登记必须显式 replace，不静默覆盖">登记状况</button></div>
-      <div class="wa-row"><input id="wa-lfn-course" class="wa-input" placeholder="推进到哪一段 onset/progress/flare/remission/recovery/stable/longterm"/><button class="wa-btn" id="wa-lfn-advance" title="推进程段：只许沿七格**前进一格或原地**。跨格与回退一律拒收并带 from/to——「昨天病危、今天痊愈」在慢性病与创伤上是最刺眼的一种失真">推进程段</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-lfn-capacity" title="容量面（只读）：这个人此刻哪些活动受限、限到哪一档。known:false（查不到）与「无限制」严格分开——查不到不许冒充「他很健康」">容量读数</button><button class="wa-btn" id="wa-lfn-gap" title="照护缺口（只读）：按七步流程报「哪几步还没有落账」。它只答流程差，不写医疗结果——结果归别处原始记录">照护缺口</button><button class="wa-btn" id="wa-lfn-view" title="只读明细：这个人此刻带着的全部状况与程段历史。只报程段与限制，不列症状细节">看明细</button></div>
-      <div id="wa-lfn-out" class="wa-out"></div>
-      <div class="wa-sec">视角锁（这一笔该不该由这个视角交代）</div>
-      <label class="wa-row"><input id="wa-per-enabled" type="checkbox" ${WA.perspective && WA.perspective.getSettings().enabled ? 'checked' : ''}/> 启用视角锁</label>
-      <div class="wa-row"><input id="wa-per-scene" class="wa-input" placeholder="场景名（不填 = 最近登记的那一幕）"/><input id="wa-per-lens" class="wa-input" placeholder="视角五档 omniscient/first/limited/ensemble/camera"/></div>
-      <div class="wa-row"><input id="wa-per-persons" class="wa-input" placeholder="视角人物（多个用「、」；camera 可空 —— 无主摄像机不是视角）"/><button class="wa-btn" id="wa-per-assign" title="登记一处场景视角。**这是本模块唯一的写入操作** —— 视角只能被登记，不能被推断。同名重登记必须显式 replace（不静默覆盖：覆盖之后没人答得出原来是哪一档）。除 camera 外，视角必须有至少一个视角人物">登记视角</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-per-current" title="当前视角（只读）：给了场景取该场景，没给则取最近登记的那一幕。一行都没有报 no-scene — **不回落成全知**（「没登记」与「随便写」是两件事）">当前视角</button><button class="wa-btn" id="wa-per-boundary" title="视角锁引擎现场（几处已登记 / 四类拒绝各多少次）。四类拒绝分开报 —— 合成一个「不许写」之后，作者就再也知道该改词表、先登记、补共视角，还是换渠道">边界读数</button></div>
-      <div class="wa-row"><input id="wa-per-who" class="wa-input" placeholder="这一笔写谁"/><input id="wa-per-channel" class="wa-input" placeholder="渠道 narrator/interior/dialogue/document/flashback"/><input id="wa-per-access" class="wa-input" placeholder="取证 witnessed/perceived/inferred/exterior"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-per-allows" title="单笔裁决：这一笔能不能由当前视角交代。内心是唯一被闸死的渠道 —— 除全知外，内心只属于视角人物本人（此条任何档位下都不放宽）。不查知情面：那是防全知闸门的活，两个原始记录不可合并">单笔裁决</button><button class="wa-btn" id="wa-per-leak" title="事后扫描：在已经写进正文的笔里检出越界项（只核 written:true 的）。只留痕不删文 —— 删文是叙事决定，不是引擎决定">越界扫描</button><button class="wa-btn" id="wa-per-block" title="注入块预览：只报纪律与当前模式，不列视角人物名 —— 视角行里可能有作者预登记、尚未登场的角色，列名就是剧透">注入块预览</button></div>
-      <div id="wa-per-out" class="wa-out"></div>
-      <div class="wa-sec">人物生活（目标、承诺、日程）</div>
-      <label class="wa-row"><input id="wa-life-enabled" type="checkbox" ${WA.life && WA.life.getSettings().enabled ? 'checked' : ''}/> 启用人物生活</label>
-      <div class="wa-row"><input id="wa-life-person" class="wa-input" placeholder="人物"/><input id="wa-life-text" class="wa-input" placeholder="目标、承诺或日程"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-life-goal">加目标</button><button class="wa-btn" id="wa-life-promise">加承诺</button><button class="wa-btn" id="wa-life-schedule">加日程</button><button class="wa-btn" id="wa-life-tick">结算</button></div>
-      <div id="wa-life-out" class="wa-out"></div>
-      <div class="wa-sec">因果结算（原因→条件→行动→后果）</div>
-      <label class="wa-row"><input id="wa-causal-enabled" type="checkbox" ${WA.causal && WA.causal.getSettings().enabled ? 'checked' : ''}/> 启用因果结算</label>
-      <div class="wa-row"><input id="wa-causal-cause" class="wa-input" placeholder="已有前因（须已存在）"/><input id="wa-causal-condition" class="wa-input" placeholder="条件（可空）"/><input id="wa-causal-action" class="wa-input" placeholder="行动"/></div>
-      <div class="wa-row"><input id="wa-causal-immediate" class="wa-input" placeholder="直接后果（落进世界事实）"/><input id="wa-causal-delayed" class="wa-input" placeholder="延迟后果（只排期，不到期不算发生）"/><input id="wa-causal-delayed-min" class="wa-input" placeholder="多久后(分钟)"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-causal-add">建链</button><button class="wa-btn" id="wa-causal-tick">推进一轮</button><button class="wa-btn" id="wa-causal-due">查到期</button><button class="wa-btn" id="wa-causal-classify">查状态</button></div>
-      <div class="wa-row"><input id="wa-causal-id" class="wa-input" placeholder="链 id"/><input id="wa-causal-by" class="wa-input" placeholder="延期毫秒(可负)"/><button class="wa-btn" id="wa-causal-defer">延期</button><button class="wa-btn" id="wa-causal-cancel">取消</button><button class="wa-btn" id="wa-causal-settle">结算到期</button></div>
-      <div class="wa-row">
-  <button class="wa-btn" id="wa-causal-ripple" title="后果涟漪网（只读推导）：把单层链推成二阶网——已结算后果作为新原因被后续链引用即记一条级联边。无网如实报无涟漪，不编造。">后果涟漪网</button>
-  <button class="wa-btn" id="wa-causal-endings" title="多结局分支预演（只读预演）：从当前状态把每条在途链可推演出的终态集合列全（settled/cancelled/expired），并标出有因无果的 blocked。不预测哪条会发生。">多结局预演</button>
-<input id="wa-causal-trace-key" class="wa-in" placeholder="要追溯的事实键（如 causal:链id）" maxlength="120" />
-<button class="wa-btn" id="wa-causal-trace" title="因果追溯图谱（只读推导）：以任一事实为轴心双向追溯——它由哪条链产出、被哪些链与回声引用、级联到哪，并标出因果跨了哪几个模块。无图谱如实报，不编造。">因果追溯图谱</button>
-</div>
-<div id="wa-causal-out" class="wa-out"></div>
-      <div class="wa-sec">人物身份（持久 ID ↔ 存档键）</div>
-      <div class="wa-row"><input id="wa-id-name" class="wa-input" placeholder="人物姓名"/><button class="wa-btn" id="wa-id-lookup">查身份</button><button class="wa-btn" id="wa-id-bindall" title="为当前聊天里已经注册、但还没有持久编号的人物补上编号（不改动任何状态）">补全已注册</button><button class="wa-btn" id="wa-id-clear" title="只解除身份绑定，不删除该人物的任何状态">解除绑定</button></div>
-      <div class="wa-row"><input id="wa-id-aliasname" class="wa-input" placeholder="旧名（改名之前的名字）"/><button class="wa-btn" id="wa-id-bindalias" title="登记一条改名台账：旧名永久可解析（只增不删），于是「改过名」不再等于「断过链」。规范名须已在册（给不存在的人登记历史名 = 凭空造一个身份）；一个旧名只有一个主人；链可以深但必须有边界（超过 8 跳当场拒收）">登记旧名</button><button class="wa-btn" id="wa-id-aliasof" title="查改名：对历史名也作答——它现在是谁、经过几跳、路径是什么。查不到就说查不到（unknown-name），不替它编一个规范名">查改名</button><button class="wa-btn" id="wa-id-aliasstat" title="改名台账：几对旧名 / 涉及几人 / 最深几跳（上限 8）">改名台账</button></div>
-      <div id="wa-id-out" class="wa-out"></div>
-      <div class="wa-list">${idRows}</div>
-      <div class="wa-sec">世界织体（地点、道路、共同日程）</div>
-      <div class="wa-list">${settleRows}</div>
-      <label class="wa-row"><input id="wa-world-enabled" type="checkbox" ${WA.world && WA.world.getSettings().enabled ? 'checked' : ''}/> 启用世界织体</label>
-      <div class="wa-row"><input id="wa-world-place" class="wa-input" placeholder="地点名"/><input id="wa-world-parent" class="wa-input" placeholder="所属地点"/><input id="wa-world-layout" class="wa-input" placeholder="固定位置（如北门内东侧）"/><input id="wa-world-zone" class="wa-input" placeholder="时区（如 Asia/Tokyo）"/><button class="wa-btn" id="wa-world-addplace" title="登记一个地点：没登记的地方不可达（不猜「大概很近」）">登记地点</button><button class="wa-btn" id="wa-world-reach">查可到</button></div>
-      <div class="wa-row"><input id="wa-world-rd-a" class="wa-input" placeholder="从"/><input id="wa-world-rd-b" class="wa-input" placeholder="到"/><input id="wa-world-rd-min" class="wa-input" placeholder="分钟"/><input id="wa-world-guide" class="wa-input" placeholder="从起点到终点的走法"/><button class="wa-btn" id="wa-world-addroad" title="登记一条道路：没登记的路走不通">登记道路</button></div>
-      <div class="wa-row"><input id="wa-world-ev-title" class="wa-input" placeholder="共同日程名"/><input id="wa-world-ev-place" class="wa-input" placeholder="地点"/><button class="wa-btn" id="wa-world-addevent">登记日程</button><button class="wa-btn" id="wa-world-tick">推进日程</button><button class="wa-btn" id="wa-world-who" title="到场者只认日程证据——没依据的人不会出现在名单里">查到会人</button></div>
-      <div class="wa-row"><input id="wa-world-mv-who" class="wa-input" placeholder="人物"/><input id="wa-world-mv-from" class="wa-input" placeholder="从"/><input id="wa-world-mv-to" class="wa-input" placeholder="到"/><button class="wa-btn" id="wa-world-move" title="先问路通不通，再问此人这一刻在不在别处">移动</button><button class="wa-btn" id="wa-world-canbe">能否在场</button></div>
-      <div class="wa-row"><input id="wa-world-tr-ch" class="wa-input" placeholder="person / goods / message"/><button class="wa-btn" id="wa-world-transit" title="按通道判通行：人可到 / 物可到 / 消息可到分开作答；恶劣天气封锁路线（人/物不可，消息可）">判通行</button></div>
-      <div class="wa-sec">场所用途与时间窗口</div>
-      <div class="wa-dim">用途是**封闭集合**（business/duty/class/visit/meeting/custom）——自由文本会让「哪个用途的窗口管这一件事」永远没有答案。这里登记的是「某地某用途的开放时段」，只影响该地点的判定；没登记用途的地点仍按地点自身开闭（空白地点保持抽象）。</div>
-      <div class="wa-row"><input id="wa-world-use-place" class="wa-input" placeholder="地点（留空取左侧登记地点）"/><input id="wa-world-use-kind" class="wa-input" placeholder="用途 business/duty/class/visit/meeting/custom"/><input id="wa-world-use-open" class="wa-input" placeholder="开（毫秒时刻或日期）"/><input id="wa-world-use-close" class="wa-input" placeholder="关"/></div>
-      <div class="wa-row"><input id="wa-world-use-note" class="wa-input" placeholder="备注（可空，只在填了才会覆盖旧备注）"/><button class="wa-btn" id="wa-world-use-add" title="登记或更新一条用途窗口：同一地点同一用途重登记即更新；窗口容不下要办的事报 window-too-short 并回报差多少">登记用途窗口</button><button class="wa-btn" id="wa-world-use-list" title="这个地点已登记哪些用途窗口。地点没登记一律报 unknown-place——不返回空名单冒充「没有用途」">看用途窗口</button><button class="wa-btn" id="wa-world-use-win" title="某地某用途此刻生效的窗口。found:false 表示没登记该用途 ⇒ 回落到地点自身开闭">查某用途窗口</button></div>
-      <div id="wa-world-use-out" class="wa-out"></div>
-      <div class="wa-sec">人物行动（目标 → 候选行动 → 准入 → 执行 → 完成或失败 → 后果）</div>
-      <label class="wa-row"><input id="wa-act-enabled" type="checkbox" ${WA.act && WA.act.getSettings().enabled ? 'checked' : ''}/> 启用人物行动</label>
-      <div class="wa-dim">目标表达「想实现什么」（来自人物生活区的目标）；行动表达「怎么做」。<b>没有内置确认器的种类（tell/work）一律落成可见失败</b>——不凭一句话创造「已完成」。</div>
-      <div class="wa-row"><input id="wa-act-person" class="wa-input" placeholder="人物（留空取人物生活区的人）"/><input id="wa-act-kind" class="wa-input" placeholder="wait/rest/move/meet/tell/work/deliver"/><input id="wa-act-text" class="wa-input" placeholder="目标来源或行动说明"/></div>
-      <div class="wa-row"><input id="wa-act-with" class="wa-input" placeholder="对象（meet 的对方 / deliver 的收方）"/><input id="wa-act-item" class="wa-input" placeholder="物（deliver）"/><input id="wa-act-amount" class="wa-input wa-num" type="number" min="0" placeholder="数量"/><input id="wa-act-place" class="wa-input" placeholder="地点（可空）"/></div>
-      <div class="wa-row"><input id="wa-act-from" class="wa-input" placeholder="从（move）"/><input id="wa-act-to" class="wa-input" placeholder="到（move）"/><input id="wa-act-use" class="wa-input" placeholder="用途（可空）"/><input id="wa-act-dur" class="wa-input wa-num" type="number" min="0" placeholder="时长毫秒（可空取默认）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-act-add" title="只登记候选行动，不开工——准入是 admit 的事；目标必须是此刻仍 active 的那个（目标被撤销后挂在它下面的行动不得照常开工）">登记行动</button><button class="wa-btn" id="wa-act-admit" title="准入：问「这一刻这个人能不能开始做这件事」。判据顺序从「这件事本身」到「世界条件」，全部只读、拒收零变化">准入</button></div>
-      <div class="wa-row"><input id="wa-act-id" class="wa-input" placeholder="行动 id"/><button class="wa-btn" id="wa-act-advance" title="结算所有到点的活动作（与工作流 after 链每轮自动推进同一入口）；超额者进 deferred 显式留痕，不静默跳过">结算到期</button><button class="wa-btn" id="wa-act-abort" title="中止：已消耗部分与未执行部分分别落账（spent/left 各记一格）；在途者交世界侧标成 halted，位置未知">中止</button><button class="wa-btn" id="wa-act-replan" title="受阻后改计划：旧行变 replanned 并留痕、新行指回旧行。在途者不得用本入口改道——必须先中止，否则会把真实走过的路抹成没发生">改计划</button><button class="wa-btn" id="wa-act-view" title="按状态分列，并如实带出「哪些种类没有确认器">看台账</button><button class="wa-btn" id="wa-act-verdict" title="合法不行动：判这一笔的结果属于哪一档（action/refuse/delay/status-quo）。四档不可合并——「他没动」不等于「这一轮没算」。只判定，不写世界">判结果档</button></div>
-       <div id="wa-act-out" class="wa-out"></div>
-       <div class="wa-sec">人物计划（目标 → 有限步数 → 受挫改选）</div>
-       <label class="wa-row"><input id="wa-plan-enabled" type="checkbox" ${WA.plan && WA.plan.getSettings().enabled ? 'checked' : ''}/> 启用人物计划</label>
-       <div class="wa-dim">计划只<b>展开一个已存在的 active 目标</b>（不建人、不建目标）。步骤用 〔序号(kind)文本〕 逐行写，可选 〔需要:资源×数量〕、〔前置:序号〕、〔地点:x〕、〔受阻改走:…〕。<b>受阻不等于放弃</b>——改选必须显式提交新步骤。</div>
-       <div class="wa-row"><input id="wa-plan-person" class="wa-input" placeholder="人物"/><input id="wa-plan-goal" class="wa-input" placeholder="目标 id（留空取该人第一个 active 目标）"/></div>
-       <div class="wa-row"><textarea id="wa-plan-steps" class="wa-input" rows="3" placeholder="0(work)去码头搬货&#10;1(work)攒够路费 前置:0 需要:银元×3&#10;2(move)搭船去乙地 前置:1 受阻改走:改走陆路"></textarea></div>
-       <div class="wa-row"><button class="wa-btn" id="wa-plan-expand" title="展开为有限步数的计划：步数超上限一律拒收（too-many-steps），不静默截断；前置必须指向更小的序号（防环）">展开计划</button><button class="wa-btn" id="wa-plan-current" title="当前该做哪一步（第一个前置都已完成的 pending 步）；没有计划报 no-plan，不造一条空计划">看当前步</button><button class="wa-btn" id="wa-plan-advance" title="交出当前步并标 running——只登记「他打算做这一步」，不执行（真正开工走人物行动的准入）">登记开工</button></div>
-       <div class="wa-row"><button class="wa-btn" id="wa-plan-done" title="这一步真的完成了 ⇒ 前进；全部完成 ⇒ 计划终态 done">结算完成</button><button class="wa-btn" id="wa-plan-blocked" title="这条路走不通 ⇒ 进受阻（计一次尝试，超上限报 tries-exhausted 然后停下等人决定）">结算受阻</button><button class="wa-btn" id="wa-plan-refused" title="被世界或他人拒绝 ⇒ 回到待办且不计尝试次数：拒收不是他的错">结算被拒</button></div>
-       <div class="wa-row"><input id="wa-plan-reason" class="wa-input" placeholder="受阻/被拒原因（可空）"/><button class="wa-btn" id="wa-plan-candidates" title="给出被卡住的步、它声明的改选路径、仍可行的后续步与剩余次数——本模块不替调用方选">看候选</button><button class="wa-btn" id="wa-plan-view" title="整条计划逐步列出（含资源需求与受阻原因）">看计划</button><button class="wa-btn" id="wa-plan-review" title="把「已结算的事实」与「还没发生的拟稿」分开摆出（settled / draft 两栏 + asFact:false）——拟稿不得被叙述成已完成">复核拟稿</button><button class="wa-btn" id="wa-plan-abandon" title="显式放弃：留痕（已放弃的计划不删，答得出「他为什么没做成」）">放弃</button></div>
-       <div class="wa-row"><button class="wa-btn" id="wa-plan-limits" title="四类限制比较（资源 / 在场 / 时间 / 知情各一码，接 org / world / noesis 三个原始记录）。未声明的一项如实报「未声明」，原始记录缺席报 «source-absent»——绝不合成一句「受阻」">看限制</button><label class="wa-row" style="display:inline-flex"><input id="wa-plan-autoadopt" type="checkbox" ${WA.plan && WA.plan.getSettings().autoAdopt ? 'checked' : ''}/> 自动采用候选</label><input id="wa-plan-adoptbudget" class="wa-input wa-num" type="number" min="0" step="1" placeholder="预算"/><button class="wa-btn" id="wa-plan-adopt" title="按显式提交的新步骤自动采用（受开关 + 每轮预算双闸）：默认关 ⇒ auto-adopt-off；超预算 ⇒ adopt-budget-exhausted。本口不生成步骤——「自动」指闸门自动，不是内容自动">采用候选</button></div>
-       <div id="wa-plan-out" class="wa-out"></div>
-       <div class="wa-sec">关系修复（伤害 → 道歉/补偿/守约/担保 → 结案或失败）</div>
-       <label class="wa-row"><input id="wa-mend-enabled" type="checkbox" ${WA.mend && WA.mend.getSettings().enabled ? 'checked' : ''}/> 启用关系修复</label>
-       <div class="wa-dim">四种手段<b>不可互相顶替</b>：道歉要对方显式接受、补偿要一笔真实转移的回执、守约要有守约证据、担保要第三方。<b>没有回执不算补偿</b>；结案改关系必须显式授权，且进度不达标一律拒收。</div>
-       <div class="wa-row"><input id="wa-mend-person" class="wa-input" placeholder="当事人"/><input id="wa-mend-with" class="wa-input" placeholder="对方"/><input id="wa-mend-hurt" class="wa-input" placeholder="伤的是「什么」（必填，不能只写「他伤了我」）"/></div>
-       <div class="wa-row"><button class="wa-btn" id="wa-mend-mark" title="登记一次具体伤害：伤害与「感受」分开记——情绪归情绪通道，本模块记待履行的修复条件">登记伤害</button><button class="wa-btn" id="wa-mend-id" disabled>（下方 id 框）</button></div>
-       <div class="wa-row"><input id="wa-mend-id2" class="wa-input" placeholder="修复 id（登记后自动回填）"/><input id="wa-mend-acceptby" class="wa-input" placeholder="谁接受了道歉"/><input id="wa-mend-guarantor" class="wa-input" placeholder="第三方担保人"/><input id="wa-mend-evidence" class="wa-input" placeholder="证据（可空）"/></div>
-       <div class="wa-row"><button class="wa-btn" id="wa-mend-apology" title="道歉：只有对方显式接受才算一步（acceptedBy 是谁接受的也是证据）">记道歉</button><button class="wa-btn" id="wa-mend-restitution" title="补偿：需要一笔真实转移的回执（receipt）——「我说我赔了」不算">记补偿</button><button class="wa-btn" id="wa-mend-keeping" title="守约：需要实际守约的证据（kept）">记守约</button><button class="wa-btn" id="wa-mend-guarantee" title="担保：担保人必须是第三方（当事人自己不算）">记担保</button></div>
-       <div class="wa-row"><button class="wa-btn" id="wa-mend-view" title="进度、四格各自做了没有、还缺什么、最后的关系回执——「还差什么」必须当场可答">看修复</button><button class="wa-btn" id="wa-mend-close" title="结案：fulfilled 需要进度达标 + 显式授权改关系两件事同时成立；失败也是结果，照实留痕">结案</button><button class="wa-btn" id="wa-mend-fail" title="修复失败：一等公民，不删行——「他求过一次，被拒了」是复盘证据">判失败</button></div>
-       <div id="wa-mend-out" class="wa-out"></div>
-        <div class="wa-sec">能力成长（练到哪一步 · 前置 · 两制进度）</div>
-        <div class="wa-dim">进度分<b>两制</b>：<b>定性阶段</b>（生疏→入门→熟练…）与<b>数值熟练度</b>。
-          同一项能力建账时定死一种，两种读数各自独立 —— <b>不规定人人都有等级</b>。
-          能力名必须先在<b>实体库</b>里登记过（本面只记<b>进度</b>，不建第二份能力原始记录）；
-          <b>取消的训练不加进度</b>；前置未达一律拒收（不静默放行）。</div>
-        <label class="wa-row"><input id="wa-tr-enabled" type="checkbox" ${trOn ? 'checked' : ''}/> 启用能力成长</label>
-        <div class="wa-row"><input id="wa-tr-name" class="wa-input" placeholder="能力名（须已在实体库登记）"/>
-          <input id="wa-tr-mode" class="wa-input" placeholder="进度制 stage / points（留空=stage）"/>
-          <input id="wa-tr-stages" class="wa-input" placeholder="阶段名，逗号分隔（stage 制必填）"/>
-          <button class="wa-btn" id="wa-tr-declare" title="建账一项能力：声明进度制与阶段名表。能力名必须已在实体库的 ability 表里（否则 entity-absent —— 本面不建第二份能力原始记录）">建账</button></div>
-        <div class="wa-row"><input id="wa-tr-prereq" class="wa-input" placeholder="前置能力（可空）"/>
-          <input id="wa-tr-prereqstage" class="wa-input wa-num" type="number" min="0" step="1" placeholder="前置需到第几阶"/>
-          <button class="wa-btn" id="wa-tr-ables" title="能力台账（进度制 / 前置 / 阶段名表）">能力台账</button></div>
-        <div class="wa-row"><input id="wa-tr-who" class="wa-input" placeholder="谁"/>
-          <button class="wa-btn" id="wa-tr-practice" title="记一次有效训练：按进度制累进。前置未达 ⇒ prereq-unmet（不静默放行）">练一次</button>
-          <button class="wa-btn" id="wa-tr-cancel" title="取消的训练**不加进度**（验收条款）：进 cancelled 计数，如实留痕">取消一次</button>
-          <button class="wa-btn" id="wa-tr-can" title="这个人此刻够不够（按该项能力自己的进度制比门槛）—— 应用面，不是换一行描述">够不够</button>
-          <input id="wa-tr-need" class="wa-input wa-num" type="number" min="0" step="1" placeholder="门槛"/></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-tr-progress" title="逐人进度（阶段名 / 熟练度 / 有效训练次数 / 取消次数）">看进度</button>
-          <button class="wa-btn" id="wa-tr-diag" title="自证面：开关 / 两制口径 / 上限 / 声明数与进度数 / 失败原因">诊断</button></div>
-        <div id="wa-tr-out" class="wa-out"></div>
-        <div class="wa-sec">唯一物件（这一件在谁手上 · 还能用几次 · 修好再归还）</div>
-        <div class="wa-dim">与<b>堆叠资源</b>（供需循环那一段的库存）的根本分野：这里是<b>逐件</b>的行，
-          同型号两件是<b>两条</b>，各带自己的 id —— 用坏一件，另一件<b>不受影响</b>。
-          物件名必须先在<b>实体库</b>的 object 表里登记过（本面只记<b>这一件的生命史</b>）；
-          <b>借出即失权</b>（原持有人当场用不了）；装备槽<b>按需启用</b>（没声明的槽不收）；
-          耗尽即拒收，修理<b>要材料</b>（不凭空修好）。</div>
-        <label class="wa-row"><input id="wa-gr-enabled" type="checkbox" ${grOn ? 'checked' : ''}/> 启用唯一物件</label>
-        <div class="wa-row"><input id="wa-gr-name" class="wa-input" placeholder="物件名（须已在实体库登记）"/>
-          <input id="wa-gr-holder" class="wa-input" placeholder="持有人（可空=不在任何人手上）"/>
-          <input id="wa-gr-dur" class="wa-input wa-num" type="number" min="1" step="1" placeholder="耐久（可空）"/>
-          <button class="wa-btn" id="wa-gr-make" title="造一件唯一物件（每件一个 id）：同型号造两件就是两条行，各自独立损耗。物件名必须已在实体库的 object 表里">造一件</button></div>
-        <div class="wa-row"><input id="wa-gr-slot" class="wa-input" placeholder="槽位名（如 手）"/>
-          <button class="wa-btn" id="wa-gr-slot-add" title="声明一个装备槽（按需启用：没声明的槽 equip 会拒收 no-such-slot）">声明槽位</button>
-          <button class="wa-btn" id="wa-gr-slots" title="世界已声明的槽位">看槽位</button></div>
-        <div class="wa-row"><input id="wa-gr-id" class="wa-input" placeholder="物件 id（从清单里抄）"/>
-          <input id="wa-gr-by" class="wa-input" placeholder="谁（留空=按当前持有人）"/>
-          <input id="wa-gr-wear" class="wa-input wa-num" type="number" min="1" step="1" placeholder="本次磨损（可空=1）"/>
-          <button class="wa-btn" id="wa-gr-use" title="用一次：按 id 落到**那一件**上（同型号两件分得开）。耗尽即拒收 worn-out —— 不静默当一次成功使用">用一次</button>
-          <button class="wa-btn" id="wa-gr-canuse" title="这个人此刻能不能用这一件（持有 + 未耗尽），带出为什么不能">能不能用</button></div>
-        <div class="wa-row"><input id="wa-gr-to" class="wa-input" placeholder="借给谁"/>
-          <button class="wa-btn" id="wa-gr-lend" title="借出：原持有人**当场失去使用权**（验收条款）。这里只记「这件在谁手上」—— 不走 economy 的钱货两清">借出</button>
-          <button class="wa-btn" id="wa-gr-equip" title="装备到已声明的槽位：一槽一件，被同一持有人的另一件占了 ⇒ slot-taken（要换得先脱）">装备</button>
-          <button class="wa-btn" id="wa-gr-unequip" title="卸下：清空槽位，物件仍在持有人手上；没装在任何槽 ⇒ not-equipped">卸下</button></div>
-        <div class="wa-row"><input id="wa-gr-mat" class="wa-input" placeholder="修理材料（如 铁）"/>
-          <input id="wa-gr-amt" class="wa-input wa-num" type="number" min="1" step="1" placeholder="用量（可空=1）"/>
-          <button class="wa-btn" id="wa-gr-repair" title="修理：**要材料**（取自持有人自己的资源面）。材料不足 ⇒ short-material（不凭空修好）；耐久满 ⇒ not-damaged">修理</button>
-          <button class="wa-btn" id="wa-gr-list" title="逐件清单（id / 持有人 / 携带 / 槽 / 次数 / 耐久 / 修过几次）">逐件清单</button>
-          <button class="wa-btn" id="wa-gr-diag" title="自证面：开关 / 三态携带 / 上限 / 槽位 / 逐件数与台账">诊断</button></div>
-        <div id="wa-gr-out" class="wa-out"></div>
-        <div class="wa-sec">供需循环与商路（到货 → 定价 → 成交/生产 → 时段消耗与价格响应）</div>
-        <label class="wa-row"><input id="wa-eco-enabled" type="checkbox" ${WA.economy && WA.economy.getSettings().enabled ? 'checked' : ''}/> 启用供需循环</label>
-        <div class="wa-dim">价格只能落在<b>许可带</b>（基础价 ± spread）内，越界一律拒收；<b>库存不为负</b>，钱不够或货不够都不改状态（拒收不是赊账）。生产只认具名配方；同一时段只能推一次，响应只影响<b>下一笔</b>。</div>
-        <div class="wa-row"><input id="wa-eco-place" class="wa-input" placeholder="地点"/><input id="wa-eco-res" class="wa-input" placeholder="资源/货"/><input id="wa-eco-qty" class="wa-input wa-num" type="number" min="1" placeholder="数量"/><input id="wa-eco-base" class="wa-input wa-num" type="number" min="0" step="0.1" placeholder="基础价（首次必填）"/></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-eco-stock" title="到货入库：首次登记这件货必须给基础价（missing-base）——凭空的价不是价">入库</button><input id="wa-eco-price-in" class="wa-input wa-num" type="number" min="0" step="0.1" placeholder="定价"/><button class="wa-btn" id="wa-eco-price" title="定价：必须落在许可带内，越界 price-out-of-band 并带出 lo/hi（带外的价等于「这笔交易不必发生」）">定价</button><button class="wa-btn" id="wa-eco-buy" title="买：一手交钱一手交货。钱不够/货不够一律不改状态，库存不变负">买</button></div>
-        <div class="wa-row"><input id="wa-eco-buyer" class="wa-input" placeholder="买主"/><input id="wa-eco-maker" class="wa-input" placeholder="生产者"/><input id="wa-eco-recipe" class="wa-input" placeholder="配方（面包/铁器）"/><input id="wa-eco-times" class="wa-input wa-num" type="number" min="1" placeholder="次数（可空取 1）"/><button class="wa-btn" id="wa-eco-craft" title="生产：配方是具名表，输入不足 short-input（带出缺什么、缺多少），够了才扣料出货">生产</button></div>
-        <div class="wa-row"><input id="wa-eco-stamp" class="wa-input" placeholder="时段标记（如 D3）"/><button class="wa-btn" id="wa-eco-tick" title="时段推进：消耗 + 价格响应。同一时段只能推一次（duplicate-tick）——重复推演不得造成第二次消耗">推时段</button><button class="wa-btn" id="wa-eco-view" title="当前这一件货的库存、现价、基础价与许可带">看货</button><button class="wa-btn" id="wa-eco-shelf" title="某地货架">看货架</button></div>
-        <div class="wa-row"><input id="wa-eco-route" class="wa-input" placeholder="商路 id"/><input id="wa-eco-lane" class="wa-input" placeholder="road/river/sea/rail"/><input id="wa-eco-from" class="wa-input" placeholder="从"/><input id="wa-eco-to" class="wa-input" placeholder="到"/><input id="wa-eco-cost" class="wa-input wa-num" type="number" min="0" placeholder="运费"/></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-eco-route-add" title="登记商路（已存在则改运费）">登记商路</button><button class="wa-btn" id="wa-eco-route-block" title="阻断：状态标记，不删行——世界仍记得有这条路，可解除后续运">阻断</button><button class="wa-btn" id="wa-eco-route-open" title="解除阻断">解除</button><button class="wa-btn" id="wa-eco-ship" title="经这条路运送：路受阻则 route-blocked，货不动（受阻可解除后续运，不消耗货）">运送</button><button class="wa-btn" id="wa-eco-routes" title="商路台账">看商路</button></div>
-<div id="wa-eco-out" class="wa-out"></div>
-        <div class="wa-sec">漏摊寄售（摆摊 → 挂货 → 过路人买 → 走开/收摊）</div>
-        <label class="wa-row"><input id="wa-stall-enabled" type="checkbox" ${WA.stall && WA.stall.getSettings().enabled ? 'checked' : ''}/> 启用漏摊寄售</label>
-        <div class="wa-dim">摊必须摆在<b>人正站着的地方</b>（否则 not-there——凭空出现的摊不认）；挂的价必须落在 economy 的<b>许可带</b>内（越界 price-out-of-band）——<b>价不是这里另开一套</b>；挂货只<b>锁</b>库存不搬走，撤货/收摊就把锁解掉；摊主走开后摊照常卖（<b>这就是它存在的理由</b>），但摊主自己改不动；摊主走远了就地收摊，并如实报出剩货（strayed）。</div>
-        <div class="wa-row"><input id="wa-stall-owner" class="wa-input" placeholder="摊主"/><input id="wa-stall-place" class="wa-input" placeholder="地点"/><input id="wa-stall-sign" class="wa-input" placeholder="招牌（≤32 字，可空）"/><button class="wa-btn" id="wa-stall-lay" title="摆摊：人必须站在这个地点；一人一摊（already-laid）；总摊数有上限（stalls-full）">摆摊</button></div>
-        <div class="wa-row"><input id="wa-stall-res" class="wa-input" placeholder="资源/货"/><input id="wa-stall-qty" class="wa-input wa-num" type="number" min="1" placeholder="数量"/><input id="wa-stall-price" class="wa-input wa-num" type="number" min="0" step="0.1" placeholder="单价（须在带内）"/><button class="wa-btn" id="wa-stall-list" title="挂货：价越带拒收；挂量超过手头可售则 short-stock（已挂的算在内，不重复锁）">挂货</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-stall-sign-btn" title="换招牌：超过 32 字 bad-sign；招牌没变只回 same-sign，不动台账">换招牌</button><button class="wa-btn" id="wa-stall-delist" title="撤货：锁量随行删除，货立刻回到可售">撤货</button><button class="wa-btn" id="wa-stall-view" title="这一个摊的挂货、许可带与最近三笔">看摊</button></div>
-        <div class="wa-row"><input id="wa-stall-buyer" class="wa-input" placeholder="买主"/><input id="wa-stall-bqty" class="wa-input wa-num" type="number" min="1" placeholder="数量"/><button class="wa-btn" id="wa-stall-buy" title="买：摊主不在也成；买主必须站在摊所在的地方（too-far）；钱不够或挂量不够一律不改状态；抽税按整数分币，从卖家货款里扣">买</button><button class="wa-btn" id="wa-stall-board" title="某地的摊板——谁在卖、卖什么、什么价">看摊板</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-stall-away" title="走开：摊还开着，但摊主自己改不动（offline）">走开</button><button class="wa-btn" id="wa-stall-back" title="回来：只清标记，不搬货（货一直没离开 economy 的库存）">回来</button><button class="wa-btn" id="wa-stall-pack" title="收摊：剩货解回并如实报出来">收摊</button><button class="wa-btn" id="wa-stall-out-btn" title="全库读数与抽税合计">看总览</button></div>
-        <div id="wa-stall-out" class="wa-out"></div>
-        <div class="wa-sec">持续生产（工单跨日 · 缺料暂停 · 完工只入库一次）</div>
-        <div class="wa-dim">与上面<b>即时生产</b>（economy 的「生产」按钮）的根本分野：那一笔<b>当场</b>扣料出货，
-          答的是「这一刻做成了两个面包」；这里开的是<b>工单</b>，带<b>工期</b>与<b>在产状态</b> ——
-          两日单<b>首日不出货</b>；料凑不齐当天那份 ⇒ 工单当场<b>暂停</b>（不静默吞天），
-          补料后<b>复工</b>接着走；完工交货<b>只入库一次</b>（重试逐样跳过已入库的），并交给既有物流。
-          即时生产<b>保留原意</b>，本面<b>显式启用</b>；库存原始记录仍是 economy，本面只记「这张单在产什么」。</div>
-        <label class="wa-row"><input id="wa-pd-enabled" type="checkbox" ${pdOn ? 'checked' : ''}/> 启用持续生产</label>
-        <div class="wa-row"><input id="wa-pd-fac" class="wa-input" placeholder="设施名（如 面包坊）"/>
-          <input id="wa-pd-slots" class="wa-input wa-num" type="number" min="1" step="1" placeholder="工位数（可空=1）"/>
-          <button class="wa-btn" id="wa-pd-fac-add" title="声明一个生产设施（按需启用：没声明的设施上开不出工单 —— no-such-facility，不静默收下一张自造设施上的单）">声明设施</button>
-          <button class="wa-btn" id="wa-pd-facs" title="设施 / 工位数 / 此刻在产单数">看设施</button></div>
-        <div class="wa-row"><input id="wa-pd-recipe" class="wa-input" placeholder="配方（须已在配方表里）"/>
-          <input id="wa-pd-qty" class="wa-input wa-num" type="number" min="1" step="1" placeholder="产量（可空=1）"/>
-          <input id="wa-pd-days" class="wa-input wa-num" type="number" min="1" step="1" placeholder="工期/天（可空=1）"/>
-          <input id="wa-pd-by" class="wa-input" placeholder="开工者"/>
-          <button class="wa-btn" id="wa-pd-open" title="开工单：跨日运行，产出要等工期走完再由「交货」入库。设施上的未完结单数不得超工位数（facility-full —— 工位不超卖）">开工单</button></div>
-        <div class="wa-row"><input id="wa-pd-id" class="wa-input" placeholder="工单 id（从清单里抄）"/>
-          <input id="wa-pd-place" class="wa-input" placeholder="产出地点（可空=开工单时的地点）"/>
-          <button class="wa-btn" id="wa-pd-advance" title="推进工期：逐日消耗当天那一份料（先吃预留池、再吃开工者手头）。哪一天凑不出 ⇒ 当场转 paused 并如实报缺哪样缺多少（不静默吞天）">推一天</button>
-          <button class="wa-btn" id="wa-pd-pause" title="停工（显式）：running → paused，不推进工期">停工</button>
-          <button class="wa-btn" id="wa-pd-resume" title="复工：paused → running，接着走。已经在跑的单调它是无操作，不报错">复工</button></div>
-        <div class="wa-row"><input id="wa-pd-mat" class="wa-input" placeholder="料名"/>
-          <input id="wa-pd-amt" class="wa-input wa-num" type="number" min="1" step="1" placeholder="用量（可空=1）"/>
-          <button class="wa-btn" id="wa-pd-resupply" title="预留料：把这批料从开工者手里扣进本单自己的预留池（手里不够 ⇒ short-input，不赊账）">补料</button>
-          <input id="wa-pd-who" class="wa-input" placeholder="排班：谁"/>
-          <input id="wa-pd-shift" class="wa-input" placeholder="时段（可空=day）"/>
-          <button class="wa-btn" id="wa-pd-staff" title="排班：同一个人同一时段不能被两张未完结工单同时占用（shift-conflict —— 人不能同时在两个工位上）">排班</button></div>
-        <div class="wa-row"><input id="wa-pd-route" class="wa-input" placeholder="商路 id（可空=只入库不发货）"/>
-          <button class="wa-btn" id="wa-pd-deliver" title="交货：完工后**只入库一次**（走 economy 库存原始记录）。再交一次 ⇒ order-delivered；工期没走完 ⇒ not-done（两日单首日不出货）">交货</button>
-          <button class="wa-btn" id="wa-pd-cancel" title="取消：预留池里剩下的料退回开工者手里（不吞料），已推进的天数如实保留（不假装没发生）">取消</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-pd-list" title="工单清单（配方 / 产量 / 工期 / 已推进 / 状态 / 设施 / 班次 / 预留池 / 已入库账）">工单清单</button>
-          <button class="wa-btn" id="wa-pd-view" title="设施容量与在产单数（谁占着哪个工位）">看在产</button>
-          <button class="wa-btn" id="wa-pd-diag" title="自证面：开关 / 状态封闭集 / 上限 / 设施数与在产数 / 失败原因">诊断</button></div>
-        <div id="wa-pd-out" class="wa-out"></div>
-        <div class="wa-sec">探索与地理发现（声明勘察点 → 出发 → 逐日推进 → 认知分档）</div>
-        <div class="wa-dim">与世界织体（地点与道路的登记）的分野：那边记「世界有什么」，本面记<b>谁知道了什么</b>。
-          勘察点必须挂在<b>已登记地点</b>上（本面不发明地点）；勘察者与勘察点之间<b>必须有登记道路</b>（未登记的路走不通）；
-          <b>认知只记在勘察者本人身上</b>；转述最高只到<b>听说过</b>（听说与亲历不是一件事）；
-          <b>未发现的地点只报条数、绝不列名</b>。</div>
-        <label class="wa-row"><input id="wa-sv-enabled" type="checkbox" ${svOn ? 'checked' : ''}/> 启用探索与地理发现</label>
-        <div class="wa-row"><input id="wa-sv-spot" class="wa-input" placeholder="勘察点名（如 旧矿洞口）"/>
-          <input id="wa-sv-place" class="wa-input" placeholder="所在地点（须已登记，可空=同名）"/>
-          <input id="wa-sv-days" class="wa-input wa-num" type="number" min="1" step="1" placeholder="往返天数（可空=1）"/>
-          <button class="wa-btn" id="wa-sv-spot-add" title="声明一个可勘察点：它必须对应一个已登记地点（否则 unknown-place —— 本面不发明地点，只声明「这个地点上有可勘察的东西」）">声明勘察点</button>
-          <button class="wa-btn" id="wa-sv-spots" title="已声明的勘察点（名称 / 所在地点 / 往返天数）">看勘察点</button></div>
-        <div class="wa-row"><input id="wa-sv-who" class="wa-input" placeholder="勘察者"/>
-          <input id="wa-sv-from" class="wa-input" placeholder="出发地（可空=此人当前所在地）"/>
-          <button class="wa-btn" id="wa-sv-survey" title="出发勘察（跨日运行）：勘察者必须在册、勘察点必须已声明、两地之间必须有登记道路（no-road —— 未登记的路走不通，本面不造路）">出发勘察</button></div>
-        <div class="wa-row"><input id="wa-sv-id" class="wa-input" placeholder="勘察单 id（从清单里抄，可空=全部在途）"/>
-          <button class="wa-btn" id="wa-sv-advance" title="推一天：逐日消耗一份补给（先判后动，不够就一格都不扣），走满天数 ⇒ arrived 并把勘察者本人对该地的认知升到亲历。缺补给 ⇒ 当场暂停并如实报缺多少（不静默吞天）">推一天</button>
-          <input id="wa-sv-supply" class="wa-input wa-num" type="number" min="1" step="1" placeholder="补给量（可空=1）"/>
-          <button class="wa-btn" id="wa-sv-resupply" title="补补给：从勘察者手里扣进本单补给池（手里不够 ⇒ short-supply，不赊账）">补补给</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-sv-pause" title="停工（显式）：在途 → 暂停，不推进天数">停工</button>
-          <button class="wa-btn" id="wa-sv-resume" title="复工：暂停 → 在途。已经在走的单叫它是无操作，不报错">复工</button>
-          <button class="wa-btn" id="wa-sv-halt" title="中止：停在 halted，已消耗的补给不退、已走的天数如实保留（不假装没发生）">中止</button></div>
-        <div class="wa-row"><input id="wa-sv-to" class="wa-input" placeholder="转述给谁"/>
-          <button class="wa-btn" id="wa-sv-report" title="转述：把「甲知道的某地」告诉乙 —— 最高只到「听说过」，绝不到亲历。说的人自己都不知道 ⇒ not-known（不是「传了个不确定的消息」，是「没有这回事」）">转述</button>
-          <input id="wa-sv-place2" class="wa-input" placeholder="确认：地点"/>
-          <button class="wa-btn" id="wa-sv-confirm" title="确认亲历：把某人对某地的认知升到 confirmed —— 必须已有认知或显式在场，不能凭空确认（亲历要有亲历的样子）">确认亲历</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-sv-knows" title="这个人对这个地点知道到什么程度（不知道 / 听说过 / 亲历）—— 唯一的认知判据口">查认知</button>
-          <button class="wa-btn" id="wa-sv-routes" title="他能说出名字的地点，以及他走得到哪些路（一条路两端他都知道，才算他说得出走向）">他能说出哪些路</button>
-          <button class="wa-btn" id="wa-sv-fog" title="遮罩面 —— 只报「还有几处没探明」，未发现的地点绝不出现在读数里（带了名字就等于没遮）">遮罩面</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-sv-list" title="勘察单清单（谁 / 从哪到哪 / 走到第几天 / 状态 / 剩余补给 / 暂停原因）">勘察单清单</button>
-          <button class="wa-btn" id="wa-sv-view" title="开关 / 认知分档 / 上限 / 勘察点数与在途数">看总览</button>
-          <button class="wa-btn" id="wa-sv-diag" title="自证面：开关 / 认知封闭集 / 上限 / 声明数与认知数 / 失败原因">诊断</button></div>
-        <div id="wa-sv-out" class="wa-out"></div>
-        <div class="wa-sec">组织制度（建档 → 设职 → 任免 → 批准链 → 交接）</div>
-        <label class="wa-row"><input id="wa-inst-enabled" type="checkbox" ${WA.inst && WA.inst.getSettings().enabled ? 'checked' : ''}/> 启用组织制度</label>
-        <div class="wa-dim">权限是<b>具名表</b>（approve/grant/hire/punish），自造权限一律拒收；<b>无职不任</b>、<b>一职一人</b>（换人要显式）；<b>没人能批的事不许挂起</b>；交接必须写明在途项目与旧承诺，<b>不因换人自动作废</b>。</div>
-        <div class="wa-row"><input id="wa-inst-org" class="wa-input" placeholder="组织 id"/><input id="wa-inst-kind" class="wa-input" placeholder="公司/学校/家族/帮派/机关"/><input id="wa-inst-name" class="wa-input" placeholder="显示名（可空）"/><button class="wa-btn" id="wa-inst-charter" title="建档：一个组织一个 kind；重复建档须显式 replace">建档</button></div>
-        <div class="wa-row"><input id="wa-inst-post" class="wa-input" placeholder="职位名"/><input id="wa-inst-perms" class="wa-input" placeholder="权限（逗号分隔：approve,grant）"/><button class="wa-btn" id="wa-inst-setpost" title="设职：权限必须落在具名权限表内——自造权限等于自造权力，下一任接不了手">设职</button></div>
-        <div class="wa-row"><input id="wa-inst-person" class="wa-input" placeholder="人"/><label class="wa-row"><input id="wa-inst-replace" type="checkbox"/> 显式换人</label><button class="wa-btn" id="wa-inst-assign" title="任职：职位必须先存在；同职只一人，换人必须勾选显式换人">任职</button><button class="wa-btn" id="wa-inst-vacate" title="离任：必须写明理由（resigned/dismissed/succeeded）">离任</button></div>
-        <div class="wa-row"><input id="wa-inst-why" class="wa-input" placeholder="离任理由"/><input id="wa-inst-from" class="wa-input" placeholder="交接：从"/><input id="wa-inst-to" class="wa-input" placeholder="交接：到"/><input id="wa-inst-projects" class="wa-input wa-num" type="number" min="0" placeholder="在途项目数"/><input id="wa-inst-oaths" class="wa-input wa-num" type="number" min="0" placeholder="旧承诺数"/><button class="wa-btn" id="wa-inst-succeed" title="交接：必须写明在途项目数与旧承诺数——不写明就拒收，而不是默认归零">登记交接</button></div>
-        <div class="wa-row"><input id="wa-inst-dec" class="wa-input" placeholder="待批事项"/><input id="wa-inst-needs" class="wa-input" placeholder="需要的权限（默认 approve）"/><button class="wa-btn" id="wa-inst-propose" title="提一项待批：若需要的权限无人持有，一律拒收——挂起等于永远办不了">提交待批</button></div>
-        <div class="wa-row"><input id="wa-inst-dec2" class="wa-input" placeholder="决策 id"/><input id="wa-inst-by" class="wa-input" placeholder="批准人"/><button class="wa-btn" id="wa-inst-approve" title="批准：批准者本人必须持有 approve——批准不是「谁点一下都行」">批准</button><button class="wa-btn" id="wa-inst-reject" title="否决：同样要有批准权">否决</button></div>
-        <div class="wa-row"><input id="wa-inst-breach" class="wa-input" placeholder="违约事项"/><input id="wa-inst-penalty" class="wa-input" placeholder="罚则（必填，本模块不自行判罚）"/><button class="wa-btn" id="wa-inst-mark-breach" title="违约：必须写明罚则">记违约</button><input id="wa-inst-br2" class="wa-input" placeholder="违约 id"/><input id="wa-inst-evidence" class="wa-input" placeholder="结案依据"/><button class="wa-btn" id="wa-inst-settle" title="违约结案：必须有据">结案</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-inst-view" title="职位/在任者/权限/待批数/未结违约/交接记录">看组织</button><button class="wa-btn" id="wa-inst-out-btn" title="全库读数">看总览</button></div>
-        <div id="wa-inst-out" class="wa-out"></div>
-        <div class="wa-sec">调查卷宗（立案 → 举证 → 对质 → 定案或未决）</div>
-        <label class="wa-row"><input id="wa-probe-enabled" type="checkbox" ${WA.probe && WA.probe.getSettings().enabled ? 'checked' : ''}/> 启用调查卷宗</label>
-        <div class="wa-dim">立案<b>至少两条假说</b>（只有一个可能性的不是调查，是通知）；来源必须具名（rumor/report/witness/record）；<b>支持与反驳各自留行</b>不得取平均；支持够且有反证时只能定「未决」；<b>对质要有本钱</b>，误指也留痕。</div>
-        <div class="wa-row"><input id="wa-probe-q" class="wa-input" placeholder="要查的问题"/><input id="wa-probe-hyps" class="wa-input" placeholder="假说（分号分隔，至少两条）"/><button class="wa-btn" id="wa-probe-open" title="立案：问题必填，至少两条假说">立案</button></div>
-        <div class="wa-row"><input id="wa-probe-case" class="wa-input" placeholder="案件 id"/><input id="wa-probe-claim" class="wa-input" placeholder="线索内容"/><input id="wa-probe-level" class="wa-input" placeholder="来源等级"/><input id="wa-probe-about" class="wa-input" placeholder="指向哪条假说（h0/h1…）"/></div>
-        <div class="wa-row"><input id="wa-probe-by" class="wa-input" placeholder="举证人"/><button class="wa-btn" id="wa-probe-support" title="支持：支持与反驳各自留行，不取平均">记支持</button><button class="wa-btn" id="wa-probe-refute" title="反驳：反证不合并，永远单独占一行">记反驳</button><button class="wa-btn" id="wa-probe-view" title="各假说支持/反驳数与「能不能定案」">看卷宗</button></div>
-        <div class="wa-row"><input id="wa-probe-who" class="wa-input" placeholder="对质对象"/><button class="wa-btn" id="wa-probe-confront" title="对质：手里证据不足 minSupport 条就不能去——「我觉得就是他」不是证据。认知变化走 intel.believe">对质</button><button class="wa-btn" id="wa-probe-decide" title="定案：支持够且无任何反证才定 guilty；否则记「未决」（证据不足是一等结论）">定案</button></div>
-        <div class="wa-row"><input id="wa-probe-why" class="wa-input" placeholder="误指原因（必填）"/><button class="wa-btn" id="wa-probe-wrong" title="误指留痕：查错了人也记录在案，不静默删">记误指</button><button class="wa-btn" id="wa-probe-out-btn" title="全库读数">看总览</button></div>
-        <div id="wa-probe-out" class="wa-out"></div>
-        <div class="wa-sec">远方传播（登记远方 → 出事 → 按里程落地）</div>
-        <label class="wa-row"><input id="wa-rg-enabled" type="checkbox" ${WA.region && WA.region.getSettings().enabled ? 'checked' : ''}/> 启用远方传播</label>
-        <div class="wa-dim">远方必须写明<b>距离与渠道</b>（没有它们就算不出延迟）；<b>未到期不许提前落地</b>；路断不吞事——消息在原地等，解除后照常到；<b>本地逐条明细、远方只给类型与时辰</b>。</div>
-        <div class="wa-row"><input id="wa-rg-place" class="wa-input" placeholder="远方名"/><input id="wa-rg-days" class="wa-input wa-num" type="number" min="0" step="0.5" placeholder="距本地多少天"/><input id="wa-rg-lane" class="wa-input" placeholder="road/river/rail/word"/><button class="wa-btn" id="wa-rg-register" title="登记远方：距离与渠道都是必需的（missing-distance）">登记远方</button></div>
-        <div class="wa-row"><input id="wa-rg-kind" class="wa-input" placeholder="market/strife/plague/disaster/feast"/><input id="wa-rg-text" class="wa-input" placeholder="细节（可空）"/><button class="wa-btn" id="wa-rg-occur" title="远方出事：事件类型必须具名；登记即进入传播队列（延迟 = 距离 ÷ 渠道速率）">记出事</button><button class="wa-btn" id="wa-rg-view" title="远方拓扑与事件台账">看台账</button></div>
-        <div class="wa-row"><input id="wa-rg-eid" class="wa-input" placeholder="事件 id"/><button class="wa-btn" id="wa-rg-deliver" title="落地：未到期一律拒收（too-early），路阻则原地等（route-blocked）">落地</button><input id="wa-rg-why" class="wa-input" placeholder="阻断原因"/><button class="wa-btn" id="wa-rg-block" title="阻断通路：状态标记，不删行">阻断</button><button class="wa-btn" id="wa-rg-open" title="解除阻断">解除</button></div>
-        <div class="wa-row"><input id="wa-rg-who" class="wa-input" placeholder="听说的人"/><button class="wa-btn" id="wa-rg-heard" title="本地认知：只有已落地的事件才被听说，且传闻会随时间变淡">听说了什么</button><button class="wa-btn" id="wa-rg-fine" title="近处精细、远处粗粒度：本地逐条明细，远方只给类型与时辰">看粒度</button><button class="wa-btn" id="wa-rg-out-btn" title="全库读数">看总览</button></div>
-        <div id="wa-rg-out" class="wa-out"></div>
-        <div class="wa-sec">玩法进度（采纳玩法包 → 记进度 → 声明迁移 → 换阶段）</div>
-        <label class="wa-row"><input id="wa-st-enabled" type="checkbox" ${WA.stage && WA.stage.getSettings().enabled ? 'checked' : ''}/> 启用玩法进度</label>
-        <div class="wa-dim">玩法包必须<b>具名</b>（都市生活/经营/悬疑/冒险）；指标是包声明的且<b>只能递增</b>；迁移必须写明<b>条件与清单</b>；<b>清单未落实就不得进入下一阶段</b>；未达条件的迁移不进正文（不剧透）。</div>
-        <div class="wa-row"><input id="wa-st-pack" class="wa-input" placeholder="玩法包"/><label class="wa-row"><input id="wa-st-replace" type="checkbox"/> 显式换包</label><button class="wa-btn" id="wa-st-adopt" title="采纳玩法包：包名必须具名，且一套一采纳（换包要显式）">采纳</button></div>
-        <div class="wa-row"><input id="wa-st-metric" class="wa-input" placeholder="指标（包声明）"/><input id="wa-st-delta" class="wa-input wa-num" type="number" min="0.1" step="0.1" placeholder="增量（只能为正）"/><button class="wa-btn" id="wa-st-mark" title="记进度：指标必须在包声明的表内，且只能递增——成就不可回卷">记进度</button></div>
-        <div class="wa-row"><input id="wa-st-to" class="wa-input" placeholder="下一阶段"/><input id="wa-st-need" class="wa-input wa-num" type="number" min="0" step="1" placeholder="门槛"/><input id="wa-st-changes" class="wa-input" placeholder="要变的槽位（逗号分隔）"/><button class="wa-btn" id="wa-st-plan" title="声明迁移：触发条件与迁移清单缺一不可">声明迁移</button></div>
-        <div class="wa-row"><input id="wa-st-tid" class="wa-input" placeholder="迁移 id"/><input id="wa-st-applied" class="wa-input" placeholder="已落实的槽位（逗号分隔）"/><button class="wa-btn" id="wa-st-transit" title="换阶段：门槛未达拒收；清单未逐项确认已生效也拒收（换阶段不是一句宣告）">换阶段</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-st-view" title="当前阶段、指标、已声明未到的迁移与已完成的迁移">看进度</button><button class="wa-btn" id="wa-st-out-btn" title="全库读数">看总览</button></div>
-        <div id="wa-st-out" class="wa-out"></div>
-        <div class="wa-sec">多人场（入座 → 验票 → 发言 → 续传/重同步）</div>
-        <label class="wa-row"><input id="wa-se-enabled" type="checkbox" ${WA.session && WA.session.getSettings().enabled ? 'checked' : ''}/> 启用多人场</label>
-        <div class="wa-dim">入座<b>必须持票</b>（只存指纹，不落明文）；一个名字一个座、<b>角色独占</b>（接管要显式）；发言<b>序号必须连续</b>；越窗不许假装没漏，<b>必须重同步</b>；视点按权限过滤（主持人看全量）。</div>
-        <div class="wa-row"><input id="wa-se-name" class="wa-input" placeholder="名字"/><input id="wa-se-role" class="wa-input" placeholder="角色"/><input id="wa-se-token" class="wa-input" placeholder="凭证（本机留存，不写进状态）"/><label class="wa-row"><input id="wa-se-takeover" type="checkbox"/> 显式接管</label></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-se-host" title="开主持座：主持人是权限最全的座">开主持</button><input id="wa-se-perms" class="wa-input" placeholder="权限（逗号分隔：post,decide）"/><button class="wa-btn" id="wa-se-join" title="玩家入座：重名拒收；角色被占除非勾选接管；权限必须是具名表子集">入座</button><button class="wa-btn" id="wa-se-auth" title="验票：只认凭证，不认「他说他是谁」">验票</button></div>
-        <div class="wa-row"><input id="wa-se-body" class="wa-input" placeholder="发言内容"/><input id="wa-se-seq" class="wa-input wa-num" type="number" min="1" placeholder="顺序号（可空取下一个）"/><button class="wa-btn" id="wa-se-post" title="发言：顺序号必须连续（跳号拒收，带出期望值）">发言</button></div>
-        <div class="wa-row"><input id="wa-se-last" class="wa-input wa-num" type="number" min="0" placeholder="已收到的最大序号"/><button class="wa-btn" id="wa-se-since" title="续传：越窗一律拒收，必须先重同步">续传</button><button class="wa-btn" id="wa-se-resync" title="重同步：给带版本号与历史水位的快照">重同步</button><button class="wa-btn" id="wa-se-leave" title="卸座：不删已发消息（历史不可篡改）">卸座</button></div>
-        <div class="wa-row"><button class="wa-btn" id="wa-se-view" title="按权限过滤的视点（主持人看全量）">看视点</button><button class="wa-btn" id="wa-se-out-btn" title="在场与进度总览">看总览</button></div>
-        <div id="wa-se-out" class="wa-out"></div>
-        <div id="wa-world-out" class="wa-out"></div>
-      <div class="wa-sec">社交漩涡（共同隐瞒、关系经历）</div>
-      <label class="wa-row"><input id="wa-shadow-enabled" type="checkbox" ${WA.shadow && WA.shadow.getSettings().enabled ? 'checked' : ''}/> 启用社交漩涡</label>
-      <div class="wa-row"><input id="wa-shadow-a" class="wa-input" placeholder="甲"/><input id="wa-shadow-b" class="wa-input" placeholder="乙"/><input id="wa-shadow-secret" class="wa-input" placeholder="共同隐瞒的事"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-shadow-add" title="共同隐瞒必须双方各持一行——单方面持有的不是共同秘密">记隐瞒</button><button class="wa-btn" id="wa-shadow-deepen" title="只在已有秘密且仍在生效时才允许加深">加深</button><button class="wa-btn" id="wa-shadow-brighten" title="只降胁迫感，不删「秘密存在过」这一事实">变淡</button><button class="wa-btn" id="wa-shadow-lookup">查此对</button><button class="wa-btn" id="wa-shadow-visible" title="此人「持有」的秘密（而不是「关于此人」的秘密）——两件事极易混">查持有</button></div>
-      <div class="wa-row"><input id="wa-shadow-what" class="wa-input" placeholder="关系经历（发生过什么）"/><button class="wa-btn" id="wa-shadow-exp-kept" title="履行：守了。与背弃分开留痕">记履行</button><button class="wa-btn" id="wa-shadow-exp-broken" title="背弃：赖了。不得写成「关系结束」而隐去他赖了">记背弃</button></div>
-      <div id="wa-shadow-out" class="wa-out"></div>
-      <div class="wa-sec">悬案（线索、矛盾、结案依据）</div>
-      <label class="wa-row"><input id="wa-threads-enabled" type="checkbox" ${WA.threads && WA.threads.getSettings().enabled ? 'checked' : ''}/> 启用悬案</label>
-      <div class="wa-row"><input id="wa-threads-q" class="wa-input" placeholder="待查的问题"/><button class="wa-btn" id="wa-threads-open">立案</button></div>
-      <div class="wa-row"><input id="wa-threads-id" class="wa-input" placeholder="案 id"/><input id="wa-threads-claim" class="wa-input" placeholder="线索主张"/><input id="wa-threads-src" class="wa-input" placeholder="来源"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-threads-lead" title="没来源的线索不是线索：可靠性由来源类型决定，不由「我觉得可信」决定">加线索</button><button class="wa-btn" id="wa-threads-refute" title="反证：与支撑线索打脸的必须各自保留，不得取平均">加反证</button><button class="wa-btn" id="wa-threads-converge">汇聚</button><button class="wa-btn" id="wa-threads-stall" title="查不下去但仍在查——记录不删，这不是结案">悬置</button></div>
-      <div class="wa-row"><input id="wa-threads-answer" class="wa-input" placeholder="结案结论（须有依据）"/><button class="wa-btn" id="wa-threads-resolve" title="结案必须有依据：无线索支撑、或矛盾未解时一律拒收">结案</button><button class="wa-btn" id="wa-threads-abandon" title="主动放下并写明理由——与「悬置」是两种事实">放弃</button><button class="wa-btn" id="wa-threads-why">查依据</button></div>
-      <div id="wa-threads-out" class="wa-out"></div>
-      <div class="wa-sec">原著幕目（把原著长文本切成「幕 → 剧情点」，只切分不改写）</div>
-      <label class="wa-row"><input id="wa-cn-enabled" type="checkbox" ${WA.canon && WA.canon.getSettings().enabled ? 'checked' : ''}/> 启用原著幕目</label>
-      <div class="wa-row"><input id="wa-cn-peract" class="wa-input wa-num" type="number" min="1" max="40" value="${WA.canon ? WA.canon.getSettings().perAct : 6}" title="每幕合并多少节（节 = 该点数的剧情点）。架构源 ADR-0009 的「幕数 ≈ 节数/6」即此值取 6。调小 ⇒ 幕更密"/><button class="wa-btn" id="wa-cn-build" title="纯计算：按字符/段落边界切分成「幕 → 剧情点」，只切分不改写，**不采纳**（不写存档）。要落盘请再点「采纳」">切分试算</button><button class="wa-btn" id="wa-cn-adopt" title="唯一写入口：把上一次试算的大纲落盘（原著全文**不入存档**，只落可定位的骨架）。已采纳过则覆盖并留下 replacedAt">采纳大纲</button></div>
-      <textarea id="wa-cn-text" class="wa-ta" placeholder="把原著正文粘在这里（只用于本次切分，不会进存档）——超上限一律拒收，不静默截断"></textarea>
-      <div class="wa-row"><input id="wa-cn-src" class="wa-input" placeholder="来源备注（第几卷/哪个译本，可空）"/><input id="wa-cn-coord" class="wa-input" placeholder="定位坐标（如 A3.5）"/><button class="wa-btn" id="wa-cn-locate" title="按幕/点坐标定位回原文骨架——坐标是标出来的，越界一律照实说「不成立」，不夹到边界">定位</button><button class="wa-btn" id="wa-cn-view" title="已采纳哪一份大纲、多少幕多少点、有没有被截断（截断必须报出，不然你会以为全整理完了）">当前大纲</button><button class="wa-btn" id="wa-cn-clear" title="清掉已采纳的大纲（只清大纲，不动世界状态）">清空</button></div>
-       <div class="wa-row"><input id="wa-cn-check" class="wa-input" placeholder="贴当前这一段正文，看它最像原著哪一幕（对的是题名，不是正文）"/><button class="wa-btn" id="wa-cn-signal" title="拿你贴的这段文本去撞幕目题名，报「最像第几幕」**并给证据**（共有的二字片段是哪几个）。说不出证据的读数只能让人替引擎背书。粒度是题名级——原著正文不入存档，故引擎手里只有题名">对位试算</button><button class="wa-btn" id="wa-cn-position" title="拿**世界侧已经发生的事**（纪事 / 暗流 / 回声 / 章节）去撞幕目题名，答「现在最接近原著第几幕」。它是猜测、不是判定——「有没有偏离」由你看着这些证据自己说">用世界侧历史对位</button><button class="wa-btn" id="wa-cn-gap" title="按上面的幕号，答「还剩几幕」= 总数 − 这个幕号。**只报数，不判偏离**：「还剩 4 幕」是事实，「所以你不该在这里」是判定，判定不是引擎的活">看推进度</button><button class="wa-btn" id="wa-cn-deviation" title="偏离度量化：当前世界侧历史 vs 已采纳大纲的事件差异（撞上了哪几幕）与推进度，给出 score ∈ [0,1]（0 = 严格遵循）。**只报不改**——偏离不自动拉回；且 spread（散不散）与 lag（快不快）各自报出，合成一个数就答不出偏在哪一种偏法上">偏离度</button><button class="wa-btn" id="wa-cn-trend" title="偏离曲线（最近若干轮）：**怎么走到今天**的走势，而不是「今天怎么样」的另一个说法。用它看「是不是越走越远」——单点分数看不出这件事">偏离曲线</button></div>
-       <div id="wa-cn-out" class="wa-out"></div>
-       <div class="wa-row"><input id="wa-cn-actno" class="wa-input wa-num" type="number" min="1" placeholder="幕号"/><input id="wa-cn-ptno" class="wa-input wa-num" type="number" min="1" placeholder="点号（可空 = 整幕）"/><button class="wa-btn" id="wa-cn-go" title="按幕/点号拼出坐标再定位。拼坐标这一步**只有 coordOf 一处实现**——面板不自己拼 'A'+a+'.'+p：手拼的写法会绕开边界判定，于是 A0 / A999 这类号先被拼出来再撞进 locate，报错理由从「号不对」（bad-coord）变成「越界」（out-of-range），两句话的处置完全不同">按号定位</button><button class="wa-btn" id="wa-cn-act" title="取某一幕的剧情点题名（作者面，不进正文）。与「当前大纲」分列：那个答「整理到哪了」，这个答「这一幕里有哪些点」">看这一幕的点</button></div>
-      <div class="wa-sec">传播与辟谣（一条事实在人际间怎么传、传到最后还是不是原来那条）</div>
-      <label class="wa-row"><input id="wa-rm-enabled" type="checkbox" ${WA.rumor && WA.rumor.getSettings().enabled ? 'checked' : ''}/> 启用传播与辟谣</label>
-      <div class="wa-row"><input id="wa-rm-fact" class="wa-input" placeholder="事实 key（须已在世界事实里）"/><button class="wa-btn" id="wa-rm-start" title="起一条传播链：一事实一链（同一件事不该有两条互不相干的链）——事实没登记一律拒收，不凭空造一条">起链</button><button class="wa-btn" id="wa-rm-investigate" title="证据调查：逐跳列出经手人，并回答那个唯一的问题——传到最后还是不是原来那条。纯读，不改任何状态">调查</button><button class="wa-btn" id="wa-rm-fullview" title="全知视图（四层全出）：给作者看底牌，含被隐瞒者与已被改写者；不进正文">全知视图</button></div>
-      <div class="wa-row"><input id="wa-rm-id" class="wa-input" placeholder="链 id（rm_事实key）"/><input id="wa-rm-from" class="wa-input" placeholder="经手人（从）"/><input id="wa-rm-to" class="wa-input" placeholder="经手人（到）"/></div>
-      <div class="wa-row"><input id="wa-rm-motive" class="wa-input" placeholder="动机 honest/conceal/distort/refute"/><input id="wa-rm-value" class="wa-input" placeholder="值（只有歪曲能动）"/><input id="wa-rm-layer" class="wa-input" placeholder="层（留空即自动下一层；只能往更不真走）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-rm-relay" title="转述一跳：没声明要改就不许改值——随手动改值（未声明）一律拒收，那是账面上最危险的一种错">转述</button><button class="wa-btn" id="wa-rm-refute" title="辟谣：改的是「有人不再当它是一回事」，不是「这件事没发生过」——事实与层都不动">辟谣</button><button class="wa-btn" id="wa-rm-conceal" title="隐瞒：有人知道但没往外传。它不是一次传播，故另记「隐瞒」而不混进跳数（隐瞒者取『经手人（从）』，理由取右侧栏）">隐瞒</button></div>
-      <div class="wa-row"><input id="wa-rm-person" class="wa-input" placeholder="人物（查某人可见）"/><input id="wa-rm-why" class="wa-input" placeholder="隐瞒理由"/><button class="wa-btn" id="wa-rm-visible" title="某人在本链上看得到什么——只出事实与亲历两层；转述与流言不过玩家面">查可见</button></div>
-      <div id="wa-rm-out" class="wa-out"></div>
-      <div class="wa-sec">跨插件因果桥（入站：手机侧的动作怎么进世界）</div>
-      <label class="wa-row"><input id="wa-pb-enabled" type="checkbox" ${WA.phoneBridge && WA.phoneBridge.getSettings().enabled ? 'checked' : ''}/> 启用跨插件因果桥</label>
-      <div class="wa-row"><input id="wa-pb-opid" class="wa-input" placeholder="opId（手机侧那笔操作的唯一号）"/><input id="wa-pb-act" class="wa-input" placeholder="act message/pin/block/unblock"/><input id="wa-pb-to" class="wa-input" placeholder="对象（拉黑谁 / 回给谁）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-pb-note" title="登记一笔手机侧操作：按 opId 避免重复执行（重复上报返回 reused 而不是第二条——手机侧重试是常态）；不认识的动作一律拒收 unknown-act，让外部替本扩展决定因果词汇表是更坏的选项">记一笔操作</button><button class="wa-btn" id="wa-pb-view" title="入站台账视图：最近几笔 + 未接链笔数 + 手机侧推送相位（相位三态，unknown 不等于 quiet）">看台账</button></div>
-      <div class="wa-row"><input id="wa-pb-chain" class="wa-input" placeholder="因果链 id（须已存在）"/><button class="wa-btn" id="wa-pb-link" title="把这笔操作接到一条因果链上：链必须已存在（接一条不存在的链 = 用桥给世界造一条因果）；已接过别的链不覆盖（静默改写会让「这条链的因」事后被换掉而没人知道）">接链</button><button class="wa-btn" id="wa-pb-trace" title="追溯：一笔操作 → 它接在哪条链上（反过来问「这条链的因是不是手机侧」由因果工作台的证据面答）">查追溯</button></div>
-      <div id="wa-pb-out" class="wa-out"></div>
-      <div class="wa-sec">因果链追踪（现在这个状态从哪一步来；撤回那一步会让谁失准）</div>
-      <label class="wa-row"><input id="wa-ch-enabled" type="checkbox" ${WA.chrono && WA.chrono.getSettings().enabled ? 'checked' : ''}/> 启用因果链追踪</label>
-      <div class="wa-row"><input id="wa-ch-anchor" class="wa-input" placeholder="锚点（改了哪条设定）"/><input id="wa-ch-base" class="wa-input" placeholder="踩在哪条记录上（空=根）"/><input id="wa-ch-note" class="wa-input" placeholder="备注（可空）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-ch-record" title="登记一次变更：依赖只认显式反向引用，不按时间接近去猜">记一步</button><button class="wa-btn" id="wa-ch-stale" title="哪些下游踩在已被撤回的事实上（失准名单，不悄悄修）">失准名单</button><button class="wa-btn" id="wa-ch-undo" title="试算撤销：只回答「会让你看到什么」，不写世界">试算撤销</button><button class="wa-btn" id="wa-ch-apply" title="真撤销必须二次确认：追加一条 revert，不抹历史">确认撤销</button></div>
-      <div id="wa-ch-out" class="wa-out"></div>
-      <div class="wa-sec">协作会话（谁占着哪个角色、待重放队列、两端分歧）</div>
-      <label class="wa-row"><input id="wa-co-enabled" type="checkbox" ${WA.collab && WA.collab.getSettings().enabled ? 'checked' : ''}/> 启用协作会话</label>
-      <div class="wa-row"><input id="wa-co-sid" class="wa-input" placeholder="会话 id"/><input id="wa-co-who" class="wa-input" placeholder="角色 / 操作人"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-co-open" title="打开一个会话：不限制同时在线、不踢人">开会话</button><button class="wa-btn" id="wa-co-claim" title="占用角色：已被别人占用则 claimed-by-other，不静默夺取">占角色</button><button class="wa-btn" id="wa-co-pending" title="待重放队列（同 opId 不产生第二条）">待重放</button><button class="wa-btn" id="wa-co-conflicts" title="尚未裁决的两端分歧（单边改动不是冲突）">未裁决冲突</button></div>
-      <div id="wa-co-out" class="wa-out"></div>
-      <div class="wa-sec">协作任务与违约（约好一起做什么、到点各人做到没有）</div>
-      <div class="wa-row"><input id="wa-task-goal" class="wa-input" placeholder="目标（如 修水渠）"/><input id="wa-task-partners" class="wa-input" placeholder="参与人：甲:3,乙:3（冒号后是承诺量，可省）"/><input id="wa-task-deadline" class="wa-input" placeholder="多少秒后截止（如 600）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-task-create" title="建一个协作任务：参与人须属同一势力（缺归属与分属两家分开报）——多势力协作要先建联合势力，不把两家合成一个任务">建任务</button><button class="wa-btn" id="wa-task-view" title="活跃/完成/违约三桶 + 违约记录数与真罚数（两个数不可合并：一个答『记下了』、一个答『真罚了』）">任务读数</button></div>
-      <div class="wa-row"><input id="wa-task-id" class="wa-input" placeholder="任务号（如 T1）"/><input id="wa-task-person" class="wa-input" placeholder="人物（罚没可留空=按违约名单逐人）"/><input id="wa-task-amount" class="wa-input" placeholder="数额（贡献/罚没）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-task-contribute" title="记一笔贡献：只有正数（回撤不是贡献）；不在任务名册上的人拒收 not-on-roster">记贡献</button><button class="wa-btn" id="wa-task-settle" title="到点结算：未到截止拒收 not-due；本操作只记不罚（缺缴者进违约名单），真罚要另按罚没">结算</button><button class="wa-btn" id="wa-task-penalize" title="显式罚没：逐人交给 org.penalize（本人 → 势力的一次转移），结果原话转述；未结算的任务不许罚（还没有违约名单）">罚没</button></div>
-      <div id="wa-task-out" class="wa-out"></div>
-
-      <div class="wa-sec">插件钩子（进程内生命周期；不做市场／REST）</div>
-      <div class="wa-row"><input id="wa-pl-name" class="wa-input" placeholder="插件名…"/><button class="wa-btn" id="wa-pl-reg" title="注册一个只记日志的 beforeSave 示例插件">注册示例</button><button class="wa-btn" id="wa-pl-unreg" title="按名字卸载已注册的插件（注册的逆操作；不留残钩）">卸载</button><button class="wa-btn" id="wa-pl-list" title="只读已注册插件">列表</button><button class="wa-btn" id="wa-pl-fire" title="只读触发计数">读数</button></div>
-      <div id="wa-pl-out" class="wa-out"></div>
-      <div class="wa-sec">NPC注册（发送前独白推演的候选集）</div>
-      <div class="wa-row"><input id="wa-npc-name" class="wa-input" placeholder="角色全名…"/><button class="wa-btn" id="wa-npc-add" title="把角色名加入「发送前独白推演」的候选集（不是创建人物卡）">注册</button></div>
-      <div class="wa-tag-row">${reg.map(n => `<span class="wa-tag">${esc(n)}<i data-unreg="${esc(n)}">✕</i></span>`).join('') || '<span class="wa-dim">尚未注册NPC</span>'}</div>
-      <div class="wa-sec">独白推演<span class="wa-dim">（按需推演，允许等待/拒绝）</span></div>
-      <div id="wa-mo-row" class="wa-dim">${(() => {
-        if (!WA.monologue || typeof WA.monologue.getSettings !== 'function') return '独白推演未加载';
-        const cfg = WA.monologue.getSettings();
-        const st = (typeof WA.monologue.stat === 'function') ? WA.monologue.stat() : {};
-        return '并发 ' + esc(String(cfg.maxParallel)) + ' · 复用上限 ' + esc(String(cfg.reuseTtl)) + ' 轮';
-      })()}</div>
-      <div class="wa-row"><label class="wa-row"><input type="checkbox" id="wa-mo-on"${(() => { try { return WA.monologue.getSettings().enabled ? ' checked' : ''; } catch (e) { return ''; } })()}/><span>启用独白推演</span></label><button class="wa-btn wa-mini" id="wa-mo-stat" title="预筛/独白调用次数、复用条数、被跳过的未提及人数、观望条数、缓存条数。">读数</button><button class="wa-btn wa-mini" id="wa-mo-reset" title="只清读数，不动缓存（缓存是「复用」的依据）。">重置读数</button><button class="wa-btn wa-mini" id="wa-mo-memo" title="清空独白缓存：换聊天/重开档时用，避免复用上一局的人物内心。">清缓存</button></div>
-      <div id="wa-mo-out" class="wa-out"></div>
-      </details>
-<div class="wa-sec">世界人物状态（${people.length}）</div>
-      <div class="wa-list">${people.map(p => {
-        const rk = recKeyOf(p && p.name);
-        return `
-        <div class="wa-item"${rk ? ' data-rec="' + esc(rk) + '"' : ''}><b>${esc(p.name)}</b> <span class="wa-dim">@ ${esc(p.location || '?')}</span>
-          <div class="wa-dim">${esc(p.action || '')}${p.intent ? ' · 意图:' + esc(p.intent) : ''}</div>
-          <button class="wa-btn wa-mini" data-observe="${esc(p.name)}">观测切片</button>
-          <button class="wa-btn wa-mini" data-prof="${esc(p.name)}">档案</button>
-          ${rk ? navBtn('看此人', 'people', rk, '', '在人物页定位到这一条（走导航协议；页与记录同源，定位不上会如实报出）') : ''}
-        </div>`;
-      }).join('') || '<div class="wa-empty">世界推演后自动出现</div>'}</div>
-      <div class="wa-sec">人物档案（供独白/观测子agent 作为认知边界与性格锚点）</div>
-      <div id="wa-prof-mini" class="wa-dim">${(() => {
-        // v2.2.0: 档案覆盖率可见——此前「性格锚点：未建立」没有任何解释入口
-        if (!WA.registry || typeof WA.registry.profileStat !== 'function') return '档案计量不可用';
-        const ps = WA.registry.profileStat();
-        return ps.registered ? ('已建档 ' + ps.withProfile + '/' + ps.registered + ' 个 NPC（' + ps.entries + ' 条）— 点人名后的「档案」录入') : '尚无注册 NPC';
-      })()}</div>
-      <div id="wa-prof-out" class="wa-out"></div>
-      <div class="wa-sec">关系六型图<span class="wa-dim">（登记结构 / 温度 / 最近依据分列；不替代关系图谱）</span></div>
-      ${relationNetworkBlock}
-      <div class="wa-sec">关系图谱<span class="wa-dim">（存档为原始记录 / 有向立场与边分开记）</span></div>
-      <div id="wa-rel-row" class="wa-dim">${(() => {
-        if (!WA.relationGraph || typeof WA.relationGraph.persisted !== 'function') return '关系图谱未加载';
-        const p = WA.relationGraph.persisted();
-        return '存档 边 ' + esc(String(p.edges)) + ' 条 · 事件引用 ' + esc(String(p.events)) + ' 条'
-          + ' · 本会话索引 ' + esc(String(p.memory)) + ' 条 · 有向立场 ' + esc(String(p.directed)) + ' 对';
-      })()}</div>
-      <div class="wa-row">
-        <input id="wa-rel-a" class="wa-input" placeholder="甲…"/>
-        <input id="wa-rel-b" class="wa-input" placeholder="乙…"/>
-        <button class="wa-btn wa-mini" id="wa-rel-edge" title="按对查边：A-B 与 B-A 是同一条边（边按对归一），带出档位与权重">查边</button>
-        <button class="wa-btn wa-mini" id="wa-rel-dir" title="查有向立场：A→B 与 B→A 各答一次（「A 信任 B、B 仍警惕 A」这种方向差异不因边归一无序而被抹平）">查立场</button>
-        <button class="wa-btn wa-mini" id="wa-rel-reload" title="从存档重建本会话索引：重载/换设备后「关系仍连续」的入口（不是重新推导，只是把存档那份读回来）">从存档重建</button>
-        <button class="wa-btn wa-mini" id="wa-rel-stat" title="入账/落盘/事件引用去重/重建次数的台账">台账</button>
-        <button class="wa-btn wa-mini" id="wa-rel-reset" title="只清读数，不动存档（存档是原始记录）">重置读数</button>
-      </div>
-      <div id="wa-rel-out" class="wa-out"></div>
-      <div id="wa-observe-out" class="wa-out"></div>`;
-  }
-
-  function renderEvents() {
-    const s = WA.store.get();
-    const ev = s.evolution || {};
-    const active = (s.directEvents || []).find(e => e.status === 'active');
-    const esc = t => String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-
-    // 势力徽章色
-    // v2.22.0: 键集必须等于 evolution.FACTION_STATUS（鼎盛|稳固|倾轧|困顿|衰落|瓦解）。
-    //   此前写的是另一套自造枚举（强盛/平稳/衰退/动荡）⇒ 引擎真值 4/6 回退默认 ⚪，
-    //   徽章色与势力状态**无关**（用户可见的错误呈现）。同族先例见 tool-analyzer v0.9.6。
-    const factionBadge = st => ({'鼎盛':'🟡','稳固':'🟢','倾轧':'🔵','困顿':'🟠','衰落':'🔴','瓦解':'⚫'}[st]||'⚪');
-    const relBadge = r => ({'血盟':'💞','盟友':'🤝','友好':'😊','中立':'😐','冷淡':'😒','敌对':'⚔️','世仇':'💀'}[r]||'😐');
-    const repColor = l => ({'万众敬仰':'#4caf50','受人尊敬':'#8bc34a','默默无闻':'#9e9e9e','声名狼藉':'#ff5722','天怒人怨':'#f44336'}[l]||'#9e9e9e');
-    const ecoColor = c => ({'繁荣':'#4caf50','平稳':'#2196f3','衰退':'#ff9800','动荡':'#f44336'}[c]||'#2196f3');
-
-    // v2.11.0: 编辑态接线——`editorFaction.getEditingId` / `editorEvents.getEditingId` 此前
-    //   全库零调用（真功能断链）：编辑器把「我在改哪一项」存在模块级变量里，但那个变量
-    //   对外只有一个读写口而**没有任何消费端**，于是「改到一半切走页面再回来」时，
-    //   用户无法知道自己刚才在编辑哪一项（列表里每一项长得一样）。
-    const __efCur = (WA.editorFaction && typeof WA.editorFaction.getEditingId === 'function') ? WA.editorFaction.getEditingId() : null;
-    const __eeCur = (WA.editorEvents && typeof WA.editorEvents.getEditingId === 'function') ? WA.editorEvents.getEditingId() : null;
-    const factions = ev.factions || [];
-    const rep = ev.reputation || {};
-    const eco = ev.economy || {};
-    const enemies = (ev.enemies || []).filter(e => e.status !== '已终结');
-    const trends = (ev.worldTrends || []).filter(t => t.status === '持续中');
-    const winds = (ev.winds || []).filter(w => !w.quiet);
-    const hz = (ev.horizon) || {};
-const digest = ev.worldDigest;
-
-    // v2.535.0：世界时间轴 —— 声明式视图层（ui/schema-view.js）的第一个真消费方。
-    //   病：世界一直在动（暗流 / 突发事件 / 势力消长），而事件页把它们摊成三坨独立读数，
-    //   玩家看不出「先后与因果」。时间轴是同一批数据的另一种排法：只读 store、零写、零落盘。
-    //   视图层缺席时回一条可见的降级行（不静默空白 —— 空白会被读成「本来就没有」）。
-    // v2.539.3（真缺陷修复）：这四行原本**写在模板字符串内部** —— 于是它们作为文字
-    //   直接渲染在事件页顶部（玩家看到四行中文注释）。注释属于代码，不属于页面。
-
-    // v2.539.4（六页内容重写 · 事件页）：结论卡 —— 这一页 25 个区块，玩家要的是三句话。
-    //  为什么先给结论再给区块：事件页是「问世界正在发生什么」的地方，而原来第一屏是
-    //  「突发事件 / 世界推演叙事 / 势力 / 外交 / 行动调度 / 货运在途 …」的区块墙（25 个 wa-sec）。
-    //  三句各答一个问题：正在发生什么 / 谁在动 / 我在这个局里的位置。
-    //  取数全部来自本函数已读到的变量（active / factions / trends / winds / enemies / rep），零新读口。
-    const __evVerdict = (function () {
-      const l1 = active
-        ? ('正在发生：' + esc(active.title || '一场突发事件') + '（第 ' + (active.currentTurn || 1) + '/' + (active.totalTurns || 1) + ' 轮）')
-        : '正在发生：没有进行中的突发事件（可以点「生成事件」起一场）';
-      const moving = [];
-      if (trends.length) moving.push('大势 ' + trends.length + ' 条');
-      if (winds.length) moving.push('风声 ' + winds.length + ' 条');
-      if (enemies.length) moving.push('仇敌 ' + enemies.length + ' 个');
-      const l2 = factions.length
-        ? ('谁在动：' + factions.length + ' 个势力' + (moving.length ? '，另有 ' + moving.join(' / ') : ''))
-        : ('谁在动：还没有登记势力' + (moving.length ? '（现有 ' + moving.join(' / ') + '）' : ''));
-      const l3 = '你的位置：声誉 ' + (rep && rep.level ? esc(rep.level) : '未结算')
-        + ' · 经济 ' + (eco && eco.climate ? esc(eco.climate) : '未结算');
-      return '<div class="wa-verdict"><b>此刻</b><ul>'
-        + [l1, l2, l3].map(function (x) { return '<li>' + x + '</li>'; }).join('')
-        + '</ul></div>';
-    })();
-    // 约定与突发事件分开读。查看行程只导航，不代玩家履约。
-    let promises = '';
-    try {
-      const today = WA.scheduleLoop?.today();
-      const rows = today?.ok ? today.rows.filter(x => x.player && x.result === '未到') : [];
-      if (rows.length) promises = '<section class="wa-verdict"><b>近期要赴的约</b><ul>'
-        + rows.slice(0, 6).map(x => '<li>' + esc(x.place + '之约：' + x.who + '与' + x.withWhom
-          + '，第 ' + x.from + ' 至 ' + x.to + ' 轮') + '</li>').join('') + '</ul>'
-        + navBtn('查看行程', 'overview') + '</section>';
-    } catch (e) {
-      promises = '<p class="wa-dim">近期约定暂时无法读取。</p>';
+    if (!__segBind_panelSegPages2()) {
+      return '<div class="wa-dim" id="wa-people-absent">renderPeople 段体缺席（ui/pages/panel-seg-pages2.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    return `
-      ${promises}
-      ${__evVerdict}
-      <div class="wa-sec">突发事件（一轮生成·多轮解封）</div>
-      ${active ? `<div class="wa-item"><b>${esc(active.title)}</b> <span class="wa-badge">第${active.currentTurn}/${active.totalTurns}轮</span><div class="wa-dim">对手：${esc(active.opponent || '未通报')}</div><button class="wa-btn wa-mini" id="wa-de-abort" title="立即终止当前突发事件">中止事件</button></div>`
-        : `<div class="wa-row"><input id="wa-de-prompt" class="wa-input" placeholder="事件要求（可空）…"/><input id="wa-de-turns" aria-label="生成轮数" class="wa-input wa-w60" type="number" value="6" min="1" max="30"/><button class="wa-btn" id="wa-de-create" title="生成一场分轮次的突发事件（每轮推进一个阶段）">生成事件</button></div>`}
-
-      ${digest && digest.text ? `<div class="wa-sec">世界推演叙事</div><div class="wa-item wa-digest">${esc(digest.text)}</div>` : ''}
-
-      ${(function () {
-        const items = [];
-        ((s.evolution && s.evolution.worldTrends) || []).forEach(function (t) {
-          items.push({ at: t.status === '持续中' ? '进行中' : '已结束', title: t.name || '暗流',
-            badge: t.scope || '', detail: t.description || '',
-            tone: t.status === '持续中' ? 'warn' : 'ok' });
-        });
-        (s.directEvents || []).forEach(function (e) {
-          items.push({ at: '第' + (Number(e.currentTurn) || 0) + '/' + (Number(e.totalTurns) || 0) + '轮',
-            title: e.title || '突发事件', badge: e.status === 'active' ? '进行中' : (e.status || ''),
-            detail: e.opponent ? ('对手：' + e.opponent) : '',
-            tone: e.status === 'active' ? 'info' : 'ok' });
-        });
-        if (!WA.schemaView || typeof WA.schemaView.render !== 'function') return '<div class="wa-dim">视图层缺席（ui/schema-view.js 未装载）</div>';
-        return WA.schemaView.render({ blocks: [{ type: 'timeline', items: items, empty: '目前没有可列入时间轴的大势或突发事件。' }] });
-      })()}
-      <div class="wa-sec">势力（${factions.length}）</div>
-      <div class="wa-list">${factions.slice(0,6).map(f => `<div class="wa-item">${factionBadge(f.status)} <b>${esc(f.name)}</b> <span class="wa-badge">${esc(f.status)}</span> <span class="wa-dim">${relBadge(f.relation)}${esc(f.relation)}</span>${f.currentGoal ? `<div class="wa-dim">目标：${esc(f.currentGoal)}</div>` : ''}</div>`).join('') || '<div class="wa-empty">暂无势力</div>'}</div>
-      ${(() => {
-        // v2.139.0（E9）：势力**关系网**读数。
-        //   它治的病：上面那一行列表只逐势力报「它对主视角的态度」，而「谁跟谁一伙、
-        //   谁跟谁对着」在这张面板上此前**完全不可见**（逐行求和 ≠ 图）。
-        //   三个按钮各答一个问题、**互不替代**：
-        //     · 张力 —— 整张网有多紧（一个数，含分母，可复算）；
-        //     · 同盟簇 —— 图被分成几块（含单点，否则「团数」会被读成「块数」）；
-        //     · 关系网 —— 逐条边（**带 basis**：这条边由哪两个字段算出来的，随时可复盘）。
-        //   四种未算成的情形**一律显式报出**，不留空面板：
-        //     模块缺席 / 开关未开 / 无势力 / 空图 —— 空白面板会把「没算」与「算出来是空的」塌成一件事。
-        const FG = WA.factionGraph;
-        if (!FG) return '<div class="wa-dim">势力关系网未加载</div>';
-        const fr = panelEl.dataset.fgOut || '';
-        return `<div class="wa-row">`
-          + `<button class="wa-btn wa-mini" id="wa-fg-tension" aria-label="势力关系网张力" title="全局张力 = 敌对边权重和 ÷ 有效边数（分母是边数，可复算；零边时如实标注分母被保护）">张力</button>`
-          + `<button class="wa-btn wa-mini" id="wa-fg-clusters" aria-label="势力关系网同盟簇" title="同盟簇 = 倾向达到「盟友」档及以上的连通子图；单点势力单列（不并入簇数，否则「同盟团数」会被读成「图分成几块」）">同盟簇</button>`
-          + `<button class="wa-btn wa-mini" id="wa-fg-edges" aria-label="势力关系网逐条边" title="逐条边 JSON（含 basis：这条边由哪两个势力的对外态度算出）。边是**推导值**，不是观测到的势力间关系">关系网</button>`
-          + `<button class="wa-btn wa-mini" id="wa-fg-dyn" aria-label="势力博弈推演" title="多势力博弈推演（暗流博弈与势力消长走向简讯）">博弈推演</button>`
-           + `</div><div class="wa-row">`
-           + `<input id="wa-fg-pa" class="wa-input" aria-label="势力关系网查边甲" placeholder="势力甲（查两家关系）"/>`
-           + `<input id="wa-fg-pb" class="wa-input" aria-label="势力关系网查边乙" placeholder="势力乙"/>`
-           + `<button class="wa-btn wa-mini" id="wa-fg-pair" aria-label="势力关系网查两家关系" title="就这两家到底什么关系：给出档位与亲疏，并带出这条边的依据（由哪两个对外态度推出）。自环与未知势力名一律报 bad-faction —— 「自己跟自己」不是一条边">查两家</button>`
-           + `<button class="wa-btn wa-mini" id="wa-fg-hot" aria-label="势力关系网最紧张者" title="逐节点热度排行：谁跟最多家敌对、谁跟最多家同盟。unknowns 单列 —— 「档位不在词表里、算不出来」与「真的没有敌对」绝不同形">最紧张</button>`
-           + `</div><div id="wa-fg-out" class="wa-out wa-dim">${esc(fr)}</div>`;
-      })()}
-
-      <details class="wa-details" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">
-        <summary style="cursor:pointer;opacity:0.75;font-size:12px;">⚙️ 外交提案、在途物流与因果调度工单（展开专家面板）</summary>
-      <div class="wa-sec">势力外交（成对事实）</div>
-      <div data-omniscient>
-      <div class="wa-item">
-        <div class="wa-dim">与上面的「关系网」<b>不是同一个东西</b>：那一栏是<b>推导值</b>（按双方各自的对外态度算出来的图，<code>derived:true</code>），这一栏是<b>谈成的事实</b>（成对条目 / 双边态度 / 条约 / 有效期 / 履约回执）。推导结果<b>不会</b>自动迁成事实 —— 「算出来的」不许冒充「谈成的」。</div>
-        ${(() => {
-          const DP = WA.diplomacy;
-          if (!DP) return '<div class="wa-dim">势力外交未加载</div>';
-          const dr = panelEl.dataset.dpOut || '';
-          const dpOn = (WA.diplomacy.getSettings && WA.diplomacy.getSettings().enabled) ? true : false;
-          return `<div class="wa-row"><label class="wa-row"><input id="wa-dp-enabled" type="checkbox" ${dpOn ? 'checked' : ''}/> 启用势力外交</label></div><div class="wa-row">`
-            + `<button class="wa-btn wa-mini" id="wa-dp-view" aria-label="外交总览" title="全部成对条目与未结提案：状态 / 双边态度 / 有效条款（带到期日）/ 未结提案阶段。两个「没得看」的态分开报：开关关着 vs 一对都没谈过">外交总览</button>`
-            + `<input id="wa-dp-a" class="wa-input" aria-label="外交查对甲" placeholder="势力甲"/>`
-            + `<input id="wa-dp-b" class="wa-input" aria-label="外交查对乙" placeholder="势力乙"/>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-pair" aria-label="查一对关系" title="就这两家此刻是什么关系：状态 + 两个方向各自的态度（非对称态度必须保留，不合成一个数）。没有成对条目就是 unknown —— 「未接触」不等于「中立」（中立是一个谈成过的状态）">查这对</button>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-applies" aria-label="查条款适用性" title="这一条款此刻对这两家适用吗：只回答适用性（生效中 = 适用），资源后果由调用方经 org 完成。未接触（未知）时报「不适用」——「没谈过」与「谈崩了」绝不同形">条款适用？</button>`
-            + `</div><div class="wa-row">`
-            + `<input id="wa-dp-from" class="wa-input" aria-label="提案发起方" placeholder="发起方"/>`
-            + `<input id="wa-dp-to" class="wa-input" aria-label="提案受方" placeholder="受方"/>`
-            + `<input id="wa-dp-terms" class="wa-input" aria-label="条款" placeholder="条款（trade / mutual-aid / armistice / embargo，逗号分隔）"/>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-propose" aria-label="提出外交提案" title="提出提案：不产生正式世界效果（只落 proposals）。预检顺序固定：开关 → 字段 → 势力存在性 → 条款 → 时长 → 容量。自造条款一律拒收 —— 条款不成表，执行方就无从写代码">提提案</button>`
-            + `</div><div class="wa-row">`
-            + `<input id="wa-dp-id" class="wa-input" aria-label="提案号" placeholder="提案号"/>`
-            + `<select id="wa-dp-kind" class="wa-input" aria-label="答复种类"><option value="accept">接受</option><option value="counter">还价</option><option value="reject">拒绝</option></select>`
-            + `<input id="wa-dp-basis" class="wa-input" aria-label="答复依据" placeholder="答复依据（必填）"/>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-reply" aria-label="答复提案" title="作出有据答复：必须给 by（受方）与 basis（依据）。没有依据的答复一律拒收 —— 「为什么答应 / 为什么拒绝」是这条链上唯一值得留存的东西">答复</button>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-sign" aria-label="确认签约" title="确认签约：这一步才写 pairs。四道门：开关 → 提案为 accepted → 权限预检（读 inst.authority 原始记录；查不到 inst 一律拒收，不作默许放行）→ 容量。已生效的同名条款不重复签（duplicate-term）">确认签约</button>`
-            + `</div><div class="wa-row">`
-            + `<input id="wa-dp-pairid" class="wa-input" aria-label="成对号" placeholder="成对号（pairId）"/>`
-            + `<input id="wa-dp-term" class="wa-input" aria-label="条款" placeholder="条款（trade 等）"/>`
-            + `<input id="wa-dp-ev" class="wa-input" aria-label="证据" placeholder="证据（必填）"/>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-fulfil" aria-label="履约回执" title="履约回执：必须有据（谁在何时怎么做到）。无据的「完成了」不结算 —— 同一完成证据不得重复结算（已结算再报 already）">履约</button>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-breach" aria-label="违约留证" title="违约留证：本模块不判罚，只把条款标成 breached 并留证；罚则与资源后果由调用方（inst / org）决定">违约</button>`
-            + `<button class="wa-btn wa-mini" id="wa-dp-expire" aria-label="到期收敛" title="到期收敛：把到期条款标成 expired 并按剩余条款重算关系状态。同一个时刻连调两次，第二次零改动（changed:0）">到期</button>`
-            + `</div><div id="wa-dp-out" class="wa-out wa-dim">${esc(dr)}</div>`;
-        })()}
-      </div>
-      </div>
-      <div class="wa-sec">行动流程调度（动机 / 计划 / 行动）</div>
-      <div class="wa-item">
-        <div class="wa-dim">人物有目标、目标有计划步、行动有回执——回执驱动步结算，不是定时器自动推。<b>不凭空造</b>：目标 / 计划 / 行动各自是唯一写者的产物，本模块只协调。</div>
-        ${(() => {
-          const AG = WA.agency;
-          if (!AG) return '<div class="wa-dim">行动调度未加载</div>';
-          const ar = panelEl.dataset.agOut || '';
-          const agOn = (WA.agency.getSettings && WA.agency.getSettings().enabled) ? true : false;
-return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-ag-enabled" type="checkbox" ${agOn ? 'checked' : ''}/> 启用行动流程</label></div><div class="wa-row">`
-            + `<input id="wa-ag-person" class="wa-input" aria-label="人物名" placeholder="人物名"/>`
-            + `<button class="wa-btn wa-mini" id="wa-ag-schedule" aria-label="调度行动" title="调度行动：读该人物当前目标与计划步 → 检查前置 → 准入一个行动。无计划时返回 need-steps（本模块不编步骤，步骤由 AI 文本经结构预检产生或由预设模板提供）">调度行动</button>`
-            + `<button class="wa-btn wa-mini" id="wa-ag-receipts" aria-label="处理回执" title="处理回执：读已完成的行动台帐 → 结算步 → 更新目标进度。行动回执驱动步结算——不是定时器自动推进步">处理回执</button>`
-            + `<button class="wa-btn wa-mini" id="wa-ag-diag" aria-label="诊断" title="诊断：检查三处功能都加载了、流程首尾相接。这里只报告加载情况与哪一步没接上">诊断</button>`
-            + `</div><div id="wa-ag-out" class="wa-out wa-dim">${esc(ar)}</div>`;
-        })()}
-      </div>
-      </div>
-      <div class="wa-sec">货运在途（守恒运输）</div>
-      <div class="wa-item">
-        <div class="wa-dim">economy.ship 是即时补货（旧语义保留）。本段是守恒运输：源扣减→在途→到货。<b>不凭空造库存</b>：economy.goods 是库存原始记录。</div>
-        ${(() => {
-          const FR = WA.freight;
-          if (!FR) return '<div class="wa-dim">货运未加载</div>';
-          const fr = panelEl.dataset.frOut || '';
-          const frOn = (FR.getSettings && FR.getSettings().enabled) ? true : false;
-          return '<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-fr-enabled" type="checkbox" ' + (frOn ? 'checked' : '') + '/> 启用守恒运输</label></div><div class="wa-row">'
-            + '<input id="wa-fr-route" class="wa-input wa-mini" aria-label="路线ID" placeholder="路线ID" value="r1"/>'
-            + '<input id="wa-fr-from" class="wa-input wa-mini" aria-label="出发地" placeholder="出发地" value="城中集市"/>'
-            + '<input id="wa-fr-res" class="wa-input wa-mini" aria-label="资源" placeholder="资源" value="布匹"/>'
-            + '<input id="wa-fr-qty" class="wa-input wa-mini" aria-label="数量" placeholder="数量" value="10"/>'
-            + '<input id="wa-fr-days" class="wa-input wa-mini" aria-label="天数" placeholder="天数" value="3"/>'
-            + '<input id="wa-fr-base" class="wa-input wa-mini" aria-label="目的地基础价" placeholder="目的地基础价（首次进货必填）"/>'
-            + '</div><div class="wa-row">'
-            + '<button class="wa-btn wa-mini" id="wa-fr-dispatch" aria-label="发运" title="发运：扣源库存→创建在途记录">发运</button>'
-            + '<button class="wa-btn wa-mini" id="wa-fr-arrive" aria-label="到货" title="到货：在途→目的地库存">到货</button>'
-            + '<button class="wa-btn wa-mini" id="wa-fr-cancel" aria-label="取消" title="取消：退货至源、损运费">取消</button>'
-            + '<button class="wa-btn wa-mini" id="wa-fr-reroute" aria-label="改道" title="改道：换路线、重估ETA">改道</button>'
-            + '<button class="wa-btn wa-mini" id="wa-fr-view" aria-label="查看" title="查看：单笔货运守恒校验">查看</button>'
-            + '<button class="wa-btn wa-mini" id="wa-fr-diag" aria-label="诊断" title="诊断：收支与存档两处都在、流程首尾相接">诊断</button>'
-            + '</div><div id="wa-fr-out" class="wa-out wa-dim">' + esc(fr) + '</div>';
-        })()}
-      </div>
-
-
-      </details>
-      <div class="wa-sec">剧情选择点（决策前置）</div>
-      <div class="wa-item">
-        <div class="wa-dim">每个选择点<b>前置</b>登记：分歧点 + 至少两个选项，各选项的 ops 先过 rehearsal 白名单预检（拒收项<b>当场标出</b>，不给玩家看不可兑现的选项）。确认时对选中项的 ops 走 commit 三段兑现。<b>本模块不写世界</b>——它只把「选了哪个」变成可追溯的回执。</div>
-        ${(() => {
-          const SC = WA.storyChoice;
-          if (!SC) return '<div class="wa-dim">剧情选择未加载</div>';
-          // v2.209.0（优化 6）：缓存回填 —— 让「跳过来」到达时清单已在场（见下 ②b）。
-          //   与 people / world 页的形态对齐：那些页的行走在渲染里，渲染即带锚点；
-          //   本页的清单是**点出来的**，所以把上一次的读数贴回去（有则贴、无则空）。
-          const sr = panelEl.dataset.scOut || '';
-          const scOn = (SC.getSettings && SC.getSettings().enabled) ? true : false;
-          return '<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-sc-enabled" type="checkbox" ' + (scOn ? 'checked' : '') + '/> 启用剧情选择</label><label>选择点容量 <input type="number" id="wa-sc-capacity" aria-label="选择点容量" min="2" max="64" value="' + SC.getSettings().maxPending + '"/></label></div><div class="wa-row">'
-            + '<input id="wa-sc-round" class="wa-input wa-mini" aria-label="轮次" placeholder="轮次" value="1"/>'
-            + '<input id="wa-sc-prompt" class="wa-input" aria-label="分歧点" placeholder="分歧点（你这个回合要玩家选什么）"/>'
-            + '<input id="wa-sc-opts" class="wa-input" aria-label="选项" placeholder="选项（逗号分隔，至少两个）"/>'
-            + '<button class="wa-btn wa-mini" id="wa-sc-present" aria-label="登记选择点" title="登记选择点：选项的 ops 逐项过 rehearsal.preview 白名单预检；不足两项、无分歧点一律拒收（no-options / 缺字段）">登记</button>'
-            + '</div><div class="wa-row">'
-            + '<input id="wa-sc-id" class="wa-input wa-mini" aria-label="选择点ID" placeholder="选择点 ID"/>'
-            + '<input id="wa-sc-option" class="wa-input wa-mini" aria-label="选项标签" placeholder="选中哪个"/>'
-            + '<button class="wa-btn wa-mini" id="wa-sc-confirm" aria-label="确认选择" title="确认选择：对该选项的 ops 走 commit 三段兑现（begin → commit → flush），三段可分离——「选了」与「兑现了」不是同一件事">确认选择</button>'
-            + '<button class="wa-btn wa-mini" id="wa-sc-review" aria-label="复盘" title="复盘：这一点的选项、选了什么、证据回执、兑现时刻；已选时附带预览新鲜度（fresh / stale / unknown）——预检过期不代表兑现失败，但必须看得见">复盘</button>'
-            + '<button class="wa-btn wa-mini" id="wa-sc-pending" aria-label="未确认清单" title="未确认清单：还没选的那些点（含选项数与容量）。「没选」与「没有点」绝不同形">未确认</button>'
-            + '</div><div id="wa-sc-out" class="wa-out wa-dim" data-nav-out="1">' + evPendingHtml('storyChoice') + '</div>';
-          // v2.209.0（优化 6）：上面的读数在**渲染期**就贴好了（见 evPendingHtml）——
-          //   跳过来时清单已在场，锚点才可能命中。
-        })()}
-      </div>
-      </div>
-      <div class="wa-sec">故事回应窗口</div>
-      <div class="wa-item">
-        <div class="wa-dim">正文成功推进后，把<b>既有 owner 已提交的事实</b>投影成一次可介入的窗口（寻找 / 请人核实 / 暂不处理）。它<b>不建第二套时钟、人物状态或库存</b>：痕迹只读 livingWorld / world / acts / investigation / opportunity / threads / plan 等的已提交事实，读不到就报未知，<b>绝不把未知写成已完成</b>。</div>
-        ${(() => {
-          const SW = WA.storyWindow;
-          if (!SW) return '<div class="wa-dim">故事回应窗口未加载</div>';
-          const swCfg = (typeof SW.getSettings === 'function') ? SW.getSettings() : {};
-          const swOn = !!swCfg.enabled;
-          return '<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-sw-enabled" type="checkbox" ' + (swOn ? 'checked' : '') + '/> 启用故事回应窗口</label>'
-            + '<label>保留窗口数 <input type="number" id="wa-sw-capacity" aria-label="保留窗口数" min="1" max="48" value="' + (swCfg.maxWindows || 12) + '"/></label>'
-            + '<label>痕迹上限 <input type="number" id="wa-sw-traces" aria-label="痕迹上限" min="1" max="24" value="' + (swCfg.maxTraces || 16) + '"/></label></div><div class="wa-row">'
-            + '<button class="wa-btn wa-mini" id="wa-sw-view" aria-label="当前窗口" title="当前窗口（只读）：现在挂的是哪一条、它落在哪个 owner 的哪个阶段、上游有没有中断或降智迹象">当前窗口</button>'
-            + '<button class="wa-btn wa-mini" id="wa-sw-evidence" aria-label="证据面" title="证据面（只读）：稳定性（截断/重试/中止）、健康（降智行为面 + 身份面）、路由（谁应答、钉版对否、卡在哪段）。读不到一律 unknown，不报 clean">证据面</button>'
-            + '</div><div id="wa-sw-out" class="wa-out wa-dim" data-nav-out="1"></div>';
-        })()}
-      </div>
-      </div>
-      <details class="wa-details" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">
-        <summary style="cursor:pointer;opacity:0.75;font-size:12px;">⚙️ 委托履约、线索调查与灾后余波（展开专家面板）</summary>
-      <div class="wa-sec">委托履约（分期交付）</div>
-      <div class="wa-item">
-        <div class="wa-dim">委托是<b>分阶段</b>的：每阶段有独立的交付物、验收规则与报酬。阶段推进<b>必须凭回执</b>（同一回执不得重复用），报酬按已完成阶段结算并经 org.transfer 支付。<b>本模块不写库存</b>——钱走 org 的原始记录。</div>
-        ${(() => {
-          const CM = WA.commission;
-          if (!CM) return '<div class="wa-dim">委托履约未加载</div>';
-          const cr = panelEl.dataset.cmOut || '';
-          const cmOn = (CM.getSettings && CM.getSettings().enabled) ? true : false;
-          return '<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-cm-enabled" type="checkbox" ' + (cmOn ? 'checked' : '') + '/> 启用委托履约</label><label>委托容量 <input type="number" id="wa-cm-capacity" aria-label="委托容量" min="2" max="64" value="' + CM.getSettings().maxContracts + '"/></label></div><div class="wa-row">'
-            + '<input id="wa-cm-title" class="wa-input" aria-label="委托名" placeholder="委托名"/>'
-            + '<input id="wa-cm-principal" class="wa-input wa-mini" aria-label="委托方" placeholder="委托方"/>'
-            + '<input id="wa-cm-agent" class="wa-input wa-mini" aria-label="受托方" placeholder="受托方"/>'
-            + '<input id="wa-cm-stages" class="wa-input" aria-label="阶段" placeholder="阶段（逗号分隔，每段一个交付物）"/>'
-            + '<button class="wa-btn wa-mini" id="wa-cm-create" aria-label="建委托" title="建委托：标题 / 委托方 / 受托方 / 至少一个阶段。四道预检：开关 → 字段 → 阶段数上限 → 容量；有报酬且 org 在场时另检委托方付得起">建委托</button>'
-            + '</div><div class="wa-row">'
-            + '<input id="wa-cm-id" class="wa-input wa-mini" aria-label="委托号" placeholder="委托号"/>'
-            + '<input id="wa-cm-receipt" class="wa-input wa-mini" aria-label="阶段回执" placeholder="阶段回执"/>'
-            + '<button class="wa-btn wa-mini" id="wa-cm-advance" aria-label="推进阶段" title="推进阶段：必须凭回执。同一回执重复使用一律拒收（duplicate-receipt）——「第二次说完成了」不结算第二次">推进阶段</button>'
-            + '<button class="wa-btn wa-mini" id="wa-cm-settle" aria-label="结算" title="结算：按已完成阶段算报酬并经 org.transfer 支付；已结算再报 already-settled。托管余额按已完成部分退回">结算</button>'
-            + '<input id="wa-cm-reason" class="wa-input wa-mini" aria-label="取消原因" placeholder="取消原因（可空）"/>'
-            + '<button class="wa-btn wa-mini" id="wa-cm-cancel" aria-label="取消" title="取消：按已执行阶段结算余额，托管多余部分退回委托方">取消</button>'
-            + '<button class="wa-btn wa-mini" id="wa-cm-view" aria-label="查看" title="查看：逐阶段状态 / 回执 / 已完成时刻 / 报酬与预付">查看</button>'
-            + '<button class="wa-btn wa-mini" id="wa-cm-pending" aria-label="在办清单" title="在办清单：状态为 active 的委托（含当前阶段与总阶段数）">在办</button>'
-            + '</div><div id="wa-cm-out" class="wa-out wa-dim" data-nav-out="1">' + evPendingHtml('commission') + '</div>';
-          // v2.209.0（优化 6）：上面的读数在**渲染期**就贴好了（见 evPendingHtml）——
-          //   跳过来时清单已在场，锚点才可能命中。
-        })()}
-      </div>
-      </div>
-      <div class="wa-sec">线索调查（证据与揭示）</div>
-      <div class="wa-item">
-        <div class="wa-dim">调查链是<b>三段</b>：登记线索 → 取证（凭回执）→ 揭示给某人。揭示前必须先核对证据：verdict 为 <code>verified</code> 或 <code>cannot-judge</code> 才放行——「证据不足」不冒充「真相」。证人能不能接触走 noesis 的知情面原始记录。</div>
-        ${(() => {
-          const IV = WA.investigation;
-          if (!IV) return '<div class="wa-dim">线索调查未加载</div>';
-          const ivr = panelEl.dataset.invOut || '';
-          const ivOn = (IV.getSettings && IV.getSettings().enabled) ? true : false;
-          return '<div class="wa-row"><label class="wa-row"><input id="wa-inv-enabled" type="checkbox" ' + (ivOn ? 'checked' : '') + '/> 启用线索调查</label><label>线索容量 <input type="number" id="wa-inv-capacity" aria-label="线索容量" min="4" max="128" value="' + IV.getSettings().maxClues + '"/></label></div><div class="wa-row">'
-            + '<input id="wa-inv-title" class="wa-input" aria-label="线索名" placeholder="线索名"/>'
-            + '<input id="wa-inv-subject" class="wa-input wa-mini" aria-label="命题" placeholder="针对谁的什么命题"/>'
-            + '<input id="wa-inv-witness" class="wa-input wa-mini" aria-label="证人" placeholder="证人（可空）"/>'
-            + '<button class="wa-btn wa-mini" id="wa-inv-register" aria-label="登记线索" title="登记线索：标题 + 命题。命题在 intel.truthOf 里查不到时**不阻断**——unknown 是合法状态，只是记为未核验，不许冒充已知">登记线索</button>'
-            + '</div><div class="wa-row">'
-            + '<input id="wa-inv-id" class="wa-input wa-mini" aria-label="线索号" placeholder="线索号"/>'
-            + '<input id="wa-inv-person" class="wa-input wa-mini" aria-label="取证者" placeholder="谁去查"/>'
-            + '<input id="wa-inv-receipt" class="wa-input wa-mini" aria-label="取证回执" placeholder="取证回执"/>'
-            + '<button class="wa-btn wa-mini" id="wa-inv-investigate" aria-label="取证" title="取证：凭回执落一条证据（同一回执不得重复用）。线索指定的证人若在 noesis 里接触不到，如实标注可接触性，不静默放行">取证</button>'
-            + '<button class="wa-btn wa-mini" id="wa-inv-check" aria-label="核对证据" title="核对证据：读 intel.truthOf 的事实面与 rowsOf 的认知面，给 verdict（no-evidence / verified / contradicted / cannot-judge）。一条证据都没有时如实报 no-evidence">核对证据</button>'
-            + '<button class="wa-btn wa-mini" id="wa-inv-reveal" aria-label="揭示" title="揭示：把这条线索告诉某人。前置是 verdict 达标（verified / cannot-judge），否则 insufficient-evidence —— 「我猜的」不许走揭示口">揭示</button>'
-            + '<button class="wa-btn wa-mini" id="wa-inv-view" aria-label="查看" title="查看：线索状态 / 地点 / 证人 / 成本 / 证据条数 / 已揭示给谁">查看</button>'
-            + '<button class="wa-btn wa-mini" id="wa-inv-pending" aria-label="在查清单" title="在查清单：discoverable 与 investigating 两态的线索（各带证据条数）">在查</button>'
-            + '</div><div id="wa-inv-out" class="wa-out wa-dim" data-nav-out="1">' + evPendingHtml('investigation') + '</div>';
-          // v2.209.0（优化 6）：上面的读数在**渲染期**就贴好了（见 evPendingHtml）——
-          //   跳过来时清单已在场，锚点才可能命中。
-        })()}
-      </div>
-      <div class="wa-sec">灾后余波（地点创伤与修复）</div>
-      <div class="wa-item">
-        <div class="wa-dim">事件在<b>地点</b>上留下的创伤是独立事实：同一事件只生效一次（duplicate-event），地点必须在场（unknown-place）。修复是<b>投入过程</b>（材料/工期逐步推进），不是一按就干净。</div>
-        ${(() => {
-          const AF = WA.aftermath;
-          if (!AF) return '<div class="wa-dim">灾后余波未加载</div>';
-          const afr = panelEl.dataset.afOut || '';
-          const afOn = (AF.getSettings && AF.getSettings().enabled) ? true : false;
-          return '<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-af-enabled" type="checkbox" ' + (afOn ? 'checked' : '') + '/> 启用灾后余波</label><label>后果容量 <input type="number" id="wa-af-capacity" aria-label="后果容量" min="4" max="128" value="' + AF.getSettings().maxEffects + '"/></label></div><div class="wa-row">'
-            + '<input id="wa-af-place" class="wa-input wa-mini" aria-label="地点" placeholder="地点"/>'
-            + '<input id="wa-af-event" class="wa-input wa-mini" aria-label="事件号" placeholder="事件号"/>'
-            + '<input id="wa-af-type" class="wa-input wa-mini" aria-label="创伤类型" placeholder="创伤类型（damage 等）"/>'
-            + '<input id="wa-af-desc" class="wa-input" aria-label="描述" placeholder="描述"/>'
-            + '<button class="wa-btn wa-mini" id="wa-af-register" aria-label="登记创伤" title="登记创伤：地点 + 事件号 + 类型。同一事件号只生效一次（duplicate-event）；地点查不到一律拒收（unknown-place），不默认放行">登记创伤</button>'
-            + '</div><div class="wa-row">'
-            + '<input id="wa-af-id" class="wa-input wa-mini" aria-label="创伤号" placeholder="创伤号"/>'
-            + '<button class="wa-btn wa-mini" id="wa-af-repair" aria-label="投入修复" title="投入修复：每次推进一份进度（默认 1），累计到 repairTime 才算修好。进度是**过程量**，不是布尔">投入修复</button>'
-            + '<button class="wa-btn wa-mini" id="wa-af-inspect" aria-label="勘查地点" title="勘查地点：该地点的活跃创伤 + 历史创伤计数 + sediment 感知面（只读）。「现在还在」与「曾经有过」分列">勘查地点</button>'
-            + '<button class="wa-btn wa-mini" id="wa-af-active" aria-label="活跃清单" title="活跃清单：状态为 active 的全部创伤（含生效类型与来源事件）">活跃</button>'
-            + '<button class="wa-btn wa-mini" id="wa-af-view" aria-label="查看" title="查看：单条创伤的完整读数（含修复进度 / 修复工期 / 登记与修复时刻）">查看</button>'
-            + '<input id="wa-af-reason" class="wa-input wa-mini" aria-label="撤销原因" placeholder="撤销原因（可空）"/>'
-            + '<button class="wa-btn wa-mini" id="wa-af-cancel" aria-label="撤销" title="撤销：把活跃创伤标成 cancelled 并留时刻。只对 active 生效——已修复的不能被撤销">撤销</button>'
-            + '</div><div id="wa-af-out" class="wa-out wa-dim" data-nav-out="1">' + evPendingHtml('aftermath') + '</div>';
-          // v2.209.0（优化 6）：上面的读数在**渲染期**就贴好了（见 evPendingHtml）——
-          //   跳过来时清单已在场，锚点才可能命中。
-        })()}
-      </div>
-      </div>
-      <div class="wa-sec">运营项目（批准 → 立项 → 拨付）</div>
-      <div class="wa-item">
-        <div class="wa-dim">批准不等于动工：<b>只有 approved 的决策</b>能立成项目，且需 <code>inst.authority</code> 权限预检（查不到 inst 一律拒收，不作默许放行）。拨付走 org 资源原始记录，超预算一律 over-budget。</div>
-        ${(() => {
-          const OP = WA.operations;
-          if (!OP) return '<div class="wa-dim">运营项目未加载</div>';
-          const opr = panelEl.dataset.opsOut || '';
-          const opsOn = (OP.getSettings && OP.getSettings().enabled) ? true : false;
-          return '<div data-omniscient><div class="wa-row"><label class="wa-row"><input id="wa-ops-enabled" type="checkbox" ' + (opsOn ? 'checked' : '') + '/> 启用运营项目</label><label>项目容量 <input type="number" id="wa-ops-capacity" aria-label="项目容量" min="4" max="128" value="' + OP.getSettings().maxProjects + '"/></label></div><div class="wa-row">'
-            + '<input id="wa-ops-decision" class="wa-input wa-mini" aria-label="决策号" placeholder="决策号"/>'
-            + '<input id="wa-ops-org" class="wa-input wa-mini" aria-label="组织号" placeholder="组织号"/>'
-            + '<input id="wa-ops-approver" class="wa-input wa-mini" aria-label="批准人" placeholder="批准人"/>'
-            + '<input id="wa-ops-name" class="wa-input wa-mini" aria-label="项目名" placeholder="项目名"/>'
-            + '<input id="wa-ops-budget" class="wa-input wa-mini" aria-label="预算" placeholder="预算"/>'
-            + '<input id="wa-ops-milestones" class="wa-input" aria-label="里程碑" placeholder="里程碑（逗号分隔）"/>'
-            + '<button class="wa-btn wa-mini" id="wa-ops-enact" aria-label="立项" title="立项：决策须为 approved（否则 not-approved）、组织须在 inst.orgs 里（unknown-org）、批准人须有 canApprove（not-authorized）；再查容量与预算（仅当该组织已注册为 faction 时按资源原始记录查，否则走内部预算跟踪）">立项</button>'
-            + '</div><div class="wa-row">'
-            + '<input id="wa-ops-id" class="wa-input wa-mini" aria-label="项目号" placeholder="项目号"/>'
-            + '<input id="wa-ops-amount" class="wa-input wa-mini" aria-label="拨付额" placeholder="拨付额"/>'
-            + '<input id="wa-ops-item" class="wa-input wa-mini" aria-label="科目" placeholder="科目"/>'
-            + '<button class="wa-btn wa-mini" id="wa-ops-disburse" aria-label="拨付" title="拨付：金额必填且为正；累计不得超预算（over-budget 报出已花/预算/本次申请三个数）；组织在场时另查资源可用性">拨付</button>'
-            + '<input id="wa-ops-cycle" class="wa-input wa-mini" aria-label="结算周期" placeholder="结算周期"/>'
-            + '<button class="wa-btn wa-mini" id="wa-ops-settle" aria-label="周期结算" title="周期结算：周期标签必填，同一周期不重复结算（duplicate-settle）；可选推进一个里程碑">周期结算</button>'
-            + '<input id="wa-ops-from" class="wa-input wa-mini" aria-label="移交人" placeholder="移交人"/>'
-            + '<input id="wa-ops-to" class="wa-input wa-mini" aria-label="接任人" placeholder="接任人"/>'
-            + '<button class="wa-btn wa-mini" id="wa-ops-handover" aria-label="交接" title="交接：移交人必须是当前负责人（not-owner 会报出当前负责人与被试者两个名字），不核对身份就换人等于伪造交接">交接</button>'
-            + '</div><div class="wa-row">'
-            + '<button class="wa-btn wa-mini" id="wa-ops-active" aria-label="在建清单" title="在建清单：status 为 active 的项目（含组织 / 负责人 / 已花 / 预算）">在建</button>'
-            + '<button class="wa-btn wa-mini" id="wa-ops-pending" aria-label="待推进清单" title="待推进清单：里程碑未走完的在建项目（含已完成数与总数）">待推进</button>'
-            + '<button class="wa-btn wa-mini" id="wa-ops-view" aria-label="查看" title="查看：单项目完整读数（决策号 / 组织 / 里程碑逐项 / 周期 / 结算时刻）">查看</button>'
-            + '<button class="wa-btn wa-mini" id="wa-ops-cancel" aria-label="取消" title="取消：只对 active 生效，标成 cancelled 并留关闭时刻">取消</button>'
-            + '</div><div id="wa-ops-out" class="wa-out wa-dim" data-nav-out="1">' + evPendingHtml('operations') + '</div>';
-          // v2.209.0（优化 6）：上面的读数在**渲染期**就贴好了（见 evPendingHtml）——
-          //   跳过来时清单已在场，锚点才可能命中。
-        })()}
-      </div>
-      </details>
-      <div class="wa-sec">声誉四维</div>
-      <div class="wa-item wa-rep-grid">${['authority','common','shadow','circuit'].map(dim => {
-        const labels = {authority:'朝堂',common:'民间',shadow:'江湖',circuit:'商界'};
-        const lv = rep[dim] || '默默无闻';
-        return `<div class="wa-rep-cell"><div class="wa-dim">${labels[dim]}</div><div style="color:${repColor(lv)}">${esc(lv)}</div></div>`;
-      }).join('')}</div>
-
-      <div class="wa-sec">经济气候</div>
-      <div class="wa-item"><span style="color:${ecoColor(eco.climate)}">●</span> <b>${esc(eco.climate || '平稳')}</b>${(eco.signals||[]).length ? `<div class="wa-dim">${eco.signals.slice(0,3).map(sg=>esc(sg)).join(' · ')}</div>` : ''}</div>
-
-      ${enemies.length ? `<div class="wa-sec">仇敌录（${enemies.length}）</div>
-      <div class="wa-list">${enemies.slice(0,4).map(e => `<div class="wa-item"><span class="wa-badge wa-enemy-${e.type}">${e.type==='blood'?'血仇':'怨结'}</span> <b>${esc(e.name)}</b> <span class="wa-dim">${esc(e.status)}</span><div class="wa-dim">${esc(e.reason||'')}</div></div>`).join('')}</div>` : ''}
-
-      ${trends.length ? `<div class="wa-sec">天下大势（${trends.length}）</div>
-      <div class="wa-list">${trends.slice(0,3).map(t => `<div class="wa-item"><b>${esc(t.name)}</b> <span class="wa-badge">${esc(t.scope)}</span><div class="wa-dim">${esc((t.description||'').slice(0,80))}</div></div>`).join('')}</div>` : ''}
-
-      ${winds.length ? `<div class="wa-sec">风声（${winds.length}）</div>
-      <div class="wa-list">${winds.slice(0,4).map(w => `<div class="wa-item">${'🌀'.repeat(Math.min(w.level||1,3))} <b>${esc(w.topic)}</b> <span class="wa-dim">Lv${w.level||1}</span><div class="wa-dim">${esc((w.content||'').slice(0,60))}</div></div>`).join('')}</div>` : ''}
-
-      <div class="wa-sec">远方/近端事件泳道</div>
-      ${(() => {
-        // v2.3.0 块3: 通道开关与掷骰留痕上线——此前只显示 ledger/cooldown，
-        //   「通道被关闭」与「通道开着但一直没掷中」在面板上完全一样（都只是 ledger 在涨）。
-        const hzEn = (WA.horizon && WA.horizon.stat) ? WA.horizon.stat() : null;
-        const badge = k => (hzEn && hzEn.enabled && hzEn.enabled[k] === false) ? ' <span class="wa-badge">关</span>' : '';
-        const lane = (k, label) => {
-          const l = hz[k];
-          if (!l) return label + ' —';
-          return label + badge(k) + ` ledger=${l.ledger} cd=${l.cooldown}${l.pending ? ' ⏳' : ''}`;
-        };
-        // v2.64.0: 掷骰与跳过必须**互斥**显示——此前 rolls 把「通道关闭而跳过」也算成掷过，
-        //   于是用户主动关掉随机事件时，面板那句「掷骰 N 次但零触发」是一句**假话**（它一次都没掷）。
-        //   修好后此处并排显示：掷了几次 / 跳过几次（含关通道），理由按有限分类聚合。
-        const __rk = hzEn && hzEn.reasonKinds && hzEn.reasonKinds.length
-          ? ' · 理由 ' + hzEn.reasonKinds.map(function (k) { return k + '×' + (hzEn.reasons[k] || 0); }).join('/') : '';
-        const tail = hzEn ? `<div class="wa-dim">掷骰 ${hzEn.rolls} 次 · 触发 远${hzEn.distantFired}/近${hzEn.nearFired} · 跳过（关） ${hzEn.skipped}${__rk}${hzEn.lastReason ? ' · 最近：' + esc(hzEn.lastReason) : ''}</div>` : '';
-        return `<div class="wa-item wa-dim">${lane('distant', '远方')}<br>${lane('near', '近端')}${tail}</div>`;
-      })()}
-
-<div class="wa-sec">世界推演</div>
-      ${(() => {
-        // v2.11.0: 运行态/排队态/中止能力接线——`backstage.isRunning` / `pending` / `abort`
-        //   三个导出此前**全库零调用**（真功能断链）：推演是多轮异步任务，运行期间用户既看不到
-        //   「在跑」，也**无法中止**（只能刷新页面），而 AbortController 早就实现在引擎里
-        //   （`abort()` 会 signal 到 `_runInference`，`_start` 里有 `ac.signal.aborted` 判据）。
-        //   代价说明：`_start` 的 finally 里会把 `currentTask` 清空并在有 pending 时自动接续——
-        //   中止后排队项仍会执行，这是既有语义（catch-up），面板如实显示排队原因而不隐藏它。
-        if (!WA.backstage || typeof WA.backstage.isRunning !== 'function') return '<div class="wa-dim">推演引擎不可用</div>';
-        const __bsRun = WA.backstage.isRunning();
-        const __bsPend = (typeof WA.backstage.pending === 'function') ? WA.backstage.pending() : null;
-        return '<div class="wa-item">'
-          + (__bsRun ? '<span class="wa-badge wa-on">运行中</span> 世界推演正在结算（镜头之外的世界仍在继续）'
-                     : '<span class="wa-badge">空闲</span> 世界推演未运行')
-          + (__bsPend ? '<div class="wa-dim">已排队 1 次——当前任务结束后接续（原因：' + esc(__bsPend.reason || 'catch-up') + '）</div>' : '')
-          + (__bsRun ? '<button class="wa-btn wa-mini" id="wa-bs-abort">中止推演</button>' : '')
-          + '</div>';
-      })()}
-
-      <div class="wa-sec">演化事件（${(ev.events||[]).length}）</div>
-      ${(() => {
-        // v2.2.0: 入账留痕——此前推演宣告的事件（events_create）被整条丢弃而面板毫无提示
-        if (!WA.backstage || typeof WA.backstage.applyStat !== 'function') return '';
-        const as = WA.backstage.applyStat();
-        if (!as.eventsCreated && !as.eventsUpdated && !as.eventsLoose) return '<div class="wa-dim">推演事件入账：尚无记录（下次世界推演结算后可见）</div>';
-        return '<div class="wa-dim">推演事件入账：新增 ' + as.eventsCreated + ' · 更新 ' + as.eventsUpdated + ' · 无对应事件 ' + as.eventsLoose + (as.lastAt ? ' · 最近 ' + new Date(as.lastAt).toLocaleTimeString() : '') + '</div>';
-      })()}
-      <div class="wa-list">${(ev.events||[]).slice(-10).reverse().map(e => `<div class="wa-item"><span class="wa-badge">${esc(e.type === 'conflict' ? '冲突' : '进度')}</span> <b>${esc(e.name || e.title || '')}</b> <span class="wa-dim">${esc(e.stage)}${e.stall?' ':''}</span></div>`).join('') || '<div class="wa-empty">暂无</div>'}</div>
-
-      <div class="wa-sec">势力编辑器（结构化手动增删改）</div>
-      ${WA.editorFaction ? `
-        <div class="wa-row"><input id="wa-ef-name" class="wa-input" placeholder="名称"/><input id="wa-ef-scope" class="wa-input wa-w60" placeholder="范围"/></div>
-        <div class="wa-row"><input id="wa-ef-goal" class="wa-input" placeholder="当前目标"/><input id="wa-ef-core" class="wa-input wa-w60" placeholder="核心人物"/></div>
-        <div class="wa-row"><input id="wa-ef-pillars" class="wa-input" placeholder="权力支柱（逗号分隔，≤4字）"/><button class="wa-btn" id="wa-ef-add">新增势力</button></div>
-        <div class="wa-list">${(WA.editorFaction.list(s) || []).map((f, i) => `<div class="wa-item${__efCur === i ? ' wa-editing' : ''}"><b>${esc(f.name)}</b> <span class="wa-badge">${esc(f.status)}</span> <span class="wa-dim">${esc(f.relation)} · ${esc(f.scope||'—')}</span>${__efCur === i ? ' <span class="wa-badge wa-on">编辑中</span>' : ''}
-          <div class="wa-dim">支柱：${esc((f.powerPillars||[]).join('、')||'—')}</div>
-          <button class="wa-btn wa-mini" data-ef-edit="${i}">改状态</button><button class="wa-btn wa-mini" data-ef-copy="${i}">复制</button><button class="wa-btn wa-mini" data-ef-del="${i}">删除</button></div>`).join('') || '<div class="wa-empty">暂无势力</div>'}</div>
-        <div class="wa-dim">声誉总压：${WA.editorFaction.reputationPressure(s).pressure} / ±${WA.editorFaction.reputationPressure(s).cap}</div>` : '<div class="wa-empty">势力编辑器未加载</div>'}
-      <div class="wa-sec">事件编辑器</div>
-      ${WA.editorEvents ? `
-        <div class="wa-row"><input id="wa-ee-name" class="wa-input" placeholder="事件名"/><select id="wa-ee-type" aria-label="事件类型" class="wa-input wa-w60"><option value="conflict">冲突型</option><option value="progress">推进型</option></select><button class="wa-btn" id="wa-ee-add">新增事件</button></div>
-        <div class="wa-list">${(WA.editorEvents.list(s) || []).map((e, i) => `<div class="wa-item${__eeCur === i ? ' wa-editing' : ''}"><b>${esc(e.name)}</b> <span class="wa-badge">${e.type === 'conflict' ? '冲突' : '进度'} Lv.${e.level}</span> <span class="wa-dim">${esc(e.stage)} ${e.stageRound||1}/9</span>${__eeCur === i ? ' <span class="wa-badge wa-on">编辑中</span>' : ''}
-          <button class="wa-btn wa-mini" data-ee-prev="${i}">阶段</button><button class="wa-btn wa-mini" data-ee-next="${i}">阶段▶</button><button class="wa-btn wa-mini" data-ee-del="${i}">删除</button></div>`).join('') || '<div class="wa-empty">暂无事件</div>'}</div>` : '<div class="wa-empty">事件编辑器未加载</div>'}
-      <div class="wa-sec">状态一致性体检</div>
-      <button class="wa-btn" id="wa-inspect-run">立即体检（纯只读）</button>
-      <div id="wa-inspect-out" class="wa-out"></div>
-
-      ${(() => {
-        // v2.35.0: 实体库四类呈现 + 手工 upsert（此前引擎有、面板零入口）
-        const types = (WA.entities && WA.entities.ENTITY_TYPES) || ['organization', 'object', 'ability', 'location'];
-        const labels = (WA.entities && WA.entities.TYPE_LABELS) || { organization: '组织', object: '物品', ability: '能力', location: '地点' };
-        const em = (s.evolution && s.evolution.entityMemory) || {};
-        const blocks = types.map(function (t) {
-          const arr = em[t] || [];
-          const items = arr.slice(-8).reverse().map(function (e) {
-            return '<div class="wa-item"><b>' + esc(e.name) + '</b>' + ((e.aliases && e.aliases.length) ? ' <span class="wa-dim">' + esc(e.aliases.join('/')) + '</span>' : '') + (e.desc ? '<div class="wa-dim">' + esc(String(e.desc).slice(0, 80)) + '</div>' : '') + '</div>';
-          }).join('') || '<div class="wa-empty">暂无</div>';
-          return '<div class="wa-sec">' + esc(labels[t] || t) + '（' + arr.length + '）</div><div class="wa-list">' + items + '</div>';
-        }).join('');
-        const opts = types.map(function (t) { return '<option value="' + t + '">' + esc(labels[t] || t) + '</option>'; }).join('');
-        return '<div class="wa-sec">实体库</div>'
-          + '<div class="wa-row"><select id="wa-ent-type" aria-label="实体类型" class="wa-input wa-w60">' + opts + '</select>'
-          + '<input id="wa-ent-name" class="wa-input" placeholder="名称" maxlength="40"/>'
-          + '<input id="wa-ent-desc" class="wa-input" placeholder="描述（可选）" maxlength="150"/>'
-          + '<button class="wa-btn wa-mini" id="wa-ent-add" title="手工写入实体库（走 entities.upsert）">录入</button></div>'
-          + blocks
-          + '<div id="wa-ent-out" class="wa-out"></div>';
-      })()}
-      ${(() => {
-        // v2.35.0: 重大事件账本呈现（读 ledger.buildLedgerText / evolution.ledger）
-        const txt = (WA.ledger && typeof WA.ledger.buildLedgerText === 'function') ? WA.ledger.buildLedgerText() : '';
-        const n = ((s.evolution && s.evolution.ledger) || []).length;
-        return '<div class="wa-sec">重大事件账本（' + n + ' 轮）</div>'
-          + (txt ? '<div class="wa-item"><pre class="wa-dim" id="wa-ledger-text">' + esc(txt) + '</pre></div>' : '<div class="wa-empty" id="wa-ledger-text">尚无账本——推演一轮后对比存档点才会写入</div>');
-      })()}
-      <div class="wa-sec">章节</div>
-      ${s.chapters.current ? `<div class="wa-item"><b>${esc(s.chapters.current.title)}</b><div class="wa-dim">${esc((s.chapters.current.script || '').slice(0, 150))}</div><button class="wa-btn wa-mini" id="wa-ch-end">结束本章</button></div>`
-        : `<div class="wa-row"><input id="wa-ch-title" class="wa-input" placeholder="章节标题…"/><button class="wa-btn" id="wa-ch-start" title="开启新章节，章节回顾会归入它">开始章节</button></div>`}`;
+    return WA.panelSegPages2.renderPeople();
   }
+  function renderMemory() {
+    if (!__segBind_panelSegPages2()) {
+      return '<div class="wa-dim" id="wa-memory-absent">renderMemory 段体缺席（ui/pages/panel-seg-pages2.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages2.renderMemory();
+  }
+  // <<<OPV2670-PAGES2 END>>>
+
+
+  // <<<OPV2670-PAGES1 BEGIN>>>
+  // v2.670.0（A 方案第二阶段）：本组页面渲染体已按页搬到 ui/pages/panel-seg-pages1.js
+  //   段体（原 1515–3044 行区间内的 2 个函数）逐字未改，只是搬了文件。
+  //   依赖 5 个：VIS_NAMES / __rvwTip / _msTs / esc / navBtn（全部每次渲染前重新注入）。
+  //   缺席时**报读数缺口** —— 返回空串会让「没有内容」与「模块未装载」同形。
+  function __segBind_panelSegPages1() {
+    if (!WA.panelSegPages1 || typeof WA.panelSegPages1.bind !== 'function') return false;
+    WA.panelSegPages1.bind({ VIS_NAMES: VIS_NAMES, __rvwTip: __rvwTip, _msTs: _msTs, esc: esc, navBtn: navBtn, evPendingHtml: evPendingHtml, panelEl: panelEl });
+    return true;
+  }
+  function renderEvents() {
+    if (!__segBind_panelSegPages1()) {
+      return '<div class="wa-dim" id="wa-events-absent">renderEvents 段体缺席（ui/pages/panel-seg-pages1.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages1.renderEvents();
+  }
+  function renderInject() {
+    if (!__segBind_panelSegPages1()) {
+      return '<div class="wa-dim" id="wa-inject-absent">renderInject 段体缺席（ui/pages/panel-seg-pages1.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages1.renderInject();
+  }
+  // <<<OPV2670-PAGES1 END>>>
 
 // ===== v2.33.0（第二十面：能力面 -> 呈现面）=====
   // 设计动机：本仓 66 个产品文件里 30 个零 UI 入口，其中 memory.js（92 方法，全库最大单体）
@@ -2072,976 +887,96 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     return '<button class="wa-btn wa-mini" data-refview="' + esc(key) + '" title="展开该条目引用的原始楼层正文">' + (isOpen ? '收起出处' : '查看出处') + '</button>' + (isOpen ? '<div class="wa-out">' + (txt ? esc(txt) : '（该条目引用的楼层在当前聊天中已找不到）') + '</div>' : '');
   }
 
-  function renderMemory() {
-    const s = WA.store.get();
-    const mem = s.memory || {};
-    const L0 = mem.l0 || [], L1 = mem.l1 || [], L2 = mem.l2 || [], L3 = mem.l3 || [];
-    const facts = mem.facts || [];
-    const fsArr = mem.foreshadows || [];
-    const pf = mem.pmem || [];
-    const chron = s.chronicle || [];
-    const q = __memQ.trim();
-    const hit = function (t) { return !q || String(t == null ? '' : t).indexOf(q) >= 0; };
-    let st = null; try { st = (WA.memory && WA.memory.stats) ? WA.memory.stats() : null; } catch (e) {}
-    const factsOn = facts.filter(function (f) { return f && f.active !== false; }).length;
-    let out = '';
-    // OPV39-01: aggregate-only. decay() advances and persists a memory stage.
-    out += (function () {
-      if (!WA.memoryEntropy || typeof WA.memoryEntropy.view !== 'function')
-        return '<div class="wa-item wa-dim" id="wa-v39-mem-absent">记忆变质：引擎缺席（engines/memory-entropy.js）</div>';
-      let v;
-      try { v = WA.memoryEntropy.view(); }
-      catch (e) { return '<div class="wa-item wa-log-warn" id="wa-v39-mem-unreadable">记忆变质：读不出（读数时抛错）</div>'; }
-      if (!v || v.shapeOk !== true)
-        return '<div class="wa-item wa-log-warn" id="wa-v39-mem-unreadable">记忆变质：读不出（' + esc((v && v.shapeNote) || 'shape-bad') + '）</div>';
-      if (v.enabled !== true)
-        return '<div class="wa-item wa-dim" id="wa-v39-mem-refused">记忆变质：这一轴已关闭，不是「记忆清楚」</div>';
-      const words = v.stageWord || {};
-      const counts = (v.stages || []).map(function (stage) {
-        return (words[stage] || stage) + ' ' + Number((v.byStage || {})[stage] || 0);
-      }).join(' · ');
-      return '<div class="wa-item" id="wa-v39-mem-present"><b>记忆变质</b>：在账 ' + Number(v.count || 0)
-        + ' / ' + Number(v.cap || 0) + ' · ' + esc(counts || '暂无阶段读数')
-        + '<div class="wa-dim">只读聚合；原话是否仍在，以记忆账本为准。</div></div>';
-    })();
 
-    out += '<div class="wa-stat-grid">'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + L0.length + '</div><div class="wa-stat-k">L0 单轮</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + L1.length + '</div><div class="wa-stat-k">L1 阶段</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + L2.length + '</div><div class="wa-stat-k">L2 章节</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + L3.length + '</div><div class="wa-stat-k">L3 长线</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + factsOn + '/' + facts.length + '</div><div class="wa-stat-k">事实 活跃/总</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + fsArr.length + '</div><div class="wa-stat-k">伏笔</div></div>'
-      + '</div>';
-    // ── v2.537.0（C 项 · 记忆分层时间轴）────────────────────────────────────
-    //  问题（现场）：四层记的是**同一段剧情的不同压缩度**，但页面上它们是四个互不相干
-    //   的列表堆叠。玩家看不出「这条 L3 是从哪几条 L1 压出来的」，也看不出时间先后 ——
-    //   于是「记忆分层」这条机制在玩家端等于不存在（只有开发者知道 L0→L1→L2→L3）。
-    //  处置：四层合成**一条**时间轴（按各条自己的落点时间排），轴上方给一行压缩漏斗读数。
-    //  机制仍是数据：块结构交给 WA.schemaView，本函数只做「取数 + 排期」两件事。
-    //  降级：视图层缺席（无头/旧宿主）时整块不渲染 —— 它是**增强面**，不是承载面；
-    //   但绝不静默变成半截：缺席时连标题都不出现（半截比没有更难查）。
-    if (WA.schemaView && typeof WA.schemaView.render === 'function') {
-      const tItems = [];
-      [['L0', L0], ['L1', L1], ['L2', L2], ['L3', L3]].forEach(function (pair) {
-        pair[1].forEach(function (x) {
-          if (!x) return;
-          const body = String((x.s != null ? x.s : x.text) || '');
-          if (!body) return;
-          tItems.push({
-            at: Number(x.t) || 0,
-            title: body.slice(0, 80),
-            badge: pair[0],
-            detail: (x.refs && x.refs.length) ? ('链 ' + x.refs.length + ' 条') : ''
-          });
-        });
-      });
-      // 排序**在 UI 侧**做，不交给渲染器的 sortBy：那边按字段字符串比较，而 `at` 是数字
-      //   （'10' < '9'）—— 交出去会静默排错序，且错得看不出来。渲染器只负责出结构。
-      tItems.sort(function (a, b) { return a.at - b.at; });
-      const shownTl = tItems.slice(-24).map(function (x) {
-        return { at: _msTs(x.at), title: x.title, badge: x.badge, detail: x.detail };
-      });
-      const funnel = 'L0 ' + L0.length + ' → L1 ' + L1.length + ' → L2 ' + L2.length + ' → L3 ' + L3.length;
-      out += WA.schemaView.render({ blocks: [{
-        type: 'collapse', open: true,
-        title: '记忆分层时间轴（' + tItems.length + ' 条 · 图上最近 ' + shownTl.length + ' 条）',
-        children: [
-          { type: 'text', dim: true, text: '四层是同一段剧情的不同压缩度；轴上的点是各条自己的落点时间，按先后排，徽章是该条所在的层。' },
-          { type: 'kv', rows: [
-            { k: '压缩漏斗', v: funnel },
-            { k: '巩固轮次', v: st ? (st.rounds + ' 轮') : '引擎读数缺席（不是 0 轮）' }
-          ] },
-          { type: 'timeline', items: shownTl, empty: '还没有记忆条目 —— 它们会随推演自动生成' }
-        ]
-      }] }, {});
-    }
-    out += '<div class="wa-sec">检索<span class="wa-dim">（过滤下方全部记忆条目）</span></div>'
-      + '<div class="wa-row"><input id="wa-mem-q" class="wa-input" placeholder="搜记忆/facts/伏笔/编年…" value="' + esc(__memQ) + '"/>'
-      + '<button class="wa-btn" id="wa-mem-q-go" title="按关键词过滤下方记忆条目（空则显示全部）">搜</button></div>';
-    if (st) out += '<div class="wa-dim">巩固链：' + st.rounds + ' 轮，最近 ' + st.lastMs + 'ms／均 ' + st.avgMs + 'ms</div>';
-    const LAYER_DEF = [['L0 单轮摘要', L0], ['L1 阶段回顾', L1], ['L2 章节回顾', L2], ['L3 长线沉淀', L3]];
-    LAYER_DEF.forEach(function (pair, li) {
-      const name = pair[0], arr = pair[1];
-      const rows = [];
-      arr.forEach(function (x, i) {
-        const txt = (x && (x.s != null ? x.s : x.text)) || '';
-        if (!hit(txt)) return;
-        const key = 'L' + li + '#' + i;
-        rows.push('<div class="wa-item">' + esc(String(txt)) + ' <span class="wa-dim">' + esc(_msTs(x && x.t)) + '</span> ' + _msRefBadge(x && x.refs)
-          + ' ' + _msRefToggle(key, (x && x.refs) || []) + '</div>');
-      });
-      out += '<div class="wa-sec">' + esc(name) + '（' + arr.length + '）</div>'
-        + '<div class="wa-list">' + (rows.join('') || '<div class="wa-empty">' + (arr.length ? '无匹配' : '尚未生成（随推演自动巩固）') + '</div>') + '</div>';
-    });
-    const fRows = [];
-    facts.forEach(function (f, i) {
-      if (!f) return;
-      if (!hit(f.key) && !hit(f.value)) return;
-      fRows.push('<div class="wa-item"><b>' + esc(f.key) + '</b> = ' + esc(f.value)
-        + ' <span class="wa-badge' + (f.active === false ? '' : ' wa-on') + '">v' + esc(String(f.version || 1)) + (f.active === false ? '停' : '') + '</span>'
-        + ' <span class="wa-dim">' + esc(_msTs(f.at)) + (f.reason ? '｜' + esc(String(f.reason).slice(0, 40)) : '') + '</span>'
-        + ' <button class="wa-btn wa-mini" data-facttoggle="' + i + '" title="启/停用该事实（停用后不再注入正文）">' + (f.active === false ? '启用' : '停用') + '</button>'
-        + '<button class="wa-btn wa-mini" data-factdel="' + i + '" title="删除该事实（可经撤销编辑回滚）">删除</button></div>');
-    });
-    out += '<div class="wa-sec">长期事实（' + factsOn + ' 活跃 / ' + facts.length + ' 总）</div>'
-      + '<div class="wa-list">' + (fRows.join('') || '<div class="wa-empty">' + (facts.length ? '无匹配' : '尚无长期事实') + '</div>') + '</div>'
-      + '<div class="wa-row"><input id="wa-mem-fact-k" class="wa-input" placeholder="事实名（如 王都守卫人数）"/>'
-      + '<input id="wa-mem-fact-v" class="wa-input" placeholder="内容"/></div>'
-      + '<button class="wa-btn" id="wa-mem-fact-add" title="新增一条长期事实（走受控写入，可撤销）">新增事实</button>'
-      + '<button class="wa-btn wa-mini" id="wa-mem-facts-clear" title="清空全部长期事实（入撤销栈，可回滚）" ' + (facts.length ? '' : 'disabled') + '>清空</button>';
-    const FS_ST = { waiting: ['等待', 'wa-vis-hidden'], developing: ['发展中', 'wa-vis-trace'], triggered: ['已触发', 'wa-vis-public'], recycled: ['已回收', 'wa-vis-public'], dropped: ['已放弃', ''] };
-    const sRows = [];
-    fsArr.forEach(function (f, i) {
-      if (!f) return;
-      if (!hit(f.content)) return;
-      const meta = FS_ST[f.status] || [f.status || '?', ''];
-      sRows.push('<div class="wa-item">' + esc(f.content) + ' <span class="wa-badge ' + meta[1] + '">' + esc(meta[0]) + '</span>'
-        + ' <span class="wa-dim">链' + ((f.links || []).length) + '｜' + esc(_msTs(f.at)) + '</span> ' + _msRefBadge(f.refs)
-        + ' <button class="wa-btn wa-mini" data-fsst="' + i + '" title="推进伏笔状态：等待→发展中→已触发→已回收">⏩' + esc(meta[0]) + '</button>'
-        + ' <button class="wa-btn wa-mini" data-fsdrop="' + i + '" title="放弃该伏笔（标记为已放弃，不再参与注入）">弃</button>'
-        + ' <button class="wa-btn wa-mini" data-fsdel="' + i + '" title="删除该伏笔（可经撤销编辑回滚）">删除</button></div>');
-    });
-    out += '<div class="wa-sec">伏笔生命周期（' + fsArr.length + '）</div>'
-      + '<div class="wa-list">' + (sRows.join('') || '<div class="wa-empty">' + (fsArr.length ? '无匹配' : '尚无伏笔') + '</div>') + '</div>';
-    if (pf.length) {
-      const pRows = pf.filter(function (x) { return hit(x && (x.memory || x.text)); }).slice(-20).map(function (x) {
-        return '<div class="wa-item"><b>' + esc((x && x.name) || '?') + '</b> <span class="wa-dim">' + esc(_msTs(x && x.at)) + '</span><div class="wa-dim">' + esc(String((x && (x.memory || x.text)) || '').slice(0, 160)) + '</div></div>';
-      });
-      out += '<div class="wa-sec">个人主观记忆（' + pf.length + '）</div><div class="wa-list">' + (pRows.join('') || '<div class="wa-empty">无匹配</div>') + '</div>';
-    }
-    // v2.209.0（优化 6）：编年史行带**记录锚点** —— 键 `chronicle:<条 id>` 必须与
-    //   chronicle-view 的行身份同源：那边 `ref = clean(c.id, 40) || ('chr:' + rows.length)`
-    //   （没有 id 的老纪事按序号兜底）。这里逐字照抄同一判据，于是「检索跳过来要停的那一条」
-    //   与「本页这一条」是同一个串；对不上时定位如实报 rec-not-rendered，不假装停准了。
-    const cRows = chron.map(function (c, ci) {
-      const ref = String((c && c.id) || '') || ('chr:' + ci);
-      return { c: c, ref: ref };
-    }).filter(function (x) { return hit(x.c && x.c.title) || hit(x.c && x.c.summary); })
-      .slice(-40).reverse().map(function (x) {
-        const c = x.c;
-        return '<div class="wa-item wa-dim"><span data-rec="' + esc('chronicle:' + x.ref) + '">'
-          + esc(c.title || '') + ' — ' + esc(String(c.summary || '').slice(0, 100))
-          + '</span> <span class="wa-dim">' + esc(_msTs(c.at)) + '</span> ' + _msRefBadge(c.refs) + '</div>';
-      });
-    out += '<div class="wa-sec">编年史（' + chron.length + '，示最近 40）</div><div class="wa-list">' + (cRows.join('') || '<div class="wa-empty">' + (chron.length ? '无匹配' : '暂无纪事') + '</div>') + '</div>';
-    out += '<div class="wa-sec">溯源审计<span class="wa-dim">（记忆条目 <-> 原始楼层，现算现验）</span></div>';
-    out += (function () {
-      try {
-        if (!WA.timeline || !WA.timeline.unionRefs || !WA.timeline.auditRefs) return '<div class="wa-empty">溯源引擎未加载</div>';
-        const groups = [];
-        L0.concat(L1, L2, L3).forEach(function (x) { if (x && x.refs) groups.push(x.refs); });
-        fsArr.forEach(function (x) { if (x && x.refs) groups.push(x.refs); });
-        pf.forEach(function (x) { if (x && x.refs) groups.push(x.refs); });
-        chron.forEach(function (x) { if (x && x.refs) groups.push(x.refs); });
-        const merged = WA.timeline.unionRefs(groups);
-        const a = WA.timeline.auditRefs(merged);
-        const n = (a.refs || []).length;
-        if (!n) return '<div class="wa-item wa-dim">全部记忆条目均无溯源引用（尚未记录来源楼层）</div>';
-        return '<div class="wa-item"><b>' + (a.valid ? '全部有效' : '存在失效引用') + '</b>'
-          + '<div class="wa-dim">覆盖楼层 ' + a.startLayer + '-' + a.endLayer + '｜引用 ' + n + ' 处'
-          + (a.changed && a.changed.length ? '｜<span class="wa-log-warn">正文已变 ' + a.changed.length + '</span>' : '')
-          + (a.missing && a.missing.length ? '｜<span class="wa-log-error">楼层缺失 ' + a.missing.length + '</span>' : '') + '</div>'
-          + '<div class="wa-dim">「正文已变」= 记忆入库后该楼层被编辑/重掷，记忆已与正文不同源；「楼层缺失」= 引用指向的楼层已不存在。</div>'
-          + _msRefToggle('ALL', merged) + '</div>';
-      } catch (e) { return '<div class="wa-empty">溯源审计失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    out += '<div id="wa-mem-out" class="wa-out"></div>';
-    return out;
+  // <<<OPV2670-PAGES4 BEGIN>>>
+  // v2.670.0（A 方案第二阶段）：本组页面渲染体已按页搬到 ui/pages/panel-seg-pages4.js
+  //   段体（原 2253–5072 行区间内的 6 个函数）逐字未改，只是搬了文件。
+  //   依赖 4 个：VIS_NAMES / _msTs / esc / todoOwnerOf（全部每次渲染前重新注入）。
+  //   缺席时**报读数缺口** —— 返回空串会让「没有内容」与「模块未装载」同形。
+  function __segBind_panelSegPages4() {
+    if (!WA.panelSegPages4 || typeof WA.panelSegPages4.bind !== 'function') return false;
+    WA.panelSegPages4.bind({ VIS_NAMES: VIS_NAMES, _msTs: _msTs, esc: esc, todoOwnerOf: todoOwnerOf, TODO_DUE_NOTE: TODO_DUE_NOTE, __v38PW: __v38PW, mainWin: mainWin, todoReconLine: todoReconLine, todoSourceLine: todoSourceLine });
+    return true;
   }
-
   function renderEnemies() {
-    const s = WA.store.get();
-    const ev = s.evolution || {};
-    const enemies = ev.enemies || [];
-    const trends = ev.worldTrends || [];
-    const bb = ev.blackbox || {};
-    const actions = bb.secretActions || [];
-    const assets = bb.secretAssets || [];
-    const active = enemies.filter(function (e) { return e && e.status !== '已终结'; });
-    const terminated = enemies.filter(function (e) { return e && e.status === '已终结'; });
-    const activeTrends = trends.filter(function (t) { return t && t.status !== '已结束'; });
-    const ES_BADGE = { '追踪中': 'wa-vis-trace', '策划中': 'wa-vis-public', '执行中': 'wa-on', '已终结': '' };
-    const AT_BADGE = { '有效': 'wa-on', '过期': 'wa-vis-hidden', '暴露': 'wa-vis-trace', '失效': '' };
-    let out = '';
-    out += '<div class="wa-stat-grid">'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + active.length + '</div><div class="wa-stat-k">活跃仇敌</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + terminated.length + '</div><div class="wa-stat-k">已终结</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + activeTrends.length + '</div><div class="wa-stat-k">天下大势</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + assets.length + '</div><div class="wa-stat-k">隐秘资产</div></div>'
-      + '</div>';
-    const aRows = active.map(function (e, i) {
-      const gi = enemies.indexOf(e);
-      return '<div class="wa-item"><b>' + esc(e.name) + '</b> <span class="wa-badge ' + (ES_BADGE[e.status] || '') + '">' + esc(e.status || '?') + '</span>'
-        + ' <span class="wa-dim">' + esc(e.type || 'grudge') + '｜R' + esc(String(e.createdRound || '?')) + '</span>'
-        + (e.reason ? '<div class="wa-dim">' + esc(String(e.reason).slice(0, 120)) + '</div>' : '')
-        + ' <button class="wa-btn wa-mini" data-ensel="' + gi + '" title="推进状态：追踪中→策划中→执行中→已终结">⏩</button></div>';
-    });
-    out += '<div class="wa-sec">活跃仇敌（' + active.length + '）</div>'
-      + '<div class="wa-list">' + (aRows.join('') || '<div class="wa-empty">暂无活跃仇敌（随推演自动产生）</div>') + '</div>';
-    if (terminated.length) {
-      const tRows = terminated.slice(-10).map(function (e) {
-        return '<div class="wa-item wa-dim"><b>' + esc(e.name) + '</b> <span class="wa-badge">已终结</span> R' + esc(String(e.terminatedRound || '?')) + '</div>';
-      });
-      out += '<div class="wa-sec">已终结（' + terminated.length + '，示最近 10）</div><div class="wa-list">' + tRows.join('') + '</div>';
+    if (!__segBind_panelSegPages4()) {
+      return '<div class="wa-dim" id="wa-enemies-absent">renderEnemies 段体缺席（ui/pages/panel-seg-pages4.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    if (activeTrends.length) {
-      const wRows = activeTrends.map(function (t) {
-        return '<div class="wa-item"><b>' + esc(t.name) + '</b> <span class="wa-badge">' + esc(t.status || '持续中') + '</span>'
-          + (t.scope ? ' <span class="wa-dim">' + esc(t.scope) + '</span>' : '')
-          + (t.description ? '<div class="wa-dim">' + esc(String(t.description).slice(0, 100)) + '</div>' : '')
-          + ' <button class="wa-btn wa-mini" data-wtdel="' + trends.indexOf(t) + '" title="结束该大势">止</button></div>';
-      });
-      out += '<div class="wa-sec">天下大势（' + activeTrends.length + '）</div><div class="wa-list">' + wRows.join('') + '</div>';
+    return WA.panelSegPages4.renderEnemies();
+  }
+  function renderDirector() {
+    if (!__segBind_panelSegPages4()) {
+      return '<div class="wa-dim" id="wa-director-absent">renderDirector 段体缺席（ui/pages/panel-seg-pages4.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    if (assets.length) {
-      const sRows = assets.map(function (a) {
-        return '<div class="wa-item"><b>' + esc(a.name) + '</b> <span class="wa-badge ' + (AT_BADGE[a.status] || '') + '">' + esc(a.status || '?') + '</span>'
-          + ' <span class="wa-dim">暴露度 ' + esc(String(a.exposure || 0)) + '%</span></div>';
-      });
-      out += '<div class="wa-sec">隐秘资产（' + assets.length + '）</div><div class="wa-list">' + sRows.join('') + '</div>';
+    return WA.panelSegPages4.renderDirector();
+  }
+  function renderTodoCenter() {
+    if (!__segBind_panelSegPages4()) {
+      return '<div class="wa-dim" id="wa-todocenter-absent">renderTodoCenter 段体缺席（ui/pages/panel-seg-pages4.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    if (actions.length) {
-      const xRows = actions.slice(-8).map(function (a) {
-        return '<div class="wa-item wa-dim">' + esc(String(a.action).slice(0, 80)) + ' <span class="wa-dim">' + esc(String(a.witnesses || '').slice(0, 30)) + '｜' + esc(_msTs(a.at)) + '</span></div>';
-      });
-      out += '<div class="wa-sec">隐秘行动（' + actions.length + '，示最近 8）</div><div class="wa-list">' + xRows.join('') + '</div>';
+    return WA.panelSegPages4.renderTodoCenter();
+  }
+  function renderGraphCenter() {
+    if (!__segBind_panelSegPages4()) {
+      return '<div class="wa-dim" id="wa-graphcenter-absent">renderGraphCenter 段体缺席（ui/pages/panel-seg-pages4.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    out += '<div id="wa-en-out" class="wa-out"></div>';
-    // v2.64.0: 丢弃归因行——本模块的否定式边界全在**丢弃**上，被丢掉的条目当然不落盘，
-    //   于是「上游推了一条没有名字的仇敌 / 一条没有名称的资产」此前在面板上完全不可见
-    //   （只能看到仇敌少了一个，答不出为什么少）。此处只**读** dropStat，如实显示：
-    //   丢弃原因分布 + 实际入账量。两者必须并排——只报丢弃不报入账，用户会以为入账也坏了。
-    if (WA.enemies && typeof WA.enemies.dropStat === 'function') {
-      const __ds = WA.enemies.dropStat();
-      const __dk = (__ds.dropKinds || []).map(function (k) { return k + '×' + __ds.dropped[k]; }).join(' · ');
-      const __ap = __ds.applied || {};
-      out += '<div class="wa-dim">丢弃归因：' + (__dk ? esc(__dk) : '无') + '；入账 仇敌' + (__ap.enemies || 0)
-        + '/行动' + (__ap.actions || 0) + '/资产' + (__ap.assets || 0) + '/大势' + (__ap.trends || 0)
-        + (__ds.lastDropped ? ' · 最近丢弃：' + esc(__ds.lastDropped) : '') + '</div>';
+    return WA.panelSegPages4.renderGraphCenter();
+  }
+  function renderEvidenceBoard() {
+    if (!__segBind_panelSegPages4()) {
+      return '<div class="wa-dim" id="wa-evidenceboard-absent">renderEvidenceBoard 段体缺席（ui/pages/panel-seg-pages4.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    return out;
-}
+    return WA.panelSegPages4.renderEvidenceBoard();
+  }
+  function renderActionDesk() {
+    if (!__segBind_panelSegPages4()) {
+      return '<div class="wa-dim" id="wa-actiondesk-absent">renderActionDesk 段体缺席（ui/pages/panel-seg-pages4.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages4.renderActionDesk();
+  }
+  // <<<OPV2670-PAGES4 END>>>
   // v2.34.0: 平行世界页（主线之外的独立推演：NPC档案/关系网/事件模块 + 推进控制）
+  // <<<OPV2670-PAGES3 BEGIN>>>
+  // v2.670.0（A 方案第二阶段）：本组页面渲染体已按页搬到 ui/pages/panel-seg-pages3.js
+  //   段体（原 2326–4666 行区间内的 5 个函数）逐字未改，只是搬了文件。
+  //   依赖 2 个：__v38XD / esc（全部每次渲染前重新注入）。
+  //   缺席时**报读数缺口** —— 返回空串会让「没有内容」与「模块未装载」同形。
+  function __segBind_panelSegPages3() {
+    if (!WA.panelSegPages3 || typeof WA.panelSegPages3.bind !== 'function') return false;
+    WA.panelSegPages3.bind({ __v38XD: __v38XD, esc: esc, worldCheckupCard: worldCheckupCard });
+    return true;
+  }
   function renderParallelWorld() {
-    const s = WA.store.get();
-    const pw = s.parallelWorld || { clock: '', npcs: [], relations: [], modules: [], round: 0 };
-    const cfg = (WA.parallelWorld && typeof WA.parallelWorld.effectiveSettings === 'function') ? WA.parallelWorld.effectiveSettings() : { enabled: false, autoMode: 'manual', autoInterval: 5, diceEnabled: false, detailLevel: 'normal' };
-    const st = (WA.parallelWorld && typeof WA.parallelWorld.stat === 'function') ? WA.parallelWorld.stat() : { advances: 0, failed: 0 };
-    const npcs = pw.npcs || [];
-    const rels = pw.relations || [];
-    const mods = pw.modules || [];
-    const IMPACTS = (WA.parallelWorld && WA.parallelWorld.IMPACTS) || ['none', 'low', 'mid', 'high', 'critical'];
-    const IL = (WA.parallelWorld && WA.parallelWorld.IMPACT_LABEL) || {};
-    const hot = mods.filter(function (m) { return IMPACTS.indexOf(m.impact_level) >= IMPACTS.indexOf('high'); });
-    let out = '';
-    out += '<div class="wa-stat-grid">'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + npcs.length + '</div><div class="wa-stat-k">平行NPC</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + mods.length + '</div><div class="wa-stat-k">平行事件</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + hot.length + '</div><div class="wa-stat-k">高影响（将注入）</div></div>'
-      + '<div class="wa-stat"><div class="wa-stat-v">' + (pw.round || 0) + '</div><div class="wa-stat-k">推进轮次</div></div>'
-      + '</div>';
-    // 控制区
-    out += '<div class="wa-sec">推演控制</div>'
-      + '<div class="wa-row"><label class="wa-node"><input type="checkbox" id="wa-pw-enable" ' + (cfg.enabled ? 'checked' : '') + '><span class="wa-node-label">启用平行世界</span></label>'
-      + ' <select id="wa-pw-mode" aria-label="推进模式" class="wa-input wa-w60"><option value="manual"' + (cfg.autoMode === 'manual' ? ' selected' : '') + '>手动</option><option value="per_turn"' + (cfg.autoMode === 'per_turn' ? ' selected' : '') + '>每轮推进</option><option value="every_n"' + (cfg.autoMode === 'every_n' ? ' selected' : '') + '>每N轮</option><option value="dice"' + (cfg.autoMode === 'dice' ? ' selected' : '') + '>骰子（1/6）</option></select>'
-      + ' <input type="number" id="wa-pw-int" class="wa-input wa-w60" min="1" max="50" value="' + cfg.autoInterval + '" title="每N轮推进的N" disabled>'
-      + ' <label class="wa-node"><input type="checkbox" id="wa-pw-dice" ' + (cfg.diceEnabled ? 'checked' : '') + '><span class="wa-node-label">骰子</span></label>'
-      + ' <select id="wa-pw-detail" aria-label="推进明细" class="wa-input wa-w60"><option value="brief"' + (cfg.detailLevel === 'brief' ? ' selected' : '') + '>简</option><option value="normal"' + (cfg.detailLevel === 'normal' ? ' selected' : '') + '>中</option><option value="rich"' + (cfg.detailLevel === 'rich' ? ' selected' : '') + '>丰</option></select>'
-      + ' <button class="wa-btn wa-mini" id="wa-pw-save">存</button></div>'
-      + '<div class="wa-row"><button class="wa-btn" id="wa-pw-advance" ' + (cfg.enabled ? '' : 'disabled') + ' title="调用推演器跑一轮（走 inference 通道）">▶ 手动推进一轮</button>'
-      + ' <button class="wa-btn wa-mini" id="wa-pw-prompt" title="预览推进提示词（含六大审查协议）">提示词</button>'
-      + ' <button class="wa-btn wa-mini" id="wa-pw-block" title="预览当前会注入主线的平行世界块">注入块</button></div>'
-      + '<div class="wa-dim">推进 ' + st.advances + ' 次 / 失败 ' + st.failed + ' 次' + (st.lastErr ? ' · 最近失败：' + esc(String(st.lastErr).slice(0, 80)) : '') + '</div>';
-    if (pw.clock) out += '<div class="wa-kv"><span>世界时间锚</span><b>' + esc(pw.clock) + '</b></div>';
-    // NPC 档案
-    const nRows = npcs.slice(-12).reverse().map(function (n) {
-      const gi = npcs.indexOf(n);
-      const kb = Object.keys(n.knowledge || {}).filter(function (k) { return n.knowledge[k]; }).map(function (k) { return k + ':' + String(n.knowledge[k]).slice(0, 30); });
-      return '<div class="wa-item"><b>' + esc(n.name) + '</b> <span class="wa-dim">情绪' + esc(String(n.emotionLevel != null ? n.emotionLevel : '?')) + '/态度' + esc(String(n.attitudeLevel != null ? n.attitudeLevel : '?')) + '</span>'
-        + (n.CURRENT_THOUGHT ? '<div class="wa-dim">想法：' + esc(String(n.CURRENT_THOUGHT).slice(0, 80)) + '</div>' : '')
-        + ((n.SHORT_TERM_GOAL || n.LONG_TERM_GOAL) ? '<div class="wa-dim">目标：' + esc(String(n.SHORT_TERM_GOAL || '').slice(0, 30)) + (n.LONG_TERM_GOAL ? ' → ' + esc(String(n.LONG_TERM_GOAL).slice(0, 30)) : '') + '</div>' : '')
-        + (kb.length ? '<div class="wa-dim">认知：' + esc(kb.join('；').slice(0, 120)) + '</div>' : '')
-        + ' <button class="wa-btn wa-mini" data-pwnrm="' + gi + '" title="移除该NPC档案（连带关系边）">✕</button></div>';
-    });
-    out += '<div class="wa-sec">平行NPC档案（' + npcs.length + '，示最近 12）</div>'
-      + '<div class="wa-list">' + (nRows.join('') || '<div class="wa-empty">暂无档案——手动录入或推进一轮自动生成</div>') + '</div>'
-      + '<div class="wa-row"><input type="text" id="wa-pw-npc-name" class="wa-input" placeholder="NPC姓名" maxlength="24">'
-      + ' <input type="text" id="wa-pw-npc-goal" class="wa-input" placeholder="当前想法/目标（可选）" maxlength="120">'
-      + ' <button class="wa-btn wa-mini" id="wa-pw-npc-add">+ NPC</button></div>';
-    // 关系网
-    if (rels.length) {
-      const rRows = rels.slice(-20).reverse().map(function (r) {
-        return '<div class="wa-item wa-dim">' + esc(r.from) + ' → ' + esc(r.to) + ' <span class="wa-badge">' + esc(r.type || '无') + '</span></div>';
-      });
-      out += '<div class="wa-sec">关系网（' + rels.length + '，示最近 20）</div><div class="wa-list">' + rRows.join('') + '</div>';
+    if (!__segBind_panelSegPages3()) {
+      return '<div class="wa-dim" id="wa-parallelworld-absent">renderParallelWorld 段体缺席（ui/pages/panel-seg-pages3.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    // 事件模块
-    const mRows = mods.slice(-10).reverse().map(function (m) {
-      const gi = mods.indexOf(m);
-      const hotNow = IMPACTS.indexOf(m.impact_level) >= IMPACTS.indexOf('high');
-      return '<div class="wa-item"><b>' + esc(m.title) + '</b> <span class="wa-badge ' + (hotNow ? 'wa-on' : '') + '">' + esc(IL[m.impact_level] || m.impact_level) + (hotNow ? '·注入' : '') + '</span>'
-        + (m.perspective ? ' <span class="wa-dim">[' + esc(m.perspective) + ']</span>' : '')
-        + (m.detail ? '<div class="wa-dim">' + esc(String(m.detail).slice(0, 100)) + '</div>' : '')
-        + ' <button class="wa-btn wa-mini" data-pwmod="' + gi + '" title="丢弃该平行事件">✕</button></div>';
-    });
-    out += '<div class="wa-sec">平行事件（' + mods.length + '，示最近 10）</div>'
-      + '<div class="wa-list">' + (mRows.join('') || '<div class="wa-empty">暂无平行事件（推进一轮生成）</div>') + '</div>';
-    // v2.35.0: 平行世界子树快照（与工具页全量 toolSnapshot 区分：只序列化 parallelWorld 核心，不含 settings）
-    const snaps = (WA.parallelWorld && typeof WA.parallelWorld.listSnapshots === 'function') ? WA.parallelWorld.listSnapshots() : (pw.snapshots || []);
-    const sRows = (snaps || []).slice().reverse().map(function (sp) {
-      return '<div class="wa-item"><b>' + esc(sp.label || sp.id) + '</b> <span class="wa-dim">第' + esc(String(sp.round || 0)) + '轮' + (sp.clock ? ' · ' + esc(sp.clock) : '') + '</span>'
-        + ' <button class="wa-btn wa-mini" data-pwsnap-restore="' + esc(sp.id) + '">恢复</button>'
-        + ' <button class="wa-btn wa-mini" data-pwsnap-drop="' + esc(sp.id) + '">✕</button></div>';
-    }).join('');
-    out += '<div class="wa-sec">平行世界快照（' + (snaps || []).length + '）</div>'
-      + '<div class="wa-row"><input type="text" id="wa-pw-snap-label" class="wa-input" placeholder="快照名（可空=按轮次）" maxlength="40">'
-      + ' <button class="wa-btn wa-mini" id="wa-pw-snap-save" title="保存当前平行世界子树（NPC/关系/事件/时间锚/轮次）">保存快照</button></div>'
-      + '<div class="wa-list">' + (sRows || '<div class="wa-empty">暂无快照</div>') + '</div>';
-    out += '<div id="wa-pw-out" class="wa-out"></div>';
-    // v2.651.0（V38 B6）：平行世界页尾部接「并排对照」一块（本页正是「这边与那边」的所在地）。
-    out += __v38XD();
-    return out;
+    return WA.panelSegPages3.renderParallelWorld();
   }
-  function renderInject() {
-    const vis = (function () { try { return WA.render.getVisibility(); } catch (e) { return {}; } })();
-    const SOURCES = (WA.render && WA.render.SOURCES) || [];
-    const NAMES = VIS_NAMES;   // v2.51.0: 单一真源（此前是本函数内的局部手写表，与导演页各一份）
-    // v2.150.0(RP4): 注入价值三枚控件的当前值。取不到时按模块 DEF 兜底（渲染不因模块缺席而消失：
-    //   控件在场而模块不在 ⇒ 点下去会如实报 module-missing，比「控件凭空不见」可诊断）。
-    const ivCfg = (function () {
-      try { return (WA.injectValue && WA.injectValue.getSettings) ? WA.injectValue.getSettings() : { enabled: true, zeroRefRounds: 3, maxKeys: 12 }; }
-      catch (e) { return { enabled: true, zeroRefRounds: 3, maxKeys: 12 }; }
-    })();
-    let out = '';
-    out += '<div class="wa-sec">本轮注入落地<span class="wa-dim">（世界状态到底进没进最终 prompt）</span></div>';
-    out += (function () {
-      try {
-        if (!WA.injectInspector || !WA.injectInspector.getLastSnapshot) return '<div class="wa-empty">注入自检引擎未加载</div>';
-        const snap = WA.injectInspector.getLastSnapshot();
-        if (!snap) return '<div class="wa-item wa-dim">尚无可讲的注入记录——先推演一轮，再回来看。</div>';
-        const txt = WA.injectInspector.statusText(snap.status, snap.scope);
-        const lv = snap.landed ? 'wa-on' : '';
-        const rows = [];
-        rows.push('<div class="wa-kv"><span>判定</span><b class="wa-badge ' + lv + '">' + esc(txt) + '</b></div>');
-        if (snap.apiType) rows.push('<div class="wa-kv"><span>通道</span><b>' + esc(snap.apiType) + '</b></div>');
-        if (snap.ourIndex != null) rows.push('<div class="wa-kv"><span>命中位置</span><b>' + esc(String(snap.ourIndex)) + '</b></div>');
-        if (snap.ourContentLen != null) rows.push('<div class="wa-kv"><span>注入长度</span><b>' + esc(String(snap.ourContentLen)) + ' 字符</b></div>');
-        if (snap.messageCount != null) rows.push('<div class="wa-kv"><span>消息数</span><b>' + esc(String(snap.messageCount)) + '</b></div>');
-        if (snap.promptLength != null) rows.push('<div class="wa-kv"><span>prompt 长度</span><b>' + esc(String(snap.promptLength)) + '</b></div>');
-        rows.push('<div class="wa-kv"><span>时间</span><b>' + esc(_msTs(snap.at)) + '</b></div>');
-        return '<div class="wa-item">' + rows.join('') + '</div>';
-      } catch (e) { return '<div class="wa-empty">读取注入快照失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    // v2.591.0（R266 / NAR-1）：引导弧窗口。**只读**这一格 —— 弧定义由 plan() 写入（作者侧），
-    //   面板这里只回答「这一刻窗口里有哪几拍、出窗几拍、为什么是空」。
-    //   与「信息暗礁 / 伏笔配给」的分工：那两条管埋与回收，这一条管**在场窗口**。
-    out += '<div class="wa-sec">引导弧<span class="wa-dim">（多拍长线：只说窗口内该在场的拍，出窗即退场）</span></div>';
-    out += (function () {
-      const G = WA.arcGuideBridge;
-      if (!G || typeof G.view !== 'function') {
-        return '<div class="wa-item" id="wa-inj-arc-absent"><b>引导弧</b>：引擎缺席'
-          + '（<code>engines/arc-guide-bridge.js</code> 未装载）—— 这不是「没有弧」，是未能读取的项目</div>';
-      }
-      let v = null;
-      try { v = G.view({}); } catch (e) { v = null; }
-      if (!v || v.ok !== true) {
-        return '<div class="wa-item" id="wa-inj-arc-absent"><b>引导弧</b>：读不出来'
-          + '（' + esc(String((v && v.why) || 'read-threw')) + '）—— 不拿空账冒充</div>';
-      }
-      let line = '';
-      try { line = G.summaryText(v); } catch (e) { line = ''; }
-      return '<div class="wa-item">' + esc(line) + '</div>'
-        + (v.rows.length ? '<div class="wa-dim">' + v.rows.map(function (r) {
-            return '· ' + esc(String(r.id)) + '　深度 ' + esc(String(r.depth))
-              + '　在场 ' + esc(String(r.active === null ? '—' : r.active))
-              + '　窗口 ' + esc(String(r.inject.length)) + ' 拍'
-              + (r.expired ? '　出窗 ' + esc(String(r.expired)) : '')
-              + (r.why ? '　' + esc(String(r.why)) : '');
-          }).join('<br/>') + '</div>' : '')
-        + '<div class="wa-row"><button class="wa-btn" id="wa-inj-arc" title="引导弧诊断：每弧的深度 / 在场拍 / 窗口内拍数 / 出窗拍数 / 未到拍 / 为什么是空 + 关键词登记（原始记录 arcGuideBridge.diagnose()）—— 只读，不改弧定义">引导弧诊断</button></div>'
-        + '<div id="wa-inj-arc-out" class="wa-out"></div>';
-    })();
-    out += '<div class="wa-sec">注入预算裁决</div>';
-    out += (function () {
-      try {
-        const li = (WA.store.get().lastInjection) || null;
-        if (!li) return '<div class="wa-item wa-dim">尚未发生注入；推演一轮后此处显示预算用量与折叠/丢弃明细。</div>';
-        // v2.301.0（EXV11-5）：注入双面视图 —— 主路径（li.len / li.hosted.ok）与宿主槽位
-        //   （li.hosted.chars / li.hosted.key）并排；差异红标。同源读存档快照，不重算、纯只读。
-        const hd = li.hosted || null;
-        const dual = (li.len != null || hd)
-          ? '<div class="wa-item"><b>双面对照</b>'
-            + '<div class="wa-kv"><span>主路径长度</span><b>' + esc(String(li.len == null ? '?' : li.len)) + '</b></div>'
-            + (hd
-              ? '<div class="wa-kv"><span>宿主槽位</span><b>' + esc(hd.key || '?') + ' · ' + esc(String(hd.chars == null ? '?' : hd.chars)) + ' 字符 · ' + (hd.ok ? '送达' : '未送达') + '</b></div>'
-                + ((hd.chars != null && li.len != null && hd.chars !== li.len)
-                  ? '<div class="wa-log-warn">⚠ 差异：主路径 ' + esc(String(li.len)) + ' ≠ 宿主实收 ' + esc(String(hd.chars)) + '（可能原因：宿主二次裁剪 / 通道二次编码——见 inject-inspector）</div>'
-                  : '<div class="wa-dim">两路一致（长度原始记录 li.len === hosted.chars）</div>')
-              : '<div class="wa-dim">宿主槽位无记录（未走 setExtensionPrompt 通道，或宿主不支持）</div>')
-            + '</div>'
-          : '';
-        // v2.301.0（EXV11-6）：快照对照 —— buildWorldSnapshot 原样展示 + 折叠/丢弃明细。
-        //   逐字等于引擎产出（不二次加工）；三态标记可见（state 属性在壳上）。
-        const rawSnap = (WA.render && typeof WA.render.buildWorldSnapshot === 'function')
-          ? (function () { try { return WA.render.buildWorldSnapshot(); } catch (e) { return null; } })() : null;
-        const snapView = '<div class="wa-item"><b>世界快照查看器</b>（逐字原样）'
-          + (rawSnap !== null
-            ? '<div class="wa-dim">三态标记：见快照壳 state 属性（snapshotState 同源同刻）</div>'
-              + '<pre style="white-space:pre-wrap;max-height:200px;overflow:auto;font-size:11px">' + esc(String(rawSnap)) + '</pre>'
-            : '<div class="wa-dim">快照读不出（buildWorldSnapshot 缺席或抛错）——如实报，不编造</div>')
-          + '</div>';
-        if (!li.budget) return dual + snapView + '<div class="wa-item wa-dim">上次注入未受预算约束（预算=0 不限，或无可裁项）。</div>';
-        const b = li.budget;
-        let h = dual + snapView + '<div class="wa-item"><b>' + esc(b.used + '/' + b.cap + 't') + '</b>'
-          + '<div class="wa-kv"><span>预算来源</span><b>' + esc(b.source || '?') + (b.contextSize ? '（上下文 ' + esc(String(b.contextSize)) + '）' : '') + '</b></div>'
-          + '<div class="wa-kv"><span>保留项</span><b>' + esc(String(b.keptCount == null ? '?' : b.keptCount)) + '</b></div>'
-          + (b.overBudget ? '<div class="wa-dim wa-log-warn">超出预算（pinned 保底项不可裁）</div>' : '');
-        // v2.261.0（V6 OPV6-6）：**余量行**。修前这段只报 `used/cap` 两个数，
-        //   「还剩多少」要读者自己做减法，「算不算饱和」更是无从判断——而现场实测
-        //   长局额度只用 43%，玩家的真实问题不是「额度不够」而是「机制没开够」。
-        //   本行把余量、占比、可再开几个源、以及一句建议直接说出来。
-        //   走 `injectBudget.budgetView`（与诊断包、backstage 同一判据）。
-        const bh = (WA.injectBudget && typeof WA.injectBudget.budgetView === 'function')
-          ? WA.injectBudget.budgetView(b) : null;
-        if (bh) {
-          h += '<div class="wa-kv"><span>余量</span><b>' + esc(String(bh.remain)) + 't'
-            + '（' + esc(String(bh.freePct)) + '%）'
-            + (bh.spareSources != null ? '<span class="wa-dim"> · 可再开 ' + esc(String(bh.spareSources)) + ' 个源</span>' : '')
-            + '</b></div>';
-          if (bh.modeText) h += '<div class="wa-dim">' + esc(bh.modeText) + '</div>';
-          if (bh.saturated && !bh.overBudget) h += '<div class="wa-dim wa-log-warn">额度已饱和：余量小到再放不下最小可保项</div>';
-          if (bh.advice) h += '<div class="wa-dim">' + esc(bh.advice) + '</div>';
-          if (bh.derived) h += '<div class="wa-dim">余量按快照现算（非裁决当时所记）</div>';
-        }
-        if ((b.folded || []).length) h += '<div class="wa-dim">折叠 ' + (b.folded || []).map(function (f) { return esc(f.source) + '(' + esc(f.reason || '') + ')'; }).join('、') + '</div>';
-        // 裁决快照只读：正文见证由裁决当场落账（wasPreview / nowPreview），读面不重跑 plan()。
-        if ((b.folded || []).length) h += '<details class="wa-item"><summary>逐项折叠对照（裁决时记录）</summary>'
-          + b.folded.map(function (f) {
-            const was = (f.wasPreview == null) ? null : String(f.wasPreview);
-            const now = (f.nowPreview == null) ? null : String(f.nowPreview);
-            return '<div class="wa-kv"><span>' + esc(String(f.source || '未命名')) + '</span><b>'
-              + esc(String(f.from == null ? '未记录' : f.from)) + ' → '
-              + esc(String(f.to == null ? '未记录' : f.to)) + ' token</b></div>'
-              + '<div class="wa-dim">原因：' + esc(String(f.reason || '未记录')) + '</div>'
-              + (was == null
-                ? '<div class="wa-dim">折叠前正文：未记录（该轮未落账，不拿当前快照冒充）</div>'
-                : '<div class="wa-dim">折叠前（' + esc(String(f.wasChars == null ? '?' : f.wasChars)) + ' 字符，前 240 字）：' + esc(was) + '</div>')
-              + (now == null
-                ? '<div class="wa-dim">折叠后正文：未记录</div>'
-                : '<div class="wa-dim">折叠后（' + esc(String(f.nowChars == null ? '?' : f.nowChars)) + ' 字符，前 240 字）：' + esc(now) + '</div>');
-          }).join('') + '</details>';
-        if ((b.dropped || []).length) h += '<div class="wa-dim wa-log-warn">丢弃 ' + (b.dropped || []).map(function (f) { return esc(f.source) + '(' + esc(f.reason || '') + ')' + (f.tokens ? ' ' + esc(String(f.tokens)) + 't' : ''); }).join('、') + '</div>';
-        h += '</div>';
-        // v2.88.0 O1：成本账（`injectBudget.costView` 的真消费方）。
-        //   本轮之前「注入花了多少毫秒」在面板上无处可见——用户只看得见 token 花在谁身上，
-        //   看不见时间花在谁身上。两笔账必须并排才叫透明。
-        //   「一个引擎源都没量到」不写成「很快」：那说明成本面根本没工作。
-        const cv = (WA.injectBudget && WA.injectBudget.costView) ? WA.injectBudget.costView(b.cost) : null;
-        if (cv && cv.planned && cv.measured) {
-          const bits = ['耗时 ' + cv.totalMs + 'ms', cv.measured + ' 源'];
-          if (cv.subTick) bits.push(cv.subTick + ' 源低于 1ms');
-          if (cv.slowest) bits.push('最慢 ' + cv.slowest.source + ' ' + cv.slowest.ms + 'ms');
-          h += '<div class="wa-dim">' + esc(bits.join('｜')) + '</div>';
-          const accs = Object.keys(cv.accounts || {}).map(function (k) { return { k: k, v: cv.accounts[k] }; })
-            .filter(function (x) { return x.v.measured; }).sort(function (a, c) { return c.v.ms - a.v.ms; });
-          if (accs.length) {
-            h += '<div class="wa-dim">科目 ' + accs.map(function (x) { return esc(x.k + ' ' + x.v.ms + 'ms/' + x.v.measured); }).join('｜') + '</div>';
-          }
-          if ((cv.unclassified || []).length) {
-            h += '<div class="wa-dim wa-log-warn">科目表缺登记：' + cv.unclassified.map(function (x) { return esc(x); }).join('、') + '</div>';
-          }
-        } else if (cv && cv.planned) {
-          h += '<div class="wa-dim">本轮无引擎源可计（' + cv.unmeasuredCount + ' 项非计量）</div>';
-        }
-        // v2.123.0 P3：**局部重算观测面**（`injectBudget.incrementalCost` 的真消费方）。
-        //   成本账答的是「这一轮的时间花在谁身上」，它答不出「这轮有几个源是白跑的」——
-        //   而「跳过」这个读数此前在库里根本不存在（全部源每轮重建，跳过与否无从判定）。
-        //   本块只报本账自己看得见的那一半：
-        //     · 真算过哪些源 —— 取自**现场耗时台账**（唯一引擎调用出口落表，46 处调用点全覆盖）；
-        //     · 跳过了哪些源 —— 源面求差（`known − touched`）；
-        //     · 世界哪几个顶层键本轮变脏 —— 键级指纹对上次采样比对。
-        //   **复用读数缺席就如实说缺席**（`reuseKind:'absent'`）：那条读数要真跑四个面
-        //   （含重量级诊断采集），它的家是「增量面」按钮 —— 面板不拿空数组冒充「一次都没复用」。
-        const rc = li.recalc || null;
-        if (rc) {
-          h += '<div class="wa-kv"><span>局部重算</span><b>重算 ' + esc(String(rc.touchedCount)) + ' 源 / 跳过 '
-            + esc(String(rc.untouchedCount)) + ' 源<span class="wa-dim">（源面 ' + esc(String(rc.knownCount)) + '）</span></b></div>';
-          const dk = rc.dirtyKeys || [];
-          const reuseTxt = (rc.reuseKind === 'reported')
-            ? '复用 ' + (rc.reused || []).length + ' / 重算 ' + (rc.recomputed || []).length
-            : '缺席（须真跑四面的读数走「增量面」按钮，不挂进每轮注入链）';
-          h += '<div class="wa-dim">脏键 ' + (dk.length ? esc(dk.join('、')) : '无')
-            + '（' + esc(rc.dirtyKind || '?') + (rc.rev != null ? '，rev ' + esc(String(rc.rev)) : '') + '）'
-            + '｜复用读数 ' + (((!rc.reuseKind || rc.reuseKind === 'absent')) ? esc(reuseTxt) : reuseTxt)
-            + (rc.unrecognized && rc.unrecognized.length ? '｜未识别源 ' + esc(rc.unrecognized.join('、')) : '')
-            + '</div>';
-        }
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取预算快照失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    out += '<div class="wa-sec">结构汇流选材 · 结构选材诊断</div>';
-    if(WA.injectCollector){const cfg=WA.injectCollector.getSettings();out+='<label><input id="wa-collector-enabled" type="checkbox" '+(cfg.enabled?'checked':'')+'/>启用结构汇流选材</label><label>选材 token 上限（估算，0 不限） <input id="wa-collector-tokens" type="number" min="0" max="12000" value="'+cfg.maxTokens+'"/></label>';}
-    if(WA.injectCollector){const cd=WA.injectCollector.diagnose(),cs=WA.injectCollector.stat();out+='<div class="wa-dim">'+esc(cd.status)+' · 候选 '+esc(String(cs.candidateCount||0))+' · 已选 '+esc(String(cs.selected))+' · '+esc(String(cs.tokens||0))+' tokens（估算）'+(cd.faults.length?' · '+esc(JSON.stringify(cd.faults)):'')+'</div>';}
-    out += '<div class="wa-sec">公开世界变化摘要 · 本轮世界变化</div>';
-    if(WA.worldChanges)out+='<label><input id="wa-changes-enabled" type="checkbox" '+(WA.worldChanges.getSettings().enabled?'checked':'')+'/>启用公开世界变化摘要</label>';
-    if(WA.worldChanges)out+='<div class="wa-item">'+esc(WA.worldChanges.view().text)+'</div>';
-    if (WA.realityEngine) {
-      const cfg = WA.realityEngine.getSettings();
-      const opt = (value, label, current) => '<option value="' + value + '"' + (value === current ? ' selected' : '') + '>' + label + '</option>';
-      out += '<div class="wa-sec">事件真实性提示（真实引擎）</div><label><input id="wa-reality-enabled" type="checkbox" ' + (cfg.enabled ? 'checked' : '') + '>启用事件真实性提示</label>'
-        + '<label>模式 <select id="wa-reality-mode">' + opt('world', '随世界观', cfg.mode) + opt('manual', '手动', cfg.mode) + '</select></label>'
-        + '<label>手动反馈 <select id="wa-reality-detail"' + (cfg.mode === 'manual' ? '' : ' disabled') + '>'
-        + opt('light', '精简', cfg.detail) + opt('standard', '标准', cfg.detail) + opt('detailed', '详细', cfg.detail) + '</select></label>'
-        + '<div class="wa-dim">只提示续写取证；不会替角色作答或执行事件。</div><div id="wa-reality-msg" role="status"></div>';
+  function renderOffline() {
+    if (!__segBind_panelSegPages3()) {
+      return '<div class="wa-dim" id="wa-offline-absent">renderOffline 段体缺席（ui/pages/panel-seg-pages3.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
     }
-    out += '<div class="wa-sec">逐源共享预算看板</div>';
-    out += (function(){
-       const li=WA.store.get().lastInjection,v=li&&li.volume;
-       if(!v)return '<div class="wa-dim">尚无本轮体积账；先发生一次注入。</div>';
-       const budget=li.budget,cap=v.totalCap;
-       const head='<div class="wa-dim">已用 '+esc(String(v.tokens))+' tokens / '+(cap?esc(String(cap))+'（'+Math.round(v.tokens/cap*100)+'%）':'不限额')+'；各源共享同一池，无独立额度。</div>';
-       return '<div id="wa-budget-source-board">'+head+(v.rows||[]).map(row=>{
-         const folded=(budget&&budget.folded||[]).filter(x=>x.source===row.source).length;
-         const dropped=(budget&&budget.dropped||[]).filter(x=>x.source===row.source).length;
-         return '<div class="wa-kv"><span>'+esc(row.source)+'</span><b>'+esc(String(row.tokens))+' tokens · 折叠 '+folded+' · 丢弃 '+dropped+'</b></div>';
-       }).join('')+'</div>';
-     })();
-    // ── v2.616.0（RTL-3）：注入体检 ────────────────────────────────────────
-    // 为什么单开这一节：上面的「逐源看板」只报**绝对 token**，而「谁在吃预算」看的是
-    //   **占比**。绝对数要心算，占比一眼就看见 —— 这正是 `injectBudget.volumeView()`
-    //   已经在算 `chars/tokens/items` 却没有任何界面读它的原因（dataOnly 之一）。
-    // 零消耗：全部取自已落账的 `lastInjection.volume`，不重跑任何引擎、不发一次请求。
-    out += '<div class="wa-sec">注入体检<span class="wa-dim">（零消耗：只读已落账的本轮体积，不重算）</span></div>';
-    out += (function () {
-      try {
-        const li = (WA.store && WA.store.get) ? WA.store.get().lastInjection : null;
-        const v = li && li.volume;
-        if (!v) return '<div class="wa-item wa-dim">尚无本轮体积账 —— 发生一次注入后此处按占比排序。</div>';
-        const rows = Array.isArray(v.rows) ? v.rows.slice() : [];
-        if (!rows.length) return '<div class="wa-item wa-dim">本轮体积账里没有任何源（注入链未构造出可计量的块）。</div>';
-        const total = rows.reduce(function (n, r) { return n + (Number(r.tokens) || 0); }, 0) || 1;
-        // 按 token 降序：谁在吃预算，第一行就是答案。
-        rows.sort(function (x, y) { return (Number(y.tokens) || 0) - (Number(x.tokens) || 0); });
-        let h = '';
-        h += '<div class="wa-dim">共 ' + esc(String(rows.length)) + ' 源 · 合计 ' + esc(String(total)) + ' tokens'
-          + (v.totalCap ? ' · 占用 ' + Math.round(total / v.totalCap * 100) + '%' : ' · 不限额') + '</div>';
-        h += rows.map(function (r) {
-          const pct = Math.round((Number(r.tokens) || 0) / total * 100);
-          // 条形用 CSS 宽度画，不依赖任何图表库（本仓零前端依赖）。
-          const bar = '<span style="display:inline-block;height:6px;width:' + Math.max(1, pct) + '%;'
-            + 'background:var(--wa-accent,#7aa2f7);border-radius:3px;vertical-align:middle"></span>';
-          const over = r.over ? ' <b class="wa-log-warn">超</b>' : '';
-          return '<div class="wa-kv"><span>' + esc(r.source) + over + '</span>'
-            + '<b>' + esc(String(r.tokens)) + 't · ' + pct + '%</b></div>'
-            + '<div style="margin:-2px 0 6px">' + bar + '</div>';
-        }).join('');
-        // 体积 Top5 单列：与上面的占比排序不同 —— 占比回答「谁吃得多」，Top5 回答
-        //   「最该动的五块是哪五块」。两者在源数多时并不重合（长尾占比小但单项大）。
-        const top = rows.slice(0, 5);
-        h += '<div class="wa-dim" style="margin-top:6px">体积前 ' + top.length + ' 大区块：'
-          + top.map(function (r) { return esc(r.source) + '(' + esc(String(r.chars)) + '字)'; }).join('、') + '</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取注入体检失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    // ── v2.616.0（RVW-3）：生成前审稿台 ──────────────────────────────────
-    // 为什么面板上必须有这一节（否则引擎就是死模块）：`directorReview` 的四态是
-    //   **人工决定**，没有面板就没有人能按下那四个按钮 —— 那等于把「暂存 + 显式放行」
-    //   退化成一个永远不放行的黑洞（稿件进得去、出不来），比不做还糟。
-    //   与注入体检同址：两者都在回答「这一轮世界状态对模型说了什么」。
-    // 非阻塞的口径在这里也要说清：按钮只改状态、不触发任何生成，也不 await 宿主。
-    out += '<div class="wa-sec">生成前审稿台<span class="wa-dim">（非阻塞：放行后**下一轮**才生效，绝不卡住生成）</span></div>';
-    out += (function () {
-      try {
-        const DR = WA.directorReview;
-        if (!DR) return '<div class="wa-item wa-dim">审稿台模块未装载（旧加载序 / 加载失败）——此节不伪造在跑。</div>';
-        const cfg = DR.getSettings();
-        const pd = DR.pending();
-        const st = DR.stat();
-        let h = '';
-        h += '<label><input id="wa-rvw-enabled" type="checkbox" ' + (cfg.enabled ? 'checked' : '') + '/>'
-          + '启用审稿台<span class="wa-dim">（关着时拦截器照常每轮自动注入，逐字节与旧版一致）</span></label>';
-        h += '<label>待审稿最多跨几轮仍有效 <input id="wa-rvw-maxage" type="number" min="0" max="9" value="'
-          + esc(String(cfg.maxAgeRounds)) + '"/><span class="wa-dim">（超龄即弃，如实报 stale——不拿旧稿冒充本轮已审）</span></label>';
-        if (!cfg.enabled) {
-          h += '<div class="wa-item wa-dim">审稿台关着：没有待审稿件，生成链路一步都没被拦。</div>';
-        } else if (!pd.ok) {
-          h += '<div class="wa-item wa-dim">暂无待审稿件（拦截器合成后会在此出现）。</div>';
-        } else {
-          h += '<div class="wa-item"><b>待审 ' + esc(String(pd.blocks.length)) + ' 块 · 第 '
-            + esc(String(pd.round)) + ' 轮 · ' + (pd.approved ? '已放行（下一轮取走）' : '**未放行**（本轮不会注入）') + '</b>'
-            + (pd.age ? '<span class="wa-dim"> · 已跨 ' + esc(String(pd.age)) + ' 轮</span>' : '') + '</div>';
-          h += pd.blocks.map(function (b) {
-            return '<div class="wa-kv"><span>' + esc(b.source) + '</span><b>' + esc(String(b.chars)) + ' 字</b></div>';
-          }).join('');
-          h += '<div class="wa-row">'
-            + '<button class="wa-btn" data-rvw-act="approve" title="放行：标记为已批准，**下一轮**拦截器取走并注入。当下这一轮不注入——这是非阻塞的代价，也是它不卡生成的原因">放行</button>'
-            + '<button class="wa-btn" data-rvw-act="rerun" title="重排：丢弃当前稿件，下一轮重新合成。适用于「这份排期不对，别将就」">重排</button>'
-            + '<button class="wa-btn" data-rvw-act="skip" title="跳过：这一轮不注入也不保留稿件。只影响这一轮，不改开关">跳过</button>'
-            + '<button class="wa-btn" data-rvw-act="abort" title="中止：清空待审并**关闭审稿模式**，回到每轮自动注入（这是唯一的退出通道，不是「再来一次」）">中止</button>'
-            + '</div>';
-        }
-        h += '<div class="wa-dim">暂存 ' + esc(String(st.stages)) + ' · 取走 ' + esc(String(st.consumes))
-          + ' · 放行 ' + esc(String(st.approves)) + ' · 重排 ' + esc(String(st.reruns))
-          + ' · 跳过 ' + esc(String(st.skips)) + ' · 中止 ' + esc(String(st.aborts))
-          + ' · 超龄丢弃 ' + esc(String(st.stale)) + ' · 覆盖 ' + esc(String(st.overwritten))
-          + ' · 拒收 ' + esc(String(st.refused))
-          + (Object.keys(st.faults || {}).length ? ' · <b class="wa-log-warn">故障 ' + esc(JSON.stringify(st.faults)) + '</b>' : '')
-          + '</div>';
-        // v2.616.0（RVW-4）：上一次按下的回执（原样，含拒收码）。读一次就清 ——
-        //   留着会让界面上一直挂一条「上次按过什么」，与「当前待审状态」混在一起读不清。
-        if (__rvwTip) { h += '<div class="wa-item"><b>' + esc(__rvwTip) + '</b></div>'; __rvwTip = ''; }
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取审稿台失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    out += '<div class="wa-sec">槽位落地<span class="wa-dim">（剧情约束类注入的独立分槽）</span></div>';
-    out += (function () {
-      try {
-        const li = (WA.store.get().lastInjection) || null;
-        const slots = li && li.slots;
-        const errs = li && li.slotErrors;
-        let h = '';
-        // v2.48.0: 「没有槽位快照」不再等同于「全部并入主块」。部分失败轮（旧版写不出快照，
-        //   新版才修）与「压根没启用路由」是两回事：前者有失败、有回退、有幽灵注入风险，
-        //   面板却照旧宣称「全部并入主块」——用户据此以为一切正常。有失败就必须明说现场缺失。
-        if (!slots || !slots.count) {
-          if (errs && errs.length) {
-            h += '<div class="wa-item wa-log-error"><b>槽位路由部分失败且未留快照</b>'
-              + '<div class="wa-dim">失败的 ' + esc(String(errs.length)) + ' 路已回退主块；'
-              + '本轮哪些真落地、哪些未落地无法回答（旧版「计划=落地才写快照」导致的证据缺失）。'
-              + '受影响：' + errs.map(function (e) { return esc((e && e.slot) || '?'); }).join('、') + '</div></div>';
-          } else {
-            h += '<div class="wa-item wa-dim">上次注入无独立槽位（全部并入主块）</div>';
-          }
-        }
-        else {
-          // v2.48.0: 三数必须同时在场——「计划 N / 落地 M / 失败 N-M」。
-          //   此前只显示计划数，用户无法判断这一轮到底有没有槽位被回退（部分成功被当成整体成功）。
-          const landedN = Array.isArray(slots.landed) ? slots.landed.length : null;
-          const failedN = Array.isArray(slots.failed) ? slots.failed.length : null;
-          h += '<div class="wa-item"><b>' + esc(String(slots.count)) + ' 路槽位</b>｜合计 ' + esc(String(slots.totalChars || 0)) + ' 字符';
-          if (landedN !== null || failedN !== null) {
-            h += '｜<span class="' + ((failedN && failedN > 0) ? 'wa-log-warn' : 'wa-dim') + '">落地 '
-              + esc(String(landedN === null ? (slots.applied || 0) : landedN)) + ' / 失败 '
-              + esc(String(failedN === null ? Math.max(0, slots.count - (slots.applied || 0)) : failedN)) + '</span>';
-          }
-          h += '<div class="wa-dim">' + ((slots.keys || []).map(function (k) { return esc(k); }).join('、') || '—') + '</div>';
-          if (Array.isArray(slots.landed) && slots.landed.length && slots.landed.length !== (slots.keys || []).length) {
-            h += '<div class="wa-dim">真落地：' + slots.landed.map(function (k) { return esc(k); }).join('、') + '</div>';
-            const fellBack = (slots.keys || []).filter(function (k) { return slots.landed.indexOf(k) < 0; });
-            if (fellBack.length) h += '<div class="wa-dim wa-log-warn">已回退主块（不重复注入）：' + fellBack.map(function (k) { return esc(k); }).join('、') + '</div>';
-          }
-          // v2.47.0: perSlot 的真实形状是**数组**（injectSlotAudit.snapshotSlots 产出），
-          //   而这里此前按对象 map 遍历（Object.keys 拿到 "0"/"1"），于是每个槽位都渲染成
-          //   「0：0 项｜0 字符」——用户看到的是「槽位一个项都没有」，与快照事实相反。
-          //   现在两种形状都吃（数组优先，对象为旧存档兼容），并显示每槽的源与项数。
-          const ps = slots.perSlot;
-          const psList = Array.isArray(ps) ? ps
-            : (ps && typeof ps === 'object' ? Object.keys(ps).map(function (k) {
-                const v = ps[k] || {};
-                return { slot: k, chars: v.chars, itemCount: v.count, sources: v.sources };
-              }) : []);
-          psList.forEach(function (s) {
-            h += '<div class="wa-dim">' + esc(s.slot) + '：' + esc(String(s.itemCount || 0)) + ' 项｜' + esc(String(s.chars || 0)) + ' 字符'
-              + (s.sources && s.sources.length ? '｜' + s.sources.map(function (x) { return esc(x); }).join('/') : '') + '</div>';
-          });
-          h += '</div>';
-        }
-        if (errs && errs.length) h += '<div class="wa-dim wa-log-error">槽位落地报错 ' + errs.length + ' 处</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取槽位快照失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    // v2.49.0（第三十四面）：**主块自身的账**。
-    //   为什么面板必须有它：此前主块是整条注入链上**唯一没有独立账的一环**——
-    //   预算账单记「折叠/丢弃」、槽位快照记「哪几路落地」、去向账记「每一项去哪」，
-    //   而主块本身（上一轮 prompt 里我们实际拼了多少字、由哪些源拼成）无人可答。
-    //   store.lastInjection 里的 len / sources 自 v0.2.1 起就每轮写入，却**全库零读点**。
-    //   后果不是崩溃，而是「主块 0 字」这句结论**无法区分两种局面**：
-    //     · 本轮全部经独立槽位落地（约束已生效，正常）；
-    //     · 本轮确实没有可注入内容（什么都没进 prompt）。
-    out += '<div class="wa-sec">主块账<span class="wa-dim">（上一轮 prompt 里我们实际拼了多少字、由哪些源拼成）</span></div>';
-    out += (function () {
-      try {
-        const li = (WA.store.get().lastInjection) || null;
-        if (!li) return '<div class="wa-item wa-dim">尚未发生注入；推演一轮后此处显示主块字数与来源。</div>';
-        const len = li.len | 0;
-        const srcs = Array.isArray(li.sources) ? li.sources : [];
-        const slotLanded = !!(li.slots && li.slots.applied > 0);
-        let h = '<div class="wa-item"><b>' + esc(String(len)) + ' 字符</b>｜'
-          + esc(String(srcs.length)) + ' 个来源';
-        if (!srcs.length) {
-          h += '<div class="wa-dim">' + (len ? '来源未登记（有内容却无来源名——记账断裂）' : '无来源（主块为空）') + '</div>';
-        } else {
-          h += '<div class="wa-dim">' + srcs.map(function (x) { return esc(x); }).join('、') + '</div>';
-        }
-        // 「主块 0 字」必须当场说清是哪种局面（这是本区块存在的核心理由）
-        if (len === 0) {
-          h += slotLanded
-            ? '<div class="wa-dim">本轮全部经独立槽位落地——约束类注入已生效，不是「没注入」</div>'
-            : '<div class="wa-dim wa-log-warn">本轮确实没有可注入内容（主块与槽位都没有产出）</div>';
-        }
-        // 重复注入：同一来源既进槽位又进主块（v2.49.0 落实了 audit 里那个空分支）
-        try {
-          const a = (WA.injectSlotAudit && WA.injectSlotAudit.audit) ? WA.injectSlotAudit.audit(li) : null;
-          const dups = (a && a.issues ? a.issues : []).filter(function (x) { return x.code === 'slot.mainDuplicate'; });
-          if (dups.length) h += '<div class="wa-dim wa-log-error">' + dups.map(function (x) { return esc(x.detail); }).join('；') + '</div>';
-        } catch (e2) {}
-        h += '</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取主块账失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    // v2.47.0: 注入项去向（第三十二面）——每个候选项最后去了哪里，逐项可答。
-    //   为什么面板必须看它：此前能显示的只有三张互不相通的账（预算账单按 source 名、
-    //   槽位快照只有 slot 与字数、主块是一个拼好的字符串），于是「正文里少了那条约束」
-    //   在界面上**无法回答**：它可能是被折叠、被丢弃、进了别的槽位，或者根本没生成。
-    //   这里按输入位置列出每一项的去向，并用合计与候选项数对账（数不上就是有项静默消失）。
-    out += '<div class="wa-sec">注入项去向<span class="wa-dim">（每个候选项最后落在哪）</span></div>';
-    out += (function () {
-      try {
-        const li = (WA.store.get().lastInjection) || null;
-        if (!li) return '<div class="wa-item wa-dim">尚无注入记录。</div>';
-        const tr = Array.isArray(li.trace) ? li.trace : null;
-        if (!tr) return '<div class="wa-item wa-dim">上次注入未记录去向（旧存档快照）。</div>';
-        const TO_LABEL = { main: '主块', slot: '独立槽位', folded: '已折叠', dropped: '已丢弃', empty: '空内容' };
-        const sum = li.traceSummary || {};
-        let h = '<div class="wa-item"><b>' + esc(String(tr.length)) + ' 项候选</b>';
-        h += '<div class="wa-kv"><span>去向</span><b>'
-          + ['main', 'slot', 'folded', 'dropped', 'empty'].map(function (k) {
-              const n = sum[k] || 0;
-              return (n ? '<span class="wa-tag">' + esc(TO_LABEL[k]) + ' ' + esc(String(n)) + '</span>' : '');
-            }).join('') + '</b></div>';
-        h += '<div class="wa-dim">' + tr.map(function (t) {
-          const tail = t.to === 'slot' ? '→' + esc(String(t.slot)) 
-            : (t.to === 'folded' ? '(' + esc(String(t.reason || '')) + ')'
-            : (t.to === 'dropped' ? '(' + esc(String(t.reason || '')) + (t.tokens ? ' ' + esc(String(t.tokens)) + 't' : '') + ')'
-            : ''));
-          return esc(String(t.i)) + '.' + esc(t.source) + '→' + esc(TO_LABEL[t.to] || t.to) + tail;
-        }).join('　') + '</div>';
-        // 对账：折叠+丢弃+进槽+并主块+空 应当恰好等于候选项数
-        const tot = ['main', 'slot', 'folded', 'dropped', 'empty'].reduce(function (a, k) { return a + (sum[k] || 0); }, 0);
-        if (tot !== tr.length) h += '<div class="wa-dim wa-log-warn">去向合计 ' + esc(String(tot)) + ' 与候选项数 ' + esc(String(tr.length)) + ' 不符（有项未记账）</div>';
-        h += '</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取去向账失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    const onCount = SOURCES.filter(function (k) { return vis[k]; }).length;
-    // v2.50.0（第三十五面）：宿主世界书激活账。
-    //   为什么面板必须有它：宿主自己那次世界书扫描注入了哪几条，在本扩展侧此前
-    //   **一个字都答不出**（engines/worldbook.js 读的是条目定义，不是「本轮实际注入」）。
-    //   用户改不动条目时能拿到的只有「感觉没生效」。此处把三态如实摆出来——
-    //   unsupported 说的是「宿主没给这个事件」，**不是**「本轮没有条目激活」。
-    out += '<div class="wa-sec">宿主世界书激活账<span class="wa-dim">（宿主自己扫描并注入的条目——本扩展此前完全看不到的那一半）</span></div>';
-    out += (function () {
-      try {
-        if (!WA.hostWbTrace || typeof WA.hostWbTrace.stat !== 'function') return '<div class="wa-empty">宿主世界书激活账未加载</div>';
-        const st = WA.hostWbTrace.stat();
-        const tone = st.state === 'ok' ? 'wa-log-info' : (st.state === 'shape-unknown' ? 'wa-log-warn' : 'wa-dim');
-        let h = '<div class="wa-item"><b>' + esc(String(st.state)) + '</b>'
-          + '<div class="' + tone + '">' + esc(WA.hostWbTrace.stateText ? WA.hostWbTrace.stateText() : '') + '</div>';
-        if (st.state === 'ok') {
-          h += '<div class="wa-dim">本轮 ' + esc(String(st.lastCount | 0)) + ' 条：'
-            + esc((st.lastNames || []).slice(0, 8).join('、') || '—') + '</div>';
-          if (st.sysExcluded) h += '<div class="wa-dim">另有 ' + esc(String(st.sysExcluded)) + ' 条系统条目按宿主口径排除（显式报出，不静默丢弃）</div>';
-        } else if (st.state === 'shape-unknown') {
-          h += '<div class="wa-dim">载荷键名：' + esc((st.shapeUnknownKeys || []).join('、') || '?') + '——已拒绝猜字段名</div>';
-        }
-        if (st.rounds) h += '<div class="wa-dim">跨轮窗口 ' + esc(String(st.rounds)) + ' 轮</div>';
-        h += '</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取宿主世界书激活账失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    // v2.50.0（第三十五面）：楼层变更联动账。
-    //   「有判据、无处置」是这一块此前的全部形态：timeline.auditRefs 早就算得出 missing，
-    //   面板却只多两条 warn，没人回收。此处把「哪一条引用着已删楼层」摊开，并出**处置计划**
-    //   （只读，不执行——回收会不可逆地删掉用户的世界）；同时把与 settleGuard 的对账结论摆出来，
-    //   因为两套口径不一致时，用户必须知道「谁说的才算数」得由他自己判断。
-    out += '<div class="wa-sec">楼层变更联动账<span class="wa-dim">（删楼/改楼后，哪些派生数据还指着旧楼层）</span></div>';
-    out += (function () {
-      try {
-        if (!WA.floorChanges || typeof WA.floorChanges.plan !== 'function') return '<div class="wa-empty">楼层变更联动账未加载</div>';
-        const p = WA.floorChanges.plan();
-        const gv = (p.guard || {}).verdict;
-        const warn = (p.missing || []).length > 0 || gv === 'divergent' || gv === 'guard-blind';
-        let h = '<div class="wa-item"><b>' + esc(WA.floorChanges.stateText ? WA.floorChanges.stateText() : p.state) + '</b>';
-        h += '<div class="wa-dim">盘点 ' + esc(String((p.scanned || {}).sites | 0)) + ' 处引用面 · 有效引用 '
-          + esc(String((p.scanned || {}).refs | 0)) + ' 个 · 继承跳过 ' + esc(String((p.scanned || {}).inherited | 0)) + '</div>';
-        if ((p.missing || []).length) {
-          h += '<div class="wa-log-warn">' + (p.missing || []).map(function (m) {
-            return esc(m.where) + (m.label ? '「' + esc(m.label) + '」' : '') + ' → ' + esc(String(m.count)) + ' 个引用指向已删楼层'
-              + ((m.floors || []).length ? '（楼层 ' + esc((m.floors || []).join('/')) + '）' : '');
-          }).join('<br>') + '</div>';
-        }
-        if ((p.changed || []).length) {
-          h += '<div class="wa-dim">另 ' + esc(String((p.changed || []).length)) + ' 处所依据内容被编辑/重roll（摘要/事实可能已过时）</div>';
-        }
-        h += '<div class="wa-dim' + (warn ? ' wa-log-warn' : '') + '">与结算守卫对账：' + esc(String(gv || '?')) + ' — ' + esc(String((p.guard || {}).note || '')) + '</div>';
-        h += '<div class="wa-row"><button class="wa-btn wa-mini" id="wa-fc-plan">出处置计划</button>'
-          + '<button class="wa-btn wa-mini" id="wa-fc-reset">清空变更窗口</button></div>';
-        h += '<div class="wa-dim">本面板**不提供自动回收**：回收会不可逆地删掉用户的世界，故只出计划（needConfirm）留给人工判断。</div>';
-        h += '</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取楼层变更联动账失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    // v2.231.0（优化 OPT-5）：楼层结算账。与上一块（floorChanges，只读盘点）**分工不同**：
-    //   它答「派生数据还指着旧楼层吗」，本块答「这一楼结算改了哪几个世界键、退得回去吗」。
-    //   面板上必须能看见 live / rolled-back / stale 三态与「冲突几键」——否则「退过一次」
-    //   与「从没退过」在界面上同形（本仓反复治的那类静默失真）。
-    out += '<div class="wa-sec">楼层结算账<span class="wa-dim">（这一楼改了哪些世界键；重掷/删最后一楼可退回）</span></div>';
-    out += (function () {
-      try {
-        if (!WA.floorSettle || typeof WA.floorSettle.list !== 'function') return '<div class="wa-empty">楼层结算账未加载</div>';
-        const v = WA.floorSettle.view();
-        const rows = WA.floorSettle.list();
-        const st = WA.floorSettle.stat();
-        const cfg = WA.floorSettle.getSettings();
-        let h = '<div class="wa-row"><label class="wa-row"><input type="checkbox" id="wa-fst-on"'
-          + (cfg.enabled ? ' checked' : '') + '> 记账开关</label>'
-          + '<span class="wa-dim">未启用时 beginRound/endRound 一律拒收 已关闭（不记也不退）</span></div>';
-        h += '<div class="wa-item">记账 ' + esc(String(v.entries)) + ' 楼 · 正式态 ' + esc(String(v.live))
-          + ' · 上限 ' + esc(String(v.maxFloors)) + '</div>';
-        h += '<div class="wa-dim">轮 ' + esc(String(st.rounds)) + ' · 落账 ' + esc(String(st.journaled))
-          + ' · 退回 ' + esc(String(st.rolledBack)) + ' 次 / ' + esc(String(st.restoredKeys)) + ' 键'
-          + ' · 冲突 ' + esc(String(st.conflicts)) + ' · stale ' + esc(String(st.stale))
-          + ' · 挤出 ' + esc(String(st.dropped)) + ' 笔</div>';
-        if (!rows.length) h += '<div class="wa-dim">还没有记账：下一轮生成结束时会落第一笔（记账跟着存档走，重载后仍可退）。</div>';
-        h += rows.slice(-6).reverse().map(function (r) {
-          return '<div class="wa-item">第 ' + esc(String(r.floor)) + ' 楼 <span class="wa-tag">' + esc(r.state) + '</span>'
-            + '<div class="wa-dim">改 ' + esc(String(r.changed)) + ' 键：' + esc((r.keys || []).join('/') || '—')
-            + ((r.skipped || []).length ? ' · 记不下 ' + esc(String(r.skipped.length)) + ' 键' : '') + '</div></div>';
-        }).join('');
-        h += '<div class="wa-row"><button class="wa-btn wa-mini" id="wa-fst-list">看范围</button>'
-          + '<button class="wa-btn wa-mini" id="wa-fst-rollback">退回最后一笔</button>'
-          + '<button class="wa-btn wa-mini" id="wa-fst-from">从该楼起全退</button>'
-          + '<button class="wa-btn wa-mini" id="wa-fst-reset">清空记账</button>'
-          + '<button class="wa-btn wa-mini" id="wa-fst-stat">重置读数</button></div>';
-        h += '<div class="wa-dim">退回是**显式动作**且逐键判「还是当初那一版吗」：被后续楼层改过的键不动并报冲突。</div>';
-        h += '</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取楼层结算账失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    // v2.50.0（第三十五面）：台账时间轴。
-    //   单值 lastAt 的结构性盲区：「每轮都在失败」与「刚失败一次」在面板上完全同形。
-    //   本区块给出「本窗口内是否新增失败」（failing）与「连续同态几次」（stalled，中性）。
-    out += '<div class="wa-sec">台账时间轴<span class="wa-dim">（把「最近一次」变成「最近 N 次」——区分持续故障与偶发一次）</span></div>';
-    out += (function () {
-      try {
-        if (!WA.ledgerTimeline || typeof WA.ledgerTimeline.stat !== 'function') return '<div class="wa-empty">台账时间轴未加载</div>';
-        const st = WA.ledgerTimeline.stat();
-        let h = '<div class="wa-item"><b>' + esc(String(st.sites || 0)) + '</b> 个站点在被观测'
-          + '<div class="wa-dim">' + esc(WA.ledgerTimeline.summaryText ? WA.ledgerTimeline.summaryText() : '') + '</div>';
-        if ((st.failing || []).length) h += '<div class="wa-log-warn">本窗口内新增失败：' + esc((st.failing || []).join('、')) + '</div>';
-        if ((st.stalled || []).length) h += '<div class="wa-dim">连续同态 ' + esc(String((st.stalled || []).length)) + ' 站（中性结论：可能是稳定，也可能是停摆）</div>';
-        h += '<div class="wa-row"><button class="wa-btn wa-mini" id="wa-lt-refresh">立即采样</button>'
-          + '<button class="wa-btn wa-mini" id="wa-lt-reset">清空窗口</button></div></div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取台账时间轴失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    out += '<div class="wa-sec">注入可见性（' + onCount + '/' + SOURCES.length + ' 开）</div>'
-      + '<div class="wa-item">' + SOURCES.map(function (k) { return '<span class="wa-tag">' + esc(NAMES[k] || k) + (vis[k] ? '' : '关') + '</span>'; }).join('')
-      + '<div class="wa-dim">开关在「导演」页调整。</div></div>';
-    // v2.45.0: 条目按需路由（缝合 cultivation-rule-router）
-    //   为什么面板必须看它：候选集和「本回合哪些条目被隐藏」全在引擎内存里，
-    //   界面上一片空白时用户无从判断是「路由没跑」还是「跑了一致没隐藏」。
-    //   测试用 `R.` 别名引用引擎，产品侧零消费者会让这组导出被判「功能级失效」——
-    //   本区块就是它的真实消费方（读候选 / 读最近一轮结果 / 读降级留痕 / 增删候选）。
-    out += '<div class="wa-sec">条目按需路由<span class="wa-dim">（本回合哪些常驻条目该上场）</span></div>';
-    out += (function () {
-      try {
-        if (!WA.entryRouter || typeof WA.entryRouter.lastRoute !== 'function') return '<div class="wa-empty">条目路由引擎未加载</div>';
-        const cands = WA.entryRouter.listCandidates();
-        const rt = WA.entryRouter.lastRoute();
-        const fail = WA.entryRouter.lastFailure();
-        let h = '<div class="wa-item"><b>' + cands.length + ' 条候选</b>';
-        if (!cands.length) h += '<div class="wa-dim">尚无候选——路由不介入（发送前扫描按宿主原样）。在下面加入条目 id 与启用条件。</div>';
-        else h += '<div class="wa-dim">' + cands.map(function (c) {
-          return esc(c.title || c.id) + (WA.entryRouter.isPassive(c.id) ? '(被动)' : '')
-            + ' <button class="wa-mini" data-er-del="' + esc(c.id) + '" title="从候选集移除（不改世界书条目本身）">移除</button>';
-        }).join('、') + '</div>';
-        if (rt) {
-          h += '<div class="wa-kv"><span>最近一轮</span><b>' + esc(String(rt.enabled.length)) + ' 条激活 / ' + esc(String(cands.length - rt.enabled.length)) + ' 条隐藏</b></div>'
-            + '<div class="wa-kv"><span>判定时间</span><b>' + esc(_msTs(rt.at)) + '</b></div>';
-        } else h += '<div class="wa-dim">尚无路由记录。</div>';
-        if (fail) h += '<div class="wa-dim wa-log-warn">上次降级：' + esc(fail.kind + ' — ' + fail.message) + '（本回合不隐藏任何条目）</div>';
-        h += '<div class="wa-dim">判据取最近剧情 ' + esc(String(WA.entryRouter.recentMessages(4).length)) + ' 字符</div>';
-        h += '</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取路由状态失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    out += '<div class="wa-row"><input id="wa-er-id" class="wa-input" placeholder="条目 id…"/><input id="wa-er-cond" class="wa-input" placeholder="启用条件（空=不参与路由）…"/><button class="wa-btn" id="wa-er-add" title="把世界书条目加入「按需激活」候选集；条件为空则不参与路由">加入路由</button>'
-      + '<button class="wa-btn" id="wa-er-clear" title="清空候选集与结果缓存（不改世界书条目本身）">重置</button></div>'
-      + '<div class="wa-row"><input id="wa-er-input" class="wa-input" placeholder="试跑输入（模拟玩家这一句）…"/><button class="wa-btn" id="wa-er-dry" title="只算不写：看这一句会让哪些条目被隐藏，不改任何状态">试跑</button>'
-      + '<button class="wa-btn" id="wa-er-apply" title="把最近一轮试跑结果落到 WorldAxis 自己的 off 覆写表（只改覆写、不动用户开关，下一轮自动重写）">应用本轮</button></div>'
-      + '<div id="wa-er-out" class="wa-out"></div>';
-    // v2.46.0: 变量驱动条款（万花筒）
-    //   为什么面板必须看它：派生量与规则全在引擎内存里，且「键没有」与「真值就是 null」
-    //   在这里被刻意分成两态——界面上不显示，用户会把「路径写错」看成「世界还没走到」。
-    //   本区块是这组导出的**真实产品消费者**（读派生 / 读规则 / 读三态求值 / 读降级留痕 /
-    //   增删派生与规则 / 试算），不是仅供测试引用的摆设（v2.45.0 踩过：只由测试引用 ⇒
-    //   整组导出被判「功能级失效」）。
-    out += '<div class="wa-sec">变量驱动条款<span class="wa-dim">（数值过阈值就换一段正文，不必再手写世界书关键词）</span></div>';
-    out += (function () {
-      try {
-        if (!WA.kaleidoscope || typeof WA.kaleidoscope.evaluate !== 'function') return '<div class="wa-empty">万花筒引擎未加载</div>';
-        const ev = WA.kaleidoscope.evaluate();
-        const der = WA.kaleidoscope.listDerives();
-        const rls = WA.kaleidoscope.listRules();
-        const fail = WA.kaleidoscope.lastFailure();
-        let h = '<div class="wa-item"><b>' + der.length + ' 个派生量 / ' + rls.length + ' 条规则</b>'
-          + '<div class="wa-dim">上限 ' + esc(String(WA.kaleidoscope.MAX_DERIVES)) + ' / ' + esc(String(WA.kaleidoscope.MAX_RULES))
-          + '；算子 ' + esc(WA.kaleidoscope.OPS.join(' / ')) + '</div>';
-        if (!der.length && !rls.length) h += '<div class="wa-dim">尚未配置——本回合不注入（0 token）。</div>';
-        if (der.length) h += '<div class="wa-dim">' + der.map(function (d) {
-          return esc(d.id) + '(' + esc(d.op) + ')<button class="wa-mini" data-ka-del="' + esc(d.id) + '" title="删除该派生量">删</button>';
-        }).join('、') + '</div>';
-        if (rls.length) h += '<div class="wa-dim">' + rls.map(function (r) {
-          return esc(r.id) + '<button class="wa-mini" data-ka-rdel="' + esc(r.id) + '" title="删除该规则">删</button>';
-        }).join('、') + '</div>';
-        // 三态分开显示：ok / missing（路径不存在）/ invalid（规则或取值非法）——绝不同形。
-        h += '<div class="wa-kv"><span>命中</span><b>' + ev.hits.length + ' 条</b></div>'
-          + '<div class="wa-kv"><span>缺路径</span><b>' + ev.missing.length + ' 个'
-          + (ev.missing.length ? '：' + esc(ev.missing.map(function (x) { return x.id; }).join('、')) : '') + '</b></div>'
-          + '<div class="wa-kv"><span>非法</span><b>' + ev.invalid.length + ' 个'
-          + (ev.invalid.length ? '：' + esc(ev.invalid.map(function (x) { return x.id + '(' + x.reason + ')'; }).join('、')) : '') + '</b></div>';
-        if (ev.skipped.length) h += '<div class="wa-dim">条件为假 ' + ev.skipped.length + ' 条：'
-          + esc(ev.skipped.map(function (x) { return x.id + '(' + x.reason + ')'; }).join('、')) + '</div>';
-        if (ev.unresolved.length) h += '<div class="wa-dim wa-log-warn">占位符未解析（原样保留，不是静默清空）：' + esc(ev.unresolved.join('、')) + '</div>';
-        if (fail) h += '<div class="wa-dim wa-log-warn">上次降级：' + esc(fail.kind + ' — ' + fail.message) + '（本回合不注入）</div>';
-        h += '</div>';
-        return h;
-      } catch (e) { return '<div class="wa-empty">读取变量驱动状态失败（' + esc(e && e.message) + '）</div>'; }
-    })();
-    out += '<div class="wa-row"><input id="wa-ka-id" class="wa-input" placeholder="派生量 id（如 声望档）…"/>'
-      + '<input id="wa-ka-path" class="wa-input" placeholder="世界状态路径（如 evolution.reputation.common）…"/>'
-      + '<input id="wa-ka-op" class="wa-input wa-num" placeholder="算子 map / range / formula…" value="map"/>'
-      + '<button class="wa-btn" id="wa-ka-add" title="新增或覆盖一个派生量；formula 请把表达式填在路径框（如 $a * 2 + 10）">写入派生量</button></div>'
-      + '<div class="wa-row"><input id="wa-ka-rule-id" class="wa-input" placeholder="规则 id…"/>'
-      + '<input id="wa-ka-rule-when" class="wa-input" placeholder="条件（如 $声望值 &lt; 30 且 $敌意 &gt;= 80，空=恒真）…"/>'
-      + '<input id="wa-ka-rule-text" class="wa-input" placeholder="命中后注入的正文（可用占位符引用派生量）…"/>'
-      + '<button class="wa-btn" id="wa-ka-rule-add" title="条件命中时把这段正文拼进「变量驱动条款」块">写入规则</button>'
-      + '<button class="wa-btn" id="wa-ka-eval" title="只算不写：立刻重算三态并打印本回合会注入的块">试算</button>'
-      + '<button class="wa-btn" id="wa-ka-clear" title="清空全部派生量与规则（不改世界状态）">清空</button></div>'
-      + '<div id="wa-ka-out" class="wa-out"></div>';
-    out += '<div data-omniscient><div class="wa-sec">注入自检</div>'
-      + '<div class="wa-sec">注入价值评估（纯只读：关掉之后读数恒空，不是「都没用上」）</div>'
-      + '<div class="wa-row"><button class="wa-btn" id="wa-inj-refresh" title="重新读取当前注入快照（只读，不改变任何状态）">刷新快照</button>'
-      + '<button class="wa-btn" id="wa-inj-explain" title="本轮为何这样：只报“进了什么”与“还有几项没进”（玩家视图）；逐项原因属制作者视图">本轮解释</button>'
-      + '<button class="wa-btn" id="wa-inj-explain-all" title="逐源列名 + 归因码（可见性关 / 模块缺席 / 构建失败 / 本轮无内容），供制作者定位">全知面明细</button>'
-      + '<button class="wa-btn" id="wa-inj-face" title="开关两面真值：只报「可见性勾着、模块总开关却关着」的源——那些源本轮一个字节都进不来">开关两面</button>'
-      + '<button class="wa-btn" id="wa-inj-diag" title="跳转工具页运行完整自检">去自检</button></div>'
-      + '<div id="wa-inj-out" class="wa-out"></div>'
-      // v2.150.0(RP4): 注入价值段 —— 「预算告诉你花掉了，价值告诉你有没有白花」。
-      //   三条口径必须写在用户看得见的地方，否则这张榜单会被读成「AI 觉得这个源不好」：
-      //     ① 引用率 ≠ 采纳率（提到了不等于这笔状态被吸收）；② 跨源通用片段不算数
-      //     （每条源都有的句子命中了也说明不了任何关于这个源的事）；③ 算不出来 ≠ 算出来是 0。
-      + '<div class="wa-sec">注入价值评估<span class="wa-dim">（注入进去的东西有没有被正文用上）</span></div>'
-      + '<div class="wa-dim">只读评估：它不改注入、不改世界、不评判生成质量。排序按 <b>排除跨源通用片段后的引用率</b>升序 —— 最没用的排在最前（这张表是给「处置」用的，不是给「表彰」用的）。连击指「最近连续 N 轮一次都没被引用」。</div>'
-      + '<div class="wa-row"><button class="wa-btn" id="wa-iv-refresh" title="按当前台账重算榜单（只读，不改变任何状态）">刷新榜单</button></div>'
-      + '<label class="wa-row"><input id="wa-iv-enabled" type="checkbox" ' + (ivCfg.enabled ? 'checked' : '') + '/> 启用注入价值评估（纯只读：关掉之后读数恒空，不是「都没用上」）</label>'
-      + '<div class="wa-row"><input id="wa-iv-zero" class="wa-input wa-num" value="' + ivCfg.zeroRefRounds + '" aria-label="零引用连击阈值"/> 连续零引用阈值（1–20 轮）'
-      + '<input id="wa-iv-max" class="wa-input wa-num" value="' + ivCfg.maxKeys + '" aria-label="每源片段上限"/> 每源片段上限（4–48）</div>'
-      + '</div>';   // v2.149.0（P3）：注入自检段（制作者面）的 data-omniscient 收口
-    return out;
+    return WA.panelSegPages3.renderOffline();
   }
+  function renderConnect() {
+    if (!__segBind_panelSegPages3()) {
+      return '<div class="wa-dim" id="wa-connect-absent">renderConnect 段体缺席（ui/pages/panel-seg-pages3.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages3.renderConnect();
+  }
+  function renderHealth() {
+    if (!__segBind_panelSegPages3()) {
+      return '<div class="wa-dim" id="wa-health-absent">renderHealth 段体缺席（ui/pages/panel-seg-pages3.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages3.renderHealth();
+  }
+  function renderFindCenter() {
+    if (!__segBind_panelSegPages3()) {
+      return '<div class="wa-dim" id="wa-findcenter-absent">renderFindCenter 段体缺席（ui/pages/panel-seg-pages3.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages3.renderFindCenter();
+  }
+  // <<<OPV2670-PAGES3 END>>>
 
 
   // ── v2.149.0（X1）：世界沉积层 ─────────────────────────────────────────
@@ -3056,25 +991,59 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
   //     · 每条读数的**拒绝理由**必须看得见：缺地点 / 缺键 / 痕迹档表外 —— 三个码分开报。
   //       合成一个「没记上」之后，用户答不出是没填地点、没填键，还是档位写错了。
   //     · 只读出口（读此地 / 台账 / 块预览）不写任何状态；「登记」是本模块唯一的写口。
+  // <<<OPV2670-PAGES6 BEGIN>>>
+  // v2.670.0（A 方案第二阶段）：本组页面渲染体已按页搬到 ui/pages/panel-seg-pages6.js
+  //   段体（原 3059–5178 行区间内的 7 个函数）逐字未改，只是搬了文件。
+  //   依赖 1 个：esc（全部每次渲染前重新注入）。
+  //   缺席时**报读数缺口** —— 返回空串会让「没有内容」与「模块未装载」同形。
+  function __segBind_panelSegPages6() {
+    if (!WA.panelSegPages6 || typeof WA.panelSegPages6.bind !== 'function') return false;
+    WA.panelSegPages6.bind({ esc: esc, __v38TW: __v38TW });
+    return true;
+  }
   function renderSediment() {
-    const cfg = (WA.sediment && WA.sediment.getSettings) ? WA.sediment.getSettings() : null;
-    const en = !!(cfg && cfg.enabled);
-    const traces = (WA.sediment && WA.sediment.TRACES) || ['minor', 'marked', 'scar'];
-    const labels = (WA.sediment && WA.sediment.LABEL) || {};
-    const opt = function (t) {
-      return '<option value="' + t + '"' + (t === 'marked' ? ' selected' : '') + '>' + esc(labels[t] || t) + '</option>';
-    };
-    return `
-      <div class="wa-sec">世界沉积层（此地的历史痕迹）</div>
-      <div class="wa-dim">痕迹是「这个地方发生过什么」，不是「谁此刻在场」。三档 <b>隐约可见 / 清晰可辨 / 遍地残骸</b>，
-        随时间只降档、<b>不消失</b>（降到传说档即永驻）——「这里曾经遍地残骸」是事实，不因为后来有人扫了地就假装没发生过。</div>
-      <label class="wa-row"><input id="wa-sed-enabled" type="checkbox" ${en ? 'checked' : ''}/> 启用世界沉积层</label>
-      <div class="wa-row"><input id="wa-sed-place" class="wa-input" placeholder="地点（不填 = 此刻所在的场景）"/><select id="wa-sed-trace" class="wa-input wa-w60" aria-label="痕迹档（隐约可见/清晰可辨/遍地残骸）">${traces.map(opt).join('')}</select></div>
-      <div class="wa-row"><input id="wa-sed-key" class="wa-input" placeholder="事实键（同一地点同一键只记一次）"/><input id="wa-sed-text" class="wa-input" placeholder="痕迹描述（如「墙根下还留着弹孔」）"/></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-sed-settle" title="登记一条痕迹。**这是本模块唯一的写入操作** —— 痕迹只能被登记，不能被推断。同一地点同一键重复登记只刷新痕迹与时间，且痕迹**只升不降**（后来者不许把「遍地残骸」降回「隐约可见」）">登记痕迹</button><button class="wa-btn" id="wa-sed-feel" title="读此地（只读）：列出此处全部痕迹与**当前**档位。衰减是现算的、不写回字段 —— 写回即第二原始记录。查不到就说查不到，不回落成「这里什么都没有发生过」">读此地</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-sed-block" title="注入块预览（只读）：把此刻会递进正文的那一段原样打出来。传说档不进块（它已是最久远的底噪，再占预算就挤掉了近事）">注入块预览</button><button class="wa-btn" id="wa-sed-stat" title="沉积台账（几处地方 / 几条痕迹 / 几条已降到传说档 / 三容器上限）。空集如实报 0，不编造">台账读数</button><button class="wa-btn" id="wa-sed-places" title="地点沉积台账（只读）：一屏列出**哪些地方还留着事**、各自当前最强档与有几条仍可辨。与「台账读数」的区别：那个报总数，这个报**分布**。只列已沉积过的地点 —— world 里有但没沉积过的地方不进表（「这里什么都没发生」与「这里是一处空地点」是两句话）">地点沉积台账</button></div>
-      <div id="wa-sed-out" class="wa-out"></div>`;
-}
+    if (!__segBind_panelSegPages6()) {
+      return '<div class="wa-dim" id="wa-sediment-absent">renderSediment 段体缺席（ui/pages/panel-seg-pages6.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages6.renderSediment();
+  }
+  function renderBranchDiff() {
+    if (!__segBind_panelSegPages6()) {
+      return '<div class="wa-dim" id="wa-branchdiff-absent">renderBranchDiff 段体缺席（ui/pages/panel-seg-pages6.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages6.renderBranchDiff();
+  }
+  function renderProfileEditor(name) {
+    if (!__segBind_panelSegPages6()) {
+      return '<div class="wa-dim" id="wa-profileeditor-absent">renderProfileEditor 段体缺席（ui/pages/panel-seg-pages6.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages6.renderProfileEditor(name);
+  }
+  function renderBootDesk() {
+    if (!__segBind_panelSegPages6()) {
+      return '<div class="wa-dim" id="wa-bootdesk-absent">renderBootDesk 段体缺席（ui/pages/panel-seg-pages6.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages6.renderBootDesk();
+  }
+  function renderDriveDesk() {
+    if (!__segBind_panelSegPages6()) {
+      return '<div class="wa-dim" id="wa-drivedesk-absent">renderDriveDesk 段体缺席（ui/pages/panel-seg-pages6.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages6.renderDriveDesk();
+  }
+  function renderWriteDesk() {
+    if (!__segBind_panelSegPages6()) {
+      return '<div class="wa-dim" id="wa-writedesk-absent">renderWriteDesk 段体缺席（ui/pages/panel-seg-pages6.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages6.renderWriteDesk();
+  }
+  function renderDeskOut(b) {
+    if (!__segBind_panelSegPages6()) {
+      return '<div class="wa-dim" id="wa-deskout-absent">renderDeskOut 段体缺席（ui/pages/panel-seg-pages6.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages6.renderDeskOut(b);
+  }
+  // <<<OPV2670-PAGES6 END>>>
 
   /**
    * v2.151.0（RX2+RX3）：跨会话记忆锚 + 远方世界脉搏。五条口径（全是本仓反复付过价的那几条）：
@@ -3086,91 +1055,6 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
    *     合成一页、共用一栏输出，但各有各的台账与各有各的开关（口径不合并）。
    *   · 本页写口与读口并存：开关/登记/结算写，清单/摘要/台账只读，逐枚在 title 里标明。
    */
-  function renderOffline() {
-    const cfg = (WA.offlineTick && WA.offlineTick.getSettings) ? WA.offlineTick.getSettings() : null;
-    const en = !!(cfg && cfg.enabled);
-    const kinds = (WA.offlineTick && WA.offlineTick.KINDS) || ['task', 'pact', 'feud'];
-    const labels = (WA.offlineTick && WA.offlineTick.KIND_LABEL) || {};
-    const opt = function (k) {
-      return '<option value="' + k + '"' + (k === 'task' ? ' selected' : '') + '>' + esc(labels[k] || k) + '</option>';
-    };
-    // v2.156.0（SP1/S1）：同 rpcfg/sfcfg 的理由 ——「读数是空的」与「这一类被关掉了」在界面上本是两件事。
-    const ptcfg = (WA.playtime && WA.playtime.getSettings) ? WA.playtime.getSettings() : null;
-    const orcfg = (WA.offlineReturn && WA.offlineReturn.getSettings) ? WA.offlineReturn.getSettings() : null;
-    const fcfg = (WA.farfield && WA.farfield.getSettings) ? WA.farfield.getSettings() : null;
-    // v2.152.0（RP6）：渲染观测面的**设置读数**。为什么它必须是产品消费方：
-    //   「读数一直是空的」与「观测被关掉了」在界面上本是两件事，只看输出区是不可分的。
-    //   所以这里把 enabled 摆到段落说明里——控制台里手调一次不算接线，用户要能看见。
-    const rpcfg = (WA.renderPerf && WA.renderPerf.getSettings) ? WA.renderPerf.getSettings() : null;
-    const sfcfg = (WA.storageForecast && WA.storageForecast.getSettings) ? WA.storageForecast.getSettings() : null;
-    // v2.153.0（RX5/RX6）：同 rpcfg/sfcfg 的理由 ——「读数是空的」与「这一类被关掉了」在界面上本是两件事。
-    const pgcfg = (WA.plotGauge && WA.plotGauge.getSettings) ? WA.plotGauge.getSettings() : null;
-    const btcfg = (WA.branchTree && WA.branchTree.getSettings) ? WA.branchTree.getSettings() : null;
-    return `
-      <div class="wa-sec">跨会话记忆锚（你不在的这段时间）</div>
-      <div class="wa-dim">锚是「这条线是玩家推出来的」的声明，<b>不是锁</b>：它不冻结任何数值，只对离线这一批负责 ——
-        离线推演不许覆盖它；遇到与锚相抵的改动一律记为跳过（不回滚：回滚会把同一轮里无关的好改动一起撤掉）。</div>
-      <label class="wa-row"><input id="wa-ot-enabled" type="checkbox" ${en ? 'checked' : ''}/> 启用跨会话记忆锚</label>
-      <div class="wa-row"><input id="wa-ot-path" class="wa-input" placeholder="路径（如 people.p1.life / worldFacts）"/><select id="wa-ot-kind" class="wa-input wa-w60" aria-label="锚类别">${kinds.map(opt).join('')}</select></div>
-      <div class="wa-row"><input id="wa-ot-note" class="wa-input" placeholder="备注（如「找回了姐姐」）"/><button class="wa-btn" id="wa-ot-anchor" title="登记一条锚（同路径重复执行不会再生效：只刷新文本与时间，不重复入账）">登记锚</button><button class="wa-btn" id="wa-ot-anchors" title="当前在场（未释放）的锚路径清单">锚清单</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-ot-release" title="释放一条锚（破坏性，故必须显式）：世界真的变了——任务被推翻、同盟破裂。不删行，行保留为已释放（「曾经锚过」是复盘材料）">释放锚</button><button class="wa-btn" id="wa-ot-tick" title="按世界钟离线时长结一轮（步长与轮数上限由设置决定）。首调只落基准——「不知道你走了多久」不等于「你走了零秒」">结算离线时长</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-ot-summary" title="最近一批的「你不在时发生了什么」摘要">摘要</button><button class="wa-btn" id="wa-ot-block" title="注入块预览（只读）：把此刻会递进正文的那一段原样打出来">注入块</button><button class="wa-btn" id="wa-ot-stat" title="锚/批次/跳过三环与上限读数">台账</button></div>
-      <div class="wa-sec">远方世界脉搏（你不在的地方）</div>
-      <div class="wa-dim">近场（<b>玩家所在</b>）与远场（其他地方）分开：远场有自己简化的持续状态（只记大势，不记人名与明细），
-        纯规则驱动 —— <b>不消耗 AI</b>。消息按距离延迟渗入近场，且转述会失真（「原话」与「听说的」不是一回事）。</div>
-      <label class="wa-row"><input id="wa-ff-enabled" type="checkbox" ${(fcfg && fcfg.enabled) ? 'checked' : ''}/> 启用远方世界脉搏</label>
-      <div class="wa-row"><button class="wa-btn" id="wa-ff-partition" title="按距离切近/远场。划分线以 region.places() 为原始记录（本模块不另存一份地区表）">分区</button><button class="wa-btn" id="wa-ff-pending" title="在途传闻（未到期的必须在这里看得见 ——「在路上」不是「没发生」）">在途</button><button class="wa-btn" id="wa-ff-stat" title="远方大事记/在途/已传到近场三环与上限读数（含四类上限：推演/窗口预算/在途/转移包）">台账</button></div>
-      <div class="wa-dim">v2.157.0 四类上限<b>分列</b>（它们此前挤在一个数字上）：「一次推几窗」（推演上限）／
-        「窗口预算」（同时也是大事记环长）／「在途能装几条」（满即<b>暂停接新批次</b>，不静默挤掉没到的信）／
-        「一次转移包几条」（<b>整批交付或整批拒收</b>，不做部分交付）。</div>
-      <label class="wa-row"><input id="wa-ff-auto" type="checkbox" ${(fcfg && fcfg.auto) ? 'checked' : ''}/> 按剧情时间自动推进远方</label>
-      <div class="wa-row"><button class="wa-btn" id="wa-ff-tick" title="按当前剧情日推进一次（读 playtime.story().dayIndex，窗口数由「剧情日走了几日」决定；零时间/倒退/重放一窗不推）">按剧情日推一次</button><button class="wa-btn" id="wa-ff-transfer" title="把已传到近场的消息打成一个转移包（整批或拒收，超容量报 too-many）">转移包</button></div>
-      <div id="wa-ff-out" class="wa-out"></div>
-      <div id="wa-ot-out" class="wa-out"></div>
-      <div class="wa-sec">游玩活动基准与时间来源（v2.156.0）</div>
-      <div class="wa-dim">四种时间各有各的读法，<b>不合并</b>：墙钟（测量）／决策时间（可复现，回放冻结的是这一条）／
-        剧情时间（正文世界钟，<b>缺失即拒算</b>——不拿真实时间顶替）／真实活动基准（每聊天「上次有效活动」）。</div>
-      <div class="wa-dim">活动基准的价值是一句话：<b>「不知道你走了多久」与「你走了零秒」必须可分</b>。
-        它是进程侧记忆（刻意不进世界存档），且<b>读取不改基准</b>——只有「更新基准」会推进它
-        （先读后写是恢复编排的纪律：先刷新基准会把离线间隔抹掉）。</div>
-      <div class="wa-dim">活动基准此刻：<b>${(ptcfg && ptcfg.enabled) ? '开' : '关'}</b>（关闭时写入被拒收，读数会一直空——这与「本聊天还没活动过」不是一回事）。</div>
-      <label class="wa-row"><input id="wa-pt-enabled" type="checkbox" ${(ptcfg && ptcfg.enabled) ? 'checked' : ''}/> 启用游玩活动基准</label>
-      <div class="wa-row"><button class="wa-btn" id="wa-pt-read" title="读回本聊天的活动基准（**不改基准**）。「从没记过」与「存储读不出来」在这里分列">读基准</button><button class="wa-btn" id="wa-pt-touch" title="更新本聊天的活动基准（显式动作，绕过节流——节流是给自动调用方的有界频率，不是给按钮的）">更新基准</button></div>
-      <div class="wa-sec">离线恢复编排（v2.156.0）</div>
-      <div class="wa-dim">玩家离开的这段真实时间，<b>由谁去结算</b>与<b>结算成什么</b>是两件事：本段管前者 ——
-        它读活动基准、按配置恢复一轮离线推演，并把「你不在时」的摘要交给注入链。默认<b>关</b>
-        （它会写世界，本仓对写入型模块一律默认关）。失败不假装：错误代码逐条如实报，
-        重试沿用同一条随机磁带——重试不该再掷一次骰子。</div>
-      <div class="wa-dim">恢复编排此刻：<b>${(orcfg && orcfg.enabled) ? '开' : '关'}</b>（关闭时不自动恢复，手动按钮仍可显式跑一次）。</div>
-      <label class="wa-row"><input id="wa-or-enabled" type="checkbox" ${(orcfg && orcfg.enabled) ? 'checked' : ''}/> 启用离线恢复编排</label>
-      <div class="wa-row"><button class="wa-btn" id="wa-or-recover" title="按当前活动基准恢复一轮（先读后写：基准在恢复前先取快照，否则刷新基准会把离线间隔抹掉）">恢复一轮</button><button class="wa-btn" id="wa-or-stat" title="恢复/跳过/失败三环与票据复核读数">台账</button></div>
-      <div id="wa-or-out" class="wa-out"></div>
-      <div class="wa-sec">性能与水位（v2.152.0）</div>
-      <div class="wa-dim">两条观测链分列：面板渲染链（切页/重绘的耗时与 DOM 规模）与存储水位（按增速外推多少轮后到达配额档位）。
-        都是<b>只读观测</b>——不做增量优化、不自动清理（发现劣化的是读数，改配置的是人）。
-        渲染观测此刻：<b>${(rpcfg && rpcfg.enabled) ? '开' : '关'}</b>（关闭时不记任何一次重绘，读数会一直空——这与「还没切过页」不是一回事）。</div>
-      <div class="wa-sec">记录面板渲染读数（v2.152.0）</div>
-      <label class="wa-row"><input id="wa-rp-enabled" type="checkbox" ${(rpcfg && rpcfg.enabled) ? 'checked' : ''}/> 记录面板渲染读数</label>
-      <div class="wa-row"><button class="wa-btn" id="wa-rp-stat" title="逐页渲染读数（次数/平均耗时/平均节点数/最近耗时）">渲染读数</button><button class="wa-btn" id="wa-rp-trend" title="三基准均值对照（近10/近50/全窗）">渲染趋势</button><button class="wa-btn" id="wa-rp-reset" title="清空两条观测链的内存环（渲染样本环 + 存储样本环）。只清进程态读数，不动存档、不改配置——「重新量一遍」与「抹掉证据」是两件事，故此处只清前者">清空观测</button></div>
-      <div class="wa-sec">存储水位预测（v2.152.0）</div>
-      <label class="wa-row"><input id="wa-sf-enabled" type="checkbox" ${(sfcfg && sfcfg.enabled) ? 'checked' : ''}/> 启用存储水位预测</label>
-      <div class="wa-row"><button class="wa-btn" id="wa-sf-sample" title="采一次当前总字节样本（每轮结算后由调用方采，此处手动补采）">采样本</button><button class="wa-btn" id="wa-sf-forecast" title="按最小二乘外推到达 50%/75%/90%/100% 配额的轮数">水位预测</button><button class="wa-btn" id="wa-sf-stat" title="样本环与失败原因读数">台账</button></div>
-      <div id="wa-rp-out" class="wa-out"></div>
-      <div class="wa-sec">剧情深度与分支树（v2.153.0）</div>
-      <div class="wa-dim">两条只读面。<b>张力指数</b>是四分量加权合成（悬念存量 30／推进动能 30／暗流成熟 25／到期压力 15），
-        分量缺席时**该分量与它的权重一并剔除**、按在场权重归一 ——「没有线程」是<b>无从判定</b>，不是「暗流全不成熟」（算 0 分就是把后者伪装成前者）。
-        <b>分支树</b>记的是玩家**实际做过**的选择；回放用的是当时那次预演钉下的那份世界指纹，世界变了就如实说不可回放。
-        两条都不写世界：不自动收线、不自动推进、**零自动登记**。</div>
-      <div class="wa-sec">剧情深度仪（v2.153.0）</div>
-      <label class="wa-row"><input id="wa-pg-enabled" type="checkbox" ${(pgcfg && pgcfg.enabled) ? 'checked' : ''}/> 启用剧情深度仪</label>
-      <div class="wa-row"><button class="wa-btn" id="wa-pg-read" title="张力指数与四个分量（分量各自可读 —— 合成值失真的第一诊断手段就是「看哪个分量在动」）">张力读数</button><button class="wa-btn" id="wa-pg-trend" title="走向（末 3 次比较方向一致才算连续）。两个点连不成趋势，不足 3 点如实说">走向</button><button class="wa-btn" id="wa-pg-advice" title="收线建议（不是剧情建议）—— 每条都带它自己读到的数">收线建议</button><button class="wa-btn" id="wa-pg-stat">台账</button></div>
-      <div class="wa-row"><input id="wa-bt-round" class="wa-input" placeholder="第几轮（如 12）"/><input id="wa-bt-prompt" class="wa-input" placeholder="面对什么（如「要不要说出真相」）"/><input id="wa-bt-opts" class="wa-input" placeholder="走法（逗号分隔，至少两条）"/><button class="wa-btn" id="wa-bt-fork" title="登记一个分叉点。零自动登记 —— 谁在哪个点分叉由调用方决定（自动判断『这是重大选择』需要叙事判断，本模块不替模型做这件事）。走法不足两条拒收 no-options：一条走法的「选择」是流水账，不是分叉">登记分叉点</button></div>
-      <div class="wa-row"><input id="wa-bt-id" class="wa-input" placeholder="分叉点 id"/><input id="wa-bt-choice" class="wa-input" placeholder="实际选了哪条（须在登记表内）"/><button class="wa-btn" id="wa-bt-choose" title="记录实际选择（只补一格，不新增节点）。选了登记表以外的走法一律拒收 bad-value —— 不悄悄追加，否则「我登记了三条、实际走了第四条」在树上长得像正常分支">记录选择</button><button class="wa-btn" id="wa-bt-replay" title="回放某点的预演结论。世界已变即如实报 not-comparable —— 不拿一个旧结论冒充可以回放">回放</button></div>
-      <div class="wa-sec">多结局分支树（v2.153.0）</div>
-      <label class="wa-row"><input id="wa-bt-enabled" type="checkbox" ${(btcfg && btcfg.enabled) ? 'checked' : ''}/> 启用多结局分支树</label>
-      <div class="wa-row"><button class="wa-btn" id="wa-bt-tree" title="分支树 JSON（节点 = 分叉点，边 = 选择）。只给 JSON，不做图形渲染">分支树</button><button class="wa-btn" id="wa-bt-compare" title="两个分叉点的可比性对比。缺指纹是 unknown（没得比），不是 diff（比出来不一样）">比对两点</button><button class="wa-btn" id="wa-bt-nodes" title="分叉点清单（含各自有没有预览、选了哪条）">节点清单</button><input id="wa-bt-a" class="wa-input" placeholder="基点 id"/><input id="wa-bt-b" class="wa-input" placeholder="另一点 id"/></div>
-      <div id="wa-pg-out" class="wa-out"></div>`;
-  }
 
   // ===== v2.154.0（RX4 世界联网面 + RX7 生态自洽审计）=====
   // 设计动机（两张面摆上界面）：
@@ -3183,39 +1067,71 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
   //   · RX7 生态自洽审计：时间线/空间/认知/因果四类**跨模块**一致性，只报不改 ——
   //     面板只呈现，不自动修复（自动改架空的正是「世界为什么自洽」这件事本身）。
   //   两段共用一句纪律：「读数是空的」与「这一面被关掉了」在界面上必须可分辨。
-  function renderNet() {
-    const nbcfg = (WA.worldBridge && WA.worldBridge.getSettings) ? WA.worldBridge.getSettings() : null;
-    const eccfg = (WA.ecoAudit && WA.ecoAudit.getSettings) ? WA.ecoAudit.getSettings() : null;
-    const nbOn = !!(nbcfg && nbcfg.enabled);
-    const ecOn = !!(eccfg && eccfg.enabled);
-    const on = function (v) { return v ? 'checked' : ''; };
-    return `
-      <div class="wa-sec">世界联网面（别人家的大事传到这里）</div>
-      <div class="wa-dim">世界身份 = <b>(世界观 ID + 玩家 ID)</b> 两段派生哈希合成 ——
-        半份身份一律不成签名（拿半份身份去判「是不是同一个世界」是假判据，故这里如实说缺哪一半）。
-        传说只有三种走法：<b>导出</b>（编年史三类大事逐句脱敏后打包，纯读）、
-        <b>导入</b>（别处的包以「听说的」身份进传说链，唯一写入口）、
-        <b>转投 rumor</b>（显式落一条世界事实再起链）。<b>传说不写世界事实</b> ——
-        写了它就变成「这里发生过的事」，模型下一轮会照着它推本地人物的行动。
-        联网面此刻：<b>${nbOn ? '开' : '关'}</b>（关闭时导出/导入/转投三处一并拒收，读数会一直空 ——
-        这与「还没传过」不是一回事）。</div>
-      <label class="wa-row"><input id="wa-nb-enabled" type="checkbox" ${on(nbOn)}/> 启用世界联网面</label>
-      <div class="wa-row"><input id="wa-nb-title" class="wa-input" placeholder="世界观 ID（留空回落宿主角色名）" value="${esc(nbcfg ? nbcfg.worldTitle : '')}"/><input id="wa-nb-player" class="wa-input" placeholder="玩家 ID（留空回落宿主 name1）" value="${esc(nbcfg ? nbcfg.playerName : '')}"/><button class="wa-btn" id="wa-nb-ident" title="保存两段身份（世界签名的输入；改身份会改变签名，故是显式写动作）">保存身份</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-nb-key" title="世界签名（两段派生值 + 合成哈希 + 缺哪一半）">世界签名</button><button class="wa-btn" id="wa-nb-seed" title="把当前身份与计数记进本世界的联网档案（重复执行不会再生效：同签名重复只累加计数）">落种子</button><button class="wa-btn" id="wa-nb-export" title="从编年史取「大战/大案/大人物崛起」三类，逐句脱敏后打包。脱敏剔了几句随读数给出；脱敏后什么都不剩的整条剔除（不导出空传说）">导出传说</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-nb-import" title="唯一写入口：把别处来的传说包以「听说的」身份存进传说链。同签名 = 本世界自己的回灌，硬拒收（「拒收」不是「导入了 0 条」）；档位写错的行逐条剔除并如实报数">导入传说</button><input id="wa-nb-pack" class="wa-input" placeholder="传说包 JSON（留空则用本页上一次导出的包）"/><button class="wa-btn" id="wa-nb-legends" title="收进来的传说清单（逐条标明来自哪个世界、已传开几次）">传说清单</button></div>
-      <div class="wa-row"><input id="wa-nb-lg" class="wa-input" placeholder="传说 id（如 lg_1a2b3c4d_5e6f7a8b）"/><button class="wa-btn" id="wa-nb-relay" title="把这条传说落成一条世界事实、再起 rumor 链（两步独立事务）。为什么不自动转交：rumor 的链只能挂在已存在的事实键上（unknown-fact 是硬拒收），不落事实而直接起链，唯一结果是它永远传不出去；链没起成时**事实不回滚**（它确实被记下了，删掉就是篡改）">转投 rumor</button><button class="wa-btn" id="wa-nb-block" title="注入块预览（只念收进来的传说，逐条标「来自别处」—— 没有这条标注，模型会把听说的远方事当成本地既成事实写下去）">注入块</button><button class="wa-btn" id="wa-nb-stat" title="传说/已导入签名/种子三环与上限、导出脱敏与失败原因">台账</button></div>
-      <div id="wa-nb-out" class="wa-out"></div>
-      <div class="wa-sec">世界生态自洽审计（v2.154.0）</div>
-      <div class="wa-dim">四类跨模块一致性，<b>只报不改</b>：<b>时间线</b>（排期倒挂 / 引用未来的事）、
-        <b>空间</b>（同一人同时出现在两处）、<b>认知</b>（知道了他不该知道的事 —— 判据以 rumor.visibleTo 为原始记录，
-        缺席时如实回落到 local-hops 并标出来）、<b>因果</b>（原因不成立 / 无因之果）。
-        审计器**不参与修复**：自动改架空的正是「世界为什么自洽」这件事本身。审计器自身耗时进性能台账。
-        此刻：<b>${ecOn ? '开' : '关'}</b>（关闭时不扫，读数会一直空 —— 这与「扫过没问题」不是一回事）。</div>
-      <label class="wa-row"><input id="wa-ec-enabled" type="checkbox" ${on(ecOn)}/> 启用世界生态自洽审计</label>
-      <div class="wa-row"><label><input id="wa-ec-tl" type="checkbox" ${on(eccfg && eccfg.timelineEnabled)}/> 时间线</label><label><input id="wa-ec-sp" type="checkbox" ${on(eccfg && eccfg.spaceEnabled)}/> 空间</label><label><input id="wa-ec-cog" type="checkbox" ${on(eccfg && eccfg.cognitionEnabled)}/> 认知</label><label><input id="wa-ec-cau" type="checkbox" ${on(eccfg && eccfg.causalEnabled)}/> 因果</label><button class="wa-btn" id="wa-ec-save" title="保存四类开关（关掉的那一类不进本次扫描，读数里如实标 off —— 不拿「没扫」冒充「没问题」）">保存类别</button></div>
-      <div class="wa-row"><button class="wa-btn" id="wa-ec-sweep" title="扫一遍（唯一真入口：面板与常规巡视读的是同一份读数，不另立两套判据）">扫描</button><button class="wa-btn" id="wa-ec-issues" title="上一次的问题清单（逐条带码、类别、级别与两个读数）。行数被上限截断时如实报「还有多少条没列出来」">问题清单</button><button class="wa-btn" id="wa-ec-last" title="上一次扫描读数（四类开关状态/判据来源/截断数/没做成的小节）。从未扫过报 never-swept —— 不拿 0 条冒充「干净」">上次读数</button><button class="wa-btn" id="wa-ec-stat" title="扫描次数/问题累计/按码按类分布/降级小节">台账</button></div>
-      <div id="wa-ec-out" class="wa-out"></div>`;
+  // <<<OPV2670-PAGES5 BEGIN>>>
+  // v2.670.0（A 方案第二阶段）：本组页面渲染体已按页搬到 ui/pages/panel-seg-pages5.js
+  //   段体（原 3186–4830 行区间内的 9 个函数）逐字未改，只是搬了文件。
+  //   依赖 3 个：chapSplit / esc / outlineInjectPanel（全部每次渲染前重新注入）。
+  //   缺席时**报读数缺口** —— 返回空串会让「没有内容」与「模块未装载」同形。
+  function __segBind_panelSegPages5() {
+    if (!WA.panelSegPages5 || typeof WA.panelSegPages5.bind !== 'function') return false;
+    WA.panelSegPages5.bind({ chapSplit: chapSplit, esc: esc, outlineInjectPanel: outlineInjectPanel, __v38SR: __v38SR, __v38TC: __v38TC, beatStatusLine: beatStatusLine, chapScopeText: chapScopeText });
+    return true;
   }
+  function renderNet() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-net-absent">renderNet 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderNet();
+  }
+  function renderStoryLoop() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-storyloop-absent">renderStoryLoop 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderStoryLoop();
+  }
+  function renderRetrieval() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-retrieval-absent">renderRetrieval 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderRetrieval();
+  }
+  function renderAssistant() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-assistant-absent">renderAssistant 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderAssistant();
+  }
+  function renderBeatCenter() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-beatcenter-absent">renderBeatCenter 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderBeatCenter();
+  }
+  function renderChapterWorkbench() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-chapterworkbench-absent">renderChapterWorkbench 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderChapterWorkbench();
+  }
+  function renderPortCenter() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-portcenter-absent">renderPortCenter 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderPortCenter();
+  }
+  function renderTravelDesk() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-traveldesk-absent">renderTravelDesk 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderTravelDesk();
+  }
+  function renderSupplyChain() {
+    if (!__segBind_panelSegPages5()) {
+      return '<div class="wa-dim" id="wa-supplychain-absent">renderSupplyChain 段体缺席（ui/pages/panel-seg-pages5.js 未装载）—— 这不是「没有内容」，是未能读取的项目</div>';
+    }
+    return WA.panelSegPages5.renderSupplyChain();
+  }
+  // <<<OPV2670-PAGES5 END>>>
 
   /**
    * v2.651.0（V38 B5）：三块新面的统一转发器。
@@ -3244,279 +1160,8 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
   function __v38XD() { return __v38B5Draw(WA.panelParallelBlock, 'wa-xd38'); }
   function __v38TW() { return __v38B5Draw(WA.panelTransplantBlock, 'wa-tw38'); }
 
-  function renderDirector() {
-    const vis = WA.render.getVisibility();
-    const plan = WA.oracle.plan;
-    const activeThemes = (WA.theme && typeof WA.theme.statView === 'function') ? (WA.theme.statView().themes || []) : [];
-    // v2.149.0（P3）：导演页整页是**制作者面**（注入可见性枚举、题材组合、剧情引导、
-    //   AI 参谋、因果工作台、磁带仓库）—— 没有一件是「玩家该看到的」。整页挂在
-    //   一个 data-omniscient 容器下，玩家视角下整页摘除（而不是逐控件标记 60 次：
-    //   逐控件标记的失效模式是「新增控件时忘了标记」，而整页标记的失效模式是零）。
-    return `<div data-omniscient>
-      <div class="wa-sec">注入可见性（哪些世界信息递给正文）</div>
-      ${WA.render.SOURCES.map(k => `<label class="wa-node"><input type="checkbox" data-vis="${k}" ${vis[k] ? 'checked' : ''}/><span class="wa-node-label">${VIS_NAMES[k] || k}</span></label>`).join('')}
-      <div class="wa-sec">题材规则组合（B7）</div>
-      <div class="wa-dim">题材是对规则模块的显式组合：多选取并集并按原序；核心模块（世界/事件/知情边界/声誉）永在场。预览不落设置，应用是唯一写入口。</div>
-      <div class="wa-row">${(WA.theme ? WA.theme.list() : []).map(x => `<label class="wa-node"><input type="checkbox" class="wa-theme-opt" value="${x.key}" ${activeThemes.indexOf(x.key) >= 0 ? 'checked' : ''}/><span class="wa-node-label">${esc(x.label)}</span></label>`).join('') || '<span class="wa-dim">题材模块未加载</span>'}</div>
-      <div class="wa-row"><button class="wa-btn" id="wa-theme-preview">预览差异</button><button class="wa-btn" id="wa-theme-apply" title="唯一写入口：未知题材一律拒收且不改设置">应用题材</button><button class="wa-btn" id="wa-theme-clear" title="清空题材：回到全量注入（旧行为）">清空（回全量）</button></div>
-      <div id="wa-theme-out" class="wa-out">${(() => {
-        const ts = (WA.theme && typeof WA.theme.statView === 'function') ? WA.theme.statView() : null;
-        if (!ts) return '';
-        // v2.258.0（OPV6-3）：这一行现在也报**引擎面**——题材不再只改模块顺序，
-        //   它真开机制。只说「已应用」而不说「开了几个机制」＝ 玩家看不见枪响没响。
-        const face = (typeof WA.theme.engineFace === 'function') ? WA.theme.engineFace() : null;
-        return '<span class="wa-dim">当前启用：' + (ts.themes.length ? esc(ts.themes.join('+')) : '无（全量 ' + (((WA.rules && WA.rules.ORDER) || []).length) + ' 模块）')
-          + (face ? ' · 本题材机制 ' + face.running.length + '/' + face.want.length + ' 在跑'
-            + (face.notInjected.length ? '（' + face.notInjected.length + ' 个无注入面）' : '') : '')
-          + ' · 应用 ' + ts.applies + ' 次 / 预览 ' + ts.previews + ' 次 / 拒收 ' + ts.rejects + ' 次'
-          + (ts.partials ? ' / 部分成功 ' + ts.partials + ' 次' : '') + '</span>';
-      })()}</div>
-      <div class="wa-sec">剧情引导（弧线/序列）</div>
-      ${plan ? `<div class="wa-item"><b>${esc(plan.kind === 'arc' ? '弧线' : '序列')}</b> 第${plan.current + 1}/${plan.beats.length}拍<div class="wa-dim">${esc((WA.oracle.currentBeat() || {}).goal || '')}</div><button class="wa-btn wa-mini" id="wa-beat-next" title="推进到剧情弧线的下一拍">完成本拍</button><button class="wa-btn wa-mini" id="wa-plan-clear">放弃</button></div>`
-        : `<textarea id="wa-plan-beats" class="wa-ta" placeholder="每行一拍的目标/指令…"></textarea><button class="wa-btn" id="wa-plan-start">开始序列引导</button>`}
-      <div class="wa-sec">AI 剧情参谋（judge 通道）</div>
-      <div class="wa-row"><input id="wa-or-goal" class="wa-input" placeholder="剧情目标（如「揭开蒙面人身份」）…"/><input id="wa-or-beats" aria-label="节拍数" class="wa-input wa-num" type="number" min="1" max="12" value="5"/></div>
-      <button class="wa-btn" id="wa-or-gen" title="用 judge 通道把剧情目标展开成多拍弧线">AI 生成弧线</button>
-      <div id="wa-or-out" class="wa-out">${(() => {
-        // v2.1.0: 参谋留痕（此前 generatePlan 零调用，AI 弧线能力形同虚设）
-        if (!WA.oracle || typeof WA.oracle.stat !== 'function') return '';
-        const os = WA.oracle.stat();
-        const base = '已生成 ' + os.generated + ' 次 / 尝试 ' + os.runs + ' 次';
-        const tail = os.lastReason ? ' · 上次失败：' + esc(os.lastReason) : (os.lastCount ? ' · 上次 ' + os.lastCount + ' 拍' : '');
-        return '<span class="wa-dim">' + base + tail + '</span>';
-      })()}</div>
-      <div class="wa-sec">行动选项</div>
-      <button class="wa-btn" id="wa-gen-choices" title="基于当前世界状态生成玩家的 4 个可选行动">生成4个行动选项</button>
-      <div class="wa-sec">因果工作台（B6）</div>
-      <div class="wa-row"><button class="wa-btn" id="wa-cw-view" title="当前存档与本次进程累计分列——一个答「现在是怎样」，一个答「这一轮发生了几次」">当前/累计</button><button class="wa-btn" id="wa-cw-rehearse" title="在深拷贝上跑一整轮推进：看会发生什么，但不改存档、不留痕迹">分支试演</button><button class="wa-btn" id="wa-cw-conflicts" title="报出同因同果的重复链——只报不消解，消解由你显式选择">查冲突</button><button class="wa-btn" id="wa-cw-evidence" title="这一轮推进凭什么：随机源读数与推进绑定，不可复现时必须照实说">回放证据</button><button class="wa-btn" id="wa-cw-record" title="录制一轮推进：把这一轮抽取到的随机答案按顺序记成一卷磁带——录制之后的「复核磁带」与「回放」才有东西可查">录制一轮</button><button class="wa-btn" id="wa-cw-verify" title="从种子重算最近一卷磁带（纯算术、零副作用）：证「这卷磁带确实出自这个种子」；与「回放」是两条不同的证据">复核磁带</button></div>
-      <div class="wa-row"><input id="wa-cw-id" class="wa-input" placeholder="链 id"/><input id="wa-cw-act" class="wa-input" placeholder="动作 advance/cancel/settle"/><button class="wa-btn" id="wa-cw-intervene" title="先预览「做这个动作会变成什么」，允许与否都给原因码，零副作用">干预预览</button></div>
-      <div class="wa-row">      <button class="wa-btn" id="wa-cw-vol" title="导出最近一卷磁带（纯读：不丢卷、不清留存、不改计数）——上一节会话那一轮凭什么，只有把它带出去才答得上">导出磁带</button><button class="wa-btn" id="wa-cw-vol-check" title="核对一卷从别处拿来的磁带（值链 + 位置链），零状态触碰：不装卷、不推进、不改当前模式">带外核对</button></div>
-      <textarea id="wa-cw-vol-text" class="wa-ta" placeholder="把一卷磁带（JSON）粘在这里再点「带外核对」——上一节会话导出的那种。本侧无卷时照实说「先导出一卷」，不假装核对过"></textarea>
-      <div class="wa-sec">磁带仓库（跨会话持久 · 环形 20 卷）</div>
-      <div class="wa-row"><button class="wa-btn" id="wa-cw-store-save" title="把导出框里那卷磁带存入仓库（localStorage 持久，跨会话可取回）——保存是显式动作，机制不替你决定哪一卷值得留">存入仓库</button><button class="wa-btn" id="wa-cw-store-list" title="列出仓库里的全部卷（只读）">仓库清单</button><button class="wa-btn" id="wa-cw-store-load" title="按 id 取回一卷还原为可回放磁带对象（纯读，不自动进回放）">按号取回</button><button class="wa-btn" id="wa-cw-store-drop" title="显式删一卷（破坏性，确认后执行）">删除一卷</button></div>
-      <input id="wa-cw-store-id" class="wa-input" placeholder="卷 id（如 t1730000000000_1）——取回 / 删除都按这个号"/>
-      <div id="wa-cw-store-out" class="wa-out"></div>
-      <div id="wa-cw-out" class="wa-out"></div>
-      <div id="wa-choices-out" class="wa-out"></div>${__v38PW()}</div>`;
-  }
 
-  function renderConnect() {
-    const chs = WA.apiRouter.listChannels();
-    // v2.326.0（缝合 卢克之光）：三个只读引擎的**产品读数点**。纯展示、零控件、零 id，
-    //   因此不进 UI_BINDINGS 守卫表、不接任何事件。这里只把「开没开、什么档、渠道账本」
-    //   摆给玩家看；判定与探针动作仍由调用方显式发起，渲染路径绝不发请求。
-    const stitch = (function () {
-      const rows = [];
-      try {
-        const nl = WA.narrativeLens;
-        if (nl) {
-          const d = nl.diagnose();
-          const st = nl.stat();
-          rows.push('叙述镜片：' + esc(d.status) + ' / ' + esc(d.label)
-            + '（约 ' + d.tokens + ' tok，已注入 ' + (st.builds || 0) + ' 次）；'
-            + '不读世界状态，知情裁决仍归 anti-omniscience / intel。');
-        }
-        const rg = WA.replyGuard;
-        if (rg) {
-          const d = rg.diagnose();
-          const st = rg.stat();
-          rows.push('回包守卫：' + esc(d.status) + ' / 已判 ' + (st.total || 0) + ' 轮'
-            + '（空回 ' + (st.empty || 0) + '、截断 ' + (st.truncated || 0)
-            + '、拒答 ' + (st.refused || 0) + '、安全 ' + (st.safety || 0) + '）；'
-            + '只判定与建议，不自动发第二次请求。');
-        }
-        const cp = WA.channelProbe;
-        if (cp) {
-          const first = (chs[0] && chs[0].cfg) || {};
-          const base = String(first.baseUrl || '');
-          const s = cp.channelStat(base);
-          const d = cp.diagnose();
-          rows.push('渠道探针：' + esc(d.status) + ' / 有结论 n=' + s.n
-            + '（可疑 ' + s.weak + '、旁证 ' + s.inconclusive + '）'
-            + (s.interval.enough ? '' : '，样本不足不给区间') + ' ' + esc(cp.spark([s.weak, s.inconclusive, s.n]))
-            + '；名字对得上一律不算证据，抄对也不能证明身份。'
-            + (d.last ? (' · 上次 ' + esc(d.last.status) + (d.last.reason ? ('（' + esc(d.last.reason) + '）') : '')) : ' · 还没点过探针'));
-        }
-      } catch (e) { rows.push('联动读数暂不可用（不影响 API 使用）'); }
-      return rows.length
-        ? '<details class="wa-details" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">'
-          + '<summary style="cursor:pointer;opacity:0.75;font-size:12px;">运行体检（读数只读 · 探针在通道卡片上手动点）</summary>'
-          + '<div class="wa-dim">'
-          + rows.map(function (r) { return '· ' + r; }).join('<br/>') + '</div></details>'
-        : '';
-    })();
-    // v2.539.6（六页内容重写 · 连接页）：结论卡 —— 这一页回答「我的 AI 现在能不能用，用的是谁」。
-    //   病（现场）：首屏是「API通道（未配置的通道回落default）」+ 一堆 Base URL / Key 输入框，
-    //   玩家看到的是**单据**，不是状态；真正的三个问题（配好了吗 / 走哪条 / 出问题去哪看）都不在明处。
-    //   取数全部来自本函数已读到的 chs 与三个只读引擎，零新增读口、零新状态、零新控件。
-    const __cnVerdict = (function () {
-      const ready = chs.filter(function (c) { return !!(c.cfg && (c.cfg.baseUrl || c.cfg.apiKey)); });
-      const line1 = ready.length
-        ? ('能用：已配好 ' + ready.length + ' 个通道（' + ready.map(function (c) { return c.name; }).join(' / ') + '）')
-        : '还不能用：一个通道都没配 —— 发消息会失败，先在各行的 Base URL 与 Key 上填一条真能通的';
-      const pick = ready[0] || chs[0] || null;
-      const pcfg = (pick && pick.cfg) || {};
-      const line2 = pick
-        ? ('走哪条：' + pick.name + (pcfg.model ? (' · 模型 ' + esc(pcfg.model)) : ' · 模型名还空着（空着就只能靠服务端默认，出问题不好判断是谁的锅）'))
-        : '走哪条：还没有通道可选';
-      const q = WA.apiRouter.queueLength();
-      const line3 = '出问题去哪看：同时最多 ' + WA.apiRouter.getConcurrency() + ' 个请求'
-        + (q ? ('，当前排队 ' + q + ' 个') : '，当前没有排队')
-        + '；折叠里有叙述镜片 / 回包守卫 / 渠道探针三份读数；身份探针在每个通道卡片的「身份探针」按钮上，点了才发一次（不发=零支出）';
-      return '<div class="wa-verdict"><b>此刻</b><ul>'
-        + [line1, line2, line3].map(function (x) { return '<li>' + x + '</li>'; }).join('')
-        + '</ul></div>';
-    })();
-    return `
-      ${__cnVerdict}
-      <div class="wa-sec">通道明细（一行一个通道：Base URL / Key / 模型）</div>
-      ${chs.map(c => `
-        <div class="wa-chan" data-chan="${c.name}">
-          <div class="wa-chan-head"><b>${c.name}</b> ${c.cfg ? '<span class="wa-badge wa-on">已配置</span>' : '<span class="wa-badge">默认</span>'}</div>
-          <input class="wa-input wa-ch-base" placeholder="Base URL（如 https://api.openai.com/v1）" value="${esc((c.cfg || {}).baseUrl || '')}"/>
-          <input class="wa-input wa-ch-key" type="password" placeholder="API Key" value="${esc((c.cfg || {}).apiKey || '')}"/>
-          <input class="wa-input wa-ch-model" placeholder="模型名（手打或从下方清单选）" value="${esc((c.cfg || {}).model || '')}"/>
-          ${(() => {
-            // v2.517.0（OPV26-5 UI 面）：模型清单候选下拉。UI 只读引擎（modelCatalog.list），不自算。
-            //   清单未拉取/过期（no-cache）时如实展示，不拿空清单冒充事实。
-            const cat = (WA.modelCatalog && WA.modelCatalog.list) ? WA.modelCatalog.list({ channel: c.name }) : null;
-            if (!cat || !cat.ok) return '<div class="wa-dim wa-cat-hint">清单未拉取：点「拉取清单」从服务端获取候选，或直接手打模型名</div>';
-            const ms = cat.models || [];
-            return '<div class="wa-row"><select class="wa-input wa-ch-cands"><option value="">— 从清单选择（共 ' + ms.length + ' 个）—</option>'
-              + ms.map(m => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('')
-              + '</select></div><div class="wa-dim wa-cat-hint">清单来自服务端 /models（缓存窗口内复用），选中只回填输入框，仍需点「保存」</div>';
-          })()}
-          <div class="wa-row">
-            <button class="wa-btn wa-mini wa-ch-fetch">拉取清单</button>
-            <button class="wa-btn wa-mini wa-ch-save">保存</button>
-            <button class="wa-btn wa-mini wa-ch-probe" title="发一次 8 项拄写探针（1 个短请求），只判「像不像高阶模型」；不进世界、不进正文">身份探针</button>
-            <button class="wa-btn wa-mini wa-ch-fp" title="发一次三问数值指纹探针（1 个短请求，本会话限次），与参考指纹及服务端回执对证；不进世界、不进正文">数值指纹</button>
-            <button class="wa-btn wa-mini wa-ch-fp-pin" title="把这条通道最近一次指纹设为参考（确认是你要的模型时再点）">设为参考</button>
-          </div>
-          <div class="wa-dim wa-ch-fp-hint">${(() => {
-            // V33 EX7：数值指纹读数 —— 只读 modelFingerprint.view（措辞由引擎 textOf 出，面板不另写）。
-            const F = WA.modelFingerprint;
-            const v = (F && typeof F.view === 'function') ? F.view(c.name) : null;
-            if (!v || !v.enabled) return '';
-            return (v.text ? esc('数值指纹：' + v.text) + ' · ' : '') + esc('本会话还可探 ' + v.left + '/' + v.maxRuns + ' 次');
-          })()}</div>
-          <div class="wa-dim wa-ch-probe-hint">${(() => {
-            const cp = WA.channelProbe;
-            const last = (cp && cp.diagnose && cp.diagnose().last) || null;
-            if (!last || last.channel !== c.name) return '';
-            const tag = last.status === 'weak' ? '可疑' : last.status === 'inconclusive' ? '旁证' : '未得结论';
-            return '上次探针：' + tag + (last.total ? ('（' + last.hit + '/' + last.total + '）') : '')
-              + (last.reason ? (' · ' + esc(last.reason)) : '');
-          })()}</div>
-        </div>`).join('')}
-      <div class="wa-sec">并发上限：<b id="wa-conc-v">${WA.apiRouter.getConcurrency()}</b>（队列 ${WA.apiRouter.queueLength()}）</div>
-      <input type="range" min="1" max="10" value="${WA.apiRouter.getConcurrency()}" id="wa-conc" class="wa-range" title="同时进行的 AI 请求上限（调高会更快，但可能触发供应商限流）"/>
-      ${stitch}`;
-  }
 
-  function renderBranchDiff() {
-    const bdcfg = (WA.branchDiff && WA.branchDiff.getSettings) ? WA.branchDiff.getSettings() : null;
-    return `
-      <div class="wa-sec">分支语义比较与选择性移植(N8)<span class="wa-dim">(只读：不改世界、不改分支)</span></div>
-      <div class="wa-dim">行身份取自 world-snapshot 的 IDENTITY_REFS；缺身份键的行如实落 noIdentity，不按位置配对。历史项默认不可重放。</div>
-      <label class="wa-row"><input id="wa-bd-enabled" type="checkbox" ${(bdcfg && bdcfg.enabled) ? 'checked' : ''}/> 启用分支语义比较</label>
-      <label class="wa-row"><input id="wa-bd-history" type="checkbox" ${(bdcfg && bdcfg.includeHistory) ? 'checked' : ''}/> 放行历史项(逐行标 history)</label>
-      <div class="wa-row">
-        <input id="wa-bd-a" class="wa-input" placeholder="A 存档 id"/>
-        <input id="wa-bd-b" class="wa-input" placeholder="B 存档 id"/>
-        <button class="wa-btn" id="wa-bd-diff">语义比较</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-bd-base" class="wa-input" placeholder="基点存档 id"/>
-        <button class="wa-btn" id="wa-bd-tri">三方比较</button>
-        <button class="wa-btn" id="wa-bd-cat">面清单</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-bd-src" class="wa-input" placeholder="移植源 id"/>
-        <input id="wa-bd-dst" class="wa-input" placeholder="目标 id"/>
-        <input id="wa-bd-classes" class="wa-input" placeholder="限定类(留空=四类全)"/>
-        <button class="wa-btn" id="wa-bd-plan">移植计划</button>
-        <button class="wa-btn" id="wa-bd-stat">诊断</button>
-      </div>
-      <div id="wa-bd-out" class="wa-out"></div>${__v38TW()}`;
-  }
-  function renderStoryLoop() {
-    // v2.227.0(拓展 N9):三项目剧情事件闭环。
-    //   「桥在」与「整链已形成」在界面上必须分得开 —— 前者只答线接上了,后者逐笔看闭环。
-    const lcfg = (WA.storyLoop && WA.storyLoop.getSettings) ? WA.storyLoop.getSettings() : null;
-    const a = (WA.storyLoop && typeof WA.storyLoop.audit === 'function') ? WA.storyLoop.audit() : null;
-    const cs = (WA.storyLoop && typeof WA.storyLoop.contracts === 'function') ? WA.storyLoop.contracts() : null;
-    const edgeRows = (cs && cs.edges ? cs.edges : []).map(function (e) {
-      return '<div class="wa-item">' + esc(e.edge) + ' — ' + esc(e.duty)
-        + '<div class="wa-dim">' + (e.present ? '在场' : '缺席') + ' · 对端自报 '
-        + esc(e.version === null ? '读不到' : String(e.version)) + ' · 本侧认 '
-        + esc(e.expect === null ? '未登记' : String(e.expect)) + ' · '
-        + (e.matched ? '已对齐' : '未对齐(' + esc(e.why) + ')') + '</div></div>';
-    }).join('');
-    return `
-      <div class="wa-sec">事件跟进<span class="wa-dim">（更改需逐项确认）</span></div>
-      <div class="wa-dim">复用出站桥 / phoneBridge 入站 / lonsha-reader。桥在 <b>不等于</b> 整链已形成 —— 逐笔看闭环。缺席 / 迟到 / 重复 / 时钟分歧一律如实报,不伪造同步成功。</div>
-      <label class="wa-row"><input id="wa-sl-enabled" type="checkbox" ${(lcfg && lcfg.enabled) ? 'checked' : ''}/> 启用事件跟进</label>
-      <div class="wa-row">
-        <span class="wa-dim">三条边契约</span>
-        <button class="wa-btn" id="wa-sl-contracts">核契约</button>
-        <button class="wa-btn" id="wa-sl-audit">闭环审计</button>
-        <button class="wa-btn" id="wa-sl-stat">诊断</button>
-        <button class="wa-btn" id="wa-sl-reset">清零计数</button>
-      </div>
-      <div id="wa-sl-edges" class="wa-out">${edgeRows}</div>
-      <div class="wa-row">
-        <span class="wa-dim">闭环读数:${a ? esc(a.verdict) + ' · 已闭环 ' + a.closedLoops + ' / 待闭环 ' + a.unlinked + (a.dangling ? ' / 悬空 ' + a.dangling : '') : '(未加载)'}</span>
-      </div>
-      <div class="wa-row">
-        <input id="wa-sl-cause" class="wa-input" placeholder="候选原因 id(须已在世界)"/>
-        <button class="wa-btn" id="wa-sl-cand">列候选</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-sl-op" class="wa-input" placeholder="手机操作 opId"/>
-        <button class="wa-btn" id="wa-sl-confirm">确认落地</button>
-        <button class="wa-btn" id="wa-sl-trace">追溯</button>
-      </div>
-      <div id="wa-sl-out" class="wa-out"></div>`;
-  }
-  function renderRetrieval() {
-    // v2.228.0(拓展 N10):历史留存与检索。
-    //   「查无结果」与「这件事没发生过」在界面上必须分得开 ——
-    //   同样,「当前值」与「被替换的旧值」也必须分列(口径 2)。
-    const rcfg = (WA.retrieval && WA.retrieval.getSettings) ? WA.retrieval.getSettings() : null;
-    const a = (WA.retrieval && typeof WA.retrieval.audit === 'function') ? WA.retrieval.audit() : null;
-    const cs = (WA.retrieval && typeof WA.retrieval.contracts === 'function') ? WA.retrieval.contracts() : null;
-    const edgeRows = (cs && cs.edges ? cs.edges : []).map(function (e) {
-      return '<div class="wa-item">' + esc(e.edge) + ' — ' + esc(e.duty)
-        + '<div class="wa-dim">' + (e.present ? '在场' : '缺席') + ' · 来源 '
-        + esc(e.source || '未知') + ' · ' + esc(e.why) + '</div></div>';
-    }).join('');
-    const g = (a && a.guardCounts) ? Object.keys(a.guardCounts).map(function (k) { return esc(k) + ' ' + a.guardCounts[k]; }).join(' / ') : '';
-    return `
-      <div class="wa-sec">历史留存与检索(N10)<span class="wa-dim">(OR 规则;反转不等于没发生)</span></div>
-      <div class="wa-dim">因果相关 <b>或</b> 被提及,任一成立即入包。「查无结果」≠「没发生过」;被预算丢掉≠本来就没有。</div>
-      <label class="wa-row"><input id="wa-rt-enabled" type="checkbox" ${(rcfg && rcfg.enabled) ? 'checked' : ''}/> 启用历史留存(关着时 buildBlock 返回空串)</label>
-      <div class="wa-row">
-        <span class="wa-dim">三条检索边契约</span>
-        <button class="wa-btn" id="wa-rt-contracts">核契约</button>
-        <button class="wa-btn" id="wa-rt-audit">看门审计</button>
-        <button class="wa-btn" id="wa-rt-stat">诊断</button>
-        <button class="wa-btn" id="wa-rt-reset">清零计数</button>
-      </div>
-      <div id="wa-rt-edges" class="wa-out">${edgeRows}</div>
-      <div class="wa-row">
-        <span class="wa-dim">看门读数:${a ? esc(a.verdict) + ' · 边 ' + a.presentCount + '/' + a.edgeTotal + ' · 候选 ' + a.candidates + ' · 入包 ' + a.assembled : '(未加载)'}</span>
-      </div>
-      <div class="wa-row">
-        <input id="wa-rt-text" class="wa-input" placeholder="本轮输入(可留空:从聊天末条取)"/>
-        <button class="wa-btn" id="wa-rt-cand">列候选</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-rt-key" class="wa-input" placeholder="事实键(取全版本链)"/>
-        <button class="wa-btn" id="wa-rt-history">查历史链</button>
-      </div>
-      <div id="wa-rt-out" class="wa-out"></div>${__v38SR()}`;
-  }
   // <<<OPV23-2 TOOLS-PAGE BEGIN>>>
   // ══ OPV23-2（2.401.0）：工具页已抽到 ui/pages/tools-page.js ══
   //   段体（原 3469-3912 行，444 行）**逐字未改**，只是搬了文件。
@@ -3559,202 +1204,30 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     }
     return WA.worldCheckup.card();
   }
-  function renderHealth() {
-    // 用模块级 esc（走 WA.sanitize.html 的唯一出口）——不另立一份局部转义：
-    //   两份转义实现正是「证据与判据不同宽」的老毛病，且死子面门禁只看 `WA.<ns>.<mem>` 字面形态。
-    const whcfg = (WA.worldHealth && WA.worldHealth.getSettings) ? WA.worldHealth.getSettings() : null;
-    const agcfg = (WA.agenda && WA.agenda.getSettings) ? WA.agenda.getSettings() : null;
-    const cvcfg = (WA.chronicleView && WA.chronicleView.getSettings) ? WA.chronicleView.getSettings() : null;
-    const pccfg = (WA.pendingCenter && WA.pendingCenter.getSettings) ? WA.pendingCenter.getSettings() : null;
-    const whOn = !!(whcfg && whcfg.enabled);
-    const agOn = !!(agcfg && agcfg.enabled);
-    const cvOn = !!(cvcfg && cvcfg.enabled);
-    const pcOn = !!(pccfg && pccfg.enabled);
-    const cpc = (WA.campaign && WA.campaign.getSettings) ? WA.campaign.getSettings() : null;
-    const cpOn = !!(cpc && cpc.enabled);
-    return `
-      ${worldCheckupCard()}
-      <div class="wa-sec">世界期刊</div>
-      <label class="wa-row">刊物标识 <input id="wa-periodical-id" value="world-paper" maxlength="40"/></label>
-      <label class="wa-row">刊名 <input id="wa-periodical-name" value="世界日报" maxlength="80"/></label>
-      <label class="wa-row">每月出刊日 <input id="wa-periodical-days" value="1,8,15,22" placeholder="1,8,15,22"/></label>
-      <label class="wa-row">刊物设定 <textarea id="wa-periodical-profile" maxlength="2000" placeholder="刊物风格、栏目与公开报道范围"></textarea></label>
-      <label class="wa-row"><input id="wa-periodical-enabled" type="checkbox"/>启用世界期刊（自动出刊）</label>
-      <div class="wa-dim">相同标识保存会更新已有刊物；取消自动出刊后保存可停刊。日期跳跃只补最近一期。</div>
-      <button class="wa-btn" id="wa-periodical-config">保存刊物</button><button class="wa-btn" id="wa-periodical-publish">检查出刊</button><button class="wa-btn" id="wa-periodical-read">阅读往期</button><div id="wa-periodical-out" role="status" aria-live="polite"></div>
-      <div class="wa-sec">世界健康中心</div><div class="wa-dim">（一屏答三问：还有什么没做完 / 卡在哪 / 快满了没）</div>
-      <div class="wa-dim">三栏<b>只做聚合与下钻</b>，不新增第二套状态：待办来自各模块自己的 <code>pending()</code>（「什么算未完成」由它们自己判），
-        阻塞来自它们的 <code>stat().faults</code>，水位来自 <code>store.sizeCaps()</code>。
-        本页<b>不做</b>任何确认 / 结算动作，只告诉你<b>去哪看、看哪条</b>。
-        此刻：<b>${whOn ? '开' : '关'}</b>（关闭时摘要与下钻一并拒收，读数一直空 —— 这与「无事可办」不是一回事）。</div>
-      <label class="wa-row"><input id="wa-wh-enabled" type="checkbox" ${whOn ? 'checked' : ''}/> 启用世界健康中心</label>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-wh-view" title="读三栏摘要：每栏带 empty（没数据）与 allClear（有数据但无事）两个旗标分别报，不合成一个绿点">读摘要</button>
-        <button class="wa-btn" id="wa-wh-sources" title="各源可用性：缺席的源如实报 unavailable，不静默当作“没有条目”">源可用性</button>
-        <button class="wa-btn" id="wa-wh-diag" title="自证面：store / sizeCaps / settingsBus.registry / storageForecast 四源是否齐备">诊断</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-wh-drill" class="wa-input" placeholder="下钻，格式 kind:id（如 todo:commission、water:chronicle）"/>
-        <button class="wa-btn" id="wa-wh-drill-go" title="下钻：答「去哪看、看哪条、哪个设置键」——只给路由，不执行动作">下钻</button>
-      </div>
-      <div id="wa-wh-out" class="wa-out"></div>
-
-      <div class="wa-sec">世界日程</div><div class="wa-dim">（按剧情时间排序的未来事件表）</div>
-      <div class="wa-dim">只认<b>剧情时间</b>：拿不到剧情钟时<b>整表拒算</b>（no-story-clock），不拿真实时间冒充剧情日 ——
-        真实时间与剧情时间混算过一次，代价是离线间隔被抹平。来源：承诺逾期 / 委托阶段期限 / 条约到期 /
-        运输到达 / 地点效果到期五处，读的都是它们已经登记的到期项。<b>未知时间保持未知</b>，不用「现在」冒充；
-        表里没有<b>不等于</b>不会发生。此刻：<b>${agOn ? '开' : '关'}</b>。</div>
-      <label class="wa-row"><input id="wa-wh-ag-enabled" type="checkbox" ${agOn ? 'checked' : ''}/> 启用世界日程</label>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-wh-ag-view" title="未来事件表：有时间者按时间升序在前，未知时间者按来源稳定序在后（不猜日期）">看日程</button>
-        <button class="wa-btn" id="wa-wh-ag-overdue" title="已到期未收敛：已经到期但尚未收敛的条目（与阻塞栏同源）">看欠账</button>
-        <button class="wa-btn" id="wa-wh-ag-sources" title="五源可用性：缺席的源如实报，不静默当作「这类条目没有」">源可用性</button>
-      </div>
-      <div class="wa-sec">事件日历</div>
-      <div class="wa-dim">（事件钟上的未来轴 + 人物承诺台账。与上面「世界日程」<b>不是同一把尺子</b>：
-        那栏走<b>剧情日</b>，本栏走<b>事件钟</b>（<code>events.scheduledAt</code> 的墙钟口径）——
-        两种时刻之间<b>没有换算率</b>，故本栏不折算成剧情日，逐行只报它自己的时刻。
-        四种排期语义分开表达：<b>once / delayed</b> 是「到点跑一次」；<b>repeat</b> 报剩余轮次；
-        <b>conditional</b> <b>没有确定时刻</b>（条件是外部事实）—— 单列在「条件待触发」，<b>不猜日期</b>。
-        两条读数<b>不共用一枚按钮</b>：事件是「要跑的事」，承诺是「许下的话」，合成一枚就再也分不开。
-        本页全是<b>只读</b>：不认领、不结算、不改任何状态。</div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-cal-events" title="事件钟未来轴（只读）：按时刻升序列出未来会发生什么。逐行标出是否已到点未认领（due）、周期还剩几轮（remainRuns）、条件触发的为什么没有时刻（未知）。conditional 不排进时间序——条件是外部事实，本模块拒不猜它哪天成立">事件未来轴</button>
-        <button class="wa-btn" id="wa-cal-commit" title="承诺台账（只读）：谁许下/欠下/瞒着/约定/划下了什么，各自到期窗口与是否已过期。五种 kind 的词表是原始记录，缺的那类报 0（不是不存在）。secret 不因是秘密就被藏起——本栏是作者面读数。只报到期<u>事实</u>，逾期怎么处置归 tick 与调用方">承诺台账</button>
-      </div>
-      <div id="wa-wh-ag-out" class="wa-out"></div>
-
-      <div class="wa-sec">世界自传</div>
-      <div class="wa-dim">（把整局归档压成<b>有边界的分章</b> —— 「世界分几个阶段、每个阶段留了什么」。
-        与上面「世界纪事」<b>不是同一问</b>：那栏逐条列出发生了什么（长局会滚成几百条），本栏只答阶段与每阶段留下的那几行。
-        章正文<b>逐条摘自归档原文</b>，<b>未生成新情节、未替玩家叙事</b>——没有文本的条目如实留空，不补写、不润色。
-        断章<b>只用轮差</b>（两个都带轮号的相邻条目之间的减法），<b>不折算时间</b>：
-        事件钟 / 剧情日 / 轮号是<b>三把不同的尺子</b>，本栏不互换。
-        缺轮号的条目<b>不补轮号</b>，只如实计入「轮坐标缺失」；同一时刻挂着两个不同轮号时，
-        该时刻的轮坐标<b>整格判为不可信</b> —— 宁可少一个边界，也不给一个错的阶段划分。
-        一条轮边界都找不到而长局又装不下时，退化成<b>按条数断章</b>并当场说破，
-        免得读者把「按体积切的」当成「按阶段切的」。
-        三种「没得看」<b>分开报</b>：模块关着 / 一条归档都没有 / 编年史读不出来。
-        本栏全是<b>只读</b>：不生成、不润色、不写盘 —— 导出只给一段可复制的文本，存到哪由你决定。</div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-auto-view" title="世界自传（只读分章）：整局归档按轮差压成若干章，每章报边界时刻、轮区间、条数与摘录行。三种「没得看」分开报 —— 关着 / 一条都没有 / 源读不出来，不合并成一句失败">看自传</button>
-        <button class="wa-btn" id="wa-auto-export" title="导出自传（只读文本）：给出可直接复制的 Markdown 全文。本按钮不写盘、不下载、不改任何状态 —— 文本只是显示出来，存到哪由你自己决定">导出自传</button>
-      </div>
-      <div id="wa-auto-out" class="wa-out"></div>
-
-      <div class="wa-sec">一键播种</div>
-      <div class="wa-dim">（给<b>空世界</b>种一批人 —— 选地区 + 人物数 + 关系密度 + 势力数，
-        按各引擎<b>真写入操作</b>批量种出人物、地点、道路、势力、名册、关系与目标。
-        这是 V7 九项里<b>唯一带写面</b>的一项，因此两件事写死：
-        ① <b>先看再播</b>——「会播什么」是纯读的计划，一个写入操作都不碰；
-        ② <b>满则如实拒收</b>——五个容器（人物 48 / 地点 24 / 道路 40 / 势力 16 / 关系 24）
-        的上限现场复读 <code>evict.siteDecls()</code>（不写死数字），
-        余量不够就<b>少播并报出差额</b>，绝不「按要的数目硬写」把你自己填的真人<b>静默挤掉</b>。
-        关系型一律<b>「平行共存」</b>、职阶一律<b>「novice」</b>：此刻没有任何事件依据能支撑
-        「这两人是替身」「此人是当家」，播一个更好看的型就是<b>把解读当事实写进世界</b>。
-        四路「播不动」<b>分开报</b>：关着 / 写面不全 / 容器满 / 参数被夹。</div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-pop-plan" title="先看会播什么（只读）：给出这一批要种的人名、地点、道路条数、势力名、关系对数与每人目标，并把「你要几个」与「真能写几个」并列 —— 差额如实标出。本按钮一个写入操作都不碰">先看会播什么</button>
-        <button class="wa-btn" id="wa-pop-seed" title="播种（会真写世界）：按计划批量调各引擎真写入操作。写完逐笔报账（写成几笔、拒了几笔、拒在哪），不合成一句「播种失败」。容器余量不够时少播并报差额，不会挤掉既有的人">播种</button>
-      </div>
-      <div id="wa-pop-out" class="wa-out"></div>
-
-      <div class="wa-sec">世界纪事</div><div class="wa-dim">（已发生历史与保密事件纪事）</div>
-      <div class="wa-dim">叙事化呈现但<b>每条都能下钻到来源</b>（编年史 / 时间轴 / 沉积 / 因果），事实不经改写。
-        <b>空历史与读不到可分</b>：空 ⇒ 如实说「还没有记录」；读不到 ⇒ 报 no-store。
-        <code>visibility=hidden</code> 的条目<b>整条不进视图</b>（只计数）——
-        「你看不到」与「它不存在」是两件事。此刻：<b>${cvOn ? '开' : '关'}</b>。</div>
-      <label class="wa-row"><input id="wa-wh-cv-enabled" type="checkbox" ${cvOn ? 'checked' : ''}/> 启用世界纪事</label>
-      <div class="wa-row">
-        <input id="wa-wh-cv-ref" class="wa-input wa-mini" placeholder="纪事 ref（从看纪事抄）"/>
-        <button class="wa-btn" id="wa-wh-cv-entry" title="下钻单条：看来源记录逐字（编年史/因果/沉积原件）与引用状态">下钻</button>
-        <button class="wa-btn" id="wa-wh-cv-view" title="纪事列表：按剧情时间升序，每条带来源与依据引用（可下钻）">看纪事</button>
-        <button class="wa-btn" id="wa-wh-cv-hidden" title="不可见面摘要：有几条被 visibility=hidden 挡在外面（只报数，不搬运内容）">不可见面</button>
-        <button class="wa-btn" id="wa-wh-cv-diag" title="自证面：store / timeline / sediment / causal 四源是否齐备">诊断</button>
-      </div>
-      <div id="wa-wh-cv-out" class="wa-out"></div>
-
-      <div class="wa-sec">统一待办中心</div><div class="wa-dim">（多渠道待办归一管理）</div>
-      <div class="wa-dim">把八个来源的 <code>pending()</code> 归一到<b>同一形状</b>（来源模块 / 类型 / 描述 / 可否动作 / 路由）——
-        仓里同名 <code>pending</code> 至少有<b>四种</b>返回形状（items 桶 / points 桶 / 裸数组 / 单对象），
-        调用方<b>无法从名字推出形状</b>，猜字段的代价已经付过两次。差异在本中心的<b>归一化层</b>消化。
-        <b>只给路由、不执行动作</b>：确认语义仍由各来源模块自己的写入操作持有。
-        <b>缺席 / 空 / 无事</b>三态分开报（unavailable / emptyAll / allClear）—— 「读不到」不许伪装成「全处理完」。
-        此刻：<b>${pcOn ? '开' : '关'}</b>。</div>
-      <label class="wa-row"><input id="wa-pc-enabled" type="checkbox" ${pcOn ? 'checked' : ''}/> 启用统一待办中心</label>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-pc-view" title="统一事项列表：八源归一，按来源声明序 + 记录 id 稳定排序（不用对象键序，它会随插入顺序漂移）">读事项</button>
-        <button class="wa-btn" id="wa-pc-soon" title="最近的 N 条（N 取自 soonCount 设置，受 maxRows 封顶）">最近几条</button>
-        <button class="wa-btn" id="wa-pc-timeline" title="待办 × 期限：把「等我处理」与 agenda 的「什么时候到期」并成一张表，按（来源, ref）相连；配不上的如实报配不上，到期时间缺读数时明说**是读不到**而不是没有">待办×期限</button>
-        <button class="wa-btn" id="wa-pc-sources" title="逐源可用性：缺席的源如实报 unavailable，不静默当作「这类事项没有」；另带本会话累计读数">源可用性</button>
-        <button class="wa-btn" id="wa-pc-diag" title="自证面：settingsBus / inputGuard 与八个来源模块是否齐备，以及 emptyAll 这盏灯能不能亮">诊断</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-pc-drill" class="wa-input" placeholder="下钻，格式 kind:id（如 commission、coop:m12_s0）"/>
-        <button class="wa-btn" id="wa-pc-drill-go" title="下钻：答「去哪看、看哪条、哪个设置键」——只给路由，不执行动作">下钻</button>
-      </div>
-      <div id="wa-pc-out" class="wa-out"></div>
-      <div class="wa-sec">战役层（目标与阶段）</div><div class="wa-dim">（场景模板与阶段判定）</div>
-      <div class="wa-dim">阶段判据引用<b>既有</b>世界事实（外交状态达档 / 货运抵达 / 势力关系达档 / 轮次达标）——
-        不由 AI 文本裁定。<b>不可读与未达成是两件事</b>：读不到（模块没装 / 参数没填）时阶段<b>不前进</b>，
-        也不会被读成「还没做到」。阶段<b>不得跳级</b>。达成结束条件只给复盘，<b>不动世界</b> ——
-        开新局是玩家的动作。此刻：<b>${cpOn ? '开' : '关'}</b>。</div>
-      <label class="wa-row"><input id="wa-cp-enabled" type="checkbox" ${cpOn ? 'checked' : ''}/> 启用战役层</label>
-      <div class="wa-row">
-        <input id="wa-cp-scene" class="wa-input" placeholder="场景 id（如 blank / cold-open / market-day）"/>
-        <button class="wa-btn" id="wa-cp-start" title="开一局：场景 id 必须来自蓝图原始记录 SCENES，本模块不兜底">开局</button>
-        <button class="wa-btn" id="wa-cp-advance" title="推进一阶段：判据须可读且已达成；不可读时拒收且不前进">推进阶段</button>
-        <button class="wa-btn" id="wa-cp-status" title="逐阶段读数：每阶段的判据来源、现场值、可否读、是否达成">阶段读数</button>
-        <button class="wa-btn" id="wa-cp-review" title="复盘：不推进、只看这一局的成绩单（阶段 / 天数 / 达成历史）">复盘</button>
-        <button class="wa-btn" id="wa-cp-reset" title="开新局：清空战役进度；世界状态一个字都不动">清进度</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-cp-planid" class="wa-input" placeholder="自定义计划 id（自存的战役结构）"/>
-        <button class="wa-btn" id="wa-cp-planlist" title="计划库：列出已存的自定义战役计划（不依赖蓝图原始记录）">计划库</button>
-        <button class="wa-btn" id="wa-cp-planshow" title="读一个自定义计划的阶段结构：每阶段的判据 / 可选 / 奖励 / 分支 / 失败条件">读计划</button>
-        <button class="wa-btn" id="wa-cp-plandel" title="删掉一个自定义计划：只动自有计划的库，世界与其他计划都不动">删计划</button>
-      </div>
-      <div id="wa-cp-out" class="wa-out"></div>`;
-   }
 
   // v2.2.0: 档案编辑器（分节）——setProfileSafe 是唯一安全写入入口，此前零 UI
-  function renderProfileEditor(name) {
-    const p = WA.registry.getProfile(name);
-    const vals = {
-      personality: (p.personality || []).map(x => x.text || x).join('\n'),
-      worldview: (p.worldview || []).map(x => x.text || x).join('\n'),
-      family: (p.family || []).map(x => x.text || x).join('\n'),
-      memory: (p.memory || []).map(x => x.text || x).join('\n'),
-      relationships: (p.relationships || []).map(x => [x.target, x.relation, x.dynamic].join(' | ')).join('\n')
-    };
-    const ta = (id, label, hint, v) => `<div class="wa-sec">${label} <span class="wa-dim">${hint}</span></div><textarea id="${id}" class="wa-ta" placeholder="${hint}">${esc(v)}</textarea>`;
-    return `<div class="wa-item"><b>「${esc(name)}」人物档案</b><div class="wa-dim">每行一条。保存后作为该 NPC 的认知边界与性格锚点（独白推演/观测切片共同消费）。</div></div>`
-      + ta('wa-prof-personality', '性格', '每行一条性格锚点', vals.personality)
-      + ta('wa-prof-worldview', '观念', '每行一条价值取向', vals.worldview)
-      + ta('wa-prof-family', '家庭', '每行一条家庭关系', vals.family)
-      + ta('wa-prof-memory', '经历', '每行一条关键经历', vals.memory)
-      + ta('wa-prof-relationships', '关系动态', '每行：对象 | 关系 | 最新动态', vals.relationships)
-      + `<div class="wa-row"><button class="wa-btn wa-mini" id="wa-prof-save">保存档案（整节替换）</button>`
-      + `<button class="wa-btn wa-mini" id="wa-prof-clear">清空档案</button></div>`
-      + `<div id="wa-prof-msg" class="wa-dim"></div>`;
-  }
 
   // v2.109.0（#15）：初值改从持久化状态读（此前每次重载都回到「看全部」）——
   //   `=== true` 是刻意的：登记 def 里它是布尔，但手改 localStorage / 旧版本写入会产出
   //   字符串 'true'/'false'，而 read() 的 normalize 会按 def 类型把它归一回布尔。
   let __logErrOnly = __panelState().logErrOnly === true;
-  function renderLogs() {
-    const errCount = (WA.errorLog || []).length;
-    const src = __logErrOnly && WA.errorLog ? WA.errorLog : WA.eventLog;
-    const label = __logErrOnly ? `错误日志（最近${errCount}条，子环保留≤50）` : `运行日志（最近${WA.eventLog.length}条）`;
-    return `<div data-omniscient><div class="wa-sec">${label}</div>
-      <div class="wa-dim">本页为全知诊断面（世界时间线 / 内存审计 / 错误报告）—— 玩家视角下整页摘除，不入 DOM、亦不进剪贴板。</div>
-      <button class="wa-btn wa-mini" id="wa-log-err">${__logErrOnly ? '显示全部' : `仅看错误${errCount ? '(' + errCount + ')' : ''}`}</button>
-      <button class="wa-btn wa-mini" id="wa-log-copy" title="复制当前日志到剪贴板">复制</button>
-      <button class="wa-btn wa-mini" id="wa-err-report">复制错误报告</button>
-      <div class="wa-logbox">${src.slice(-80).reverse().map(l => `<div class="wa-log wa-log-${l.level}"><span class="wa-dim">${new Date(l.t).toLocaleTimeString()}</span> ${esc(l.msg)}</div>`).join('')}</div>
-    </div>`;
+  // <<<OPV2670-LOGS LOGS-PAGE BEGIN>>>
+  // ── v2.670.0（A 方案第二阶段）：运行日志页渲染体已按页搬到 ui/pages/panel-seg-logs.js ──
+  //   段体（原 3746–3757 行，12 行）逐字未改，只是搬了文件。
+  //   依赖 2 个：esc 与 __logErrOnly（都是面板闭包里的 let/function，每次渲染前重新注入）。
+  //   缺席时**报读数缺口** —— 返回空串会让「没有日志」与「日志模块未装载」同形。
+  function __segLogsBind() {
+    if (!WA.panelSegLogs || typeof WA.panelSegLogs.bind !== 'function') return false;
+    WA.panelSegLogs.bind({ esc: esc, __logErrOnly: __logErrOnly });
+    return true;
   }
+  function renderLogs() {
+    if (!__segLogsBind()) {
+      return '<div class="wa-dim" id="wa-logs-absent">运行日志页模块缺席（ui/pages/panel-seg-logs.js 未装载）—— 这不是「没有日志」，是未能读取的项目</div>';
+    }
+    return WA.panelSegLogs.renderLogs();
+  }
+  // <<<OPV2670-LOGS LOGS-PAGE END>>>
 
     // v2.294.0（V8 EXV8-2）：写口台页 —— 悬空引擎的统一手动写入口。
   //   台面清单从 writeDesk.catalog() 现场读（真源是 write-contract 的函数体契约），
@@ -3766,89 +1239,10 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
   //   （「开局会播什么」），一键开局走 installSample 真写口 + playableSeed.seed 真写口，
   //   回执原样展示。空蓝图如实报 no-blueprint / sample-not-found，不假装开局成功。
   //   本页不重算任何读数：候选来自 listSamples，预读来自 seed.view，回执来自写口本身。
-  function renderBootDesk() {
-    const bp = (WA.playableBlueprint && typeof WA.playableBlueprint.listSamples === 'function')
-      ? WA.playableBlueprint.listSamples() : null;
-    if (!bp || bp.ok !== true) {
-      return '<div class="wa-sec">开局工作台</div>'
-        + '<div class="wa-item wa-log-warn">no-blueprint：候选蓝图读不出（playableBlueprint ' + esc((bp && bp.reason) || 'unavailable') + '）。</div>'
-        + '<div class="wa-dim">怎么导入蓝图：到「工具」页的存档槽 / 配置包出口导入，或经 actionDesk 调 <code>playableBlueprint.installSample</code>。</div>';
-    }
-    const samples = bp.samples || [];
-    const seed = (WA.playableSeed && typeof WA.playableSeed.view === 'function')
-      ? (function () { try { return WA.playableSeed.view(); } catch (e) { return null; } })() : null;
-    const seedLine = seed
-      ? ('开局将添加 <b>' + esc(String(seed.planned || 0)) + '</b> 行'
-        + '（目标 ' + (seed.counts && seed.counts.goal || 0) + ' · 日程 ' + (seed.counts && seed.counts.schedule || 0)
-        + ' · 羁绊 ' + (seed.counts && seed.counts.bond || 0) + ' · 名册 ' + (seed.counts && seed.counts.roster || 0) + '）'
-        + ((seed.noSource && seed.noSource.length) ? ' · 无源跳过 ' + seed.noSource.length + ' 行' : ''))
-      : '暂时无法预览开局内容。';
-    return `
-      <div class="wa-sec">选择开局方案</div>
-      <div class="wa-dim">已有世界内容时不能重新开局，以免覆盖现有进度。</div>
-      <div class="wa-item">${seedLine}</div>
-      <div class="wa-row">${samples.map(function (s) {
-        return '<button class="wa-btn" data-boot-sample="' + esc(s.id) + '" title="蓝图：' + esc(s.label) + '（' + esc(s.theme || '') + '）">开局：' + esc(s.label) + '</button>';
-      }).join('') || '<span class="wa-dim">（无候选蓝图）</span>'}</div>
-      <div id="wa-boot-out" class="wa-out"></div>`;
-  }
   // v2.301.0（V11 EXV11-3）：轮次驱动台 —— L3 引擎驱动状态一屏可见。
   //   逐台列出：l3Registry.ENTRIES 的分类（四类）+ 是否在 roundDrivers.DRIVERS 内 +
   //   roundDrivers.stat() 读数。试驱动只对 A 类（zero-arg 且有 driver）开放：
   //   ②③④类按钮置灰并显示登记表里的 reason —— 不静默禁用（V11 命题）。
-  function renderDriveDesk() {
-    const R = WA.l3Registry;
-    const RD = WA.roundDrivers;
-    if (!R || !RD) return '<div class="wa-empty">暂时无法读取每轮运行记录。</div>';
-    const driverRows = RD.DRIVERS || [];
-    const drivers = driverRows.map(function (d) { return d.engine; });
-    const roundAttemptCount = driverRows.filter(function (d) { return !d.needsDays; }).length;
-    const st = (typeof RD.stat === 'function') ? RD.stat() : {};
-    return `
-      <div class="wa-sec">每轮运行情况</div>
-      <div class="wa-dim">
-        累计轮次 <b>${st.runs || 0}</b> · 成功运行 <b>${st.ok || 0}</b> · 驱动名单 ${drivers.length} 项 · 每轮零参尝试 ${roundAttemptCount} 项。</div>
-      <div class="wa-row"><button class="wa-btn" id="wa-drive-view" title="查看各项功能是否参与本轮，以及无法运行的原因">刷新运行状态</button></div>
-      <div id="wa-drive-out" class="wa-out"></div>
-      <div class="wa-sec">推进功能使用情况</div>
-      ${(function () {
-        try {
-          const P = WA.pushApiRegistry;
-          if (!P || !Array.isArray(P.ENTRIES)) return '<div class="wa-dim">暂时读不到功能清单。</div>';
-          const pst = (typeof P.stat === 'function') ? P.stat() : null;
-          const rows = P.ENTRIES.map(function (e) {
-            return '<div class="wa-kv"><span>' + esc(e.api) + '</span><b>' + esc(e.cls) + '</b></div>'
-              + '<div class="wa-dim">　' + esc(String(e.reason || '')) + '</div>';
-          });
-          return (pst ? '<div class="wa-dim">已检查 ' + esc(String(pst.total)) + ' 条</div>' : '') + rows.join('');
-        } catch (e) { return '<div class="wa-dim">读取失败（' + esc(String(e && e.message || e).slice(0, 60)) + '）</div>'; }
-      })()}`;
-  }
-  function renderWriteDesk() {
-    const D = WA.writeDesk;
-    if (!D || typeof D.catalog !== 'function') return '<div class="wa-empty">手动操作暂不可用</div>';
-    const cat = D.catalog();
-    if (!cat || cat.ok !== true) {
-      return '<div class="wa-empty">暂时读不到操作清单（writeDesk.catalog ' + esc(cat && cat.reason || 'unavailable') + '）</div>';
-    }
-    const rows = cat.rows || [];
-    const byNs = {};
-    rows.forEach(function (r) { (byNs[r.ns] = byNs[r.ns] || []).push(r); });
-    const st = (typeof D.stat === 'function') ? D.stat() : {};
-    const nsOpts = Object.keys(byNs).sort().map(function (ns) {
-      return '<option value="' + esc(ns) + '">' + esc(ns) + '（' + byNs[ns].length + ' 项）</option>';
-    }).join('');
-    return `
-      <div class="wa-sec">手动操作</div>
-      <div class="wa-dim">可用操作 <b>${rows.length}</b> 项 · 已执行 <b>${st.calls || 0}</b> 次 · 成功 <b>${st.ok || 0}</b> 次</div>
-      <div class="wa-row">
-        功能：<select id="wa-wdesk-ns" class="wa-inp" aria-label="选择功能">${nsOpts}</select>
-        <button class="wa-btn" id="wa-wdesk-load" title="查看此功能的操作和所需参数">查看操作</button>
-        <button class="wa-btn" id="wa-wdesk-stat" title="查看执行次数和最近一次失败原因">执行记录</button>
-      </div>
-      <div id="wa-wdesk-ports" class="wa-out"></div>
-      <div id="wa-wdesk-out" class="wa-out"></div>`;
-  }
   function renderPeoplePlayerAware() {
     if (!__devMode && WA.panelPeoplePage && typeof WA.panelPeoplePage.render === 'function') {
       try {
@@ -3917,36 +1311,6 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
     settings: () => WA.uiSettings ? WA.uiSettings.render() : '<div class="wa-empty">设置模块未加载</div>',
     assistant: renderAssistant };
 
-  function renderAssistant() {
-    // v2.208.0（E1）：问答改为「现场检索 + 证据引用」。此处两处可见性：
-    //   ① 引用区先渲染上一次**代码核对过的**引用号（不是模型自称）；
-    //   ② 缺口区把「读不到 / 挡下 / 玩家视角未检索」摆出来，与「查了没有」分开。
-    const st = (WA.assistant && typeof WA.assistant.stat === 'function') ? WA.assistant.stat() : null;
-    const pol = (WA.assistant && WA.assistant.FACE_POLICY) ? WA.assistant.FACE_POLICY.playerDenied : [];
-    return `
-      <div class="wa-sec">世界助手（现场检索 + 证据引用，上帝视角）</div>
-      <div class="wa-row"><input id="wa-ask-input" class="wa-input" placeholder="问世界/人物/暗流/舆情…（可追问：这是谁知道的 / 为什么变化）"/><button class="wa-btn" id="wa-ask-btn" title="按问题现场检索六面并作答，每条断言附代码核对过的引用号；没证据会说没证据">问</button></div>
-      <div class="wa-row"><button class="wa-btn wa-mini" id="wa-ask-ev">只查证据（不调模型）</button>
-        <span class="wa-dim" id="wa-ask-hint">${st ? ('提问 ' + st.asks + ' 次 · 有据 ' + st.cited + ' · 无据 ' + st.uncited
-          + ' · 零命中 ' + st.noEvidence + (st.blindRuns ? (' · 没查全 ' + st.blindRuns) : '')
-          + (st.viewFiltered ? (' · 玩家视角收窄 ' + st.viewFiltered) : '')) : ''}</span></div>
-      <div id="wa-ask-out" class="wa-out"></div>
-      <div id="wa-ask-cites" class="wa-out"></div>
-      <div id="wa-ask-gaps" class="wa-out"></div>
-      <div class="wa-dim">玩家视角下检索面会摘掉：${esc(pol.join(' / ') || '（无）')}（作者侧设定面，正文角色不该经由问答读到）</div>
-      <div class="wa-sec">番外小剧场</div>
-      <div class="wa-row"><input id="wa-theater-input" class="wa-input" placeholder="剧场指令（可空）…"/><button class="wa-btn" id="wa-theater-btn" title="生成与主线无关的番外/小剧场文本（不写入世界状态）">生成番外</button></div>
-      <div class="wa-row"><button class="wa-btn wa-mini" id="wa-theater-insert" disabled>插入输入框</button><button class="wa-btn wa-mini" id="wa-theater-copy">复制</button></div>
-      <div id="wa-theater-out" class="wa-out">${(() => {
-        // v2.2.0: 剧场产出留痕（此前 wrap 零调用，产物送不出去也无人知情）
-        if (!WA.theater || typeof WA.theater.stat !== 'function') return '';
-        const ts = WA.theater.stat();
-        if (!ts.generated && !ts.failed) return '';
-        return '<span class="wa-dim">已生成 ' + ts.generated + ' 次 · 送达 ' + ts.sent + ' 次'
-          + (ts.failed ? ' · 失败 ' + ts.failed : '') + (ts.sendFailed ? ' · 送达失败 ' + ts.sendFailed : '')
-          + (ts.lastReason ? ' · 最近：' + esc(ts.lastReason) : '') + '</span>';
-      })()}</div>`;
-  }
 
   // ══════════════════════════════════════════════════════════════════════
   // v2.198.0（Y1·第二批）：拍控制中心 —— 四个拍引擎的**第一个玩家入口**
@@ -4014,37 +1378,6 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
       return esc(ns) + ' ' + (v === true ? '开' : (v === false ? '关' : '<span class="wa-dim">读不出</span>'));
     });
     return '<span class="wa-dim">门面未装载（逐模块自读）　｜　' + rows.join('　') + '</span>';
-  }
-  function renderBeatCenter() {
-    const L = WA.beatLedger, R = WA.beatReport, G = WA.genGate, A = WA.planAudit;
-    const ledgerOn = !!(L && typeof L.getSettings === 'function' && (L.getSettings() || {}).enabled);
-    const reportOn = !!(R && typeof R.getSettings === 'function' && (R.getSettings() || {}).enabled);
-    const gateOn = !!(G && typeof G.getSettings === 'function' && (G.getSettings() || {}).enabled);
-    // ── 常驻读数：当前拍号 + 本章已落拍数（真源 = beatLedger.view，不是面板缓存）──
-    let cur = null, tot = 0, landed = 0;
-    try {
-      const v = (L && typeof L.view === 'function') ? L.view() : null;
-      if (v) { tot = (v.rows || []).length; landed = (v.rows || []).filter(function (r) { return r && r.status === 'landed'; }).length; }
-      cur = (L && typeof L.current === 'function') ? L.current() : null;
-    } catch (e) { cur = null; }
-    return `
-      <div class="wa-sec">拍控制中心</div>
-      <div class="wa-dim">（四引擎的第一个玩家入口：现在卡在第几拍 / 上一拍被判了什么 / 为什么这一拍没过去）
-        本页<b>只读</b> —— 不写世界状态、不推进拍号、不改拒收判定。拍号的原始记录是<b>拍账引擎</b>，
-        面板不缓存、不代算。此刻：<b>${ledgerOn ? '拍账开' : '拍账关'}</b>、
-        <b>${reportOn ? '拍回报开' : '拍回报关'}</b>、<b>${gateOn ? '闸门开' : '闸门关'}</b>。</div>
-      <div class="wa-row">${beatStatusLine()}</div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-bt-view" title="当前拍 + 本幕拍序（原始记录：beatLedger.view/current —— 面板不缓存拍号）">当前拍</button>
-        <button class="wa-btn" id="wa-bt-verdict" title="上一拍判定（四值 + purpose/keeps/need 明细）；没判过就说没判过，不拿空表冒充">上一拍判定</button>
-        <button class="wa-btn" id="wa-bt-gates" title="四道生成闸门逐档读数：还差几轮（不是内部计数）；轮次取不到时如实报拒算">闸门卡点</button>
-        <button class="wa-btn" id="wa-bt-audit" title="计划复验（只读）：复验结论与依据面三个来源的现场计数 —— 本页不提供任何写按钮">计划复验</button>
-        <button class="wa-btn" id="wa-bt-blocked" title="本刻谁在卡：读四引擎的最近一次拒收理由，汇成一句话">谁在卡</button>
-        <button class="wa-btn" id="wa-bt-diag" title="自证面：四个引擎与门面的在场性、各自的启用态、以及本页读到的四个库面">诊断</button>
-        <button class="wa-btn" id="wa-bt-driver" title="驱动者台账（只读）：每台机制归到哪一档、凭什么。链上自动 / 路由登记 / 面板控件 / 引擎互调 / 只被诊断面读 / 没人碰。开关开着但没有驱动入口的机制，这一页才看得见">驱动者</button>
-        <button class="wa-btn" id="wa-bt-driver-sw" title="切换驱动者台账总开关。关掉后这一栏不参与任何面（面板不显示、诊断面报关着）。它只影响「要不要读这份台账」，不影响任何引擎的 enabled —— 开关面归 capabilityTier 管">台账开关</button>
-      </div>
-      <div id="wa-bt-out" class="wa-out"></div>${__v38TC()}`;
   }
 
   // v2.198.0（Y2）：章节生成工作台 —— 把「按拍推进」从后台概念做成可操作流程
@@ -4118,47 +1451,6 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
         + sp.landed + ' / 共 ' + sp.total + ' 拍；<b>不把它冒充成本章的数</b></span>';
     }
     return '<span class="wa-dim">本章未开 ⇒ 谈不上「本章口径」；全书累计已落 ' + sp.landed + ' / 共 ' + sp.total + ' 拍</span>';
-  }
-  function renderChapterWorkbench() {
-    const C = WA.chapters, L = WA.beatLedger, R = WA.beatReport;
-    let cur = null, hist = [];
-    try {
-      cur = (C && typeof C.current === 'function') ? C.current() : null;
-      const s = (WA.store && typeof WA.store.get === 'function') ? WA.store.get() : null;
-      hist = (s && s.chapters && Array.isArray(s.chapters.history)) ? s.chapters.history : [];
-    } catch (e) { cur = null; hist = []; }
-    const chapOn = !!(C && typeof C.current === 'function');
-    // 本章口径读数（真源 = 拍账，不是面板累计）
-    let rows = [];
-    try { rows = ((L && typeof L.view === 'function') ? (L.view() || {}).rows : []) || []; } catch (e) { rows = []; }
-    const sc = chapSplit(cur, rows);
-    return `
-      <div class="wa-sec">章节生成工作台</div>
-      <div class="wa-dim">（章节从「后台概念」变成可操作流程：第几章 / 本章目标 / 还欠哪几个待补的因）
-        本页<b>只读</b> —— 不写世界状态、不代落拍、不代收章。拍的原始记录是<b>拍账引擎</b>，
-        章节的写入操作仍在战役页；本页只把该看的读数摆到一处。此刻：
-        <b>${chapOn ? '章节面开' : '章节面缺席'}</b>、
-        <b>${cur ? '当前《' + esc(cur.title || '') + '》' : '本章未开'}</b>。</div>
-      <div class="wa-row">${beatStatusLine()}</div>
-      <div class="wa-item"><b>当前章</b>：${cur
-        ? '第 ' + esc(String(cur.no == null ? '?' : cur.no)) + ' 章 · ' + esc(cur.title || '（未命名）')
-          + '　目标：' + (cur.script ? esc(String(cur.script).slice(0, 120)) : '<span class="wa-dim">未设（script 栏空）</span>')
-          + '　' + chapScopeText(sc)
-        : '<span class="wa-dim">本章未开（开章写入操作在战役页 · <code>WA.chapters.start</code>）</span>'}</div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-chw-open" title="开章前该看什么：上一章怎么收的 + 本章的因欠在哪 + script/notes 两栏的现场值与原始记录（开章写入操作不在本页）">开章前该看</button>
-        <button class="wa-btn" id="wa-chw-cards" title="推进卡点：按住哪一拍 + 待补的因（原始记录 beatReport.buildBlock + 拍账拍序 + 生成闸门逐档）—— 只读，不代落拍">推进卡点</button>
-        <button class="wa-btn" id="wa-chw-close" title="收章前欠什么：未落的拍 / 未回收的伏笔 / 来源可读性 —— 本页不提供收章按钮">收章前欠什么</button>
-        <button class="wa-btn" id="wa-chw-todo" title="本章待办：按归属（世界/人物/组织）分组，逐条带来源模块与到期条件（原始记录 pendingCenter 的聚合口）">本章待办</button>
-        <button class="wa-btn" id="wa-chw-history" title="章节史：最近若干章的起止与收尾注（有界 20 章）；说清是被裁剪还是真的只有这些">章节史</button>
-        <button class="wa-btn" id="wa-chw-src" title="数据来源自证：六个源的在场性与启用态、各自读了几条；缺席的如实报缺">数据来源</button>
-      </div>
-      <div id="wa-chw-out" class="wa-out"></div>`
-      // v2.231.0（优化 OPT-7）：本页 = Y2 六枚只读段 + OPT-7 大纲注入段（编辑→预览→采纳→撤销）。
-      //   为什么在渲染器内部拼接、而不去改 RENDERERS 表里那一行：本仓有门禁把「页表项」
-      //   与「渲染器函数」按字面锁成一对（Y2 专锁 A2b/A8）。为新增一段去动那条既有契约
-      //   是不划算的；拼接在渲染器内部，两边同时成立。
-      + outlineInjectPanel();
   }
   // v2.231.0（优化 OPT-7）：大纲注入 —— 「编辑 → 预览差异 → 采纳 → 实际注入」路径
   //
@@ -4413,61 +1705,6 @@ return `<div data-omniscient><div class="wa-row"><label class="wa-row"><input id
         : ('<span class="wa-dim">' + esc(String(r.summary || '')) + '</span>'))
       + '</div>';
   }
-  function renderTodoCenter() {
-    const P = WA.pendingCenter;
-    const on = !!(P && typeof P.getSettings === 'function' && (P.getSettings() || {}).enabled);
-    let r = null;
-    try { r = (P && typeof P.items === 'function') ? P.items({}) : null; } catch (e) { r = null; }
-    const rows = (r && r.ok && Array.isArray(r.rows)) ? r.rows : [];
-    const readOk = !!(r && r.ok === true);
-    // 归属面：八源 → 去哪看（引擎 ROUTE_PAGE 的同源读数，经 describe 的 route.kind）
-    //   归属分组：键是**引擎给的归属页**（`describe().page`），不是源模块名 ——
-    //   计划 ① 要的是「世界 / 人物 / …」的归属，而源模块名回答的是「谁报的」。
-    const owners = {};
-    rows.forEach(function (x) {
-      const k = todoOwnerOf(x && x.kind);
-      owners[k] = (owners[k] || 0) + 1;
-    });
-    const ownerLine = Object.keys(owners).length
-      ? Object.keys(owners).map(function (k) { return esc(k) + ' ' + owners[k]; }).join('　')
-      : '<span class="wa-dim">（此刻没有条目）</span>';
-    // v2.301.0（EXV11-4）：total=0 时不再渲染一片空白 —— 显示 hands/skipped/unavailable 三行
-    //   + 对每个 skipped 源给出「它为什么没产出」原文（引擎给的 reason，不代答）。
-    const sk = (r && Array.isArray(r.skipped)) ? r.skipped : [];
-    const emptyDrill = (!rows.length && readOk) ? `
-      <div class="wa-item"><b>为什么是 0</b>（深入下钻诊断）：
-        产出源 <b>${(r && r.sourceCount) || 0}</b> 台在线 ·
-        skipped <b>${sk.length}</b> 台${sk.length ? '（' + sk.map(function (s) { return esc(s.source) + '：' + esc(s.reason); }).join('；') + '）' : ''} ·
-        ${((r && r.sourceCount) || 0) === 0 ? '<b>全部源缺席/关闭</b>（不是「没有待办」，是「读不到」）' : '在线源全部报空（真没有待办）'}
-      </div>
-      <div class="wa-dim">下一步：开局页（🌱）立世界骨架 → 手动操作喂事实 → 待办自会从八源产出。跳转用
-        <code>WA.ui.goPage('boot')</code>（快速导航跳转）。</div>` : '';
-    return `
-      <div class="wa-sec">待办中心</div>
-      <div class="wa-dim">（把「现在等我做什么」做成一个面：按归属分组 / 每条带来源与到期条件 / 跳到来源模块）
-        本页的读面<b>全是只读</b>（条目原始记录仍在各模块）；v2.206.0 起多一枚<b>透传写入操作</b>「处理第一条」——
-        它只把动作转给来源模块**自己的**公开写入操作，本页不新增确认语义、不开事务、不替玩家编参数
-        （要回执号 / 金额 / 选项标签 / 参与者的那些动作，面板如实说「不能在这里点」，不代填）。
-        此刻：<b>${on ? '待办中心开' : '待办中心关'}</b>、
-        读得到 <b>${readOk ? '是' : '否'}</b>、条目 <b>${rows.length}</b>。
-        </div>
-      <div class="wa-row">${todoSourceLine()}</div>
-      ${todoReconLine()}
-      <div class="wa-item"><b>按归属</b>（世界 / 人物 / … —— 取自引擎 <code>describe().page</code>）：${ownerLine}</div>
-      <div class="wa-dim">${TODO_DUE_NOTE}</div>
-${emptyDrill}
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-td-all" title="全部待办：按归属分组逐条列出（来源模块 / 到期条件 / 是否可处理 / 被谁挡住）—— 原始记录 pendingCenter.items()">全部待办</button>
-        <button class="wa-btn" id="wa-td-soon" title="即将到期：走 soon() 的近期待办口（条数上限来自设置，不是本页自定）">即将到期</button>
-        <button class="wa-btn" id="wa-td-src" title="逐源可用性：八源各自在场与否 + 各读过几条 —— 缺席的如实报缺，不静默消失">逐源可用性</button>
-        <button class="wa-btn" id="wa-td-drill" title="下钻一条：只给路由（去哪看 / 看哪条 / 哪个设置键），不执行确认动作">下钻一条</button>
-        <button class="wa-btn" id="wa-td-flags" title="三旗标：unavailable（读不到）/ emptyAll（有源且全部自报无数据）/ allClear（读过且此刻没有待办）逐条分开报">空态三旗标</button>
-        <button class="wa-btn" id="wa-td-recon" title="两账对读：把 WA.pendingCenter（八源）与 WA.unifiedPending（七探针）在**交集源**上逐条对照 —— 只报能证伪的分歧（在场性 / 故障）；条数不比相等，覆盖差不算错误；任一侧读不到时明说「对读不成立」而不是「一致」">两账对读</button>
-        <button class="wa-btn" id="wa-td-diag" title="自证面：八源在场性、空申报面（emptyAll 这盏灯能不能亮）、拒收与故障计数">诊断</button>
-        <button class="wa-btn" id="wa-td-act" title="可处理：把第一条带动作的待办**经来源模块自己的写入操作**处理掉（原始记录 pendingCenter.act()）—— 本页不新增确认逻辑，也不替玩家编参数">处理第一条</button>
-      </div>
-      <div id="wa-td-out" class="wa-out"></div>`;
-  }
   // v2.200.0（第四批 Y5）：世界快照与整包搬运 —— 把「这个世界的照片」做成可搬运的东西
   //
   // ── 它治什么（现场读数，不是阅读推断）──────────────────────────────
@@ -4493,54 +1730,6 @@ ${emptyDrill}
   //   快照库落在 `localStorage`（不进存档）：它是「还没搬进来的行李」，
   //   世界事实只该有一个家。两栏混报会让「我存了一槽」看起来像「世界变了」。
   // ══════════════════════════════════════════════════════════════════════
-  function renderPortCenter() {
-    const S = WA.worldSnapshot;
-    const ok = !!(S && typeof S.exportSnapshot === 'function');
-    let cap = null;
-    try { cap = ok ? S.catalog() : null; } catch (e) { cap = null; }
-    let lib = { count: 0, max: 0 };
-    try { lib = (!ok || typeof S.library !== 'function') ? lib : S.library(); } catch (e) { }
-    return `
-      <div class="wa-sec">世界快照与整包搬运</div>
-      <div class="wa-dim">（把一个世界搬走 / 搬进来：快照 → 兼容检查 → 预览 → 导入；
-        以及快照与蓝图互转）本页<b>导入默认不覆盖</b> —— 冲突键默认跳过并逐项报，
-        改名或另开槽可显式选；覆盖只有勾了才发生。此刻：
-        <b>${ok ? '快照面在场' : '快照面缺席'}</b>、
-        快照库 <b>${lib.count}</b> / ${lib.max} 槽。</div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-wps-snap" title="出一份世界快照（白名单 17 面；密钥与宿主态剔除并逐项报出）。原始记录 WA.worldSnapshot.exportSnapshot()">出快照</button>
-        <button class="wa-btn" id="wa-wps-json" title="把快照序列化成可读 JSON（带 wsVer 与 schema 版本）—— 复制走或落文件用">出 JSON</button>
-        <button class="wa-btn" id="wa-wps-check" title="导入前兼容检查（格式版本 / schema 差 / 未知面 / 冲突键）—— 差异逐项列出，不做尽力而为的静默降级">兼容检查</button>
-        <button class="wa-btn" id="wa-wps-preview" title="导入预览（将要新增什么 / 冲突什么 / 跳过什么）—— 原始记录 previewImport()，不写任何东西">导入预览</button>
-        <button class="wa-btn" id="wa-wps-kind" title="从 JSON **形状**认出这段文本是哪一类酒馆文件（预设/世界书/正则/角色卡/美化/脚本）。酒馆导出的文件大量都是 .json，后缀一点信息量都没有；把美化当预设导入不会报错，只会静默写进错的槽位 —— 认不出就说认不出，不猜">这是哪种文件？</button>
-      </div>
-      <div class="wa-row">
-        <select id="wa-wps-mode" class="wa-input" aria-label="导入模式">
-          <option value="merge">合并进当前世界</option>
-          <option value="newslot">另开槽（不碰当前世界）</option>
-        </select>
-        <select id="wa-wps-conf" class="wa-input" aria-label="冲突处置">
-          <option value="skip">冲突：跳过（默认，不覆盖）</option>
-          <option value="rename">冲突：改名进来</option>
-        </select>
-        <label class="wa-row"><input id="wa-wps-ovr" type="checkbox"/> 显式覆盖冲突键</label>
-        <button class="wa-btn" id="wa-wps-import" title="按选定的模式与冲突策略导入。合并走 store.transact（唯一写路径）；另开槽**一格世界状态都不动**，只进快照库">导入</button>
-      </div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-wps-lib" title="快照库清单（槽名 / 指纹 / 字节 / 面计数）—— 库在 localStorage，不进存档">快照库</button>
-        <input id="wa-wps-slot" class="wa-input" aria-label="槽名" placeholder="槽名（取 / 删 / 装载用）"/>
-        <button class="wa-btn" id="wa-wps-take" title="取一个槽的内容（回填到下面的快照文本里）">取槽</button>
-        <button class="wa-btn" id="wa-wps-drop" title="删掉一个槽">删槽</button>
-      </div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-wps-blue" title="快照 → 蓝图（**单向有损**：编年史 / 章节 / 拍账 / 暗流 / 回声 / 世界事实六类不承载在蓝图里，逐项报出）">快照转蓝图</button>
-        <button class="wa-btn" id="wa-wps-graph" title="本局结构面能不能转成蓝图（走 worldBlueprint.exportBlueprint 的原始记录结论，不自己算）">蓝图可转？</button>
-        <button class="wa-btn" id="wa-wps-round" title="导出→往返同源对照（关键面哈希对照 —— 快照指纹 vs 活世界指纹）">往返对照</button>
-        <button class="wa-btn" id="wa-wps-diag" title="自证面：白名单面在场性、密钥/宿主态名单、store 与蓝图面可用性、本进程计数">诊断</button>
-      </div>
-      <textarea id="wa-wps-text" class="wa-ta" placeholder="粘贴快照 JSON（或点上面的按钮出 JSON / 取槽回填）…"></textarea>
-      <div id="wa-wps-out" class="wa-out"></div>`;
-  }
   // ══════════════════════════════════════════════════════════════════════
   // v2.201.0（第四批 Y6）：世界历史检索 —— 跨六个库的**一个**检索入口
   //
@@ -4560,105 +1749,6 @@ ${emptyDrill}
   // ── 为什么本页把「读不到的面」摆在结果**上面**而不是脚注 ──────────
   //   脚注会被滚动条吞掉，而这条恰恰是玩家做判断的依据：结果少时他需要先知道
   //   「是没查着，还是有库根本没查」。把它放前面是本页对边界 ④ 的界面实现。
-  function renderFindCenter() {
-    const H = WA.historySearch;
-    const ok = !!(H && typeof H.search === 'function');
-    let cat = [];
-    // ⚠ 这里必须写**全限定**名：本仓引用面（inventory 的 REF_RE）只认 `WA.ns.mem`，
-    //   写成 `H.catalog()` 会让这个**真玩家路径读数**在账本上被算成「外部零引用」。
-    try { cat = ok ? WA.historySearch.catalog() : []; } catch (e) { cat = []; }
-    const absent = cat.filter(function (c) { return !c.ok; });
-    let rec = { count: 0, max: 0 };
-    try { rec = (!ok || typeof H.recent !== 'function') ? rec : H.recent(); } catch (e) { }
-    let recordState = '';
-    if (!WA.recordDecay || typeof WA.recordDecay.view !== 'function') {
-      recordState = '<div class="wa-item wa-dim" id="wa-v39-record-absent">记载衰减：引擎缺席</div>';
-    } else {
-      try {
-        const rv = WA.recordDecay.view();
-        recordState = rv && rv.shapeOk === true
-          ? (rv.enabled === true
-            ? '<div class="wa-item" id="wa-v39-record-present">记载还剩几成：碑刻 ' + Number((rv.byMedium || {}).stone || 0)
-              + ' · 纸册 ' + Number((rv.byMedium || {}).paper || 0) + ' · 口传 ' + Number((rv.byMedium || {}).oral || 0)
-              + '（完整 ' + Number(rv.intact || 0) + ' / 已损 ' + Number(rv.damaged || 0) + ' / 全损 ' + Number(rv.lost || 0)
-              + '）</div>'
-            : '<div class="wa-item wa-dim" id="wa-v39-record-refused">记载衰减：这一轴已关闭，不是「载体没有损耗」</div>')
-          : '<div class="wa-item wa-log-warn" id="wa-v39-record-unreadable">记载衰减：读不出（'
-            + esc((rv && rv.shapeNote) || 'shape-bad') + '）</div>';
-      } catch (e) {
-        recordState = '<div class="wa-item wa-log-warn" id="wa-v39-record-unreadable">记载衰减：读不出（读数时抛错）</div>';
-      }
-    }
-    return `
-      <div class="wa-sec">世界历史检索（编年史 / 人物 / 地点 / 组织 / 规则 / 世界书条目）</div>
-      <div class="wa-dim">（一个入口查六处：结果带回溯与来源，可跳到来源页；最近查询记在本机。
-        本页<b>只读</b> —— 它不改世界、不替你把结果抄进档。此刻：
-        <b>${ok ? cat.filter(function (c) { return c.ok; }).length + ' / ' + cat.length + ' 面在场' : '检索面缺席'}</b>、
-        最近查询 <b>${rec.count}</b> / ${rec.max} 条。</div>
-      ${absent.length ? `<div class="wa-dim">此刻读不到的面：<b>${absent.map(function (c) { return c.label; }).join('、')}</b>
-        —— 这些面的结果**不在**下面那份结果里，「没查着」与「查不了」是两件事。</div>` : ''}
-      <div class="wa-row">
-        <input id="wa-hs-q" class="wa-input" aria-label="检索词" placeholder="检索词（例如：扁担巷 / 茶楼老板）…"/>
-        <button class="wa-btn" id="wa-hs-go" title="布：查六个面（走 WA.historySearch.search()，纯读）">检索</button>
-        <button class="wa-btn" id="wa-hs-count" title="只取计数：共多少条命中（走 count()，不把命中行拿回来）">只数一条</button>
-      </div>
-      <div class="wa-row">
-        <select id="wa-hs-face" class="wa-input" aria-label="单面检索">
-          <option value="">六个面一起查</option>
-          <option value="chronicle">只查 编年史</option>
-          <option value="people">只查 人物</option>
-          <option value="places">只查 地点</option>
-          <option value="orgs">只查 组织</option>
-          <option value="rules">只查 规则</option>
-          <option value="entries">只查 世界书条目</option>
-        </select>
-        <input id="wa-hs-limit" class="wa-input" aria-label="显示条数上限" placeholder="显示上限（可空）"/>
-        <label class="wa-row"><input id="wa-hs-remember" type="checkbox"/> 记进最近查询</label>
-      </div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-hs-recent" title="最近查询清单（本机 localStorage，不进存档）">最近查询</button>
-        <button class="wa-btn" id="wa-hs-clear" title="清空最近查询">清空记录</button>
-        <button class="wa-btn" id="wa-hs-filters" title="上次查的面（常用过滤面）">常用过滤</button>
-      </div>
-      <div class="wa-row">
-        <select id="wa-hs-jumpface" class="wa-input" aria-label="按面跳到来源页">
-          <option value="">跳到…（按面）</option>
-          <option value="chronicle">编年史 → 记忆页</option>
-          <option value="people">人物 → 人物页</option>
-          <option value="places">地点 → 世界页</option>
-          <option value="orgs">组织 → 人物页</option>
-          <option value="rules">规则 → 设置页</option>
-          <option value="entries">世界书条目 → 注入页</option>
-        </select>
-        <span class="wa-dim">跳转走引擎的路由表（只读出口），本页不自己拼页名。</span>
-      </div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-hs-diag" title="自证面：六面在场性、路由表、上限、本进程计数">诊断</button>
-        <span class="wa-dim">原始记录：WA.historySearch.search() / catalog() / recent()（本页不另存一份）</span>
-      </div>
-      <div class="wa-sec">记载还剩几成</div>
-      ${recordState}
-      <div class="wa-row">
-        <input id="wa-v39-record-id" class="wa-input" aria-label="记载编号" placeholder="已登记的记载编号"/>
-        <select id="wa-v39-record-medium" class="wa-input" aria-label="记载载体">
-          <option value="stone">碑刻</option><option value="paper">纸册</option><option value="oral">口传</option>
-        </select>
-        <button class="wa-btn" id="wa-v39-record-trace" title="只查已经登记的记载轨迹，不推进衰减">看记载轨迹</button>
-      </div>
-      <div id="wa-v39-record-out" class="wa-out"></div>
-      <div class="wa-sec">传闻来路（这件事是从谁那儿传出来的）</div>
-      <div class="wa-dim">（逐跳念：谁在第几轮听谁说的、哪几跳改了口。链缺环就断在那一环 ——
-        原始记录 <code>WA.hearsayTrace.trace()</code>，本页**不自己走一遍链**；它也不判谁撒谎，
-        那是 K3 的事。）</div>
-      <div class="wa-row">
-        <input id="wa-ht-ev" class="wa-input" aria-label="哪件事" placeholder="哪件事（例如：桥塌了）…"/>
-        <input id="wa-ht-who" class="wa-input" aria-label="谁听说的" placeholder="谁听说的（人名）…"/>
-        <button class="wa-btn" id="wa-ht-go" title="读：走 WA.hearsayTrace.trace()，纯读，不写世界">追这条</button>
-        <button class="wa-btn" id="wa-ht-list" title="读：账上有几件事在传（走 list()）">账上有哪些</button>
-      </div>
-      <div id="wa-ht-out" class="wa-out"></div>
-      <div id="wa-hs-out" class="wa-out"></div>`;
-  }
   // v2.202.0（第四批 Y7）：地图与关系可视化 —— 节点 / 边 / 异常三类在**同一幅画面**里。
   //   四条边界一律写成界面上**读得出来**的东西（不靠注释声明）：
   //     ① 视图不是新真源：读数逐处标「真源 WA.worldGraph.*」，本页自己不缓存图；
@@ -4666,62 +1756,6 @@ ${emptyDrill}
   //     ③ 不隐去坏数据：孤儿边 / 悬空边 / 绕圈边三份名单**都在结果里**（引擎只标不删）；
   //     ④ 零写入：本页不调 store.transact、不写偏好键（绑定段由专锁 A5 判）。
   //   页 id / 控件前缀 `wa-wg-` 独占，不与 find（wa-hs-）共用。
-  function renderGraphCenter() {
-    const G = WA.worldGraph;
-    const ok = !!(G && typeof G.graph === 'function');
-    let d = null;
-    // ⚠ 必须写**全限定**名：本仓引用面（inventory 的 REF_RE）只认 `WA.ns.mem`，
-    //   写成 `G.diagnose()` 会让这个**真玩家路径读数**在账本上被算成「外部零引用」。
-    try { d = ok ? WA.worldGraph.diagnose() : null; } catch (e) { d = null; }
-    const live = (d && d.live && d.live.nodes !== undefined) ? d.live : null;
-    const anom = live ? (live.orphan + live.dangling + live.cyclic) : 0;
-    // ⚠ 必须写**全限定**名：清册的引用面（REF_RE）只认 `WA.<ns>.<mem>`。
-    //   写成别名调用会让这个**真玩家路径读数**在死导出门禁里被算成「外部零引用」。
-    //   （v2.149.0 在 perspective.getView 上实测踩过同一坑，写法与 atlas 那处对齐。）
-    let cfg = null;
-    try { cfg = (ok && WA.worldGraph.getSettings) ? WA.worldGraph.getSettings() : null; } catch (e) { cfg = null; }
-    return `
-      <div class="wa-sec">地图与关系可视化（人物 / 组织 / 地点三类节点 · 三条边来源）</div>
-      <div class="wa-dim">（把 atlas 的两层关系、factionGraph 的推导边、bonds 的登记六型放进<b>同一幅画面</b>。
-        本页是<b>视图</b> —— 节点与边一律从既有表读，本页不落自己的边表、不写世界。此刻：
-        <b>${live ? live.nodes + ' 节点 / ' + live.edges + ' 边' : (ok ? '图谱面读不出' : '图谱面缺席')}</b>、
-        异常 <b>${anom}</b> 处（孤儿 / 悬空 / 绕圈）。
-        ${cfg ? '｜开关 <b>' + (cfg.enabled ? '开' : '关') + '</b>（关时建图拒收并如实报「已关闭」）' : '（设置面读不到：本体未装载）'}
-        ${live && live.probeSkew ? '⚠ 有 <b>' + live.probeSkew + '</b> 条边没进本轮环探测 —— 如实报，不假装查过。' : ''}</div>
-      <div class="wa-row">
-        <select id="wa-wg-kinds" class="wa-input" aria-label="节点类">
-          <option value="">三类节点一起</option>
-          <option value="people">只取 人物</option>
-          <option value="orgs">只取 组织</option>
-          <option value="places">只取 地点</option>
-        </select>
-        <select id="wa-wg-edges" class="wa-input" aria-label="边来源">
-          <option value="">三条边来源一起</option>
-          <option value="relations">边：atlas 关系两层</option>
-          <option value="faction">边：组织推导</option>
-          <option value="bonds">边：关系六型登记</option>
-        </select>
-        <button class="wa-btn" id="wa-wg-build" title="布：建图（走 WA.worldGraph.graph()，纯读）">建图</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-wg-from" class="wa-input" aria-label="可达起点" placeholder="可达起点（例如：扁担巷）…"/>
-        <button class="wa-btn" id="wa-wg-geo" title="路线可达与未探索（走 geo()）">地理视图</button>
-        <button class="wa-btn" id="wa-wg-time" title="关系随章节的时序对照（走 timeline()）">时间轴</button>
-      </div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-wg-suggest" title="按图上度数给的来源说明 —— 不是「你应该去哪」">建议来源</button>
-        <button class="wa-btn" id="wa-wg-anom" title="孤儿 / 悬空 / 绕圈三类异常都在图里，本页只标不删">异常三类</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-wg-locate" class="wa-input" aria-label="定位节点" placeholder="定位节点（id 或名字，可空）…"/>
-        <button class="wa-btn" id="wa-wg-locate-go" title="把 id 或显示名定位成一个节点（走 locate()）">定位</button>
-        <button class="wa-btn" id="wa-wg-diag" title="自证面：开关 / 预算 / 上限 / 本进程计数">诊断</button>
-      </div>
-      <div class="wa-row">
-        <span class="wa-dim">原始记录：WA.worldGraph.graph() / geo() / timeline() / suggest()（本页不另存一份图）</span>
-      </div>
-      <div id="wa-wg-out" class="wa-out"></div>`;
-  }
   /**
    * v2.210.0（拓展 8）：地图上的行动与行程工作台。
    *   本页是**消费方**，一个数都不算：耗时 / 折算 / 实走 / 路径 / 天气全部来自
@@ -4731,56 +1765,6 @@ ${emptyDrill}
    *   本页**没有任何直接写世界的代码** —— 唯一会改世界的路径是 `commit()`，
    *   而它调的是来源模块自己的公开写口（结构保证，不是一句声明）。
    */
-  function renderTravelDesk() {
-    const T = WA.travelDesk;
-    const ok = !!(T && typeof T.plan === 'function');
-    let d = null;
-    // ⚠ 必须写**全限定**名：本仓引用面（inventory 的 REF_RE）只认 `WA.ns.mem`，
-    //   写成 `T.diagnose()` 会让这个**真玩家路径读数**在账本上被算成「外部零引用」。
-    try { d = ok ? WA.travelDesk.diagnose() : null; } catch (e) { d = null; }
-    const cfg = (d && d.cfg) ? d.cfg : null;
-    return `
-      <div class="wa-sec">行动与行程工作台（能不能走到 · 走多久 · 路上堵不堵 · 发一趟货）</div>
-      <div class="wa-dim">（把 <b>判定口</b> 与 <b>方案面</b> 分开：这里的耗时 / 路径 / 逐段占用 / 天气折算
-        <b>逐字段取自 <code>WA.world.transit()</code></b> —— 本页与本模块都<b>不重算</b>，
-        故「界面预估」与「真引擎判定」结构上不可能分家（没有第二份算法可分家）。
-        此刻：<b>${ok ? (cfg && cfg.enabled ? '开' : '关（关闭时三个口一律拒 desk-off）') : '模块缺席'}</b>
-        ${WA.world && Array.isArray(WA.world.CHANNELS) ? '｜通道 ' + esc(WA.world.CHANNELS.join('　')) : ''}${d ? '｜动作 ' + d.actions.declared.length + ' 条（在位 ' + d.actions.live.length + '，缺 ' + d.actions.missing.length + '）' : ''}）</div>
-      <div class="wa-row">
-        <select id="wa-trip-ch" class="wa-input" aria-label="通道"></select>
-        <input id="wa-trip-from" class="wa-input" aria-label="起点" placeholder="起点（例如：扁担巷）…"/>
-        <input id="wa-trip-to" class="wa-input" aria-label="终点" placeholder="终点（例如：城南码头）…"/>
-      </div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-trip-plan" title="预览这一趟（可达 / 耗时 / 路径 / 逐段容量与占用 / 天气折算；走 WA.travelDesk.plan()）">预览方案</button>
-        <button class="wa-btn" id="wa-trip-verify" title="拿回带的指纹重验路况（走 verify()，不比对本页存储的任何东西）">重验路况</button>
-        <button class="wa-btn" id="wa-trip-ledger" title="在途三面（走 ledger()，每行报名自己的原始记录容器）">在途三面</button>
-        <button class="wa-btn" id="wa-trip-dia" title="自证面：开关 / 通道 / 动作在位 / 本进程计数与拒收桶">诊断</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-trip-who" class="wa-input" aria-label="执行者" placeholder="执行者（出发/中止用；缺了由来源写入操作自己拒收）…"/>
-        <select id="wa-trip-act" class="wa-input" aria-label="动作">
-          <option value="depart">出发（带路线语义，需回带指纹）</option>
-          <option value="stop">中止</option>
-        </select>
-        <button class="wa-btn" id="wa-trip-commit" title="把动作原样透传给来源写入操作（world.depart / world.stop）。本页不做参数校验 —— 缺什么由来源自己拒收">执行</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-trip-stops" class="wa-input" aria-label="多站途经点" placeholder="多站：扁担巷、城南码头、北关（「、」或「,」分隔）…"/>
-        <input id="wa-trip-dwell" class="wa-input wa-mini" aria-label="停留分钟" placeholder="停留分钟"/>
-        <button class="wa-btn" id="wa-trip-route" title="多站路线预览（逐段耗时 / 路径 / 天气逐字段取自 WA.world.transit()，本页与模块都不重算；超段数上限如实拒收，不静默截断）">多站路线</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-trip-meet" class="wa-input" aria-label="会合方" placeholder="会合：甲@扁担巷、乙@北关（「、」分隔；@ 后可省，省则视为已在会合地）…"/>
-        <input id="wa-trip-win" class="wa-input wa-mini" aria-label="时窗小时" placeholder="时窗（小时）"/>
-        <button class="wa-btn" id="wa-trip-meet-go" title="会合时窗（各方从现地出发，能否在同一地点、同一窗口内到齐；走不过去的一方如实报，不假装能到）">会合时窗</button>
-      </div>
-      <div class="wa-row">
-        <span class="wa-dim">原始记录：<code>WA.world.transit() / depart() / stop()</code> +
-          <code>WA.travelDesk.plan() / route() / meet() / ledger() / commit()</code>（本页不另存一份行程，本模块全文零 store.transact）</span>
-      </div>
-      <div id="wa-trip-out" class="wa-out"></div>`;
-  }
   /**
    * v2.221.0（拓展 N3）：经营供应链：订单编排与瓶颈图。
    *   本页是**消费方**，一个数都不算：逐段「够不够」全部来自
@@ -4790,39 +1774,6 @@ ${emptyDrill}
    *   本页**没有任何直接写世界的代码** —— 唯一会改世界的路径是 `commit()`，
    *   而它调的是来源模块自己的公开写口（结构保证，不是一句声明）。
    */
-  function renderSupplyChain() {
-    const S = WA.supplyChain;
-    const ok = !!(S && typeof S.plan === 'function');
-    let d = null;
-    // ⚠ 必须写**全限定**名：本仓引用面（inventory 的 REF_RE）只认 `WA.ns.mem`。
-    try { d = ok ? WA.supplyChain.diagnose() : null; } catch (e) { d = null; }
-    const cfg = (d && d.cfg) ? d.cfg : null;
-    return `
-      <div class="wa-sec">经营供应链（采购 → 运输 → 生产 → 交付：走不走得通 · 断在第几段 · 为什么断）</div>
-      <div class="wa-dim">（把 <b>四段各有各的口</b> 串成<b>一条订单</b>：这里的「够不够」<b>逐字段取自来源读取方式</b>
-        （<code>economy.view</code> / <code>economy.routeView</code> / <code>org.canAfford</code> / <code>economy.RECIPES</code>）——
-        本页与本模块都<b>不重算</b>，故「预览」与「真引擎」结构上不可能分家。
-        此刻：<b>${ok ? (cfg && cfg.enabled ? '开' : '关（关闭时四个口一律拒 chain-off）') : '模块缺席'}</b>
-        ${d ? '｜段 ' + d.stages.declared.length + ' 类（在位 ' + d.stages.live.length + '，缺 ' + d.stages.missing.length + '）' : ''}）</div>
-      <div class="wa-row">
-        <textarea id="wa-schain-order" class="wa-input" rows="4" aria-label="订单（JSON）" placeholder='订单 JSON：{"id":"o1","stages":[{"kind":"procure","place":"码头","resource":"米","qty":3,"by":"甲"}]}…'></textarea>
-      </div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-schain-plan" title="逐段检查一条订单（够不够 / 通不通 / 交得出交不出；走 WA.supplyChain.plan()）">预览编排</button>
-        <button class="wa-btn" id="wa-schain-bottleneck" title="瓶颈图（只报量到的约束量与缺口，不编概率；走 bottleneck()）">瓶颈图</button>
-        <button class="wa-btn" id="wa-schain-verify" title="拿回带的指纹重验约束（走 verify()，不比对本页存储的任何东西）">重验约束</button>
-        <button class="wa-btn" id="wa-schain-dia" title="自证面：开关 / 段类在位 / 本进程计数与拒收桶">诊断</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-schain-who" class="wa-input" aria-label="执行者" placeholder="执行者（缺了由来源写入操作自己拒收）…"/>
-        <button class="wa-btn" id="wa-schain-commit" title="把各段原样透传给来源写入操作（economy.buy / freight.dispatch / economy.craft / org.transfer）。本页不做参数校验 —— 缺什么由来源自己拒收">执行编排</button>
-      </div>
-      <div class="wa-row">
-        <span class="wa-dim">原始记录：<code>WA.economy.view() / routeView() / RECIPES</code> +
-          <code>WA.org.canAfford()</code> + <code>WA.supplyChain.plan() / bottleneck() / verify() / commit()</code>（本页不另存一份订单，本模块全文零 store.transact）</span>
-      </div>
-      <div id="wa-schain-out" class="wa-out"></div>`;
-  }
 
   /**
    * v2.222.0（拓展 N4）：调查证据工作台：证据图 / 玩家图谱 / 撤回影响。
@@ -4833,61 +1784,6 @@ ${emptyDrill}
    *   本页**没有任何直接写世界的代码**：三条写路径（记主张 / 撤回来源 / 调查动作）原样透传
    *   给来源模块自己的公开写口（结构保证，不是一句声明）。
    */
-  function renderEvidenceBoard() {
-    const ok = !!(WA.evidenceBoard && typeof WA.evidenceBoard.board === 'function');
-    let cfg = null;
-    try { cfg = ok ? WA.evidenceBoard.getSettings() : null; } catch (e) { cfg = null; }
-    return `
-      <div class="wa-sec">调查证据工作台（这张案子有哪些边 · 哪几条只是转述 · 撤回来源后谁受影响）</div>
-      <div class="wa-dim">（以<b>卷宗</b>（<code>probe</code> 的案子）为根，五类边<b>逐条现取</b>：
-        支持 / 反证（案件自己的举证行 · 支持条数走 <code>probe.tally()</code>，本页与本模块都<b>不重数</b>）、
-        来源链（<code>rumor</code>）、证人 / 调查动作（<code>investigation</code>）。
-        <b>重复转述不作独立证据</b>（同一事实的第二条链如实标「转述」）；
-        <b>未获知的事实不进玩家图谱</b>。
-        此刻：<b>${ok ? (cfg && cfg.enabled ? '开' : '关（关闭时五个口一律拒 board-off）') : '模块缺席'}</b>
-        ${cfg ? '｜上限 边 ' + cfg.maxEdges + ' / 案 ' + cfg.maxCases : ''}）</div>
-      <div class="wa-row">
-        <label class="wa-row"><input id="wa-evb-enabled" type="checkbox" ${cfg && cfg.enabled ? 'checked' : ''}/> 启用证据工作台</label>
-      </div>
-      <div class="wa-row">
-        <input id="wa-evb-case" class="wa-input wa-mini" aria-label="案件 id" placeholder="案件 id（probe 立案时给的）…"/>
-        <input id="wa-evb-person" class="wa-input wa-mini" aria-label="玩家图谱对象" placeholder="玩家图谱：看谁的（缺了由本页自己拒收）…"/>
-      </div>
-      <div class="wa-row">
-        <textarea id="wa-evb-facts" class="wa-input" rows="2" aria-label="假说到事实的映射（JSON）" placeholder='假说→事实映射（JSON；不给就不出链 / 证人 / 动作三类边，如实标 factsGiven:false）{"h0":"账本去向","h1":"账本去向"}'></textarea>
-      </div>
-      <div class="wa-row">
-        <button class="wa-btn" id="wa-evb-board" title="证据图（五类边逐条现取；支持条数取自 probe.tally，不重数）">证据图</button>
-        <button class="wa-btn" id="wa-evb-view" title="玩家图谱（只出此人获知的事实：无资格者真值恒 null、withheld 只报条数）">玩家图谱</button>
-        <button class="wa-btn" id="wa-evb-dia" title="自证面：模块在位 / 五类边词表 / 本进程分栏计数与拒收桶">诊断</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-evb-claim" class="wa-input" aria-label="主张" placeholder="记主张：一句话（缺了由来源自己拒收）…"/>
-        <input id="wa-evb-level" class="wa-input wa-mini" aria-label="来源等级" placeholder="等级（probe.LEVELS）…"/>
-        <input id="wa-evb-dir" class="wa-input wa-mini" aria-label="方向" placeholder="方向（support / refute）…"/>
-        <button class="wa-btn" id="wa-evb-assert" title="原样透传给 probe.addEvidence：本页不做参数校验 —— 缺什么由来源自己拒收">记主张</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-evb-kind" class="wa-input wa-mini" aria-label="撤回类型" placeholder="撤回类型（rumor / intel / probe）…"/>
-        <input id="wa-evb-target" class="wa-input wa-mini" aria-label="撤回目标" placeholder="链 id / 关于某事 / 误指的人…"/>
-        <input id="wa-evb-from" class="wa-input wa-mini" aria-label="来源方" placeholder="谁（rumor 那一跳的 from）…"/>
-        <input id="wa-evb-to" class="wa-input wa-mini" aria-label="接收方" placeholder="对谁（rumor 那一跳的 to）…"/>
-        <button class="wa-btn" id="wa-evb-retract" title="按类型透传来源模块自己的撤回口（rumor.refute / intel.correct / probe.wrong），随后现取重算答「撤了这一条，哪些结论受影响」">撤回来源</button>
-      </div>
-      <div class="wa-row">
-        <input id="wa-evb-clue" class="wa-input wa-mini" aria-label="线索 id" placeholder="线索 id…"/>
-        <input id="wa-evb-by" class="wa-input wa-mini" aria-label="经手人" placeholder="谁去查…"/>
-        <input id="wa-evb-receipt" class="wa-input wa-mini" aria-label="回执 id" placeholder="回执 id（去重）…"/>
-        <button class="wa-btn" id="wa-evb-gather" title="原样透传给 investigation.investigate（线索 + 经手人 + receiptId 去重）">调查动作</button>
-      </div>
-      <div class="wa-row">
-        <span class="wa-dim">原始记录：<code>WA.probe.tally() / addEvidence() / wrong()</code> +
-          <code>WA.investigation.investigate()</code> + <code>WA.rumor.refute() / visibleTo()</code> +
-          <code>WA.intel.project() / correct()</code> + <code>WA.noesis.knows()</code> +
-          <code>WA.evidenceBoard.board() / playerView() / assertClaim() / retract() / gather()</code>（本页不另存一份卷宗，本模块全文零 store.transact）</span>
-      </div>
-      <div id="wa-evb-out" class="wa-out"></div>`;
-  }
   /** v2.214.0（优化 Q5）：视角**先过滤、后渲染** —— staged 出口（HTML 进 DOM 的唯一闸）。
    *  治的病（Q5 原文）：此前渲染链是「先写 DOM、再摘除」——`body.innerHTML = 渲染结果` 让
    *    全知内容**真实进入过 DOM**（那一刻任何读取者都读得到），之后才靠 applyView 摘掉；
@@ -4999,72 +1895,6 @@ ${emptyDrill}
    *      且不阻断其它组（引擎 boundary 5）。
    *   ④ 不在本页重算任何判据：读口缺席/抛错时显示「读不到」，不折成「没事」。
    */
-  function renderActionDesk() {
-    const D = WA.actionDesk;
-    const ok = !!(D && typeof D.board === 'function');
-    const cfg = ok ? D.getSettings() : null;
-    const on = !!(cfg && cfg.enabled);
-    // 读面：人物取已登记者，供玩家选一个「视角人物」。
-    const srcs = ok ? (D.sources ? D.sources() : []) : [];
-    const srcLine = srcs.map(function (s) {
-      return s.kind + (s.ok ? (s.on ? '·在用' : '·关闭') : '·缺席');
-    }).join('　');
-    return `
-      <div class="wa-sec">场景行动桌</div>
-      <div class="wa-dim">把「此刻这个人能做什么」摆成一张桌子：可执行 / 需准备（附所缺）/ 不可执行（附原因）。
-        本页只**读**各机制现状，动手时把调用转给对应机制自己的入口 —— 本页不另存一份状态。
-        总闸 <b>${on ? '开' : '关'}</b>；各机制：${esc(srcLine || '（读不到）')}</div>
-      ${ok ? '' : '<div class="wa-dim">行动桌模块缺席（engines/action-desk.js 未装载）—— 本页不可用。</div>'}
-       <div class="wa-row">
-         <input id="wa-desk-who" class="wa-input" aria-label="视角人物" placeholder="人物名" value="${esc((mainWin.__waDeskWho || ''))}"/>
-         <button class="wa-btn" id="wa-desk-show" title="按此人聚合各机制现状（零写入）">看行动桌</button>
-         <label class="wa-row"><input id="wa-desk-on" type="checkbox" ${on ? 'checked' : ''}/> 启用行动桌</label>
-       </div>
-       <div id="wa-desk-out" class="wa-out"></div>
-       ${WA.entryForms ? WA.entryForms.render(esc) : ''}
-       <div class="wa-sec">跨轮生命周期</div>
-       <div class="wa-dim">上一轮留下的活计：哪件卡在缺料、哪件等人确认、哪件已部分完成。
-         本区同样是**纯读投影**（引擎不落阶段字段），恢复动作一律转回原机制入口。</div>
-       <div class="wa-row">
-         <button class="wa-btn" id="wa-desk-life" title="把跨轮未结的事摆出来（零写入）">看未结事</button>
-         <button class="wa-btn" id="wa-desk-flow" title="从当前场景情境切入下一步行动（可知变化/可执行/受阻）">看场景行动流</button>
-         <button class="wa-btn" id="wa-desk-sched" title="查看时间成本占用与协商日程（改期/取消/拆分）">看日程与时间协商</button>
-         <button class="wa-btn" id="wa-desk-epistemic" title="查看人物局部信念与证据可信度评估（无全知）">看人物信念与证据</button>
-       </div>
-       <!-- v2.380.0 (V21 SM-2): 面板再次简化 —— 8 个跨版本宏观态势按钮收进两个原生折叠抽屉。
-            理由：这 8 个按钮自 V14 起逐版平铺进同一个 wa-row，到 V16 时已把「看场景行动流」
-            这类**主操作**挤到第三屏之后 —— 玩家每次打开行动桌都要先穿过 8 个纯读诊断入口。
-            它们全是纯读投影（零写入），不是当前这一拍要做的事，故默认收起、按需展开。
-            **DOM 契约不变**：8 个按钮的 id / title / class 逐字保持原样，只是换了父节点容器，
-            故既有 on('#wa-desk-v14-*') 事件绑定与 tests/overview-fold-v2254.js /
-            v11-vacuum-board.js 的文本锚点全部不受影响（display:none 不影响程序化 click）。
-            用原生 <details> 而非自定义折叠：零 JS、零监听、键盘可达、刷新后状态由浏览器管。 -->
-       <details class="wa-details" id="wa-desk-tactical-fold" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">
-         <summary class="wa-summary">🛡️ 战术推演与全域危机大盘</summary>
-         <div class="wa-row" style="flex-wrap:wrap;gap:6px;margin-top:6px;">
-          <button class="wa-btn" id="wa-desk-v14-multi" title="多角色博弈态势板与并发行动批调度概览">看多角色博弈态势</button>
-          <button class="wa-btn" id="wa-desk-v14-sanctuary" title="庇护所争夺与气候阻断滞留日志">看生存避险名册</button>
-          <button class="wa-btn" id="wa-desk-v14-crisis" title="险道物资断供与公开危机大盘">看全域危机大盘</button>
-          <button class="wa-btn" id="wa-desk-v14-pact" title="城下之盟与多方和解公约名册">看多方和解公约</button>
-         </div>
-       </details>
-       <details class="wa-details" id="wa-desk-somatic-fold" style="margin:8px 0;border:1px solid rgba(255,255,255,0.08);border-radius:4px;padding:4px 8px;">
-         <summary class="wa-summary">🧬 生理机能与退场人物暗线</summary>
-         <div class="wa-row" style="flex-wrap:wrap;gap:6px;margin-top:6px;">
-          <button class="wa-btn" id="wa-desk-v15-offstage" title="退场角色跨题材日常生计与生活意外切片">看退场生计流转</button>
-          <button class="wa-btn" id="wa-desk-v15-eccentric" title="怪诞市井支线与搞笑暗线进展">看市井怪诞暗线</button>
-          <button class="wa-btn" id="wa-desk-v16-realism" title="人物肉身生理极限与情绪临界大盘">看肉身生理七情</button>
-          <button class="wa-btn" id="wa-desk-v16-grudge" title="心底芥蒂与恩怨清算小账本">看心底芥蒂账本</button>
-         </div>
-       </details>
-       <div id="wa-desk-life-out" class="wa-out"></div>
-       <div id="wa-desk-flow-out" class="wa-out"></div>
-       <div id="wa-desk-sched-out" class="wa-out"></div>
-       <div id="wa-desk-epistemic-out" class="wa-out"></div>
-       <div id="wa-desk-v14-out" class="wa-out"></div>
-       <div id="wa-desk-v15-out" class="wa-out"></div>
-       <div id="wa-desk-v16-out" class="wa-out"></div>`;
-   }
    /** 把日程与时间协商视图如实渲染（纯读列表 + 改期/取消/拆分操作）。 */
    function renderScheduleNegotiation(sc) {
      if (!sc || !sc.ok) return '读不到日程：' + esc(String((sc && sc.reason) || 'unknown'));
@@ -5153,24 +1983,6 @@ ${emptyDrill}
      return html;
    }
   /** 把 board() 的三档结果渲染成可点清单（每个按钮的 actionId 由引擎给出）。 */
-  function renderDeskOut(b) {
-    if (!b || !b.ok) return '读不到行动桌：' + esc(String((b && b.reason) || 'unknown'));
-    let html = '<div class="wa-dim">视角人物 <b>' + esc(b.person) + '</b>　'
-      + '可执行 <b>' + b.counts.ready + '</b>／需准备 <b>' + b.counts.prepare + '</b>／不可执行 <b>' + b.counts.blocked + '</b></div>';
-    (b.groups || []).forEach(function (g) {
-      if (!g.on) { html += '<div class="wa-sec">' + esc(g.kind) + '</div><div class="wa-dim">已关闭或不可用（' + esc(g.note || 'off') + '）—— 本组不提供操作</div>'; return; }
-      if (!g.rows.length) { html += '<div class="wa-sec">' + esc(g.kind) + '</div><div class="wa-dim">此刻没有可安排的事</div>'; return; }
-      html += '<div class="wa-sec">' + esc(g.kind) + '</div>';
-      g.rows.forEach(function (r) {
-        const tag = r.state === 'ready' ? '可执行' : (r.state === 'prepare' ? '需准备' : '不可执行');
-        html += '<div class="wa-row"><span class="wa-dim">[' + tag + ']</span> ' + esc(r.label)
-          + ' <span class="wa-dim">' + esc(r.why || '') + '</span>'
-          + (r.state === 'blocked' ? '' : ' <button class="wa-btn" data-desk-act="' + esc(r.id) + '">执行</button>')
-          + '</div>';
-      });
-    });
-    return html;
-  }
   // Search only existing setting labels; do not reconstruct HTML or touch setting values.
   function applySettingSearch() {
     const input=panelEl.querySelector('#wa-setting-search'),root=panelEl.querySelector('.wa-body');
@@ -5192,6 +2004,18 @@ ${emptyDrill}
     if (!hit || !hit.ask) return '';
     return '<div class="wa-page-ask">' + esc(hit.ask) + '</div>';
   }
+  /**
+   * v2.670.0（A 方案① 组件化地基）：一帧页面体。
+   * 抽出来的唯一理由：首帧与「同态重绘」必须是**同一份**拼装逻辑
+   * （两处各写一遍 = 又是「同一件事两种写法」，本仓治过这一族）。
+   */
+  function __pageBodyHtml() {
+    const __pageHtml = RENDERERS[currentPage]();
+    const peer = __devMode && ({ map: ['查看行程', 'travel'], travel: ['查看地图', 'map'],
+      settings: ['查看设置面', 'faces'], faces: ['返回设置', 'settings'] })[currentPage];
+    return (__devMode ? '' : __askLine(currentPage)) + (peer ? navBtn(peer[0], peer[1]) : '') + __pageHtml;
+  }
+
   function renderBody() {
     const body = panelEl.querySelector('.wa-body');
     // v2.152.0（RP6）：面板渲染链的耗时与 DOM 规模读数。计时包住「渲染 + 过滤 + 绑定」
@@ -5201,10 +2025,23 @@ ${emptyDrill}
     // v2.539.2（玩家端语言）：玩家模式在正文最上方加一行「这一页回答什么」。
     //  病：六页的标题都是名词（世界/人物/事件），玩家得先猜这页能回答什么。
     //  只对玩家模式加：开发者模式要的是密度，不是解释。
-    const __pageHtml = RENDERERS[currentPage]();
-    const peer = __devMode && ({ map: ['查看行程', 'travel'], travel: ['查看地图', 'map'],
-      settings: ['查看设置面', 'faces'], faces: ['返回设置', 'settings'] })[currentPage];
-    stageOut(body, (__devMode ? '' : __askLine(currentPage)) + (peer ? navBtn(peer[0], peer[1]) : '') + __pageHtml);
+    // v2.670.0（A 方案①）：整块重排改成「uiHost 托管」——
+    //   产物与上一帧逐字节相同 ⇒ 不动 DOM（跳过解析与重建，节点身份/滚动/焦点留着）；
+    //   不同才 stageOut。uiHost 缺席（旧包 / 装载失败）⇒ 退回直调 stageOut，行为与旧版逐字相同。
+    let __frame = null;
+    if (__ensurePageHost() && WA.uiHost && typeof WA.uiHost.refresh === 'function') {
+      try { __frame = WA.uiHost.refresh('panel.page', body, null); }
+      catch (e) { __frame = null; }
+    }
+    if (!__frame || __frame.ok !== true) {
+      // 「render 自己抛了」不能回退再跑一遍（同一份逻辑会抛第二次，把整页打白）：
+      //   那种情况如实保留上一帧 + 一行日志。其余失败（组件未登记 / 宿主拒挂）才走老路。
+      if (__frame && (__frame.reason === 'render-threw' || __frame.reason === 'render-not-string')) {
+        if (WA.log) WA.log('warn', '页面渲染抛错（保留上一帧）', __frame.detail);
+      } else {
+        stageOut(body, __pageBodyHtml());
+      }
+    }
     bindBody();
     applySettingSearch();
     try {
@@ -5214,6 +2051,27 @@ ${emptyDrill}
       }
     } catch (e) { /* 观测面自身失败不进渲染链 */ }
   }
+
+  // v2.670.0（A 方案①）：把「一帧页面体」登记成一个组件（契约在 ui/ui-host.js）。
+  //   commit 走 stageOut —— 观测视角过滤（perspective.applyView）在进 DOM 之前，这条路一步不绕。
+  //   uiHost 缺席时不登记，renderBody 也会自动退回老路（无硬依赖）。
+  //   理 由 **惰性补登记**：契约层可能晚于本文件求值（ui-gate 的发现面按文件名字典序装载，
+  //   ui/ui-host.js 排在 ui/panel.js 之后）—— 若只在装载期 define 一次，
+  //   “装了但从未生效”而且每一道门禁都绿（组件从未被 refresh 过）。
+  let __pageHostReady = false;
+  function __ensurePageHost() {
+    if (__pageHostReady) return true;
+    if (!WA.uiHost || typeof WA.uiHost.define !== 'function') return false;
+    WA.uiHost.define({
+      id: 'panel.page',
+      version: '2.669.0',
+      render: function () { return __pageBodyHtml(); },
+      commit: function (el, html) { stageOut(el, html); },
+    });
+    __pageHostReady = true;
+    return true;
+  }
+  __ensurePageHost();
 
   /** v2.209.0（优化 6）：导航控件的**点击实现**（全仓唯一一份）。
    *  为什么抬到 IIFE 作用域：渲染期绑的与出口/切页补绑的必须是同一份实现 ——
@@ -14286,7 +11144,11 @@ on('#wa-desk-show', showDesk);
           const r = await WA.modelCatalog.refresh({ channel: box.dataset.chan });
           if (r && r.ok) { renderBody(); return; }
           const hintEl = box.querySelector('.wa-cat-hint');
-          if (hintEl) hintEl.textContent = (r && r.hint) ? r.hint : 'fetch-failed：拉取失败';
+          // v2.670.0：把引擎带回的**实测原因**（HTTP 401 / 网络层 / 未填 Key）一并显示。
+          //   此前只显示通用 hint（「网络/鉴权/端点」三个可能），用户分不出是哪一个
+          //   ⇒ 「拉不到模型」不可定位。现在原话摆出来（引擎侧已截到 200 字）。
+          const __why = (r && r.message) ? (' ｜ 实测：' + r.message) : '';
+          if (hintEl) hintEl.textContent = ((r && r.hint) ? r.hint : 'fetch-failed：拉取失败') + __why;
           if (r && r.stale && r.stale.length) {
             hintEl && (hintEl.innerHTML = esc('拉取失败，窗口内旧清单仍可用（' + r.stale.length + ' 个）') + '<br/><select class="wa-input wa-ch-cands"><option value="">— 旧清单 —</option>'
               + r.stale.map(m => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('') + '</select>');

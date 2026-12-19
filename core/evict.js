@@ -49,14 +49,10 @@
   //         kind: 'array'（默认）| 'object', why: 该容器为何必须有界 }
   // 站点名格式 模块.容器，与代码里的调用点字面量一一对应（门禁 G18 校验双向）。
   const SITES = {
-    'writeCheck.items': { path: 'writeCheck.items', cap: 200, kind: 'object', why: 'write-check 条目容器（OPV29-25 脚手架生成）' },
-    'promptPrefix.items': { path: 'promptPrefix.items', cap: 200, kind: 'object', why: 'prompt-prefix 条目容器（OPV29-25 脚手架生成）' },
-    'decisionState.items': { path: 'decisionState.items', cap: 200, kind: 'object', why: 'decision-state 条目容器（OPV29-25 脚手架生成）' },
-    'changeBlast.items': { path: 'changeBlast.items', cap: 200, kind: 'object', why: 'change-blast 条目容器（OPV29-25 脚手架生成）' },
-    'factInterval.items': { path: 'factInterval.items', cap: 200, kind: 'object', why: 'fact-interval 条目容器（OPV29-25 脚手架生成）' },
-    'settleTicket.items': { path: 'settleTicket.items', cap: 200, kind: 'object', why: 'settle-ticket 条目容器（OPV29-25 脚手架生成）' },
-    'damperClamp.items': { path: 'damperClamp.items', cap: 200, kind: 'object', why: 'damper-clamp 条目容器（OPV29-25 脚手架生成）' },
-    'damperRuling.items': { path: 'damperRuling.items', cap: 200, kind: 'object', why: 'damper-ruling 条目容器（OPV29-25 脚手架生成）' },
+    // v2.669.0（R372 全量回归收口）：V44 八台引擎（writeCheck / promptPrefix / decisionState / changeBlast /
+    //   factInterval / settleTicket / damperClamp / damperRuling）是纯函数／零写，**不持有 items 容器**；
+    //   v2.668.0 脚手架带出的 8 条站点声明无任何挤出调用点（门禁 G18「站点表每项都在产品源码里有调用点」报
+    //   零调用），与骨架／__BOUNDED_CAPS 同批撤除。
     'memoryWear.items': { path: 'memoryWear.items', cap: 'per-call', kind: 'object', why: '可磨损记忆容器（EXV37-12）：remember() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
     'memeContagion.memes': { path: 'memeContagion.memes', cap: 'per-call', kind: 'object', why: '念头容器（EXV37-11）：seed() 超限挤最旧，与 store.__BOUNDED_CAPS 同数' },
     'injuryState.items': { path: 'injuryState.items', cap: 200, kind: 'object', why: 'injury-state 条目容器（OPV29-25 脚手架生成）' },

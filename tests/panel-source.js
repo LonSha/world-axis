@@ -74,7 +74,18 @@ const SEGMENTS = [
   { tag: 'OPV22-4 OVERVIEW-BLOCKS', rel: 'ui/pages/overview-blocks.js', ns: 'panelOverviewBlocks' },
   { tag: 'OPV23-1 OVERVIEW-MAIN',   rel: 'ui/pages/overview-main.js',   ns: 'panelOverviewMain' },
   { tag: 'OPV23-2 TOOLS-PAGE',      rel: 'ui/pages/tools-page.js',      ns: 'panelToolsPage' },
-  { tag: 'OPV23-3 DASHBOARDS',      rel: 'ui/pages/dashboards.js',      ns: 'uiDashboards' }
+  { tag: 'OPV23-3 DASHBOARDS',      rel: 'ui/pages/dashboards.js',      ns: 'uiDashboards' },
+  // v2.670.0（A 方案第二阶段）：运行日志页段体。与 OPV22-4/23 同一契约 ——
+  //   标记块整段换回段体，重组面逐字等于拆前面；标记必须恰 1 对（panelSource 不猜首尾）。
+  { tag: 'OPV2670-LOGS LOGS-PAGE', rel: 'ui/pages/panel-seg-logs.js', ns: 'panelSegLogs' },
+  // v2.670.0（A 方案第二阶段）：六组页面段体。与 OPV22-4/23 同一契约 ——
+  //   标记块整段换回段体，重组面逐字等于拆前面；每对标记在 panel.js 里恰 1 处。
+  { tag: 'OPV2670-PAGES1', rel: 'ui/pages/panel-seg-pages1.js', ns: 'panelSegPages1' },
+  { tag: 'OPV2670-PAGES2', rel: 'ui/pages/panel-seg-pages2.js', ns: 'panelSegPages2' },
+  { tag: 'OPV2670-PAGES3', rel: 'ui/pages/panel-seg-pages3.js', ns: 'panelSegPages3' },
+  { tag: 'OPV2670-PAGES4', rel: 'ui/pages/panel-seg-pages4.js', ns: 'panelSegPages4' },
+  { tag: 'OPV2670-PAGES5', rel: 'ui/pages/panel-seg-pages5.js', ns: 'panelSegPages5' },
+  { tag: 'OPV2670-PAGES6', rel: 'ui/pages/panel-seg-pages6.js', ns: 'panelSegPages6' }
 ];
 function rd(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
 /**

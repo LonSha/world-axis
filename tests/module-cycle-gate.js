@@ -197,6 +197,16 @@ const UI_NS = {
   //   panelFold)。漏在这里的后果同上面两条:panelFold 被判成「未登记的一对一差」,
   //   而它明明是 UI 层 —— 先装后装的差别会被读成「接线出了问题」。
   panelFold: 'UI 面板折叠协议(ui/panel-fold.js)',
+  // v2.670.0（A 方案第二阶段）：面板页面渲染段体（ui/pages/panel-seg-logs.js）。
+  //   本仓 UI ns 名单四处副本，本表是第四处 —— 漏在这里会被判「未登记的一对一差」（ns 面漂移）。
+  panelSegLogs: 'UI 面板页面段体（ui/pages/panel-seg-logs.js）',
+  // v2.670.0（A 方案第二阶段）：六组页面渲染段体。四处副本的最后一份。
+  panelSegPages1: 'UI 面板页面段体（ui/pages/panel-seg-pages1.js',
+  panelSegPages2: 'UI 面板页面段体（ui/pages/panel-seg-pages2.js',
+  panelSegPages3: 'UI 面板页面段体（ui/pages/panel-seg-pages3.js',
+  panelSegPages4: 'UI 面板页面段体（ui/pages/panel-seg-pages4.js',
+  panelSegPages5: 'UI 面板页面段体（ui/pages/panel-seg-pages5.js',
+  panelSegPages6: 'UI 面板页面段体（ui/pages/panel-seg-pages6.js',
   // v2.400.0(V22 OPV22-4):第七个 UI 层命名空间(ui/pages/overview-blocks.js)。
   //   本仓 UI ns 名单有**四处副本**,必须同批 —— tests/run.js 的 UI_NS2800 /
   //   tests/export-contract.js 的 OPTIONAL / engines/tool-diag.js 的 OPTIONAL_EXPORTS /
@@ -319,6 +329,9 @@ const UI_NS = {
   writeCheck: '单一写入检查·属主/限值/依赖(engines/write-check.js)',
   promptPrefix: '前缀经济·最长稳定前缀读数(engines/prompt-prefix.js)',
   v44Faces: 'UI 手札 8 块缝合批读面(ui/pages/v44-faces.js)',
+  // v2.670.0（A方案①）：UI组件契约 +局部刷新宿主（ui/ui-host.js）。
+  //   它是 UI 层宿主、进 LOAD_ORDER（排在 ui/panel.js 之前），不是引擎。
+  uiHost: 'UI 组件契约 +局部刷新宿主(ui/ui-host.js)',
   playerTodoPage: 'UI 手札「待办」页签(ui/pages/player-todo-page.js)',
   // v2.628.0（R313）：手札「存档」页签（ui/pages/player-saves-page.js）。
   //   与 tests/run.js UI_NS2800 / tests/export-contract.js OPTIONAL /

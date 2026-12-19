@@ -131,7 +131,13 @@ ENGINES.forEach(function (f) {
   const src = fs.readFileSync(path.join(BASE, 'engines', f + '.js'), 'utf8');
   a(/来源登记/.test(src), 'D engines/' + f + '.js 写了来源登记');
   a(/AGPL-3\.0|Apache-2\.0|无许可/.test(src), 'D engines/' + f + '.js 登记了上游许可');
-  a(/VERSION = '2\.668\.0'/.test(src), 'D engines/' + f + '.js 版本跟位到 2.668.0');
+  // v2.669.1（R373 全量回归收口）：原先写的是**精确等于 2.668.0**，而 bump-version 会把
+  //   `const VERSION = '<旧>'` 的引擎一起升到新版本（这八台就是），于是 v2.669.0 一升这八条就红。
+  //   改成**地板比较**（不早于 2.668.0）——与 tests/run.js 的 verAtLeast 同口径：
+  //   版本面不许往回退，但升版不该把锁拽红。
+  const vm = /const VERSION = '(\d+)\.(\d+)\.(\d+)'/.exec(src);
+  a(!!vm && Number(vm[1]) === 2 && Number(vm[2]) >= 668,
+    'D engines/' + f + '.js 版本不早于 2.668.0（实 ' + (vm ? vm[1] + '.' + vm[2] + '.' + vm[3] : '读不到') + '）');
 });
 a(/来源登记/.test(SRC) || /只取机制/.test(SRC), 'D ui/pages/v44-faces.js 说明了只取机制的口径');
 

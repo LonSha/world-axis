@@ -9,7 +9,7 @@
   'use strict';
 
   const MODULE = 'worldAxis';
-  const VERSION = '2.669.0';
+  const VERSION = '2.670.0';
   const LOG = '[世界枢轴]';
 
   // 防止重复加载
@@ -1834,6 +1834,11 @@
     'engines/payoff-deadline.js',      // V37 B6 EXV37-16 伏笔到期催收（期限/超期/回收）
     'engines/intervention-meter.js',   // V37 B6 EXV37-18 玩家可干预度实测（分子/分母/盲区）
     'engines/interlude-tick.js',       // V37 B6 EXV37-17 休止期世界推进（利息/伤病/伏笔汇总）
+    // v2.670.0（A 方案①）：UI 组件契约 + 局部刷新宿主。**必须排在 ui/panel.js 之前**：
+    //   panel.js 装载期就尝试 define('panel.page')；排在后面只会走惰性补登记
+    //   （也能跑，但「装载期就位」与「运行期才补」不该由文件序决定）。
+    //   零写、零控件、零 id：只调度，不造 DOM。
+    'ui/ui-host.js',
     'ui/panel.js',
     // v2.209.0（优化 6）：面板导航协议。**必须排在 ui/panel.js 之后**：协议调用期读
     //   `WA.ui.pages()`（页白名单的真源是 panel.js 的 PAGES 表）与 `WA.ui.goPage()`；
@@ -1864,6 +1869,20 @@
     //   `WA.panelOverviewBlocks`，先装会让首次渲染读到 undefined ⇒ 六块全返回空串
     //   （而 renderOverview 的 try/catch 不会报错，症状是「概览页那几块突然没内容了」）。
     //   本模块零世界写、零落盘、零控件、零 id（只拼 HTML 字符串）。
+    // v2.670.0（A 方案第二阶段）：面板页面渲染段体（按页拆出，逐字搬迁）。
+    //   **排在 ui/panel.js 之后**（与 overview-blocks / tools-page 同一契约）：panel.js 的
+    //   __segLogsBind() 在渲染期惰性读 WA.panelSegLogs；先装会让首次渲染读到 undefined。
+    //   零世界写、零落盘、零控件、零 id（只拼 HTML 字符串）。
+    'ui/pages/panel-seg-logs.js',
+    // v2.670.0（A 方案第二阶段）：六组页面渲染段体（按页拆出，逐字搬迁）。
+    //   同样**排在 ui/panel.js 之后**：panel.js 的 __segBind_panelSegPagesN() 在渲染期惰性读。
+    //   零世界写、零落盘、零控件、零 id（只拼 HTML 字符串）。
+    'ui/pages/panel-seg-pages1.js',
+    'ui/pages/panel-seg-pages2.js',
+    'ui/pages/panel-seg-pages3.js',
+    'ui/pages/panel-seg-pages4.js',
+    'ui/pages/panel-seg-pages5.js',
+    'ui/pages/panel-seg-pages6.js',
     'ui/pages/overview-blocks.js',
     // v2.623.0 收尾（实测补）：玩家面簿子的**逐本写入控件**。必须在 overview-blocks 之后、
     //   ui/panel.js 之后 —— 控件本身是**通用注册表**（对具体簿子零知识），每本簿子在装载时
@@ -2234,7 +2253,7 @@
   //     commit → push → `git tag vX.Y.Z && git push origin vX.Y.Z`。
   //     判据见 tools/version-consistency.js ⑥:tag 必须**真的存在**且指向的提交里 VERSION 等于本版
   //     —— tag 没打出来时回退源就是 404,那不是「晚点补」而是「此刻不可用」,所以它当场红。
-  const BUILD_ID = 'v2.669.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
+  const BUILD_ID = 'v2.670.0'; // 回退源 = 本版 tag（不是提交 sha：提交写不了自己的 sha）
   const CDN_BASES = [
     'https://cdn.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,
     'https://fastly.jsdelivr.net/gh/LonSha/world-axis@' + BUILD_ID,

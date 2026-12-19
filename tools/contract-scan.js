@@ -324,6 +324,19 @@ const EXEMPT = {
   //       语义都是「为什么」，但**取值域由各桥自己的失败面决定**：把两边合成一个词表，
   //       会让「字节预算没正文可用」与「绑定作用域漂了」长得一样。
   WHY: '同名不同义的「原因表」：binding-bridge=绑定失败面（empty/module-missing/no-store/ok/scope-drift）、byte-budget-bridge=字节预算失败面（含 no-text/unknown-name）、contrast-bridge=对比度失败面（no-css/no-dom/no-var）、ensemble-bridge=多路选优失败面（bad-strategy/no-channel-ready/router-error/strategy-drift…）、polish-bridge=润色失败面（off-list/drift/no-router）、time-axis-bridge=时间轴失败面（drift/no-store）——各桥取值域由自身失败面决定，互不通约',
+  // v2.669.1（R373 全量回归收口）：V43 / V44 两批各带一张同名常量，与既有同级常量**合法地**指向不同值域，
+  //   逐条说清（v2.667.0 的 ui/pages/v43-faces.js 与 v2.668.0 的 engines/fact-interval.js 落地时没进本表 ⇒
+  //   v2150/rp5 报「三面零漂移 实 [enums:EVENTS, enums:READERS]」与「豁免 45 / 分歧 47 / 缺理由 2」）：
+  //     · EVENTS：fact-interval=**事实的三态**（upcoming/happens/happened，判据是「这件往事在那一刻
+  //       还没到 / 正发生 / 已发生」，纯函数求值面的相态）；region=**一地一日能落下的五类地区事件**
+  //       （market/strife/plague/disaster/feast，判据是「这一带今天出了什么事」，离线推演面）。
+  //       一个是「时间的相」，一个是「地方的乱」—— 同形不同义，不许互相校验。
+  //     · READERS：v43-faces=**优先读口名序**（view/read/report/buildBlock/stat/due/… 试哪些成员名，
+  //       字符串数组，判据是「这台引擎该用哪个读口」）；overview-blocks=**四个概览块的读数行表**
+  //       （每项 {label, ns, read}，判据是「这一行读哪台引擎、显示什么名」）。
+  //       一个是「找读口」，一个是「读数行」—— 同形不同义，不许互相校验。
+  EVENTS: '同名不同义的「事件表」：fact-interval=事实三态（upcoming/happens/happened，判据是这件往事在那一刻还没到/正发生/已发生，纯函数求值面）、region=地区一日五类事件（market/strife/plague/disaster/feast，判据是这一带今天出了什么事，离线推演面）',
+  READERS: '同名不同义的「读面表」：v43-faces=优先读口名序（view/read/report/buildBlock/stat/due/list/headcount/debt/detect/plan/statSample/safe，判据是这台引擎该用哪个读口）、overview-blocks=概览块读数行表（每项 {label,ns,read}，判据是这一行读哪台引擎、显示什么名）',
 
 };
 

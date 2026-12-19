@@ -259,10 +259,12 @@ console.log('I 世间页');
   a(/engines\/thread-trace\.js/.test(w1), 'I2 引擎缺席点名文件');
 
   const w2 = worldHtml(traceStub({}), { noName: true });
-  a(/不知道你是谁/.test(w2) && /unknown/.test(w2), 'I3 拿不到玩家名 ⇒ 报 unknown');
+  //   v2.669.0 R372 跟位：玩家面去黑话把「：unknown」改成「这一面没判（不是这里没事）」——
+  //   判据真义是「说不清就明说没判、不冒充这里没事」，故钉中文新文案（不再要求英文 unknown 上屏）。
+  a(/不知道你是谁/.test(w2) && /这一面没判/.test(w2), 'I3 拿不到玩家名 ⇒ 明说不知道你是谁 + 这一面没判');
 
   const w3 = worldHtml(traceStub({}), { where: null });
-  a(/不知道你在哪/.test(w3) && /unknown/.test(w3), 'I4 地点缺失 ⇒ 报 unknown（计划书验收项）');
+  a(/不知道你在哪/.test(w3) && /这一面没判/.test(w3), 'I4 地点缺失 ⇒ 明说不知道你在哪 + 这一面没判（计划书验收项）');
 
   const w4 = worldHtml(traceStub({}));
   a(/城南/.test(w4) && /都没记/.test(w4), 'I5 有地点但没人记「线在哪」⇒ 地名上屏 + 明说这一栏空着');

@@ -525,12 +525,43 @@
       return null;
     },
 
+    /**
+     * v2.670.0：拉取失败必须说清是哪一种。此前一律只抛一句「拉取模型失败 <status>」
+     *   —— 网络层抛错（fetch 自己 reject：DNS / TLS / CORS / 无网）与 HTTP 401（Key 不对）
+     *   在调用方眼里长得一模一样，面板又只显示通用 hint，于是「拉不到模型」根本定位不了。
+     *   现在三类分开报：未填 Key / 网络层 / HTTP（带状态 + 服务端原话前 200 字）。
+     *   另外：Key 为空时**不发请求**（发了也只是一定 401，白花一次预检）。
+     */
     async fetchModels(channel) {
       const cfg = this.getChannel(channel);
-      if (!cfg.baseUrl) throw new Error('未配置Base URL');
-      const res = await fetch(cfg.baseUrl + '/models', { headers: { 'Authorization': 'Bearer ' + cfg.apiKey } });
-      if (!res.ok) throw new Error('拉取模型失败 ' + res.status);
-      const data = await res.json();
+      if (!cfg.baseUrl) throw new Error('未配置 Base URL（通道[' + String(channel || 'default') + ']）');
+      if (!cfg.apiKey) {
+        const e = new Error('API Key 为空（通道[' + String(channel || 'default') + ']）—— 先填 Key 再点保存');
+        e.kind = 'not-configured'; throw e;
+      }
+      const url = cfg.baseUrl + '/models';
+      let res;
+      try {
+        res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + cfg.apiKey } });
+      } catch (e) {
+        const err = new Error('网络层失败（fetch 自己抛错）：' + String((e && e.message) || e) + ' · url=' + url);
+        err.kind = 'network'; throw err;
+      }
+      if (!res.ok) {
+        let body = '';
+        try { body = await res.text(); } catch (e2) { body = ''; }
+        const auth = (res.status === 401 || res.status === 403);
+        const err = new Error('HTTP ' + res.status + (auth ? '（鉴权失败：Key 无效 / 过期 / 无此权限）' : '')
+          + (body ? (' · 服务端原话：' + String(body).slice(0, 200)) : '')
+          + ' · url=' + url);
+        err.kind = auth ? 'auth' : 'http'; err.status = res.status; throw err;
+      }
+      let data;
+      try { data = await res.json(); }
+      catch (e3) {
+        const err = new Error('响应不是 JSON（可能被网关/验证页拦了）· url=' + url);
+        err.kind = 'invalid-json'; throw err;
+      }
       return (data.data || []).map(m => m.id).filter(Boolean);
     }
   };

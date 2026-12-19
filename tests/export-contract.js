@@ -60,6 +60,15 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
       // v2.648.0（V37 OPV37-14）：时间轴页（ui/pages/timeline-page.js）。与上面几条同批 ——
       //   不登记的话生成器会把 panelTimelinePage 写进契约串，而 run.js 本块永不收 ⇒ 恒假。
       'panelTimelinePage',
+      // v2.670.0（A 方案第二阶段）：面板页面渲染段体。与 run.js 的 UI_NS2800 同批。
+      'panelSegLogs',
+      // v2.670.0（A 方案第二阶段）：六组页面渲染段体。与 run.js 的 UI_NS2800 同批。
+      'panelSegPages1',
+      'panelSegPages2',
+      'panelSegPages3',
+      'panelSegPages4',
+      'panelSegPages5',
+      'panelSegPages6',
       'panelWorldCollisionBlock',
       // v2.651.0（V38 B5）：三块新面（与 tests/run.js UI_NS2800 同批加，两处有互相比较的判据）。
       'panelTensionCurveBlock', 'panelPaceBlock', 'panelSuspenseBlock',
@@ -131,6 +140,17 @@ const OPTIONAL = ['ui', 'uiSettings', 'assistant', 'renderPerf',
   'playerStitchPage',
   // v2.654.0（V40 OPV40-01）：手札「线索」页的线总览段（与 run.js 的 UI_NS2800 成对）。
   'playerThreadPage',
+  // v2.669.0（R372 全量回归收口）：V44 缝合批两段读面（ui/pages/v43-faces.js 手札 18 块 /
+  //   ui/pages/v44-faces.js 缝合批 8 块）。v2.668.0 把这两台登记进了 tool-diag-tables 的
+  //   MODULE_EXPORTS 与 module-cycle-gate 的 UI_NS，**漏了本名单三处副本**（tests/run.js 的
+  //   UI_NS2800 / tests/export-contract.js 的 OPTIONAL / 本表的 OPTIONAL_EXPORTS）——
+  //   无头环境不装载 ui/pages/*.js，于是被读成「真缺席」：tool-diag 报「模块装载清单零缺失
+  //   （缺 2 台：v43-faces → WA.v43Faces · v44-faces → WA.v44Faces）」连带四条判语红，
+  //   出口契约串也多出 `v43Faces:ids render|v44Faces:ids render` 两项。四处副本同批补齐。
+  'v43Faces',
+  'v44Faces',
+  // v2.670.0（A方案①）：UI组件契约 +局部刷新宿主（与 tests/run.js 的 UI_NS2800 同口径）。
+  'uiHost',
   // v2.181.0：赛博朋克 UI 主题层 9 个 ns（与 tests/run.js 的 UI_NS2800 同口径）。
   'cyberUI',
   'cyberDashboard',

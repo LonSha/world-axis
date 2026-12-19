@@ -194,6 +194,11 @@
     //   ⚠ 同批修掉的是**判据自己的漏读**：旧 stripLiterals 在 ui/panel.js 上被嵌套模板串带偏、
     //   吞掉 90% 文件，于是 panel.js 里那处 `WA.threadSettle.settle(` 一直看不见。
     //   两条 tick 的调用点在 now-page.js（不受那处漏读影响），故出表是真结论，不是换判据换出来的。
+    // ── v2.669.0（R372 全量回归收口）：v2.668.0 收据链带进来的步骤上报口 `settleTicket.step` 产品面零调用 ──
+    //   零参只到 `ticket-absent`（get(undefined) 取不到票），且步骤名必须出自 begin 时登记的 plan；
+    //   票号与步骤名都只能由计划方给出，轮次驱动造不出来 ⇒ 按四类语义裁 `entry`（需业务入口）。
+    { api: 'settleTicket.step', cls: 'entry', driver: null,
+      reason: '步骤上报需票号与 begin 时登记的步骤名（step(turnKey,name,state,detail)），零参拒 ticket-absent；步骤名只能由计划方产生' },
   ];
 
   /**

@@ -96,7 +96,15 @@ const CLASSES = ['wired', 'readonly-api', 'stale', 'derived-handle', 'gate-selfw
 //   ui/pages/player-world-page.js 对七台各写一条**字面**读口 WA.<ns>.view()（不是 WA[ns] 动态取，
 //   动态取任何扫描器都看不见，账本也就记不进去）⇒ 七台同时从零读名单与定性账本里离场
 //   （两处必须同批，否则账本有、门禁无 = expiredNs 红）。
-const BASE_DEAD_NS = 42;   // v2.653.1（OPV39-01/02/03）：45 → 42.
+const BASE_DEAD_NS = 25;   // v2.669.1（R373 全量回归收口）：42 → 25。
+//   v2.667.0（V43 真缺读面线 OPV43-01～18）把 18 块只读读面接上产品读点，其中 17 台引擎的
+//   ns 从「零读面」离场（saveMigrate / storeMerge / streamGate / nostalgiaBias / memoryConflict /
+//   anonymousMass / crowdContagion / witnessPool / rumorWeather / strangerFace / massMemory /
+//   coincidenceBudget / worldPromise / timeDensity / protagonistGravity / idleFill / consequenceInterest）
+//   已在 tests/ns-consumer-ledger.json 同步销行（账本 42 → 25 条），门禁侧 module-cycle-gate-v2107 的
+//   B7 已跟位到 25 —— 只有本常量还停在 42，于是 A5 报「条目数 === 基线零读数 42（实 25）」。
+//   本批（v2.669.1）只做跟位，不改口径：实测零读 25、账本 25、两处同源。
+//   （上一次跟位）v2.653.1（OPV39-01/02/03）：45 → 42.
 //   memoryEntropy、testimonyDrift 与 recordDecay 已接入记忆页 / 人物页 / 检索页真读口，
 //   按纪律④从零读表同步销行；门禁实测零读 ns 42，账本条目数同步为 42。
 const __BASE_DEAD_NS_PREV = 28;   // v2.644.0（R326）：「读感」页八台读者侧引擎真接线（七台 reader-* +

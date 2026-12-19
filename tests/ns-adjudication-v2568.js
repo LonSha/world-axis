@@ -60,10 +60,7 @@ const CASES2 = [
   { ns: 'floorFavorites', prov: 'engines/floor-favorites.js' },
   { ns: 'floorHide', prov: 'engines/floor-hide.js' },
   { ns: 'floorScrub', prov: 'engines/floor-scrub.js' },
-  { ns: 'saveMigrate', prov: 'engines/save-migrate.js' },
-  { ns: 'setupPlan', prov: 'engines/setup-plan.js' },
-  { ns: 'storeMerge', prov: 'engines/store-merge.js' },
-  { ns: 'streamGate', prov: 'engines/stream-gate.js' }
+  { ns: 'setupPlan', prov: 'engines/setup-plan.js' }
 ];
 // v2.613.0（R288）：三条已毕业 —— 桥落地后按纪律④从零读账本出表，本表不再把它们当零读项。
 //   同 C1a/C1b 的道理：销行是账本的正确状态，锁不能拿一条已不存在的登记当取样点（那会崩或假红）。
@@ -254,9 +251,11 @@ function runAll(assertFn) {
   a(/is_hidden\s*=[^=]/.test('m.is_hidden = true;'),
     'D6 负控自证：C11 判据对「真写 is_hidden」的样本返 true');
   const o3 = JSON.parse(good);
-  o3.entries.streamGate.cls = 'pending-wire';
-  a(!(o3.entries.streamGate.cls === 'readonly-api'),
-    'D7 负控：13 条里任一台（streamGate）cls 回改 ⇒ A2 判据必须现形');
+  //   v2.669.0 R372 跟位：streamGate 已不在账本 entries 里（该条早已销行，只余 evidence 叙述），
+  //   负控样本换成本账里真在册的 chatGuard（cls === 'readonly-api'）；判据表达式一字未改。
+  o3.entries.chatGuard.cls = 'pending-wire';
+  a(!(o3.entries.chatGuard.cls === 'readonly-api'),
+    'D7 负控：13 条里任一台（chatGuard）cls 回改 ⇒ A2 判据必须现形');
 
   // ── E 触发器可执行 ──
   CASES_ALL.forEach(function (c) {
@@ -281,7 +280,7 @@ function runAll(assertFn) {
   a(CASES2.every(function (c) { return (E[c.ns] || {}).cls === 'readonly-api'; }),
     'F2 13 条 cls 全为 readonly-api');
   a(CASES2.every(function (c) { return exists(c.prov); }), 'F3 13 条 provider 文件都存在');
-  a(CASES2.length === 10, 'F4 第二批 10 条在册（13 − 3 已毕业：contrast / factAge / slotFormat）');
+  a(CASES2.length === 7, 'F4 第二批 7 条在册（13 − 3 已毕业：contrast / factAge / slotFormat；v2.667.0 V43 真接线又销行 saveMigrate / storeMerge / streamGate 三条）');
   GRADUATED.forEach(function (g) {
     a(!E[g.ns], 'F5 ' + g.ns + ' 已从零读账本出表（毕业：' + g.why + '）');
     a(fs.readFileSync(path.join(BASE, g.reader), 'utf8').indexOf('WA.' + g.ns) >= 0,

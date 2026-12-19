@@ -134,7 +134,13 @@ function judge(env) {
   return { rows: rows, titleViolations: checkTitle(rows), sharedViolations: checkShared(rows) };
 }
 
-function readPanel() { return fs.readFileSync(path.join(BASE, PANEL_REL), 'utf8'); }
+function readPanel() {
+  // v2.670.0（A 方案第二阶段）：渲染体按页搬进 ui/pages/panel-seg-pages*.js 之后，
+  //   直接读 ui/panel.js 会让**锚点面变窄**（分区标题随段体一起搬走了）—— 判据的
+  //   输入面比事实窄，结论就会稳定地错（本仓第九次同族）。改读 panelSource()：
+  //   重组面 = 拆前面，逐字等价，下面每一条断言都不用改。
+  return require('./panel-source.js').panelSource();
+}
 
 // v2.119.1 补面（同族复发）：v2.117.0–v2.119.0 新增的三个模块总开关（人物计划 / 供需循环 /
 //   远方传播）落进了**近似词标题**（人物多步计划 / 供需与商路 / 远方与传播）——

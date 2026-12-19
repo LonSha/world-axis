@@ -725,6 +725,15 @@
     'ui/pages/timeline-page.js': 'panelTimelinePage',
     // v2.648.0（V37 OPV37-15）：世界页同时事件块。同上：面板惰性读 WA.panelWorldCollisionBlock。
     'ui/pages/world-collision-block.js': 'panelWorldCollisionBlock',
+    // v2.670.0（A 方案第二阶段）：面板页面渲染段体。同上：面板渲染期惰性读 WA.panelSegLogs。
+    'ui/pages/panel-seg-logs.js': 'panelSegLogs',
+    // v2.670.0（A 方案第二阶段）：六组页面渲染段体。同上：面板渲染期惰性读。
+    'ui/pages/panel-seg-pages1.js': 'panelSegPages1',
+    'ui/pages/panel-seg-pages2.js': 'panelSegPages2',
+    'ui/pages/panel-seg-pages3.js': 'panelSegPages3',
+    'ui/pages/panel-seg-pages4.js': 'panelSegPages4',
+    'ui/pages/panel-seg-pages5.js': 'panelSegPages5',
+    'ui/pages/panel-seg-pages6.js': 'panelSegPages6',
     // v2.651.0（V38 B5）：三块新面。同上：面板在运行期惰性读，缺席时降级 —— 不登记会被
     //   「诊断清单覆盖全部磁盘模块」当场报缺这三个文件。
     'ui/pages/tension-curve-block.js': 'panelTensionCurveBlock',
@@ -809,6 +818,9 @@
     //   故可进 MODULE_EXPORTS（零读模块才不能进：出口契约会当它「必须有读点」）。
     'ui/pages/v43-faces.js': 'v43Faces',
     'ui/pages/v44-faces.js': 'v44Faces',
+    // v2.670.0（A方案①）：UI组件契约 +局部刷新宿主。登记为**必载** —— ui/panel.js 的 renderBody
+    //   惰性读 WA.uiHost（refresh/define）；缺席时退回旧的全量重排（不报错，但少了同态跳过）。
+    'ui/ui-host.js': 'uiHost',
     'ui/console.js': 'console',
     // v2.101.0（O11）：跨插件互操作验收面（三伙伴五态分列，纯读）
     'engines/interop.js': 'interop',
@@ -1270,6 +1282,15 @@
       //   world-collision-block → WA.panelWorldCollisionBlock）」，而这两个在真机上是装了的
       //   （index.js LOAD_ORDER 有），缺席只发生在无头 harness —— 属**可选缺席**，不是真缺席。
       'panelTimelinePage',
+      // v2.670.0（A 方案第二阶段）：面板页面渲染段体（ui/pages/panel-seg-logs.js）。
+      'panelSegLogs',
+      // v2.670.0（A 方案第二阶段）：六组页面渲染段体（无头环境不装载 ui/*，故为可选缺席）。
+      'panelSegPages1',
+      'panelSegPages2',
+      'panelSegPages3',
+      'panelSegPages4',
+      'panelSegPages5',
+      'panelSegPages6',
       'panelWorldCollisionBlock',
       'panelTensionCurveBlock', 'panelPaceBlock', 'panelSuspenseBlock',
       'panelEraBlock', 'panelParallelBlock', 'panelTransplantBlock',
@@ -1301,6 +1322,17 @@
       'playerCivicPage', 'playerLedgerPage', 'playerAftermathPage', 'playerSurfacePage',
       'playerBearingPage', 'playerHousekeepPage', 'playerOriginPage', 'playerGatekeepPage',
       'playerReadfeelPage', 'playerRehearsePage', 'playerStitchPage',
+      // v2.669.0（R372 全量回归收口）：V44 缝合批两段读面（ui/pages/v43-faces.js 手札 18 块 /
+      //   ui/pages/v44-faces.js 缝合批 8 块）。v2.668.0 把这两台登记进了 tool-diag-tables 的
+      //   MODULE_EXPORTS 与 module-cycle-gate 的 UI_NS，**漏了本名单三处副本**（tests/run.js 的
+      //   UI_NS2800 / tests/export-contract.js 的 OPTIONAL / 本表的 OPTIONAL_EXPORTS）——
+      //   无头环境不装载 ui/pages/*.js，于是被读成「真缺席」：tool-diag 报「模块装载清单零缺失
+      //   （缺 2 台：v43-faces → WA.v43Faces · v44-faces → WA.v44Faces）」连带四条判语红，
+      //   出口契约串也多出 `v43Faces:ids render|v44Faces:ids render` 两项。四处副本同批补齐。
+      'v43Faces',
+      'v44Faces',
+      // v2.670.0（A方案①）：UI组件契约 +局部刷新宿主（ui/ui-host.js）。无头不装载 → optionalMissing。
+      'uiHost',
       // v2.654.0（V40 OPV40-01）：手札「线索」页的线总览段同款（无头环境不装载 → optionalMissing）。
       'playerThreadPage',
     ];

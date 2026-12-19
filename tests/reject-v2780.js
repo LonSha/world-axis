@@ -12708,6 +12708,57 @@ function runWitness(WA, opts) {
       return PC.scan(PC.create(), [{ role: 'user', body: 'wit' }], null).reason;
     });
   }
+  // ── v2.670.0（A 方案①）：ui/ui-host.js 的七个组件契拒收码 ──────────────
+  //   为什么必须见证而不是丢进死表：它们全部**在产品里可达** —— 组件是外部传入的
+  //   spec，缺 render / 缺 commit / 宿主传错，都是调用方言里真会发生的。
+  //   本仓对此早已有裁决：“宿主不猜”要可执行，不能只在注释里声称。
+  {
+    const H = WA.uiHost;
+    if (H && typeof H.define === 'function') {
+      want('missing-render', 'A① uiHost.define：组件没给 render 函数 ⇒ 具名拒挂 missing-render（宿主不猜怎么画）');
+      want('missing-commit', 'A① uiHost.define：组件没给 commit 函数 ⇒ 具名拒挂 missing-commit（视角过滤必须在进 DOM 前由调用方做）');
+      want('render-threw', 'A① uiHost：组件 render 抛错 ⇒ render-threw 并带出原因（不吞成空串）');
+      want('render-not-string', 'A① uiHost：组件 render 返回非字符串 ⇒ render-not-string 并带出类型（不静默拼 undefined）');
+      want('bad-host', 'A① uiHost.mount/refresh/dispose：宿主不是对象 ⇒ bad-host（不假装挂上了）');
+      want('commit-threw', 'A① uiHost：commit 抛错 ⇒ commit-threw 并带出原因（调用方据此保留上一帧）');
+      want('dispose-threw', 'A① uiHost.dispose：组件 dispose 抛错 ⇒ dispose-threw（不静默当成已卸）');
+      const okRender = function () { return 'wit'; };
+      const okCommit = function () {};
+      trip('missing-render', function () {
+        return H.define({ id: 'wit-no-render', commit: okCommit }).reason;
+      });
+      trip('missing-commit', function () {
+        return H.define({ id: 'wit-no-commit', render: okRender }).reason;
+      });
+      trip('render-threw', function () {
+        H.define({ id: 'wit-render-throw', render: function () { throw new Error('wit'); }, commit: okCommit });
+        return H.mount('wit-render-throw', {}, null).reason;
+      });
+      trip('render-not-string', function () {
+        H.define({ id: 'wit-render-nonstr', render: function () { return undefined; }, commit: okCommit });
+        return H.mount('wit-render-nonstr', {}, null).reason;
+      });
+      trip('bad-host', function () {
+        return H.mount('wit-render-nonstr', null, null).reason;
+      });
+      trip('commit-threw', function () {
+        H.define({ id: 'wit-commit-throw', render: okRender, commit: function () { throw new Error('wit'); } });
+        return H.mount('wit-commit-throw', {}, null).reason;
+      });
+      trip('dispose-threw', function () {
+        H.define({ id: 'wit-dispose-throw', render: okRender, commit: okCommit,
+          dispose: function () { throw new Error('wit'); } });
+        const __host = {};
+        H.mount('wit-dispose-throw', __host, null);
+        return H.dispose('wit-dispose-throw', __host).reason;
+      });
+      // 收卷：七条见证留下的注册项卸干净（不把现场弄脏给后面的见证）。
+      ['wit-no-render', 'wit-no-commit', 'wit-render-throw', 'wit-render-nonstr',
+        'wit-commit-throw', 'wit-dispose-throw'].forEach(function (k) {
+        try { H.dispose(k, {}); } catch (e) { /* 未挂过的卸不掉，无害 */ }
+      });
+    }
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 
