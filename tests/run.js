@@ -5558,9 +5558,9 @@ const __ctxGuard = require('./context-guard.js').boundary();
     global.document.getElementById = () => null;
     global.document.activeElement = null;
     global.__firstChildEl2100 = null;
-    // v2.401.0(OPV23):先装三个段文件(自挂 WA.<ns>),panel.js 的转发才拿得到真实现
+    // v2.401.0(OPV23):先装全部段文件(自挂 WA.<ns>),panel.js 的转发才拿得到真实现；v2.670.0(R373)起清单不写死条数，一律 require('./panel-source.js').SEGMENTS 动态跟随
         //  (与 index.js LOAD_ORDER 同序;段体先于宿主文件求值,转发调用期 bind 才成立)
-        for (const __seg23 of ['ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+        for (const __seg23 of require('./panel-source.js').SEGMENTS.map(function (s) { return s.rel; })) {
           vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
         }
     vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });
@@ -6020,7 +6020,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
       try { global.Node = dom2200.window.Node; } catch (e) {}
       WA.mainDoc = global.document;
           //  (与 index.js LOAD_ORDER 同序;段体先于宿主文件求值,转发调用期 bind 才成立)
-          for (const __seg23 of ['ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+          for (const __seg23 of require('./panel-source.js').SEGMENTS.map(function (s) { return s.rel; })) {
             vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
           }
       vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });
@@ -6188,7 +6188,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
       try { global.Node = domD2200.window.Node; } catch (e) {}
       WA.mainDoc = global.document;
           //  (与 index.js LOAD_ORDER 同序;段体先于宿主文件求值,转发调用期 bind 才成立)
-          for (const __seg23 of ['ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+          for (const __seg23 of require('./panel-source.js').SEGMENTS.map(function (s) { return s.rel; })) {
             vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
           }
       vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });
@@ -6346,7 +6346,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
       try { global.Node = domE2200.window.Node; } catch (e) {}
       WA.mainDoc = global.document;
           //  (与 index.js LOAD_ORDER 同序;段体先于宿主文件求值,转发调用期 bind 才成立)
-          for (const __seg23 of ['ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+          for (const __seg23 of require('./panel-source.js').SEGMENTS.map(function (s) { return s.rel; })) {
             vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
           }
       vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });
@@ -6487,7 +6487,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
       try { global.Node = domF2200.window.Node; } catch (e) {}
       WA.mainDoc = global.document;
           //  (与 index.js LOAD_ORDER 同序;段体先于宿主文件求值,转发调用期 bind 才成立)
-          for (const __seg23 of ['ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+          for (const __seg23 of require('./panel-source.js').SEGMENTS.map(function (s) { return s.rel; })) {
             vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
           }
       vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });
@@ -7151,7 +7151,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
       try { global.Node = domB2300.window.Node; } catch (e) {}
       WA.mainDoc = global.document;
           //  (与 index.js LOAD_ORDER 同序;段体先于宿主文件求值,转发调用期 bind 才成立)
-          for (const __seg23 of ['ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+          for (const __seg23 of require('./panel-source.js').SEGMENTS.map(function (s) { return s.rel; })) {
             vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
           }
       vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });
@@ -7394,7 +7394,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
       try { global.Node = domE2300.window.Node; } catch (e) {}
       WA.mainDoc = global.document;
           //  (与 index.js LOAD_ORDER 同序;段体先于宿主文件求值,转发调用期 bind 才成立)
-          for (const __seg23 of ['ui/pages/overview-blocks.js', 'ui/pages/overview-main.js', 'ui/pages/tools-page.js', 'ui/pages/dashboards.js']) {
+          for (const __seg23 of require('./panel-source.js').SEGMENTS.map(function (s) { return s.rel; })) {
             vm.runInContext(fs.readFileSync(path.join(BASE, __seg23), 'utf8'), ctx, { filename: __seg23 });
           }
       vm.runInContext(fs.readFileSync(path.join(BASE, 'ui/panel.js'), 'utf8'), ctx, { filename: 'ui/panel.js' });

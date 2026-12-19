@@ -14752,3 +14752,58 @@ op01 裁定 · op02 钳制 · op03 票据 · op04 事实区间 · op05 波及面
 - `dead-export-gate --update`：dataOnly 1236 → 1235（本批把两处只读数据点接上了真消费）。
 - 十二道门禁单跑全绿：module-cycle / module-registry（797 文件 · 805 命名空间 · 调用期 1233）/ o8 38-0 / q1 64-0 /
   segment-extract 129 项 / v43 四锁 / v44 95 项 / opv29 46-46 / bump-version 33-0 / ledger-audit all current。
+
+## R373 · 拉不到模型现在说清哪一步坏的 + 面板渲染体按页拆成组件（v2.670.0）
+
+**两句要求**：「做完主线 b 去把主线 a 的第二阶段做完，然后一起提交并推送，推送完再跑全量回归」。
+主线 B = 「拉不到模型」。主线 A 第二阶段 = 「面板按页拆成组件」。顺序是用户定的，照做不扭。
+
+### 一、主线 B：失败不再长成一个样子
+- 病：`fetchModels` 原先只有一个 `catch`，网络不通 / Key 填错 / 端点指错服务，三种情况给玩家同一句话。
+- 处置（`core/api-router.js:535`）：分成四类具名失败 —— `no-key`（Key 为空，**不发请求**）、`network`（带网址）、
+  `http`（带状态码与**服务端原话前 200 字**）、`parse`（返回的不是 JSON，被网关/验证页拦了）。
+- 实测取证：`curl https://52ccl.net/v1/models` 无 Key ⇒ 401 `Invalid token`；`OPTIONS` ⇒ 204 且
+  `access-control-allow-origin: *` ⇒ 端点与 CORS 都是好的，病只在「失败种类不可分辨」。
+- `ui/panel.js` 的拉清单口展示实测原因：`fetch-failed：… ｜ 实测：HTTP 401（鉴权失败：Key 无效 / 过期 / 无此权限）· 服务端原话：… · url=…`。
+
+### 二、主线 A 第二阶段：`ui/panel.js` 17682 → 14489 行
+- 沿用仓库已有的拆段协议（`tests/panel-source.js` 的 `SEGMENTS` + `// <<<OPVxx BEGIN>>>` 标记对 + 行拼接），
+  **不另起炉灶**：段体内段体、标记留转发壳，`panelSource()` 重组面必须逐字等于拆前面。
+- 七段：`panel-seg-logs`（renderLogs）与 `panel-seg-pages1..6`（renderInject/renderEvents → pages1；
+  renderPeople/renderWorld/renderMemory → pages2；renderHealth…renderParallelWorld → pages3；
+  renderEnemies…renderDirector → pages4；renderTravelDesk…renderAssistant → pages5；
+  renderWriteDesk…renderDeskOut → pages6），共 41 个 `render*` 里搬走 40 个，合计 3499 行。
+- 依赖一律注入、不复制：段文件顶部同名 `let` 是代理位，`bind` 在**每次渲染前**刷新（`__rvwTip` / `__memQ` /
+  `__devMode` 这类 let 型动态值不能装载期取一次）。踩过两个真坑：段文件里裸 `WA` 在 vm 里 `ReferenceError`
+  （改成与既有页面模块同款 `const WA = window.WorldAxis || {}`）；依赖分析剥模板串导致漏注入 14 个符号（`ui-gate` 6 红），
+  改成「宁可多传」。
+- 等价凭证：`segment-extract-v2400` 的 D3a 重算重组面 = `BASE_PANEL_LINES` 20338 行逐字相等，D3f 钉拆后 14489 行。
+
+### 三、判据跟位（全部按现场值，不预支）
+- `module-cycle-gate-v2107`：files 861 / 别名 861 / 引用 857、装载边 777 + 调用期 5633 = 6410、orderLen 800、
+  ns 904 / 805 / 883、面差 99、登记面 95/102、账本缺项 67。
+- `segment-extract-v2400`：`BASE_SECTION_CC` 520 → 521（前一轮 ui-host-contract 专锁挂载漏跟位）、
+  `BASE_PANEL_FILE_LINES` 17627 → 14489、A11 阈值 26001 − 24982 = 1019。
+- `ui-module-section-v2570` 的 `readPanel()` 改读 `panelSource()`：直接读 `panel.js` 会让分区标题随段体搬走后锚点面变窄。
+- `module-registry-ledger.json` 由 `--update` 重生：`loadOrderCount` 792 → 800、`uiCount` 58 → 66；
+  `opv29-z1-04-v2529` 的 B1/B10 跟位到 800/66（等式 797 = 800 − 66 + 63 仍自洽）。
+- 三本台账 version 升 2.670.0，`readings.js` 的 `backfill` 把站点读数回填到现场值。
+
+### 四、拒收码与死导出收口
+- `ui/ui-host.js` 的七个组件契约拒收码（`missing-render` / `missing-commit` / `render-threw` / `render-not-string` /
+  `bad-host` / `commit-threw` / `dispose-threw`）此前既不见证也不在死表 ⇒ `reject-code-gate` 报「未分类」。
+  `tests/reject-v2780.js` 的 `runWitness` 里用真 API 逐条立见证（含 try/finally 收卷）；写见证时自己先错一题：
+  `dispose(id)` 漏传 host ⇒ `bad-host` 抢先返回，改成 `dispose(id, __host)`。
+- `docs/ERROR_CODES.md` 重生：2191 码（见证 1184 / 死表 59 / 基线 948）；`dead-export-gate --update` 登记
+  `uiHost.mount/dispose/list/stat` 四个公开契约导出，dead 2646 → 2644。
+
+### 五、全量回归的 22 项红：不是行为回归，是判据的输入面窄于事实
+- 第一趟全量（推到 `e994ec46` / `v2.670.0` 之后）跑到第 105 节被中断，读数：**6345 通过 / 22 失败**，
+  归因到八节（#43 世界钟 1 / #47 小剧场 3 / #50 人物档案 9 / #52 推演入账 4 / #54 UI 绑定守卫 1 /
+  #57 死配置复活 1 / #86 出口面契约 1 / #104 死面接线 2）。
+- 病根：`tests/run.js` 里**七处装载 UI 段文件的循环写死了老四段清单**（overview-blocks / overview-main /
+  tools-page / dashboards），绕过了 `ui-gate-sync.discoverUIFiles` 的动态发现 ⇒ 新七段在这些节里根本没装进 vm ⇒
+  `WA.panelSegPagesN` 缺席 ⇒ 渲染走 absent 分支（`wa-*-absent` 一串）。**不是功能坏了，是判据看不见新文件。**
+- 修法：七处一律改 `require('./panel-source.js').SEGMENTS.map(s => s.rel)` —— 段清单只留一处登记；
+  同时 `#86` 的账本漏跟位由 `module-registry-gate --update` 落定（792 → 800 里 7 条是本轮段文件、1 条是 V44 批旧欠）。
+- 一个自我提醒：`tests/run.js` 行数是 A11 的阈值来源，为了不让「加一行注释」挤掉阈值，注释合回一行（24982 行不变）。
