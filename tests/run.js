@@ -7460,7 +7460,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
     'engines/backstage.js', 'engines/evolution.js', 'engines/opinion.js', 'engines/regional.js', 'engines/parallel-world.js', 'engines/horizon.js',
     'engines/calendar.js', 'engines/memory-sampler.js', 'engines/tool-diag.js',
     'render/inject.js', 'render/purifier.js', 'ui/panel.js', 'ui/settings.js'];
-  const SRC2400 = PROD2400.map(function (rel) { return { rel: rel, text: fs.readFileSync(path.join(BASE, rel), 'utf8') }; });
+  const SRC2400 = PROD2400.map(function (rel) { return { rel: rel, text: (rel === 'ui/panel.js') ? panelFaceSrc() : fs.readFileSync(path.join(BASE, rel), 'utf8') }; });
   function fresh2400() { LS2400.clear(); ctx2400.chatId = 'v2400_chat'; global.__mockChat.length = 0; WA.store.init(); }
   function srcOf2400(rel) { const hit = SRC2400.filter(function (x) { return x.rel === rel; })[0]; return hit ? hit.text : ''; }
   function allSrc2400() { return SRC2400.map(function (x) { return x.text; }).join('\n'); }
@@ -7760,7 +7760,7 @@ const __ctxGuard = require('./context-guard.js').boundary();
     'engines/backstage.js', 'engines/evolution.js', 'engines/opinion.js', 'engines/regional.js', 'engines/parallel-world.js', 'engines/horizon.js',
     'engines/calendar.js', 'engines/preset.js', 'engines/tool-diag.js',
     'render/inject.js', 'render/purifier.js', 'ui/panel.js'];
-  const SRC2500 = PROD2500.map(function (rel) { return { rel: rel, text: fs.readFileSync(path.join(BASE, rel), 'utf8') }; });
+  const SRC2500 = PROD2500.map(function (rel) { return { rel: rel, text: (rel === 'ui/panel.js') ? panelFaceSrc() : fs.readFileSync(path.join(BASE, rel), 'utf8') }; });
   function fresh2500() { LS2500.clear(); ctx2500.chatId = 'v2500_chat'; global.__mockChat.length = 0; WA.store.init(); }
   function srcOf2500(rel) { const h = SRC2500.filter(function (x) { return x.rel === rel; })[0]; return h ? h.text : ''; }
   const rgKey2500 = 'worldaxis_regional_settings_v1';
@@ -8236,7 +8236,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
   const PROD2700 = ['core/store.js', 'core/settings-bus.js', 'engines/chatcache.js', 'engines/regional.js',
     'engines/horizon.js', 'engines/tool-diag.js', 'engines/backstage.js', 'engines/opinion.js',
     'engines/evolution.js', 'engines/memory-sampler.js', 'ui/settings.js', 'ui/panel.js'];
-  const SRC2700 = PROD2700.map(function (rel) { return { rel: rel, text: fs.readFileSync(path.join(BASE, rel), 'utf8') }; });
+  const SRC2700 = PROD2700.map(function (rel) { return { rel: rel, text: (rel === 'ui/panel.js') ? panelFaceSrc() : fs.readFileSync(path.join(BASE, rel), 'utf8') }; });
   function src2700(rel) { const h = SRC2700.filter(function (x) { return x.rel === rel; })[0]; return h ? h.text : ''; }
   function fresh2700() { LS2700.clear(); ctx2700.chatId = 'v2700_chat'; global.__mockChat.length = 0; WA.store.init(); }
   function wstat2700() { return WA.settingsBus.writeStat(); }
@@ -9415,7 +9415,7 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
   const ctx2900 = global.SillyTavern.getContext();
   const PROD2900 = ['core/store.js', 'core/settings-bus.js', 'engines/tool-diag.js',
     'core/workflow.js', 'render/inject.js', 'direction/oracle.js', 'index.js', 'ui/panel.js'];
-  const SRC2900 = PROD2900.map(function (rel) { return { rel: rel, text: fs.readFileSync(path.join(BASE, rel), 'utf8') }; });
+  const SRC2900 = PROD2900.map(function (rel) { return { rel: rel, text: (rel === 'ui/panel.js') ? panelFaceSrc() : fs.readFileSync(path.join(BASE, rel), 'utf8') }; });
   function src2900(rel) { const h = SRC2900.filter(function (x) { return x.rel === rel; })[0]; return h ? h.text : ''; }
   function rstat2900() { return WA.settingsBus.removeStat(); }
   function fr2900() { LS2900.clear(); ctx2900.chatId = 'v2900_chat'; global.__mockChat.length = 0; WA.store.init(); }
@@ -10812,7 +10812,14 @@ assert(verAtLeast(verF2500, 266) && mfF2500.version === verF2500, '入口与清�
   {
     const SM_FILES = ['ui/panel.js', 'engines/evolution.js', 'engines/editor-faction.js', 'engines/tool-diag.js', 'engines/backstage.js', 'engines/editor-events.js', 'engines/inspector-state.js', 'render/inject.js', 'core/settings-bus.js', 'core/store.js'];
     const smSrcs = {};
-    SM_FILES.forEach(function (f) { smSrcs[f] = fs.readFileSync(path.join(BASE, f), 'utf8'); });
+    // v2.670.0（R373 补四）：注入面也必须是**重组面**。
+    //   病（现场）：下面的负向自证拿 `smSrcs['ui/panel.js']` 去 replace 注入漂移（`'衰退'` / `WS_LABEL.verify`），
+    //   而这两个锚点已在段体里 ⇒ 注入点打空（`smDoc1 === smSrcs` 报红），随后 checkSrcMaps 拿着
+    //   「没有锚点」的文本去解析，直接抛 anchor not found 把整趟回归打断。
+    //   与上一条同源：判据的输入面要比事实窄，就必须读重组面；负向控制也得在重组面上做破坏才叫自证。
+    SM_FILES.forEach(function (f) {
+      smSrcs[f] = (f === 'ui/panel.js') ? panelFaceSrc() : fs.readFileSync(path.join(BASE, f), 'utf8');
+    });
     const smBase = __uiGateCheckSrcMaps();
     smBase.groups.forEach(function (g) {
       assert(g.ok, '（正向）' + g.name + ' 键集与引擎真源一致（ui ' + g.ui + ' / eng ' + g.eng + '）',
