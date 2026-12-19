@@ -295,11 +295,26 @@
     chain.settled = true;
     delete __live[chain.opId];
     __stat.committed++;
-    const persisted = (tx.persisted !== false);
-    if (!persisted) { __stat.saveFailed++; noteFault('save-failed'); }
-    __stat.lastReason = persisted ? 'committed' : 'committed-unpersisted';
+    const persisted = tx.persisted ?? null;
+    if (persisted === false) { __stat.saveFailed++; noteFault('save-failed'); }
+    __stat.lastReason = persisted === null ? 'pending-save' : persisted ? 'committed' : 'committed-unpersisted';
     __stat.lastAt = clockWall(); __stat.lastOpId = chain.opId;
-    return { ok: true, opId: chain.opId, written: true, persisted: persisted, tx: tx };
+    if (tx.whenPersisted) {
+      const opId = chain.opId;
+      tx.whenPersisted.then(saved => {
+        if (!saved) { __stat.saveFailed++; noteFault('save-failed'); }
+        if (__stat.lastOpId === opId && __stat.lastReason === 'pending-save') {
+          __stat.lastReason = saved ? 'committed' : 'committed-unpersisted';
+        }
+      });
+    }
+    return persistenceReceipt({ ok: true, opId: chain.opId, written: true, tx }, tx);
+  }
+  // Snapshot: null means pending. Await whenPersisted only AFTER leaving store.batch.
+  function persistenceReceipt(out, tx) {
+    out.persisted = tx.persisted ?? null;
+    if (tx.whenPersisted) Object.defineProperty(out, 'whenPersisted', { value: tx.whenPersisted });
+    return out;
   }
 
   /**
@@ -386,7 +401,7 @@
     }, 'commit:settle');
     if (!tx || tx.ok !== true) { noteFault('settle-failed'); return { ok: false, reason: 'settle-failed', opId: key }; }
     __stat.committed++; __stat.lastReason = 'settled'; __stat.lastAt = clockWall(); __stat.lastOpId = key;
-    return { ok: true, opId: key, persisted: tx.persisted !== false };
+    return persistenceReceipt({ ok: true, opId: key }, tx);
   }
 
   // ── v2.194.0（U2）：跨模块链 —— 「一次世界操作」的统一提交面 ─────────────────
@@ -559,7 +574,7 @@
     } catch (e) { noteFault('resume-write-threw'); return { ok: false, reason: 'resume-write-threw' }; }
     if (!tx || tx.ok !== true) { noteFault('resume-write-failed'); return { ok: false, reason: 'resume-write-failed' }; }
     __stat.resumeRows++;
-    return { ok: true, opId: row.opId, persisted: tx.persisted !== false };
+    return persistenceReceipt({ ok: true, opId: row.opId }, tx);
   }
   /** 读待恢复台账(只读)。 */
   function resumeRows() {

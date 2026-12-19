@@ -381,7 +381,7 @@
         return '世界推演被跳过了：' + (why || ('原因：' + h.reason)) + (when ? '（' + when + '）' : '');
       }
       // failed
-      return '世界推演失败了（' + h.reason + (when ? '，' + when : '') + '）：下一轮回复后会自动重试。';
+      return '世界推演失败了（' + h.reason + (when ? '，' + when : '') + '）：请检查推演配置和存档状态。';
     },
 
     requestSimulate(reason) {
@@ -413,10 +413,31 @@
     },
 
     async _start(anchor, reason) {
+      let pendingSave = null, completion = null;
+      // 待保存期间仍占用串行任务位，避免旧结果晚到时覆盖下一轮状态。
+      const release = () => {
+        currentTask = null;
+        if (pendingAnchor) {
+          const p = pendingAnchor;
+          pendingAnchor = null;
+          if (p.chat !== WA.store.chatId()) {
+            p.finish?.({ ok: false, reason: 'chat-changed' });
+          } else {
+            const run = this._start(p.anchor, p.reason || 'catch-up');
+            if (p.finish) run.then(p.finish, error => p.finish({ ok: false, error }));
+          }
+        }
+      };
       let changeBefore=null;
       try { if(WA.worldChanges) changeBefore=WA.worldChanges.capture(); } catch(e) { WA.log('warn','世界变化基线异常',e&&e.message); }
       const id = ++taskSeq;
       const ac = new AbortController();
+      const chat = WA.store.chatId();
+      const fail = (why, extra = {}, status = null) => {
+        __simMark('failed', why, anchor && anchor.idx);
+        WA.emit('backstage:failed', { id, anchor, reason: why, status, chat });
+        return { ok: false, reason: why, ...extra };
+      };
       currentTask = { id, ac, anchor, reason };
       WA.emit('backstage:started', { id, reason });
       __simMark('running', reason, anchor && anchor.idx);
@@ -443,7 +464,8 @@
         const sgTicket = (sgBegin && sgBegin.ok === true && typeof sgBegin.ticket === 'string' && sgBegin.ticket)
           ? sgBegin.ticket : null;
         const result = await this._runInference(anchor, ac.signal);
-        if (ac.signal.aborted) { __simMark('failed', 'aborted', anchor && anchor.idx); return { ok: false, aborted: true }; }
+        if (ac.signal.aborted) return fail('aborted', { aborted: true });
+        if (chat !== WA.store.chatId()) return fail('stale', { stale: true });
         if (result) {
           // 落地前问「还算数吗」：**拒收即丢弃整份结果**（不写库、不落人格），
           //   并把拒收写进日志 —— 「推演没生效」与「模型没给」必须能分开读。
@@ -452,8 +474,7 @@
             if (v) {
               WA.log('warn', '推演结果作废（现场已变：' + ((v.faces || []).join('/') || v.reason) + '）'
                 + (v.was && v.now ? '：' + JSON.stringify({ was: v.was, now: v.now }) : ''));
-              __simMark('failed', 'stale', anchor && anchor.idx);
-              return { ok: false, stale: true, verdict: v, anchor: anchor };
+              return fail('stale', { stale: true, verdict: v, anchor });
             }
           }
           // 字数限制截断（v0.5 limits引擎）
@@ -497,7 +518,10 @@
             tx = WA.store.transact(draft => { this.applyResult(draft, clamped, anchor); });
           }
           if (tx && tx.ok) {
-            WA.log('info', '世界推演结算完成 anchor=m' + anchor.idx);
+            if (tx.persisted === false) return fail('store-save-failed');
+            // Automatic tasks run independently of the after batch. Manual callers may
+            // themselves own the batch, so do not await its flush inside the callback.
+            if (tx.whenPersisted) pendingSave = tx.whenPersisted;
             // v2.51.0：事务提交后落人格/关系（registry 自带事务，故必须在 tx 之外）
             try {
               if (__cb && __cb.ok === true) {
@@ -586,9 +610,7 @@
             //   两态必须分开：settled **只**表示真的落库了；失败走 failed（带上得病理由）。
             WA.log('error', '世界推演结算事务失败，未提交');
             const __why = 'store-' + ((tx && (tx.aborted ? 'aborted' : tx.error ? 'threw' : 'refused')) || 'failed');
-            WA.emit('backstage:failed', { id, anchor, reason: __why });
-            __simMark('failed', __why, anchor && anchor.idx);
-            return { ok: false, reason: __why };
+            return fail(__why);
           }
         }
         // v2.403.0：result 为空 ⇒ 推演没产出（通道未配置已在 _runInference 记 channel-unset；
@@ -596,35 +618,34 @@
         if (!result) {
           const why = __simHealth.reason === 'channel-unset' ? 'channel-unset' : 'no-result';
           if (why === 'no-result') __simMark('skipped', why, anchor.idx);
-          WA.emit('backstage:failed', { id, anchor, reason: why });
+          WA.emit('backstage:failed', { id, anchor, reason: why, status: null, chat });
           return { ok: false, reason: why };
         }
-        WA.emit('backstage:settled', { id, anchor });
-        __simMark('ok', 'settled', anchor && anchor.idx);
-        // v2.407.0（三缝①）：结算成功 ⇒ 本轮吃过的楼层算「已读」，把书签推进到该锚。
-        //   为什么挂在「成功」而不是「开始」：推演失败/作废的轮次没真正读过这段正文
-        //   （staleGuard 作废、通道未配置都在成功点之前返回），提前推进会让「已读」
-        //   变成假账 —— 与边界③（只前进不后退、回退如实拒绝）同一口径。
-        //   降级：模块缺席 / 总开关关闭 ⇒ mark 内部如实返回 disabled，这里静默不拦。
-        try { if (WA.readingBookmark && WA.readingBookmark.mark) WA.readingBookmark.mark(anchor); }
-        catch (e) { WA.log('warn', '阅读书签推进失败（不拦结算）', e); }
-        return { ok: true };
+        const settle = saved => {
+          if (chat !== WA.store.chatId()) return fail('stale', { stale: true });
+          if (!saved) return fail('store-save-failed');
+          WA.log('info', '世界推演结算完成 anchor=m' + anchor.idx);
+          WA.emit('backstage:settled', { id, anchor });
+          __simMark('ok', 'settled', anchor && anchor.idx);
+          // v2.407.0（三缝①）：结算成功 ⇒ 本轮吃过的楼层算「已读」，把书签推进到该锚。
+          //   为什么挂在「成功」而不是「开始」：推演失败/作废的轮次没真正读过这段正文
+          //   （staleGuard 作废、通道未配置都在成功点之前返回），提前推进会让「已读」
+          //   变成假账 —— 与边界③（只前进不后退、回退如实拒绝）同一口径。
+          //   降级：模块缺席 / 总开关关闭 ⇒ mark 内部如实返回 disabled，这里静默不拦。
+          try { if (WA.readingBookmark && WA.readingBookmark.mark) WA.readingBookmark.mark(anchor); }
+          catch (e) { WA.log('warn', '阅读书签推进失败（不拦结算）', e); }
+          return { ok: true };
+        };
+        if (!pendingSave) return settle(true);
+        completion = pendingSave.then(settle).finally(release);
+        return { ok: true, pendingSave: true, completion };
       } catch (e) {
         WA.log('error', '世界推演失败: ' + (e && e.message || e));
-        __simMark('failed', 'error:' + ((e && e.message) || e), anchor && anchor.idx);
-        return { ok: false, error: e };
+        if (ac.signal.aborted) return fail('aborted', { aborted: true });
+        const status = Number.isInteger(e?.status) ? e.status : null;
+        return fail(status ? 'HTTP ' + status : 'inference-error', { error: e }, status);
       } finally {
-        currentTask = null;
-                if (pendingAnchor) {
-          const p = pendingAnchor;
-          pendingAnchor = null;
-          if (p.chat !== WA.store.chatId()) {
-            p.finish?.({ ok: false, reason: 'chat-changed' });
-          } else {
-            const run = this._start(p.anchor, p.reason || 'catch-up');
-            if (p.finish) run.then(p.finish, error => p.finish({ ok: false, error }));
-          }
-        }
+        if (!completion) release();
       }
     },
 
@@ -1123,7 +1144,10 @@
 
       // next_turn_injection 持久化（before链读取）
       if (r.next_turn_injection && typeof r.next_turn_injection === 'object') {
+        // horizon may already have written a near event in this very transaction.
+        const near = draft.nextTurnInjection?.nearEvent;
         draft.nextTurnInjection = {
+          ...(near ? {nearEvent:near} : {}),
           required: (r.next_turn_injection.required || []).slice(0, 10),
           conditional: (r.next_turn_injection.conditional || []).slice(0, 10),
           suppress: (r.next_turn_injection.suppress || []).slice(0, 10),
@@ -1217,7 +1241,7 @@
       };
     },
 
-    /** before链：消费 next_turn_injection，生成连续性约束注入 */
+    /** before链：只读 next_turn_injection，生成连续性约束注入 */
     consumeInjection() {
       const s = WA.store.get();
       const nti = s.nextTurnInjection;
@@ -1236,7 +1260,7 @@
         chanPersona: __applyStat.chanPersona, chanRelation: __applyStat.chanRelation };   // v2.51.0
     },
 
-    /** 清空已消费的注入（生成后调用，避免重复注入） */
+    /** 手动丢弃全部待投递内容；正常生成由渲染层逐字段确认 */
     clearInjection() {
       WA.store.transact(draft => { draft.nextTurnInjection = null; });
     }
@@ -1250,14 +1274,15 @@
       const block = WA.backstage.consumeInjection();
       if (block) {
         ctx.injections.push({ source: '连续性约束', position: 'after_last_user', depth: 0, content: block });
-        WA.backstage.clearInjection(); // 一次性消费
+        // Rendering may fail or the budget may drop this item. Acknowledge only after host acceptance.
+        ctx.continuityReceipt = { block, chat: WA.store.chatId(), snapshot: JSON.stringify(WA.store.get().nextTurnInjection) };
       }
     }
   });
 
   WA.workflow.register({
     id: 'backstage.simulate', chain: 'after', order: 20, critical: false,
-    label: '世界推演（后台）',
+    label: '提交后台推演任务（结果见推演状态）',
     async run(ctx) { WA.backstage.requestSimulate('after-reply'); }
   });
 })();

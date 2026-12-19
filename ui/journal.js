@@ -1907,6 +1907,10 @@
         if (!r.completion) return;
         r = await r.completion;
       }
+      if (r?.pendingSave) {
+        show('推演已完成，等待存档确认。');
+        r = await r.completion;
+      }
       show(r?.ok === true ? '本次推演已结算。' : ('未确认结算：' + (r?.reason || '没有回执')));
     }).catch(err => show('没走成：' + (err?.message || err)))
       .finally(() => { if (manualRequest === req) manualRequest = null; btn.disabled = false; btn.textContent = '让世界走一步'; });

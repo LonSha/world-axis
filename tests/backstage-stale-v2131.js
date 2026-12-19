@@ -27,7 +27,7 @@ const BACKSTAGE = 'engines/backstage.js';
 const ANCHORS = {
   begin: { rel: BACKSTAGE, txt: "WA.staleGuard.begin('backstage')" },
   verdict: { rel: BACKSTAGE, txt: "WA.staleGuard.verdict(sgTicket, 'backstage')" },
-  staleReturn: { rel: BACKSTAGE, txt: 'return { ok: false, stale: true, verdict: v, anchor: anchor };' },
+  staleReturn: { rel: BACKSTAGE, txt: "return fail('stale', { stale: true, verdict: v, anchor });" },
   tx: { rel: BACKSTAGE, txt: 'WA.store.transact(draft => { this.applyResult(draft, clamped, anchor); });' }
 };
 
@@ -51,9 +51,9 @@ function runA(a) {
   a(iBegin < iVerdict, 'v2131/A: 取票在校验之前（票必须先生成）');
   // 拒收路径**不得**继续走写库：verdict 的早退与 transact 在同一 if 块内、且中途 return
   const seg = s.slice(iVerdict, iTx);
-  a(seg.indexOf('return { ok: false, stale: true') >= 0,
+  a(seg.indexOf(ANCHORS.staleReturn.txt) >= 0,
     'v2131/A: 拒收即**早退**（verdict 与 transact 之间必须有 return，否则拒收只是记一笔日志）');
-  a(seg.indexOf('clampBackstageResult') < 0 || seg.indexOf('return { ok: false, stale: true') < seg.indexOf('clampBackstageResult'),
+  a(seg.indexOf('clampBackstageResult') < 0 || seg.indexOf(ANCHORS.staleReturn.txt) < seg.indexOf('clampBackstageResult'),
     'v2131/A: 早退发生在**截断之前**（拒收的结果不该先经过任何加工）');
   // 开关关闭时的行为必须与本版之前逐字一致：`begin` 未开票 ⇒ 不校验
   //   v2.524.0 收口：原判据用 `/sgTicket\s*=\s*\(WA\.staleGuard/` 认形状，而本版修掉了
@@ -136,7 +136,7 @@ function runC(a) {
   // C3 去掉拒收早退 ⇒ 「拒收即早退」判据现形
   const b3 = S0.split(ANCHORS.staleReturn.txt).join('/*破坏：不再早退*/');
   const seg3 = b3.slice(b3.indexOf(ANCHORS.verdict.txt), b3.indexOf(ANCHORS.tx.txt));
-  a(seg3.indexOf('return { ok: false, stale: true') < 0,
+  a(seg3.indexOf(ANCHORS.staleReturn.txt) < 0,
     'v2131/C3:（负控制）去掉早退 ⇒ 拒收段内再无 return（「拒收必须早退」不是恒真）');
   // C4 纯度：真文件逐字未变
   a(src(BACKSTAGE) === S0, 'v2131/C4:（纯度）全部负控制跑完后真文件逐字未变');

@@ -14433,6 +14433,14 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       // 世界推演状态事件 → 悬浮球呼吸
       WA.on('backstage:started', () => orbEl && orbEl.classList.add('wa-busy'));
       WA.on('backstage:settled', () => orbEl && orbEl.classList.remove('wa-busy'));
+      WA.on('backstage:failed', (event) => {
+        if (orbEl) orbEl.classList.remove('wa-busy');
+        if (!event || (event.chat && event.chat !== WA.store.chatId())) return;
+        if (['aborted','stale','channel-unset'].includes(event.reason)) return;
+        if (event.reason === 'store-save-failed') __toast('世界推演未能保存，请检查存储空间。', true);
+        else if (event.status === 401 || event.status === 403) __toast('世界推演鉴权失败（HTTP ' + event.status + '），请检查推演通道和密钥。', true);
+        else __toast('本轮世界推演失败，请检查推演状态。', true);
+      });
       // v2.1.0: 状态变更 → 自动重绘（此前这 9 个事件零订阅 = 界面永不刷新）
       STATE_EVENTS.forEach(function (evt) { WA.on(evt, function () { scheduleRerender(evt); }); });
       WA.ui.mounted = true;

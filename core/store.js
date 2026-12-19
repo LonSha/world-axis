@@ -1286,6 +1286,9 @@
   // v2.113.0（A1）：`lastFlush` 是**上一次批退出落盘的结论**（ok / reason / safe / at）。
   //   为什么必须进只读视图：止步于「写进去」的字段正是本仓反复点名的功能级失效
   //   （有写入方、零读者）——批落盘失败只在日志里出现一次，面板与诊断都看不到。
+  // Only the outermost batch knows the flush result. Never await this inside its callback.
+  let batchDone = null;
+  let finishBatch = null;
   const __batch = { depth: 0, dirty: false, flushes: 0, lastFlushAt: 0, epoch: 0, orphaned: false, lastFlush: null };
   // v0.1.33: 嵌套事务栈——非空时内层 transact 直接在最外层 draft 上修改，提交延迟到最外层
   const __tx = [];
@@ -3484,6 +3487,8 @@ function rehearsePatch(path, value, before) {
       finally {
         __batch.depth--;
         if (__batch.depth === 0) {
+          const finish = finishBatch;
+          finishBatch = batchDone = null;
           // v0.1.35: 批横跨了聊天纪元（init 发生在批进行中）→ 丢弃 flush
           if (__batch.orphaned || __batch.epoch !== __epoch) {
             __batch.dirty = false; __batch.orphaned = false;
@@ -3492,6 +3497,7 @@ function rehearsePatch(path, value, before) {
             //   只对存储成立，对内存不成立（本仓对「声明与事实一致」的要求不允许这种含糊）。
             rollbackMemory();
             __batch.lastFlush = { ok: false, at: clockWall(), safe: true, reason: 'orphaned-epoch' };
+            if (finish) finish(false);
             WA.log('warn', '写合并批跨聊天纪元退出：未落盘改动已丢弃');
           } else if (__batch.dirty) {
             __batch.dirty = false;
@@ -3501,6 +3507,7 @@ function rehearsePatch(path, value, before) {
             //   在调用方看来一模一样，而未落盘的候选留在内存里，等下一次普通保存顺带提交。
             try { persisted = (this.save() === true); __batch.flushes++; __batch.lastFlushAt = clockWall(); }
             catch (e) { WA.log('error', 'batch 退出落盘失败', e); }
+            if (finish) finish(persisted);
             if (!persisted) {
               const safe = rollbackMemory();
               __batch.lastFlush = { ok: false, at: clockWall(), safe: safe, reason: __saveStat.reason || 'error' };
@@ -5264,6 +5271,8 @@ function rehearsePatch(path, value, before) {
         // v2.113.0（A1）：`applied:true` 与 `ok` 一并给出——调用方从此不必把
         //   「事务体执行成功」读成「世界已提交」（计划一 A1 点名的那条口径）。
         ret = { ok: true, persisted: null, batched: true, applied: true, state: draft, result };
+        if (!batchDone) batchDone = new Promise(resolve => { finishBatch = resolve; });
+        Object.defineProperty(ret, 'whenPersisted', { value: batchDone });
       } else {
         const saved = this.save(draft);
         recTx(clockWall() - t0, saved ? 'ok' : 'save-failed');

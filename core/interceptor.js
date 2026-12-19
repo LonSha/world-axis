@@ -14,6 +14,13 @@
   let installed = false;
   let lastRoundSig = '';
   let lastPromptLens = null;
+  let retryPrompt = null; // one round only: do not retain the whole chat or world state
+  function deliverPrompt(ctx) {
+    const pending = WA.store?.get()?.nextTurnInjection;
+    retryPrompt = pending ? { snapshot: JSON.stringify(pending), lens: promptLensKey(),
+      injections: ctx.injections.slice(), continuityReceipt: ctx.continuityReceipt } : null;
+    if (WA.render.applyInjections(ctx) !== false) retryPrompt = null;
+  }
   function promptLensKey() {
     try {
       const p = WA.perspective?.current?.();
@@ -106,7 +113,11 @@
     const sig = roundSig();
     if (sig === lastRoundSig) {
       const lens = promptLensKey();
-      if (lastPromptLens !== null && lastPromptLens !== lens) {
+      if (retryPrompt && retryPrompt.lens === lens && retryPrompt.snapshot === JSON.stringify(WA.store?.get()?.nextTurnInjection)) {
+        try { deliverPrompt({chat, type, injections: retryPrompt.injections, continuityReceipt: retryPrompt.continuityReceipt}); }
+        catch (e) { WA.log('error', '重投提示词失败', e); }
+      } else if (lastPromptLens !== null && lastPromptLens !== lens) {
+        retryPrompt = null;
         // 同楼换镜头只重建提示，不再推进世界，也不重放旧视角的工作流注入。
         WA.render.uninject('pov-retry');
         WA.render.applyInjections({ chat, type, injections: [] });
@@ -115,6 +126,7 @@
       WA.log('info', '拦截器去重：本轮before链已执行'); return;
     }
     lastRoundSig = sig;
+    retryPrompt = null;
     lastPromptLens = null;
     // v0.1.31: 写合并——整轮（撤销回写+contextSize记账+before链+注入落地）只推进内存，轮末统一落盘一次
     const runRound = async () => {
@@ -155,7 +167,7 @@
     // 注入统一落地（render/inject 节点也可是链条之一；这里兜底处理injections数组）
     try {
       if (WA.render?.applyInjections) {
-        WA.render.applyInjections(ctx);
+        deliverPrompt(ctx);
         lastPromptLens = promptLensKey();
       }
     } catch (e) { WA.log('error', '注入落地失败', e); }
@@ -518,7 +530,7 @@
             //   否则它会在新聊天里冲当本聊天的选项（与关系图谱重建同一条“单一持久来源”）。
             try { if (WA.choiceBoard && typeof WA.choiceBoard.unmount === 'function') WA.choiceBoard.unmount(); }
             catch (e) { WA.log('warn', '切聊天清理待选按钮失败', e); }
-            observeMessages(); lastRoundSig = '';
+            observeMessages(); retryPrompt = null; lastRoundSig = '';
             WA.emit && WA.emit('chat:changed');
           });
         }

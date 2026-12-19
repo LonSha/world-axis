@@ -1700,7 +1700,10 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
 
     applyInjections(ctx) {
       const c = (() => { try { return WA.mainWin.SillyTavern.getContext(); } catch (e) { return null; } })();
-      if (!c || !c.setExtensionPrompt) { if (ctx.injections.length) WA.log('warn', '宿主无setExtensionPrompt，注入丢弃'); return; }
+      if (!c || typeof c.setExtensionPrompt !== 'function') {
+        WA.log('warn', '宿主无 setExtensionPrompt，保留未投递的下一轮内容');
+        return false;
+      }
       const vis = loadVis();
       // v2.88.0 O1：成本账按轮清零——它记的是**本轮**注入链的引擎耗时，不是从开机累到现在。
       //   每轮清零后，注入构建花了多少时间才能与「这一轮 token 用了多少」同轴比较。
@@ -2319,24 +2322,19 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         });
         if (reality) items.push({ source: '真实引擎', content: reality });
       }
-      // v0.7: 近端事件一次性消费
-      // v2.86.0 A5：本块既是读也是**写**（一次性消费要清 nearEvent），故整体守卫。
-      //   它抛错的代价与别的源不同：消费没完成 ⇒ 同一条突发事件会**每轮重复注入**，
-      //   而其它源抛错只是少一块。
+      // Keep the exact candidate until the host accepts it. Parsing/rendering is not delivery.
+      let pendingSnapshot, pendingChat, nearText;
       try {
-      const st = WA.store.get();
-      if (st && st.nextTurnInjection && st.nextTurnInjection.nearEvent) {
-        const ne = st.nextTurnInjection.nearEvent;
-        items.push({ source: '近端事件', content: `[突发事件] ${ne.title}${ne.urgent ? '（紧急）' : ''}：${ne.desc}` });
-        // 一次性消费：清除 nearEvent；若三列也为空则整体归零（v0.1.4：避免留下空壳对象）
-        WA.store.transact(d => {
-          if (!d.nextTurnInjection) return;
-          delete d.nextTurnInjection.nearEvent;
-          const nti = d.nextTurnInjection;
-          const empty = !nti.required && !nti.conditional && !nti.suppress && !nti.nearEvent;
-          if (empty) d.nextTurnInjection = null;
-        });
-      }
+        const nti = WA.store.get()?.nextTurnInjection;
+        if (nti) {
+          pendingSnapshot = JSON.stringify(nti);
+          pendingChat = WA.store.chatId();
+          const ne = nti.nearEvent;
+          if (ne) {
+            nearText = `[突发事件] ${ne.title}${ne.urgent ? '（紧急）' : ''}：${ne.desc}`;
+            items.push({ source: '近端事件', content: nearText });
+          }
+        }
       } catch (e) { noteEngineFailure('nearEvent', e); }
       // v0.1.1: 剧情约束类注入由槽位路由独立落地，不并入主块（避免重复注入）
       const ctxInj = (ctx.injections || []);
@@ -2509,7 +2507,8 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       //   「哪个槽位真没落地」，而不是按「前 N 个成功」猜。
       let slotResOut = null;
       try {
-        const routable = ctxInj.filter(function (i) { return !!(i && i.position); });
+        // Slot routing must respect the same boundary, masking and budget as the main prompt.
+        const routable = finalItems.filter(function (i) { return !!(i && i.position); });
         // v0.1.42: 路由覆盖审计——同 position 多源 depth 不一致时显式告警（不改变路由行为）
         if (routable.length > 1 && WA.injectSlotAudit && WA.injectSlotAudit.routeAudit) {
           try {
@@ -2522,7 +2521,7 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         if (WA.injectChannel && routable.length) {
           const slots = WA.injectChannel.planSlots(routable);
           const slotRes = WA.injectChannel.applySlots(function (slotName, text, pos, depth, scan) {
-            c.setExtensionPrompt(slotName, text, pos, depth, scan);
+            if (c.setExtensionPrompt(slotName, text, pos, depth, scan) === false) throw Error('slot refused');
           }, slots);
           slotResOut = slotRes;
           const applied = slotRes.applied;
@@ -2649,9 +2648,23 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       } catch (eES) { /* 登记失败不影响注入本身 */ }
       try {
         // 即使为空也要写入空串，清掉上一轮残留注入（swipe/重答场景关键）
-        c.setExtensionPrompt('WorldAxis', combined, 1, 0, false);
+        if (c.setExtensionPrompt('WorldAxis', combined, 1, 0, false) === false) throw Error('main prompt refused');
         // 送达成功之后才记这一行事实；失败由外层 catch 落日志（两处各记一遍 = 两个真源）
         __hostedSnap = { ok: true, key: 'WorldAxis', chars: combined.length, slotCount: slotCount };
+        if (pendingSnapshot && WA.store.chatId() === pendingChat) {
+          const receipt = ctx.continuityReceipt;
+          const sentNear = nearText && mainItems.some(i => i.source === '近端事件' && i.content === nearText);
+          const sentRules = receipt && receipt.chat === pendingChat && receipt.snapshot === pendingSnapshot
+            && finalItems.some(i => i.source === '连续性约束' && i.content === receipt.block && (mainItems.includes(i)
+              || lastSlots?.some(sl => routedKeys.includes(sl.slot) && sl.text.includes(receipt.block))));
+          if (sentNear || sentRules) WA.store.transact(d => {
+            const nti = d.nextTurnInjection;
+            if (!nti || JSON.stringify(nti) !== pendingSnapshot) return false;
+            if (sentNear) delete nti.nearEvent;
+            if (sentRules) { delete nti.required; delete nti.conditional; delete nti.suppress; }
+            if (!nti.nearEvent && !nti.required?.length && !nti.conditional?.length && !nti.suppress?.length) d.nextTurnInjection = null;
+          });
+        }
         // v2.646.0（R339）：**使用面读数** —— 只统计真正送达的项。
         //   位置是硬约束：必须晚于 setExtensionPrompt 与 __hostedSnap。早一行就变成
         //   「试图注入」计数，而「试图」与「进过正文」在读数上同形是本仓最贵的一类假绿
@@ -2771,6 +2784,7 @@ wasChars: (function () { const it = items[f.id]; return it && typeof it.content 
       //   是台账产生的主要来源，采样点跟着它走，时间轴才会随世界推进自然生长。
       //   与注入成败**无关**（上面 catch 之后仍执行）——失败轮同样要被记进窗口。
       try { if (WA.ledgerTimeline && WA.ledgerTimeline.probeDefault) WA.ledgerTimeline.probeDefault(); } catch (eLT) { /* 观测失败不影响注入 */ }
+      return !!__hostedSnap;
     },
     /**
      * v2.655.0（V41）：边界开关的**玩家面**。五方法只碰 localStorage，不写存档、不碰正文。
