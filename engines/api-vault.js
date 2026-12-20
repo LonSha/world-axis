@@ -19,7 +19,7 @@
  *   1 绝不把明文写回 localStorage（写入路径只有 IndexedDB）；
  *   2 绝不导出 CryptoKey（`generateKey(..., false, ...)` 的第三个 false 是硬约束）；
  *   3 非安全上下文（http 且非 localhost）直接拒绝保存并说明原因，不降级成明文；
- *   4 解密失败按「没有」返回（api-router 回落旧配置），不打断这一轮生成。
+ *   4 read() 失败仍返回空串；prime() 单独报告失败数，供路由判断就绪状态。
  */
 (function () {
   'use strict';
@@ -104,7 +104,8 @@
     return true;
   }
 
-  async function read(channel) {
+  // 空串表示没有记录；null 仅在仓内表示读取失败，不能把两者都报成预热成功。
+  async function readStored(channel) {
     if (!channel) return '';
     _stat.reads++;
     try {
@@ -123,13 +124,14 @@
       cache[channel] = text;
       return text;
     } catch (e) {
-      // 解密失败按「没有」返回：不打断生成链，但记一笔
+      // 打开存储、读取和解密失败都沿用既有诊断计数。
       _stat.decryptFail++;
       _stat.lastError = String(e && e.message || e);
-      return '';
+      return null;
     }
   }
 
+  async function read(channel) { return (await readStored(channel)) || ''; }
   async function del(channel) {
     if (!channel) return false;
     try {
@@ -150,13 +152,14 @@
   async function prime(channels) {
     if (!available()) return { ok: false, reason: 'not-secure-context' };
     const list = Array.isArray(channels) ? channels : [];
-    let n = 0;
+    let n = 0, failed = 0;
     for (const ch of list) {
-      const v = await read(ch);
-      if (v) n++;
+      const v = await readStored(ch);
+      if (v === null) failed++;
+      else if (v) n++;
     }
     _stat.primes++;
-    return { ok: true, primed: n, asked: list.length };
+    return { ok: failed === 0, primed: n, asked: list.length, failed };
   }
 
   /** 同步取（api-router 的调用链是同步的）：缓存没有就返回 ''，回落顺序由调用方定。 */

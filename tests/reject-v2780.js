@@ -9188,7 +9188,7 @@ function runWitness(WA, opts) {
     const vm = require('vm');
     const box = vm.createContext({ AbortController }, { microtaskMode: 'afterEvaluate' });
     const host = { backstageProtocols: WA.backstageProtocols, workflow: { register() {} },
-      clock: { now() { return 1; } }, emit() {}, log() {}, store: { chatId: () => 'queue-test' },
+      clock: { now() { return 1; } }, emit() {}, log() {}, store: { chatId: () => 'queue-test', epoch: () => 1 },
       mainWin: { SillyTavern: { getContext: () => ({ chat: [{ mes: 'test' }] }) } } };
     box.window = { WorldAxis: host };
     const engine = require('path').join(__dirname, '..', 'engines', 'backstage.js');

@@ -232,7 +232,7 @@
     },
     {
       "file": "tests/api-vault-wire-v2542.js",
-      "sha": "1dd2a17f4008",
+      "sha": "15862bbb86ed",
       "version": "2.542.24",
       "versionSource": "title",
       "fileAnchor": "2542",
@@ -8401,7 +8401,7 @@
     },
     {
       "file": "tests/reject-v2780.js",
-      "sha": "eb82c16edb78",
+      "sha": "fcdecd530458",
       "version": "2.78.0",
       "versionSource": "title",
       "fileAnchor": "2780",

@@ -19,9 +19,9 @@ assert.ok(start >= 0 && end > start);
 const bind = new Function('panelEl', 'WA', 'renderBody', 'esc', panel.slice(start, end + 8));
 const store = new Map();
 const esc = v => String(v).replace(/&/g,'&amp;').replace(/"/g,'&#34;').replace(/</g,'&lt;');
-function boot() {
+function boot(db = indexedDB) {
   const WA = { log() {}, emit() {} }; const localStorage = {getItem:k=>store.get(k) ?? null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
-  const window = { WorldAxis: WA, localStorage, indexedDB, crypto: require('node:crypto').webcrypto, isSecureContext: true };
+  const window = { WorldAxis: WA, localStorage, indexedDB: db, crypto: require('node:crypto').webcrypto, isSecureContext: true };
   const ctx = vm.createContext({ window, TextEncoder, TextDecoder, setTimeout, clearTimeout, AbortController, fetch });
   for (const f of files) vm.runInContext(read(f), ctx, {filename:f});
   const doc = new JSDOM('<main></main>').window.document;
@@ -85,6 +85,13 @@ async function check() {
   const count = seen.length;
   next.el('ch-base').value = url + '/other'; await next.el('ch-fetch').onclick();
   assert.equal(seen.length, count, 'never forward saved key to an edited URL');
+  // 能力检测通过不等于真实存储能打开。这里仍走生产 vault 和 router。
+  const blocked = boot({open() { throw new Error('fixture storage unavailable'); }}).WA;
+  const failed = await Promise.allSettled([blocked.apiRouter.fetchModels('default'), blocked.apiRouter.call('inference', [])]);
+  assert.equal(seen.length, count, 'no HTTP request when storage is unavailable');
+  assert.ok(blocked.apiVault.stat().decryptFail > 0);
+  assert.equal(blocked.apiRouter.cfgStat().vault.boot, 'prime-failed');
+  assert.ok(failed.every(r => r.status === 'rejected' && r.reason.kind === 'vault-not-ready' && r.reason.vaultBoot === 'prime-failed'));
   console.log('PASS:',seen.join(', '));
 }
 server.listen(0,'127.0.0.1',()=>check().catch(e=>{ console.error(e); process.exitCode=1; }).finally(()=>server.close()));

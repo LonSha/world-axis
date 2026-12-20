@@ -23,7 +23,11 @@
   //   默认通道，用户填的 baseUrl/apiKey/model 无声丢失（且看不出是配置丢了还是没配）
   function loadCfg() { return WA.settingsBus.read(__REG); }
   WA.__settingsRegs = (WA.__settingsRegs || []).concat([__REG]);
-  function saveCfg(cfg) { WA.settingsBus.save(__REG, cfg); }
+  function saveCfg(cfg) {
+    const saved = WA.settingsBus.save(__REG, cfg);
+    if (saved === false || (saved && saved.ok === false)) throw new Error('通道配置未保存，请检查本地存储');
+  }
+  function baseOf(c) { return String((c && c.baseUrl) || '').replace(/\/+$/, ''); }
   // ══ v2.542.24：API Key 从明文迁进设备本地加密仓（apiVault 的**真消费点**）══
   //   病（apiVault 自陈的现场事实）：本文件把五个通道的配置整份写进 localStorage，其中
   //   `apiKey` 是**明文** —— 同源脚本读得到、浏览器备份/导出会带出去、也不受 https 约束。
@@ -46,7 +50,7 @@
   function resolveKey(name, stored) {
     if (stored !== KEY_REF) return stored || '';
     const V = WA.apiVault;
-    if (!V || typeof V.peek !== 'function') return '';
+    if (!V || typeof V.peek !== 'function' || pendingKeys.has(name) || failedWrites.has(name)) return '';
     const v = V.peek(name) || '';
     if (!v) __vaultStat.notReady++;
     return v;
@@ -58,42 +62,71 @@
       cfg[name] = Object.assign({}, cfg[name] || {}, { apiKey: String(plain) });
       saveCfg(cfg);
       if (WA.log) WA.log('warn', 'apiRouter：密钥仓不可用（' + why + '），通道[' + name + '] 退回明文存储 —— 安全升级不阻断生成');
-    } catch (e) { if (WA.log) WA.log('error', 'apiRouter：退回明文也失败 ' + ((e && e.message) || e)); }
+    } catch (e) {
+      failedWrites.add(name); // 两处都写失败，不可把旧缓存冒充这次的新值。
+      if (WA.log) WA.log('error', 'apiRouter：通道配置回写失败');
+    }
   }
   // 同一通道的写入排在预热之后；请求只等自己的写入，不阻塞插件启动。
   let vaultReady = Promise.resolve();
   const pendingKeys = new Map();
-  function stashKey(name, plain) {
+  const failedWrites = new Set();
+  // 首帧共用预热；迁移与换 Key 只串行同一通道。已开始的旧写入必须先结束。
+  function queueKey(name, write) {
     const prior = pendingKeys.get(name) || vaultReady;
-    const task = prior.then(async function () {
-      if (pendingKeys.get(name) !== task) return;
+    const task = prior.then(() => {
+      if (pendingKeys.get(name) === task) return write(task);
+    }).finally(() => { if (pendingKeys.get(name) === task) pendingKeys.delete(name); });
+    pendingKeys.set(name, task);
+  }
+  function stashKey(name, plain) {
+    queueKey(name, async function (task) {
       try {
         if (await WA.apiVault.save(name, plain) !== true) throw new Error('save-false');
+        failedWrites.delete(name);
       } catch (e) {
         __vaultStat.writeFail++;
         if (pendingKeys.get(name) === task && (loadCfg()[name] || {}).apiKey === KEY_REF) {
           writeBackPlain(name, plain, 'save-failed');
         }
       }
-    }).finally(function () { if (pendingKeys.get(name) === task) pendingKeys.delete(name); });
-    pendingKeys.set(name, task);
+    });
   }
-  async function channelForRequest(name) {
+  function vaultError(message) {
+    const e = new Error(message);
+    e.kind = 'vault-not-ready'; e.vaultBoot = __vaultStat.boot;
+    return e;
+  }
+  async function channelForRequest(name, signal) {
     const raw = loadCfg();
     const owner = raw[name] ? name : 'default';
-    if (raw[owner] && raw[owner].apiKey === KEY_REF) {
-      let timer;
-      try {
-        const deadline = new Promise((_, reject) => {
-          timer = setTimeout(() => {
-            const err = new Error('等待密钥仓超时，请重试'); err.kind = 'vault-not-ready'; reject(err);
-          }, 10000);
-        });
-        await Promise.race([vaultReady, deadline]);
-        while (pendingKeys.has(owner)) await Promise.race([pendingKeys.get(owner), deadline]);
-      } finally { clearTimeout(timer); }
+    const initial = raw[owner];
+    if (!initial || initial.apiKey !== KEY_REF) return router.getChannel(name);
+    let timer, onAbort;
+    try {
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(vaultError('等待密钥仓超时，请重试')), 10000);
+        if (signal) {
+          onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
+          if (signal.aborted) onAbort();
+          else signal.addEventListener('abort', onAbort, {once:true});
+        }
+      });
+      await Promise.race([deadline, vaultReady]);
+      while (pendingKeys.has(owner)) await Promise.race([deadline, pendingKeys.get(owner)]);
+    } finally {
+      clearTimeout(timer);
+      if (onAbort && signal.removeEventListener) signal.removeEventListener('abort', onAbort);
     }
-    return router.getChannel(name);
+    // 不把等待期间的旧请求改投新服务；同时允许同地址保存后的重读及旧配置回写。
+    const latest = loadCfg();
+    const current = latest[owner];
+    if ((latest[name] ? name : 'default') !== owner || baseOf(initial) !== baseOf(current)) {
+      const e = new Error('等待期间通道已变更，请重新发起请求'); e.kind = 'not-configured'; throw e;
+    }
+    const cfg = router.getChannel(name);
+    if (!cfg.apiKey || cfg.apiKey === KEY_REF) throw vaultError('密钥仓未能读取此通道的 Key，请稍候重试或重填后保存');
+    return cfg;
   }
   /** 装载时一次：预热缓存 + 存量明文迁移。永不抛（装载期不能停摆），失败只记账。 */
   function vaultBoot() {
@@ -101,10 +134,11 @@
     //   本函数的返回体**没有任何调用方透传**（装载期那一处不 await、也不读结果），
     //   写成 `reason:` 就是「构造了却没人看得见」的码 —— 那正是 reject-code-gate 里
     //   `store-absent` 的旧账形态（构造在 mutate 里、没有调用方透传 ⇒ 不可观测）。
-    //   真正对用户说话的地方是生成链：`_callInner` 拿到空 key 时抛 `kind:'vault-not-ready'`，
+    //   真正对用户说话的地方是生成链：`channelForRequest` 无法解析占位符时抛 `kind:'vault-not-ready'`，
     //   并把这里的 boot 状态原样带在 error 上（`e.vaultBoot`）当作成因，
     //   同时 `cfgStat().vault.boot` 让诊断面读得到同一格 —— 一个状态，两处出口。
     if (!vaultOn()) { __vaultStat.boot = 'unavailable'; return Promise.resolve({ ok: false }); }
+    __vaultStat.boot = 'warming';
     __vaultStat.bootedAt = clockWall();
     const V = WA.apiVault;
     const cfg = loadCfg() || {};
@@ -113,29 +147,25 @@
       const k = cfg[n] && cfg[n].apiKey;
       if (typeof k === 'string' && k && k !== KEY_REF) migrate.push(n);
     });
-    let p = Promise.resolve({ ok: true });
-    try {
-      const r = V.prime(CHANNELS.slice());
-      if (r && typeof r.then === 'function') p = r;
-      else p = Promise.resolve({ ok: r !== false });   // 同步返回也认（引擎侧不抛，改报 ok:false）
-    } catch (e) { p = Promise.resolve({ ok: false }); }
+    let p;
+    try { p = V.prime(CHANNELS.slice()); } catch (e) { p = false; }
     vaultReady = Promise.resolve(p).then(function (pr) {
-      // 预热没成（引擎自报 ok:false）与抛错同归一格：缓存里没有 key，下一次生成链会说话。
-      __vaultStat.boot = (pr && pr.ok === false) ? 'prime-failed' : 'ready';
-      const migrations = migrate.map(function (n) {
+      __vaultStat.boot = (pr === true || (pr && pr.ok === true)) ? 'ready' : 'prime-failed';
+      // 不把通道迁移并入共享启动 Promise，否则一个慢写入会阻塞所有请求。
+      for (const n of migrate) {
+        if (pendingKeys.has(n)) continue;
         const plain = cfg[n].apiKey;
-        if (pendingKeys.has(n) || (loadCfg()[n] || {}).apiKey !== plain) return;
-        const commit = function () {
-          const c2 = loadCfg();
-          if (c2[n] && c2[n].apiKey === plain) { c2[n].apiKey = KEY_REF; saveCfg(c2); __vaultStat.migrated++; }
-        };
-        try {
-          const r = V.save(n, plain);
-          if (r && typeof r.then === 'function') return r.then(commit, function () { __vaultStat.migrateFail++; });
-          else if (r === true) commit(); else __vaultStat.migrateFail++;
-        } catch (e) { __vaultStat.migrateFail++; }
-      });
-      return Promise.all(migrations);
+        queueKey(n, async function () {
+          try {
+            if ((loadCfg()[n] || {}).apiKey !== plain) return;
+            if (await V.save(n, plain) !== true) { __vaultStat.migrateFail++; return; }
+            const c2 = loadCfg();
+            if (c2[n] && c2[n].apiKey === plain) {
+              c2[n].apiKey = KEY_REF; saveCfg(c2); __vaultStat.migrated++;
+            }
+          } catch (e) { __vaultStat.migrateFail++; }
+        });
+      }
     }).catch(function () { __vaultStat.boot = 'prime-failed'; });
     return vaultReady;
   }
@@ -181,7 +211,7 @@
       if (!cfg[name]) name = 'default'; // 继承时地址与密钥来自同一通道
       const c = cfg[name] || {};
       return {
-        baseUrl: (c.baseUrl || '').replace(/\/+$/, ''),
+        baseUrl: baseOf(c),
         // v2.542.24：落盘值可能是占位符 @vault ⇒ 从仓里同步解（旧明文原样返回）
         apiKey: resolveKey(name, c.apiKey),
         model: c.model || '',
@@ -204,16 +234,18 @@
       const dropped = [];
       Object.keys(obj || {}).forEach(function (k) { if (ALLOWED.indexOf(k) >= 0) picked[k] = obj[k]; else dropped.push(k); });
       if (dropped.length && WA.log) WA.log('warn', 'apiRouter: 通道[' + name + '] 丢弃未消费字段 ' + dropped.join('/') + '（getChannel 不读这些键）');
-      // v2.542.24：明文 key 不进 localStorage —— 存进加密仓，落盘只留占位符 KEY_REF。
-      //   注意这里是**异步**的：save() 失败会走 writeBackPlain 把明文写回（纪律②），
-      //   所以「按下保存」的那一刻即使 vault 挂了，用户也不会丢 key。
+      // 占位符只表示保留既有绑定；改地址时绝不隐式带走原通道的 Key。
+      const moved = 'baseUrl' in picked && baseOf(picked) !== baseOf(prev);
+      if ((moved && !('apiKey' in picked)) ||
+          (picked.apiKey === KEY_REF && (moved || !prev || prev.apiKey !== KEY_REF))) picked.apiKey = '';
+      let toStash;
       if (vaultOn() && typeof picked.apiKey === 'string' && picked.apiKey && picked.apiKey !== KEY_REF) {
-        const __plain = picked.apiKey;
+        toStash = picked.apiKey;
         picked.apiKey = KEY_REF;
-        stashKey(name, __plain);
       }
-      cfg[name] = Object.assign({}, cfg[name] || {}, picked);
+      cfg[name] = Object.assign({}, prev || {}, picked);
       saveCfg(cfg);
+      if (toStash) stashKey(name, toStash);
       // v0.1.41: 配置变更计量 + 总线广播（热切换可观测；payload 不含 apiKey）
       __cfgStat.changes++; __cfgStat.lastAt = clockWall(); __cfgStat.lastChannel = name;
       if (!prev || !prev.baseUrl || prev.baseUrl !== cfg[name].baseUrl) __cfgStat.baseUrlChanges++;
@@ -246,19 +278,9 @@
       }
     },
     async _callInner(channel, messages, opts, t0Call) {
-      const cfg = await channelForRequest(channel);
+      const cfg = await channelForRequest(channel, opts.signal);
       if (!cfg.baseUrl) { const e = new Error('通道[' + channel + ']未配置Base URL'); e.kind = 'not-configured'; throw e; }
       if (!cfg.model) { const e = new Error('通道[' + channel + ']未配置模型'); e.kind = 'not-configured'; throw e; }
-      // v2.542.24：占位符落盘但缓存还没解出来 ⇒ 给出可执行成因，而不是一个没头没脑的 401。
-      if (!cfg.apiKey) {
-        let refd = false;
-        try { const raw = loadCfg() || {}; refd = (raw[channel] || raw.default || {}).apiKey === KEY_REF; } catch (e) { /* 读不出配置走通用错误 */ }
-        if (refd) {
-          const e = new Error('通道[' + channel + '] 的 API Key 在加密仓里尚未解出（密钥仓未就绪）—— 稍候重试，或用面板重填一次该通道的 Key');
-          e.kind = 'vault-not-ready'; e.vaultBoot = __vaultStat.boot; throw e;
-        }
-      }
-
       await acquire();
       const ac = new AbortController();
       const outerSignal = opts.signal;
@@ -565,10 +587,7 @@
         : await channelForRequest(channel);
       if (!cfg.baseUrl) throw new Error('请填写 Base URL（例如 https://api.openai.com/v1）');
       if (!cfg.apiKey || cfg.apiKey === KEY_REF) {
-        const raw = loadCfg();
-        const locked = !draft && (raw[channel] || raw.default || {}).apiKey === KEY_REF;
-        const e = new Error(locked ? '密钥仓未能读取此通道的 Key，请重填后保存' : '请填写该地址的 API Key');
-        e.kind = locked ? 'vault-not-ready' : 'not-configured'; throw e;
+        const e = new Error('请填写该地址的 API Key'); e.kind = 'not-configured'; throw e;
       }
       const url = cfg.baseUrl + '/models';
       const ac = new AbortController();
@@ -598,7 +617,7 @@
     }
   };
   // v2.542.24：装载即预热（异步、不 await：装载期不能被 IndexedDB 拖住）。
-  //   失败的两种形态都只记账：vault 不可用 ⇒ 全链退回旧明文；prime 失败 ⇒ notReady 计数，
-  //   下一次 getChannel 拿到空 key 时由 _callInner 抛 vault-not-ready（可执行成因）。
-  try { vaultBoot(); } catch (e) { if (WA.log) WA.log('warn', 'apiRouter：密钥仓预热失败 ' + ((e && e.message) || e)); }
+  //   装载失败只记状态，不阻塞既有明文通道；占位符必须能解析，
+  //   列表和生成由 channelForRequest 按实际通道判断是否可用。
+  try { vaultBoot(); } catch (e) { __vaultStat.boot = 'prime-failed'; if (WA.log) WA.log('warn', 'apiRouter：密钥仓预热失败'); }
 })();

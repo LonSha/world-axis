@@ -11,7 +11,7 @@
  *   ② 负控（安全升级不得阻断生成）：
  *      · vault 不可用 ⇒ 全链退回旧明文，行为与上一版一致（不降级、不抛错）；
  *      · save() 失败 ⇒ 明文写回通道配置，用户不丢 key；
- *      · 占位符已落盘但缓存未解出 ⇒ `_callInner` 抛 `vault-not-ready`（可执行成因），
+ *      · 占位符已落盘但缓存未解出 ⇒ `channelForRequest` 抛 `vault-not-ready`（可执行成因），
  *        而不是一个没头没脑的 401。
  *   ③ 存量迁移：装载时把已躺在 localStorage 里的明文搬进仓、占位符落盘，且**只搬一次**。
  *   ④ 前提钉住：api-vault.js 自己不往 localStorage 写任何东西（它的写入路径只有 IndexedDB）——
@@ -51,7 +51,7 @@ function boot(opts) {
   const win = { WorldAxis: WA };
   const box = {
     window: win, console: { log: function () {}, warn: function () {}, error: function () {} },
-    setTimeout: setTimeout, clearTimeout: clearTimeout, Promise: Promise,
+    setTimeout: o.setTimeout || setTimeout, clearTimeout: clearTimeout, Promise: Promise,
     AbortController: typeof AbortController !== 'undefined' ? AbortController : function () { this.signal = {}; this.abort = function () {}; },
     DOMException: typeof DOMException !== 'undefined' ? DOMException : function (m) { this.message = m; },
     fetch: o.fetch || function () { return Promise.reject(new Error('no-fetch-in-lock')); }
@@ -110,6 +110,121 @@ const tick = function () { return new Promise(function (r) { setTimeout(r, 0); }
     B.router.setChannel('default', {apiKey:'replacement'});
     await B.router.fetchModels('default');
     a(sent[2] === 'Bearer replacement', '改 Key 立即拉取使用新配置');
+  }
+  // R380：不靠真实延迟猜时序。未释放的仓、迁移和写入都由本测试控制。
+  const ref = {baseUrl:'https://fixture.invalid/v1',apiKey:'@vault',model:'m'};
+  const seeded = extra => ({worldaxis_api_channels_v1:{default:ref, ...extra}});
+  const result = p => p.catch(e => e);
+  for (const mode of ['unavailable', 'sync-false', 'async-false', 'prime-fail']) {
+    const V = fakeVault(mode);
+    if (mode === 'sync-false') V.prime = () => ({ok:false});
+    if (mode === 'async-false') V.prime = async () => false;
+    let sent = 0;
+    const B = boot({ vault: V, seed: seeded(), fetch: async () => { sent++; } });
+    const errors = await Promise.all([result(B.router.fetchModels('default')), result(B.router.call('inference', []))]);
+    const state = mode === 'unavailable' ? mode : 'prime-failed';
+    a(!sent && B.router.cfgStat().vault.boot === state && errors.every(e => e.kind === 'vault-not-ready' && e.vaultBoot === state),
+      mode + '：列表和生成同因拒收，不发送请求');
+  }
+  {
+    const V = fakeVault(); let finish, sent = 0;
+    V.prime = () => new Promise(resolve => { finish = resolve; });
+    const B = boot({vault:V, seed:seeded(), fetch:async () => { sent++; }});
+    const ac = new AbortController();
+    let aborted = false;
+    const call = result(B.router.call('inference', [], {signal:ac.signal})).then(e => { aborted = e.name === 'AbortError'; });
+    ac.abort(); await tick();
+    a(aborted && !sent && B.router.cfgStat().vault.boot === 'warming', '取消等待立即结束，不取消共享预热');
+    finish({ok:true}); await call;
+    a(!sent && B.router.cfgStat().vault.boot === 'ready', '预热后来完成不复活已取消的请求');
+  }
+  {
+    const V = fakeVault(); let finish, sent = 0;
+    V.prime = () => new Promise(resolve => { finish = resolve; });
+    const B = boot({vault:V, seed:seeded(), fetch:async () => { sent++; },
+      setTimeout: (fn,ms) => setTimeout(fn,ms === 10000 ? 0 : ms)});
+    const e = await result(B.router.fetchModels('default'));
+    a(e.kind === 'vault-not-ready' && e.vaultBoot === 'warming' && !sent, '预热超时带当前状态，零请求');
+    finish({ok:true}); await tick();
+  }
+  {
+    const V = fakeVault(); V.save = async () => false;
+    const B = boot({vault:V, seed:seeded({judge:{apiKey:'fixture-existing'}})});
+    await tick(); const stat = B.router.cfgStat().vault;
+    a(B.cfg().judge.apiKey === 'fixture-existing' && stat.migrated === 0 && stat.migrateFail === 1,
+      '异步保存返回 false 不把未迁移的配置改成占位符');
+  }
+  {
+    const V = fakeVault(); let finish, sent = 0;
+    V.save = () => new Promise(resolve => { finish = resolve; });
+    V._cache.default = 'fixture';
+    const B = boot({vault:V, seed:seeded({judge:{apiKey:'fixture-existing'}}), fetch:async () => {
+      sent++; return {ok:true,json:async()=>({data:[{id:'m'}]})};
+    }});
+    await tick(); const p = result(B.router.fetchModels('default')); await tick();
+    a(sent === 1, '另一通道的存量迁移不阻塞已预热通道');
+    finish(true); await p;
+  }
+  {
+    const V = fakeVault(); V._cache.default = 'fixture';
+    const B = boot({vault:V, seed:seeded()}); await tick();
+    B.router.setChannel('default', {baseUrl:ref.baseUrl+'/'});
+    a(B.router.getChannel('default').apiKey === 'fixture', '仅尾斜线变化保留通道配置');
+    B.router.setChannel('default', {baseUrl:'https://new.invalid/v1'});
+    a(!B.router.getChannel('default').apiKey, '仅改服务地址不沿用旧通道 Key');
+    B.router.setChannel('default', {apiKey:'@vault'});
+    a(!B.router.getChannel('default').apiKey, '孤立占位符不恢复已解除绑定的旧 Key');
+  }
+  {
+    const V = fakeVault(); V._cache.default = 'fixture';
+    const B = boot({vault:V, seed:seeded()}); await tick();
+    let emitted = 0;
+    B.WA.emit = () => { emitted++; };
+    B.WA.settingsBus.save = () => false;
+    let refused = false;
+    try { B.router.setChannel('default', {apiKey:'fixture-new'}); } catch (e) { refused = true; }
+    await tick();
+    a(refused && !emitted && !B.router.cfgStat().changes && V.peek('default') === 'fixture', '配置拒写时不覆盖仓、不广播保存成功');
+  }
+  for (const owner of ['default', 'inference']) {
+    const V = fakeVault(); let finish, sent = 0;
+    V.prime = () => new Promise(resolve => { finish = resolve; });
+    const B = boot({vault:V, seed:seeded(), fetch:async () => { sent++; }});
+    const first = [result(B.router.fetchModels('inference')), result(B.router.call('inference', []))];
+    const baseUrl = owner === 'default' ? 'https://new.invalid/v1' : ref.baseUrl;
+    B.router.setChannel(owner, {baseUrl, apiKey:'fixture-new', model:'m'});
+    finish({ok:true});
+    const errors = await Promise.all(first);
+    a(!sent && errors.every(e => e.kind === 'not-configured'),
+      '预热期间变更' + (owner === 'default' ? '地址' : '继承关系') + '不改投旧请求');
+  }
+  {
+    const V = fakeVault(); let release;
+    const writes = [], sent = [];
+    V.save = async (name, value) => {
+      writes.push(value);
+      if (writes.length === 1) await new Promise(resolve => { release = resolve; });
+      V._cache[name] = value; return true;
+    };
+    const B = boot({vault:V, seed:seeded({default:{...ref,apiKey:'fixture-old'}}), fetch:async (_, opts) => {
+      sent.push(opts.headers.Authorization); return {ok:true,json:async()=>({data:[]})};
+    }});
+    await tick();
+    B.router.setChannel('default', {apiKey:'fixture-new'});
+    const listing = B.router.fetchModels('default'); await tick();
+    a(writes.length === 1 && !sent.length, '同通道换 Key 等待正在执行的迁移，不抢写或抢发');
+    release(); await listing;
+    a(writes.length === 2 && sent.length === 1 && sent[0] === 'Bearer fixture-new', '同通道迁移结束后只发送新配置');
+  }
+  {
+    const V = fakeVault('save-fail'); V._cache.default = 'fixture-old';
+    let sent = 0;
+    const B = boot({vault:V, seed:seeded(), fetch:async () => { sent++; }});
+    await tick(); B.router.setChannel('default', {apiKey:'fixture-new'});
+    B.WA.settingsBus.save = () => ({ok:false});
+    const errors = await Promise.all([result(B.router.fetchModels('default')), result(B.router.call('inference', []))]);
+    a(!sent && !B.router.getChannel('default').apiKey && errors.every(e => e.kind === 'vault-not-ready'),
+      '写仓与回写配置均失败时，不使用旧缓存');
   }
   // ── 1. 负控 A：vault 不可用 ⇒ 全链旧明文（零行为变化）──
   {
@@ -208,7 +323,7 @@ const tick = function () { return new Promise(function (r) { setTimeout(r, 0); }
   const iSave = SRC.indexOf('saveCfg(cfg);', iSet);
   a(iSet > 0 && iSave > iSet, '8d setChannel 里「接走明文」在 saveCfg 之前（不是存完再改）');
   a(SRC.indexOf('try { vaultBoot(); } catch') > 0, '8e 装载尾部真的发起了 vaultBoot（不 await，失败收住）');
-  a(SRC.indexOf("e.kind = 'vault-not-ready'") > 0, '8f _callInner 里有 vault-not-ready 分支');
+  a(SRC.indexOf("e.kind = 'vault-not-ready'") > 0, '8f 请求检查有 vault-not-ready 错误分类');
 
   // ── 9. 前提钉住：api-vault 自己不写 localStorage ──
   const vaultSrc = fs.readFileSync(path.join(BASE, 'engines/api-vault.js'), 'utf8');

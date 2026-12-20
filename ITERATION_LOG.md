@@ -14872,3 +14872,10 @@ op01 裁定 · op02 钳制 · op03 票据 · op04 事实区间 · op05 波及面
 - 定向通过：production-load `--check`（794 项）；OPV29-Z5 55 项；双计划 43 项；投递 23 项；连接页 smoke；boot-report 60 项；channel-probe 8 项；S3-TP4 98 项；segment-extract 129 项；module-registry、module-cycle、export-contract。未启动全量回归或浏览器。
 - 旁支基线红项：dep-audit 报 `tools/api-connect-smoke.js` 的既有可选依赖 `fake-indexeddb` 未登记；OPV29-27 报 `plans/V29_LEDGER.json` 与 `tests/consumer-ledger.json` 仍为 2.669.0。OPV29-27 不是装载序判据，本轮未改版本台账。
 - 证据索引 910 条，过期 0。模块注册检查通过但仍报告 32 条结构提示；未升版。
+
+
+## R380 · 统一连接服务就绪判定（v2.670.0）
+- API vault 内部读取区分空记录与读取失败；`prime()` 汇报失败数，路由状态增加 `warming`，存储存在但打不开不再误报 `ready`。模型列表与生成共用 `channelForRequest`，按真实 Key 所属通道等待预热和写入；取消仅取消调用方等待。等待中地址或通道继承变化时拒绝旧请求，避免改投新配置。
+- 通道写入按通道串行，存量迁移只在保存明确成功后替换占位符；设置保存拒绝时不排入密钥仓、不广播。更换服务地址不复用旧 Key。连接页真实链路 smoke 增加存储不可用场景，测试锁新增就绪、超时、取消、并发迁移和配置竞态判据至 57 项。
+- R378 的拒绝码见证模拟宿主补上固定存档纪元，避免队列见证在入口前因缺少 `store.epoch()` 中断；原有队列断言保持不变。
+- 定向通过：API vault 57 项；连接 smoke；投递 23 项；channel probe 8 项；S3-TP2 76 项；settings-bus API gate；reject-code gate。证据索引 910 条，stale 0。未启动全量回归或浏览器，未升版。
