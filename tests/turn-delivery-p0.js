@@ -207,6 +207,113 @@ async function check(name, fn) {
     Object.assign(host,ctx);
     await host.eventSource.emit(host.eventTypes.CHAT_CHANGED);
   }
+  // A writes its prompt only after an async node resolves. Switching worlds must stop
+  // both the rest of the workflow and the interceptor's separate rendering step.
+  for (const mode of ['switch','return','reload','critical']) await check('before wait isolates old delivery: ' + mode, async () => {
+    seed();
+    let enter, release, tail = 0, rollback = 0;
+    const entered = new Promise(resolve => { enter = resolve; });
+    const gate = new Promise(resolve => { release = resolve; });
+    const add = (id,order,run,extra) => WA.workflow.register({id,chain:'before',order,run,...extra});
+    add('p0.pre',8.1,() => {},{rollback:() => { rollback++; }});
+    add('p0.wait',8.2,async ctx => {
+      ctx.injections.push({source:'连续性约束',content:'P0_ONLY_A'});
+      enter(); await gate;
+      if (mode === 'critical') throw Error('old fixture failure');
+    },{critical:true});
+    add('p0.tail',8.3,() => { tail++; });
+    const job = send();
+    try {
+      await Promise.race([entered,job.then(() => { throw Error('missing before gate'); })]);
+      if (mode === 'reload') WA.store.init();
+      else {
+        await switchTo(away);
+        if (mode === 'return') await switchTo(home);
+      }
+      const before = JSON.stringify(pending());
+      global.__extPromptLog = [];
+      release(); await job;
+      assert.deepEqual({writes:global.__extPromptLog.filter(r=>r.text).length,tail,rollback},{writes:0,tail:0,rollback:0});
+      assert.equal(JSON.stringify(pending()),before);
+    } finally {
+      release(); await job;
+      for (const id of ['p0.pre','p0.wait','p0.tail']) WA.workflow.unregister(id);
+      if (host.chatId !== home.chatId) await switchTo(home);
+    }
+    delivered(await send(true)); assert.equal(pending(),null);
+  });
+  await check('host rejection cache cannot replay a previous epoch with identical pending data', async () => {
+    seed(); const original = host.setExtensionPrompt;
+    WA.workflow.register({id:'p0.marker',chain:'before',order:8.1,run(ctx) {
+      ctx.injections.push({source:'连续性约束',content:'P0_OLD_SLOT'});
+    }});
+    try {
+      host.setExtensionPrompt = () => false;
+      await send();
+    } finally { host.setExtensionPrompt = original; WA.workflow.unregister('p0.marker'); }
+    const count = () => WA.workflow.stats(200).nodes.find(n => n.id === 'backstage.continuity').count;
+    const before = count();
+    WA.store.init();
+    assert.doesNotMatch(await send(true),/P0_OLD_SLOT/);
+    assert.equal(count(),before); assert.ok(pending());
+    delivered(await send());
+    assert.equal(pending(),null);
+  });
+  for (const point of ['slot','main']) await check('reload from inside host setter: ' + point, async () => {
+    seed(); const original = host.setExtensionPrompt;
+    try { host.setExtensionPrompt = () => false; await send(); }
+    finally { host.setExtensionPrompt = original; }
+    const before = JSON.stringify(pending());
+    let changed = false, writesAfter = 0;
+    host.setExtensionPrompt = (key,text,...rest) => {
+      if (changed && text) writesAfter++;
+      const result = original(key,text,...rest);
+      if (!changed && text && (point === 'main' ? key === 'WorldAxis' : key !== 'WorldAxis')) {
+        changed = true; WA.store.init();
+      }
+      return result;
+    };
+    try { await send(true); } finally { host.setExtensionPrompt = original; }
+    assert.ok(changed); assert.equal(writesAfter,0);
+    assert.equal(JSON.stringify(pending()),before);
+    delivered(await send()); assert.equal(pending(),null);
+  });
+  await check('uninject stops clearing slots when the host reloads the store', async () => {
+    WA.store.transact(d => { d.lastInjection = { injected:true, slots:{landed:['one','two']} }; });
+    const original = host.setExtensionPrompt;
+    const keys = [];
+    host.setExtensionPrompt = key => {
+      keys.push(key);
+      if (keys.length === 1) WA.store.init();
+    };
+    let result;
+    try { result = WA.render.uninject('interceptor'); }
+    finally { host.setExtensionPrompt = original; }
+    assert.deepEqual(keys,['one']); assert.equal(result.ok,false); assert.equal(result.reason,'stale');
+    assert.equal(WA.store.get().lastInjection.injected,true);
+  });
+  await check('new chat can retry same floor after an orphaned before batch drains', async () => {
+    await switchTo(away); seed(); await switchTo(home);
+    let during;
+    try {
+      await WA.store.batch(async () => {
+        await switchTo(away);
+        assert.equal(WA.store.batchStat().orphaned,true);
+        during = await send();
+      });
+      assert.equal(during,''); assert.ok(pending());
+      delivered(await send(true)); assert.equal(pending(),null);
+    } finally { await switchTo(home); }
+  });
+  await check('a current critical failure still rolls back in reverse order', async () => {
+    const rolled = [], chain = 'p0-guard';
+    for (const id of ['p0.first','p0.second','p0.stop']) WA.workflow.register({id,chain,order: id === 'p0.stop' ? 2 : 1,
+      run() { if (id === 'p0.stop') throw Error('current fixture'); }, critical:true, rollback() { rolled.push(id); }});
+    try {
+      await assert.rejects(WA.workflow.run(chain,{},() => true),/current fixture/);
+      assert.deepEqual(rolled,['p0.second','p0.first']);
+    } finally { for (const id of ['p0.first','p0.second','p0.stop']) WA.workflow.unregister(id); }
+  });
   for (const mode of ['switch','return','abort']) await check('worldbook wait: ' + mode + ' must not dispatch', async () => {
     const build = WA.worldbook.buildPromptSection, call = WA.apiRouter.call;
     let resume, requests = 0;

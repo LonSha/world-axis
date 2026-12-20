@@ -15,9 +15,13 @@
   let lastRoundSig = '';
   let lastPromptLens = null;
   let retryPrompt = null; // one round only: do not retain the whole chat or world state
-  function deliverPrompt(ctx) {
+  function promptSession() {
+    const chatId = WA.store?.chatId?.(), epoch = WA.store?.epoch?.();
+    return () => chatId === WA.store?.chatId?.() && epoch === WA.store?.epoch?.();
+  }
+  function deliverPrompt(ctx, isCurrent) {
     const pending = WA.store?.get()?.nextTurnInjection;
-    retryPrompt = pending ? { snapshot: JSON.stringify(pending), lens: promptLensKey(),
+    retryPrompt = pending ? { isCurrent, snapshot: JSON.stringify(pending), lens: promptLensKey(),
       injections: ctx.injections.slice(), continuityReceipt: ctx.continuityReceipt } : null;
     if (WA.render.applyInjections(ctx) !== false) retryPrompt = null;
   }
@@ -110,16 +114,25 @@
       }
     } catch (eAl) { WA.log('warn', '对齐读数失败（不影响生成）', eAl); }
     observeMessages();
+    // 旧批跨档后会回滚；不能借它为新聊天登记一次已经投递的轮次。
+    if (WA.store?.batchStat?.().orphaned) {
+      WA.log('warn', '切档前的写入批尚未退出，本次不投递世界提示');
+      return;
+    }
+    const isCurrent = promptSession();
     const sig = roundSig();
     if (sig === lastRoundSig) {
       const lens = promptLensKey();
+      // 原地重载不一定有 CHAT_CHANGED。同轮不能重跑世界，也不能重用旧档的提示。
+      if (retryPrompt && !retryPrompt.isCurrent()) retryPrompt = null;
       if (retryPrompt && retryPrompt.lens === lens && retryPrompt.snapshot === JSON.stringify(WA.store?.get()?.nextTurnInjection)) {
-        try { deliverPrompt({chat, type, injections: retryPrompt.injections, continuityReceipt: retryPrompt.continuityReceipt}); }
+        try { deliverPrompt({chat, type, injections: retryPrompt.injections, continuityReceipt: retryPrompt.continuityReceipt}, isCurrent); }
         catch (e) { WA.log('error', '重投提示词失败', e); }
       } else if (lastPromptLens !== null && lastPromptLens !== lens) {
         retryPrompt = null;
         // 同楼换镜头只重建提示，不再推进世界，也不重放旧视角的工作流注入。
         WA.render.uninject('pov-retry');
+        if (!isCurrent()) return;
         WA.render.applyInjections({ chat, type, injections: [] });
         lastPromptLens = lens;
       }
@@ -131,6 +144,7 @@
     // v0.1.31: 写合并——整轮（撤销回写+contextSize记账+before链+注入落地）只推进内存，轮末统一落盘一次
     const runRound = async () => {
     try { if (WA.render && WA.render.uninject) WA.render.uninject('interceptor'); } catch (e) { WA.log('warn', 'pre-uninject failed', e); }
+    if (!isCurrent()) return;
     const ctx = {
       type: type || 'normal',
       chat,
@@ -146,9 +160,14 @@
       //   「这一楼真正改了哪些键、改前是什么」。位置是硬约束：必须早于 before 链（链里就会推进
       //   世界），且**晚于** settleGuard 的跳过判定（被跳过的轮不该留下一笔空账）。
       try { if (WA.floorSettle) WA.floorSettle.beginRound('host-before'); } catch (e) { WA.log('warn', '楼层结算记账起点失败', e); }
-      await WA.workflow.run('before', ctx);
+      await WA.workflow.run('before', ctx, isCurrent);
     } catch (e) {
       WA.log('error', 'before链关键失败，本轮沿用上一份已确认世界状态', e);
+    }
+    // workflow 只管节点；拦截器自己还会写宿主提示，最后一个 await 后必须再核对。
+    if (!isCurrent()) {
+      WA.log('warn', '发送前会话已变化，丢弃旧轮提示');
+      return;
     }
     // v0.1.26: 取消短路——before 链节点（如一致性屏障）置 canceled 后，
     // 丢弃本轮全部注入并留日志；生成继续，只是世界状态不进 prompt
@@ -167,12 +186,14 @@
     // 注入统一落地（render/inject 节点也可是链条之一；这里兜底处理injections数组）
     try {
       if (WA.render?.applyInjections) {
-        deliverPrompt(ctx);
-        lastPromptLens = promptLensKey();
+        deliverPrompt(ctx, isCurrent);
+        if (isCurrent()) lastPromptLens = promptLensKey();
       }
     } catch (e) { WA.log('error', '注入落地失败', e); }
     }; // end runRound
     if (WA.store && WA.store.batch) await WA.store.batch(runRound); else await runRound();
+    // 跨纪元的批没有提交。解除本轮占位，允许用户在重载后的同一楼重新发起。
+    if (!isCurrent() && lastRoundSig === sig) { lastRoundSig = ''; retryPrompt = null; lastPromptLens = null; }
   };
 
   const interceptor = WA.interceptor = {

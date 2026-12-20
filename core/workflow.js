@@ -91,21 +91,25 @@
     },
 
     /** 顺序执行一条链；单节点失败不中断后续（除非 node.critical） */
-    async run(chain, ctx) {
+    async run(chain, ctx, isCurrent) {
       const tChain = clockWall();
       const executed = [];
       const trace142 = [];
       const list = this.list(chain).filter(n => n.enabled);
       WA.log('info', `工作流[${chain}] 执行 ${list.length} 个节点`);
       for (const node of list) {
+        // 调用方可把执行范围限定在原会话。跨档后连补偿也不能在新世界执行。
+        if (isCurrent && !isCurrent()) return executed;
         const t0 = clockWall();
         try {
           await node.run(ctx);
+          if (isCurrent && !isCurrent()) return executed;
           executed.push(node);
           recStat(node.id, clockWall() - t0, 'ok');
           trace142.push({ id: node.id, ms: clockWall() - t0, status: 'ok' });
           WA.log('info', `  ✓ ${node.label || node.id} (${clockWall() - t0}ms)`);
         } catch (e) {
+          if (isCurrent && !isCurrent()) return executed;
           recStat(node.id, clockWall() - t0, 'error');
           recFail(node.id, node.label, chain, (e && e.message) || e);   // v2.1.0: 失败原因入台账
           trace142.push({ id: node.id, ms: clockWall() - t0, status: 'error' });
@@ -113,6 +117,7 @@
           if (node.critical) {
             // 关键节点失败：逆序回滚已执行节点
             for (let i = executed.length - 1; i >= 0; i--) {
+              if (isCurrent && !isCurrent()) return executed;
               try { executed[i].rollback && await executed[i].rollback(ctx); } catch (re) { WA.log('warn', '回滚失败 ' + executed[i].id, re); }
             }
             throw e;

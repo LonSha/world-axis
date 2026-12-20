@@ -44,6 +44,10 @@
   //   —— 存了就等于把「本该看不见的那句话」写进内存账本，那正是遮罩要防的东西。
   const __emEcho = { enabled: false, reason: 'init', viewer: '', changed: 0, masked: 0, faults: 0, at: 0 };
 
+  function deliveryGuard() {
+    const chat = WA.store?.chatId?.(), epoch = WA.store?.epoch?.();
+    return () => chat === WA.store?.chatId?.() && epoch === WA.store?.epoch?.();
+  }
   function bdStorage() {
     try { return (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null; }
     catch (e) { return null; }
@@ -88,6 +92,7 @@
    *   于是玩家明明关了开关，正文还在被上一轮的账影响（本仓最贵的一类假绿）。
    */
   function bdClearLanded(c) {
+    const current = deliveryGuard();
     const keys = ['WorldAxis'];
     try {
       const li = (WA.store && typeof WA.store.get === 'function') ? (WA.store.get().lastInjection || null) : null;
@@ -98,7 +103,10 @@
       }
     } catch (e) { /* 无快照时只清主槽位（空操作是安全的） */ }
     let n = 0;
-    keys.forEach(function (k) { try { c.setExtensionPrompt(k, '', 1, 0, false); n++; } catch (e) {} });
+    for (const k of keys) {
+      if (!current()) break;
+      try { c.setExtensionPrompt(k, '', 1, 0, false); n++; } catch (e) {}
+    }
     return n;
   }
 
@@ -1699,6 +1707,8 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
     },
 
     applyInjections(ctx) {
+      // 宿主 setter 可同步触发切档。中途失效时，不向新档继续写槽、落主块或确认快照。
+      const currentDelivery = deliveryGuard();
       const c = (() => { try { return WA.mainWin.SillyTavern.getContext(); } catch (e) { return null; } })();
       if (!c || typeof c.setExtensionPrompt !== 'function') {
         WA.log('warn', '宿主无 setExtensionPrompt，保留未投递的下一轮内容');
@@ -2361,7 +2371,9 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       if (__bdMode === 'off') {
         // 构画的口径：关掉时**显式写空串清槽**，而不是「不调用」。上一轮真落地过的独立槽位
         //   不清就还在宿主里，玩家关掉了开关、正文却仍被上一轮的账影响。
+        if (!currentDelivery()) return false;
         __bdEcho.cleared = bdClearLanded(c);
+        if (!currentDelivery()) return false;
         if (WA.log) WA.log('info', '边界开关 off：本轮一条不投（抑制 ' + __bd.suppressed.length + ' 源，清槽 ' + __bdEcho.cleared + ' 个）');
       } else if (__bd.suppressed.length && WA.log) {
         WA.log('info', '边界开关 ' + __bdMode + '：投 ' + __bd.supplied.length + ' 源 / 抑 ' + __bd.suppressed.length
@@ -2521,8 +2533,10 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
         if (WA.injectChannel && routable.length) {
           const slots = WA.injectChannel.planSlots(routable);
           const slotRes = WA.injectChannel.applySlots(function (slotName, text, pos, depth, scan) {
+            if (!currentDelivery()) throw Error('stale delivery');
             if (c.setExtensionPrompt(slotName, text, pos, depth, scan) === false) throw Error('slot refused');
           }, slots);
+          if (!currentDelivery()) return false;
           slotResOut = slotRes;
           const applied = slotRes.applied;
           // v2.48.0（第三十三面）：**部分成功也是一次真实的落地**，必须逐项区分处理。
@@ -2648,7 +2662,10 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
       } catch (eES) { /* 登记失败不影响注入本身 */ }
       try {
         // 即使为空也要写入空串，清掉上一轮残留注入（swipe/重答场景关键）
-        if (c.setExtensionPrompt('WorldAxis', combined, 1, 0, false) === false) throw Error('main prompt refused');
+        if (!currentDelivery()) return false;
+        const accepted = c.setExtensionPrompt('WorldAxis', combined, 1, 0, false);
+        if (!currentDelivery()) return false;
+        if (accepted === false) throw Error('main prompt refused');
         // 送达成功之后才记这一行事实；失败由外层 catch 落日志（两处各记一遍 = 两个真源）
         __hostedSnap = { ok: true, key: 'WorldAxis', chars: combined.length, slotCount: slotCount };
         if (pendingSnapshot && WA.store.chatId() === pendingChat) {
@@ -2829,6 +2846,7 @@ wasChars: (function () { const it = items[f.id]; return it && typeof it.content 
         if (!c || !c.setExtensionPrompt) { const r = { ok: false, reason: 'no-host' }; recordUninject(trigger, r); return r; }
         const li = (WA.store && WA.store.get) ? (WA.store.get().lastInjection || null) : null;
         if (!li) { const r = { ok: false, reason: 'no-snapshot' }; recordUninject(trigger, r); return r; }
+        const current = deliveryGuard();
         const cleared = [];
         // v2.48.0: 清理依据改为「**真落地**的键位」优先。只清计划里的键位会在两种情况下出错：
         //   · 部分失败轮：快照此前根本不存（slots=null）⇒ 真落地的槽位被漏清，残值持续注入；
@@ -2837,8 +2855,11 @@ wasChars: (function () { const it = items[f.id]; return it && typeof it.content 
         const plannedKeys = (li.slots && Array.isArray(li.slots.keys)) ? li.slots.keys.slice() : [];
         const slotKeys = [];
         (landedKeys || plannedKeys).forEach(function (k) { if (slotKeys.indexOf(k) < 0) slotKeys.push(k); });
-        slotKeys.forEach(function (k) { try { c.setExtensionPrompt(k, '', 1, 0, false); cleared.push(k); } catch (e) {} });
-        try { c.setExtensionPrompt('WorldAxis', '', 1, 0, false); cleared.push('WorldAxis'); } catch (e) {}
+        for (const k of [...slotKeys, 'WorldAxis']) {
+          try { c.setExtensionPrompt(k, '', 1, 0, false); cleared.push(k); } catch (e) {}
+          // 已切档就不能继续清新档的主槽，也不能在新档写旧撤销台账。
+          if (!current()) return { ok: false, reason: 'stale', cleared };
+        }
         if (WA.injectInspector && WA.injectInspector.markRegistered) WA.injectInspector.markRegistered(0);
         // v0.1.29: 撤销状态回写快照——槽位已清空但证据保留（幂等重放依赖 keys），
         // 诊断读到这里不应再把上一轮注入当作「仍在生效」的活证据
