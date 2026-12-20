@@ -11,7 +11,7 @@ function verAtLeast(v, floor) {
   if (!m) return false;
   return Number(m[1]) >= floor;
 }
-// v2.84.0: keep destructive regression inside an independent candidate tree.
+if (require.main !== module) return; // 审计器加载入口时不能递归启动隔离回归。
 const __isolatedRunner = require('./isolated-runner.js');
 if (!__isolatedRunner.isWorker(require('path').join(__dirname, '..'))) {
   __isolatedRunner.launch(require('path').join(__dirname, '..'),
@@ -1309,7 +1309,7 @@ for (const rel of LOAD) {
   catch (e) { console.log('加载失败 ' + rel + ': ' + e.message); process.exit(1); }
 }
 const WA = global.WorldAxis;
-// v0.1.16: index.js loadScript not in vm chain; extract impl from source for assertions
+if (__sectionProgress) __sectionProgress.start('index.js / loadScript 入口预检', pass, fail, failures);
 const _idxSrc = fs.readFileSync(path.join(BASE, 'index.js'), 'utf8');
 const _i1 = _idxSrc.indexOf('function loadScriptOnce(');
 const _i2 = _idxSrc.indexOf('function loadScript(', _i1);
@@ -17469,8 +17469,8 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
    //   必须**显式**关掉最后一节：section() 是「开新节时关上一节」的边界式接口，
    //   最后一节跑完后没有任何人再调用它，于是那一节的痕迹会活到汇总之后
    //   （实测 r8：收尾审计报出 9 个 UI 面命名空间仍残留，正是最后一节装载 UI 留下的）。
-   __ctxGuard.close('（收尾）最后一节之后');
-   if (__sectionProgress) __sectionProgress.complete(pass, fail, failures);
+   __ctxGuard.close('v2.84.0 隔离审计之前');
+   // 此处只清理测试上下文；进度日志必须等实际末节执行完毕再结算。
    // ── v2.84.0 A1：测试上下文隔离必须**真回收过东西**，不能只是接线在场 ──
    //   与孤儿锁同纪律：一段"每个 section 都调一次"的代码，如果差值恒空（从没回收过任何东西），
    //   它在整套回归里的行为与不存在完全相同。故此处两向自证：
@@ -24816,7 +24816,7 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runScript('./ui-host-contract-v2670.js');
   }
-  // ── 汇总 ──
+  if (__sectionProgress) __sectionProgress.complete(pass, fail, failures);
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');
   console.log('  ⏱ 超 60s 的节：' + __slowSec119 + ' 个');
   console.log('\n══════════════════════');
@@ -24850,8 +24850,7 @@ await runScript('./story-window-evidence-v2518.js');
   //   抽出去还有一条更硬的理由：**这两条判据没法用「真跑一次 run.js」来验** ——
   //   现场实测 900s 超时，根因是裸语句节的节体在提前返回时仍然全跑（不给选区与给空选区
   //   耗时几乎相同）。抽成纯函数后，门禁用真返回驱动三态即可，毫秒级。
-  const __layerOut = require('../tools/test-layers.js')
-    .buildOutcome(__layerSel, __layerRan, __layerRefused);
+  const __layerOut = require('../tools/test-layers.js').buildOutcome(__layerSel, __layerRan, __layerRefused);
   if (__layerOut.refuseLine) {
     console.log('✗ 拒绝收尾：' + (__layerOut.kind === 'empty'
       ? '选区没有命中任何可独立运行的节（' + __layerSel.join(' | ') + '）'

@@ -6,7 +6,7 @@ const BASE = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 function a(ok, label) { if (ok) pass++; else { fail++; console.error('FAIL ' + label); } }
 function source(rel) { return fs.readFileSync(path.join(BASE, rel), 'utf8'); }
-const panel = source('ui/panel.js');
+const panel = require('./panel-source').panelSource();
 const people = source('ui/pages/people-page.js');
 const table = source('engines/tool-diag-tables.js');
 const ledger = JSON.parse(source('tests/ns-consumer-ledger.json'));
@@ -37,7 +37,7 @@ function context(extra) {
   return { ctx, WA };
 }
 a(context().ctx.esc(String.fromCharCode(34) + '<&') === String.fromCharCode(38) + 'quot;&lt;&amp;', 'fixture escapes attribute quotes');
-const memFn = panel.slice(panel.indexOf('function renderMemory()'), panel.indexOf('function renderEnemies()'));
+const memFn = require('./panel-source').rendererBody(panel, 'function renderMemory()');
 function renderMemoryWith(api) {
   const { ctx } = context({
     memoryEntropy: api, store: { get: () => ({ memory: {}, chronicle: [] }) }, memory: { stats: () => null },

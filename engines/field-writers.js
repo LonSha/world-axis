@@ -15,13 +15,13 @@
  *      不许静默通过（那正是本项要治的病）。
  *
  * 【实测依据】2026-11-05 静态扫描（写形态：`d.X =` / `d.X[k] =` / `d.X.push|splice|unshift|sort|forEach(`，
- *   `d`/`draft`/`root`/`doc`/`state` 五种事务形参名）：
- *     worldFacts 6 台（2026-11-16 增补 core/evict.js 收缩式清理） · people 12 台 · evolution 9 台 · customLax 3 台 · economy 3 台
+ *   `d`/`draft`/`root`/`doc`/`state`，R388 增补 `tx` 并剥离注释和字面量）：
+ *     worldFacts 6 台（2026-11-16 增补 core/evict.js 收缩式清理） · people 12 台 · evolution 10 台 · customLax 3 台 · economy 3 台
  *
  * 【v2.610.0（R285 WRA-1）复扫 —— 交付上一版的读数与现场对不上，本轮一并跟位】
- *   口径：产品面 624 个文件（`tests/product-files.js`），筛三种写形态（整块赋值 / 索引下标赋值 / 集合写）。
+ *   口径：产品面全部文件（`tests/product-files.js`），筛三种写形态（整块赋值 / 索引下标赋值 / 集合写）。
  *   冻结读数（`COVERAGE`，由 `tests/write-authority-v2610.js` 双向对账）：
- *     骨架顶层键 239 个 → 多写者 27 个 → 其中**吃掉现值**的 9 个 → 本表声明 11 个（含 1 条历史声明 customLax）→ 冻结基线 16 个（合计 48 个写者站点）。
+ *     骨架顶层键 302 个 → 多写者 26 个 → 其中**吃掉现值**的 9 个 → 本表声明 11 个（含 1 条历史声明 customLax）→ 冻结基线 15 个（合计 46 个写者站点）。
  *   何谓「吃掉现值」（本轮确定的判据，可复算）：
  *     整块赋值且**右值不引用本字段当前值**，且不是建行守卫（`if (!d.X)` / `if (d.X === undefined)`）。
  *     三个差别很大：`d.X = d.X || {}`、`d.X = (d.X && ...) ? d.X : ...`、`if (!d.X) d.X = {}`
@@ -95,6 +95,7 @@
         { file: 'engines/editor-events.js', mode: 'merge' },
         { file: 'engines/editor-faction.js', mode: 'merge' },
         { file: 'engines/entities.js', mode: 'merge' },
+        { file: 'engines/digest.js', mode: 'merge' },
         { file: 'engines/evolution.js', mode: 'merge' },
         { file: 'engines/horizon.js', mode: 'merge' },
         { file: 'engines/playable-blueprint.js', mode: 'overwrite' },
@@ -103,7 +104,7 @@
         { file: 'engines/world-seed.js', mode: 'overwrite' }
       ],
       conflict: 'declared',
-      note: '**\u5df2\u767b\u8bb0\u7684\u5f85\u6cbb\u7406\u9879**\uff1a9 \u4e2a\u5199\u8005\u91cc 4 \u4e2a\u662f\u8986\u76d6\u578b\uff0c\u540c\u6837\u5168\u662f\u5f00\u5c40/\u5bfc\u5165\u9762\u3002evolution \u672c\u4f53\u53ea\u505a merge\uff0c\u8d23\u4efb\u5728\u5b83\uff1b\u4f46\u8986\u76d6\u578b\u9762\u5fc5\u987b\u4e32\u884c\u3002' },
+      note: '**\u5df2\u767b\u8bb0\u7684\u5f85\u6cbb\u7406\u9879**\uff1a10 \u4e2a\u5199\u8005\u91cc 4 \u4e2a\u662f\u8986\u76d6\u578b\uff0c\u540c\u6837\u5168\u662f\u5f00\u5c40/\u5bfc\u5165\u9762\u3002evolution \u672c\u4f53\u53ea\u505a merge\uff0c\u8d23\u4efb\u5728\u5b83\uff1b\u4f46\u8986\u76d6\u578b\u9762\u5fc5\u987b\u4e32\u884c\u3002' },
     { field: 'customLax', owner: 'engines/custom-lax.js',
       writers: [
         { file: 'engines/action-desk.js', mode: 'merge' },
@@ -128,6 +129,7 @@
       writers: [
         { file: 'engines/backstage.js', mode: 'merge' },
         { file: 'engines/hearsay-ledger.js', mode: 'append' },
+        { file: 'engines/horizon.js', mode: 'merge' },
         { file: 'engines/inline-tags.js', mode: 'append' },
         { file: 'engines/interlude.js', mode: 'append' },
         { file: 'engines/letter-post.js', mode: 'append' },
@@ -139,7 +141,7 @@
         { file: 'engines/world-seed.js', mode: 'overwrite' }
       ],
       conflict: 'declared',
-      note: '编年账（世界史的唯一时间轴）。九个写者只追加，backstage 另做 200 条截断（收缩式清理，按 merge 计）；真正危险的是 world-blueprint 与 world-seed 两个**开局构建面**把历史整块清空。两者同一回合都跑，先跑的整段历史会被后跑的吃掉，而局面看上去依旧「正常」——与 people/evolution 已登记的是同一种病。治理方向：开局构建串行化（只许一个构建面执行清空）。' },
+      note: '编年账（世界史的唯一时间轴）。八个写者只追加，horizon 与 backstage 另做 200 条截断（收缩式清理，按 merge 计）；真正危险的是 world-blueprint 与 world-seed 两个**开局构建面**把历史整块清空。两者同一回合都跑，先跑的整段历史会被后跑的吃掉，而局面看上去依旧「正常」——与 people/evolution 已登记的是同一种病。治理方向：开局构建串行化（只许一个构建面执行清空）。' },
     { field: 'currents', owner: 'engines/backstage.js',
       writers: [
         { file: 'engines/backstage.js', mode: 'merge' },
@@ -169,11 +171,10 @@
     { field: 'nextTurnInjection', owner: 'engines/backstage.js',
       writers: [
         { file: 'engines/backstage.js', mode: 'overwrite' },
-        { file: 'render/inject.js', mode: 'overwrite' }
+        { file: 'engines/horizon.js', mode: 'merge' }
       ],
-      conflict: 'declared',
-      note: '一次性传送带：backstage 每轮整块写，注入面读完即置 null。写在前、读后清，按回合串行；**同一回合内并发即丢**（后写的覆盖前写的）。本字段也是 render/ 目录唯一的写盘点，故在此点名——读面写盘不是错，没有账才是错。' },
-
+      conflict: 'none',
+      note: 'backstage 发布整块候选，宿主接受后由 backstage 核对存档与快照再确认消费；horizon 合并近端事件。render/inject 只读取和请求确认，不直接写入。' },
     { field: 'schemaVersion', owner: 'engines/checkpoints.js',
       writers: [
         { file: 'engines/checkpoints.js', mode: 'overwrite' },
@@ -212,19 +213,19 @@
    * `tests/write-authority-v2610.js` 双向对账（数字对不上就红）。
    *
    * 为什么要有它：本表从 v2.300.0 起只声明 5 个字段，而读面看到的「共 N 个字段」
-   * 长得就像「写权面已经齐了」。真实覆盖面是：骨架顶层键 209 个里 **27 个**是多写者，
-   * 本表声明 10 个，另 17 个已量过、现场 0 个整块替换站点（全部是建行守卫或局部字段写）。
+   * 长得就像「写权面已经齐了」。真实覆盖面是：骨架顶层键 302 个里 **26 个**是多写者，
+   * 本表声明 11 个，另 15 个已量过、现场 0 个整块替换站点（全部是建行守卫或局部字段写）。
    * 本字段不改判据（表内字段仍是唯一被双向对账的），只把**没覆盖的那部分**也说出口 ——
    * 一个读数如果只说自己覆盖了什么，它就是在替「没覆盖」行骗。
    */
   const COVERAGE = {
     at: 'v2.610.0',
     topKeys: 302,        // Object.keys(store.get())（现场真源，v2.653.1 全量回归现场复算：286 → 302，+16 是 V37/V38 各批新登记的顶层键 —— 先取读数、再跟常量，不是放宽判据）。注：tests/field-liveness-ledger.json 的 schemaTopKeys 单独跟位（见该文件 v2.624.0 批注）
-    multiWriter: 27,     // 其中写者 >= 2 个的字段（产品面 624 个文件静态扫描）
+    multiWriter: 26,     // 其中写者 >= 2 个的字段（含 tx，排除注释和字符串）
     eatFields: 9,        // 其中含「吃掉现值」整块赋值站点的（= 必须进表的集合）
-    declared: 11,        // 本表声明数（8 个吃掉型 + economy + customLax历史声明 + schemaVersion）
-    deferred: 16,        // 已量过、永不声明：27 - 11，现场 0 个吃掉型站点
-    deferredSites: 48,   // 上面 16 个字段的写者总数（此数一动即红：新增写者得先回来看看是不是吃掉型）
+    declared: 11,        // 本表声明数（9 个吃掉型及其余已登记字段）
+    deferred: 15,        // 已量过、暂未声明：26 - 11，现场 0 个吃掉型站点
+    deferredSites: 46,   // 上面 15 个字段的写者总数（此数一动即红：新增写者得先回来看看是不是吃掉型）
     rule: '含「吃掉现值」整块赋值站点的多写者字段必须进表；其余冻结为基线，写者总数一动即红'
   };
   function stat() {

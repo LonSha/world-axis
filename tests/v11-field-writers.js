@@ -47,12 +47,12 @@ function liveWriters() {
   const out = {}; FIELDS.forEach(function (f) { out[f] = []; });
   pf.productFiles(BASE).forEach(function (rel) {
     if (SKIP.some(function (s) { return rel.indexOf(s) === 0; })) return;
-    let src; try { src = fs.readFileSync(path.join(BASE, rel), 'utf8'); } catch (e) { return; }
+    let src; try { src = require('./strip-literals').stripLiterals(fs.readFileSync(path.join(BASE, rel), 'utf8')); } catch (e) { return; }
     FIELDS.forEach(function (k) {
       const pats = [
-        new RegExp('\\b(?:d|draft|root|doc|state)\\.' + k + '\\s*=[^=]', 'g'),
-        new RegExp('\\b(?:d|draft|root|doc|state)\\.' + k + '\\s*\\[[^\\]]*\\]\\s*=[^=]', 'g'),
-        new RegExp('\\b(?:d|draft|root|doc|state)\\.' + k + '\\.(?:push|splice|unshift|sort|forEach)\\(', 'g')
+        new RegExp('\\b(?:d|draft|root|doc|state|tx)\\.' + k + '\\s*=[^=]', 'g'),
+        new RegExp('\\b(?:d|draft|root|doc|state|tx)\\.' + k + '\\s*\\[[^\\]]*\\]\\s*=[^=]', 'g'),
+        new RegExp('\\b(?:d|draft|root|doc|state|tx)\\.' + k + '\\.(?:push|splice|unshift|sort|forEach)\\(', 'g')
       ];
       let n = 0; pats.forEach(function (re) { const m = src.match(re); if (m) n += m.length; });
       if (n > 0) out[k].push(rel);
@@ -174,7 +174,8 @@ function runNegative(a) {
   const A_DECL = "conflict: 'declared',";
   const n2 = src.split(A_DECL).length - 1;
   // v2.610.0（R285 WRA-1）：从 2 跟到 7（people / evolution / chronicle / currents / echoes / worldPulse / nextTurnInjection）。
-  a(n2 === 7, 'v11fw: [N0b] declared 标记在真源码中恰中 7 次（实 ' + n2 + '）');
+  // R388 下一轮投递只有 backstage 覆盖，horizon 为合并。
+  a(n2 === 6, 'v11fw: [N0b] declared 标记在真源码中恰中 6 次（实 ' + n2 + '）');
 
   // N1：加一个现场不存在的写者 ⇒ W2 现形
   {

@@ -42,7 +42,7 @@ function stub(state, faults) {
 }
 const STATES = ['no-session', 'no-facts', 'fault', 'off', 'live'];
 function runAll(a) {
-  const src = fs.readFileSync(PANEL, 'utf8');
+  const src = require('./panel-source').panelSource();
   a(src.indexOf('WA.render.snapshotState') >= 0, 'v11vac: [V1] 看板真读 render.snapshotState（状态单一真源）');
   const out = {};
   STATES.forEach(function (st) { out[st] = render(src, stub(st)); });
@@ -78,7 +78,7 @@ function runAll(a) {
   a(before === JSON.stringify(W.store.get()), 'v11vac: [V6] 纯只读（渲染前后 store 深比较相等）');
 }
 function runNegative(a) {
-  const src = fs.readFileSync(PANEL, 'utf8');
+  const src = require('./panel-source').panelSource();
   // N1 把 no-facts 文案改成与 no-session 相同 ⇒ V2 必须判红
   const broken = src.replace("'no-facts': '开了但没事实：在「手动操作」（🎛）录目标/日程/羁绊/名册，或去「模型上下文」看六源开关'",
     "'no-facts': '没开局：去开局页（🌱）一键立骨架，或在「手动操作」里喂第一批事实'");

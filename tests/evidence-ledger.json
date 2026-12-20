@@ -4195,7 +4195,7 @@
     },
     {
       "file": "tests/isolated-runner-lock.js",
-      "sha": "45bbe4c368bc",
+      "sha": "a098c4dc3871",
       "version": null,
       "versionSource": null,
       "fileAnchor": null,
@@ -6013,7 +6013,7 @@
     },
     {
       "file": "tests/opv29-z1-05-v2529.js",
-      "sha": "8ed2abe86f3e",
+      "sha": "6898c38d0581",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -6047,7 +6047,7 @@
     },
     {
       "file": "tests/opv29-z1-07-v2529.js",
-      "sha": "15365e72846d",
+      "sha": "64edbcb520b9",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -6064,7 +6064,7 @@
     },
     {
       "file": "tests/opv29-z1-08-v2529.js",
-      "sha": "9fd17cbc5ac2",
+      "sha": "6acdc0f2ec8b",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -6081,7 +6081,7 @@
     },
     {
       "file": "tests/opv29-z1-09-v2529.js",
-      "sha": "3c081bfc26ff",
+      "sha": "c2740bd9aa43",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -6117,7 +6117,7 @@
     },
     {
       "file": "tests/opv29-z1-11-v2529.js",
-      "sha": "63f3a2966b55",
+      "sha": "346897e5183a",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -6434,7 +6434,7 @@
     },
     {
       "file": "tests/opv29-z6-13-v2529.js",
-      "sha": "49a004a68594",
+      "sha": "53d11c77f55f",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2529",
@@ -6667,7 +6667,7 @@
     },
     {
       "file": "tests/opv32-r1-memory-timeline-v2537.js",
-      "sha": "4cfa90264878",
+      "sha": "f32ef2e1d349",
       "version": "2.537.0",
       "versionSource": "title",
       "fileAnchor": "2537",
@@ -6737,7 +6737,7 @@
     },
     {
       "file": "tests/orphan-engine-adjudication-v2550.js",
-      "sha": "8902c7872318",
+      "sha": "f1ad3f254284",
       "version": "2.550.0",
       "versionSource": "title",
       "fileAnchor": "2550",
@@ -8153,7 +8153,7 @@
     },
     {
       "file": "tests/reconcile-v40-v2654.js",
-      "sha": "50510e0a6b0a",
+      "sha": "09fde7b9d1c2",
       "version": "2.654.0",
       "versionSource": "head",
       "fileAnchor": "2654",
@@ -8380,7 +8380,7 @@
     },
     {
       "file": "tests/reject-recovery-lock-v2192.js",
-      "sha": "8f777f90992f",
+      "sha": "5c104e2adb42",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2192",
@@ -11341,7 +11341,7 @@
     },
     {
       "file": "tests/section-mem-v2666.js",
-      "sha": "cbfeb1b4b7b1",
+      "sha": "2094711afbf3",
       "version": "2.665.0",
       "versionSource": "title",
       "fileAnchor": "2666",
@@ -11409,7 +11409,7 @@
     },
     {
       "file": "tests/segment-extract-v2400.js",
-      "sha": "9557758ae5e0",
+      "sha": "78e318ef8183",
       "version": "2.400.0",
       "versionSource": "head",
       "fileAnchor": "2400",
@@ -11488,7 +11488,7 @@
     },
     {
       "file": "tests/settings-audit-v2400.js",
-      "sha": "f0693bdabdae",
+      "sha": "98b1b6a4c38b",
       "version": "2.400.0",
       "versionSource": "title",
       "fileAnchor": "2400",
@@ -12277,7 +12277,7 @@
     },
     {
       "file": "tests/story-export-wire-v2542.js",
-      "sha": "bd36f8fd7a69",
+      "sha": "ef87b04b423c",
       "version": "2.542.23",
       "versionSource": "title",
       "fileAnchor": "2542",
@@ -12369,7 +12369,8 @@
       "wired": null,
       "consumedBy": [
         "tests/v11-push-api-coverage.js",
-        "tests/v11-push-api-registry.js"
+        "tests/v11-push-api-registry.js",
+        "tests/write-authority-v2610.js"
       ],
       "env": "headless-script",
       "runnable": false,
@@ -13808,7 +13809,7 @@
     },
     {
       "file": "tests/v10-r3-persist-hosted.js",
-      "sha": "eea0320a83f9",
+      "sha": "7cae5115eac3",
       "version": "2.295.0",
       "versionSource": "head",
       "fileAnchor": null,
@@ -13842,7 +13843,7 @@
     },
     {
       "file": "tests/v10-ui-pills.js",
-      "sha": "241e53dd4263",
+      "sha": "61918276953e",
       "version": "2.295.0",
       "versionSource": "head",
       "fileAnchor": null,
@@ -13876,7 +13877,7 @@
     },
     {
       "file": "tests/v11-field-writers.js",
-      "sha": "5455a1c6e9c1",
+      "sha": "647ec489c0b0",
       "version": "2.300.0",
       "versionSource": "title",
       "fileAnchor": null,
@@ -13896,7 +13897,7 @@
     },
     {
       "file": "tests/v11-fold-witness.js",
-      "sha": "69b978915cfb",
+      "sha": "ff7c574026c1",
       "version": null,
       "versionSource": null,
       "fileAnchor": null,
@@ -13956,7 +13957,7 @@
     },
     {
       "file": "tests/v11-master-matrix.js",
-      "sha": "e3df0eef7a5c",
+      "sha": "8a39fd7c70fb",
       "version": null,
       "versionSource": null,
       "fileAnchor": null,
@@ -14116,7 +14117,7 @@
     },
     {
       "file": "tests/v11-vacuum-board.js",
-      "sha": "0ee5e4da5ce3",
+      "sha": "5e6d60c7e479",
       "version": null,
       "versionSource": null,
       "fileAnchor": null,
@@ -14635,7 +14636,7 @@
     },
     {
       "file": "tests/v37-op13-v2648.js",
-      "sha": "a5da52af7709",
+      "sha": "8d1f4bc182b5",
       "version": "2.648.0",
       "versionSource": "title",
       "fileAnchor": "2648",
@@ -15111,7 +15112,7 @@
     },
     {
       "file": "tests/v38-op06-v2651.js",
-      "sha": "f14b2c4aa285",
+      "sha": "9e884cecd871",
       "version": "2.651.0",
       "versionSource": "title",
       "fileAnchor": "2651",
@@ -15655,7 +15656,7 @@
     },
     {
       "file": "tests/v39-opv01-03-v2653.js",
-      "sha": "40068999f32c",
+      "sha": "3470ed8a81d6",
       "version": null,
       "versionSource": null,
       "fileAnchor": "2653",
@@ -17466,7 +17467,7 @@
     },
     {
       "file": "tests/write-authority-v2610.js",
-      "sha": "136589f92ae2",
+      "sha": "8a35e4bb796e",
       "version": "2.610.0",
       "versionSource": "title",
       "fileAnchor": "2610",

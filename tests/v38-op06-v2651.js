@@ -24,7 +24,7 @@ let pass = 0, fail = 0;
 function a(cond, msg) { if (cond) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg); } }
 
 const PANEL_P = 'ui/panel.js';
-const SRC = fs.readFileSync(path.join(BASE, PANEL_P), 'utf8');
+const SRC = require('./panel-source').panelSource();
 console.log('=== v38-op06-v2651: OPV38-06 传闻来路（找得到） ===');
 
 function sliceFrom(startMark, endMark) {

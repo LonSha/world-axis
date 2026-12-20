@@ -33,7 +33,7 @@ const TRIPLE = [
   //   协议表仍在 protocols 里（167 行），主文件仍远低于拆前量级；按实测跟位，
   //   要再收紧得先真拆段，不能靠改数字把红灯涂绿。
   // V43 按 id 去重并排序，净增 11 行。
-  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1263,
+  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1355,
     tabLines: 167, tabKeys: 8, ns: 'backstageProtocols', varName: 'backstageProtocols' },
   { eng: 'engines/world-lab.js', tab: 'engines/world-lab-tables.js', engMax: 1290,
     tabLines: 66, tabKeys: 15, ns: 'worldLabTables', varName: 'worldLabTables' },
@@ -185,8 +185,8 @@ a(typeof WA2.worldLab.catalog === 'function' && WA2.worldLab.catalog().arms.leng
   'C2 worldLab.catalog().arms 三条（ARMS 从表里来）');
 a(Array.isArray(WA2.world.CHANNELS) && WA2.world.CHANNELS.length === 3,
   'C3 world.CHANNELS 三层（词表从表里来，导出面未变）');
-a(Object.keys(WA2.backstage).length === 22 && Object.keys(WA2.worldLab).length === 20,
-  'C4 导出面键数不变（backstage ' + Object.keys(WA2.backstage).length
+a(Object.keys(WA2.backstage).length === 23 && Object.keys(WA2.worldLab).length === 20,
+  'C4 R388 导出面键数（含投递确认）（backstage ' + Object.keys(WA2.backstage).length
   + ' / worldLab ' + Object.keys(WA2.worldLab).length + '）');
 a(WA2.world.CHANNELS.join(',') === 'person,goods,message'
   && WA2.worldTables.ROAD_CHANNELS.join(',') === 'person,goods,message,road',

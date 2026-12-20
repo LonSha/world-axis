@@ -124,15 +124,15 @@ function runA() {
 //   叙事消费点与营销层的拒收面），docs/ERROR_CODES.md 见证档同步 1177。
 //   覆盖率仍是 **87.7%**（1646 / 1876），与达标线严格相等 —— 本轮给 threw 补 -thrown、给 closed 补 archived
 //   两条同族后缀（裸码里 contrast-thrown / archived 一直落空），把分子拉了回来，不是把线降下去。
-a(base.json.scanned === 2184, 'A2 扫描面 = 2184（reject-code-gate.scan 命中数；v2.655.0（V41 §1）跟位 2160 → 2161：边界开关写入口的非法档位拒收码 bad-mode 落地；v2.654.0（R248 收口）跟位 2024 → 2160：V40 双计划 36 项交付带来的 53 条新内联码 + 拆名/补登记的既有码）', String(base.json.scanned));
+  a(base.json.scanned === 2193, 'A2 扫描面 = 2193（R388）', String(base.json.scanned));
   a(base.json.dead === 59, 'A3 死表 = 59（reject-v2780.DEAD 键数；v2.654.0 跟位 54 → 59：V37/V39 各批入表的死码补齐，同时摘掉 no-budget —— 它自 EXV39-13 起有见证，不许占死表）', String(base.json.dead));
-  a(base.json.total === 2125, 'A4 在用码 = 2125 = 扫描面 − 死表（2184 − 59；v2.655.0 跟位 2101 → 2102，同 A2 同因）', String(base.json.total));
+  a(base.json.total === 2134, 'A4 在用码（2193 − 59） = 2134（R388）', String(base.json.total));
   a(base.json.base === 948, 'A5 基线表 = 948 条（ledger.base 数组长度；v2.654.0 跟位 948 → 944：V40 期间三条存量码接上见证，退回见证档）', String(base.json.base));
   //   R338：1512 → **1513**。分母也从 1734 涨到 1735（同 A4 的 +1 在用码），
   //   于是 1513 / 1735 = 87.2% 与达标线**仍严格相等** —— 抬线不降线这条没被顺手放宽。
-  a(base.json.covered === 1646, 'A6 有玩家话 = 1646 条（v2.654.0 跟位 1513 → 1629；分母 1735 → 1860，分母涨得比分子快，见 A8）', String(base.json.covered));
-  a(base.json.uncovered === 230, 'A7 裸码 = 230 条（必须点名，不许只报百分比；v2.655.0 跟位 231 → 229：两枚码接上簇命中，裸码面缩小）', String(base.json.uncovered));
-  a(base.json.percent === 87.7, 'A8 覆盖率 = 87.7%（v2.655.0 跟位：1629 / 1858 = 87.7%，分母掉 2、分子不动，抬线不降线）', String(base.json.percent));
+  a(base.json.covered === 1653, 'A6 有玩家话 = 1653（R388）', String(base.json.covered));
+  a(base.json.uncovered === 232, 'A7 裸码 = 232（R388）', String(base.json.uncovered));
+  a(base.json.percent === 87.7, 'A8 覆盖率（1653 / 1885，百分数保留一位） = 87.7（R388）', String(base.json.percent));
   a(base.json.baselinePercent === base.json.percent, 'A9 达标线 ≡ 实测覆盖率（冻结基线与现场同值）',
     String(base.json.baselinePercent) + ' vs ' + String(base.json.percent));
   a(Array.isArray(base.json.crossBad) && base.json.crossBad.length === 0, 'A10 交叉核对零失配', JSON.stringify(base.json.crossBad));

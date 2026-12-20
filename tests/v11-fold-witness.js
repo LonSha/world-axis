@@ -42,7 +42,7 @@ function run(WA) {
 }
 function runAll(a) {
   const src = fs.readFileSync(INJECT, 'utf8');
-  const panel = fs.readFileSync(PANEL, 'utf8');
+  const panel = require('./panel-source').panelSource();
   a(src.split(ANCHOR).length - 1 === 1, 'witness A1: 见证落点恰 1 处');
   const r = run(gate.fresh().WA);
   const b = r.li && r.li.budget;

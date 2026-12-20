@@ -33,7 +33,7 @@ console.log('=== v37-op13-v2648: OPV37-13 全局搜索 ===');
 a(JS.indexOf('data-wj="findall"') >= 0, 'A1: 手札顶部有「搜全部页面」输入（data-wj="findall"）');
 a(cnt(JS, 'data-wj="findall"') === 1, 'A1b: 只有一个这样的入口（不散装两处）');
 a(JS.indexOf('function searchAll(') >= 0 && JS.indexOf('function searchHtml(') >= 0, 'A2: 搜索与结果渲染各是一个函数');
-a(JS.indexOf('PAGES[t.id](s)') >= 0 && JS.indexOf('TABS.forEach(function (t) {') >= 0,
+a(JS.indexOf('html = pageWithV43(t.id, s)') >= 0 && JS.indexOf('let h = PAGES[id](s)') >= 0 && JS.indexOf('TABS.forEach(function (t) {') >= 0,
   'A3: 搜的是**每一页的渲染产物**（遍历 PAGES 逐个渲染），不是另造一份索引');
 a(JS.indexOf('function stripText(') >= 0 && JS.indexOf('stripText(html)') >= 0, 'A4: 把 HTML 剥成可见文字再匹配（不拿标签字面量当命中）');
 a(JS.indexOf('let allHit = null;') >= 0, 'A5: 搜索结果是模块级状态（整块重绘不会把它冲掉）');

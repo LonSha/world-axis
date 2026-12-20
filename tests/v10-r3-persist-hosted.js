@@ -59,7 +59,7 @@ const V9_PERSIST_SCRIPT = `(async function () {
 })()`;
 
 async function run() {
-  const HOST = process.argv[2] || 'http://127.0.0.1:8000';
+  const HOST = process.argv[2] || process.env.WA_HOSTED_URL || 'http://127.0.0.1:8000';
   const p = LIVE.probe();
   if (!p.available) {
     console.error('FAIL: browser not available:', p.why);
@@ -71,7 +71,7 @@ async function run() {
   try {
     await cdp.launch();
     const page = new LIVE.CdpPage(cdp);
-    await page.route('**/*', () => null);
+    await page.route('**/*', r => new URL(r.request().url()).origin === new URL(HOST).origin ? r.continue() : r.fulfill({ status: 403, body: "" }));
     await page.goto(HOST + '/');
 
     await page.evaluate(LIVE.HOSTED_BOOT_SOURCE);
@@ -83,7 +83,7 @@ async function run() {
 
     if (!res || !res.ok) {
       console.error('FAIL: V9 persist checks failed');
-      process.exit(1);
+      process.exitCode = 1; return;
     }
 
     // 5. 真实页面重载（Reload）验证重载后可读
@@ -105,7 +105,7 @@ async function run() {
     console.log('AFTER RELOAD RESULT:', JSON.stringify(afterReload, null, 2));
     if (!afterReload || !afterReload.ok) {
       console.error('FAIL: V9 record not preserved across reload');
-      process.exit(1);
+      process.exitCode = 1; return;
     }
 
     console.log('PASS: V9 persist lifecycle (write, read, reject, reload) verified on real host');

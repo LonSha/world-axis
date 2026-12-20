@@ -14,6 +14,15 @@ function runAll(a) {
   const lockDir = path.join(root, 'lock');
   try {
     const progress = require('./section-progress');
+    const entry = fs.readFileSync(path.join(__dirname, 'run.js'), 'utf8');
+    const guard = entry.indexOf('if (require.main !== module) return;');
+    a(guard > 0 && guard < entry.indexOf('__isolatedRunner.launch('),
+      'isolation: importing the entry during an audit cannot launch a nested regression');
+    const begin = entry.indexOf("__sectionProgress.start('index.js / loadScript");
+    const end = entry.indexOf('__sectionProgress.complete(');
+    a(begin > 0 && begin < entry.indexOf('assert(_fnStart') && end > entry.lastIndexOf('await runScript(')
+      && end === entry.lastIndexOf('__sectionProgress.complete(') && end < entry.lastIndexOf('（末节）'),
+      'isolation: journal spans loader assertions through the final script, closing once');
     const rec = progress.recorder(root);
     rec.start('A', 0, 0, []);
     rec.start('B', 1, 0, []);
