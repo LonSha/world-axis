@@ -15,7 +15,7 @@
   let lastRoundSig = '';
   let lastPromptLens = null;
   let retryPrompt = null; // one round only: do not retain the whole chat or world state
-  function promptSession() {
+  function turnSession() {
     const chatId = WA.store?.chatId?.(), epoch = WA.store?.epoch?.();
     return () => chatId === WA.store?.chatId?.() && epoch === WA.store?.epoch?.();
   }
@@ -119,7 +119,7 @@
       WA.log('warn', '切档前的写入批尚未退出，本次不投递世界提示');
       return;
     }
-    const isCurrent = promptSession();
+    const isCurrent = turnSession();
     const sig = roundSig();
     if (sig === lastRoundSig) {
       const lens = promptLensKey();
@@ -292,7 +292,37 @@
         const afterEvt = et.GENERATION_ENDED || et.MESSAGE_RECEIVED;
         if (afterEvt && !afterHooked) {
           afterHooked = true;
+          const settlingReplies = new WeakMap();
+          let deferredReply = null;
+          // 宿主可能只通知一次。每个作废批只订阅一次退出信号；不能在批里 await 自己退出。
+          function deferReply(drain, args, isCurrent, floor, msg) {
+            if (!msg) return;
+            const subscribed = deferredReply?.drain === drain;
+            deferredReply = { drain, args, isCurrent, floor, msg, text: msg.mes, swipe: msg.swipe_id };
+            if (subscribed) return;
+            drain.then(() => {
+              const pending = deferredReply;
+              if (pending?.drain !== drain) return;
+              deferredReply = null;
+              const rows = getCtx()?.chat;
+              if (!pending.isCurrent() || rows?.length !== pending.floor + 1 || rows[pending.floor] !== pending.msg) return;
+              if (pending.msg.mes !== pending.text || pending.msg.swipe_id !== pending.swipe) return;
+              return settleReply(...pending.args);
+            }).catch(e => WA.log('error', '延后结算失败', e));
+          }
           const settleReply = async (...args) => {
+            const isCurrent = turnSession();
+            const chatArr = getCtx()?.chat || [];
+            const tailMsg = chatArr[chatArr.length - 1];
+            const batch = WA.store?.batchStat?.();
+            if (batch?.orphaned) {
+              deferReply(batch.whenDrained, args, isCurrent, chatArr.length - 1, tailMsg);
+              return;
+            }
+            deferredReply = null;
+            // 楼层守卫只认识已提交的记录；同一条回复在等待节点时也可能收到重复通知。
+            const active = settlingReplies.get(tailMsg);
+            if (active?.isCurrent() && active.floor === chatArr.length - 1 && active.swipe === tailMsg.swipe_id) return;
             observeMessages();
             // v0.7.0: 楼层结算守卫——世界推进（round++/骰子/风声/推演）每楼层至多一次。
             // 重掷（swipe）/重复通知不再虚增世界时间（探针实证 round 1→2→3 虚增）。
@@ -317,13 +347,11 @@
               settleRec = g.rec;
             }
             // 重新构建与before链同源的ctx（含chat/branchId），供after链节点使用
-            const c = getCtx();
-            const chatArr = (c && c.chat) || [];
+            if (!isCurrent()) return;
             // v2.1.0: 口径保护——本楼层若已被输出净化改写过 mes，世界推进期间临时还原原文
             //   （MESSAGE_RECEIVED 早于 GENERATION_ENDED 派发，不还原则推进读到净化文本）
-            const tailMsg = chatArr.length ? chatArr[chatArr.length - 1] : null;
-            const purifiedText = (tailMsg && __purifiedRaw.has(tailMsg)) ? tailMsg.mes : null;
-            if (purifiedText != null) tailMsg.mes = __purifiedRaw.get(tailMsg);
+            const snapshot = __purifiedRaw.get(tailMsg);
+            const restore = snapshot?.isCurrent() && tailMsg.mes === snapshot.clean && tailMsg.swipe_id === snapshot.swipe;
             const actx = {
               args,
               type: 'after',
@@ -332,8 +360,13 @@
               branchId: WA.store ? WA.store.currentBranchId() : 'b0',
               injections: []
             };
+            Object.defineProperty(actx, 'isSessionCurrent', { value: isCurrent });
             // v0.1.31: 写合并——after 链同样只推进内存，链结束统一落盘一次
+            if (tailMsg && typeof tailMsg === 'object') {
+              settlingReplies.set(tailMsg, { isCurrent, floor: chatArr.length - 1, swipe: tailMsg.swipe_id });
+            }
             try {
+              if (restore) tailMsg.mes = snapshot.raw;
               // v2.150.0(RP4): 价值结算的唯一生产方。位置是硬约束——必须在 after 链推进
               //   世界之前：workflow.run('after') 会把 round++，推进之后再去读
               //   store.lastInjection.round 比对，拿到的已是下一轮，于是每轮都会被自己判成
@@ -395,12 +428,16 @@
               } catch (eMT) { /* 生理时钟推进失败不影响世界推进 */ }
               const runAfter = async () => {
                 await WA.workflow.run('after', actx);
+                // 旧链会正常返回，不能把提前退出当作本档已结算。
+                if (!isCurrent()) return;
                 // v0.7.0: 结算完成才记录楼层（批内提交，随批落盘；失败阻断则下轮重试）
                 if (WA.settleGuard && settleRec) WA.settleGuard.commit(settleRec);
+                if (!isCurrent()) return;
                 // v2.231.0（优化 OPT-5）：after 链跑完 ⇒ 把「这一楼改了哪些世界键」落成存档账。
                 //   必须在 workflow.run('after') **之后**：链里才是真正的结算发生地；
                 //   也必须在 settleGuard.commit 之后（被跳过的轮不进这里，故不会记空账）。
                 try { if (WA.floorSettle) WA.floorSettle.endRound(settleRec); } catch (e) { WA.log('warn', '楼层结算记账失败', e); }
+                if (!isCurrent()) return;
                 // v2.518.0：正文成功推进后只开启一次可追踪故事回应窗口。
                 // 只在 after 链完成且楼层结算提交后调用；重复通知由 storyWindow 自身幂等守卫拒绝。
                 try {
@@ -412,11 +449,13 @@
                     //   不是「玩家处理完了」——两件事在台账里必须可区分。
                     try {
                       const prev = WA.storyWindow.current();
+                      if (!isCurrent()) return;
                       if (prev && prev.id && prev.status !== 'settled' && prev.status !== 'failed') {
                         WA.storyWindow.settle(prev.id, { status: 'settled', owner: 'core/interceptor',
                           evidence: 'superseded-by-next-reply' });
                       }
                     } catch (eSettle) { WA.log('warn', '上一故事回应窗口结算失败', eSettle); }
+                    if (!isCurrent()) return;
                     const replyText = tailMsg && typeof tailMsg.mes === 'string' ? tailMsg.mes : '';
                     const chatLen = chatArr.length;
                     const replyId = chatLen + ':' + (tailMsg && tailMsg.swipe_id != null ? tailMsg.swipe_id : 0) + ':' + replyText.length;
@@ -426,10 +465,14 @@
                 } catch (eSW) { WA.log('warn', '故事回应窗口开启失败', eSW); }
               };
               if (WA.store && WA.store.batch) await WA.store.batch(runAfter); else await runAfter();
-              WA.emit?.('reply:world-updated');
+              if (isCurrent()) WA.emit?.('reply:world-updated');
             }
             catch (e) { WA.log('error', 'after链执行异常', e); }
-            finally { if (purifiedText != null && tailMsg) tailMsg.mes = purifiedText; }   // v2.1.0: 恢复净化文本
+            finally {
+              if (settlingReplies.get(tailMsg)?.isCurrent === isCurrent) settlingReplies.delete(tailMsg);
+              // 只撤销自己临时换入的原文，不覆盖等待期间的编辑或候选切换。
+              if (restore && tailMsg.mes === snapshot.raw && tailMsg.swipe_id === snapshot.swipe) tailMsg.mes = snapshot.clean;
+            }
           };
           ctx.eventSource.on(afterEvt, settleReply);
           if (et.MESSAGE_SWIPED) ctx.eventSource.on(et.MESSAGE_SWIPED, async index => {
@@ -442,6 +485,7 @@
         if (et.MESSAGE_RECEIVED && !purifyHooked) {
           purifyHooked = true;
           ctx.eventSource.on(et.MESSAGE_RECEIVED, () => {
+            const isCurrent = turnSession();
             try {
               // v2.302.0（缝 World Chronicle）：内联状态回报标签。
               //   **必须**用**原文**解析，且排在净化链之前——净化会改写文本，
@@ -466,6 +510,7 @@
             if (WA.choiceBoard && typeof WA.choiceBoard.mount === 'function') {
               try {
                 const later = function () {
+                  if (!isCurrent()) return;
                   try {
                     const mr = WA.choiceBoard.mount();
                     const calm = ['no-pending', 'disabled', 'no-chat', 'no-doc', 'no-message'];
@@ -475,7 +520,7 @@
                 if (typeof setTimeout === 'function') setTimeout(later, 60);
               } catch (e) { WA.log && WA.log('warn', '待选按钮调度失败', e); }
             }
-            if (WA.periodicals) Promise.resolve().then(() => WA.periodicals.checkAndPublish()).catch(e => WA.log('warn', '期刊调度异常', e));
+            if (WA.periodicals) Promise.resolve().then(() => isCurrent() && WA.periodicals.checkAndPublish()).catch(e => WA.log('warn', '期刊调度异常', e));
             try {
               if (!WA.purifier || typeof WA.purifier.applySafe !== 'function') return;
               const c = getCtx();
@@ -527,7 +572,7 @@
                 } catch (eSR) { WA.log('warn', '注入洗除失败（不影响生成结果）', eSR); }
               }
               if (out !== last.mes) {
-                __purifiedRaw.set(last, last.mes);   // 原文快照：世界推进仍基于原文
+                __purifiedRaw.set(last, { raw: last.mes, clean: out, swipe: last.swipe_id, isCurrent });   // 原文快照：世界推进仍基于原文
                 last.mes = out;
                 // 通知宿主重绘该楼层（ST 侧 API 存在才调用，缺失不报错）
                 try { if (c && typeof c.updateMessageBlock === 'function') c.updateMessageBlock(chat.length - 1, last); } catch (e) { /* 宿主重绘非必需 */ }

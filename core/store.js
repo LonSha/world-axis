@@ -1289,6 +1289,10 @@
   // Only the outermost batch knows the flush result. Never await this inside its callback.
   let batchDone = null;
   let finishBatch = null;
+  function batchCompletion() {
+    if (!batchDone) batchDone = new Promise(resolve => { finishBatch = resolve; });
+    return batchDone;
+  }
   const __batch = { depth: 0, dirty: false, flushes: 0, lastFlushAt: 0, epoch: 0, orphaned: false, lastFlush: null };
   // v0.1.33: 嵌套事务栈——非空时内层 transact 直接在最外层 draft 上修改，提交延迟到最外层
   const __tx = [];
@@ -3528,7 +3532,12 @@ function rehearsePatch(path, value, before) {
      *  `permission-denied`（闸门拦下）/ `orphaned-epoch`（跨纪元丢弃）/ 落盘错误归因；safe 表示
      *  内存态是否已退回上一个确认落盘的代。此前这个结论只写在日志里，诊断与调用方都读不到 ——
      *  而那正是本仓点名过的「有写入方、零读者」。 */
-    batchStat() { return { depth: __batch.depth, dirty: __batch.dirty, flushes: __batch.flushes, lastFlushAt: __batch.lastFlushAt, orphaned: __batch.orphaned, lastFlush: __batch.lastFlush || null }; },
+    batchStat() {
+      const stat = { depth: __batch.depth, dirty: __batch.dirty, flushes: __batch.flushes, lastFlushAt: __batch.lastFlushAt, orphaned: __batch.orphaned, lastFlush: __batch.lastFlush || null };
+      // 作废的批即使没有写入也会在最外层退出时完成（值为 false）。不进入诊断快照。
+      if (__batch.orphaned) Object.defineProperty(stat, 'whenDrained', { value: batchCompletion() });
+      return stat;
+    },
     /**
      * v0.3.0: 配额救援（内部）——配额耗尽时回收可安全释放的键并重试一次落盘。
      * 安全边界：复用 sweepStaleKeys 的保守规则（绝不碰当前聊天/settings/wb/state 本体）。
@@ -5272,8 +5281,7 @@ function rehearsePatch(path, value, before) {
         // v2.113.0（A1）：`applied:true` 与 `ok` 一并给出——调用方从此不必把
         //   「事务体执行成功」读成「世界已提交」（计划一 A1 点名的那条口径）。
         ret = { ok: true, persisted: null, batched: true, applied: true, state: draft, result };
-        if (!batchDone) batchDone = new Promise(resolve => { finishBatch = resolve; });
-        Object.defineProperty(ret, 'whenPersisted', { value: batchDone });
+        Object.defineProperty(ret, 'whenPersisted', { value: batchCompletion() });
       } else {
         const saved = this.save(draft);
         recTx(clockWall() - t0, saved ? 'ok' : 'save-failed');

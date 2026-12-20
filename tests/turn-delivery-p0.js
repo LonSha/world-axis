@@ -35,6 +35,8 @@ async function check(name, fn) {
   try { await fn(); out('PASS ' + name); }
   catch (e) { failures++; out('FAIL ' + name + ': ' + e.stack.slice(0,420)); }
 }
+// An unresolved promise alone does not keep Node alive. This suite exits explicitly below.
+process.once('beforeExit', () => { out('FAIL suite stalled before completion'); process.exitCode = 1; });
 (async () => {
   await check('chat and snapshot scoped receipts; explicit manual reset', async () => {
     seed();
@@ -207,6 +209,177 @@ async function check(name, fn) {
     Object.assign(host,ctx);
     await host.eventSource.emit(host.eventTypes.CHAT_CHANGED);
   }
+  // Host settlement: observe calls, not just persisted rows (the orphan batch already rejects writes).
+  const finishReply = () => host.eventSource.emit(host.eventTypes.GENERATION_ENDED);
+  async function settlementProbe(fn) {
+    const seen = [], undo = [];
+    const watch = (obj,key,tag) => {
+      const original = obj[key];
+      obj[key] = function (...args) { seen.push(tag); return original.apply(this,args); };
+      undo.push(() => { obj[key] = original; });
+    };
+    watch(WA.settleGuard,'commit','commit'); watch(WA.floorSettle,'endRound','ledger');
+    watch(WA.storyWindow,'open','open');
+    undo.push(WA.on('reply:world-updated',() => seen.push('updated')));
+    // Only the fixture nodes run; no simulated provider request or unrelated engine work.
+    const list = WA.workflow.list;
+    WA.workflow.list = function (chain) {
+      const nodes = list.call(this,chain);
+      return chain === 'after' ? nodes.filter(n => n.id.startsWith('p0.after.')) : nodes;
+    };
+    try { await fn(seen); }
+    finally {
+      WA.workflow.list = list;
+      for (const n of list.call(WA.workflow,'after')) if (n.id.startsWith('p0.after.')) WA.workflow.unregister(n.id);
+      for (const restore of undo.reverse()) restore();
+      if (host.chatId !== home.chatId) await switchTo(home);
+    }
+  }
+  const addAfter = (id,order,run,extra) => WA.workflow.register({id:'p0.after.'+id,chain:'after',order,run,...extra});
+  const reply = mes => { const m = {mes, swipe_id:0, is_user:false}; host.chat.push(m); return m; };
+  for (const mode of ['switch','return','reload','critical','edit']) await check('after wait isolates old settlement: ' + mode, () => settlementProbe(async seen => {
+    let enter, release;
+    const entered = new Promise(resolve => { enter = resolve; });
+    const gate = new Promise(resolve => { release = resolve; });
+    const raw = 'P0 visible<think>test-only</think>';
+    const m = reply(raw);
+    await host.eventSource.emit(host.eventTypes.MESSAGE_RECEIVED);
+    const clean = m.mes; assert.notEqual(clean,raw);
+    addAfter('pre',1,() => {},{rollback:() => seen.push('rollback')});
+    addAfter('wait',2,async ctx => {
+      enter(ctx.chat.at(-1).mes); await gate;
+      if (mode === 'critical') throw Error('late fixture failure');
+    },{critical:true});
+    addAfter('tail',3,() => seen.push('tail'));
+    const job = finishReply();
+    try {
+      assert.equal(await Promise.race([entered,job.then(() => { throw Error('missing after gate'); })]),raw);
+      if (mode === 'reload' || mode === 'edit') WA.store.init();
+      else { await switchTo(away); if (mode === 'return') await switchTo(home); }
+      if (mode === 'edit') m.mes = 'new edit';
+      release(); await job;
+      assert.equal(m.mes,mode === 'edit' ? 'new edit' : clean);
+      assert.deepEqual(seen,[]);
+    } finally { release(); await job; }
+  }));
+  await check('new reply during orphan batch waits for drain and settles exactly once', () => settlementProbe(async seen => {
+    const other = {chatId:'p0-after-fresh',chat:[],chatMetadata:{}};
+    addAfter('fresh',1,() => seen.push('node'));
+    let during;
+    await WA.store.batch(async () => {
+      await switchTo(other); reply('new reply');
+      assert.equal(WA.store.batchStat().orphaned,true);
+      await finishReply(); await finishReply();
+      during = seen.slice();
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(during,[]);
+    assert.deepEqual(seen,['node','commit','ledger','open','updated']);
+    WA.store.init(); assert.equal(WA.store.get().meta.lastSettle.chatId,other.chatId);
+    await finishReply(); assert.equal(seen.length,5);
+  }));
+  for (const mode of ['switch','reload','swipe','edit','replace','append']) await check('deferred reply expires: ' + mode, () => settlementProbe(async seen => {
+    addAfter('expired',1,() => seen.push('node'));
+    await WA.store.batch(async () => {
+      WA.store.init(); const m = reply('old pending'); await finishReply();
+      if (mode === 'switch') await switchTo(away);
+      if (mode === 'reload') WA.store.init();
+      if (mode === 'swipe') m.swipe_id++;
+      if (mode === 'edit') m.mes = 'new text';
+      if (mode === 'replace') host.chat[host.chat.length-1] = {...m};
+      if (mode === 'append') reply('later');
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(seen,[]);
+  }));
+
+    await check('a duplicate while resumed settlement awaits a node cannot start it twice', () => settlementProbe(async seen => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    addAfter('slow',1,async () => { seen.push('node'); await gate; });
+    let duplicate;
+    try {
+      await WA.store.batch(async () => {
+        WA.store.init(); reply('finish once'); await finishReply();
+      });
+      await new Promise(resolve => setImmediate(resolve));
+      assert.deepEqual(seen,['node']);
+      duplicate = finishReply();
+    } finally { release(); await duplicate; await new Promise(resolve => setImmediate(resolve)); }
+    assert.deepEqual(seen,['node','commit','ledger','open','updated']);
+  }));
+  await check('nested stale batch shares its completion with the delayed reply; latest candidate wins', () => settlementProbe(async seen => {
+    addAfter('latest',1,ctx => seen.push(ctx.chat.at(-1).mes));
+    let tx;
+    await WA.store.batch(async () => {
+      tx = WA.store.transact(d => { d.meta.p0OldBatch = true; });
+      await WA.store.batch(async () => {
+        WA.store.init(); const m = reply('candidate one'); await finishReply();
+        m.swipe_id++; m.mes = 'candidate two'; await finishReply();
+        const stat = WA.store.batchStat();
+        assert.equal(stat.whenDrained,tx.whenPersisted);
+        assert.equal(Object.keys(stat).includes('whenDrained'),false);
+      });
+      assert.deepEqual(seen,[]);
+    });
+    assert.equal(await tx.whenPersisted,false);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(seen,['candidate two','commit','ledger','open','updated']);
+    assert.equal(WA.store.get().meta.lastSettle.swipe,1);
+    assert.equal(WA.store.get().meta.p0OldBatch,undefined);
+  }));
+  await check('after does not resurrect the raw version of an edited reply', () => settlementProbe(async seen => {
+    const m = reply('visible<think>fixture</think>');
+    await host.eventSource.emit(host.eventTypes.MESSAGE_RECEIVED);
+    assert.doesNotMatch(m.mes,/<think>/);
+    m.mes = 'edited';
+    addAfter('edit',1,ctx => seen.push(ctx.chat.at(-1).mes));
+    await finishReply(); assert.equal(seen[0],'edited'); assert.equal(m.mes,'edited');
+  }));
+  for (const stale of [true,false]) await check('message callbacks, reload before dispatch: ' + stale, async () => {
+    const schedule = global.setTimeout, mount = WA.choiceBoard.mount, publish = WA.periodicals.checkAndPublish;
+    const seen = [], timers = [];
+    try {
+      global.setTimeout = (fn,ms,...rest) => ms === 60 ? timers.push(fn) : schedule(fn,ms,...rest);
+      WA.choiceBoard.mount = () => { seen.push('mount'); return {ok:true}; };
+      WA.periodicals.checkAndPublish = () => seen.push('publish');
+      reply('received'); const job = host.eventSource.emit(host.eventTypes.MESSAGE_RECEIVED);
+      if (stale) WA.store.init();
+      await job; assert.equal(timers.length,1); timers[0]();
+      assert.deepEqual(seen,stale ? [] : ['publish','mount']);
+    } finally { global.setTimeout = schedule; WA.choiceBoard.mount = mount; WA.periodicals.checkAndPublish = publish; }
+  });
+
+  for (const step of ['commit','ledger','current','settle','open']) await check('reload during after finalization: ' + step, () => settlementProbe(async seen => {
+    reply('guard the next boundary');
+    const undo = [];
+    function wrap(obj,key,tag,result) {
+      const original = obj[key];
+      obj[key] = function (...args) {
+        const value = tag === 'current' || tag === 'settle' ? (seen.push(tag),result) : original.apply(this,args);
+        if (tag === step) WA.store.init();
+        return value;
+      };
+      undo.push(() => { obj[key] = original; });
+    }
+    wrap(WA.settleGuard,'commit','commit'); wrap(WA.floorSettle,'endRound','ledger');
+    wrap(WA.storyWindow,'current','current',{id:'fixture',status:'pending'});
+    wrap(WA.storyWindow,'settle','settle'); wrap(WA.storyWindow,'open','open');
+    try {
+      await finishReply();
+      const order = ['commit','ledger','current','settle','open'];
+      assert.deepEqual(seen,order.slice(0,order.indexOf(step)+1));
+    } finally { for (const restore of undo.reverse()) restore(); }
+  }));
+  await check('failed current after releases its in-flight slot for a retry', () => settlementProbe(async seen => {
+    reply('retry this reply');
+    addAfter('bad',1,() => { throw Error('test failure'); },{critical:true});
+    await finishReply(); assert.deepEqual(seen,[]);
+    WA.workflow.unregister('p0.after.bad');
+    await finishReply(); await finishReply();
+    assert.deepEqual(seen,['commit','ledger','open','updated']);
+  }));
+
   // A writes its prompt only after an async node resolves. Switching worlds must stop
   // both the rest of the workflow and the interceptor's separate rendering step.
   for (const mode of ['switch','return','reload','critical']) await check('before wait isolates old delivery: ' + mode, async () => {

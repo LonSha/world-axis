@@ -91,7 +91,9 @@
     },
 
     /** 顺序执行一条链；单节点失败不中断后续（除非 node.critical） */
+    // after 节点也可用上下文里的守卫核对自己的异步结果；调度时只捕获一次。
     async run(chain, ctx, isCurrent) {
+      if (isCurrent === undefined && typeof ctx?.isSessionCurrent === 'function') isCurrent = ctx.isSessionCurrent;
       const tChain = clockWall();
       const executed = [];
       const trace142 = [];
