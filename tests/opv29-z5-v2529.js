@@ -14,7 +14,7 @@
 //   所以真写入一律 `--root=<仓库副本>`；真仓只跑 --check / --dry-run（纯读）。
 //
 // ── 复算 ────────────────────────────────────────
-//   node tests/opv29-z5-v2529.js     ⇒ pass（37 项）
+//   node tests/opv29-z5-v2529.js
 
 'use strict';
 
@@ -109,11 +109,34 @@ try {
   a(has(sb, 'core/store.js', "'" + NS + ".items'"), 'C7: __BOUNDED_CAPS 上界登记');
   a(has(sb, 'core/evict.js', "'" + NS + ".items'"), 'C8: evict.SITES 驱逐登记');
   a(fs.existsSync(path.join(sb, 'engines', NAME + '.js')), 'C9: 引擎文件已生成');
-  // 插入位置：必须紧跟结构行（不是插到文件尾或某段注释后）
+  // 装载清单与投影：验证真实登记位置，而非在源码里寻找一个文件名。
   const idxTxt = read(sb, 'index.js');
-  const atLO = idxTxt.indexOf('  const LOAD_ORDER = [\n');
-  a(atLO >= 0 && idxTxt.slice(atLO, atLO + 200).indexOf("'engines/" + NAME + ".js'") >= 0,
-    'C10: 插入落点在 LOAD_ORDER 结构行之后（不是文件尾）');
+  const { production, project, verify } = require('../tools/production-load.js');
+  const projected = read(sb, 'tests/run.js');
+  a(project(projected, idxTxt) === projected, 'C10a: 再生成不改字节');
+  const fixture = `const LOAD_ORDER = [
+    'engines/api-vault.js', 'core/api-router.js', // 'ignored/comment.js',
+    'ui/panel.js', 'core/api-router.js',
+  ];
+  const LAZY_ORDER = [
+    'engines/later.js', 'engines/api-vault.js',
+  ];`;
+  const { eager, headless } = production(fixture);
+  a(eager.join() === 'engines/api-vault.js,core/api-router.js,ui/panel.js', 'C10b: 首帧按第一次装载去重，不提前加载惰性模块');
+  a(headless.join() === 'engines/api-vault.js,core/api-router.js,engines/later.js', 'C10c: 无头合并两阶段去重，排除 UI 与注释');
+  function rejects(fn, reason) {
+    try { fn(); } catch (e) { return reason.test(e.message); }
+    return false;
+  }
+  a(rejects(() => production(fixture.replace("'engines/api-vault.js', 'core/api-router.js'", "'core/api-router.js', 'engines/api-vault.js'")), /Cold start/), 'C10d: 生产仓与路由逆序必须拒收');
+  a(rejects(() => verify(headless.slice().reverse(), headless), /LOAD\[0\]/), 'C10e: 测试成员相同但顺序漂移必须拒收');
+  a(rejects(() => production(fixture.replace("'engines/later.js'", 'makePath()')), /Invalid LAZY_ORDER/), 'C10f: 非静态路径不可略过');
+  const order = production(idxTxt).eager;
+  const storeAt = order.indexOf('core/store.js');
+  a(order[0] === 'core/clock.js' && storeAt > 0 && order[storeAt + 1] === 'core/boot-report.js'
+    && order[storeAt + 2] === 'engines/' + NAME + '.js', 'C10: 骨架在 store 与 boot-report 后装载，不抢占 clock');
+  const crlf = projected.replace(/\r?\n/g, '\r\n');
+  a(project(crlf, idxTxt) === crlf, 'C10g: CRLF 文件再生成不改字节');
   // 全链路：改过的 JS 仍可解析（不是把文件切坏了）
   // v2.542.8 跟位：被改的六个文件现在是「表本体」那两个（tool-diag-tables / action-desk-routes），
   //   不是只留别名的 tool-diag.js / action-desk.js。判据（六个都 node --check 过）未动。
@@ -127,11 +150,15 @@ try {
   a(cp.spawnSync(process.execPath, ['--check', engPath], { encoding: 'utf8' }).status === 0, 'D1: 生成物 node --check 通过');
   const stubPath = path.join(sb, '__stub.js');
   fs.writeFileSync(stubPath, [
-    'const reg = [];',
-    'global.WA = { registerModule: function (f, m) { reg.push([f, m]); } };',
+    'require(' + JSON.stringify(path.join(BASE, 'tests/mock.js')) + ');',
+    // 沿刚生成的首帧顺序执行到骨架之前。store 用沙箱的改后版本，其他依赖只读原仓。
+    ...order.slice(0, order.indexOf('engines/' + NAME + '.js')).map(rel =>
+      'require(' + JSON.stringify(path.join(rel === 'core/store.js' ? sb : BASE, rel)) + ');'),
+    'const WA = window.WorldAxis, reg = [], register = WA.registerModule;',
+    'WA.registerModule = function (f, m) { reg.push([f, m]); return register.call(WA, f, m); };',
     'require(' + JSON.stringify(engPath) + ');',
-    'const E = global.WA.' + NS + ';',
-    'const out = { reg: reg, hasNs: !!E, cap: E && E.CAP };',
+    'const E = WA.' + NS + ';',
+    'const out = { reg: reg, hasNs: !!E, cap: E && E.CAP, registered: !!WA.modules[' + JSON.stringify('engines/' + NAME + '.js') + '] };',
     'if (E) {',
     '  const st = { ' + JSON.stringify(NS) + ': { items: {}, _stats: { calls: 0 } } };',
     "  out.badKey = E.put(st, '', 1);",
@@ -152,7 +179,7 @@ try {
   a(!!ob, 'D2: 桩装载产出可解析读数（stdout=' + String(rStub.stdout || '').trim().slice(-60)
     + ' / stderr=' + String(rStub.stderr || '').trim().slice(0, 700) + '）');
   if (ob) {
-    a(ob.reg.length === 1 && ob.reg[0][0] === 'engines/' + NAME + '.js', 'D3: registerModule 被点名（见证块在）');
+    a(ob.registered && ob.reg.length === 1 && ob.reg[0][0] === 'engines/' + NAME + '.js', 'D3: registerModule 一次且真实注册表可读');
     a(ob.hasNs === true && ob.cap === 200, 'D4: WA.' + NS + ' 在位且 CAP=200（与两处登记同数）');
     a(ob.badKey && ob.badKey.ok === false && ob.badKey.refusal === 'bad-key', 'D5: 空 key 拒收 bad-key');
     a(ob.put1 && ob.put1.ok === true && ob.get1 && ob.get1.v === 1, 'D6: put→get 往返一致');

@@ -80,14 +80,14 @@ function sites(name, ns, ver, mode) {
   return [
     {
       id: 'wire:index.js/LOAD_ORDER', file: 'index.js',
-      anchor: '  const LOAD_ORDER = [\n',
-      insert: "    '" + file + "',   // " + ver + ": OPV29-25 脚手架生成（接线位；依赖只在调用期读）\n",
+      anchor: "    'core/boot-report.js',\n",
+      insert: "    '" + file + "',   // " + ver + ": OPV29-25 脚手架生成（store 与启动汇报就绪后登记）\n",
       must: file
     },
     {
       id: 'wire:tests/run.js/LOAD', file: 'tests/run.js',
       anchor: 'const LOAD = [\n',
-      insert: "  '" + file + "',   // " + ver + ": OPV29-25 脚手架生成（与 index.js LOAD_ORDER 同序）\n",
+      projection: true, // 从改后的 index.js 生成，不独立决定测试顺序。
       must: file
     },
     {
@@ -148,7 +148,7 @@ function engineSource(name, ns, ver) {
     ' *   删掉任何一处接线/登记，脚手架 --check 必须点名它。',
     ' */',
     '(function () {',
-    "  const WA = (typeof window !== 'undefined' ? window.WA : (typeof global !== 'undefined' ? global.WA : null));",
+    "  const WA = (typeof window !== 'undefined' ? window.WorldAxis : globalThis.WorldAxis);",
     '  if (!WA) return;',
     '',
     '  const CAP = 200;',
@@ -266,6 +266,13 @@ function main() {
     return 1;
   }
 
+  // 检查/预演也走同一次生成，任何清单异常都在写盘前报告。
+  for (const s of plan) {
+    if (!s.projection) texts[s.file] = texts[s.file].replace(s.anchor, s.anchor + s.insert);
+  }
+  for (const s of plan.filter(site => site.projection)) {
+    texts[s.file] = require('./production-load.js').project(texts[s.file], texts['index.js']);
+  }
   if (checkOnly) {
     for (let i = 0; i < plan.length; i++) console.log('✓ ' + plan[i].id);
     console.log('NEW-ENGINE: OK（' + plan.length + ' 处锚点齐、唯一命中、无同名冲突）');
@@ -279,11 +286,7 @@ function main() {
     return 0;
   }
 
-  // ④ 落盘：先逐处插入（锚点已验），最后建骨架文件
-  for (let i = 0; i < plan.length; i++) {
-    const s = plan[i];
-    texts[s.file] = texts[s.file].replace(s.anchor, s.anchor + s.insert);
-  }
+  // ④ 写入之前已在内存中完成全部修改。
   const wrote = [];
   for (let i = 0; i < plan.length; i++) {
     const s = plan[i];

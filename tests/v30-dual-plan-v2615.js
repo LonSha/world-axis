@@ -38,6 +38,14 @@ a(v.rc === 0 && v.out.indexOf('FOLLOW version-bump@2.615.0') >= 0 && v.out.index
 const d = sh(['tools/new-engine.js', '--mode=data-only', '--ver=2.615.0', '--dry-run']);
 a(d.rc === 0 && d.out.indexOf('FOLLOW data-only@2.615.0') >= 0 && d.out.indexOf('read:evidence') >= 0, 'B4: data-only 清单含证据账本读数');
 const z = sh(['tests/opv29-z5-v2529.js']);
-a(z.rc === 0 && z.out.indexOf('pass（48 项）') >= 0, 'B5: 原七路脚手架专锁 48/48 不回退');
+// 核对原有 48 个判据的身份，新增检查不应造成假红，也不能靠总数替代旧项。
+const ids = new Set(Array.from(z.out.matchAll(/^\s*✓ ([A-F][\d.]+):/gm), m => m[1]));
+const required = ['A1'];
+for (const [prefix, count] of Object.entries({ 'A2.':7, B:4, C:11, D:10, E:11, F:4 })) {
+  for (let i = 1; i <= count; i++) required.push(prefix + i);
+}
+const missing = required.filter(id => !ids.has(id));
+a(z.rc === 0 && z.out.includes('OPV29-Z5-V2529: pass（') && !missing.length,
+  'B5: 原七路脚手架专锁 48/48 不回退，缺项：' + (missing.join(',') || '无'));
 console.log('---\n通过: ' + pass + ' / 失败: ' + fail);
 process.exit(fail ? 1 : 0);

@@ -14864,3 +14864,11 @@ op01 裁定 · op02 钳制 · op03 票据 · op04 事实区间 · op05 波及面
 - 推演和队列同时核对聊天 ID 与存档纪元。等待世界书时切档或取消不再发请求；A → B → A 后拒收旧响应和旧排队任务，旧保存回执不触发成功结算。
 - 新增 6 个模拟宿主场景。迟到 401 不记推演错误、不阻断 B 的排队任务；在内存中调回旧日志顺序，仅该项按预期失败。
 - 定向验证：投递 23 项、过期守卫 23 项、推演链 7 项、S3-TP4 98 项通过。证据索引 910 条、过期 0。未跑全量和浏览器，未升版。
+
+## R379 · 统一生产装载顺序与测试投影（v2.670.0）
+- 新增 `tools/production-load.js`：静态读取 `index.js` 的 `LOAD_ORDER` / `LAZY_ORDER`，生成首帧与无 UI 的集成测试装载序。`tests/run.js` 的兼容字面量由生产清单投影生成，并在运行时逐项核序；硬性拒绝 `api-vault` 晚于 `api-router`。投递场景与连接页 smoke 复用首帧顺序。
+- `tools/new-engine.js` 预演和落盘都先在内存中执行同一投影；新模块位于 store 与 boot-report 后、clock 之后。生成代码从 `window.WorldAxis` / `globalThis.WorldAxis` 取宿主对象。
+- 补齐脚手架锁：装载生成器静态/顺序/CRLF 判据，模拟宿主按首帧顺序验证真实模块注册；双计划锁按原 48 个判据 ID 核对。A11 按 `tests/run.js` 的 split 行数 24871 跟位至 1130。
+- 定向通过：production-load `--check`（794 项）；OPV29-Z5 55 项；双计划 43 项；投递 23 项；连接页 smoke；boot-report 60 项；channel-probe 8 项；S3-TP4 98 项；segment-extract 129 项；module-registry、module-cycle、export-contract。未启动全量回归或浏览器。
+- 旁支基线红项：dep-audit 报 `tools/api-connect-smoke.js` 的既有可选依赖 `fake-indexeddb` 未登记；OPV29-27 报 `plans/V29_LEDGER.json` 与 `tests/consumer-ledger.json` 仍为 2.669.0。OPV29-27 不是装载序判据，本轮未改版本台账。
+- 证据索引 910 条，过期 0。模块注册检查通过但仍报告 32 条结构提示；未升版。

@@ -11,10 +11,9 @@ require('./mock.js');
 const host = global.SillyTavern.getContext();
 const WA = global.WorldAxis;
 const box = vm.createContext(global);
-const order = read('index.js').split('const LOAD_ORDER = [')[1].split('];')[0];
-const files = vm.runInNewContext('[' + order + ']');
-assert.ok(files.indexOf('engines/api-vault.js') >= 0 && files.indexOf('engines/api-vault.js') < files.indexOf('core/api-router.js'));
-for (const f of new Set(files)) {
+// Cold first frame: lazy modules must not mask missing dependencies.
+const { eager } = require('../tools/production-load.js').production();
+for (const f of eager) {
   if (!f.startsWith('ui/')) vm.runInContext(read(f), box, { filename: f });
 }
 global.fetch = async () => ({ok:false, status:401, text:async () => 'test-body-not-for-ui'});
