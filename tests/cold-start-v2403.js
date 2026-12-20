@@ -67,6 +67,7 @@ function runAll(assertFn) {
   let h0 = null;
   try { h0 = bs.simHealth(); } catch (e) { h0 = null; }
   a(h0 && h0.state === 'never', 'B3 fresh 环境初始态 never（实 ' + (h0 && h0.state) + '）');
+  a(h0 && h0.retryId === null, 'B3b 冷启动没有待补存任务');
   let line0 = '';
   try { line0 = bs.simHealthLine(); } catch (e) { line0 = ''; }
   a(line0.indexOf('还没启动') >= 0, 'B4 never 措辞指向「还没启动」（实: ' + String(line0).slice(0, 26) + '…）');
@@ -100,7 +101,7 @@ function runAll(assertFn) {
   // ═══ N 面：负控制（真源码破坏必现形）═══
   const anchorA = '这是义务而非可选';
   a(cnt(BS, anchorA) === 1, 'N1 负控制锚点A在引擎源中恰 1 次（工具自证，实 ' + cnt(BS, anchorA) + '）');
-  const anchorB = 'simHealth() { return Object.assign({}, __simHealth); }';
+  const anchorB = 'simHealth() { return { ...__simHealth, retryId: pendingRetry()?.id ?? null }; }';
   a(cnt(BS, anchorB) === 1, 'N2 负控制锚点B恰 1 次（实 ' + cnt(BS, anchorB) + '）');
   a(sysText.indexOf('这是义务而非可选') >= 0 && cnt(BS, anchorA) === 1,
     'N3 A2 判据与源码锚点同源（破坏锚点 ⇒ A2 必红）');

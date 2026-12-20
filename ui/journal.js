@@ -562,7 +562,10 @@
 
   function pageSettings() {
     const seg = (key, opts) => '<div class="wj-seg" role="radiogroup">' + opts.map(o => '<button role="radio" aria-checked="' + (pref[key] === o[0]) + '" data-pref="' + key + ':' + o[0] + '">' + o[1] + '</button>').join('') + '</div>';
-    return sec('推演', '<button class="wj-btn wj-btn-primary" data-wj="simulate">让世界走一步</button><p class="wj-hint">平时每轮回复后会自动推演，这里可以手动补一次。</p><div class="wj-out" id="wj-out" role="status"></div>')
+    const retryId = WA.backstage?.simHealth?.().retryId;
+    const action = retryId ? '重试保存推演' : '让世界走一步';
+    const hint = retryId ? '请先检查存储空间。只保存本次结果，不再请求模型。' : '平时每轮回复后会自动推演，这里可以手动补一次。';
+    return sec('推演', '<button class="wj-btn wj-btn-primary" data-wj="simulate" data-retry="' + (retryId || '') + '">' + action + '</button><p class="wj-hint">' + hint + '</p><div class="wj-out" id="wj-out" role="status"></div>')
       + sec('阅读', '<div class="wj-field"><span>字号</span>' + seg('size', [['s', '小'], ['m', '中'], ['l', '大']]) + '</div>')
       + sec('连接与机制', '<button class="wj-btn" data-wj="open-connect">配置 API 通道<span>›</span></button><button class="wj-btn" data-wj="open-settings">机制开关与强度<span>›</span></button>')
       + sec('高级', '<label class="wj-switch"><input type="checkbox" data-wj="dev" ' + (devMode() ? 'checked' : '') + '/><span></span>开发者模式</label>' + (devMode() ? '<button type="button" class="wj-btn" data-wj="open-full">打开完整面板<span>›</span></button>' : ''));
@@ -1900,8 +1903,9 @@
     const req = { chat };
     manualRequest = req;
     const show = text => { if (manualRequest === req && WA.store.chatId() === chat) say(text); };
-    btn.disabled = true; btn.textContent = '世界正在走…'; say('');
-    Promise.resolve().then(() => WA.backstage?.forceSimulate()).then(async r => {
+    const retryId = btn.dataset.retry, label = btn.textContent;
+    btn.disabled = true; btn.textContent = retryId ? '正在保存…' : '世界正在走…'; say('');
+    Promise.resolve().then(() => retryId ? WA.backstage.retrySave(Number(retryId)) : WA.backstage?.forceSimulate()).then(async r => {
       if (r?.queued) {
         show('已排队，尚未结算。');
         if (!r.completion) return;
@@ -1911,9 +1915,11 @@
         show('推演已完成，等待存档确认。');
         r = await r.completion;
       }
+      if (r?.retryId) { render(); show('尚未保存，请检查存储空间后重试保存。'); return; }
+      if (retryId && r?.reason === 'stale') { render(); show('原推演已失效，未重新推演。'); return; }
       show(r?.ok === true ? '本次推演已结算。' : ('未确认结算：' + (r?.reason || '没有回执')));
     }).catch(err => show('没走成：' + (err?.message || err)))
-      .finally(() => { if (manualRequest === req) manualRequest = null; btn.disabled = false; btn.textContent = '让世界走一步'; });
+      .finally(() => { if (manualRequest === req) manualRequest = null; btn.disabled = false; btn.textContent = label; });
   }
   /** v2.652.0（R247）：体检入口点击 ⇒ 走 go() 这个唯一切页口（不另开跳转路径）。
    *  折叠区里的条目是 `<a data-diag="id">` 而不是 `<button data-tab="id">` 的原因：
@@ -2075,7 +2081,7 @@
     if (typeof WA.on !== 'function') return;
     WA.on('backstage:started', () => setBusy(true));
     WA.on('backstage:settled', () => { setBusy(false); badge(); render(); });
-    WA.on('backstage:failed', () => setBusy(false, true));
+    WA.on('backstage:failed', event => { setBusy(false, true); if (event?.reason === 'store-save-failed') render(); });
     // Normal reply settlement can change mail eligibility without a backstage simulation.
     WA.on('reply:world-updated', () => { badge(); render(); });
     ['clock:changed', 'registry:changed', 'chapters:changed'].forEach(ev => WA.on(ev, () => { badge(); render(); }));

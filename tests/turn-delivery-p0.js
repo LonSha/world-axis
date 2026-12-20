@@ -144,6 +144,9 @@ async function check(name, fn) {
     for (const name of ['backstage:started','backstage:failed','backstage:settled']) WA.on(name, data => events.push({name,data}));
     const save = WA.store.save, infer = WA.backstage._runInference;
     const success = mode === 'batch-success';
+    const tick = WA.roundDrivers.tickAll;
+    let ticks = 0;
+    WA.roundDrivers.tickAll = function (...args) { ticks++; return tick.apply(this,args); };
     WA.backstage._runInference = async () => ({ next_turn_injection:{ required:['P0_SAVED'] } });
     if (!success) WA.store.save = () => false;
     try {
@@ -153,6 +156,7 @@ async function check(name, fn) {
         await WA.store.batch(async () => {
           r = await WA.backstage.forceSimulate();
           assert.equal(r.pendingSave,true);
+          assert.equal(ticks,0,'round drivers ran before batch confirmation');
           assert.deepEqual(events.map(e=>e.name),['backstage:started']);
           assert.equal(WA.backstage.isRunning(),true);
         });
@@ -160,10 +164,12 @@ async function check(name, fn) {
       }
       assert.equal(WA.backstage.isRunning(),false);
       assert.equal(r.ok,success);
+      assert.equal(ticks,success ? 1 : 0);
       assert.deepEqual(events.map(e=>e.name),['backstage:started',success ? 'backstage:settled' : 'backstage:failed']);
       assert.equal(events[0].data.id,events[1].data.id);
       if (!success) assert.equal(events[1].data.reason,'store-save-failed');
-    } finally { WA.store.save = save; WA.backstage._runInference = infer; }
+      assert.equal(WA.backstage.simHealth().retryId,null);
+    } finally { WA.store.save = save; WA.backstage._runInference = infer; WA.roundDrivers.tickAll = tick; }
   });
   await check('offline, manual retry, reload and deliver the locked-door consequence once', async () => {
     const original = global.fetch;
@@ -304,5 +310,104 @@ async function check(name, fn) {
       assert.equal(JSON.stringify(pending()),before);
     } finally { WA.backstage._runInference = infer; }
   });
+  await check('readback mismatch keeps only the live draft eligible for retry', async () => {
+    const key = 'worldaxis_state_' + WA.store.chatId(), ls = global.localStorage, get = ls.getItem;
+    let tx;
+    try {
+      ls.getItem = k => {
+        const raw = get.call(ls,k);
+        return k === key && raw?.includes('P0_VERIFY') ? raw.slice(0,-1) : raw;
+      };
+      tx = WA.store.transact(d => { d.meta.p0Marker = 'P0_VERIFY'; });
+      assert.equal(tx.persisted,false); assert.equal(WA.store.saveStat().face,'unconfirmed');
+      assert.equal(typeof tx.retrySave,'function');
+      assert.equal(Object.keys(tx).includes('retrySave'),false);
+    } finally { ls.getItem = get; }
+    WA.store.transact(() => { assert.equal(tx.retrySave(),false); return false; });
+    assert.equal(tx.retrySave(),true);
+    const rev = WA.store.committedRev();
+    assert.equal(tx.retrySave(),true); assert.equal(WA.store.committedRev(),rev);
+    WA.store.init(); assert.equal(WA.store.get().meta.p0Marker,'P0_VERIFY');
+    assert.equal(tx.retrySave(),false);
+  });
+  // Inject at localStorage, not store.save: throwing away the draft is NOT the same failure.
+  async function withSaveFault(run) {
+    const message = host.chat.at(-1), originalText = message.mes;
+    message.mes = 'A' + 'same suffix '.repeat(4);
+    const b = WA.backstage, ls = global.localStorage, set = ls.setItem;
+    const infer = b._runInference, apply = b.applyResult, mark = WA.readingBookmark.mark, tick = WA.roundDrivers.tickAll;
+    const key = 'worldaxis_state_' + WA.store.chatId();
+    const t = { calls:0, applies:0, ticks:0, marks:0, writes:0, blocked:true, events:[], disk:() => JSON.parse(ls.getItem(key)) };
+    const off = ['started','failed','settled'].map(name => WA.on('backstage:' + name, data => t.events.push([name,data.id])));
+    b._runInference = async () => {
+      t.calls++;
+      return {worldFacts:[{key:'P0_GATE',value:'locked'}], next_turn_injection:{required:['P0_LOCK']}, nearEvent:{title:'P0_STEP',desc:'outside'}};
+    };
+    b.applyResult = function (...args) { t.applies++; return apply.apply(this,args); };
+    WA.roundDrivers.tickAll = function (...args) { t.ticks++; return tick.apply(this,args); };
+    WA.readingBookmark.mark = function (...args) { t.marks++; return mark.apply(this,args); };
+    ls.setItem = function (k,v) {
+      if (k === key && v.includes('P0_GATE')) {
+        t.writes++;
+        if (t.blocked) throw new Error('fixture write refused');
+      }
+      return set.call(this,k,v);
+    };
+    try {
+      const task = b.forceSimulate(), queued = b.forceSimulate();
+      assert.equal(queued.queued,true);
+      const failed = await task, id = failed.retryId;
+      assert.equal(failed.reason,'store-save-failed'); assert.ok(id);
+      assert.equal((await queued.completion).retryId,id);
+      assert.equal(b.simHealth().retryId,id); assert.match(b.simHealthLine(),/重试保存推演/);
+      assert.deepEqual(t.events,[['started',id],['failed',id]]);
+      assert.deepEqual([t.calls,t.applies,t.ticks,t.marks,t.writes],[1,1,0,0,1]);
+      assert.equal(t.disk().worldFacts.some(f => f.key === 'P0_GATE'),false);
+      assert.equal(WA.store.get().worldFacts.filter(f => f.key === 'P0_GATE').length,1);
+      await run(b,t,id);
+    } finally {
+      message.mes = originalText;
+      off.forEach(fn => fn()); ls.setItem = set; b._runInference = infer; b.applyResult = apply;
+      WA.readingBookmark.mark = mark; WA.roundDrivers.tickAll = tick;
+      if (host.chatId !== home.chatId) await switchTo(home);
+      WA.store.init();
+    }
+  }
+  for (const mode of ['reload','switch','swipe','edit','replacement']) await check('save retry expires: ' + mode, () => withSaveFault(async (b,t,id) => {
+    const msg = host.chat.at(-1), original = {...msg};
+    try {
+      if (mode === 'reload') WA.store.init();
+      if (mode === 'switch') await switchTo(away);
+      if (mode === 'swipe') msg.swipe_id++;
+      if (mode === 'edit') msg.mes = 'B' + msg.mes.slice(1); // same length + same last 32 characters
+      if (mode === 'replacement') WA.store.transact(d => { d.meta.p0Marker = 'other'; });
+      const before = t.writes;
+      t.blocked = false;
+      assert.equal(b.retrySave(id).reason,'stale'); assert.equal(b.simHealth().retryId,null);
+      assert.equal(t.writes,before); assert.equal(t.events.length,2);
+      assert.deepEqual([t.calls,t.applies,t.ticks,t.marks],[1,1,0,0]);
+      assert.equal(WA.store.get().worldFacts.some(f => f.key === 'P0_GATE'),mode === 'swipe' || mode === 'edit' || mode === 'replacement');
+    } finally { Object.assign(msg,original); }
+  }));
+  await check('retry only the failed save, finish once, reload and deliver once', () => withSaveFault(async (b,t,id) => {
+    const op = WA.store.get().commit.receipts.at(-1).opId;
+    assert.equal((await b.forceSimulate()).retryId,id);
+    assert.equal(b.retrySave(id+1).reason,'stale');
+    assert.equal(b.retrySave(id).retryId,id);
+    assert.deepEqual([t.calls,t.applies,t.ticks,t.marks,t.writes],[1,1,0,0,2]);
+    t.blocked = false;
+    await WA.store.batch(() => { assert.equal(b.retrySave(id).ok,false); });
+    assert.equal(t.writes,2);
+    assert.equal(b.retrySave(id).ok,true);
+    const writes = t.writes;
+    assert.equal(b.retrySave(id).reason,'stale'); assert.equal(t.writes,writes);
+    assert.equal(b.simHealth().retryId,null); assert.equal(b.isRunning(),false);
+    assert.deepEqual(t.events,[['started',id],['failed',id],['failed',id],['failed',id],['settled',id]]);
+    assert.deepEqual([t.calls,t.applies,t.ticks,t.marks],[1,1,1,1]);
+    WA.store.init();
+    assert.equal(WA.store.get().commit.receipts.filter(r => r.opId === op).length,1);
+    assert.deepEqual(WA.store.get().worldFacts.filter(f => f.key === 'P0_GATE').map(f => f.value),['locked']);
+    delivered(await send()); assert.equal(pending(),null); assert.doesNotMatch(await send(true),/P0_LOCK|P0_STEP/);
+  }));
   process.exit(failures ? 1 : 0);
 })().catch(e => {out(e.stack);process.exit(1);});

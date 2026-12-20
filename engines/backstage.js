@@ -132,6 +132,19 @@
   function sameSession(session) {
     return session.chat === WA.store.chatId() && session.epoch === WA.store.epoch();
   }
+  // 不持有旧世界。存档替换后，旧回执和未执行的收尾步骤随原稿一起失效。
+  const saveRetries = new WeakMap();
+  function pendingRetry() {
+    const state = WA.store?.get?.();
+    const row = saveRetries.get(state);
+    if (!row) return null;
+    const chat = getCtx()?.chat;
+    const msg = chat?.[row.idx];
+    if (sameSession(row.session) && msg && row.idx === chat.length - 1 &&
+        (msg.swipe_id || 0) === row.swipe && String(msg.mes || '') === row.text) return row;
+    saveRetries.delete(state);
+    return null;
+  }
   function queueNext(anchor, reason, manual) {
     if (pendingAnchor?.finish) pendingAnchor.finish({ ok: false, reason: 'superseded' });
     const next = { anchor, reason, ...simSession() };
@@ -365,9 +378,16 @@
     pending: () => pendingAnchor,
 
     /** v2.403.0：推演健康台账读口（只读副本）。台账定义见文件头 __simHealth 注释。 */
-    simHealth() { return Object.assign({}, __simHealth); },
+    simHealth() { return { ...__simHealth, retryId: pendingRetry()?.id ?? null }; },
+    // 必须指定失败任务。旧按钮、双击和重入均不得退化为新推演。
+    retrySave(id) {
+      const row = pendingRetry();
+      if (!row || row.id !== id || currentTask) return { ok: false, reason: 'stale' };
+      return row.resume();
+    },
     /** v2.403.0：推演健康一句话（玩家面措辞真源，health-preflight 与概览页整句取用，不各自拼）。 */
     simHealthLine() {
+      if (pendingRetry()) return '世界推演尚未保存。检查存储空间后，在设置中点“重试保存推演”，无需重新推演。';
       const h = __simHealth;
       const t = (h.at && typeof h.at === 'number') ? new Date(h.at) : null;
       const when = t ? (t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0')) : '';
@@ -418,7 +438,10 @@
     },
 
     async _start(anchor, reason) {
-      let pendingSave = null, completion = null;
+      // 包括失败时已排队的同楼任务：等用户显式补存，不再取新 opId。
+      const retry = pendingRetry();
+      if (retry) return { ok: false, reason: 'store-save-failed', retryId: retry.id };
+      let pendingSave = null, completion = null, afterCommit;
       // 待保存期间仍占用串行任务位，避免旧结果晚到时覆盖下一轮状态。
       const release = () => {
         currentTask = null;
@@ -435,6 +458,8 @@
       };
       let changeBefore=null;
       try { if(WA.worldChanges) changeBefore=WA.worldChanges.capture(); } catch(e) { WA.log('warn','世界变化基线异常',e&&e.message); }
+      // anchor.hash 只含长度和末 32 字，识别不了等长前缀编辑。原文仅供内存比对，不进入事件或存档。
+      const inputText = String(getCtx()?.chat?.[anchor.idx]?.mes || '');
       const id = ++taskSeq;
       const ac = new AbortController();
       const session = simSession();
@@ -523,11 +548,7 @@
           } else {
             tx = WA.store.transact(draft => { this.applyResult(draft, clamped, anchor); });
           }
-          if (tx && tx.ok) {
-            if (tx.persisted === false) return fail('store-save-failed');
-            // Automatic tasks run independently of the after batch. Manual callers may
-            // themselves own the batch, so do not await its flush inside the callback.
-            if (tx.whenPersisted) pendingSave = tx.whenPersisted;
+          afterCommit = () => {
             // v2.51.0：事务提交后落人格/关系（registry 自带事务，故必须在 tx 之外）
             try {
               if (__cb && __cb.ok === true) {
@@ -604,9 +625,29 @@
               }
             } catch (e) { WA.log('warn', '世界简报快照异常', e && e.message); }
             // v0.8 账本差分记录
-            if (WA.ledger) WA.ledger.recordChanges();
-          }
-          else {
+            try { if (WA.ledger) WA.ledger.recordChanges(); }
+            catch (e) { WA.log('warn', '推演账本差分记录失败（不拦结算）', e); }
+          };
+          if (tx && tx.ok) {
+            if (tx.persisted === false) {
+              const receipt = tx.tx || tx;
+              if (!receipt.retrySave || !sameSession(session) || receipt.state !== WA.store.get()) return fail('store-save-failed');
+              const resume = () => {
+                currentTask = { id, ac, anchor, reason };
+                try {
+                  if (!receipt.retrySave()) return fail('store-save-failed', { retryId: id });
+                  // 先消费票，再运行原先因保存失败而未执行的收尾。绝不重跑 applyResult。
+                  saveRetries.delete(receipt.state);
+                  return settle(true);
+                } finally { release(); }
+              };
+              saveRetries.set(receipt.state, { id, session, idx: anchor.idx, swipe: anchor.swipe, text: inputText, resume });
+              return fail('store-save-failed', pendingRetry() ? { retryId: id } : {});
+            }
+            // Automatic tasks run independently of the after batch. Manual callers may
+            // themselves own the batch, so do not await its flush inside the callback.
+            if (tx.whenPersisted) pendingSave = tx.whenPersisted;
+          } else {
             // v2.196.0（U2 批次⑥）：**失败不再冒充成功**。此前这里只记一条 error 日志，
             //   随后**无条件**走 emit('backstage:settled') + return { ok:true }。实测
             //   （probe_b.js）：链内某一步抛错 ⇒ 世界一格未动、回执 0、事务未提交，
@@ -627,9 +668,12 @@
           WA.emit('backstage:failed', { id, anchor, reason: why, status: null, chat });
           return { ok: false, reason: why };
         }
-        const settle = saved => {
+        function settle(saved) {
           if (!sameSession(session)) return fail('stale', { stale: true });
           if (!saved) return fail('store-save-failed');
+          // 直存、批退出、补存共用确认点。批内不能提前驱动下一轮。
+          afterCommit();
+          if (!sameSession(session)) return fail('stale', { stale: true });
           WA.log('info', '世界推演结算完成 anchor=m' + anchor.idx);
           WA.emit('backstage:settled', { id, anchor });
           __simMark('ok', 'settled', anchor && anchor.idx);
@@ -641,7 +685,7 @@
           try { if (WA.readingBookmark && WA.readingBookmark.mark) WA.readingBookmark.mark(anchor); }
           catch (e) { WA.log('warn', '阅读书签推进失败（不拦结算）', e); }
           return { ok: true };
-        };
+        }
         if (!pendingSave) return settle(true);
         completion = pendingSave.then(settle).finally(release);
         return { ok: true, pendingSave: true, completion };

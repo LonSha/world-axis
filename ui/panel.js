@@ -14437,7 +14437,8 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
         if (orbEl) orbEl.classList.remove('wa-busy');
         if (!event || (event.chat && event.chat !== WA.store.chatId())) return;
         if (['aborted','stale','channel-unset'].includes(event.reason)) return;
-        if (event.reason === 'store-save-failed') __toast('世界推演未能保存，请检查存储空间。', true);
+        if (event.reason === 'store-save-failed') __toast(WA.backstage?.simHealth?.().retryId
+          ? WA.backstage.simHealthLine() : '世界推演未能保存，请检查存储空间。', true);
         else if (event.status === 401 || event.status === 403) __toast('世界推演鉴权失败（HTTP ' + event.status + '），请检查推演通道和密钥。', true);
         else __toast('本轮世界推演失败，请检查推演状态。', true);
       });

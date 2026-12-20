@@ -3397,7 +3397,7 @@ function rehearsePatch(path, value, before) {
         }
         if (!w.ok) throw (w.error || new Error('write failed'));
         memCache = s;
-        __committed = s;   // v2.113.0（A1）：**唯一的确认落盘点**——写后读回校验已通过
+        __committed = s;   // 仅写后读回校验通过才确认；配额救援同理。
         __saveStat.at = clockWall(); __saveStat.ok = true; __saveStat.bytes = byteLen(payload); __saveStat.reason = null;
         // v2.229.0：写后读回校验已通过 ⇒ 干净落盘（本次没有为腾空间回收过键）。
         __saveStat.face = 'saved';
@@ -3552,6 +3552,7 @@ function rehearsePatch(path, value, before) {
         const w2 = writeVerified(storageKey(chatId), payload);
         if (!w2.ok) { __rescueStat.failed++; __rescueStat.lastOk = false; __rescueStat.lastFailAt = clockWall(); return false; }
         memCache = s;
+        __committed = s;   // 救援读回已通过，后续回滚和补存必须认这一代。
         __saveStat.bytes = byteLen(payload);
         __rescueStat.recovered++;
         __rescueStat.lastOk = true;   // 当前态：最近一次救援成功
@@ -5278,6 +5279,15 @@ function rehearsePatch(path, value, before) {
         recTx(clockWall() - t0, saved ? 'ok' : 'save-failed');
         // ok=内存事务语义（v0.1.22 契约：落盘失败不回滚内存）；persisted=v0.1.30 新增落盘结果
         ret = { ok: true, persisted: saved, applied: true, state: draft, result };
+        // 仅实际留在内存中的失败稿可补存。闸门拒收和批回滚都没有这张票。
+        // 不把草稿重新交给 save：只能保存当前对象，不能借旧回执覆盖后来的世界。
+        if (saved === false && memCache === draft && draft !== __committed) {
+          const epoch = __epoch, chat = getChatId();
+          Object.defineProperty(ret, 'retrySave', { value: () => {
+            if (__epoch !== epoch || getChatId() !== chat || memCache !== draft || __batch.depth || __tx.length) return false;
+            return __committed === draft || this.save() === true;
+          } });
+        }
       }
       __tx.pop();
       return ret;

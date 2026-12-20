@@ -9207,6 +9207,24 @@ function runWitness(WA, opts) {
     if (calls !== 2 || bk.isRunning() || bk.pending() || finished.some(o => !o.done || o.got?.reason !== 'no-result')) {
       throw new Error('排队见证失败：运行项和最新排队项应各执行一次并收到自己的结算结果');
     }
+    // 模拟存储保留了失败稿。第二次触发必须拿到同一任务的拒收回执，而非再次推理。
+    const draft = {};
+    host.store.get = () => draft;
+    host.store.transact = apply => {
+      apply(draft);
+      return { ok: true, persisted: false, state: draft, retrySave: () => false };
+    };
+    bk.applyResult = () => {};
+    bk._runInference = () => { calls++; return {}; };
+    const failedSave = bk.forceSimulate();
+    vm.runInContext('void 0', box);
+    const ticket = readBack(failedSave).got?.retryId;
+    const blocked = bk.forceSimulate();
+    vm.runInContext('void 0', box);
+    want('store-save-failed', '推演已有待补存稿，同楼重复触发不重推');
+    if (ticket && readBack(blocked).got?.retryId === ticket && calls === 3) {
+      tripAsync('store-save-failed', () => blocked);
+    }
     const BK = WA.backstage, CR = WA.chatRecycle;
     const keepB = BK ? BK.getSettings() : null;
     const keepC = CR ? CR.getSettings() : null;

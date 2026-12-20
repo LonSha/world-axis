@@ -270,6 +270,7 @@ function runAll(a) {
       WA.store.transact(function (d) { d.memory = d.memory || {}; d.memory.facts = []; }, 'n11:quota');
       const sv3 = WA.store.saveStat();
       ls.setItem = orig;
+      a(WA.store.committedRev() === WA.store.get().meta.stateRev, 'B4f2: 配额救援通过写后校验 ⇒ 确认版本同步');
       a(sv3.face === 'partial',
         'B4f: 配额救援成功 ⇒ face=partial(「丢了东西才落盘」不再显示成干净成功;实 ' + sv3.face + ')');
       a(sv3.ok === true, 'B4g: 救援成功仍返回 true(partial 是**落盘质量**读数,不是把成功改判成失败)');
