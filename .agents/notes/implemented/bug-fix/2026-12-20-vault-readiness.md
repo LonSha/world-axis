@@ -14,7 +14,11 @@ Status: implemented
 
 存量迁移与新写入在同一通道内串行。只有写仓明确成功才把存量明文换成占位符。保存新配置先确认设置总线接受，再安排写仓；换地址不隐式保留原 Key。
 
+独立连接测试的依赖由 `tests/dependency-guard.js` 的 `STANDALONE_DEPS` 按文件和包名登记。`tools/dep-audit.js` 优先单列这类引用。该脚本需要完整的 jsdom 和 fake-indexeddb，常规回归不加载它，不把缺包算作替身覆盖。
+
 ## Alternatives considered
+
+- 把 fake-indexeddb 加到全局可选表只需一条声明，但仓库没有对应的零依赖替身，而且这会让产品模块误引它也能过审。
 
 - 让共享启动 Promise 包含所有迁移：启动完成时所有配置都已处理，调用方更简单，但一个通道的慢写会让其他已可用通道一起超时。
 - 仅按 `available()` 和 `read()` 的空串判断：不改变读取接口，代码最少，但既不能区分首次使用与数据库故障，也解释不了预热为何失败。
@@ -30,3 +34,5 @@ Status: implemented
 ## Verification
 
 `node tests/api-vault-wire-v2542.js` 覆盖 57 项，包括取消、拒写、继承变更与同通道串行。`node tools/api-connect-smoke.js` 通过 jsdom、fake-indexeddb 与回环 HTTP 验证冷启动、生成和存储打不开时零请求。真实浏览器与酒馆宿主不在这两项验证范围内。
+
+`node tests/opv29-z5-dep-v2529.js` 检查工具路径与包名必须同时匹配，并核对人读和 JSON 输出。只提供 jsdom 时，独立脚本明确因缺少 fake-indexeddb 退出 1；不提供 `NODE_PATH` 时常规依赖守卫仍通过。工具改名时必须同步更新登记。

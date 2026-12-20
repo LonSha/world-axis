@@ -1495,7 +1495,7 @@
     },
     {
       "file": "tests/dependency-guard.js",
-      "sha": "88a1184d47e7",
+      "sha": "4408d964e377",
       "version": "2.103.0",
       "versionSource": "title",
       "fileAnchor": null,
@@ -6398,7 +6398,7 @@
     },
     {
       "file": "tests/opv29-z5-dep-v2529.js",
-      "sha": "280912ff9a00",
+      "sha": "36cfb409d0e8",
       "version": "2.524.0",
       "versionSource": "title",
       "fileAnchor": "2529",
