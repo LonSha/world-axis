@@ -3484,8 +3484,12 @@ function rehearsePatch(path, value, before) {
      * 批退出时统一落盘一次。异步安全：支持 async fn 与嵌套（depth 计数）。
      * 批退出 save 失败不抛（save 内部已归因 saveStat）。
      */
-    async batch(fn) {
-      if (__batch.depth === 0) { __batch.orphaned = false; __batch.epoch = __epoch; }
+    async batch(fn, options) {
+      if (__batch.depth === 0) {
+        __batch.orphaned = false; __batch.epoch = __epoch;
+        // 仅最外层能决定整批是否提交。嵌套批可能更晚退出，不能用最后退出者的局部变量。
+        __batch.guard = options?.canFlush ? { check: options.canFlush, base: memCache, committed: __committed } : null;
+      }
       __batch.depth++;
       try { return await fn(); }
       finally {
@@ -3493,6 +3497,19 @@ function rehearsePatch(path, value, before) {
         if (__batch.depth === 0) {
           const finish = finishBatch;
           finishBatch = batchDone = null;
+          const guard = __batch.guard;
+          __batch.guard = null;
+          // 进入批之前可能已有可补存的失败稿。仅撤销本批，不能连它的对象身份也丢掉。
+          function undoBatch() {
+            if (!guard || guard.committed !== __committed || __batch.epoch !== __epoch) return rollbackMemory();
+            memCache = guard.base;
+            return memCache === __committed;
+          }
+          let accepted = true;
+          if (guard && !__batch.orphaned && __batch.epoch === __epoch) {
+            try { accepted = guard.check() === true; }
+            catch (e) { accepted = false; WA.log('warn', '批提交复核失败', e); }
+          }
           // v0.1.35: 批横跨了聊天纪元（init 发生在批进行中）→ 丢弃 flush
           if (__batch.orphaned || __batch.epoch !== __epoch) {
             __batch.dirty = false; __batch.orphaned = false;
@@ -3503,6 +3520,12 @@ function rehearsePatch(path, value, before) {
             __batch.lastFlush = { ok: false, at: clockWall(), safe: true, reason: 'orphaned-epoch' };
             if (finish) finish(false);
             WA.log('warn', '写合并批跨聊天纪元退出：未落盘改动已丢弃');
+          } else if (!accepted) {
+            // 不能只停止后继节点：之前的事务已经替换了内存候选。
+            const safe = undoBatch();
+            __batch.dirty = false;
+            __batch.lastFlush = { ok: false, at: clockWall(), safe, reason: 'batch-cancelled' };
+            if (finish) finish(false);
           } else if (__batch.dirty) {
             __batch.dirty = false;
             let persisted = false;
@@ -3513,14 +3536,14 @@ function rehearsePatch(path, value, before) {
             catch (e) { WA.log('error', 'batch 退出落盘失败', e); }
             if (finish) finish(persisted);
             if (!persisted) {
-              const safe = rollbackMemory();
+              const safe = undoBatch();
               __batch.lastFlush = { ok: false, at: clockWall(), safe: safe, reason: __saveStat.reason || 'error' };
               WA.log('error', '写合并批退出落盘失败（' + (__saveStat.reason || 'error') + '）：本批**未提交**'
-                + (safe ? '——内存态已退回上一个已确认落盘的代' : '——且内存态没能退回（落后于落盘态，需显式处理）'));
+                + (safe ? '——内存态已退回上一个已确认落盘的代' : '——内存仍有未确认的改动，需检查补存'));
             } else {
               __batch.lastFlush = { ok: true, at: clockWall(), safe: true, reason: null };
             }
-          }
+          } else if (finish) finish(true); // 空批也要唤醒等待者
         }
       }
     },
@@ -3529,13 +3552,14 @@ function rehearsePatch(path, value, before) {
     /** v0.1.32: 批健康只读视图——flushes 即「写合并后实际落盘次数」（对照 txStat.batched 观察合并率） */
     /** v2.113.0（A1）：批健康只读视图——flushes 即「写合并后实际落盘次数」（对照 txStat.batched 观察合并率）。
      *  `lastFlush` 给出**上一次批退出的结论**（`{ok, at, safe, reason}`）：ok:false 时 reason 取
-     *  `permission-denied`（闸门拦下）/ `orphaned-epoch`（跨纪元丢弃）/ 落盘错误归因；safe 表示
+     *  `permission-denied`（闸门拦下）/ `orphaned-epoch`（跨纪元丢弃）/ `batch-cancelled`（未通过提交复核）/ 落盘错误归因；safe 表示
      *  内存态是否已退回上一个确认落盘的代。此前这个结论只写在日志里，诊断与调用方都读不到 ——
      *  而那正是本仓点名过的「有写入方、零读者」。 */
     batchStat() {
       const stat = { depth: __batch.depth, dirty: __batch.dirty, flushes: __batch.flushes, lastFlushAt: __batch.lastFlushAt, orphaned: __batch.orphaned, lastFlush: __batch.lastFlush || null };
-      // 作废的批即使没有写入也会在最外层退出时完成（值为 false）。不进入诊断快照。
-      if (__batch.orphaned) Object.defineProperty(stat, 'whenDrained', { value: batchCompletion() });
+      // 与批内事务共享完成信号，不进入诊断快照。空批为 true，作废、取消或保存失败为 false。
+      if (__batch.depth > 0) Object.defineProperty(stat, 'whenDrained', { value: batchCompletion() });
+      if (__batch.guard) Object.defineProperty(stat, 'guarded', { value: true });
       return stat;
     },
     /**

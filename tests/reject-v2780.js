@@ -2289,6 +2289,12 @@ function runWitness(WA, opts) {
   {
     const St = WA.store;
     if (St && typeof St.batch === 'function' && typeof St.init === 'function') {
+      // R384：同档取消不走跨纪元分支。同步抛出让见证能直接读取本批结论。
+      want('batch-cancelled', 'store.batch：最外层提交复核未通过，撤销批内候选');
+      trip('batch-cancelled', function () {
+        St.batch(() => { throw Error('witness:cancelled'); }, { canFlush: () => false }).catch(() => {});
+        return [St.batchStat().lastFlush?.reason];
+      });
       want('orphaned-epoch', 'store.batch：批横跨聊天纪元（批进行中 init/切聊天）⇒ 该批退出不落盘、'
         + '且其候选从内存一并丢弃（声明的「已丢弃」必须同时对存储与内存成立，v2.113.0 A1）');
       trip('orphaned-epoch', function () {
