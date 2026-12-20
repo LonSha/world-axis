@@ -195,5 +195,115 @@ async function check(name, fn) {
       WA.store.init(); assert.equal(pending(),null); assert.equal(doors().length,1);
     } finally { global.fetch = original; }
   });
+  // Simulate the host lifecycle, not just a different chatId at response time.
+  const home = {chatId:host.chatId, chat:host.chat, chatMetadata:host.chatMetadata};
+  const away = {chatId:'p0-away', chat:[{mes:'other chat', is_user:false, swipe_id:0}], chatMetadata:{}};
+  async function switchTo(ctx) {
+    Object.assign(host,ctx);
+    await host.eventSource.emit(host.eventTypes.CHAT_CHANGED);
+  }
+  for (const mode of ['switch','return','abort']) await check('worldbook wait: ' + mode + ' must not dispatch', async () => {
+    const build = WA.worldbook.buildPromptSection, call = WA.apiRouter.call;
+    let resume, requests = 0;
+    WA.worldbook.buildPromptSection = () => new Promise(resolve => { resume = resolve; });
+    WA.apiRouter.call = async () => { requests++; return {}; };
+    try {
+      const job = WA.backstage.forceSimulate();
+      assert.equal(typeof resume,'function');
+      if (mode === 'abort') WA.backstage.abort();
+      else {
+        await switchTo(away);
+        if (mode === 'return') await switchTo(home);
+      }
+      resume('old worldbook');
+      const result = await job;
+      assert.equal(requests,0);
+      assert.equal(result.reason, mode === 'abort' ? 'aborted' : 'stale');
+      assert.equal(WA.backstage.isRunning(),false);
+    } finally {
+      WA.worldbook.buildPromptSection = build; WA.apiRouter.call = call;
+      if (host.chatId !== home.chatId) await switchTo(home);
+    }
+  });
+  await check('A → B → A: reject old response and queued manual request, then allow fresh work', async () => {
+    const infer = WA.backstage._runInference;
+    let resume, calls = 0;
+    const events = [];
+    const unsubscribe = ['backstage:started','backstage:failed','backstage:settled'].map(name => WA.on(name, data => events.push({name,data})));
+    WA.backstage._runInference = async () => ++calls === 1 ? new Promise(resolve => { resume = resolve; }) : {};
+    try {
+      const job = WA.backstage.forceSimulate();
+      const queued = WA.backstage.forceSimulate();
+      assert.equal(queued.queued,true);
+      await switchTo(away); await switchTo(home);
+      const before = JSON.stringify(pending());
+      resume({worldFacts:[{key:'P0_OLD',value:'stale'}],next_turn_injection:{required:['P0_OLD']}});
+      const [old,waiting] = await Promise.all([job,queued.completion]);
+      assert.equal(WA.store.get().worldFacts.some(f=>f.key==='P0_OLD'),false);
+      assert.equal(JSON.stringify(pending()),before);
+      assert.equal(old.reason,'stale'); assert.equal(waiting.reason,'chat-changed');
+      assert.equal(calls,1); assert.equal(WA.backstage.isRunning(),false);
+      assert.deepEqual(events.map(e=>e.name),['backstage:started','backstage:failed']);
+      assert.equal(events[0].data.id,events[1].data.id);
+      assert.equal((await WA.backstage.forceSimulate()).ok,true);
+      assert.equal(calls,2); assert.equal(events.at(-1).name,'backstage:settled');
+    } finally {
+      unsubscribe.forEach(off => off());
+      WA.backstage._runInference = infer;
+      if (host.chatId !== home.chatId) await switchTo(home);
+    }
+  });
+  await check('late error from A does not report an HTTP failure in B or cancel the queued work in B', async () => {
+    const infer = WA.backstage._runInference;
+    let rejectOld;
+    const calls = [], errors = [], failed = [];
+    const log = WA.log;
+    const off = WA.on('backstage:failed', data => failed.push([data.chat, data.reason, data.status]));
+    WA.log = (level, message, ...args) => {
+      if (level === 'error' && String(message).includes('世界推演失败')) errors.push(message);
+      return log.call(WA,level,message,...args);
+    };
+    WA.backstage._runInference = async () => {
+      calls.push(host.chatId);
+      if (calls.length === 1) return new Promise((_, reject) => { rejectOld = reject; });
+      return {};
+    };
+    try {
+      const job = WA.backstage.forceSimulate();
+      await switchTo(away);
+      const queued = WA.backstage.forceSimulate();
+      assert.equal(queued.queued,true);
+      rejectOld(Object.assign(new Error('old request'), {status:401}));
+      const [old,fresh] = await Promise.all([job,queued.completion]);
+      assert.equal(old.reason,'stale'); assert.equal(fresh.ok,true);
+      assert.deepEqual(calls,[home.chatId,away.chatId]);
+      assert.deepEqual(failed,[[home.chatId,'stale',null]]);
+      assert.deepEqual(errors,[]);
+      assert.equal(WA.backstage.isRunning(),false);
+    } finally {
+      off(); WA.log = log;
+      WA.backstage._runInference = infer;
+      if (host.chatId !== home.chatId) await switchTo(home);
+    }
+  });
+  await check('reload during batch: no receipt or pending injection for the reloaded chat', async () => {
+    const infer = WA.backstage._runInference;
+    WA.backstage._runInference = async () => ({next_turn_injection:{required:['P0_EXPIRED']}});
+    const before = JSON.stringify(pending());
+    const settled = WA.backstage.simHealth().okCount;
+    try {
+      let result;
+      await WA.store.batch(async () => {
+        result = await WA.backstage.forceSimulate();
+        assert.equal(result.pendingSave,true);
+        WA.store.init();
+      });
+      const final = await result.completion;
+      assert.equal(final.reason,'stale');
+      assert.equal(WA.backstage.simHealth().okCount,settled);
+      assert.equal(WA.backstage.isRunning(),false);
+      assert.equal(JSON.stringify(pending()),before);
+    } finally { WA.backstage._runInference = infer; }
+  });
   process.exit(failures ? 1 : 0);
 })().catch(e => {out(e.stack);process.exit(1);});

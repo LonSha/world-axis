@@ -127,9 +127,14 @@
   // ── 串行推演链 ──
   let currentTask = null;
   let pendingAnchor = null;
+  // A → B → A 之后聊天 ID 相同，存档却已重载。排队和在途任务均只属于原纪元。
+  function simSession() { return { chat: WA.store.chatId(), epoch: WA.store.epoch() }; }
+  function sameSession(session) {
+    return session.chat === WA.store.chatId() && session.epoch === WA.store.epoch();
+  }
   function queueNext(anchor, reason, manual) {
     if (pendingAnchor?.finish) pendingAnchor.finish({ ok: false, reason: 'superseded' });
-    const next = { anchor, reason, chat: WA.store.chatId() };
+    const next = { anchor, reason, ...simSession() };
     pendingAnchor = next;
     __simMark('skipped', 'queued', anchor.idx);
     const reply = { ok: true, queued: true };
@@ -420,7 +425,7 @@
         if (pendingAnchor) {
           const p = pendingAnchor;
           pendingAnchor = null;
-          if (p.chat !== WA.store.chatId()) {
+          if (!sameSession(p)) {
             p.finish?.({ ok: false, reason: 'chat-changed' });
           } else {
             const run = this._start(p.anchor, p.reason || 'catch-up');
@@ -432,7 +437,8 @@
       try { if(WA.worldChanges) changeBefore=WA.worldChanges.capture(); } catch(e) { WA.log('warn','世界变化基线异常',e&&e.message); }
       const id = ++taskSeq;
       const ac = new AbortController();
-      const chat = WA.store.chatId();
+      const session = simSession();
+      const { chat } = session;
       const fail = (why, extra = {}, status = null) => {
         __simMark('failed', why, anchor && anchor.idx);
         WA.emit('backstage:failed', { id, anchor, reason: why, status, chat });
@@ -463,9 +469,9 @@
           : null;
         const sgTicket = (sgBegin && sgBegin.ok === true && typeof sgBegin.ticket === 'string' && sgBegin.ticket)
           ? sgBegin.ticket : null;
-        const result = await this._runInference(anchor, ac.signal);
+        const result = await this._runInference(anchor, ac.signal, session);
         if (ac.signal.aborted) return fail('aborted', { aborted: true });
-        if (chat !== WA.store.chatId()) return fail('stale', { stale: true });
+        if (!sameSession(session)) return fail('stale', { stale: true });
         if (result) {
           // 落地前问「还算数吗」：**拒收即丢弃整份结果**（不写库、不落人格），
           //   并把拒收写进日志 —— 「推演没生效」与「模型没给」必须能分开读。
@@ -622,7 +628,7 @@
           return { ok: false, reason: why };
         }
         const settle = saved => {
-          if (chat !== WA.store.chatId()) return fail('stale', { stale: true });
+          if (!sameSession(session)) return fail('stale', { stale: true });
           if (!saved) return fail('store-save-failed');
           WA.log('info', '世界推演结算完成 anchor=m' + anchor.idx);
           WA.emit('backstage:settled', { id, anchor });
@@ -640,8 +646,9 @@
         completion = pendingSave.then(settle).finally(release);
         return { ok: true, pendingSave: true, completion };
       } catch (e) {
-        WA.log('error', '世界推演失败: ' + (e && e.message || e));
         if (ac.signal.aborted) return fail('aborted', { aborted: true });
+        if (!sameSession(session)) return fail('stale', { stale: true });
+        WA.log('error', '世界推演失败: ' + (e && e.message || e));
         const status = Number.isInteger(e?.status) ? e.status : null;
         return fail(status ? 'HTTP ' + status : 'inference-error', { error: e }, status);
       } finally {
@@ -800,7 +807,8 @@
       ];
     },
 
-    async _runInference(anchor, signal) {
+    async _runInference(anchor, signal, session = simSession()) {
+      if (signal?.aborted || !sameSession(session)) return null;
       const cfg = WA.apiRouter.getChannel('inference');
       if (!cfg.baseUrl || !cfg.model) { __simMark('skipped', 'channel-unset'); WA.log('info', '推演通道未配置，跳过世界推演'); return null; }
       // v0.8: 世界书注入段（扫描文本=近期正文）
@@ -820,6 +828,8 @@
           }
         }
       }
+      // 世界书读取可能跨越切档；不能拿旧世界书和新聊天正文一起构造请求。
+      if (signal?.aborted || !sameSession(session)) return null;
       const messages = this.buildPrompt(anchor, wbSection);
       return await WA.apiRouter.call('inference', messages, { json: true, signal, maxTokens: 5000, temperature: 0.6, feature: 'backstage' });
     },
