@@ -2657,12 +2657,8 @@ humanRealism: 'worldaxis_human_realism_settings_v1',
           const sentRules = receipt && receipt.chat === pendingChat && receipt.snapshot === pendingSnapshot
             && finalItems.some(i => i.source === '连续性约束' && i.content === receipt.block && (mainItems.includes(i)
               || lastSlots?.some(sl => routedKeys.includes(sl.slot) && sl.text.includes(receipt.block))));
-          if (sentNear || sentRules) WA.store.transact(d => {
-            const nti = d.nextTurnInjection;
-            if (!nti || JSON.stringify(nti) !== pendingSnapshot) return false;
-            if (sentNear) delete nti.nearEvent;
-            if (sentRules) { delete nti.required; delete nti.conditional; delete nti.suppress; }
-            if (!nti.nearEvent && !nti.required?.length && !nti.conditional?.length && !nti.suppress?.length) d.nextTurnInjection = null;
+          if (sentNear || sentRules) WA.backstage.clearInjection({
+            chat: pendingChat, snapshot: pendingSnapshot, sentNear: !!sentNear, sentRules: !!sentRules
           });
         }
         // v2.646.0（R339）：**使用面读数** —— 只统计真正送达的项。

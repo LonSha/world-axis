@@ -1260,9 +1260,22 @@
         chanPersona: __applyStat.chanPersona, chanRelation: __applyStat.chanRelation };   // v2.51.0
     },
 
-    /** 手动丢弃全部待投递内容；正常生成由渲染层逐字段确认 */
-    clearInjection() {
-      WA.store.transact(draft => { draft.nextTurnInjection = null; });
+    /** 无参仅供手动清空；投递回执只能确认同一聊天、同一快照中实际送达的字段。 */
+    clearInjection(receipt) {
+      if (arguments.length === 0) {
+        WA.store.transact(draft => { draft.nextTurnInjection = null; });
+        return;
+      }
+      if (!receipt || receipt.chat !== WA.store.chatId()) return;
+      const { snapshot, sentNear, sentRules } = receipt;
+      if (!snapshot || (sentNear !== true && sentRules !== true)) return;
+      WA.store.transact(draft => {
+        const nti = draft.nextTurnInjection;
+        if (!nti || JSON.stringify(nti) !== snapshot) return false;
+        if (sentNear === true) delete nti.nearEvent;
+        if (sentRules === true) { delete nti.required; delete nti.conditional; delete nti.suppress; }
+        if (!nti.nearEvent && !nti.required?.length && !nti.conditional?.length && !nti.suppress?.length) draft.nextTurnInjection = null;
+      });
     }
   };
 

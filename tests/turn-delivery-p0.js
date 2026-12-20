@@ -37,6 +37,36 @@ async function check(name, fn) {
   catch (e) { failures++; out('FAIL ' + name + ': ' + e.stack.slice(0,420)); }
 }
 (async () => {
+  await check('chat and snapshot scoped receipts; explicit manual reset', async () => {
+    seed();
+    const snapshot = JSON.stringify(pending()), chat = WA.store.chatId();
+    WA.backstage.clearInjection({chat: chat + '-other', snapshot, sentNear: true});
+    WA.backstage.clearInjection({chat, snapshot: '{}', sentRules: true});
+    assert.equal(JSON.stringify(pending()), snapshot);
+    WA.backstage.clearInjection({chat, snapshot, sentNear: true});
+    assert.equal(pending().nearEvent, undefined);
+    assert.deepEqual(pending().required, ['P0_LOCK']);
+    WA.backstage.clearInjection();
+    assert.equal(pending(), null);
+  });
+  await check('real budget gates positioned items before slot routing', async () => {
+    const previous = WA.backstage.getSettings().injectBudget;
+    const render = budget => {
+      WA.backstage.setSettings({injectBudget: budget});
+      global.__extPromptLog = [];
+      WA.render.applyInjections({injections: [
+        {source: '连续性约束', position: 'after_last_user', depth: 0, content: 'P0_PIN'},
+        {source: '章节', position: 'after_last_user', depth: 2, content: 'P0_EXTRA' + '章'.repeat(500)}
+      ]});
+      return global.__extPromptLog.map(r => r.text).join(' ');
+    };
+    try {
+      const tight = render(20);
+      assert.match(tight, /P0_PIN/);
+      assert.doesNotMatch(tight, /P0_EXTRA/);
+      assert.match(render(0), /P0_PIN[\s\S]*P0_EXTRA/);
+    } finally { WA.backstage.setSettings({injectBudget: previous}); }
+  });
   await check('model result preserves both fields through save and reload', async () => {
     const tx = WA.store.transact(d => { d.nextTurnInjection = null; WA.backstage.applyResult(d, {next_turn_injection:{required:['P0_LOCK']}, nearEvent:{title:'P0_STEP',desc:'outside'}}, {idx:0,swipe:0}); });
     assert.equal(tx.ok,true);
