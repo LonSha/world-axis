@@ -131,7 +131,7 @@ const ANCHORS = {
   // ⑤ 诊断面不报 dropped ⇒ 「图为什么比势力少」在诊断包里无从查
   diagDropped: { rel: DIAG, txt: '        dropped: st.dropped || 0,', to: '        dropped: 0,' },
   // ⑥ 面板不再渲染三枚读数入口（用户那面重新变黑）
-  panel: { rel: PANEL, txt: 'id="wa-fg-tension" aria-label="势力关系网张力"',
+  panel: { rel: 'ui/pages/panel-seg-pages1.js', txt: 'id="wa-fg-tension" aria-label="势力关系网张力"',
     to: 'id="wa-fg-tension2" aria-label="势力关系网张力"' }
 };
 const BROKEN = [

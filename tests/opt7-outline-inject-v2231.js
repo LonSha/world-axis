@@ -36,6 +36,7 @@ const OI_REL = 'engines/outline-inject.js';
 const SELF_REL = 'tests/opt7-outline-inject-v2231.js';
 function rd(rel, ov) {
   if (ov && ov[rel] !== undefined) return ov[rel];
+  if (rel === 'ui/panel.js') return require('./panel-source.js').panelSource();
   return fs.readFileSync(path.join(BASE, rel), 'utf8');
 }
 function cnt(s, n) { return s.split(n).length - 1; }

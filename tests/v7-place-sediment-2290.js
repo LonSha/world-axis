@@ -29,7 +29,7 @@ const SED_SRC = fs.readFileSync(path.join(BASE, SED), 'utf8');
 //   「产品里有没有这条登记」，不是「它写在哪个文件」——故读合并面（与 tests/diag-source.js 同口径）。
 const DIAG_SRC = fs.readFileSync(path.join(BASE, DIAG), 'utf8')
   + '\n' + fs.readFileSync(path.join(BASE, 'engines/tool-diag-tables.js'), 'utf8');
-const PANEL_SRC = fs.readFileSync(path.join(BASE, PANEL), 'utf8');
+const PANEL_SRC = require('./panel-source.js').panelSource();
 const RUN_SRC = fs.readFileSync(path.join(BASE, RUN), 'utf8');
 let pass = 0, fail = 0;
 function a(ok, msg) { if (ok) pass++; else { fail++; console.log('  x ' + msg); } }

@@ -63,8 +63,7 @@ const ANCHOR = {
 const TGT = { page: PANEL_REL, renderer: PANEL_REL, out: PANEL_REL, guard: TABLES_REL,
   acc: ENG_REL, ver: ENG_REL, budget: ENG_REL, badjson: ENG_REL,
   skip: ENG_REL, mergeKeep: ENG_REL, newslot: ENG_REL, secrets: ENG_REL };
-const SEG_RENDER_START = '  // v2.200.0（第四批 Y5）：世界快照与整包搬运 —— 把';
-const SEG_RENDER_END = '  function renderBody() {';
+const SEG_RENDER_START = '  function renderPortCenter() {';
 const SEG_BIND_START = '    // ── v2.200.0（Y5）：世界快照与整包搬运（四枚只读';
 const SEG_END = '\n  }\n\n  // ── 面板与悬浮球 ──';
 /** 闪控控件（17 枚：12 按钮 + 1 下拉 + 1 下拉 + 1 勾选 + 1 输入 + 1 文本域）。 */
@@ -87,7 +86,7 @@ function runAll(a) {
   require(path.join(BASE, 'tests/mock.js'));
   const gate = require(path.join(BASE, 'tests/ui-gate-sync.js'));
   const LS = global.localStorage;
-  const P = rd(PANEL_REL), D = (rd(DIAG_REL) + '\n' + rd(TABLES_REL)), E = rd(ENG_REL), SELF = rd(SELF_REL);
+  const P = require('./panel-source.js').panelSource(), D = (rd(DIAG_REL) + '\n' + rd(TABLES_REL)), E = rd(ENG_REL), SELF = rd(SELF_REL);
   function env0(ov) { return gate.fresh(ov ? { srcOverride: ov } : {}); }
   function seed(WA, fn) { WA.store.init(); return WA.store.transact(fn, 'y5:seed'); }
   function gotoPort(env) {
@@ -112,7 +111,7 @@ function runAll(a) {
     return String(o ? o.innerHTML : '');
   }
   // ════ A 段：静态契约 ════════════════════════════════════════════════
-  const segR = P.slice(P.indexOf(SEG_RENDER_START), P.indexOf(SEG_RENDER_END));
+  const segR = require('./panel-source.js').rendererBody(P, SEG_RENDER_START);
   const segB = P.slice(P.indexOf(SEG_BIND_START), P.indexOf(SEG_END));
   a(P.indexOf('function renderPortCenter() {') >= 0, 'y5v2203/A1: 渲染器 renderPortCenter 在位');
   a(P.indexOf(SEG_RENDER_START) >= 0 && P.indexOf(SEG_BIND_START) >= 0 && P.indexOf(SEG_END) > 0,

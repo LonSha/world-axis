@@ -129,7 +129,8 @@ const ANCHOR = {
 const TGT = {};
 Object.keys(ANCHOR).forEach(function (k) { TGT[k] = ENG_REL; });
 ['diagMod', 'guardIds'].forEach(function (k) { TGT[k] = DIAG_REL; });
-['pRenderFn', 'pRenderer', 'pPage', 'pBindDiff', 'pBindPlan', 'pCallDiff', 'pCallPlan', 'pOut', 'segRenderEnd', 'segBindStart', 'segEnd', 'segGuard', 'segGuardTools'].forEach(function (k) { TGT[k] = PANEL_REL; });
+['pRenderFn', 'pRenderer', 'pPage', 'pBindDiff', 'pBindPlan', 'pCallDiff', 'pCallPlan', 'segRenderEnd', 'segBindStart', 'segEnd', 'segGuard', 'segGuardTools'].forEach(function (k) { TGT[k] = PANEL_REL; });
+TGT.pOut = 'ui/pages/panel-seg-pages6.js';
 /** 四类(结构性事实:面清单是闭合集合,不是跑出来的数字)。 */
 const CLASSES = ['entity', 'relation', 'obligation', 'event'];
 /** 四类的中文名(与引擎 CLS_LABEL 同值 —— 展示面不许自己编一套叫法)。 */
@@ -162,7 +163,7 @@ function runAll(a) {
   require(path.join(BASE, 'tests/mock.js'));
   const gate = require(path.join(BASE, 'tests/ui-gate-sync.js'));
   const LS = global.localStorage;
-  const P = rd(PANEL_REL), D = rd(DIAG_REL), E = rd(ENG_REL), SELF = rd(SELF_REL);
+  const P = require('./panel-source.js').panelSource(), D = rd(DIAG_REL), E = rd(ENG_REL), SELF = rd(SELF_REL);
   function env0(ov) { return gate.fresh(ov ? { srcOverride: ov } : {}); }
   /**
    * 造 A 快照:甲/乙两人 + 一条好感 + 一条配对 + 一条在途货运 + 一笔已结算因果。

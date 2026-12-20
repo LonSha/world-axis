@@ -35,6 +35,7 @@ const RCP = 'engines/recipe.js', ECO = 'engines/economy.js', FAT = 'engines/fate
 const THM = 'engines/theme.js', SCH = 'engines/supply-chain.js', PAN = 'ui/panel.js';
 function rd(rel, ov) {
   if (ov && ov[rel] !== undefined) return ov[rel];
+  if (rel === 'ui/panel.js') return require('./panel-source.js').panelSource();
   return fs.readFileSync(path.join(BASE, rel), 'utf8');
 }
 function cnt(s, n) { return s.split(n).length - 1; }

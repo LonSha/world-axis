@@ -116,7 +116,7 @@ function runA(a) {
   a(diag.indexOf('pendingCenter: secPendingCenter()') >= 0, 'e1v2183/A21: tool-diag 诊断对象成员在位');
   a(diag.indexOf('wa-pc-enabled') >= 0 && diag.indexOf('wa-pc-drill-go') >= 0,
     'e1v2183/A22: tool-diag UI_BINDINGS 登记本模块控件');
-  const pan = readOf('ui/panel.js');
+  const pan = require('./panel-source.js').panelSource();
   ['wa-pc-enabled', 'wa-pc-view', 'wa-pc-soon', 'wa-pc-sources', 'wa-pc-diag', 'wa-pc-drill', 'wa-pc-drill-go', 'wa-pc-out']
     .forEach(function (id) { a(pan.indexOf(id) >= 0, 'e1v2183/A23: 面板渲染 ' + id); });
   a(pan.indexOf("'#wa-pc-drill-go'") >= 0, 'e1v2183/A24: 面板接线（下钻按钮）在位');

@@ -112,7 +112,7 @@ const ANCHORS = {
   diagSec: { rel: DIAG, txt: 'intel: secIntel(), perspective: secPerspective(),',
     to: 'intel: secIntel(),' },
   // ⑥ 面板不再渲染视角锁登记入口
-  panel: { rel: PANEL, txt: 'id="wa-per-assign" title="登记一处场景视角',
+  panel: { rel: 'ui/pages/panel-seg-pages2.js', txt: 'id="wa-per-assign" title="登记一处场景视角',
     to: 'id="wa-per-assign2" title="登记一处场景视角' },
   // ⑦（D2）`probe.view` 的认知投影读数被整段摘掉 ⇒ 卷宗那面重新答不出「他此刻知道多少」
   truthSubj: { rel: PROBE, txt: "      truthSubject: truthSubject };",
@@ -186,7 +186,7 @@ function judge() {
     ok(hits(s2, 'const tsq = clean(o.fact, 80);') === 1
       && hits(s2, 'const truthSubject = tsq') === 1,
       'A12b 没给事实锚点就报 null，不拿 accused 顶替（两个问句不许混成一个）');
-    const u2 = src(PANEL);
+    const u2 = require('./panel-source.js').panelSource();
     ok(hits(u2, 'id="wa-intel-project"') === 1 && hits(u2, 'id="wa-intel-correct"') === 1
       && hits(u2, ANCHORS.intelReader.txt) === 1
       && hits(u2, 'WA.intel.correct(intelVal') === 1,

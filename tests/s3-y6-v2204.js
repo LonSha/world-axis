@@ -91,8 +91,7 @@ const TGT = { page: PANEL_REL, renderer: PANEL_REL, out: PANEL_REL, outSel: PANE
   faces: ENG_REL, routes: ENG_REL, lskey: ENG_REL, srcReq: ENG_REL, empty: ENG_REL,
   hardCap: ENG_REL, delegate: ENG_REL, normOrder: ENG_REL, badFace: ENG_REL,
   switchGuard: ENG_REL, readyPeople: ENG_REL, labelDef: PANEL_REL };
-const SEG_RENDER_START = '  // v2.201.0（第四批 Y6）：世界历史检索 —— 跨六个库的**一个**检索入口';
-const SEG_RENDER_END = '  function renderBody() {';
+const SEG_RENDER_START = '  function renderFindCenter() {';
 const SEG_BIND_START = '    // ── v2.201.0（Y6）：世界历史检索（三枚只读 + 一枚写口 + 两条只读出口）────────';
 const SEG_END = '\n  }\n\n  // ── 面板与悬浮球 ──';
 /** 本页控件（11 枚静态 + 1 枚动态出口；渲染段与守卫表口径一致）。 */
@@ -114,7 +113,7 @@ function runAll(a) {
   require(path.join(BASE, 'tests/mock.js'));
   const gate = require(path.join(BASE, 'tests/ui-gate-sync.js'));
   const LS = global.localStorage;
-  const P = rd(PANEL_REL), D = (rd(DIAG_REL) + '\n' + rd(TABLES_REL)), E = rd(ENG_REL), SELF = rd(SELF_REL);
+  const P = require('./panel-source.js').panelSource(), D = (rd(DIAG_REL) + '\n' + rd(TABLES_REL)), E = rd(ENG_REL), SELF = rd(SELF_REL);
   function env0(ov) { return gate.fresh(ov ? { srcOverride: ov } : {}); }
   function seed(WA, fn) { WA.store.init(); return WA.store.transact(fn, 'y6:seed'); }
   /**
@@ -150,7 +149,7 @@ function runAll(a) {
   /** 给检索框填词（mini-DOM 的 input 有 .value）。 */
   function typeQ(dom, v) { const i = dom.getElementById('wa-hs-q'); if (i) i.value = v; }
   // ════ A 段：静态契约 ════════════════════════════════════════════════
-  const segR = P.slice(P.indexOf(SEG_RENDER_START), P.indexOf(SEG_RENDER_END));
+  const segR = require('./panel-source.js').rendererBody(P, SEG_RENDER_START);
   const segB = P.slice(P.indexOf(SEG_BIND_START), P.indexOf(SEG_END));
   a(P.indexOf('function renderFindCenter() {') >= 0, 'y6v2204/A1: 渲染器 renderFindCenter 在位');
   a(P.indexOf(SEG_RENDER_START) >= 0 && P.indexOf(SEG_BIND_START) >= 0 && P.indexOf(SEG_END) > 0,

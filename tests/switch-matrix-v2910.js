@@ -198,7 +198,7 @@ function modOf(WA, key) {
 }
 function rowsOfFace(WA, f) { return auditOf(WA).filter(function (r) { return r.face === f; }); }
 function runAll(a) {
-  const injSrc = src(INJECT), regSrc = src(REGISTRY), diagSrc = src(DIAG), panSrc = src(PANEL);
+  const injSrc = src(INJECT), regSrc = src(REGISTRY), diagSrc = src(DIAG), panSrc = require('./panel-source.js').panelSource();
   const H = fresh();
   const W = H.WA;
   seed(W);

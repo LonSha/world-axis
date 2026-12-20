@@ -198,7 +198,7 @@ const RELOAD_SOURCE = [
 // ── A 结构面 ─────────────────────────────────────────────────────────────
 function runA(a) {
   const live = read('tests/ui-live.js');
-  const pn = read(REL_PANEL);
+  const pn = require('./panel-source.js').panelSource();
   const p = LIVE.probe();
   a(!!p.tier, 'A1 实机通道探针可用（tier=' + p.tier + '）');
   a(live.indexOf('opts.probeSource') > 0 && live.indexOf('opts.afterLoad') > 0

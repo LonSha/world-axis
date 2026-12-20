@@ -186,7 +186,7 @@ function probePhaseNoFakeQuiet(W) {
   } catch (e) { return false; }
 }
 function runAll(a) {
-  const pbSrc = src(PB), diagSrc = src(DIAG), panSrc = src(PANEL), stSrc = src(STORE);
+  const pbSrc = src(PB), diagSrc = src(DIAG), panSrc = require('./panel-source.js').panelSource(), stSrc = src(STORE);
   // ── A 静态面 ──
   // 自纠：容量必须是**常量**，且这个常量要能被读出来（`stat().maxOps` 与 evict 站点同源）。
   //   前两版判据都写错了方向：拿 `maxOps:` 当「滑块的痕迹」判死 —— 而常量正该被报出来让人看见。

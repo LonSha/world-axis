@@ -153,7 +153,7 @@ const ANCHORS = {
   diag: { rel: DIAG, txt: "        fidelityEnabled: !!b.fidelityEnabled, distorted: b.distorted || 0",
     to: "        fidelityEnabled: undefined, distorted: b.distorted || 0" },
   // ⑨ 面板不再渲染失真核查入口（用户那面重新变黑）
-  panel: { rel: PANEL, txt: 'id="wa-noe-fidelity" title="记忆失真核查',
+  panel: { rel: 'ui/pages/panel-seg-pages2.js', txt: 'id="wa-noe-fidelity" title="记忆失真核查',
     to: 'id="wa-noe-fidelity2" title="记忆失真核查' }
 };
 const BROKEN = [

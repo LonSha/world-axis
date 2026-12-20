@@ -246,7 +246,7 @@ function probeRefuteNoRewrite(W) {
 }
 // ══════════════ A / B / C 判据 ══════════════
 function runAll(a) {
-  const rSrc = src(RUMOR), dSrc = src(DIAG), pSrc = src(PANEL);
+  const rSrc = src(RUMOR), dSrc = src(DIAG), pSrc = require('./panel-source.js').panelSource();
   // ── A 静态面 ──
   Object.keys(ANCHORS).forEach(function (k) {
     a(hits(src(ANCHORS[k].rel), ANCHORS[k].txt) === 1, 'v2960: [A1] 锚点在真源码恰中 1 次（' + k + '）');

@@ -153,7 +153,7 @@ function runAll(a) {
   const sources = W.render.SOURCES;
   // ── A 面 ──
   a(typeof W.render.explain === 'function', 'v2900: [A1] render.explain 在场（每轮执行解释的取数口）');
-  const diagSrc = src(DIAG), panSrc = src(PANEL);
+  const diagSrc = src(DIAG), panSrc = require('./panel-source.js').panelSource();
   a(/WA\.render\.explain\(\)/.test(diagSrc), 'v2900: [A1] 诊断面是 explain 的**真消费方**（不是只导出没人读）');
   a(/WA\.render\.explain\(\)/.test(panSrc) && panSrc.indexOf('wa-inj-explain') > 0, 'v2900: [A1] 面板面是 explain 的真消费方（按钮 + 读取）');
   a(ex.ok === true && ex.round === 3, 'v2900: [A1] 轮次取自 evolution.roundOf（实 ' + ex.round + '）');

@@ -180,7 +180,7 @@ const ANCHORS = {
   //   锚点带 title 原文一起钉：只用 `id="wa-task-settle" title=` 时，判据里那句派生
   //   （`ANCHORS.panel.txt.split(' title=')[0]`）不含它，但 id 串本身会与渲染块里的
   //   另一处 id 撞名 —— 带全 title 才保证「本文件出现恰 1 次」。
-  panel: { rel: PANEL, txt: 'id="wa-task-settle" title="到点结算：未到截止拒收 not-due；本操作只记不罚（缺缴者进违约名单），真罚要另按罚没"',
+  panel: { rel: 'ui/pages/panel-seg-pages2.js', txt: 'id="wa-task-settle" title="到点结算：未到截止拒收 not-due；本操作只记不罚（缺缴者进违约名单），真罚要另按罚没"',
     to: 'id="wa-task-settle2" title="到点结算：未到截止拒收 not-due；本操作只记不罚（缺缴者进违约名单），真罚要另按罚没"' },
   // ⑧ 挤出站点从**执行表**里摘掉（只在登记表留着）⇒ evict 走 unknown-site 静默失败：
   //     调用方以为挤过了，而表无限增长。这是「静默降级比不做更坏」的可观测形态。

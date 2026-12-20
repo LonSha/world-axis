@@ -151,7 +151,7 @@ function probeSource() {
 }
 // ── A 结构面 ─────────────────────────────────────────────────────────────
 function runA(a) {
-  const eng = read(REL_ENG), pn = read(REL_PANEL), live = read(REL_LIVE);
+  const eng = read(REL_ENG), pn = require('./panel-source.js').panelSource(), live = read(REL_LIVE);
   // A1 通道闭集（三条登记通道）+ 闸导出
   a(eng.indexOf("const EXPORT_CHANNELS = ['clipboard', 'export-file', 'diagnostics'];") >= 0,
     'A1 通道闭集三档（clipboard / export-file / diagnostics）单点声明');

@@ -1560,7 +1560,6 @@ const __ctxGuard = require('./context-guard.js').boundary();
   WA.backstage.clearInjection();
   assert(!WA.store.get().nextTurnInjection, '手动清空待投递内容');
   await runScript('./turn-delivery-p0.js');
-
   // ── memory ──
   section('engines/memory');
   // 直接写入5条L0测试consolidateL1的触发条件（不依赖API）
@@ -16425,7 +16424,7 @@ assert(r2900.dead.length === inventoryReadings.dead && r2900.uiDead.length === i
     const srcInj2500 = R2500('render/inject.js');
     // 诊断面读数走合并面（OPV29-07 把表搬到 tool-diag-tables.js）
     const srcDiag2500 = require('./diag-source.js')();
-    const srcPan2500 = R2500('ui/panel.js');
+    const srcPan2500 = require('./panel-source.js').panelSource();
     const srcIdx2500 = R2500('index.js');
     const srcRun2500 = R2500('tests/run.js');   // v2.50.0 H 组：文件面成类锁需读 run.js 自身
     const HWT = WA.hostWbTrace, LT = WA.ledgerTimeline, FC = WA.floorChanges;

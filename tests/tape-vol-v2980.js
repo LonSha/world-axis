@@ -49,7 +49,7 @@ const RAND = path.join(BASE, 'core/rand.js');
 const PANEL = path.join(BASE, 'ui/panel.js');
 function src(p) { return fs.readFileSync(p, 'utf8'); }
 function randSrc() { return src(RAND); }
-function panelSrc() { return src(PANEL); }
+function panelSrc() { return require('./panel-source.js').panelSource(); }
 
 // ── 两个真源码破坏锚点（各须恰中 1 次）──
 //   锚点选的是**判据所依赖的那一行**，不是随便一处代码：

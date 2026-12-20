@@ -44,6 +44,7 @@ const RUNJ = 'tests/run.js';
 
 function rd(rel, ov) {
   if (ov && ov[rel] !== undefined) return ov[rel];
+  if (rel === 'ui/panel.js') return require('./panel-source.js').panelSource();
   return fs.readFileSync(path.join(BASE, rel), 'utf8');
 }
 function cnt(s, n) { return String(s).split(n).length - 1; }

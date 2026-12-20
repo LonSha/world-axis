@@ -94,7 +94,7 @@ function runA(a) {
   const tdg = read(REL_TDG);
   a(tdg.indexOf('autoTicks: st.autoTicks') >= 0 && tdg.indexOf('capTransfer: cfg.capTransfer') >= 0, 'v2157 A11: 诊断节读到四类上限与自动推进计数（多一个没人读的字段就是空转）');
   a(tdg.indexOf('farfield: secFarfield()') >= 0, 'v2157 A12: 远场诊断节仍挂在总采集面上（新字段才有消费方）');
-  const pnl = read(REL_PANEL);
+  const pnl = require('./panel-source.js').panelSource();
   a(pnl.indexOf('wa-ff-auto') >= 0 && pnl.indexOf('wa-ff-tick') >= 0 && pnl.indexOf('wa-ff-transfer') >= 0, 'v2157 A13: 面板三件控件在盘（auto 开关 / 按剧情日推一次 / 转移包）');
   a(pnl.indexOf('"wa-ff-out"') >= 0, 'v2157 A14: 远场输出区独立（与跨会话记忆锚的输出区不共用 —— 两个模块的读回混在一处会互相覆盖）');
 }

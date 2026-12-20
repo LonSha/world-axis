@@ -682,6 +682,8 @@
    *   恢复档均不写 OVERRIDES:`unknown-*` 的分词本就被规则表收在 adjust-input 档。
    */
   const REJECT_FACE = [
+    // ui/ui-host.js：宿主校验与渲染、提交、卸载的拒收分支。
+    'bad-host', 'commit-threw', 'dispose-threw', 'missing-commit', 'missing-render', 'render-not-string', 'render-threw',
     // ── v2.645.0（R338）：缝合批次漏登记的两条 —— 全量回归 6 红里的那一红当场抓到的 ──
     //   病根是**同一类**：新码只跟了生成物（docs/ERROR_CODES.md），没跟产品承诺表。
     //   ① bad-impact（engines/events.js 的 plan()，震级越界）：核对器报「现场有、快照没有」。

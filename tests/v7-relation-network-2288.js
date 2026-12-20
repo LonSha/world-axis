@@ -12,7 +12,7 @@ const DIAG_REL = 'engines/tool-diag.js';
 const RUN_REL = 'tests/run.js';
 const BONDS_SRC = fs.readFileSync(path.join(BASE, BONDS_REL), 'utf8');
 const RT_SRC = fs.readFileSync(path.join(BASE, RT_REL), 'utf8');
-const PANEL_SRC = fs.readFileSync(path.join(BASE, PANEL_REL), 'utf8');
+const PANEL_SRC = require('./panel-source.js').panelSource();
 const DIAG_SRC = fs.readFileSync(path.join(BASE, DIAG_REL), 'utf8');
 const RUN_SRC = fs.readFileSync(path.join(BASE, RUN_REL), 'utf8');
 let pass = 0, fail = 0;

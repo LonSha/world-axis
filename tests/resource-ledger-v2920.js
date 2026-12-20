@@ -102,7 +102,7 @@ function view(W) { return W.org.ledgerView(); }
 function rec(W) { return W.org.reconcile(); }
 
 function runAll(a) {
-  const orgSrc = src(ORG), diagSrc = src(DIAG), panSrc = src(PANEL);
+  const orgSrc = src(ORG), diagSrc = src(DIAG), panSrc = require('./panel-source.js').panelSource();
   // ── A 面 ──
   a(orgSrc.indexOf('const journal = [];') > 0 && orgSrc.indexOf('function noteJournal(') > 0,
     'v2920: [A1] 资源流水容器与入账口在真源码（此前只有累计计数，逐笔前后值无处可查）');

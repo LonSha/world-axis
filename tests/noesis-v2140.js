@@ -130,7 +130,7 @@ const ANCHORS = {
   diagSources: { rel: DIAG, txt: '        sources: (b.sources || []).map(function (s) { return { key: s.key, loaded: !!s.loaded }; })',
     to: '        sources: []' },
   // ⑤ 面板不再渲染三枚入口（用户那面重新变黑）
-  panel: { rel: PANEL, txt: 'id="wa-noe-knows" title="裁决：这个人此刻该不该知道这件事',
+  panel: { rel: 'ui/pages/panel-seg-pages2.js', txt: 'id="wa-noe-knows" title="裁决：这个人此刻该不该知道这件事',
     to: 'id="wa-noe-knows2" title="裁决：这个人此刻该不该知道这件事' }
 };
 const BROKEN = [
