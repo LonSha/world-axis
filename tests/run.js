@@ -24845,12 +24845,12 @@ await runScript('./story-window-evidence-v2518.js');
   if (failures.length) { console.log('失败项: ' + failures.join(' | ')); process.exit(1); }
   // 点名的节被拒（共享上下文）或选区一个节都没命中 ⇒ 这趟不能给出通过结论。
   // v2.187.0（O6 收口）：**收尾裁定不在本文件里重写**，与选区裁定同规（都住 tools/test-layers.js）。
-  //   本段此前自己写了两条 `if (__layerOn && …) process.exit(3)`：两处各写一遍，
-  //   下次改口径（例如把「空跑」从拒绝降级为跳过）必然只改一处、另一处静默漂移。
+  //   分支由工具统一裁定，避免空选区与拒绝选区逻辑漂移。
   //   抽出去还有一条更硬的理由：**这两条判据没法用「真跑一次 run.js」来验** ——
   //   现场实测 900s 超时，根因是裸语句节的节体在提前返回时仍然全跑（不给选区与给空选区
   //   耗时几乎相同）。抽成纯函数后，门禁用真返回驱动三态即可，毫秒级。
-  const __layerOut = require('../tools/test-layers.js').buildOutcome(__layerSel, __layerRan, __layerRefused);
+  const __layerOut = require('../tools/test-layers.js')
+    .buildOutcome(__layerSel, __layerRan, __layerRefused);
   if (__layerOut.refuseLine) {
     console.log('✗ 拒绝收尾：' + (__layerOut.kind === 'empty'
       ? '选区没有命中任何可独立运行的节（' + __layerSel.join(' | ') + '）'
