@@ -143,11 +143,11 @@ function runAll(a) {
     'A5b: word-budget 如实记 reasoning-only(不静默按 0 字放行)');
   a(WB.indexOf("stat.faults['official-only-absent']") >= 0,
     'A5c: 真源缺席如实记一笔(退化为旧口径但不假装剥过)');
-  // A6 C:四态常量 + 七处路径各记 face
+  // A6 C:四态常量 + 八处路径各记 face（含批保存复核拒收）
   a(ST.indexOf("const SAVE_FACES = ['saved', 'partial', 'unconfirmed', 'failed'];") >= 0,
     'A6: SAVE_FACES 封闭常量(四态)');
   const faceHits = ST.split('\n').filter(function (l) { return l.indexOf('__saveStat.face =') >= 0; }).length;
-  a(faceHits === 7, 'A6b: save() 七条路径各自记 face(实 ' + faceHits + ' 处 —— 少一处就有路径不落态)');
+  a(faceHits === 8, 'A6b: save() 八条路径各自记 face(实 ' + faceHits + ' 处 —— 少一处就有路径不落态)');
   a(ST.indexOf("__saveStat.face = 'unconfirmed';") >= 0,
     'A6c: verify 失败 ⇒ unconfirmed(**不**读成成功也不读成失败)');
   a(ST.indexOf("__saveStat.face = 'partial';") >= 0,

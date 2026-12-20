@@ -329,7 +329,7 @@
             const active = settlingReplies.get(tailMsg);
             if (active?.isCurrent()) return;
             const batch = WA.store?.batchStat?.();
-            if (batch?.depth) {
+            if (batch?.whenDrained) {
               deferReply(batch.whenDrained, args, session, floor, tailMsg);
               return;
             }

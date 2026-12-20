@@ -352,6 +352,92 @@ process.once('beforeExit', () => { out('FAIL suite stalled before completion'); 
     WA.floorSettle.beginRound('host-before'); WA.store.init();
     assert.equal(WA.floorSettle.endRound().reason,'changed-context');
   });
+  // Real plugin dispatch runs after the initial batch decision, before the storage write.
+  for (const mode of ['edit','reload','switch','switch-init','reenter','allow']) await check('reply beforeSave: ' + mode, () => settlementProbe(async seen => {
+    const key = 'p0Hook' + mode, floor = host.chat.length;
+    const m = reply('candidate ' + mode);
+    WA.floorSettle.beginRound('host-before');
+    let tx, calls = 0, nested;
+    addAfter('hook',1,() => { tx = WA.store.transact(d => { d.meta[key] = m.mes; }); });
+    const plugin = WA.plugin.register({name:'p0hook', hooks:{beforeSave() {
+      if (++calls !== 1) return;
+      if (mode === 'switch' || mode === 'switch-init') Object.assign(host,away);
+      if (mode === 'reload' || mode === 'switch-init') WA.store.init();
+      if (mode === 'reenter') nested = WA.store.save();
+      if (mode === 'edit' || mode === 'reenter') m.mes = 'edited ' + mode;
+    }}});
+    assert.ok(plugin.ok);
+    try { await finishReply(); } finally { WA.plugin.unregister(plugin.name); }
+    const ok = mode === 'allow';
+    assert.ok(calls > 0);
+    assert.equal(WA.store.load(away.chatId)?.meta[key],undefined,'cross-chat disk');
+    assert.equal(WA.store.load(home.chatId)?.meta[key],ok ? m.mes : undefined,'original disk');
+    assert.equal(WA.store.get().meta[key],ok ? m.mes : undefined,'live cache');
+    assert.equal(await tx.whenPersisted,ok);
+    assert.equal(seen.filter(s => s === 'updated').length,Number(ok));
+    if (mode === 'reenter') assert.equal(nested,false);
+    if (mode === 'edit') {
+      await finishReply(); await finishReply(); WA.store.init();
+      assert.equal(WA.store.get().meta[key],m.mes);
+      assert.equal(WA.store.get().floorSettle.entries.filter(e => e.floor === floor).length,1);
+      assert.equal(seen.filter(s => s === 'updated').length,1);
+    }
+  }));
+  await check('explicit save cannot publish a guarded draft ahead of its owner', async () => {
+    let direct, tx;
+    await WA.store.batch(() => {
+      tx = WA.store.transact(d => { d.meta.p0EarlySave = true; });
+      direct = WA.store.save();
+    },{canFlush:() => false});
+    assert.equal(await tx.whenPersisted,false);
+    assert.equal(direct,false);
+    assert.equal(WA.store.saveStat().face,'failed');
+    assert.equal(WA.store.saveStat().reason,'batch-cancelled');
+    WA.store.init(); assert.equal(WA.store.get().meta.p0EarlySave,undefined);
+  });
+  await check('a swipe notified inside beforeSave waits for rollback, then settles only its own draft', () => settlementProbe(async seen => {
+    WA.floorSettle.beginRound('host-before');
+    const m = reply('old'), floor = host.chat.length - 1;
+    m.swipes = ['old','latest'];
+    const writes = [];
+    addAfter('swipe',1,() => writes.push(WA.store.transact(d => { (d.meta.p0HookSwipe ||= []).push(m.mes); })));
+    let notification, during;
+    const plugin = WA.plugin.register({name:'p0swipe', hooks:{beforeSave() {
+      if (m.swipe_id) return;
+      during = WA.store.batchStat();
+      m.swipe_id = 1; m.mes = m.swipes[1];
+      notification = host.eventSource.emit(host.eventTypes.MESSAGE_SWIPED,floor);
+    }}});
+    assert.ok(plugin.ok);
+    try { await finishReply(); await notification; await new Promise(r => setImmediate(r)); }
+    finally { WA.plugin.unregister(plugin.name); }
+    WA.store.init();
+    assert.deepEqual(WA.store.get().meta.p0HookSwipe,['latest']);
+    assert.deepEqual(await Promise.all(writes.map(t => t.whenPersisted)),[false,true]);
+    assert.equal(during.guarded,true); assert.equal(during.whenDrained,writes[0].whenPersisted);
+    assert.equal(WA.store.get().meta.lastSettle.swipe,1);
+    assert.equal(seen.filter(s => s === 'updated').length,1);
+  }));
+  await check('old beforeSave cannot erase a failed draft from another session or its retry', () => settlementProbe(async seen => {
+    const ls = global.localStorage, set = ls.setItem;
+    let prior, next;
+    reply('old session');
+    addAfter('old',1,() => { prior = WA.store.transact(d => { d.meta.p0HookOld = true; }); });
+    const plugin = WA.plugin.register({name:'p0draft', hooks:{beforeSave() {
+      if (host.chatId !== home.chatId) return;
+      Object.assign(host,away); WA.store.init();
+      try {
+        ls.setItem = function (k,v) { if (k === 'worldaxis_state_' + away.chatId) throw Error('new draft failed'); return set.call(this,k,v); };
+        next = WA.store.transact(d => { d.meta.p0HookNew = 42; });
+      } finally { ls.setItem = set; }
+    }}});
+    assert.ok(plugin.ok);
+    try { await finishReply(); } finally { WA.plugin.unregister(plugin.name); }
+    assert.equal(await prior.whenPersisted,false); assert.equal(next.persisted,false);
+    assert.equal(next.retrySave(),true); WA.store.init();
+    assert.equal(WA.store.get().meta.p0HookNew,42); assert.equal(WA.store.get().meta.p0HookOld,undefined);
+    assert.ok(!seen.includes('updated'));
+  }));
   await check('failed reply flush never publishes a world update; retry persists once', () => settlementProbe(async seen => {
     const count = WA.settleGuard.stat().settles, journals = WA.floorSettle.stat().journaled;
     WA.floorSettle.beginRound('host-before');
