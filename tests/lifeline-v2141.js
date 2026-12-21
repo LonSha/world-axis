@@ -119,7 +119,7 @@ const ANCHORS = {
   diagSec: { rel: DIAG, txt: 'lifeline: secLifeline(), perfLedger: secPerfLedger(),',
     to: 'perfLedger: secPerfLedger(),' },
   // ⑥ 面板不再渲染生理与照护入口
-  panel: { rel: PANEL, txt: 'id="wa-lfn-register" title="登记一个病况',
+  panel: { rel: 'ui/pages/panel-seg-pages2.js', txt: 'id="wa-lfn-register" title="登记一个病况',
     to: 'id="wa-lfn-register2" title="登记一个病况' }
 };
 const BROKEN = [

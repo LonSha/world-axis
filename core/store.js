@@ -1286,7 +1286,25 @@
   // v2.113.0（A1）：`lastFlush` 是**上一次批退出落盘的结论**（ok / reason / safe / at）。
   //   为什么必须进只读视图：止步于「写进去」的字段正是本仓反复点名的功能级失效
   //   （有写入方、零读者）——批落盘失败只在日志里出现一次，面板与诊断都看不到。
+  // Only the outermost batch knows the flush result. Never await this inside its callback.
+  let batchDone = null;
+  let finishBatch = null;
+  function batchCompletion() {
+    if (!batchDone) batchDone = new Promise(resolve => { finishBatch = resolve; });
+    return batchDone;
+  }
   const __batch = { depth: 0, dirty: false, flushes: 0, lastFlushAt: 0, epoch: 0, orphaned: false, lastFlush: null };
+  // depth 归零后 save 还要同步调用 beforeSave。守卫只随本次写入，不传给插件或镜像包装器。
+  let flushingGuard = null;
+  function acceptsBatch(guard) {
+    try { return guard.epoch === __epoch && guard.check() === true; }
+    catch (e) { WA.log('warn', '批提交复核失败', e); return false; }
+  }
+  function rejectBatchSave() {
+    __saveStat.at = clockWall(); __saveStat.ok = false; __saveStat.reason = 'batch-cancelled'; __saveStat.failCount++;
+    __saveStat.face = 'failed';
+    return false;
+  }
   // v0.1.33: 嵌套事务栈——非空时内层 transact 直接在最外层 draft 上修改，提交延迟到最外层
   const __tx = [];
   // v0.1.30: 事务计量——按提交状态聚合计数与耗时
@@ -3289,12 +3307,16 @@ function rehearsePatch(path, value, before) {
     },
 
     save(state, chatId) {
+      // 批中直存或钩子重入都会绕过批主的复核。重载后的新纪元可以独立保存。
+      const owner = flushingGuard?.epoch === __epoch ? flushingGuard : null;
+      if (__batch.guard?.epoch === __epoch || owner?.saving) return rejectBatchSave();
+      if (owner) owner.saving = true;
+      let cidW;
       try {
+        cidW = chatId || getChatId(); // 主键、后备键和配额重试共用本次保存的目标。
         const s = state || memCache;
         s.meta = s.meta || {};
         s.meta.updatedAt = clockNow('store.meta');
-        // v0.5.0: 写入者标识与全局单调序号（多实例并发防护的可观测基础）
-        const cidW = chatId || getChatId();
         // v2.112.0（计划二 #39/#70 收尾）：**写路径闸门**——v2.110.0 的 permissions 此前只被读
         //   （audit-log 用它取当前用户），没有任何一处拿它挡下一次写，那条边界是悬空的。
         //   这里是唯一的写入口，故闸门只落在这一处。
@@ -3340,6 +3362,8 @@ function rehearsePatch(path, value, before) {
             }
           }
         } catch (eH) { /* 钩子调度异常 fail-open */ }
+        // 钩子可以同步编辑、切档或重新初始化。未通过时不触碰冲突备份、序号和世界键。
+        if (owner && (s !== memCache || !acceptsBatch(owner))) return rejectBatchSave();
         let conflict = null;
         try {
           const dRevRes = diskRev(cidW);
@@ -3383,7 +3407,7 @@ function rehearsePatch(path, value, before) {
         const payload = JSON.stringify(s);
         if (conflict) __lastConflict = conflict;
         // v0.4.0: 写后读回校验（含一次重试）——替换裸 setItem，静默截断不再被当成成功
-        const w = writeVerified(storageKey(chatId), payload);
+        const w = writeVerified(storageKey(cidW), payload);
         if (!w.ok && w.reason === 'verify') {
           __saveStat.at = clockWall(); __saveStat.ok = false; __saveStat.reason = 'verify'; __saveStat.failCount++;
           // v2.229.0：写后读回校验失败 ⇒ **未被证实**（不是成功也不是失败：确实不知道）。
@@ -3394,7 +3418,7 @@ function rehearsePatch(path, value, before) {
         }
         if (!w.ok) throw (w.error || new Error('write failed'));
         memCache = s;
-        __committed = s;   // v2.113.0（A1）：**唯一的确认落盘点**——写后读回校验已通过
+        __committed = s;   // 仅写后读回校验通过才确认；配额救援同理。
         __saveStat.at = clockWall(); __saveStat.ok = true; __saveStat.bytes = byteLen(payload); __saveStat.reason = null;
         // v2.229.0：写后读回校验已通过 ⇒ 干净落盘（本次没有为腾空间回收过键）。
         __saveStat.face = 'saved';
@@ -3436,7 +3460,7 @@ function rehearsePatch(path, value, before) {
         //   write must not fail an otherwise-successful save (it does surface in
         //   __recoverStat so "the fallback silently never existed" stays visible).
         try {
-          const cidB = chatId || getChatId();
+          const cidB = cidW;
           if (!__bakDone[cidB]) {
             if (writeBackup(cidB, payload)) { __bakDone[cidB] = true; }
             else { WA.log('warn', 'store.save：后备存档（_bak）未能通过读回校验——本次保存仍算成功，但损坏修复的 L2 后备键本轮不可用'); }
@@ -3452,7 +3476,7 @@ function rehearsePatch(path, value, before) {
         // v0.3.0: 配额耗尽不再只记日志——先尝试安全回收（过期诊断/孤儿恢复点/隔离溢出），成功则立刻重试落盘。
         // 救援只动「可安全回收」的键（当前聊天/settings/wb/state 本体永不参与），失败则保持可见错误。
         if (__saveStat.reason === 'quota') {
-          const rescued = this.__rescueQuota(state, chatId);
+          const rescued = this.__rescueQuota(state, cidW);
           if (rescued) {
             __saveStat.ok = true; __saveStat.reason = null;
             // v2.229.0：救援成功 ⇒ **有损**落盘（为腾空间删过键）。
@@ -3475,15 +3499,35 @@ function rehearsePatch(path, value, before) {
     /**
      * v0.1.31: 写合并批作用域——fn 内的 transact 只推进内存（保留每事务深拷贝隔离），
      * 批退出时统一落盘一次。异步安全：支持 async fn 与嵌套（depth 计数）。
+     * canFlush 应是无副作用的同步判断：批退出检查，实际保存还会在 beforeSave 后复查。
      * 批退出 save 失败不抛（save 内部已归因 saveStat）。
      */
-    async batch(fn) {
-      if (__batch.depth === 0) { __batch.orphaned = false; __batch.epoch = __epoch; }
+    async batch(fn, options) {
+      if (__batch.depth === 0) {
+        __batch.orphaned = false; __batch.epoch = __epoch;
+        // 仅最外层能决定整批是否提交。嵌套批可能更晚退出，不能用最后退出者的局部变量。
+        __batch.guard = options?.canFlush ? {
+          check: options.canFlush, epoch: __epoch, base: memCache, committed: __committed, drain: batchCompletion()
+        } : null;
+      }
       __batch.depth++;
       try { return await fn(); }
       finally {
         __batch.depth--;
         if (__batch.depth === 0) {
+          const finish = finishBatch;
+          finishBatch = batchDone = null;
+          const guard = __batch.guard;
+          // 进入批之前可能已有可补存的失败稿。仅撤销本批，不能连它的对象身份也丢掉。
+          function undoBatch() {
+            if (!guard) return rollbackMemory();
+            // 钩子里新载入的档可能已有独立的待补存稿，旧批无权回退它。
+            if (guard.epoch !== __epoch || guard.committed !== __committed) return memCache === __committed;
+            memCache = guard.base;
+            return memCache === __committed;
+          }
+          const accepted = !guard || acceptsBatch(guard);
+          __batch.guard = null;
           // v0.1.35: 批横跨了聊天纪元（init 发生在批进行中）→ 丢弃 flush
           if (__batch.orphaned || __batch.epoch !== __epoch) {
             __batch.dirty = false; __batch.orphaned = false;
@@ -3492,24 +3536,35 @@ function rehearsePatch(path, value, before) {
             //   只对存储成立，对内存不成立（本仓对「声明与事实一致」的要求不允许这种含糊）。
             rollbackMemory();
             __batch.lastFlush = { ok: false, at: clockWall(), safe: true, reason: 'orphaned-epoch' };
+            if (finish) finish(false);
             WA.log('warn', '写合并批跨聊天纪元退出：未落盘改动已丢弃');
+          } else if (!accepted) {
+            // 不能只停止后继节点：之前的事务已经替换了内存候选。
+            const safe = undoBatch();
+            __batch.dirty = false;
+            __batch.lastFlush = { ok: false, at: clockWall(), safe, reason: 'batch-cancelled' };
+            if (finish) finish(false);
           } else if (__batch.dirty) {
             __batch.dirty = false;
             let persisted = false;
             // v2.113.0（计划一 A1）：批的**完成状态必须可判断**。此前这一行忽略 `save()` 的
             //   返回值（`save` 失败是 `return false`，不抛），于是「批没写成」与「批写成了」
             //   在调用方看来一模一样，而未落盘的候选留在内存里，等下一次普通保存顺带提交。
+            const previous = flushingGuard;
+            if (guard) flushingGuard = guard;
             try { persisted = (this.save() === true); __batch.flushes++; __batch.lastFlushAt = clockWall(); }
             catch (e) { WA.log('error', 'batch 退出落盘失败', e); }
+            finally { flushingGuard = previous; }
+            if (finish) finish(persisted);
             if (!persisted) {
-              const safe = rollbackMemory();
+              const safe = undoBatch();
               __batch.lastFlush = { ok: false, at: clockWall(), safe: safe, reason: __saveStat.reason || 'error' };
               WA.log('error', '写合并批退出落盘失败（' + (__saveStat.reason || 'error') + '）：本批**未提交**'
-                + (safe ? '——内存态已退回上一个已确认落盘的代' : '——且内存态没能退回（落后于落盘态，需显式处理）'));
+                + (safe ? '——内存态已退回上一个已确认落盘的代' : '——内存仍有未确认的改动，需检查补存'));
             } else {
               __batch.lastFlush = { ok: true, at: clockWall(), safe: true, reason: null };
             }
-          }
+          } else if (finish) finish(true); // 空批也要唤醒等待者
         }
       }
     },
@@ -3518,10 +3573,18 @@ function rehearsePatch(path, value, before) {
     /** v0.1.32: 批健康只读视图——flushes 即「写合并后实际落盘次数」（对照 txStat.batched 观察合并率） */
     /** v2.113.0（A1）：批健康只读视图——flushes 即「写合并后实际落盘次数」（对照 txStat.batched 观察合并率）。
      *  `lastFlush` 给出**上一次批退出的结论**（`{ok, at, safe, reason}`）：ok:false 时 reason 取
-     *  `permission-denied`（闸门拦下）/ `orphaned-epoch`（跨纪元丢弃）/ 落盘错误归因；safe 表示
+     *  `permission-denied`（闸门拦下）/ `orphaned-epoch`（跨纪元丢弃）/ `batch-cancelled`（未通过提交复核）/ 落盘错误归因；safe 表示
      *  内存态是否已退回上一个确认落盘的代。此前这个结论只写在日志里，诊断与调用方都读不到 ——
      *  而那正是本仓点名过的「有写入方、零读者」。 */
-    batchStat() { return { depth: __batch.depth, dirty: __batch.dirty, flushes: __batch.flushes, lastFlushAt: __batch.lastFlushAt, orphaned: __batch.orphaned, lastFlush: __batch.lastFlush || null }; },
+    batchStat() {
+      const stat = { depth: __batch.depth, dirty: __batch.dirty, flushes: __batch.flushes, lastFlushAt: __batch.lastFlushAt, orphaned: __batch.orphaned, lastFlush: __batch.lastFlush || null };
+      // 与批内事务共享完成信号，不进入诊断快照。空批为 true，作废、取消或保存失败为 false。
+      // beforeSave 内 depth 已归零，但回复仍可能作废。同步通知也必须等本次完成信号。
+      const guard = __batch.guard || (flushingGuard?.epoch === __epoch ? flushingGuard : null);
+      if (__batch.depth > 0 || guard) Object.defineProperty(stat, 'whenDrained', { value: guard?.drain || batchCompletion() });
+      if (guard) Object.defineProperty(stat, 'guarded', { value: true });
+      return stat;
+    },
     /**
      * v0.3.0: 配额救援（内部）——配额耗尽时回收可安全释放的键并重试一次落盘。
      * 安全边界：复用 sweepStaleKeys 的保守规则（绝不碰当前聊天/settings/wb/state 本体）。
@@ -3545,6 +3608,7 @@ function rehearsePatch(path, value, before) {
         const w2 = writeVerified(storageKey(chatId), payload);
         if (!w2.ok) { __rescueStat.failed++; __rescueStat.lastOk = false; __rescueStat.lastFailAt = clockWall(); return false; }
         memCache = s;
+        __committed = s;   // 救援读回已通过，后续回滚和补存必须认这一代。
         __saveStat.bytes = byteLen(payload);
         __rescueStat.recovered++;
         __rescueStat.lastOk = true;   // 当前态：最近一次救援成功
@@ -5264,11 +5328,21 @@ function rehearsePatch(path, value, before) {
         // v2.113.0（A1）：`applied:true` 与 `ok` 一并给出——调用方从此不必把
         //   「事务体执行成功」读成「世界已提交」（计划一 A1 点名的那条口径）。
         ret = { ok: true, persisted: null, batched: true, applied: true, state: draft, result };
+        Object.defineProperty(ret, 'whenPersisted', { value: batchCompletion() });
       } else {
         const saved = this.save(draft);
         recTx(clockWall() - t0, saved ? 'ok' : 'save-failed');
         // ok=内存事务语义（v0.1.22 契约：落盘失败不回滚内存）；persisted=v0.1.30 新增落盘结果
         ret = { ok: true, persisted: saved, applied: true, state: draft, result };
+        // 仅实际留在内存中的失败稿可补存。闸门拒收和批回滚都没有这张票。
+        // 不把草稿重新交给 save：只能保存当前对象，不能借旧回执覆盖后来的世界。
+        if (saved === false && memCache === draft && draft !== __committed) {
+          const epoch = __epoch, chat = getChatId();
+          Object.defineProperty(ret, 'retrySave', { value: () => {
+            if (__epoch !== epoch || getChatId() !== chat || memCache !== draft || __batch.depth || __tx.length) return false;
+            return __committed === draft || this.save() === true;
+          } });
+        }
       }
       __tx.pop();
       return ret;

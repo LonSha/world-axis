@@ -3,13 +3,13 @@
 > 台账 version：`2.670.0`。**不要手改本文件** —— 生成源是 `reject-v2780.js`（见证/死表）、
 > `reject-code-ledger.json`（基线）与产品源码扫描面，手改的内容下一次生成即被覆盖。
 
-共 **2191** 个内联拒收码：见证 1184 / 死表 59 / 基线 948
+共 **2193** 个内联拒收码：见证 1186 / 死表 59 / 基线 948
 
 三档的含义：**见证**=用产品真 API 把它跑出来过（行为改动会让见证失败，红灯）；
 **死表**=已证结构不可达，且钉住「为何不可达」的锚点（锚点消失即红灯）；
 **基线**=存量未分类（新增未分类码即红灯）。
 
-## 见证（可执行）（1184）
+## 见证（可执行）（1186）
 
 | 码 | 出现之处 | 说明 |
 | --- | --- | --- |
@@ -241,6 +241,7 @@
 | `bad-width` | engines/map-editor.js | 地图编辑：路宽为零 |
 | `bad-word` | engines/kaleidoscope.js | formula 写裸单词 |
 | `bad-zone` | engines/reader-attention.js | reader-attention.score：zone 不在 head/body/tail ⇒ 拒绝该源（猜一个分区等于给一个不存在的注意力发工资） |
+| `batch-cancelled` | core/store.js | store.batch：最外层提交复核未通过，撤销批内候选 |
 | `beat-ledger-absent` | engines/world-lab.js | Y9：拍账（beatLedger.view）缺席 ⇒ 拍引擎联动拒收，不自造一份拍序 |
 | `beat-order-locked` | engines/beat-ledger.js | A3：模型自报的拍号与引擎账不符 ⇒ 拒收并留痕（拍号由引擎推进，模型自改不算数） |
 | `beatLedger-unavailable` | engines/action-desk-routes.js | action-desk 路由「beatLedger.plan」在 owner beatLedger 缺席时如实归因 beatLedger-unavailable |
@@ -1025,6 +1026,7 @@
 | `still-live` | engines/thread-sprout.js | V28 EXV28-15：线还开着就要「拾回」⇒ still-live（接着跟就行，不用回放） |
 | `storage-unavailable` | core/audit-log.js | auditLog.flush/restore：宿主没有 localStorage ⇒ 如实报 storage-unavailable（**不**返回 ok:true/written:0 —— 那会让「落盘成功」与「根本没落」同形，v2.112.0） |
 | `store-absent` | core/commit.js, core/exec.js, engines/act.js, engines/anonymous-mass.js, engines/campaign.js, engines/causal.js, engines/coincidence-budget.js, engines/consequence-interest.js, engines/coop.js, engines/crowd-contagion.js, engines/director-plan-log.js, engines/flashbulb-lock.js, engines/idle-fill.js, engines/jargon-debt.js, engines/liaison.js, engines/mass-memory.js, engines/memory-conflict.js, engines/memory-entropy.js, engines/nostalgia-bias.js, engines/pacing-fatigue.js, engines/parallel-world.js, engines/phone-bridge.js, engines/player-clue.js, engines/player-contra.js, engines/player-deadline.js, engines/player-debt.js, engines/player-deck.js, engines/player-echo.js, engines/player-fade.js, engines/player-gift.js, engines/player-goal.js, engines/player-grudge.js, engines/player-hypo.js, engines/player-index.js, engines/player-keepsake.js, engines/player-leak-map.js, engines/player-lesson.js, engines/player-map-note.js, engines/player-mood.js, engines/player-note.js, engines/player-oath.js, engines/player-praise.js, engines/player-provenance.js, engines/player-question.js, engines/player-rumor-heard.js, engines/player-secret.js, engines/player-self-view.js, engines/player-silence.js, engines/player-stake.js, engines/player-supply.js, engines/player-taboo.js, engines/player-todo.js, engines/player-two-tell.js, engines/player-unknowns.js, engines/player-unspoken.js, engines/player-window.js, engines/player-wish.js, engines/protagonist-gravity.js, engines/reader-attention.js, engines/reader-confusion.js, engines/reader-inject-tier.js, engines/reader-load.js, engines/reader-memory.js, engines/recall-cue.js, engines/record-decay.js, engines/relation-temp.js, engines/reward-lag.js, engines/rumor-weather.js, engines/stranger-face.js, engines/summarizer-adapter.js, engines/testimony-drift.js, engines/thread-anchor.js, engines/thread-churn.js, engines/thread-conflict.js, engines/thread-drop-reason.js, engines/thread-index.js, engines/thread-merge-guard.js, engines/thread-settled.js, engines/thread-visibility.js, engines/time-density.js, engines/trust-repair.js, engines/witness-pool.js, engines/world-promise.js, engines/world-reader.js, engines/world.js | 摘要适配：存档读口缺席拒收 |
+| `store-save-failed` | engines/backstage.js | 推演已有待补存稿，同楼重复触发不重推 |
 | `store-unreadable` | engines/fact-continuity.js | 事实诊断：存档不可读不冒充空世界 |
 | `storyclock-disabled` | engines/time-ledger.js | timeLedger.read：storyclock 总开关关 ⇒ storyclock-disabled（注桩没开，回读也不算） |
 | `strayed` | engines/stall.js | stall：摊在人已不在的地方 ⇒ strayed 并就地收摊（回来的人不能对着空气改摊） |
@@ -2075,7 +2077,7 @@
 | `stage-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `stagePresence-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `staged-still-present` | core/store.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
-| `stale` | engines/defer-token.js, engines/director-review.js, engines/eco-audit.js, engines/stale-guard.js, engines/tolerance.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
+| `stale` | engines/backstage.js, engines/defer-token.js, engines/director-review.js, engines/eco-audit.js, engines/stale-guard.js, engines/tolerance.js, render/inject.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `stale-event` | engines/era-cycle.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `stale-proposal` | engines/fondness.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |
 | `stealthInfiltration-unavailable` | engines/action-desk-routes.js | 存量未分类（v2.97.0 基线）；接上见证或列入死表即回收到前两档 |

@@ -40,7 +40,7 @@ const PP_SRC = fs.readFileSync(path.join(BASE, PP), 'utf8');
 //   A22/A26 两条就是被这一处「读单文件」点着的。
 const DIAG_SRC = fs.readFileSync(path.join(BASE, DIAG), 'utf8')
   + '\n' + fs.readFileSync(path.join(BASE, 'engines/tool-diag-tables.js'), 'utf8');
-const PANEL_SRC = fs.readFileSync(path.join(BASE, PANEL), 'utf8');
+const PANEL_SRC = require('./panel-source.js').panelSource();
 const SET_SRC = fs.readFileSync(path.join(BASE, SET), 'utf8');
 const RUN_SRC = fs.readFileSync(path.join(BASE, RUN), 'utf8');
 const INDEX_SRC = fs.readFileSync(path.join(BASE, INDEX), 'utf8');

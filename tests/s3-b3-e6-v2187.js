@@ -163,7 +163,7 @@ function runA(a) {
   a(diagT.indexOf("'engines/atlas.js': 'atlas'") >= 0, 'e6/A23: tool-diag MODULE_EXPORTS 登记');
   a(diag.indexOf('function secAtlas()') >= 0, 'e6/A24: tool-diag secAtlas() 存在');
   a(diag.indexOf('atlas: secAtlas()') >= 0, 'e6/A25: tool-diag 诊断对象成员在位');
-  const pan = readOf('ui/panel.js');
+  const pan = require('./panel-source.js').panelSource();
   // 六枚只读口必须有**真实消费方**（本仓口径：无消费方不挂导出；UI_BINDINGS 只是字符串）
   a(pan.indexOf('WA.atlas.view') >= 0 && pan.indexOf('WA.atlas.places') >= 0 && pan.indexOf('WA.atlas.routes') >= 0
     && pan.indexOf('WA.atlas.relations') >= 0 && pan.indexOf('WA.atlas.diagnose') >= 0 && pan.indexOf('WA.atlas.getSettings') >= 0,

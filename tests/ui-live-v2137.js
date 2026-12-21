@@ -296,12 +296,13 @@ async function runNegative(assert) {
   }
   // ── C6 读数行缺失必须被检出（v2.145.0 / O23）──
   {
-    const panel = src(PANEL_REL);
+    const noesisPage = 'ui/pages/panel-seg-pages2.js';
+    const panel = src(noesisPage);
     const anchor = '<div id="wa-noe-out" class="wa-out"></div>';
     assert(hit(panel, anchor) === 1, 'C6 破坏锚点（noesis 读数行）恰中 1 次（实 ' + hit(panel, anchor) + '）');
     const broken = panel.replace(anchor, '<div id="wa-zz-c6-out" class="wa-out"></div>');
     assert(broken !== panel, 'C6 破坏确实改到了源码');
-    const r = await L.runLive({ srcOverride: makeOv(PANEL_REL, broken) });
+    const r = await L.runLive({ srcOverride: makeOv(noesisPage, broken) });
     if (r.tier !== 'full') { assert(true, 'C6 跳过：本轮实机档位为 ' + r.tier); }
     else {
       const hitMiss = r.readings.filter(function (x) { return x.indexOf('wa-noe-out') >= 0; });

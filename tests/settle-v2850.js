@@ -207,6 +207,10 @@ function injectSources() {
   const re = /items\.push\(\{\s*source:\s*'([^']+)'/g;
   let m;
   while ((m = re.exec(src))) if (out.indexOf(m[1]) < 0) out.push(m[1]);
+  // 后台的连续性约束经 ctx.injections 进入同一张预算表，而非 render 内联源。
+  const backstage = fs.readFileSync(path.join(BASE, 'engines', 'backstage.js'), 'utf8');
+  const before = /ctx\.injections\.push\(\{\s*source:\s*'([^']+)'/g;
+  while ((m = before.exec(backstage))) if (out.indexOf(m[1]) < 0) out.push(m[1]);
   return out;
 }
 function judgeBudget(a) {

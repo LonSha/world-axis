@@ -1947,7 +1947,21 @@
       const opNow = $('#wa-op-now');
       if (opNow) opNow.onclick = async () => { setOut('舆情生成中…'); const r = await WA.opinion.generate(); setOut(r.ok ? `✓ 新闻${r.news}条 论坛${r.forums}主题` : ('失败：' + r.reason)); };
       const simNow = $('#wa-sim-now');
-      if (simNow) simNow.onclick = () => { WA.backstage.forceSimulate(); setOut('已触发世界推演（见日志）'); };
+      if (simNow) {
+        let retryId = WA.backstage.simHealth?.().retryId;
+        const label = () => { simNow.textContent = retryId ? '重试保存推演' : '立即推演世界'; };
+        label();
+        simNow.onclick = async () => {
+          simNow.disabled = true;
+          try {
+            let r = await (retryId ? WA.backstage.retrySave(retryId) : WA.backstage.forceSimulate());
+            if (r?.queued) { setOut('已排队，尚未结算。'); r = await r.completion; }
+            if (r?.pendingSave) { setOut('推演已完成，等待存档确认。'); r = await r.completion; }
+            setOut(r?.ok ? '本次推演已结算。' : r?.retryId ? '尚未保存，请检查存储空间后重试保存。' : '未确认结算：' + (r?.reason || '没有回执'));
+          } catch (e) { setOut('未确认结算，请检查推演状态。'); }
+          finally { retryId = WA.backstage.simHealth?.().retryId; label(); simNow.disabled = false; }
+        };
+      }
       // 演化设置
       const evMod = $('#wa-ev-mod');
       if (evMod) evMod.oninput = () => { $('#wa-ev-modv').textContent = evMod.value; };

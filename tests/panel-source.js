@@ -177,7 +177,18 @@ function panelWireFace(dir) {
 function panelSourceLines() { return panelSource().split('\n').length; }
 /** 拆段之后 panel.js 自己的行数（不含重组）。 */
 function panelFileLines() { return rd(PANEL_REL).split('\n').length; }
+// R373 把渲染函数按页分组，原页标题仍在宿主；不能再用相邻标题切渲染段。
+// 只取同级函数体，拒绝重名、缺尾及跨到下一函数的切片。
+function rendererBody(src, start) {
+  const pos = src.indexOf(start);
+  if (pos < 0 || pos !== src.lastIndexOf(start)) throw new Error('panel-source: 渲染器不唯一 ' + start);
+  const tail = src.slice(pos);
+  const end = /^  }[ \t]*$/m.exec(tail);
+  if (!end || /\n  function /.test(tail.slice(0, end.index))) throw new Error('panel-source: 渲染器边界不明 ' + start);
+  return tail.slice(0, end.index + end[0].length);
+}
 module.exports = {
+  rendererBody: rendererBody,
   BASE: BASE,
   PANEL_REL: PANEL_REL,
   BLOCKS_REL: BLOCKS_REL,

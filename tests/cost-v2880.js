@@ -127,7 +127,8 @@ function runAll(a) {
     a(ex.indexOf('costOf, costView') >= 0, 'v2880: [A4] 成本面导出 costOf 与 costView');
     a(ex.indexOf('COST_BANDS,') < 0 && ex.indexOf('ACCOUNTS,') < 0 && ex.indexOf('UNCLASSIFIED,') < 0, 'v2880: [A4] COST_BANDS / ACCOUNTS / UNCLASSIFIED 不导出（实现细节而非承诺）');
     a(src(DIAG).indexOf('WA.injectBudget.costOf') >= 0, 'v2880: [A4] costOf 的真消费方在 tool-diag（给最慢源贴档位）');
-    a(src(PANEL).indexOf('WA.injectBudget.costView') >= 0, 'v2880: [A4] costView 的真消费方在 ui/panel（本轮注入耗时段）');
+    const panel = require('./panel-source.js').panelSource();
+    a(/WA\.injectBudget\.costView\s*\(/.test(panel), 'v2880: [A4] 面板重组源码实际调用 costView（本轮注入耗时段）');
     const is = src(INJECT);
     a(is.split('noteCost(ns, clockWall() - t0)').length - 1 === 1, 'v2880: [A5] noteCost 在 engineCall 内恰有 1 个调用点');
     a(is.indexOf('finally { noteCost(ns, clockWall() - t0); }') >= 0, 'v2880: [A5] 计时落在 finally——异常路径同样计时（坏掉的源也花了时间）');

@@ -657,14 +657,6 @@
       "src": "engines/api-vault.js",
       "refs": 0,
       "tref": 0,
-      "own": 4
-    },
-    "apiVault.save": {
-      "reason": "self-only",
-      "detail": "engines/api-vault.js 内部自用、外部零引用（过度导出）",
-      "src": "engines/api-vault.js",
-      "refs": 0,
-      "tref": 0,
       "own": 3
     },
     "apiVault.stat": {
@@ -17880,7 +17872,7 @@
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
       "src": "core/store.js",
       "refs": 0,
-      "tref": 8,
+      "tref": 10,
       "own": 3
     },
     "store.migrate": {
@@ -20584,7 +20576,7 @@
       "detail": "仅测试引用（tests/run.js），产品代码零引用",
       "src": "core/workflow.js",
       "refs": 0,
-      "tref": 17,
+      "tref": 23,
       "own": 1
     },
     "world.blocksOf": {

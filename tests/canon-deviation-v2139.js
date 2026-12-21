@@ -134,7 +134,7 @@ const ANCHORS = {
   thrMutates: { rel: CN, txt: '      score: score,',
     to: '      score: over ? 1 : score,' },
   // ④ 面板不再渲染两枚偏离入口（用户那面重新变黑）
-  panel: { rel: PANEL, txt: 'id="wa-cn-deviation" title=',
+  panel: { rel: 'ui/pages/panel-seg-pages2.js', txt: 'id="wa-cn-deviation" title=',
     to: 'id="wa-cn-deviation2" title=' },
   // ⑤ 诊断面不再报偏离度（「越走越远」在诊断包里无从查）
   diag: { rel: DIAG, txt: '        deviations: st.deviations || 0,',

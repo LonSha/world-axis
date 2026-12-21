@@ -196,7 +196,7 @@ function probeCreditRosteredOnly(W) {
 }
 // ══════════════ A / B / C 判据 ══════════════
 function runAll(a) {
-  const oSrc = src(ORG), dSrc = src(DIAG), pSrc = src(PANEL);
+  const oSrc = src(ORG), dSrc = src(DIAG), pSrc = require('./panel-source.js').panelSource();
   // ── A 静态面 ──
   Object.keys(ANCHORS).forEach(function (k) {
     const A = ANCHORS[k];

@@ -66,6 +66,8 @@
    *  （已在 NEUTRAL_REVIEW）、其余四条不在扫描面，**全部移除** ——
    *  工具侧 `coverage()` 的 stale 判据就是为了让这类凭印象登记当场现形。 */
   const OVERRIDES = {
+    'batch-cancelled': { kind: 'manual-review', why: '提交复核未通过，批内候选已撤销；核对当前聊天和所选回复，不自动重放旧批次' },
+    'store-save-failed': { kind: 'manual-review', why: '先检查当前聊天的保存状态。有待补存稿时只重试保存，不重复推演' },
     // v2.653.0（发布前账目收敛）：两条此前无档的拒收面码。规则表给出的档是错的，
     //   故显式覆盖 —— 归法**按语义，不按像谁**（本表既有口径）：
     //     · maxed —— 分词 `max` 会被词表收成 retry/request-setup，可它既不是瞬时故障、
@@ -682,6 +684,9 @@
    *   恢复档均不写 OVERRIDES:`unknown-*` 的分词本就被规则表收在 adjust-input 档。
    */
   const REJECT_FACE = [
+    'batch-cancelled', 'store-save-failed',
+    // ui/ui-host.js：宿主校验与渲染、提交、卸载的拒收分支。
+    'bad-host', 'commit-threw', 'dispose-threw', 'missing-commit', 'missing-render', 'render-not-string', 'render-threw',
     // ── v2.645.0（R338）：缝合批次漏登记的两条 —— 全量回归 6 红里的那一红当场抓到的 ──
     //   病根是**同一类**：新码只跟了生成物（docs/ERROR_CODES.md），没跟产品承诺表。
     //   ① bad-impact（engines/events.js 的 plan()，震级越界）：核对器报「现场有、快照没有」。

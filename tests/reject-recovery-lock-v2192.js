@@ -47,7 +47,7 @@ const ANCHORS = {
   tEnclose: { rel: TOOL_REL, txt: 'function enclosingObject(text, idx) {' },
   tAudit: { rel: TOOL_REL, txt: 'function audit(opt) {' },
   tProd: { rel: TOOL_REL, txt: 'function product() {' },
-  aWire: { rel: RUN_REL, txt: ", 'engines/reject-recovery.js'," }
+  aWire: { rel: RUN_REL, txt: "  'engines/reject-recovery.js'," }
 };
 /** 产品模块导出面（逐个点名，防「少一个也没人说话」）。 */
 const EXPORTS = ['KINDS', 'KIND_ACTION', 'RULES', 'OVERRIDES', 'ARTIFACTS', 'NEUTRAL_REVIEW',

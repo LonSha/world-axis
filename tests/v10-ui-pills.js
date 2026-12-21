@@ -74,7 +74,7 @@ const VERIFY_SCRIPT = `(function () {
 })()`;
 
 async function run() {
-  const HOST = process.argv[2] || 'http://127.0.0.1:8000';
+  const HOST = process.argv[2] || process.env.WA_HOSTED_URL || 'http://127.0.0.1:8000';
   const p = LIVE.probe();
   if (!p.available) {
     console.error('FAIL: browser not available:', p.why);
@@ -86,7 +86,7 @@ async function run() {
   try {
     await cdp.launch();
     const page = new LIVE.CdpPage(cdp);
-    await page.route('**/*', () => null);
+    await page.route('**/*', r => new URL(r.request().url()).origin === new URL(HOST).origin ? r.continue() : r.fulfill({ status: 403, body: "" }));
     await page.goto(HOST + '/');
 
     // 执行页内引导
@@ -99,7 +99,7 @@ async function run() {
 
     if (!res || !res.ok || !res.pillsOk || !res.tabsMatchPages || res.all.count !== res.pageCount || !res.autoLinkMeta || !res.autoLinkCore) {
       console.error('FAIL: UI pills assertion failed');
-      process.exit(1);
+      process.exitCode = 1; return;
     }
     console.log('PASS: UI pills navigation and backwards-compat fully verified (' + res.pageCount + ' tabs, ' + res.catIds.length + ' pills, bidirectional sync)');
   } finally {

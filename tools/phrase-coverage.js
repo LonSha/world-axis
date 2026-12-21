@@ -268,6 +268,7 @@ if (require.main === module) {
     const out = {
       _note: '拒收码话术覆盖率读数（由 tools/phrase-coverage.js 生成，勿手改）。' +
              '口径：在用码 = 见证 + 基线；死表不算（不可达的码给它写话术是给死路修路灯）。',
+      versionKind: 'ledger',
       version: (function () {
         try { return (fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8').match(/const VERSION = '([^']+)'/) || [])[1]; }
         catch (e) { return null; }

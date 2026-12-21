@@ -68,7 +68,8 @@ const ANCHOR = {
 const TGT = {};
 Object.keys(ANCHOR).forEach(function (k) { TGT[k] = NAV_REL; });
 ['goPageDecl', 'badPage', 'genericBind', 'navBtnDecl', 'navAttrDecl',
-  'memRec', 'worldRec', 'graphRec', 'hsBtn', 'tdBtn', 'graphBtn'].forEach(function (k) { TGT[k] = PANEL_REL; });
+  'worldRec', 'graphRec', 'hsBtn', 'tdBtn', 'graphBtn'].forEach(function (k) { TGT[k] = PANEL_REL; });
+TGT.memRec = 'ui/pages/panel-seg-pages2.js';
 TGT.loadOrder = IDX_REL;
 ['modExports', 'optionalExports'].forEach(function (k) { TGT[k] = TABLES_REL; });   // v2.542.6：锚点本体在 tables
 TGT.uiNs = 'tests/run.js';
@@ -96,7 +97,7 @@ function runAll(a) {
   // 宿主基础桩由 tests/ui-gate-sync.js 在装载期装好（第 15 行 require('./mock.js')）——
   //   锁里不再装第二遍：本锁不自己拼环境，装载面单一真源。
   const gate = require(path.join(BASE, 'tests/ui-gate-sync.js'));
-  const NAV = rd(NAV_REL), P = rd(PANEL_REL), IDX = rd(IDX_REL), D = rd(DIAG_REL) + '\n' + rd(TABLES_REL), SELF = rd(SELF_REL);
+  const NAV = rd(NAV_REL), P = require('./panel-source.js').panelSource(), IDX = rd(IDX_REL), D = rd(DIAG_REL) + '\n' + rd(TABLES_REL), SELF = rd(SELF_REL);
   function env0(ov) { return gate.fresh(ov ? { srcOverride: ov } : {}); }
   function seed(WA, fn) { WA.store.init(); return WA.store.transact(fn, 'ev6:seed'); }
   // ════ A 段：静态契约 ════════════════════════════════════════════════
@@ -659,7 +660,7 @@ function runRest(a, C) {
   // N9：目标页锚点被摘掉 ⇒ 页到了但停不到那一条（「跳页冒充定位」）
   CASES.push({
     name: 'N9 目标页锚点缺席',
-    rel: PANEL_REL,
+    rel: C.TGT.memRec,
     from: ANCHOR.memRec,
     to: "'chronicleX:' + x.ref",
     drive: function (env) {

@@ -37,7 +37,7 @@ a(lines(ENG) <= 1700, 'A1 引擎已瘦身（实 ' + lines(ENG) + ' 行 ≤ 1700�
 // v2.542.17/18 跟位：2530 -> 2583（+53）。上一批把 routes 五处“按错签名调用”改成整份 o 当 input、并把被丢弃的实参逐个展开成多行注释，单行调用变长；本批（v2.542.18）未动 routes，只是把这个忘跟的锚点补上。路由条数仍是 966（B3b 另锁）。
 // v2.654.0 收口跟位：2640 → **2897**（V37~V40 四批新增路由：每条路由 2–3 行 + 注释）。
 // v2.666.0 跟位（R368 清跟位税）：2897 → **2921**（+24 行 = R366 给六台脚手架引擎各补一条 `*.stat` 只读路由，一条 4 行）。
-a(lines(TAB) === 2921, 'A2 路由表体量（实 ' + lines(TAB) + ' 行 = 2921）', lines(TAB));
+a(lines(TAB) === 2953, 'A2 路由表体量（实 ' + lines(TAB) + ' 行 = 2953）', lines(TAB));
 const namedFns = (tabSrc.match(/function\s+[A-Za-z_$]/g) || []).length;
 a(namedFns === 0, 'A3 表零具名函数（实 ' + namedFns + ' 个）');
 const hCalls = (tabSrc.match(/H\.[A-Za-z_$][\w$]*\(/g) || []).length;
@@ -57,10 +57,10 @@ const declared = new Set([...tabCodes, ...engOnly]);
   //   故必须给一个能读的结论而不是 null）。补证见 reject-v2780 的对应 trip。
   // v2.654.0 收口跟位：179 → **191**（四批新增路由各自声明的拒收码）。
 // v2.666.0 跟位（R368）：191 → **197**（+6 = 那六条路由的 `*-unavailable` 拒收码）。
-a(tabCodes.size === 197, 'A5a 路由表声明的拒收码 197 个（实 ' + tabCodes.size + '）', tabCodes.size);
+a(tabCodes.size === 205, 'A5a 路由表声明的拒收码 205 个（实 ' + tabCodes.size + '）', tabCodes.size);
 // v2.654.0 收口跟位：带宽 190–210 → **210–230**（现场 217）。带宽是「两表面合起来该在这个量级」的
 //   哨兵，不是精确值 —— 精确值在 A5a 与 A5c 那两条上。
-a(declared.size >= 210 && declared.size <= 230, 'A5b 两面合并的声明码 ' + declared.size + ' 个（须 190–210）');
+a(declared.size === 231, 'A5b 两面合并的声明码 ' + declared.size + ' 个（须 231）');
 
 a(engSrc.indexOf('const ROUTES = {') < 0, 'A6 引擎里已无 ROUTES 字面量');
 a(/=\s*WA\.actionDeskRoutes\s*;/.test(engSrc) && /必须先于/.test(engSrc),
@@ -124,8 +124,8 @@ a(r3.threw && /缺少本地函数/.test(r3.msg), 'B2b 工厂缺参（H 空）⇒
 const WA3 = load([TAB, ENG]);
 a(!!WA3.actionDesk && typeof WA3.actionDesk.plan === 'function', 'B3 先表后引擎 ⇒ 引擎装载成功');
 // v2.654.0 收口跟位：985 → **1044**（四批新增路由）。
-  a(WA3.actionDesk.ROUTES && Object.keys(WA3.actionDesk.ROUTES).length === 1050,
-  'B3b 1050 条路由都在（实 ' + (WA3.actionDesk.ROUTES ? Object.keys(WA3.actionDesk.ROUTES).length : 'null') + '）');
+  a(WA3.actionDesk.ROUTES && Object.keys(WA3.actionDesk.ROUTES).length === 1058,
+  'B3b 1058 条路由都在（实 ' + (WA3.actionDesk.ROUTES ? Object.keys(WA3.actionDesk.ROUTES).length : 'null') + '）');
 
 // ── C. 真跑（真宿主装载路径）────────────────────────────
 const gate = require('../tests/ui-gate-sync.js');

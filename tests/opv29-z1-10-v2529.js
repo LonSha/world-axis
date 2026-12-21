@@ -48,8 +48,9 @@ a(!!TB && Object.keys(TB).sort().join(',') === 'ACCOUNTS_ROWS,COST_BANDS,PRIORIT
 // v2.584.0 跟位：165 → 166（「穿着状态」同批进 PRIORITY 与 ACCOUNTS_ROWS，三处同一个字符串）。
 // v2.666.0 跟位（R368 清跟位税）：174 → **179**（+5 = 本轮五段新源「注入预算与诊断」同批进 PRIORITY 与
 //   ACCOUNTS_ROWS，块名/显示名/科目键三处同一个字符串；rank 全落 6 = 读数面，与 cost-v2880 的 A1/A2/B7 一致）。
-a(Object.keys(IB.PRIORITY).length === 179 && TB.ACCOUNTS_ROWS.length === 179,
-  'A2 179 个源（v2.666.0 跟位（R368）：174 → 179）：PRIORITY ' + Object.keys(IB.PRIORITY).length + ' 键 / 科目行 ' + TB.ACCOUNTS_ROWS.length + ' 行');
+// R374：后台连续性约束与近端事件同档；表项及成本科目各新增一条。
+a(Object.keys(IB.PRIORITY).length === 180 && TB.ACCOUNTS_ROWS.length === 180,
+  'A2 180 个源（R374：179 → 180）：PRIORITY ' + Object.keys(IB.PRIORITY).length + ' 键 / 科目行 ' + TB.ACCOUNTS_ROWS.length + ' 行');
 const KEYS = ['AUTO_MAX', 'AUTO_MIN', 'AUTO_RATIO', 'DEFAULT_BUDGET', 'FOLD_FLOOR_TOKENS', 'MIN_KEEP_TOKENS',
   'PRIORITY', 'apply', 'autoBudget', 'budgetView', 'costOf', 'costView', 'explain', 'foldable',
   'incrementalCost', 'plan', 'rankOf', 'resolveBudget', 'resolveContextSize', 'summaryText',

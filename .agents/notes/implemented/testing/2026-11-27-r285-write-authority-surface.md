@@ -62,9 +62,12 @@ spawned script while the file only exported runAll, so its assertions had never 
 ## Decision
 Scan every top-level store key and classify by one reproducible rule: a whole-block assignment
 eats other writers' contributions unless its right-hand side reads the field's current value or it
-is a build-guard. Nine of 27 multi-writer fields qualify, all eleven declared fields now cover
-them, and the 16 deferred fields are frozen by their total writer count (48) so any new writer
+is a build-guard. Nine of 26 multi-writer fields qualify, all eleven declared fields now cover
+them, and the 15 deferred fields are frozen by their total writer count (46) so any new writer
 turns the lock red. Mount all four exports-only v11 locks with runLock.
+
+R388：两把写权锁都在剥离注释和字面量后匹配事务形参，包含 `tx`。`digest` 只建空行并合并 `worldDigest`，`horizon` 更新编年账和近端事件；`render/inject` 请求确认但不直接覆盖投递块。仅把读者换成写者而不改扫描器，会继续漏掉其他 `tx` 写入。静态匹配仍不能证明别名与任意动态属性的写入语义。
+
 ## Consequences
 The first frozen numbers (27/10/17) were retracted because they counted build-guards as replaces;
 the gap they implied was fiction. The real gap was one field (schemaVersion). Three previously

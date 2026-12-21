@@ -110,7 +110,7 @@ function runA(a) {
   a(diagT.indexOf("'engines/campaign.js': 'campaign'") >= 0, 'e4/A21: tool-diag MODULE_EXPORTS 登记');
   a(diag.indexOf('function secCampaign()') >= 0, 'e4/A22: tool-diag secCampaign() 存在');
   a(diag.indexOf('campaign: secCampaign()') >= 0, 'e4/A23: tool-diag 诊断对象成员在位');
-  const pan = readOf('ui/panel.js');
+  const pan = require('./panel-source.js').panelSource();
   // A20b：三处「导出但零消费」的口必须有**真实消费方**（本仓口径：无消费方不挂导出）
   a(pan.indexOf('WA.campaign.planOf') >= 0 && pan.indexOf('WA.campaign.evaluate') >= 0
     && pan.indexOf('WA.campaign.review') >= 0,

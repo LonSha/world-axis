@@ -59,8 +59,7 @@ const ANCHOR = {
   explainCall: 'WA.rejectRecovery.explain(code)',
   guard: "{ page: 'todo', ids:"
 };
-const SEG_RENDER_START = '// v2.199.0（Y4）：待办中心 —— 把';
-const SEG_RENDER_END = '  // v2.200.0（第四批 Y5）：世界快照与整包搬运 —— 把';
+const SEG_RENDER_START = '  function renderTodoCenter() {';
 const SEG_BIND_START = '// ── v2.199.0（Y4）：待办中心（六枚';
 /** 段尾 = bindBody 收尾（Y4 是最后一段，下一段即 `  }` + 面板与悬浮球）。
  *   切片端点写**独立 `  }` 加空行加注释**这组唯一串，避免碰上别处同名注释。 */
@@ -83,12 +82,15 @@ function runAll(a) {
   require(path.join(BASE, 'tests/mock.js'));
   const gate = require(path.join(BASE, 'tests/ui-gate-sync.js'));
   const LS = global.localStorage;
-  const P = rd(PANEL_REL);
+  const P = require('./panel-source.js').panelSource();
   const D = (rd(DIAG_REL) + '\n' + rd(TABLES_REL));
   const SELF = rd(SELF_REL);
   // ════ A 段：静态契约 ════════════════════════════════════════════════
   const iR = P.indexOf(SEG_RENDER_START), iB = P.indexOf(SEG_BIND_START), iE = P.indexOf(SEG_END);
-  const segR = P.slice(iR, P.indexOf(SEG_RENDER_END));
+  const { rendererBody } = require('./panel-source.js');
+  const page = rendererBody(P, SEG_RENDER_START);
+  a(page.includes('todoReconLine()'), '页面调用读数助手 todoReconLine()');
+  const segR = page + '\n' + rendererBody(P, '  function todoReconLine() {');
   const segB = P.slice(iB, iE);
   //   v2.209.0（优化 6）：第三段切片 —— 结果出口的**选择器清单**（NAV_OUT_SELS）。
   //   为什么要把它算进来：本页的独占前缀 `wa-td-` 除了「渲染段 + 绑定段」，
@@ -99,7 +101,7 @@ function runAll(a) {
   const segZ = (iZ >= 0) ? P.slice(iZ, P.indexOf('];', iZ) + 2) : '';
   a(P.indexOf('function renderTodoCenter()') >= 0, 'y4v2202/A1: 渲染器 renderTodoCenter 在位');
   a(iR >= 0 && iB >= 0 && iE > iB && iE > iR,
-    'y4v2202/A1b: 两段段落注释与段尾锚点都在位且顺序正确（实 r=' + iR + ' b=' + iB + ' e=' + iE + '）');
+    'y4v2202/A1b: 渲染与绑定锚点与段尾锚点都在位且顺序正确（实 r=' + iR + ' b=' + iB + ' e=' + iE + '）');
   a(segR.length > 1000 && segB.length > 1000,
     'y4v2202/A1c: 两段切片非空（实渲染段 ' + segR.length + ' / 绑定段 ' + segB.length + ' 字符）—— 切片失效会让下面的扫描在空集上恒真');
   a(P.indexOf(ANCHOR.page) >= 0, 'y4v2202/A2: 页表里有 todo 页');

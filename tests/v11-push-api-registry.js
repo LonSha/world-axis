@@ -244,7 +244,8 @@ function runAll(a) {
 // v2.666.0（R368 跟位）：41 → **43**（+2）。R366 缝合批六件带进来两个推进动词出口
 //   （vacancySignal.advance / resistanceLease.tick），产品面真零调用 ⇒ 各占一条 entry 裁决。
 //   与 A1（表键集 == 现场真零调用集）互为对照：A1 管「有没有漏/多」，A10a 管「总数对不对」。
-a(s.total === 44, 'v11push: [A10a] 登记总数 == 44（实 ' + s.total + '；v2.653.0 V39 增补两条、v2.654.0 收口 −2/+1；v2.666.0 R366 +2；v2.669.0 R372 +1 settleTicket.step）');
+// v2.670.0（R388）：44 → 45，补登 uiHost.refresh（cls: 'ui'）。
+    a(s.total === 45, 'v11push: [A10a] 登记总数 == 45（实 ' + s.total + '；v2.653.0 V39 增补两条、v2.654.0 收口 −2/+1；v2.666.0 R366 +2；v2.669.0 R372 +1 settleTicket.step；v2.670.0 R388 +1 uiHost.refresh）');
     a(sum === s.total, 'v11push: [A10b] 各裁决之和 == 总数（' + sum + ' vs ' + s.total + '）');
   }
 }

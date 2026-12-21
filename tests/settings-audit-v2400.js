@@ -237,8 +237,8 @@ function runAll() {
     let restored = false;
     try {
       // 摘掉 engines/routine-pacing.js 这一行（它含设置登记，摘掉后登记数也会掉 1）
-      const line = "    'engines/routine-pacing.js',";
-      a(orig.indexOf(line) >= 0, 'N3a: LOAD 里有目标引擎行（破坏前提）');
+      const line = "  'engines/routine-pacing.js',";
+      a(orig.split(line).length === 2, 'N3a: LOAD 里有目标引擎行（破坏前提）');
       const broken = orig.replace(line, "    // NEGCTL-OPV22-7 'engines/routine-pacing.js',");
       a(broken !== orig, 'N3b: 破坏锚点恰命中（注释掉该行）');
       fs.writeFileSync(RUN, broken);

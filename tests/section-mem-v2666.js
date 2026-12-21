@@ -24,17 +24,23 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const mem = require('./section-mem.js');
 const probe = require('../tools/oom-probe.js');
 
 function runAll(assert) {
+  // 在独立上下文执行真实探针，不能删除 --expose-gc 注入的不可配置属性。
+  // 快照也放进小进程，避免给已装载全仓的 worker 做堆转储。
+  const env = {};
+  const root = {};
+  const context = { module: { exports: {} }, require, process: { env }, global: root };
+  require('vm').runInNewContext(fs.readFileSync(require.resolve('./section-mem.js'), 'utf8'), context);
+  const mem = context.module.exports;
   const MB = 1048576;
 
   // ── A 读数 ─────────────────────────────────────────────
-  process.env.WA_SECTION_MEM_MB = '9999';
+  env.WA_SECTION_MEM_MB = '9999';
   assert(mem.note({ heapUsed: 10 * MB, rss: 20 * MB }) === '',
     'A1 低于阈值 ⇒ 空串（调用方据此一行都不打 ⇒ 正常跑的输出逐字不变）');
-  process.env.WA_SECTION_MEM_MB = '1';
+  env.WA_SECTION_MEM_MB = '1';
   const line = mem.note({ heapUsed: 137 * MB, rss: 210 * MB });
   assert(line.indexOf('  ⛁ heap 137 MB') === 0, 'A2 高于阈值 ⇒ 行首形态 `  ⛁ heap N MB`（两空格，与 ⏱ 行同族）');
   assert(line.indexOf('rss 210 MB') > 0 && line.indexOf('/ 上限 ') > 0,
@@ -42,43 +48,40 @@ function runAll(assert) {
   assert(/\/ 上限 \d+ MB$/.test(line), 'A4 上限段落在行尾且无 gc 后缀（未开 GC 开关时形状稳定）');
 
   // ── B 阈值 ─────────────────────────────────────────────
-  process.env.WA_SECTION_MEM_MB = '777';
+  env.WA_SECTION_MEM_MB = '777';
   assert(mem.thresholdMB() === 777, 'B1 env WA_SECTION_MEM_MB 生效');
   const dflt = Math.round(mem.limitMB() * mem.DEFAULT_RATIO);
-  process.env.WA_SECTION_MEM_MB = 'abc';
+  env.WA_SECTION_MEM_MB = 'abc';
   const bad1 = mem.thresholdMB() === dflt;
-  process.env.WA_SECTION_MEM_MB = '0';
+  env.WA_SECTION_MEM_MB = '0';
   const bad2 = mem.thresholdMB() === dflt;
-  process.env.WA_SECTION_MEM_MB = '-3';
+  env.WA_SECTION_MEM_MB = '-3';
   const bad3 = mem.thresholdMB() === dflt;
-  delete process.env.WA_SECTION_MEM_MB;
+  delete env.WA_SECTION_MEM_MB;
   const bad4 = mem.thresholdMB() === dflt;
   assert(bad1 && bad2 && bad3 && bad4,
     'B2 非法/零/负/缺省一律退回「上限的 60%」（0 会把阈值变 0 ⇒ 每节都刷屏，且看起来仍像读数）');
   assert(mem.limitMB() >= 200, 'B3 上限读得到（v8 heap_size_limit 换算成 MB，非 0）');
 
   // ── C GC 开关 ──────────────────────────────────────────
-  process.env.WA_SECTION_MEM_MB = '1';
-  delete process.env.WA_SECTION_MEM_GC;
-  const hadGc = typeof global.gc;
+  env.WA_SECTION_MEM_MB = '1';
+  delete env.WA_SECTION_MEM_GC;
   let calls = 0;
-  global.gc = function () { calls += 1; };
+  root.gc = function () { calls += 1; };
   const noEnv = mem.note({ heapUsed: 137 * MB, rss: 210 * MB });
   assert(calls === 0 && noEnv.indexOf('· gc') < 0,
     'C1 默认（无 WA_SECTION_MEM_GC）一节都不调 GC —— 读数不得改被观测行为');
-  process.env.WA_SECTION_MEM_GC = '1';
+  env.WA_SECTION_MEM_GC = '1';
   const withEnv = mem.note({ heapUsed: 137 * MB, rss: 210 * MB });
   assert(calls === 1 && withEnv.indexOf('· gc') > 0,
-    'C2 env=1 且 global.gc 在位 ⇒ 先清一次再读，并在行尾留 `· gc` 印记（否则读数是垃圾不是活集）');
-  const saved = global.gc;
-  delete global.gc;
+    'C2 env=1 且 root.gc 在位 ⇒ 先清一次再读，并在行尾留 `· gc` 印记（否则读数是垃圾不是活集）');
+  delete root.gc;
   calls = 0;
   const noFn = mem.note({ heapUsed: 137 * MB, rss: 210 * MB });
   assert(calls === 0 && noFn.indexOf('· gc') < 0,
-    'C3 env=1 但没 --expose-gc（global.gc 不在）⇒ 不假装清了：无印记、不抛');
-  if (hadGc !== 'undefined') global.gc = saved; else delete global.gc;
-  delete process.env.WA_SECTION_MEM_GC;
-  delete process.env.WA_SECTION_MEM_MB;
+    'C3 env=1 但没 --expose-gc（root.gc 不在）⇒ 不假装清了：无印记、不抛');
+  delete env.WA_SECTION_MEM_GC;
+  delete env.WA_SECTION_MEM_MB;
 
   // ── D 接线（读真源码）──────────────────────────────────
   const runSrc = fs.readFileSync(path.join(ROOT, 'tests/run.js'), 'utf8');
@@ -102,21 +105,19 @@ function runAll(assert) {
     'E4 三个读数 400→1600 ⇒ 斜率 600 MB/节');
 
   // ── G 堆快照（只抓一次）────────────────────────────────
-  const os = require('os');
-  const snapFile = path.join(os.tmpdir(), 'wa-snap-lock-v2666.heapsnapshot');
-  try { fs.unlinkSync(snapFile); } catch (e) {}
-  process.env.WA_SECTION_MEM_MB = '1';
-  process.env.WA_SECTION_MEM_SNAPSHOT = snapFile;
-  const n1 = mem.note({ heapUsed: 137 * MB, rss: 210 * MB });
-  const n2 = mem.note({ heapUsed: 200 * MB, rss: 260 * MB });
-  assert(n1.indexOf('· snap') > 0 && fs.existsSync(snapFile),
-    'G1 env 给了快照路径 ⇒ 第一次越阈值时真写文件，并在行尾留 `· snap`');
-  assert(n2.indexOf('· snap') < 0,
-    'G2 只抓一次（第二次不再写）——快照很贵，每节都抓会把「读数」变成「卡死」');
-  delete process.env.WA_SECTION_MEM_SNAPSHOT;
-  delete process.env.WA_SECTION_MEM_MB;
-  try { fs.unlinkSync(snapFile); } catch (e) {}
-
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'wa-snap-lock-'));
+  const snapFile = path.join(dir, 'probe.heapsnapshot');
+  try {
+    const child = require('child_process').spawnSync(process.execPath, ['-e', `
+      const mem = require('./section-mem.js');
+      console.log(JSON.stringify([137, 200].map(n => mem.note({heapUsed:n*1048576,rss:210*1048576}))));
+    `], { cwd: __dirname, timeout: 60000, encoding: 'utf8',
+      env: { ...process.env, WA_SECTION_MEM_MB: '1', WA_SECTION_MEM_GC: '0', WA_SECTION_MEM_SNAPSHOT: snapFile } });
+    if (child.status !== 0) throw child.error || new Error(child.stderr || 'snapshot child failed');
+    const [n1, n2] = JSON.parse(child.stdout);
+    assert(n1.endsWith('· snap') && fs.statSync(snapFile).size > 0, 'G1 首次越阈值时真写快照');
+    assert(n2.includes('heap 200 MB') && !n2.includes('· snap'), 'G2 第二次只读数，不再写快照');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   // ── F 本轮修的假绿 ─────────────────────────────────────
   const selfSrc = fs.readFileSync(path.join(ROOT, 'tests/selfrun-worldline-v2665.js'), 'utf8');
   assert(selfSrc.indexOf('module.exports') < 0,

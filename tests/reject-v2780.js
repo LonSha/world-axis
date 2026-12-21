@@ -2289,6 +2289,12 @@ function runWitness(WA, opts) {
   {
     const St = WA.store;
     if (St && typeof St.batch === 'function' && typeof St.init === 'function') {
+      // R384：同档取消不走跨纪元分支。同步抛出让见证能直接读取本批结论。
+      want('batch-cancelled', 'store.batch：最外层提交复核未通过，撤销批内候选');
+      trip('batch-cancelled', function () {
+        St.batch(() => { throw Error('witness:cancelled'); }, { canFlush: () => false }).catch(() => {});
+        return [St.batchStat().lastFlush?.reason];
+      });
       want('orphaned-epoch', 'store.batch：批横跨聊天纪元（批进行中 init/切聊天）⇒ 该批退出不落盘、'
         + '且其候选从内存一并丢弃（声明的「已丢弃」必须同时对存储与内存成立，v2.113.0 A1）');
       trip('orphaned-epoch', function () {
@@ -9188,7 +9194,7 @@ function runWitness(WA, opts) {
     const vm = require('vm');
     const box = vm.createContext({ AbortController }, { microtaskMode: 'afterEvaluate' });
     const host = { backstageProtocols: WA.backstageProtocols, workflow: { register() {} },
-      clock: { now() { return 1; } }, emit() {}, log() {}, store: { chatId: () => 'queue-test' },
+      clock: { now() { return 1; } }, emit() {}, log() {}, store: { chatId: () => 'queue-test', epoch: () => 1 },
       mainWin: { SillyTavern: { getContext: () => ({ chat: [{ mes: 'test' }] }) } } };
     box.window = { WorldAxis: host };
     const engine = require('path').join(__dirname, '..', 'engines', 'backstage.js');
@@ -9206,6 +9212,24 @@ function runWitness(WA, opts) {
     const finished = [running, latest.completion].map(p => readBack(p));
     if (calls !== 2 || bk.isRunning() || bk.pending() || finished.some(o => !o.done || o.got?.reason !== 'no-result')) {
       throw new Error('排队见证失败：运行项和最新排队项应各执行一次并收到自己的结算结果');
+    }
+    // 模拟存储保留了失败稿。第二次触发必须拿到同一任务的拒收回执，而非再次推理。
+    const draft = {};
+    host.store.get = () => draft;
+    host.store.transact = apply => {
+      apply(draft);
+      return { ok: true, persisted: false, state: draft, retrySave: () => false };
+    };
+    bk.applyResult = () => {};
+    bk._runInference = () => { calls++; return {}; };
+    const failedSave = bk.forceSimulate();
+    vm.runInContext('void 0', box);
+    const ticket = readBack(failedSave).got?.retryId;
+    const blocked = bk.forceSimulate();
+    vm.runInContext('void 0', box);
+    want('store-save-failed', '推演已有待补存稿，同楼重复触发不重推');
+    if (ticket && readBack(blocked).got?.retryId === ticket && calls === 3) {
+      tripAsync('store-save-failed', () => blocked);
     }
     const BK = WA.backstage, CR = WA.chatRecycle;
     const keepB = BK ? BK.getSettings() : null;

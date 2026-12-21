@@ -96,15 +96,14 @@ const ANCHOR = {
   exportsFace: '    diagnose: diagnose, stat: statOf',
   swReg: "      'wa-sw-worldgraph',"
 };
-const TGT = { page: PANEL_REL, renderer: PANEL_REL, out: PANEL_REL, outSel: PANEL_REL, cfg: PANEL_REL,
+const TGT = { page: PANEL_REL, renderer: PANEL_REL, out: PANEL_REL, outSel: PANEL_REL, cfg: 'ui/pages/panel-seg-pages4.js',
   guard: TABLES_REL, swLine: SET_REL, swReg: TABLES_REL,
   kinds: ENG_REL, edgeKinds: ENG_REL, caps: ENG_REL, lskey: ENG_REL, badKind: ENG_REL,
   badEdgeKind: ENG_REL, orphanKeep: ENG_REL, truncNodes: ENG_REL, locateLabel: ENG_REL,
   zeroNote: ENG_REL, factBasis: ENG_REL, degByLabel: ENG_REL, exportsFace: ENG_REL };
 /** 本模块偏好键**键名**（⚠ ANCHOR.lskey 是源码声明行、不是键名 —— 判 LS 面必须用它）。 */
 const LSKEY = 'worldaxis_worldgraph_v1';
-const SEG_RENDER_START = '  // v2.202.0（第四批 Y7）：地图与关系可视化 —— 节点 / 边 / 异常三类在**同一幅画面**里。';
-const SEG_RENDER_END = '  function renderBody() {';
+const SEG_RENDER_START = '  function renderGraphCenter() {';
 const SEG_BIND_START = '    // ── v2.202.0（Y7）：地图与关系可视化（五枚只读 + 一枚写口也没有）────────────────';
 // v2.230.0 收口：段尾原为**远处**的 `// ── 面板与悬浮球 ──` —— 那会让本段把后来
 //   新增的整页绑定（v2.210.0 行动与行程、evidenceBoard 等）静默并进来。
@@ -131,7 +130,7 @@ function runAll(a) {
   require(path.join(BASE, 'tests/mock.js'));
   const gate = require(path.join(BASE, 'tests/ui-gate-sync.js'));
   const LS = global.localStorage;
-  const P = rd(PANEL_REL), D = (rd(DIAG_REL) + '\n' + rd(TABLES_REL)), E = rd(ENG_REL), T = rd(SET_REL), SELF = rd(SELF_REL);
+  const P = require('./panel-source.js').panelSource(), D = (rd(DIAG_REL) + '\n' + rd(TABLES_REL)), E = rd(ENG_REL), T = rd(SET_REL), SELF = rd(SELF_REL);
   function env0(ov) { return gate.fresh(ov ? { srcOverride: ov } : {}); }
   function seed(WA, fn) { WA.store.init(); return WA.store.transact(fn, 'y7:seed'); }
   /**
@@ -161,7 +160,7 @@ function runAll(a) {
   /** 给定位框填词（mini-DOM 的 input 有 .value）。 */
   function typeLoc(dom, v) { const i = dom.getElementById('wa-wg-locate'); if (i) i.value = v; }
   // ════ A 段：静态契约 ══════════════════════════════════════
-  const segR = P.slice(P.indexOf(SEG_RENDER_START), P.indexOf(SEG_RENDER_END));
+  const segR = require('./panel-source.js').rendererBody(P, SEG_RENDER_START);
   const segB = P.slice(P.indexOf(SEG_BIND_START), P.indexOf(SEG_END));
   a(P.indexOf('function renderGraphCenter() {') >= 0, 'y7v2205/A1: 渲染器 renderGraphCenter 在位');
   a(P.indexOf(SEG_RENDER_START) >= 0 && P.indexOf(SEG_BIND_START) >= 0 && P.indexOf(SEG_END) > 0,

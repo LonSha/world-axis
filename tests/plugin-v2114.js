@@ -31,7 +31,7 @@ function runA(assert) {
   const sand = srcOf('core/sandbox.js');
   const store = srcOf('core/store.js');
   const idx = srcOf('index.js');
-  const panel = srcOf('ui/panel.js');
+  const panel = require('./panel-source.js').panelSource();
   const diag = srcOf('engines/tool-diag.js');
   assert(plug.indexOf("HOOKS = ['init', 'beforeSave', 'afterLoad', 'onRender']") > 0, 'A: 四钩子封闭集合');
   assert(sand.indexOf("Access denied") > 0 && sand.indexOf(ANCHOR_DENY) > 0, 'A: 沙箱拒收锚点恰在热路径');

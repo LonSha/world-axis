@@ -24,7 +24,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const BASE = path.join(__dirname, '..');
 const RUN = path.join(BASE, 'tests/run.js');
-const PANEL = path.join(BASE, 'ui/panel.js');
+const { panelSource } = require('./panel-source');
 
 // 每项：id / 判据来源 / 说明
 const MATRIX = [
@@ -142,7 +142,7 @@ function runAll(a) {
   });
   a(undeclared.length === 0, 'v11mx: [M4] 共用锁已显式声明 shared（未声明：' + (undeclared.join(',') || '无') + '）');
   // M2 真跑
-  const panelSrc = fs.readFileSync(PANEL, 'utf8');
+  const panelSrc = panelSource();
   const rows = evaluate(MATRIX, panelSrc);
   const s = summarize(rows);
   a(s.bad.length === 0, 'v11mx: [M2] ' + s.ok + '/' + s.total + ' 项 0 fail'
@@ -151,9 +151,10 @@ function runAll(a) {
   const locks = v11Locks();
   const orphan = locks.filter(function (f) { return !mounted(f); });
   a(orphan.length === 0, 'v11mx: [M3] V11 锁文件全部挂进 run.js（' + locks.length + ' 把，孤儿 ' + orphan.length + '：' + (orphan.join(',') || '无') + '）');
+  return rows;
 }
 function runNegative(a) {
-  const panelSrc = fs.readFileSync(PANEL, 'utf8');
+  const panelSrc = panelSource();
   // N1 不存在的锁 ⇒ M2 判红
   const ghost = evaluate([{ id: 'FAKE-1', lock: 'no-such-lock.js' }], panelSrc);
   a(ghost[0].ok === false, 'v11mx: [N1] 不存在的锁被如实判红（不静默通过）');
@@ -179,8 +180,8 @@ module.exports = { runAll, runNegative, MATRIX: MATRIX };
 if (require.main === module) {
   let pass = 0, fail = 0;
   const a = (ok, msg) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + msg); };
-  runAll(a); runNegative(a);
-  const rows = evaluate(MATRIX, fs.readFileSync(PANEL, 'utf8'));
+  const rows = runAll(a); // 逐项报告与 M2 共用同一次实跑结果。
+  runNegative(a);
   rows.forEach(function (r) {
     console.log((r.ok ? '  ok  ' : '  RED ') + r.id + (r.src ? ' [源码级]' : '') + (r.why.length ? ' :: ' + r.why.join(' ; ') : ''));
   });

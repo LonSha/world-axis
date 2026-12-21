@@ -168,6 +168,18 @@ function productSnapshot() {
     const e = readCached(path.join(BASE, testRels[i]));
     if (e) tests[testRels[i]] = e;
   }
+  // 每个文件的映射只汇总一次；签名变化时随快照一起重建，不缓存账本或判定结果。
+  function totals(files) {
+    const sum = Object.create(null);
+    Object.keys(files).forEach(function (rel) {
+      const map = files[rel].map;
+      Object.keys(map).forEach(function (k) { sum[k] = (sum[k] || 0) + map[k]; });
+    });
+    return sum;
+  }
+  const productRefs = totals(byFile), testRefs = totals(tests);
+  __snap.productRefs = productRefs;
+  __snap.testRefs = testRefs;
   __snap.sig = sig;
   __snap.byFile = byFile;
   __snap.tests = tests;
@@ -205,49 +217,36 @@ function refCountIn(src) {
   return out;
 }
 // 产品侧真引用（定义文件**自身之外**的产品文件；定义文件内自用由 own 单独计）
-function referenceCounts(rec) {
-  const fileMap = nsToFile();
-  const own = fileMap[rec.ns];
-  const k = keyOf(rec);
-  let refs = 0;
-  const snap = productSnapshot();
-  const rels = inventory.PRODUCT_FILES || [];
-  for (let i = 0; i < rels.length; i++) {
-    const rel = rels[i];
-    if (rel === own) continue;
-    const hit = snap.byFile[rel];
-    if (!hit) continue;
-    refs += (hit.map[k] || 0);
-  }
-  return refs;
+function referenceCounts(rec, fileMap) {
+  const own = (fileMap || nsToFile())[rec.ns];
+  const snap = productSnapshot(), k = keyOf(rec);
+  const local = snap.byFile[own];
+  return (snap.productRefs[k] || 0) - (local ? local.map[k] || 0 : 0);
 }
-// 测试侧引用数（与清册同口径：tests/ 下全部 .js，v2.73.0 起不再只读 run.js）
+// 测试侧引用数（同一份 tests/ 全集）。
 function testRefCount(rec) {
-  const snap = productSnapshot();
-  const tests = snap.tests;
-  if (!tests) return 0;
-  const k = keyOf(rec);
-  let n = 0;
-  Object.keys(tests).forEach(function (rel) { n += (tests[rel].map[k] || 0); });
-  return n;
+  return productSnapshot().testRefs[keyOf(rec)] || 0;
 }
 // 定义文件内部对该成员名的**真代码**自用数（真代码面：注释里提到名字不算使用）
-function ownRefCount(rec) {
-  const rel = nsToFile()[rec.ns];
+function ownRefCount(rec, fileMap) {
+  const rel = (fileMap || nsToFile())[rec.ns];
   if (!rel) return 0;
   const snap = productSnapshot();
   const hit = snap.byFile[rel] || readCached(path.join(BASE, rel));
   if (!hit) return 0;
-  return countRefsOnCode(hit.code, rec.mem);
+  // 文件级缓存条目在 stamp 改变时整体替换，自用数不能跨条目复用。
+  if (!hit.ownCounts) hit.ownCounts = Object.create(null);
+  if (hit.ownCounts[rec.mem] === undefined) hit.ownCounts[rec.mem] = countRefsOnCode(hit.code, rec.mem);
+  return hit.ownCounts[rec.mem];
 }
 // 证据组（写入与复算共用同一份实现——两侧不同源就会「写进去的对不上复算的」）
 function evidenceOf(rec) {
   const fileMap = nsToFile();
   return {
     src: fileMap[rec.ns] || '',
-    refs: referenceCounts(rec),
+    refs: referenceCounts(rec, fileMap),
     tref: testRefCount(rec),
-    own: ownRefCount(rec)
+    own: ownRefCount(rec, fileMap)
   };
 }
 // 定义文件内部是否自用该成员：声明 1 处 + 使用 ≥1 处（才算是「过度导出」）

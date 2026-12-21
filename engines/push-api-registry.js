@@ -90,6 +90,8 @@
       reason: '手动楼层推进口：楼层真源是宿主聊天（chat.length-1），轮次替它自动 +1 就等于猜楼层——本模块七条纪律第 2 条明写不猜楼层，故只接受业务面/面板/测试给的具体楼层' },
     { api: 'cyberUI.progress', cls: 'ui', driver: null,
       reason: '进度条 HTML 生成器：属于 UI 组件工具箱，由页面渲染时调用，不是引擎推进' },
+    { api: 'uiHost.refresh', cls: 'ui', driver: null,
+      reason: '仅 ui/panel.js 的 renderBody 以页面标识和 DOM 容器刷新组件，不是世界推进；面板调用不计入引擎调用面' },
     { api: 'choiceBoard.refresh', cls: 'ui', driver: null,
       reason: '选项板重绘口：由页面在字体/布局变化后调用，不是引擎推进，故不进轮次' },
     // v2.611.0（R286 二号事 / R7 偿还）补登：`panelFacesPage.refresh` 同批现场多出一条。

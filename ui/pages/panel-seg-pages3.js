@@ -334,7 +334,7 @@
     }
     return `
       <div class="wa-sec">世界历史检索（编年史 / 人物 / 地点 / 组织 / 规则 / 世界书条目）</div>
-      <div class="wa-dim">（一个入口查六处：结果带回溯与来源，可跳到来源页；最近查询记在本机。
+      <div class="wa-dim">（一个入口查六处：每条结果必须标明来源，可跳到来源页。只在本机保存最近查询和筛选偏好，不引入全文索引。
         本页<b>只读</b> —— 它不改世界、不替你把结果抄进档。此刻：
         <b>${ok ? cat.filter(function (c) { return c.ok; }).length + ' / ' + cat.length + ' 面在场' : '检索面缺席'}</b>、
         最近查询 <b>${rec.count}</b> / ${rec.max} 条。</div>

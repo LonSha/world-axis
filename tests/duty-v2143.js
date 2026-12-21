@@ -146,7 +146,7 @@ const ANCHORS = {
   diagAxis: { rel: DIAG, txt: "        dutyEnabled: !!b.dutyEnabled,",
     to: "        dutyEnabled: undefined," },
   // ⑧ 面板不再渲染在岗闸门入口（用户那面重新变黑）
-  panel: { rel: PANEL, txt: 'id="wa-noe-duty" title="在岗闸门',
+  panel: { rel: 'ui/pages/panel-seg-pages2.js', txt: 'id="wa-noe-duty" title="在岗闸门',
     to: 'id="wa-noe-duty2" title="在岗闸门' }
 };
 const BROKEN = [

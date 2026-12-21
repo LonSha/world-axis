@@ -10886,7 +10886,7 @@ on('#wa-desk-show', showDesk);
 
     on('#wa-inj-diag', () => {
       // v2.137.0（O14）：`querySelectorAll` 返回 **NodeList**（有 forEach、**没有 filter**）。
-      //   本行原写 `.filter(...)` —— 在 mini-DOM 里能过是因为替身的 `qsa()` 返回的是**普通数组**，
+      //   本行原写 `.filter(...)` —— 在 mini-DOM 里能过是因为测试替身的 `qsa` 方法 返回的是**普通数组**，
       //   而真浏览器里这条链一律抛 `TypeError: ...querySelectorAll(...).filter is not a function`，
       //   于是「注入诊断」按钮（把用户送到工具页并点「跑诊断」的那一枚）在真机上**点了没反应**。
       //   这不是排版问题，是控件功能整体不可达 —— 而它此前从未被任何门禁看见：
@@ -12128,7 +12128,7 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
         //   此时没有可写的值面 —— 直接返回，不抛（控件离树 ⇒ 用户点不到，不该是异常）。
         if (!el) return;
         WA.campaign.setSettings({ enabled: !!el.checked });
-        // 【函数名必须是本文件里真实存在的那个】初版这里写的是 `rerender()` —— 本文件
+        // 【函数名必须是本文件里真实存在的那个】初版这里误用了 `rerender` 这个名字 —— 本文件
         //   没有这个名字（全仓只此一处调用），于是这一点击在真机上直接 ReferenceError：
         //   开关能拨、面板不重绘。UI 门禁 G18「逐页真实点击」当场抓到（E6 轮实测）。
         //   本文件的重绘入口是 `renderBody()`（第 2715 行定义，与战役块同在本函数内可见）。
@@ -14433,6 +14433,15 @@ return '<div class="wa-item">' + esc(k) + '：' + (d.checks[k] ? '在场' : '<sp
       // 世界推演状态事件 → 悬浮球呼吸
       WA.on('backstage:started', () => orbEl && orbEl.classList.add('wa-busy'));
       WA.on('backstage:settled', () => orbEl && orbEl.classList.remove('wa-busy'));
+      WA.on('backstage:failed', (event) => {
+        if (orbEl) orbEl.classList.remove('wa-busy');
+        if (!event || (event.chat && event.chat !== WA.store.chatId())) return;
+        if (['aborted','stale','channel-unset'].includes(event.reason)) return;
+        if (event.reason === 'store-save-failed') __toast(WA.backstage?.simHealth?.().retryId
+          ? WA.backstage.simHealthLine() : '世界推演未能保存，请检查存储空间。', true);
+        else if (event.status === 401 || event.status === 403) __toast('世界推演鉴权失败（HTTP ' + event.status + '），请检查推演通道和密钥。', true);
+        else __toast('本轮世界推演失败，请检查推演状态。', true);
+      });
       // v2.1.0: 状态变更 → 自动重绘（此前这 9 个事件零订阅 = 界面永不刷新）
       STATE_EVENTS.forEach(function (evt) { WA.on(evt, function () { scheduleRerender(evt); }); });
       WA.ui.mounted = true;

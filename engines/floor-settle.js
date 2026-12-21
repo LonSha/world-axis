@@ -198,7 +198,7 @@
         reconciled = { state: 'stale', ok: false };
       }
     }
-    __pending = { floor: floor, sig: sig, chatId: cid, at: clockWall('floorSettle.begin'), snap: snapshot(), previousSettle: clone(state().meta?.lastSettle || null) };
+    __pending = { floor: floor, sig: sig, chatId: cid, epoch: WA.store.epoch?.(), at: clockWall('floorSettle.begin'), snap: snapshot(), previousSettle: clone(state().meta?.lastSettle || null) };
     stat.rounds++;
     return { ok: true, reason: 'ok', floor: floor, sig: sig, chatId: cid, reconciled: reconciled };
   }
@@ -207,8 +207,10 @@
   function endRound(reply) {
     const cfg = settings();
     if (!cfg.enabled) return refuse('disabled');
-    if (!__pending) return refuse('no-begin');
-    const p = __pending;
+    if (!__pending || __pending.saving) return refuse('no-begin');
+    const baseline = __pending;
+    if (baseline.epoch !== WA.store.epoch?.()) { __pending = null; return refuse('changed-context'); }
+    const p = { ...baseline };
     if (reply) {
       const floor = floorNow();
       if (p.chatId !== chatId() || reply.chatId !== p.chatId || reply.floor !== floor || floor < p.floor || floor > p.floor + 1) { __pending = null; return refuse('changed-context'); }
@@ -226,17 +228,26 @@
       ...(reply ? {replySig: reply.sig, previousSettle: p.previousSettle} : {}),
       keys: d.keys, skipped: d.skipped.slice(0, 12), changed: keyNames.length, state: 'live'
     };
+    let dropped = 0;
     const r = WA.store.transact(function (draft) {
       const b = bucket(draft);
       b.entries.push(entry);
       // 环形上限：超 cap 从最旧丢；丢了要**说出来**（stat.dropped），不静默。
-      while (b.entries.length > cfg.maxFloors) { b.entries.shift(); stat.dropped++; }
+      while (b.entries.length > cfg.maxFloors) { b.entries.shift(); dropped++; }
       return true;
     }, 'floorSettle:end');
-    __pending = null;
-    if (!r || r.ok === false) return { ok: false, reason: 'write-failed', floor: p.floor, changed: 0, keys: keyNames };
-    stat.journaled++;
-    stat.skippedKeys += d.skipped.length;
+    if (!r || r.ok === false || r.persisted === false) return { ok: false, reason: 'write-failed', floor: p.floor, changed: 0, keys: keyNames };
+    // 批内只是候选。失败重试仍需原来的楼层基线，不能凭重试时的世界重建。
+    const confirm = () => { stat.journaled++; stat.dropped += dropped; stat.skippedKeys += d.skipped.length; };
+    if (r.whenPersisted) {
+      const slot = { saving: true };
+      __pending = slot;
+      r.whenPersisted.then(ok => {
+        if (ok) confirm();
+        if (__pending !== slot) return; // 新一轮或 reset 已接管
+        __pending = !ok && baseline.epoch === WA.store.epoch?.() && baseline.chatId === chatId() ? baseline : null;
+      });
+    } else { __pending = null; confirm(); }
     return { ok: true, reason: 'ok', floor: p.floor, changed: keyNames.length, keys: keyNames, skipped: d.skipped };
   }
 
@@ -297,11 +308,15 @@
     }, 'floorSettle:rollback');
     if (!w || w.ok === false) return { ok: false, reason: 'write-failed', floor: n, restored: 0, conflicts: 0 };
     if (Object.hasOwn(rec.keys || {}, 'clock') && !plan.conflicts.includes('clock')) WA.emit?.('floor:clock-restored');
-    stat.rolledBack++;
-    stat.restoredKeys += plan.restored + plan.gone.length;
-    stat.conflicts += plan.conflicts.length;
-    __lastRollback = { floor: n, restored: plan.restored + plan.gone.length, conflicts: plan.conflicts.length,
-      why: o.why || 'explicit', at: clockNow('floorSettle.last') };
+    const confirm = () => {
+      stat.rolledBack++;
+      stat.restoredKeys += plan.restored + plan.gone.length;
+      stat.conflicts += plan.conflicts.length;
+      __lastRollback = { floor: n, restored: plan.restored + plan.gone.length, conflicts: plan.conflicts.length,
+        why: o.why || 'explicit', at: clockNow('floorSettle.last') };
+    };
+    if (w.whenPersisted) w.whenPersisted.then(ok => { if (ok) confirm(); });
+    else confirm();
     return { ok: true, reason: 'ok', floor: n, restored: plan.restored + plan.gone.length,
       conflicts: plan.conflicts.length, keys: Object.keys(rec.keys || {}), conflictKeys: plan.conflicts };
   }

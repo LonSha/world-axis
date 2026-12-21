@@ -43,6 +43,7 @@ const SELF_REL = 'tests/exp3-production-v2231.js';
 const PR = 'engines/production.js';
 function rd(rel, ov) {
   if (ov && ov[rel] !== undefined) return ov[rel];
+  if (rel === 'ui/panel.js') return require('./panel-source.js').panelSource();
   return fs.readFileSync(path.join(BASE, rel), 'utf8');
 }
 /** v2.542.6：tool-diag 的登记表已搬到 tool-diag-tables.js（v2.529.0 拆段）。

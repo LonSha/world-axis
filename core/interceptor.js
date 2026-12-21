@@ -14,6 +14,17 @@
   let installed = false;
   let lastRoundSig = '';
   let lastPromptLens = null;
+  let retryPrompt = null; // one round only: do not retain the whole chat or world state
+  function turnSession() {
+    const chatId = WA.store?.chatId?.(), epoch = WA.store?.epoch?.();
+    return () => chatId === WA.store?.chatId?.() && epoch === WA.store?.epoch?.();
+  }
+  function deliverPrompt(ctx, isCurrent) {
+    const pending = WA.store?.get()?.nextTurnInjection;
+    retryPrompt = pending ? { isCurrent, snapshot: JSON.stringify(pending), lens: promptLensKey(),
+      injections: ctx.injections.slice(), continuityReceipt: ctx.continuityReceipt } : null;
+    if (WA.render.applyInjections(ctx) !== false) retryPrompt = null;
+  }
   function promptLensKey() {
     try {
       const p = WA.perspective?.current?.();
@@ -103,22 +114,38 @@
       }
     } catch (eAl) { WA.log('warn', '对齐读数失败（不影响生成）', eAl); }
     observeMessages();
+    // 旧批跨档后会回滚；不能借它为新聊天登记一次已经投递的轮次。
+    const writing = WA.store?.batchStat?.();
+    if (writing?.orphaned || writing?.guarded) {
+      WA.log('warn', '上一批尚未确认，不能用可能撤销的世界投递提示');
+      return;
+    }
+    const isCurrent = turnSession();
     const sig = roundSig();
     if (sig === lastRoundSig) {
       const lens = promptLensKey();
-      if (lastPromptLens !== null && lastPromptLens !== lens) {
+      // 原地重载不一定有 CHAT_CHANGED。同轮不能重跑世界，也不能重用旧档的提示。
+      if (retryPrompt && !retryPrompt.isCurrent()) retryPrompt = null;
+      if (retryPrompt && retryPrompt.lens === lens && retryPrompt.snapshot === JSON.stringify(WA.store?.get()?.nextTurnInjection)) {
+        try { deliverPrompt({chat, type, injections: retryPrompt.injections, continuityReceipt: retryPrompt.continuityReceipt}, isCurrent); }
+        catch (e) { WA.log('error', '重投提示词失败', e); }
+      } else if (lastPromptLens !== null && lastPromptLens !== lens) {
+        retryPrompt = null;
         // 同楼换镜头只重建提示，不再推进世界，也不重放旧视角的工作流注入。
         WA.render.uninject('pov-retry');
+        if (!isCurrent()) return;
         WA.render.applyInjections({ chat, type, injections: [] });
         lastPromptLens = lens;
       }
       WA.log('info', '拦截器去重：本轮before链已执行'); return;
     }
     lastRoundSig = sig;
+    retryPrompt = null;
     lastPromptLens = null;
     // v0.1.31: 写合并——整轮（撤销回写+contextSize记账+before链+注入落地）只推进内存，轮末统一落盘一次
     const runRound = async () => {
     try { if (WA.render && WA.render.uninject) WA.render.uninject('interceptor'); } catch (e) { WA.log('warn', 'pre-uninject failed', e); }
+    if (!isCurrent()) return;
     const ctx = {
       type: type || 'normal',
       chat,
@@ -134,9 +161,14 @@
       //   「这一楼真正改了哪些键、改前是什么」。位置是硬约束：必须早于 before 链（链里就会推进
       //   世界），且**晚于** settleGuard 的跳过判定（被跳过的轮不该留下一笔空账）。
       try { if (WA.floorSettle) WA.floorSettle.beginRound('host-before'); } catch (e) { WA.log('warn', '楼层结算记账起点失败', e); }
-      await WA.workflow.run('before', ctx);
+      await WA.workflow.run('before', ctx, isCurrent);
     } catch (e) {
       WA.log('error', 'before链关键失败，本轮沿用上一份已确认世界状态', e);
+    }
+    // workflow 只管节点；拦截器自己还会写宿主提示，最后一个 await 后必须再核对。
+    if (!isCurrent()) {
+      WA.log('warn', '发送前会话已变化，丢弃旧轮提示');
+      return;
     }
     // v0.1.26: 取消短路——before 链节点（如一致性屏障）置 canceled 后，
     // 丢弃本轮全部注入并留日志；生成继续，只是世界状态不进 prompt
@@ -155,12 +187,14 @@
     // 注入统一落地（render/inject 节点也可是链条之一；这里兜底处理injections数组）
     try {
       if (WA.render?.applyInjections) {
-        WA.render.applyInjections(ctx);
-        lastPromptLens = promptLensKey();
+        deliverPrompt(ctx, isCurrent);
+        if (isCurrent()) lastPromptLens = promptLensKey();
       }
     } catch (e) { WA.log('error', '注入落地失败', e); }
     }; // end runRound
     if (WA.store && WA.store.batch) await WA.store.batch(runRound); else await runRound();
+    // 跨纪元的批没有提交。解除本轮占位，允许用户在重载后的同一楼重新发起。
+    if (!isCurrent() && lastRoundSig === sig) { lastRoundSig = ''; retryPrompt = null; lastPromptLens = null; }
   };
 
   const interceptor = WA.interceptor = {
@@ -259,38 +293,72 @@
         const afterEvt = et.GENERATION_ENDED || et.MESSAGE_RECEIVED;
         if (afterEvt && !afterHooked) {
           afterHooked = true;
+          const settlingReplies = new WeakMap();
+          let deferredReply = null;
+          // 宿主可能只通知一次。每个批只订阅一次退出信号；不能在批里 await 自己退出。
+          function deferReply(drain, args, isCurrent, floor, msg) {
+            if (!msg) return;
+            const subscribed = deferredReply?.drain === drain;
+            deferredReply = { drain, args, isCurrent, floor, msg, text: msg.mes, swipe: msg.swipe_id };
+            if (subscribed) return;
+            drain.then(() => {
+              const pending = deferredReply;
+              if (pending?.drain !== drain) return;
+              deferredReply = null;
+              const rows = getCtx()?.chat;
+              if (!pending.isCurrent() || rows?.length !== pending.floor + 1 || rows[pending.floor] !== pending.msg) return;
+              if (pending.msg.mes !== pending.text || pending.msg.swipe_id !== pending.swipe) return;
+              return settleReply(...pending.args);
+            }).catch(e => WA.log('error', '延后结算失败', e));
+          }
           const settleReply = async (...args) => {
+            const session = turnSession();
+            const chatArr = getCtx()?.chat || [];
+            const floor = chatArr.length - 1, tailMsg = chatArr[floor];
+            const swipe = tailMsg?.swipe_id;
+            let text = tailMsg?.mes;
+            // 一旦观察到失效便不能复活：工作流可能已经提前返回。
+            let stale = false;
+            const isCurrent = () => {
+              const rows = getCtx()?.chat;
+              if (!session() || rows?.length !== floor + 1 || rows[floor] !== tailMsg ||
+                  tailMsg?.mes !== text || tailMsg?.swipe_id !== swipe) stale = true;
+              return !stale;
+            };
+            // 同一回复重复通知不排队；新候选不能与旧稿共享写入批。
+            const active = settlingReplies.get(tailMsg);
+            if (active?.isCurrent()) return;
+            const batch = WA.store?.batchStat?.();
+            if (batch?.whenDrained) {
+              deferReply(batch.whenDrained, args, session, floor, tailMsg);
+              return;
+            }
+            deferredReply = null;
             observeMessages();
             // v0.7.0: 楼层结算守卫——世界推进（round++/骰子/风声/推演）每楼层至多一次。
             // 重掷（swipe）/重复通知不再虚增世界时间（探针实证 round 1→2→3 虚增）。
-            let settleRec = null, guardWhy = null;
+            let settleRec = null, replaceSig = null;
             if (WA.settleGuard) {
-              let g = WA.settleGuard.begin();
+              const g = WA.settleGuard.begin();
               if (g.reason === 'reroll') {
-                const m = getCtx()?.chat?.[g.rec.floor], prev = WA.store?.get()?.meta?.lastSettle;
-                if (m && !m.is_user && !m.is_system && m.mes && prev?.swipe !== g.rec.swipe && m.swipes?.[m.swipe_id] === m.mes) {
-                  const back = WA.floorSettle?.rollback(g.rec.floor, {why:'swipe',replySig:prev.sig});
-                  if (back?.ok) { lastRoundSig = ''; WA.floorSettle.beginRound('host-before'); g = WA.settleGuard.begin(); }
-                  else WA.log('warn','候选切换未重结算：'+(back?.reason || '无结算账'));
+                const prev = WA.store?.get()?.meta?.lastSettle;
+                if (tailMsg && !tailMsg.is_user && !tailMsg.is_system && text && prev?.swipe !== g.rec.swipe && tailMsg.swipes?.[swipe] === text) {
+                  replaceSig = prev?.sig;
                 }
               }
-              if (!g.settle) {
-                guardWhy = g.reason;
-                WA.settleGuard.markSkip(guardWhy);
-                WA.log('info', '楼层结算守卫：跳过本轮世界推进（' + guardWhy + '；forceNext 可强制）');
-                // 保留 lastRoundSig 语义的一致性：after 链未执行不更新（下次同楼层仍跳过）
+              if (!g.settle && !replaceSig) {
+                WA.settleGuard.markSkip(g.reason);
+                WA.log('info', '楼层结算守卫：跳过本轮世界推进（' + g.reason + '；forceNext 可强制）');
                 return;
               }
               settleRec = g.rec;
             }
             // 重新构建与before链同源的ctx（含chat/branchId），供after链节点使用
-            const c = getCtx();
-            const chatArr = (c && c.chat) || [];
+            if (!isCurrent()) return;
             // v2.1.0: 口径保护——本楼层若已被输出净化改写过 mes，世界推进期间临时还原原文
             //   （MESSAGE_RECEIVED 早于 GENERATION_ENDED 派发，不还原则推进读到净化文本）
-            const tailMsg = chatArr.length ? chatArr[chatArr.length - 1] : null;
-            const purifiedText = (tailMsg && __purifiedRaw.has(tailMsg)) ? tailMsg.mes : null;
-            if (purifiedText != null) tailMsg.mes = __purifiedRaw.get(tailMsg);
+            const snapshot = __purifiedRaw.get(tailMsg);
+            const restore = snapshot?.isCurrent() && tailMsg.mes === snapshot.clean && tailMsg.swipe_id === snapshot.swipe;
             const actx = {
               args,
               type: 'after',
@@ -299,8 +367,12 @@
               branchId: WA.store ? WA.store.currentBranchId() : 'b0',
               injections: []
             };
+            Object.defineProperty(actx, 'isSessionCurrent', { value: isCurrent });
             // v0.1.31: 写合并——after 链同样只推进内存，链结束统一落盘一次
-            try {
+            if (tailMsg && typeof tailMsg === 'object') {
+              settlingReplies.set(tailMsg, { isCurrent, session, floor });
+            }
+            function observeReply() {
               // v2.150.0(RP4): 价值结算的唯一生产方。位置是硬约束——必须在 after 链推进
               //   世界之前：workflow.run('after') 会把 round++，推进之后再去读
               //   store.lastInjection.round 比对，拿到的已是下一轮，于是每轮都会被自己判成
@@ -360,14 +432,43 @@
               try {
                 if (WA.metabolismClock && typeof WA.metabolismClock.worldTick === 'function') WA.metabolismClock.worldTick();
               } catch (eMT) { /* 生理时钟推进失败不影响世界推进 */ }
+            }
+            try {
+              let complete = false, drain;
               const runAfter = async () => {
+                drain = WA.store?.batchStat?.().whenDrained;
+                if (replaceSig) {
+                  // 旧候选退账和新候选结算同批提交。新稿失败时仍可从原账重试。
+                  const back = WA.floorSettle?.rollback(floor, {why:'swipe',replySig:replaceSig});
+                  if (!back?.ok) { WA.log('warn','候选切换未重结算：'+(back?.reason || '无结算账')); return; }
+                  if (!isCurrent()) return;
+                  WA.floorSettle.beginRound('host-before');
+                  const next = WA.settleGuard.begin();
+                  if (!next.settle || !isCurrent()) return;
+                  settleRec = next.rec;
+                  actx.store = WA.store.get();
+                  actx.branchId = WA.store.currentBranchId();
+                }
+                if (restore) { text = snapshot.raw; tailMsg.mes = text; }
+                // 观测也会写入世界，不能在可取消的批之外先行落盘。
+                observeReply();
                 await WA.workflow.run('after', actx);
+                // 旧链会正常返回，不能把提前退出当作本档已结算。
+                if (!isCurrent()) return;
                 // v0.7.0: 结算完成才记录楼层（批内提交，随批落盘；失败阻断则下轮重试）
-                if (WA.settleGuard && settleRec) WA.settleGuard.commit(settleRec);
+                if (WA.settleGuard && settleRec && WA.settleGuard.commit(settleRec) === false) return;
+                if (!isCurrent()) return;
                 // v2.231.0（优化 OPT-5）：after 链跑完 ⇒ 把「这一楼改了哪些世界键」落成存档账。
                 //   必须在 workflow.run('after') **之后**：链里才是真正的结算发生地；
                 //   也必须在 settleGuard.commit 之后（被跳过的轮不进这里，故不会记空账）。
-                try { if (WA.floorSettle) WA.floorSettle.endRound(settleRec); } catch (e) { WA.log('warn', '楼层结算记账失败', e); }
+                try {
+                  if (WA.floorSettle) {
+                    const ledger = WA.floorSettle.endRound(settleRec);
+                    // 未启用/无基线不同于本来应记而写入失败；后者不能保留去重标记。
+                    if (ledger?.reason === 'write-failed') return;
+                  }
+                } catch (e) { WA.log('warn', '楼层结算记账失败', e); return; }
+                if (!isCurrent()) return;
                 // v2.518.0：正文成功推进后只开启一次可追踪故事回应窗口。
                 // 只在 after 链完成且楼层结算提交后调用；重复通知由 storyWindow 自身幂等守卫拒绝。
                 try {
@@ -379,11 +480,13 @@
                     //   不是「玩家处理完了」——两件事在台账里必须可区分。
                     try {
                       const prev = WA.storyWindow.current();
+                      if (!isCurrent()) return;
                       if (prev && prev.id && prev.status !== 'settled' && prev.status !== 'failed') {
                         WA.storyWindow.settle(prev.id, { status: 'settled', owner: 'core/interceptor',
                           evidence: 'superseded-by-next-reply' });
                       }
                     } catch (eSettle) { WA.log('warn', '上一故事回应窗口结算失败', eSettle); }
+                    if (!isCurrent()) return;
                     const replyText = tailMsg && typeof tailMsg.mes === 'string' ? tailMsg.mes : '';
                     const chatLen = chatArr.length;
                     const replyId = chatLen + ':' + (tailMsg && tailMsg.swipe_id != null ? tailMsg.swipe_id : 0) + ':' + replyText.length;
@@ -391,17 +494,31 @@
                       source: 'interceptor.after', evidence: 'after-chain-committed' });
                   }
                 } catch (eSW) { WA.log('warn', '故事回应窗口开启失败', eSW); }
+                complete = true;
               };
-              if (WA.store && WA.store.batch) await WA.store.batch(runAfter); else await runAfter();
-              WA.emit?.('reply:world-updated');
+              if (WA.store?.batch) await WA.store.batch(runAfter, { canFlush: () => complete && isCurrent() });
+              else await runAfter();
+              if (complete && (!drain || await drain) && isCurrent()) {
+                if (replaceSig) lastRoundSig = '';
+                WA.emit?.('reply:world-updated');
+              }
             }
             catch (e) { WA.log('error', 'after链执行异常', e); }
-            finally { if (purifiedText != null && tailMsg) tailMsg.mes = purifiedText; }   // v2.1.0: 恢复净化文本
+            finally {
+              if (settlingReplies.get(tailMsg)?.isCurrent === isCurrent) settlingReplies.delete(tailMsg);
+              // 只撤销自己临时换入的原文，不覆盖等待期间的编辑或候选切换。
+              if (restore && tailMsg.mes === snapshot.raw && tailMsg.swipe_id === snapshot.swipe) tailMsg.mes = snapshot.clean;
+            }
           };
           ctx.eventSource.on(afterEvt, settleReply);
           if (et.MESSAGE_SWIPED) ctx.eventSource.on(et.MESSAGE_SWIPED, async index => {
             const c = getCtx(), m = c?.chat?.[index], prev = WA.store?.get()?.meta?.lastSettle;
-            if (index === c?.chat?.length-1 && m?.mes && !m.is_user && !m.is_system && m.swipes?.[m.swipe_id] === m.mes && prev?.chatId === WA.store.chatId() && prev.floor === index && prev.swipe !== m.swipe_id) await settleReply();
+            if (index !== c?.chat?.length-1 || !m?.mes || m.is_user || m.is_system || m.swipes?.[m.swipe_id] !== m.mes) return;
+            // 首份候选可能尚未 commit，不能只检查 lastSettle。
+            const active = settlingReplies.get(m);
+            if ((active?.session() && active.floor === index) ||
+                (deferredReply?.msg === m && deferredReply.floor === index && deferredReply.isCurrent()) ||
+                (prev?.chatId === WA.store.chatId() && prev.floor === index && prev.swipe !== m.swipe_id)) await settleReply();
           });
         }
         // v2.1.0: 输出侧净化——purifier.apply 此前全库零调用（功能整体失效）
@@ -409,6 +526,7 @@
         if (et.MESSAGE_RECEIVED && !purifyHooked) {
           purifyHooked = true;
           ctx.eventSource.on(et.MESSAGE_RECEIVED, () => {
+            const isCurrent = turnSession();
             try {
               // v2.302.0（缝 World Chronicle）：内联状态回报标签。
               //   **必须**用**原文**解析，且排在净化链之前——净化会改写文本，
@@ -433,6 +551,7 @@
             if (WA.choiceBoard && typeof WA.choiceBoard.mount === 'function') {
               try {
                 const later = function () {
+                  if (!isCurrent()) return;
                   try {
                     const mr = WA.choiceBoard.mount();
                     const calm = ['no-pending', 'disabled', 'no-chat', 'no-doc', 'no-message'];
@@ -442,7 +561,7 @@
                 if (typeof setTimeout === 'function') setTimeout(later, 60);
               } catch (e) { WA.log && WA.log('warn', '待选按钮调度失败', e); }
             }
-            if (WA.periodicals) Promise.resolve().then(() => WA.periodicals.checkAndPublish()).catch(e => WA.log('warn', '期刊调度异常', e));
+            if (WA.periodicals) Promise.resolve().then(() => isCurrent() && WA.periodicals.checkAndPublish()).catch(e => WA.log('warn', '期刊调度异常', e));
             try {
               if (!WA.purifier || typeof WA.purifier.applySafe !== 'function') return;
               const c = getCtx();
@@ -494,7 +613,7 @@
                 } catch (eSR) { WA.log('warn', '注入洗除失败（不影响生成结果）', eSR); }
               }
               if (out !== last.mes) {
-                __purifiedRaw.set(last, last.mes);   // 原文快照：世界推进仍基于原文
+                __purifiedRaw.set(last, { raw: last.mes, clean: out, swipe: last.swipe_id, isCurrent });   // 原文快照：世界推进仍基于原文
                 last.mes = out;
                 // 通知宿主重绘该楼层（ST 侧 API 存在才调用，缺失不报错）
                 try { if (c && typeof c.updateMessageBlock === 'function') c.updateMessageBlock(chat.length - 1, last); } catch (e) { /* 宿主重绘非必需 */ }
@@ -518,7 +637,7 @@
             //   否则它会在新聊天里冲当本聊天的选项（与关系图谱重建同一条“单一持久来源”）。
             try { if (WA.choiceBoard && typeof WA.choiceBoard.unmount === 'function') WA.choiceBoard.unmount(); }
             catch (e) { WA.log('warn', '切聊天清理待选按钮失败', e); }
-            observeMessages(); lastRoundSig = '';
+            observeMessages(); retryPrompt = null; lastRoundSig = '';
             WA.emit && WA.emit('chat:changed');
           });
         }

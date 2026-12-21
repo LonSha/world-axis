@@ -105,7 +105,7 @@ const WIRED_WAVE = [
   //   「`ui/pages` 的待办页（todo）改读 `collect()` 一次成表；这条改动可以现在做」。
   //   页只有一处调用、纯读、零世界写零落盘；既有的两个读点一个不少。
   { ns: 'unifiedPending', file: 'core/unified-pending.js', ver: 'v2.590.0',
-    readers: ['engines/pending-recon.js', 'ui/panel.js', 'ui/pages/player-todo-page.js'] },
+    readers: ['engines/pending-recon.js', 'ui/panel.js', 'ui/pages/panel-seg-pages4.js', 'ui/pages/player-todo-page.js'] },
   { ns: 'fieldWriters', file: 'engines/field-writers.js', ver: 'v2.593.0', readers: ['ui/pages/tools-page.js'] },
   // 这两台是本锁第二次改判（第一次四台见上）：裁决被推翻的理由不是「补了个最小读点销账」，
   //   而是它们的读数面本身成了产品 —— ensemble 的「两套三档表漂移」与 binding 的「谁遮住了谁」

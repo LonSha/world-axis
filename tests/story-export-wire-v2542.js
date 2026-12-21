@@ -134,9 +134,9 @@ const E = ledger.entries || {};
 a(!E.storyExport, '7a 账本里已无 storyExport（接线完成即删行，不靠改 evidence 续命）');
 a(Array.isArray(ledger._discipline) && ledger._discipline.some(function (s) { return /双向一致/.test(s); }),
   '7b 纪律④「账本键集与门禁 deadNs 双向一致」仍在（删除是把账销掉，不是把判据改弱）');
-// v2.569.0 跟位：streamGate 在 v2.568.0 已按纪律⑤由 pending-wire 改判 readonly-api（结构上装不了 fetch hook）。
-//   判据意图不动（「删的是 storyExport 这一条，没误伤整表」），只把合法类别换成 {pending-wire, readonly-api}。
-a(!!(E.streamGate && ['pending-wire', 'readonly-api'].indexOf(E.streamGate.cls) >= 0), '7c 邻居 streamGate 仍在表内（证明删的是这一条，没误伤整表）');
+// V43 存档页已经读取 streamGate，不能再把它当成零读样本。
+a(!!E.ctxBoundary && E.ctxBoundary.cls === 'readonly-api', '7c 零读邻居 ctxBoundary 仍在表内（未误伤整表）');
+a(!E.streamGate && rd('ui/pages/v43-faces.js').includes('[WA.streamGate,'), '7d 流闸门已接入存档页并退出零读表');
 
 console.log('STORY-EXPORT-WIRE-V2542: ' + (fail ? 'FAIL ' : 'pass（') + pass + (fail ? ' / ' + (pass + fail) : ' 项）'));
 process.exit(fail ? 1 : 0);

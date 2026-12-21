@@ -75,6 +75,16 @@ try {
   a(rC.external[0] && rC.external[0].line === 1, 'C3: 行号对得上（实 ' + (rC.external[0] && rC.external[0].line) + '）');
   a(rC.files === 3, 'C4: 三个文件都扫到了（实 ' + rC.files + '）');
 
+  const smoke = 'tools/api-connect-smoke.js';
+  a(real.standalone.length === 2 && real.standalone.every(x => x.file === smoke) &&
+    real.standalone.map(x => x.mod).sort().join(',') === 'fake-indexeddb,jsdom',
+    'C5: 连接 smoke 两个必需包单列，不把它们误报成有替身');
+  const scoped = AUDIT.audit(mk('scope', {
+    'tools/api-connect-smoke.js': 'require(' + q + 'unknown-pkg' + q + ');',
+    'core/api-connect-smoke.js': 'require(' + q + 'fake-indexeddb' + q + ');'
+  }));
+  a(!scoped.ok && scoped.external.length === 2 && scoped.standalone.length === 0,
+    'C6: 同文件换包、同包换目录都必须判违规');
   // ── D 注释不是依赖 ─────────────────────────────────
   console.log('D 注释：解释性文字不是病灶');
   const dirD = mk('d', {
@@ -112,7 +122,9 @@ try {
   try { oj = JSON.parse(rJson.stdout); } catch (e) { oj = null; }
   a(!!oj && Array.isArray(oj.external), 'G2: --json 可解析且带 external 数组');
   a(!!oj && oj.ok === true, 'G3: --json 的 ok 与读数一致（真仓 0 外部）');
+  a(oj && JSON.stringify(oj.standalone) === JSON.stringify(real.standalone), 'G3b: JSON 单列独立工具依赖');
   const rCli = cp.spawnSync(process.execPath, [TOOL], { encoding: 'utf8' });
+  a(String(rCli.stdout).includes('STANDALONE ' + smoke + ':'), 'G3c: 人读出口标明独立工具');
   a(rCli.status === 0 && String(rCli.stdout).indexOf('依赖合规: 0 个外部包') >= 0,
     'G4: 人读出口给出结论行且退出 0（实 ' + rCli.status + '）');
 } finally {

@@ -9,14 +9,16 @@
 //     · tests/dependency-guard.js     —— 「可选依赖（jsdom）缺失时不许静默 skip」
 //     · tests/dependency-guard-v2103 —— 同上，钉住 ui-dom.js 替身那 10 处
 //   两把都在「已声明的可选依赖」这个圈里。**没有一道门禁回答「仓库里有没有多出一个外部包」。**
-//   本工具补的就是这一问：扫全仓 JS，把每个模块说明符分成四类，外部那类一个都不许有。
+//   本工具补的就是这一问：扫全仓 JS，把每个模块说明符做分类，未登记的外部包一个都不许有。
 //
-// ── 分类口径（四类，穷举）──────────────────────────────────
+// ── 分类口径（含两类显式登记）──────────────────────────────────
 //   builtin  内置模块：清单来自 `require('module').builtinModules`（**不手写**，
 //            跟着当前 node 走；手写清单一定会漏掉新模块，那就是假绿）
 //   local    相对/绝对路径：以 `.` 或 `/` 开头
 //   dynamic  非字面量（`require(name)`）：不算违规，但必须**报出来**——
 //            「看不出来」和「没问题」是两件事，静默当绿就是本仓反复治的病
+//   optional 常规回归可选包（有零依赖替身）
+//   standalone 独立工具依赖（文件与包名均须登记，没有替身）
 //   external 其余（含 `pkg`、`pkg/sub`、`@scope/pkg`）：**违规**
 //
 // ── 用法 ────────────────────────────────────────────────
@@ -113,13 +115,15 @@ function listFiles(root) {
 function audit(root) {
   const R = root || BASE;
   const files = listFiles(R);
-  const res = { root: R, files: files.length, builtin: 0, local: 0, external: [], optional: [],
+  const res = { root: R, files: files.length, builtin: 0, local: 0, external: [], optional: [], standalone: [],
     dynamic: [], noise: 0, unstripd: 0, optionalTable: null };
   // 可选依赖白名单走 tests/dependency-guard.js 的 OPTIONAL_DEPS（单一真源，不另立一份）。
   //   拿不到表就**不当作没违规**：res.optionalTable = null，报告里明说「这一面不可信」。
   const OPT = Object.create(null);
+  let standalone = {};
   try {
     const g = require(path.join(BASE, 'tests', 'dependency-guard.js'));
+    standalone = g.STANDALONE_DEPS || {};
     const list = (g && g.OPTIONAL_DEPS) || null;
     if (Array.isArray(list)) { for (let i = 0; i < list.length; i++) OPT[list[i].name] = true; res.optionalTable = list.length; }
   } catch (e) { res.optionalTable = null; }
@@ -138,16 +142,13 @@ function audit(root) {
       const kind = classify(spec);
       if (kind === 'builtin') res.builtin += 1;
       else if (kind === 'local') res.local += 1;
-      else if (OPT[spec]) {
-        res.optional.push({ file: path.relative(R, abs).split(path.sep).join('/'),
-          line: lineOf(code, got.literal[j].index), mod: spec });
-      }
       else {
-        res.external.push({
-          file: path.relative(R, abs).split(path.sep).join('/'),
-          line: lineOf(code, got.literal[j].index),
-          mod: spec
-        });
+        const file = path.relative(R, abs).split(path.sep).join('/');
+        const entry = { file, line: lineOf(code, got.literal[j].index), mod: spec };
+        const allowed = standalone[file];
+        if (Array.isArray(allowed) && allowed.includes(spec)) res.standalone.push(entry);
+        else if (OPT[spec]) res.optional.push(entry);
+        else res.external.push(entry);
       }
     }
     res.noise += (got.noise || []).length;
@@ -163,7 +164,7 @@ function reportLines(res) {
   const out = [];
   out.push('== 依赖零新增守门（OPV29-29）==');
   out.push('  扫描 JS 文件 ' + res.files + ' 个 · 模块说明符：内置 ' + res.builtin + ' / 本地 ' + res.local
-    + ' / 已声明可选 ' + res.optional.length + ' / 外部 ' + res.external.length + ' / 动态 ' + res.dynamic.length
+    + ' / 已声明可选 ' + res.optional.length + ' / 独立工具 ' + res.standalone.length + ' / 外部 ' + res.external.length + ' / 动态 ' + res.dynamic.length
     + ' / 拼接噪声 ' + res.noise);
   out.push(res.optionalTable === null
     ? '  ⚠ 读不到 tests/dependency-guard.js 的 OPTIONAL_DEPS ⇒ 「已声明可选」这一面不可信（不是零违规）'
@@ -172,6 +173,9 @@ function reportLines(res) {
     + (res.unstripdList || []).slice(0, 5).join(', '));
   res.external.forEach(function (x) {
     out.push('  EXTERNAL ' + x.file + ':' + x.line + ' ⇒ ' + x.mod + '（本仓零 npm 依赖：这条会让别人克隆后直接跑不起来）');
+  });
+  res.standalone.forEach(function (x) {
+    out.push('  STANDALONE ' + x.file + ':' + x.line + ' ⇒ ' + x.mod + '（此工具必需，无替身）');
   });
   res.optional.forEach(function (x) {
     out.push('  OPTIONAL ' + x.file + ':' + x.line + ' ⇒ ' + x.mod + '（已声明可选，有零依赖替身；见 dependency-guard）');
@@ -223,7 +227,7 @@ function main() {
   const res = audit(BASE);
   if (argv.indexOf('--json') >= 0) {
     console.log(JSON.stringify({ ok: res.ok, files: res.files, builtin: res.builtin, local: res.local,
-      external: res.external, dynamic: res.dynamic, unstripd: res.unstripd }, null, 2));
+      external: res.external, standalone: res.standalone, dynamic: res.dynamic, unstripd: res.unstripd }, null, 2));
   } else {
     reportLines(res).forEach(function (l) { console.log(l); });
   }

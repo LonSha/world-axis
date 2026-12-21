@@ -89,7 +89,12 @@
             round: (d.evolution && d.evolution.round) || 0, at: clockNow('settleGuard.commit')
           };
         });
-        if (tx && tx.ok) { __stat.settles++; __stat.lastReason = 'settled'; __stat.lastAt = clockWall(); return true; }
+        if (tx?.ok && tx.persisted !== false) {
+          const confirm = () => { __stat.settles++; __stat.lastReason = 'settled'; __stat.lastAt = clockWall(); };
+          if (tx.whenPersisted) tx.whenPersisted.then(ok => { if (ok) confirm(); });
+          else confirm();
+          return true;
+        }
       } catch (e) { WA.log('warn', 'settleGuard.commit 失败（不阻断）', e); }
       return false;
     },

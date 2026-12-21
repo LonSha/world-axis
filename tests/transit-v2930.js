@@ -111,7 +111,7 @@ function secBody(srcText, from, to) {
 function tOf(WA, ch, f, t) { return WA.world.transit(ch, f, t); }
 // ══════════════ 判据 ══════════════
 function runAll(a) {
-  const wSrc = src(WORLD), dSrc = src(DIAG), pSrc = src(PANEL), tSrc = src(WTAB);
+  const wSrc = src(WORLD), dSrc = src(DIAG), pSrc = require('./panel-source.js').panelSource(), tSrc = src(WTAB);
   {
     const WA = fresh().WA;
     seed(WA); on(WA); wx(WA, PL.B, 'rain');

@@ -33,6 +33,11 @@ const TIERS = { FULL: 'full', FALLBACK: 'fallback', MISSING: 'missing' };
 //   fallback       : 零依赖替身（本仓自带）+ 可装载的证明点
 //   affects        : 受影响的面（给人读）
 //   siteNeedle     : 源码里「回退写法」的定位串（成类静态锁用；不含具体行号）
+// 手动运行的独立工具没有替身，缺包必须失败。按仓内路径和包名同时匹配，
+// 不加入常规回归的 probe()，也不让工具依赖成为全仓可选包。
+const STANDALONE_DEPS = {
+  'tools/api-connect-smoke.js': ['jsdom', 'fake-indexeddb']
+};
 const OPTIONAL_DEPS = [
   {
     name: 'jsdom',
@@ -136,6 +141,7 @@ function isBareFallback(src, pkg, shimMarker) {
 
 module.exports = {
   BASE: BASE,
+  STANDALONE_DEPS: STANDALONE_DEPS,
   OPTIONAL_DEPS: OPTIONAL_DEPS,
   TIERS: TIERS,
   resolve: resolve,

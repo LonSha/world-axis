@@ -43,7 +43,7 @@ const BASE = path.join(__dirname, '..');
 const sync = require('./ui-gate-sync.js');
 const TARGET = 'engines/field-writers.js';
 const SKIP = ['tests/', 'tools/'];
-const VAR = '(?:d|draft|root|doc|state)';
+const VAR = '(?:d|draft|root|doc|state|tx)';
 
 function freshEnv(opts) {
   const env = opts ? sync.fresh(opts) : sync.fresh();
@@ -71,6 +71,9 @@ function scan(topKeys, opt) {
   });
   const extra = o.extra || {};
   Object.keys(extra).forEach(function (rel) { srcs[rel] = extra[rel]; });
+  // 同一份源码只剥一次；示例注释、说明字符串不能凭空产生写者。
+  const strip = require('./strip-literals.js').stripLiterals;
+  Object.keys(srcs).forEach(function (rel) { srcs[rel] = strip(srcs[rel]); });
   const rows = {};
   topKeys.forEach(function (K) {
     const reA = new RegExp('\\b(' + VAR + ')\\.' + K + '\\s*=(?!=)', 'g');
@@ -80,6 +83,7 @@ function scan(topKeys, opt) {
     const eats = [];
     Object.keys(srcs).forEach(function (rel) {
       const s = srcs[rel];
+      if (!s.includes('.' + K)) return;
       const L = s.split('\n');
       let hit = false;
       reB.lastIndex = 0; if (reB.test(s)) hit = true;
@@ -130,6 +134,12 @@ function runAll(a) {
   const cov = FW.view().coverage || {};
   const top = topKeysOf(WA);
   const rows = scan(top);
+  const probe = scan(['fondness'], {extra: {
+    'test-tx.js': 'tx.fondness = {};',
+    'test-doc.js': '/* state.fondness = 42 */ const example = "draft.fondness = 0";'
+  }}).fondness;
+  a(probe.writers.includes('test-tx.js') && !probe.writers.includes('test-doc.js'),
+    'wa2610: 识别 tx 写者，但排除注释和字符串里的示例');
   const sum = summary(rows);
   const declared = FW.FIELDS.map(function (e) { return e.field; });
 

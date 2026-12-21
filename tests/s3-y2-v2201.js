@@ -58,8 +58,7 @@ const ANCHOR = {
 // 说明（H5 纯度口径）：本锁的 ANCHOR 表与上面这段说明里，**没有**任何锚点串的第二份
 //   字面量；下面 N 段的 `to` 与 judge 会再引用一次同一串，那是负控制的正常构造，
 //   故 A8b 的判据面只取 `const ANCHOR = {` 到首个 `};` 的表切片。
-const SEG_RENDER_START = '// v2.198.0（Y2）：章节生成工作台 —— 把';
-const SEG_RENDER_END = '  // v2.199.0（Y4）：待办中心 —— 把';
+const SEG_RENDER_START = '  function renderChapterWorkbench() {';
 const SEG_BIND_START = '// ── v2.198.0（Y2）：章节生成工作台（六枚';
 /** 段尾同 Y1 口径：**下一段自己的起点**（Y4 的绑定段头），不是 bindBody 末尾。
  *   远处锚点会让本页判据把 Y4 的段并进来（Y1 锁在 Y4 落盘时实测踩到，100/0 → 99/1）。 */
@@ -82,14 +81,17 @@ function runAll(a) {
   require(path.join(BASE, 'tests/mock.js'));
   const gate = require(path.join(BASE, 'tests/ui-gate-sync.js'));
   const LS = global.localStorage;
-  const P = rd(PANEL_REL);
+  const P = require('./panel-source.js').panelSource();
   const D = (rd(DIAG_REL) + '\n' + rd(TABLES_REL));
   const SELF = rd(SELF_REL);
   // ════ A 段：静态契约 ════════════════════════════════════════════════
-  const segR = P.slice(P.indexOf(SEG_RENDER_START), P.indexOf(SEG_RENDER_END));
+  const { rendererBody } = require('./panel-source.js');
+  const page = rendererBody(P, SEG_RENDER_START);
+  a(page.includes('chapScopeText(sc)'), '页面调用读数助手 chapScopeText(sc)');
+  const segR = page + '\n' + rendererBody(P, '  function chapScopeText(sp) {');
   const segB = P.slice(P.indexOf(SEG_BIND_START), P.indexOf(SEG_END));
   a(P.indexOf('function renderChapterWorkbench()') >= 0, 'y2v2201/A1: 渲染器 renderChapterWorkbench 在位');
-  a(P.indexOf(SEG_RENDER_START) >= 0 && P.indexOf(SEG_BIND_START) >= 0, 'y2v2201/A1b: 两段段落注释都在位（切片有效）');
+  a(P.indexOf(SEG_RENDER_START) >= 0 && P.indexOf(SEG_BIND_START) >= 0, 'y2v2201/A1b: 渲染与绑定锚点都在位（切片有效）');
   a(P.indexOf(SEG_END) > P.indexOf(SEG_BIND_START) && P.indexOf(SEG_END) > P.indexOf(SEG_RENDER_START),
     'y2v2201/A1d: 段尾锚点在两段段首之后（实 end=' + P.indexOf(SEG_END) + ' / bind=' + P.indexOf(SEG_BIND_START) + '）');
   //  切片蔓延自证：Y2 绑定段里不得出现 Y4 的独占前缀。

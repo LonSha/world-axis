@@ -41,7 +41,7 @@ function loadSV() {
 }
 const SV = loadSV();
 
-const pAll = RD(PANEL);
+const pAll = require('./panel-source').panelSource();
 // 只取代码面（剥行注释），否则注释里写「不要用 Date.now」也会被判进判据。
 const codeOnly = function (s) {
   return s.split(NL).filter(function (l) { return !/^\s*(\/\/|\*|\/\*)/.test(l); }).join(NL);

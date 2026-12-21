@@ -59,8 +59,7 @@ const ANCHOR = {
 };
 /** 本页的两段（**必须两段都取**：渲染段有 id，绑定段有 handler；
  *   只取一段会让「零写口扫描」或「六枚按钮真渲染」其中之一在空集上恒真）。 */
-const SEG_RENDER_START = '// v2.198.0（Y1·第二批）：拍控制中心';
-const SEG_RENDER_END = '  // v2.198.0（Y2）：章节生成工作台';
+const SEG_RENDER_START = '  function renderBeatCenter() {';
 const SEG_BIND_START = '// ── v2.198.0（Y1）：拍控制中心';
 /** 段尾 = **下一段自己的起点**（不是 bindBody 末尾那个远处锚点）：
  *   远处锚点会把后来新增的页静默并进本页判据 —— v2.199.0 落 Y4 时实测踩到：
@@ -87,7 +86,7 @@ function runAll(a) {
   require(path.join(BASE, 'tests/mock.js'));
   const gate = require(path.join(BASE, 'tests/ui-gate-sync.js'));
   const LS = global.localStorage;
-  const P = rd(PANEL_REL);
+  const P = require('./panel-source.js').panelSource();
   const D = rd(DIAG_REL);
   const TAB = rd(TAB_REL);
   const SELF = rd(SELF_REL);
@@ -95,10 +94,10 @@ function runAll(a) {
   // ════ A 段：静态契约 ════════════════════════════════════════════════
   //   两段切片：渲染段（id 在这里）+ 绑定段（handler 在这里）。
   //   切片失效（返回空串）会让下面的扫描在空集上恒真 —— 故先判两段非空。
-  const segR = P.slice(P.indexOf(SEG_RENDER_START), P.indexOf(SEG_RENDER_END));
+  const segR = require('./panel-source.js').rendererBody(P, SEG_RENDER_START);
   const segB = P.slice(P.indexOf(SEG_BIND_START), P.indexOf(SEG_END));
   a(P.indexOf('function renderBeatCenter()') >= 0, 'y1v2200/A1: 渲染器 renderBeatCenter 在位');
-  a(P.indexOf(SEG_RENDER_START) >= 0 && P.indexOf(SEG_BIND_START) >= 0, 'y1v2200/A1b: 两段段落注释都在位（切片有效）');
+  a(P.indexOf(SEG_RENDER_START) >= 0 && P.indexOf(SEG_BIND_START) >= 0, 'y1v2200/A1b: 渲染与绑定锚点都在位（切片有效）');
   //   ⚠ 端点在段首**之前**（或 -1）时 `slice` 会切出诡异片段（-1 取最后一个字符）——
   //   那正是「切片失效 ⇒ 扫描空集恒真」的另一形，故把顺序关系也判上。
   a(P.indexOf(SEG_END) > P.indexOf(SEG_BIND_START) && P.indexOf(SEG_END) > P.indexOf(SEG_RENDER_START),
