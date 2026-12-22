@@ -308,8 +308,11 @@ function runB(a) {
       why: 'v2.510 的临时脚本 tools/smoke_v2510_p4.js 到 v2.62.0 才转正为 tests/ 下的它' },
     'tests/v11-field-writers.js': { title: '2.300.0', log: '2.610.0',
       why: '交付 v2.300.0；只在 v2.610.0 的「扫描面被判据自己锁死」条被点名' },
-    'tests/v11-push-api-registry.js': { title: '2.299.0', log: '2.612.0',
-      why: '交付 v2.299.0；只在 v2.612.0 的「只有 module.exports、无顶层执行」条被点名' },
+    'tests/v11-push-api-registry.js': { title: '2.299.0', log: '2.612.0+2.670.0',
+      why: '交付 v2.299.0；只在 v2.612.0 的「只有 module.exports、无顶层执行」条被点名。'
+        + 'R388 跟位：日志版再 +2.670.0 —— R388 归档段讲三处修复时第二次带 tests/ 全路径点名它'
+        + '（A10a 断言由 44 改 45、补登 uiHost.refresh），归属器只记「被点名的段版本」，'
+        + '点名一次就多一段，这是它的语义不是漂移 —— 故跟账，不改阈值' },
     'tests/x4-resolve-v2128.js': { title: '2.128.0', log: '2.142.0',
       why: '交付 v2.128.0；只在 v2.142.0 的「族三 x4 尾锚失效」条被点名' },
     'tests/v11-source-contract.js': { title: '2.297.0', log: '2.623.0',
