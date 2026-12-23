@@ -24816,6 +24816,15 @@ await runScript('./story-window-evidence-v2518.js');
   {
     await runScript('./ui-host-contract-v2670.js');
   }
+  // ── v2.670.0（R389）：工作流「迟到失败」入台账 ──
+  //   病灶：after 链里「只发起、不等结果」的节点（backstage.simulate）在返回时还没有结果可判，
+  //   于是 run() 只能记 ok —— 401 / 没拿到结果 / 存盘被拒全发生在节点返回之后，账上却一片绿。
+  //   出口：节点拿住自己的 Promise，落定后真失败就回 workflow.lateFail 补一笔（同一本台账，
+  //   巡视游标与 tool-diag 报错读面照旧看得见）。不改 await：after 链次序是硬约束。
+  section('v2.670.0（R389）：工作流迟到失败入台账（401 之后不再记 ok）');
+  {
+    await runScript('./late-fail-v2670.js');
+  }
   if (__sectionProgress) __sectionProgress.complete(pass, fail, failures);
   console.log('  ⏱ ' + ((Date.now() - __secT) / 1000).toFixed(2) + 's  ← ' + __secName + '（末节）');
   console.log('  ⏱ 超 60s 的节：' + __slowSec119 + ' 个');

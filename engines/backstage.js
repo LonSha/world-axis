@@ -1350,6 +1350,33 @@
   WA.workflow.register({
     id: 'backstage.simulate', chain: 'after', order: 20, critical: false,
     label: '提交后台推演任务（结果见推演状态）',
-    async run(ctx) { WA.backstage.requestSimulate('after-reply'); }
+    async run(ctx) {
+      // v2.670.0（R389）：节点**只发起、不等结果**（after 链次序是硬约束，v9-backstage-chain-2295
+      //   钉着「第 20 节发起、第 30 节 evolution 跑的时候推演还没回来」，在这里 await 会把整条链拖死）。
+      //   但「发起成功」不等于「这一轮成功」：401、没拿到结果、存盘被拒全发生在节点返回之后，
+      //   于是工作流层长期把 ok 记在账上 —— 这就是 401 之后还在报成功的那一层。
+      //   落定后回账：真失败（且不是环境缺席/生命周期噪声）就调 workflow.lateFail 补一笔，
+      //   与 recFail 同一本台账，巡视游标与 tool-diag 的报错读面照旧看得见。
+      //   为什么用 setTimeout(0) 兜同步返回：run() 的 recStat(ok) 在本函数返回之后才写，
+      //   同步补账会被那一笔盖回 ok —— 补账必须排在它后面。
+      const settle = (res) => {
+        if (!res || res.ok) return;
+        const why = String(res.reason || 'unknown');
+        // 这些不是「推演失败」：开关/模式/没有正文/排队属设计内跳过，
+        // aborted/stale 是生命周期（切档、中止），channel-unset 是环境缺席（未配置通道）。
+        // 与 ui/panel.js 的 backstage:failed 免弹 toast 名单同口径，不另立第二份分类。
+        if (['auto-off', 'manual-mode', 'no-chat', 'queued', 'aborted', 'stale', 'superseded', 'chat-changed', 'channel-unset'].indexOf(why) >= 0) return;
+        try { WA.workflow.lateFail('backstage.simulate', '推演未完成：' + why); } catch (e) { /* 补账失败不影响主链 */ }
+      };
+      let r = null;
+      try { r = WA.backstage.requestSimulate('after-reply'); }
+      catch (e) { setTimeout(() => settle({ ok: false, reason: 'throw:' + (e && e.message || e) }), 0); return; }
+      // 待保存分支把真结果放在 completion 里（r.ok 只代表「已受理」）——不接这一条，
+      // 存盘被拒那类失败照样漏账（v2.403.0 之前正是「静默冒充成功」的同一形态）。
+      if (r && r.completion && typeof r.completion.then === 'function') {
+        r.completion.then(res => setTimeout(() => settle(res), 0), e => setTimeout(() => settle({ ok: false, reason: 'throw:' + (e && e.message || e) }), 0));
+      } else if (r && typeof r.then === 'function') r.then(res => setTimeout(() => settle(res), 0), e => setTimeout(() => settle({ ok: false, reason: 'throw:' + (e && e.message || e) }), 0));
+      else setTimeout(() => settle(r), 0);
+    }
   });
 })();

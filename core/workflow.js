@@ -69,6 +69,26 @@
       stats.set(id, st);
     } catch (e) { /* 画像失败不影响链执行 */ }
   }
+  // v2.670.0（R389）：**迟到失败**入同一本台账。
+  //   为什么需要它：after 链里有一部分节点是「只发起、不等结果」（`backstage.simulate` 就是），
+  //   它们返回的那一刻确实还没有可判的结果，于是 `run()` 只能记 ok —— 工作流层因此长期把
+  //   「任务已提交」读成「这一轮成功了」。401、没拿到结果、存盘被拒全发生在节点返回之后，
+  //   账上却是一片绿，这就是「401 之后还在报成功」的那一层。
+  //   为什么不能改成 await：after 链的次序是硬约束（v9-backstage-chain-2295 钉着「第 20 节发起、
+  //   第 30 节 evolution 跑的时候推演还没回来」），在节点里等结果会把整条链拖死。
+  //   所以出口是「落定后补账」：节点拿住返回的 Promise，结果出来若真失败就回来记一笔。
+  //   口径与 recFail 同源（同一本 __wfFails、同一个单调序号），巡视游标照旧看得见；
+  //   不新增 count（节点只执行了一次），只把 errors 与 lastStatus 补成 error ——
+  //   否则 tool-diag 的「历史报错」读面看不见这笔。
+  function recLateFail(id, label, chain, msg) {
+    try {
+      __wfFails.push({ seq: ++__wfSeq, id: id, label: label || id, chain: chain, at: clockWall(), msg: String(msg == null ? '' : msg).slice(0, 160) });
+      while (__wfFails.length > FAIL_MAX) __wfFails.shift();
+      const st = stats.get(id) || { count: 0, errors: 0, lastMs: 0, totalMs: 0, lastAt: 0, lastStatus: null };
+      st.errors++; st.lastAt = clockWall(); st.lastStatus = 'error';
+      stats.set(id, st);
+    } catch (e) { /* 台账自身失败不影响主链 */ }
+  }
 
   const wf = WA.workflow = {
     register(node) {
@@ -161,6 +181,19 @@
       const byId = {};
       __wfFails.forEach(function (f) { byId[f.id] = (byId[f.id] || 0) + 1; });
       return { tracked: __wfFails.length, max: FAIL_MAX, byId: byId, seq: __wfSeq, lastAt: __wfFails.length ? __wfFails[__wfFails.length - 1].at : 0 };
+    },
+    /**
+     * v2.670.0（R389）：**迟到失败**的公开出口（单一写点，节点不自己动台账）。
+     *   只给「已返回、结果后到」的节点用：节点在 run() 里拿住自己的 Promise，
+     *   落定后若真失败，回来调这里补一笔。参数只有 id 与原因，label/chain 从登记表里取，
+     *   调用方无从编造一个不存在的节点（未登记的 id 直接拒绝，不静默入账）。
+     */
+    lateFail(id, msg) {
+      const node = nodes.get(id);
+      if (!node) return { ok: false, reason: 'unknown-node' };
+      recLateFail(id, node.label, node.chain, msg);
+      WA.log('error', `  ✗ ${node.label || id}（迟到失败：节点返回后才落定）: ` + (msg == null ? '' : msg));
+      return { ok: true };
     },
     /** v0.1.42: 链运行历史只读视图（tool-diag 消费）——最近 N 次运行的逐节点耗时序列 */
     history(topN) {

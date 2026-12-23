@@ -3,15 +3,15 @@
   "version": "2.670.0",
   "versionKind": "product",
   "counts": {
-    "total": 910,
+    "total": 911,
     "verified": 28,
-    "wired": 824,
+    "wired": 825,
     "consumed": 9,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
     "headlessLock": 486,
-    "headlessScript": 391
+    "headlessScript": 392
   },
   "rows": [
     {
@@ -4273,6 +4273,23 @@
       "acceptance": "unwired"
     },
     {
+      "file": "tests/late-fail-v2670.js",
+      "sha": "515de51120fb",
+      "version": "2.670.0",
+      "versionSource": "head",
+      "fileAnchor": "2670",
+      "commit": null,
+      "wired": {
+        "form": "runScript",
+        "line": 24826
+      },
+      "consumedBy": [],
+      "env": "headless-script",
+      "runnable": false,
+      "runnableExports": [],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/lens-knows-v33.js",
       "sha": "d1ea063f9cab",
       "version": null,
@@ -8401,7 +8418,7 @@
     },
     {
       "file": "tests/reject-v2780.js",
-      "sha": "ff92a4cc74c1",
+      "sha": "644c0ba773e0",
       "version": "2.78.0",
       "versionSource": "title",
       "fileAnchor": "2780",

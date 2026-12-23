@@ -12783,6 +12783,18 @@ function runWitness(WA, opts) {
       });
     }
   }
+  // ── v2.670.0（R389）：workflow.lateFail 的拒收码 ──────────────────────
+  //   为什么必须见证而不是丢进死表：这条码在产品里**真会跑到** —— 任何调用方拿一个
+  //   没登记过的节点 id 来补账，都得当场拒收，而不是静默往台账里塞一条不存在节点的失败。
+  {
+    const WF = WA.workflow;
+    if (WF && typeof WF.lateFail === 'function') {
+      want('unknown-node', 'R389 workflow.lateFail：节点 id 未登记 ⇒ 具名拒收 unknown-node（不许给不存在的节点记账）');
+      trip('unknown-node', function () {
+        return WF.lateFail('__witness_no_such_node__', 'wit').reason;
+      });
+    }
+  }
   const missing = Object.keys(expect).filter(function (c) { return !seen[c]; });
   const unexpected = Object.keys(seen).filter(function (c) { return !expect[c]; });
 
