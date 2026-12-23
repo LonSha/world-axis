@@ -629,7 +629,8 @@
             catch (e) { WA.log('warn', '推演账本差分记录失败（不拦结算）', e); }
           };
           if (tx && tx.ok) {
-            if (tx.persisted === false) {
+            // v2.670.0（R390）：判定改走 store 的三态出处（只有 false 是落盘失败；null = 批内延迟，下面接 whenPersisted）。
+            if (WA.store.persistedState(tx) === 'failed') {
               const receipt = tx.tx || tx;
               if (!receipt.retrySave || !sameSession(session) || receipt.state !== WA.store.get()) return fail('store-save-failed');
               const resume = () => {

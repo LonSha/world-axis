@@ -3,15 +3,15 @@
   "version": "2.670.0",
   "versionKind": "product",
   "counts": {
-    "total": 911,
+    "total": 912,
     "verified": 28,
-    "wired": 825,
+    "wired": 826,
     "consumed": 9,
     "unwired": 49,
     "browser": 0,
     "headlessGate": 33,
     "headlessLock": 486,
-    "headlessScript": 392
+    "headlessScript": 393
   },
   "rows": [
     {
@@ -4278,7 +4278,7 @@
       "version": "2.670.0",
       "versionSource": "head",
       "fileAnchor": "2670",
-      "commit": null,
+      "commit": "5d3419ea",
       "wired": {
         "form": "runScript",
         "line": 24826
@@ -7212,6 +7212,23 @@
       "acceptance": "wired"
     },
     {
+      "file": "tests/persisted-state-v2670.js",
+      "sha": "2e2bf79841e6",
+      "version": "2.670.0",
+      "versionSource": "head",
+      "fileAnchor": "2670",
+      "commit": null,
+      "wired": {
+        "form": "runScript",
+        "line": 24834
+      },
+      "consumedBy": [],
+      "env": "headless-script",
+      "runnable": false,
+      "runnableExports": [],
+      "acceptance": "wired"
+    },
+    {
       "file": "tests/persona-anchor-v2249.js",
       "sha": "6ada12800dbc",
       "version": "2.249.0",
@@ -7865,6 +7882,7 @@
         "tests/opv29-z1-04-v2529.js",
         "tests/orphan-lock-v2750.js",
         "tests/path-face-v2609.js",
+        "tests/persisted-state-v2670.js",
         "tests/promise-face-v2605.js",
         "tests/side-effect-lock-v2790.js",
         "tests/test-surface-gate.js",
@@ -8418,7 +8436,7 @@
     },
     {
       "file": "tests/reject-v2780.js",
-      "sha": "644c0ba773e0",
+      "sha": "08af0bdf720c",
       "version": "2.78.0",
       "versionSource": "title",
       "fileAnchor": "2780",

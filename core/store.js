@@ -3586,6 +3586,35 @@ function rehearsePatch(path, value, before) {
       return stat;
     },
     /**
+     * v2.670.0（R390 · 复核报告第四条）：事务回执的 `persisted` 是**三态**，判定只此一处。
+     *   `true`  → 'saved'   ：已确认落盘
+     *   `false` → 'failed'  ：落盘失败（v0.1.22 契约：内存不回滚，调用方必须如实报「没保存」）
+     *   `null`  → 'pending' ：批内延迟——结论要到批退出才有，跟着回执上的 `whenPersisted` 走
+     *   缺字段（嵌套事务 `{ok:true, deferred:true}`，写入随外层提交）同样算 'pending'；
+     *   没提交的事务（`ok:false`，无落盘证据）算 'failed'。
+     *
+     * ── 为什么要收成一处 ───────────────────────────────────────────────
+     *   此前仓里两种判法并存，对批内那一格 `null` 结论**恰好相反**：
+     *     · `!tx.persisted`（engines/living-world.js 两处）⇒ 把「还没轮到落盘」读成「落盘失败」，
+     *       于是停掉定时器、报「开关未保存 / 推进未确认落盘」；
+     *     · `tx.persisted === false`（floor-settle / backstage / settle-guard）⇒ 视为没事。
+     *   同一份回执、同一个字段，两个模块给出相反结论 —— 一份读数两个真值，必然有一个是错的。
+     *   统一口径：**只有 false 是失败**；`null`/缺字段是「结论未出」，要看 whenPersisted 的终局。
+     *   本函数是这条口径的唯一实现，判定不许再散回调用方各写一遍。
+     *
+     * 用法：`if (!tx.ok || WA.store.persistedState(tx) === 'failed') …`；
+     *   'pending' 时**不许**在批回调里 await whenPersisted（批还没退出，会与批互等成死锁）。
+     * @param tx 事务回执（任何带 `persisted` 字段的对象：tx / commit 回执 / 引擎回执皆可）
+     * @returns {'saved'|'pending'|'failed'}
+     */
+    persistedState(tx) {
+      const v = tx ? tx.persisted : undefined;
+      if (v === true) return 'saved';
+      if (v === false) return 'failed';
+      if (v === null) return 'pending';
+      return tx && tx.ok === true ? 'pending' : 'failed';
+    },
+    /**
      * v0.3.0: 配额救援（内部）——配额耗尽时回收可安全释放的键并重试一次落盘。
      * 安全边界：复用 sweepStaleKeys 的保守规则（绝不碰当前聊天/settings/wb/state 本体）。
      * 返回 true 表示重试成功。

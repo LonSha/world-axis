@@ -236,7 +236,8 @@
       while (b.entries.length > cfg.maxFloors) { b.entries.shift(); dropped++; }
       return true;
     }, 'floorSettle:end');
-    if (!r || r.ok === false || r.persisted === false) return { ok: false, reason: 'write-failed', floor: p.floor, changed: 0, keys: keyNames };
+    // v2.670.0（R390）：三态判定走 store 的单一出处（只有 false 是失败；null = 批内延迟，按 whenPersisted 追终局）。
+    if (!r || r.ok === false || WA.store.persistedState(r) === 'failed') return { ok: false, reason: 'write-failed', floor: p.floor, changed: 0, keys: keyNames };
     // 批内只是候选。失败重试仍需原来的楼层基线，不能凭重试时的世界重建。
     const confirm = () => { stat.journaled++; stat.dropped += dropped; stat.skippedKeys += d.skipped.length; };
     if (r.whenPersisted) {

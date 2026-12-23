@@ -9193,8 +9193,12 @@ function runWitness(WA, opts) {
     // A fresh engine owns the queue; only the inference result and host are fakes.
     const vm = require('vm');
     const box = vm.createContext({ AbortController }, { microtaskMode: 'afterEvaluate' });
+    // v2.670.0（R390）：假 store 也照真 store 的口径补上 persistedState——产品侧结算分支
+    //   已改走它（只有 persisted:false 算 failed），假宿主不补这个成员就会在判据之前抛错。
     const host = { backstageProtocols: WA.backstageProtocols, workflow: { register() {} },
-      clock: { now() { return 1; } }, emit() {}, log() {}, store: { chatId: () => 'queue-test', epoch: () => 1 },
+      clock: { now() { return 1; } }, emit() {}, log() {},
+      store: { chatId: () => 'queue-test', epoch: () => 1,
+        persistedState: tx => (tx && tx.persisted === false ? 'failed' : 'pending') },
       mainWin: { SillyTavern: { getContext: () => ({ chat: [{ mes: 'test' }] }) } } };
     box.window = { WorldAxis: host };
     const engine = require('path').join(__dirname, '..', 'engines', 'backstage.js');

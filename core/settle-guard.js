@@ -89,7 +89,8 @@
             round: (d.evolution && d.evolution.round) || 0, at: clockNow('settleGuard.commit')
           };
         });
-        if (tx?.ok && tx.persisted !== false) {
+        // v2.670.0（R390）：判定改走 store 的三态出处（只有 false 是落盘失败；null = 批内延迟，下面接 whenPersisted）。
+        if (tx?.ok && WA.store.persistedState(tx) !== 'failed') {
           const confirm = () => { __stat.settles++; __stat.lastReason = 'settled'; __stat.lastAt = clockWall(); };
           if (tx.whenPersisted) tx.whenPersisted.then(ok => { if (ok) confirm(); });
           else confirm();

@@ -1345,10 +1345,22 @@
       if (b.autonomy.enabled !== enabled) b.autonomy.cursor = clockWall();
       b.autonomy.enabled = enabled;
     }, 'livingWorld:autonomy');
-    if (!tx.ok || !tx.persisted) {
+    // v2.670.0（R390）：`!tx.persisted` 曾把批内的 `persisted:null`（还没轮到落盘）读成落盘失败，
+    //   与 floor-settle / backstage 的 `=== false` 判法结论相反。改走 store 的三态判定（单一出处）：
+    //   只有 false 是失败；null 是「结论未出」，跟 whenPersisted 走（函数首行的 batchDepth 守卫先挡住批内）。
+    if (!tx.ok || WA.store.persistedState(tx) === 'failed') {
       stopTimer();
       blocked = '开关未保存，请检查存档并重试';
       return { ok: false, reason: blocked };
+    }
+    if (tx.whenPersisted) {
+      // 批内延迟：结论在批退出时才出，绝不在这里等（在批回调里等批会自锁）。
+      tx.whenPersisted.then(ok => {
+        if (ok || WA.store.chatId() !== chat) return;
+        stopTimer();
+        blocked = '开关未保存，请检查存档并重试';
+        WA.log('error', '自转开关未确认落盘（批退出落盘失败）');
+      });
     }
     resumeAutonomy();
     return { ok: true, enabled };
@@ -1395,7 +1407,13 @@
         }
         return epoch === store.epoch() && state.chat === store.chatId();
       }, 'livingWorld:elapsed');
-      if (!tx.ok || !tx.persisted) return { days: 0, fatal: true, reason: '推进未确认落盘，已暂停，请检查存档' };
+      // v2.670.0（R390）：同上——三态判定走 store 单一出处（null = 批内延迟，不是落盘失败；正常到不了，首行 batchDepth 已挡）。
+      if (!tx.ok || WA.store.persistedState(tx) === 'failed') return { days: 0, fatal: true, reason: '推进未确认落盘，已暂停，请检查存档' };
+      if (tx.whenPersisted) tx.whenPersisted.then(ok => {
+        if (ok || store.chatId() !== a.chat) return;
+        stopTimer();
+        blocked = '推进未确认落盘，已暂停，请检查存档';
+      });
       WA.emit('clock:changed', store.get().clock.label);
       return { days, remaining: due - days };
     } finally { running = false; }
