@@ -143,7 +143,10 @@ rows.push(eq('锁项数相加', meas.lockItems, claim.items));
   //     六台脚手架引擎（vacancySignal / protocolRepair / quoteEvidence / themeCycleDedupe /
   //     resistanceLease / prefixReplayCache）——契约串现场 ns 719 / members 3945 / 46,281 字符。
   //     判据形态一字未改：仍是「生成器口径」，写死的数字跟着现场走。
-  a(cNs === 727 && cMem === 3960, '契约内部：ns 727 / 读口 3960（与生成器口径一致；v2.656.0 跟位 712/3922 → 713/3924：epistemicMask 进契约面）');
+  //   v2.670.0（R392 跟位）：727/3960 → **727/3962**。多出的两个成员是 R389 的 `workflow.lateFail`
+  //     与 R390 的 `store.persistedState`（都是新导出接真消费方后进契约面）——命名空间数不变。
+  //     契约串现场 727 / 3962 / 46,515 字符。判据形态一字未改：仍是「生成器口径」，数字跟着现场走。
+  a(cNs === 727 && cMem === 3962, '契约内部：ns 727 / 读口 3962（生成器口径；v2.670.0 跟位 3960 → 3962 = lateFail + persistedState）');
 a(lockRed.length === 0, 'V40 锁逐把复跑全绿（红: ' + (lockRed.join(',') || '无') + '）');
 a(meas.lockItems > 0 && meas.locks >= 24, '锁面未收缩：' + meas.locks + ' 把 / ' + meas.lockItems + ' 项');
 

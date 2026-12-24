@@ -367,6 +367,10 @@
     //   语义：换字之后**逐字校验失败**（`engines/epistemic-mask.js:375` 回的是原文 text:src）。
     //   处置是回退到原文那一版，不是改输入重发（重发还是同一次换字）⇒ rollback。
     'verbatim-broken': { kind: 'rollback', why: '换字破了逐字校验 ⇒ 回退到原文那一版（重发还是同一次换字，改不了结果）' },
+    // ── v2.670.0（R392 跟位）：`unknown-node` —— `workflow.lateFail(id, msg)` 的具名拒收 ──
+    //   传入的节点 id 没登记（本仓纪律：不给不存在的节点记账）。与 `unknown-step` 同族：
+    //   错的是 id 本身，不是「前置没补」。分词会把 `unknown` 抢成 request-setup，故显式覆盖。
+    'unknown-node': { kind: 'adjust-input', why: '工作流节点 id 没登记（lateFail 只给已登记节点记账）：改调用方的 id，不是去补前置' },
   };
   /** 词法碎片（**不是码**）：`reason: 'store-' + String(err)` 这类拼接写法，
    *  扫描面的词法视角只能看到前缀，真码运行期才成形（`store-unavailable` 等）。
@@ -1424,6 +1428,11 @@
     'no-parser',
     //   ② no-state（engines/resistance-lease.js:102）：要判「改变阻力」却没有状态可读。同上，ok:false ⇒ 拒收面。
     'no-state',
+    // ── v2.670.0（R392 跟位）：R389 新码 `unknown-node`（core/workflow.js 的 lateFail）──
+    //   病根同 v2.645.0（R338）/ v2.666.0（R368）：新码只跟了 `tests/reject-v2780.js` 的见证，
+    //   没跟产品承诺表 —— 核对器报「现场有、快照没有」，全量回归第 186 / 262 两节因此红。
+    //   面由现场复算给：它落在 `{ ok:false, reason:'unknown-node' }` 字面量里 ⇒ 拒收面。
+    'unknown-node',
   ];
   /** 成功面冻结快照（v2.192.0 现场实测 34 条）。
    *  它们**只**出现在 `ok:true` 对象里 —— 不配恢复动作，`explain()` 对它们给 `kind:null`。

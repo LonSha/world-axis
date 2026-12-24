@@ -33,7 +33,13 @@ const TRIPLE = [
   //   协议表仍在 protocols 里（167 行），主文件仍远低于拆前量级；按实测跟位，
   //   要再收紧得先真拆段，不能靠改数字把红灯涂绿。
   // V43 按 id 去重并排序，净增 11 行。
-  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1355,
+  // v2.670.0（R392 全量跟位）：engMax 1355 → **1383**。现场 1383 行（R381 时恰好 1355 行）。
+  //   这 +28 行不是「瘦身成果被吃掉」：R389 给 backstage.simulate 节点补了「落定后回账」——
+  //   迟到失败（401 / 没拿到结果 / 存盘被拒）要通过 workflow.lateFail 补进同一本台账，
+  //   含批次注释与容错（+27），R390 又把该处消费方改走 store.persistedState（+1）。
+  //   协议表仍在 protocols 里（167 行，判据 A1b 钉着），主文件仍远低于拆前量级；
+  //   按实测跟位，要再收紧得先真拆段，不能靠改数字把红灯涂绿。
+  { eng: 'engines/backstage.js', tab: 'engines/backstage-protocols.js', engMax: 1383,
     tabLines: 167, tabKeys: 8, ns: 'backstageProtocols', varName: 'backstageProtocols' },
   { eng: 'engines/world-lab.js', tab: 'engines/world-lab-tables.js', engMax: 1290,
     tabLines: 66, tabKeys: 15, ns: 'worldLabTables', varName: 'worldLabTables' },

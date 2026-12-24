@@ -148,7 +148,12 @@ a(["premature", "condition-unmet", "settle-threw"].every(k => R.REJECT_FACE.incl
 //   拒收 +2 = no-parser / no-state；成功 +3 = fresh / signal / same-round；判不出 +5 = no-recent / no-root /
 //   root-differs / need-differs / same-root（本轮补登记的面表十条）。另 +1 成功是 v2.66x 批的既存欠债，
 //   由 tools/reject-recovery.js 的「承诺与现场逐条一致」复核过，不是本轮的增量。
-a(R.REJECT_FACE.length === 1911 && R.SUCCESS_FACE.length === 163 && R.NEUTRAL_FACE.length === 119,
+// v2.670.0（R392 全量跟位）：拒收面 1911 → **1912**（+1 = `unknown-node`）。它和 v2.645.0 的 bad-impact / v2.655.0 的 bad-mode /
+//   v2.656.0 的 verbatim-broken 完全同型：R389 的新拒收码只跟了见证（tests/reject-v2780.js）与
+//   生成物基线，没跟产品承诺表 —— 全量回归里 reject-recovery 的 [missing-snapshot] 与
+//   v2.114.0 / v2.192.0 两把锁当场抓到。成功 163 / 判不出 119 两项未动。
+//   判据形态一字未改（仍是三面逐项相等），跟的是现场真值。
+a(R.REJECT_FACE.length === 1912 && R.SUCCESS_FACE.length === 163 && R.NEUTRAL_FACE.length === 119,
   'A6 三面快照条目数符合 R388 快照（拒收 ' + R.REJECT_FACE.length
   + ' / 成功 ' + R.SUCCESS_FACE.length + ' / 判不出 ' + R.NEUTRAL_FACE.length + '）');
 // v2.624.0 跟位：例外表 138 → 142、判不出面登记 93 → 100（与 A6 的 NEUTRAL_FACE 同源，
@@ -165,7 +170,10 @@ a(R.REJECT_FACE.length === 1911 && R.SUCCESS_FACE.length === 163 && R.NEUTRAL_FA
 //   规则表 5 / 词法碎片 3 未动。判据形态不动。
 // v2.666.0 跟位（R368）：NEUTRAL_REVIEW 111 → **119**（与 A6 的 NEUTRAL_FACE 同源，两处一起动；
 //   例外表 148 / 规则表 5 / 词法碎片 3 三处本轮未动，现场实测仍是这三个数）。
-a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 150
+// v2.670.0（R392 全量跟位）：例外表 150 → **151**（+1 = `unknown-node`，与 A6 的拒收面同批入档：
+//   `unknown` 分词会被抢成 request-setup、`node` 不在词表里 ⇒ 规则表收不住，只能逐条写 why）。
+//   规则表 5 / 判不出面登记 119 / 词法碎片 3 三处未动；判据形态不动。
+a(R.RULES.length === 5 && Object.keys(R.OVERRIDES).length === 151
   && Object.keys(R.NEUTRAL_REVIEW).length === 119 && Object.keys(R.ARTIFACTS).length === 3,
   'A7 规则表 / 例外表 / 判不出面登记 / 词法碎片条目不变（'
   + R.RULES.length + ' / ' + Object.keys(R.OVERRIDES).length + ' / '
